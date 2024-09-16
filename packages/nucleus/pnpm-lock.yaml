@@ -10,7 +10,6 @@ specifiers:
   typescript: ^5.2.2
   vite: ^5.4.3
   vitest: ^2.0.5
-  workbox-sw: ^7.1.0
 
 dependencies:
   '@vitejs/plugin-react': 4.3.1_vite@5.4.5
@@ -19,7 +18,6 @@ dependencies:
   pathval: 2.0.0
   scss-parser: 1.0.6
   throttle-debounce: 5.0.2
-  workbox-sw: 7.1.0
 
 devDependencies:
   typescript: 5.6.2
@@ -1172,10 +1170,6 @@ packages:
       siginfo: 2.0.0
       stackback: 0.0.2
     dev: true
-
-  /workbox-sw/7.1.0:
-    resolution: {integrity: sha512-Hml/9+/njUXBglv3dtZ9WBKHI235AQJyLBV1G7EFmh4/mUdSQuXui80RtjDeVRrXnm/6QWgRUEHG3/YBVbxtsA==}
-    dev: false
 
   /yallist/3.1.1:
     resolution: {integrity: sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g==}
