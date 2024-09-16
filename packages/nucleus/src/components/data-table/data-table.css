@@ -1,0 +1,64 @@
+data-table:not(.unstyled) {
+    display: table;
+    table-layout: fixed;
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid black;
+}
+
+data-thead:not(.unstyled) {
+    display: table-header-group;
+    vertical-align: middle;
+    border-color: inherit;
+}
+
+data-th:not(.unstyled) {
+    display: table-cell;
+    vertical-align: inherit;
+    font-weight: bold;
+    text-align: center;
+    border: 2px solid black;
+    cursor: pointer;
+    user-select: none;
+}
+
+data-th:not(.unstyled)[sort-by="asc"]::after {
+    content: "▲";
+}
+
+data-th:not(.unstyled)[sort-by="desc"]::after {
+    content: "▼";
+}
+
+data-tbody:not(.unstyled) {
+    display: table-row-group;
+    vertical-align: middle;
+    border-color: inherit;
+}
+
+data-tr:not(.unstyled) {
+    display: table-row;
+    vertical-align: inherit;
+    border-color: inherit;
+}
+
+data-td:not(.unstyled) {
+    display: table-cell;
+    vertical-align: inherit;
+    text-align: center;
+    border: 1px solid black;
+}
+
+data-tfoot:not(.unstyled) {
+    display: table-footer-group;
+    vertical-align: middle;
+    border-color: inherit;
+}
+
+data-tf:not(.unstyled) {
+    display: table-cell;
+    vertical-align: inherit;
+    font-weight: bold;
+    text-align: center;
+    border: 2px solid black;
+}

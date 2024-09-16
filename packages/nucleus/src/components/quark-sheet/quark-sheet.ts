@@ -1,0 +1,74 @@
+import { Nuke } from "../../nucleus";
+import { Quark, QuarkArgs } from "../../quark";
+// import { resolveModuleReference } from "../../utils";
+
+const resolveModuleReference = async (ref: string) => await import(ref);
+const resolveSrcReference = async (ref: string) =>
+  await (await fetch(ref)).text();
+
+export const QuarkSheet = Nuke({
+  tag: "quark-sheet",
+  props: {
+    src: "string",
+    variables: "string",
+    fetchedVariables: "object",
+    fetchedSrc: {
+      type: "string",
+      // is far to lengthy to be an attr
+      attr: false,
+    },
+    quarkArgs: "object",
+    inline: "boolean",
+    loading: "boolean",
+    success: "boolean",
+    error: "string",
+  },
+})
+  .onConnected(({ variables, src, textContent }) =>
+    textContent && !variables && !src ? { inline: true } : { loading: true }
+  )
+  .onPropSet("src", async ({ src }) => ({
+    fetchedSrc: await resolveSrcReference(src),
+  }))
+  .onPropSet("variables", async ({ variables }) => ({
+    fetchedVariables: {
+      ...(await resolveModuleReference(variables)),
+    },
+  }))
+  .onPropSet(
+    ["src", "fetchedSrc", "variables", "fetchedVariables", "inline"],
+    ({
+      src,
+      fetchedSrc,
+      textContent,
+      variables,
+      fetchedVariables,
+      parentElement,
+      success,
+      inline,
+    }) => {
+      const sheet = !inline && src ? fetchedSrc : textContent;
+      const vars = variables ? fetchedVariables : {};
+
+      if (parentElement && sheet && vars && !success) {
+        return {
+          success: false,
+          error: null,
+          quarkArgs: { host: parentElement, sheet, variables: vars },
+        };
+      }
+    }
+  )
+  .onPropSet("quarkArgs", ({ quarkArgs }) => {
+    const args = quarkArgs as QuarkArgs;
+    try {
+      Quark.unregister(args);
+      Quark.register(args);
+      return { loading: false, success: true };
+    } catch (e: any) {
+      return { loading: false, success: false, error: e.message };
+    }
+  })
+  .onDisconnected(({ parentElement }) => {
+    parentElement && Quark.unregister({ host: parentElement });
+  });

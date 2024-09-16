@@ -1,0 +1,5 @@
+spa-a:not(.unstyled) {
+    color: -webkit-link;
+    cursor: pointer;
+    text-decoration: underline;
+}

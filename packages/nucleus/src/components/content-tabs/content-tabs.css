@@ -1,0 +1,21 @@
+content-tabs:not(.unstyled) content-tab-body:not([active]) {
+  display: none;
+}
+
+content-tab-header:not(.unstyled) {
+  cursor: pointer;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  background-color: #eee;
+  padding: 0.5em;
+}
+
+content-tab-header:not(.unstyled):last-of-type {
+  border-left: 0;
+}
+
+content-tab-body:not(.unstyled) {
+  display: block;
+  margin-top: 10px;
+}
+

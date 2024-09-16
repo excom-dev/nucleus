@@ -1,11 +1,25 @@
 {
   "name": "nucleus",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "version": "0.0.0",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "npx vite --host",
+    "build": "npx vite build",
+    "preview": "npx vite preview",
+    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'"
   },
-  "author": "",
-  "license": "ISC"
+  "dependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "input-format": "^0.3.10",
+    "object-hash": "^3.0.0",
+    "pathval": "^2.0.0",
+    "scss-parser": "^1.0.6",
+    "throttle-debounce": "^5.0.2",
+    "workbox-sw": "^7.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.2.2",
+    "vite": "^5.4.3",
+    "vitest": "^2.0.5"
+  }
 }

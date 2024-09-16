@@ -1,0 +1,3 @@
+quark-sheet:not(.unstyled) {
+  display: none;
+}

@@ -1,0 +1,51 @@
+.content-drawer-container {
+    position: relative;
+    overflow: hidden;
+}
+
+content-drawer:not(.unstyled) {
+    display: block;
+    position: absolute;
+}
+
+/* right */
+content-drawer:not(.unstyled):not([direction]),
+content-drawer:not(.unstyled)[direction="right"] {
+    right: calc(-1 * var(--content-drawer-width));
+    top: 0;
+    transition: right 0.3s ease-in-out;
+}
+content-drawer:not(.unstyled):not([direction])[open],
+content-drawer:not(.unstyled)[direction="right"][open] {
+    right: 0;
+}
+
+/* left */
+content-drawer:not(.unstyled)[direction="left"] {
+    left: calc(-1 * var(--content-drawer-width));
+    top: 0;
+    transition: left 0.3s ease-in-out;
+}
+content-drawer:not(.unstyled)[direction="left"][open] {
+    left: 0;
+}
+
+/* top */
+content-drawer:not(.unstyled)[direction="top"] {
+    top: calc(-1 * var(--content-drawer-height));
+    left: 0;
+    transition: top 0.3s ease-in-out;
+}
+content-drawer:not(.unstyled)[direction="top"][open] {
+    top: 0;
+}
+
+/* bottom */
+content-drawer:not(.unstyled)[direction="bottom"] {
+    bottom: calc(-1 * var(--content-drawer-height));
+    left: 0;
+    transition: bottom 0.3s ease-in-out;
+}
+content-drawer:not(.unstyled)[direction="bottom"][open] {
+    bottom: 0;
+}
