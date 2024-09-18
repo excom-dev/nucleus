@@ -231,3 +231,163 @@ data-fetcher#list-call[success] #pokemons-wrapper {
     class: (add: "red bold", remove: "underline", toggle: "italic big-font");
 }
 ```
+
+selecting elements and iterating:
+```scss
+
+data-fetcher.list {
+    $random-element: select(#random);
+    // with iterate()
+    &[success] {
+        $response: &.response;
+        #pokemon-list {
+            content: iterate("/shards/pokemon-item", $buildMyData($response, $random-element.data));
+        }
+    }
+
+    // with iterate() alternative
+    &[success] {
+        iterate(#pokemon-list, "/shards/pokemon-item", $buildMyData(&.response, $random-element.data));
+    }
+
+    // with @each
+    &[success] {
+        @each $pokemon in &.response {
+            #pokemon-list {
+                content: +shard("/shards/pokemon-item", $pokemon);
+            }
+        }
+    }
+
+    // with iterate + js-style lambda
+    &[success] {
+        #pokemon-list {
+            content: iterate("/shards/pokemon-item", &.response, ($pokemon, $index) => {
+                $pokemon: $pokemon;
+                $pokemonIndex: $index;
+                .sighting-name {
+                    content: $index + ": " + $pokemon.displayName;
+                }
+            });
+        }
+    }
+
+    // with each / lambda
+    &[success] {
+        #pokemon-list {
+            content: @each $pokemon, $index in &.response => shard("/shards/pokemon-item", {
+                $pokemon: $pokemon;
+                $pokemonIndex: $index;
+                .sighting-name {
+                    content: $index + ": " + $pokemon.displayName;
+                }
+            });
+        }
+    }
+
+    // with each / block
+    &[success] {
+        #pokemon-list {
+            content: @each $pokemon, $index in &.response {
+                shard: "/shards/pokemon-item";
+                $pokemon: $pokemon;
+                $pokemonIndex: $index;
+            }
+        }
+    }
+
+    // @each alternative.0
+    &[success] {
+        $sightings: $sortSightings(&.response);
+        #sighting-list {
+            content: @each $sighting, $index in $sightings {
+                shard: "/shards/sightings";
+                .sighting-name {
+                    content: $index + ": " + $sighting.displayName;
+                }
+                .sighting-distance {
+                    content: $toMeters($sighting.distance);
+                }
+            }
+        }
+    }
+
+    // @each alternative.1 using `+` to concatenate on .content
+    &[success] {
+        $sightings: $sortSightings(&.response);
+        #sighting-list {
+            @each $sighting, $index in $sightings {
+                content: +template("/templates/sightings");
+                .sighting-name {
+                    content: $index + ": " + $sighting.displayName;
+                }
+                .sighting-distance {
+                    content: $toMeters($sighting.distance);
+                }
+            }
+        }
+    }
+
+    // @each alternative.2
+    &[success] {
+        $sightings: $sortSightings(&.response);
+        #sighting-list {
+            content: @each $sighting, $index in $sightings {
+                shard("/shards/sightings", {
+                    .sighting-name {
+                        content: $index + ": " + $sighting.displayName;
+                    }
+                    .sighting-distance {
+                        content: $toMeters($sighting.distance);
+                    }
+                });
+            }
+        }
+    }
+
+    // @each alternative.2.1 (using a lambda instead of a block for @each)
+    &[success] {
+        $sightings: $sortSightings(&.response);
+        #sighting-list {
+            content: @each $sighting, $index in $sightings => template(
+                "/templates/sightings",
+                {
+                    .sighting-name {
+                        content: $index + ": " + $sighting.displayName;
+                    }
+                    .sighting-distance {
+                        content: $toMeters($sighting.distance);
+                    }
+                }
+            )
+        }
+    }
+}
+```
+
+ampersand (&) should refer to element, not selector, since selector may confusingly match other elements in the DOM. For example:
+
+```scss
+ul {
+    li {
+        $myListItem: select(&);
+        // granted the `select` function is global, every list item selector will retreive only the first list item
+    }
+}
+```
+
+
+Consider: the `select` function should only select UP the DOM, not DOWN. Otherwise, it carries a risk of infinite recursion. For example:
+
+```scss
+ul li {
+    $childAnchor: select(":host > a");
+    hidden: !$childAnchor.hidden;
+    &[hidden] a {
+        hidden: "";
+    }
+    &:not([hidden]) a {
+        hidden: none;
+    }
+}
+```

@@ -10,7 +10,7 @@ import "./components/spa-route/define";
 import "./components/dialog-anchor/define";
 import "./components/inert-content/define";
 import "./components/content-tabs/define";
-// import "./components/super-form/define";
+import "./components/super-form/define";
 import "./components/content-drawer/define";
 import "./components/content-carousel/define";
 import "./components/super-input/define";
