@@ -1,5 +1,5 @@
 import { EmitArgs, Nuke } from "../../nucleus";
-import pathval from "pathval/pathval";
+import * as pathval from "pathval";
 
 export const SuperForm = Nuke({
   tag: "super-form",
