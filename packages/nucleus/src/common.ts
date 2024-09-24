@@ -50,3 +50,27 @@ export const resolveTemplate = async (templateRef: string) => {
     );
   }
 };
+
+export const headersToEntries = (headers: Headers) => {
+  const entries = [];
+  headers.forEach((value, key) => {
+    entries.push([key, value]);
+  });
+  return entries;
+}
+
+export const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL;
+export const LOGGER = {
+  info: (...args) => {
+    if (LOG_LEVEL >= 4) console.log("NUCLEUS INFO: ", ...args)
+  },
+  debug: (...args) => {
+    if (LOG_LEVEL >= 3) console.log("NUCLEUS DEBUG: ", ...args)
+  },
+  warn: (...args) => {
+    if (LOG_LEVEL >= 2) console.warn("NUCLEUS WARNING: ", ...args)
+  },
+  error: (...args) => {
+    if (LOG_LEVEL >= 1) console.error("NUCLEUS ERROR: ", ...args)
+  }
+}

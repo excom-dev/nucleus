@@ -1,6 +1,7 @@
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 import { trackMutation, trackerHas } from "./mutation-tracker";
+import { LOGGER } from "../common";
 
 
 const hasElementNodes = (nodes?: NodeList): boolean =>
@@ -18,7 +19,7 @@ export const observeNode = (
     OBSERVER_MAP.set(
       root,
       new MutationObserver((mutationRecords) => {
-        console.log("dom mutated", mutationRecords);
+        LOGGER.info("dom mutated", mutationRecords);
         mutationRecords.forEach((record) => {
           const { type, attributeName, target } = record;
           if (type === "attributes") {

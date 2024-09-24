@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    emptyOutDir: true,
+    emptyOutDir: false,
     outDir: "./dist",
     minify: mode === "production",
     rollupOptions: {

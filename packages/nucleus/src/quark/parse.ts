@@ -1,5 +1,6 @@
 import { parse, stringify, Node } from "scss-parser";
 import type { Rule, Vars, Block } from "./types";
+import { LOGGER } from "../common";
 
 interface Context {
   variables: Vars;
@@ -38,7 +39,7 @@ const buildSelector = (selector: Node, parentSelector: string) => {
 };
 
 const addToVars = (newVars: Vars, { variables }: Context) => {
-  console.log(newVars);
+  LOGGER.info(newVars);
   return {
     ...variables,
     ...newVars,
@@ -46,7 +47,7 @@ const addToVars = (newVars: Vars, { variables }: Context) => {
 };
 
 const defineVariables = (variableDefs: Node[], context: Context) => {
-  console.log(variableDefs);
+  LOGGER.info(variableDefs);
   return Object.assign(
     {},
     ...variableDefs.map((def) => ({
@@ -129,7 +130,7 @@ const buildRule = (rule: Node, context: Context): Rule[] | undefined => {
         "property",
         "identifier",
       ]);
-      // console.log("identifierDefs", identifierDefs)
+      // LOGGER.info("identifierDefs", identifierDefs)
       if (identifierDefs) {
         // temp stringify
         return [

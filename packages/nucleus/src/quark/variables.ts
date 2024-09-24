@@ -1,4 +1,5 @@
 import type { QuarkHtmlElement, QuarkOptions } from "./types";
+import { LOGGER } from "../common";
 
 export const resolveVariable = ({
   host,
@@ -15,8 +16,8 @@ export const resolveVariable = ({
     host,
     item: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)?.__quark_item,
     index: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)?.__quark_index,
-    log: (e: Event) => console.log("QUARK_LOG:", e),
-    error: (e: Event) => console.error("QUARK_ERROR:", e),
+    log: (e: Event) => LOGGER.info("QUARK_LOG:", e),
+    error: (e: Event) => LOGGER.error("QUARK_ERROR:", e),
     preventDefault: (e: Event) => e.preventDefault(),
     stopPropagation: (e: Event) => e.stopPropagation(),
     // debug: (e) => {debugger;},

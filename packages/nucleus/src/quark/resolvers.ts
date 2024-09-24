@@ -9,7 +9,7 @@ import type {
 } from "./types";
 import { resolveVariable } from "./variables";
 import hash from "object-hash";
-import { isPrimitive, resolveTemplate } from "../common";
+import { isPrimitive, resolveTemplate, LOGGER } from "../common";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 
@@ -23,16 +23,13 @@ const setAttr = (
   name: string,
   value: string | null | undefined | unknown | boolean
 ) => {
-  const _val = typeof value === "boolean" ? value ? "" : null : value;
+  const _val = typeof value === "boolean" ? (value ? "" : null) : value;
   const shouldRemove = isNullish(_val);
   const oldVal = el.getAttribute(name);
   // condition might be overkill since this is being done in caller setProp
   if (_val !== oldVal) {
     // console.log("setting attr", el, name, value, shouldRemove);
-    el[shouldRemove ? "removeAttribute" : "setAttribute"](
-      name,
-      _val as string
-    );
+    el[shouldRemove ? "removeAttribute" : "setAttribute"](name, _val as string);
   }
 };
 
@@ -50,19 +47,21 @@ const T = {
   identifier({ type, value }) {
     return value;
   },
-  "function"({type, value}) {
-    const name = T.identifier(value.find(({type}) => type === "identifier"));
-    const args = T.arguments(value.find(({type}) => type === "arguments"));
-    return ({
+  function({ type, value }) {
+    const name = T.identifier(value.find(({ type }) => type === "identifier"));
+    const args = T.arguments(value.find(({ type }) => type === "arguments"));
+    return {
       iterate: (...iterateArgs) => {
-        console.log(iterateArgs)
-      }
-    })[name](...args);
+        LOGGER.info("iterate args", iterateArgs);
+      },
+    }[name](...args);
   },
-  "arguments"({ type, value }) {
-    return value.map(token => {
-      return T[token.type](token)
-    }).filter(v => v !== ',');
+  arguments({ type, value }) {
+    return value
+      .map((token) => {
+        return T[token.type](token);
+      })
+      .filter((v) => v !== ",");
   },
   punctuation({ type, value }) {
     return value;
@@ -75,8 +74,8 @@ const T = {
   },
   parentheses({ type, value }) {
     return value;
-  }
-}
+  },
+};
 const resolveExpression = ({
   host,
   element,
@@ -102,8 +101,8 @@ const resolveExpression = ({
         ?.__quark_item,
       index: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
         ?.__quark_index,
-      log: (e: Event) => console.log("QUARK_LOG:", e),
-      error: (e: Event) => console.error("QUARK_ERROR:", e),
+      log: (e: Event) => LOGGER.info("QUARK_LOG:", e),
+      error: (e: Event) => LOGGER.error("QUARK_ERROR:", e),
       preventDefault: (e: Event) => e.preventDefault(),
       stopPropagation: (e: Event) => e.stopPropagation(),
       dangerousHtml: (x: string) => x,

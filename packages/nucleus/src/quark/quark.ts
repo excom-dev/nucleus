@@ -11,6 +11,7 @@ import type {
   ContextFieldValue,
   ContextSheet,
 } from "./types";
+import { LOGGER } from "../common";
 
 const reduceAST = (_obj: any): AST | AST[] | string => {
   const obj = JSON.parse(JSON.stringify(_obj));
@@ -110,7 +111,7 @@ const getQuarkPlainText = (sheet: string) => {
 
 const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   const rules = parse(plain ?? "", options?.variables || {});
-  console.log("rules", rules);
+  LOGGER.info("rules", rules);
   if (rules) {
     const cb = runQuark.bind(null, { rules, host, plain, hash, options });
     // const debouncedQuark = debounce(15, cb);

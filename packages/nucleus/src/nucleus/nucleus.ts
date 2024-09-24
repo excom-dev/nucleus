@@ -1,4 +1,4 @@
-import { camelToDash, dashToCamel, isPrimitive } from "../common";
+import { camelToDash, dashToCamel, isPrimitive, LOGGER } from "../common";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import type {
@@ -93,7 +93,7 @@ export class Nucleus extends HTMLElement {
       if (ENV === "development") {
         const dummyElement = document.createElement("div");
         if (propName in dummyElement) {
-          console.warn(
+          LOGGER.warn(
             `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
           );
         }

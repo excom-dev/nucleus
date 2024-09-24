@@ -1,23 +1,31 @@
-import { EmitArgs, Nuke } from "../../nucleus";
+import { Nuke } from "../../nucleus";
 import * as pathval from "pathval";
+import { headersToEntries } from "../../common";
 
 export const SuperForm = Nuke({
   tag: "super-form",
   props: {
-    payload: "object",
-    loading: "boolean",
-    success: "boolean",
-    error: "string",
-    submitEvent: "string",
-    response: "object",
-    responsePromise: "object",
-    // native form attrs
+    // user-controlled (reflect to native form)
     action: "string",
     method: "string",
     enctype: "string",
     target: "string",
     autocomplete: "string",
     novalidate: "boolean",
+    // user-controlled (custom)
+    redirectBehavior: "string",
+    submitEvent: "string",
+    nocache: "boolean",
+
+    // exposed state
+    loading: "boolean",
+    success: "boolean",
+    error: "boolean",
+    data: "object",
+
+    // internal state
+    fetchArgs: "object",
+    responsePromise: "object",
   },
   mirror: {
     tag: "form",
@@ -40,8 +48,8 @@ export const SuperForm = Nuke({
     // e.stopPropagation();
     const form = e.target as HTMLFormElement;
     const superForm = e.currentTarget;
-    const payload = new FormData(form);
-    const formEntries = [...payload.entries()];
+    const fetchArgs = new FormData(form);
+    const formEntries = [...fetchArgs.entries()];
     const formValues = {};
     formEntries.forEach(([key, value]) => {
       pathval.setPathValue(formValues, key, value);
@@ -49,63 +57,110 @@ export const SuperForm = Nuke({
     return {
       emit: [
         "super-form-submit",
-        { detail: formValues, bubbles: true, composed: true, cancelable: true },
+        {
+          detail: {
+            method: superForm.method ?? "POST",
+            headers: {
+              "Cache-Control": superForm.nocache ? "no-cache" : "default",
+              "Content-Type": "application/json",
+            },
+            body: formValues,
+          },
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+        },
       ],
     };
   })
+  // TODO this element is 80% similar to data-fetcher. Should super-form extend data-fetcher?
   .onEventDefault("super-form-submit", ({ detail }) => ({
     loading: true,
     success: false,
-    error: null,
-    payload: detail,
+    error: false,
+    fetchArgs: detail,
   }))
   .onPropSet(
-    ["loading", "payload"],
-    ({ loading, action, method, payload }) =>
+    ["loading", "fetchArgs"],
+    ({ loading, action, fetchArgs }) =>
       loading &&
-      payload &&
+      fetchArgs &&
       action && {
         responsePromise: fetch(action, {
-          method: method ?? "POST",
-          body: JSON.stringify(payload),
+          ...fetchArgs,
+          body: JSON.stringify(fetchArgs.body),
         }),
       }
   )
-  .onPropSet("responsePromise", async ({ responsePromise }) => {
+  .onPropSet(
+    "responsePromise",
+    async ({ redirectBehavior, responsePromise }) => {
+      try {
+        const response = await (responsePromise as Promise<Response>);
+        if (redirectBehavior && response.redirected) {
+          // TODO untested block, need max redirect count
+          if (redirectBehavior === "fetch") {
+            return {
+              responsePromise: fetch(response.url),
+            };
+          } else if (redirectBehavior === "navigate") {
+            window.location.href = response.url;
+          }
+        } else {
+          return {
+            emit: ["super-form-response", { detail: response }],
+          };
+        }
+      } catch (error) {
+        return { emit: ["super-form-error", { detail: { message: error.message, stack: error.stack } }] };
+      }
+    }
+  )
+  .onEventDefault("super-form-response", async ({ detail }) => {
     try {
-      const response = await (responsePromise as Promise<Response>);
       return {
         emit: [
-          "super-form-success",
+          detail.status >= 400 ? "super-form-error" : "super-form-success",
           {
-            detail: response.headers
-              .get("content-type")
-              ?.includes("application/json")
-              ? await response.json()
-              : await response.text(),
+            detail: {
+              bodyUsed: detail.bodyUsed,
+              headers: headersToEntries(detail.headers),
+              ok: detail.ok,
+              redirected: detail.redirected,
+              status: detail.status,
+              statusText: detail.statusText,
+              type: detail.type,
+              url: detail.url,
+              body: detail.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await detail.json()
+                : await detail.text(),
+            },
           },
         ],
       };
     } catch (error) {
-      return { emit: ["super-form-error", { detail: error }] };
+      return { emit: ["super-form-error", { detail: { message: error.message, stack: error.stack } }] };
     }
   })
   .onEventDefault("super-form-success", ({ detail }) => ({
     loading: false,
     success: true,
-    error: null,
-    response: detail,
+    error: false,
+    data: detail,
   }))
   .onEventDefault("super-form-error", ({ detail }) => ({
     loading: false,
     success: false,
-    error: detail,
+    error: true,
+    data: detail,
   }));
 
 function submit() {
   return {
     mirror: {
-      submit: []
+      submit: [],
     },
   };
 }
@@ -117,9 +172,13 @@ function submit() {
 //       ![success]
 //       ![error]
 //       [responsePromise]
-//           (success)
-//               [success]
-//               ![loading]
-//           (error)
-//               [error]
-//               ![loading]
+//           (response)
+//               (success)
+//                   [success]
+//                   ![loading]
+//               (error)
+//                   [error]
+//                   ![loading]
+//            (error)
+//                [error]
+//                ![loading]
