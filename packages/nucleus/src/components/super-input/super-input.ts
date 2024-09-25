@@ -1,6 +1,6 @@
 import { Nuke, NEvent, ReturnState } from "../../nucleus";
 
-// TODO change this library for something faster.
+// TODO swap this library to something lighter.
 import {
   templateParser,
   templateFormatter,

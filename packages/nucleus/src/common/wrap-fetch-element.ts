@@ -1,0 +1,103 @@
+import { headersToEntries } from "./index";
+
+export const wrapFetchElement = (element: any) => {
+  element
+    .onEventDefault(`${element.config.tag}-submit`, ({ detail }) => ({
+      loading: true,
+      success: false,
+      error: false,
+      fetchArgs: detail,
+    }))
+    .onPropSet(
+      ["loading", "action", "fetchArgs"],
+      ({ loading, action, fetchArgs, responsePromise }) =>
+        // TODO: still need to consider scenario where request is changed and need to abort previous request
+        // Currently, if a new request is made before the previous one is resolved, the new one will be ignored
+        loading &&
+        action &&
+        fetchArgs &&
+        !responsePromise && {
+          responsePromise: fetch(action, {
+            ...fetchArgs,
+            ...(fetchArgs.body && { body: JSON.stringify(fetchArgs.body) }),
+          }),
+        }
+    )
+    .onPropSet("responsePromise", async ({ responsePromise }) => {
+      try {
+        const response = await (responsePromise as Promise<Response>);
+        return {
+          emit: [`${element.config.tag}-response`, { detail: response }],
+          responsePromise: null,
+          fetchArgs: null,
+        };
+      } catch (error) {
+        return {
+          emit: [
+            `${element.config.tag}-error`,
+            { detail: { message: error.message, stack: error.stack } },
+          ],
+          responsePromise: null,
+          fetchArgs: null,
+        };
+      }
+    })
+    .onEventDefault(`${element.config.tag}-response`, async ({ detail }) => {
+      try {
+        return {
+          emit: [
+            detail.status >= 400
+              ? `${element.config.tag}-error`
+              : `${element.config.tag}-success`,
+            {
+              detail: {
+                bodyUsed: detail.bodyUsed,
+                headers: headersToEntries(detail.headers),
+                ok: detail.ok,
+                redirected: detail.redirected,
+                status: detail.status,
+                statusText: detail.statusText,
+                type: detail.type,
+                url: detail.url,
+                body: detail.headers
+                  .get("content-type")
+                  ?.includes("application/json")
+                  ? await detail.json()
+                  : await detail.text(),
+              },
+            },
+          ],
+        };
+      } catch (error) {
+        return {
+          emit: [
+            `${element.config.tag}-error`,
+            { detail: { message: error.message, stack: error.stack } },
+          ],
+        };
+      }
+    })
+    .onEventDefault(`${element.config.tag}-success`, ({ detail, target }) => {
+      if (target.navigateSuccess) {
+        window.location.href = target.navigateSuccess;
+      }
+      return {
+        loading: false,
+        success: true,
+        error: false,
+        data: detail,
+      };
+    })
+    .onEventDefault(`${element.config.tag}-error`, ({ detail, target }) => {
+      if (target.navigateError) {
+        window.location.href = target.navigateError;
+      }
+      return {
+        loading: false,
+        success: false,
+        error: true,
+        data: detail,
+      };
+    });
+  return element;
+};

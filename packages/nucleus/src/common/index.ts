@@ -1,13 +1,14 @@
+export * from "./wrap-fetch-element";
+
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
   ["string", "number", "boolean", "tokens"].includes(value);
 
 export const dashToCamel = (str: string): string =>
-    str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+  str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
 
 export const camelToDash = (str: string): string =>
-    str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
-
+  str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 
 const TEMPLATES: { [templateRef: string]: Promise<HTMLElement> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};
@@ -25,9 +26,7 @@ export const resolveResource = async (resourceId: string) => {
     }
     return RESOURCES[resourceId];
   } else {
-    return (
-      document.querySelector(resourceId)?.textContent ?? ""
-    );
+    return document.querySelector(resourceId)?.textContent ?? "";
   }
 };
 
@@ -35,8 +34,8 @@ const fetchTemplate = async (templateRef: string) => {
   const html = await fetchResource(templateRef);
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, "text/html");
-  return doc.body
-}
+  return doc.body;
+};
 
 export const resolveTemplate = async (templateRef: string) => {
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
@@ -46,31 +45,32 @@ export const resolveTemplate = async (templateRef: string) => {
     return TEMPLATES[templateRef];
   } else {
     return (
-      (document.querySelector(templateRef) as HTMLTemplateElement)?.content ?? ""
+      (document.querySelector(templateRef) as HTMLTemplateElement)?.content ??
+      ""
     );
   }
 };
 
 export const headersToEntries = (headers: Headers) => {
-  const entries = [];
+  const entries: [string, string][] = [];
   headers.forEach((value, key) => {
     entries.push([key, value]);
   });
   return entries;
-}
+};
 
 export const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL;
 export const LOGGER = {
   info: (...args) => {
-    if (LOG_LEVEL >= 4) console.log("NUCLEUS INFO: ", ...args)
+    if (LOG_LEVEL >= 4) console.log("NUCLEUS INFO: ", ...args);
   },
   debug: (...args) => {
-    if (LOG_LEVEL >= 3) console.log("NUCLEUS DEBUG: ", ...args)
+    if (LOG_LEVEL >= 3) console.log("NUCLEUS DEBUG: ", ...args);
   },
   warn: (...args) => {
-    if (LOG_LEVEL >= 2) console.warn("NUCLEUS WARNING: ", ...args)
+    if (LOG_LEVEL >= 2) console.warn("NUCLEUS WARNING: ", ...args);
   },
   error: (...args) => {
-    if (LOG_LEVEL >= 1) console.error("NUCLEUS ERROR: ", ...args)
-  }
-}
+    if (LOG_LEVEL >= 1) console.error("NUCLEUS ERROR: ", ...args);
+  },
+};

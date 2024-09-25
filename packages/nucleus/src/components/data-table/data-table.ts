@@ -1,6 +1,5 @@
 import { Nuke } from "../../nucleus";
 import type { DataTh } from "./data-th";
-import "./data-table.css";
 
 type TDataThElement = ReturnType<(typeof DataTh)["create"]>;
 

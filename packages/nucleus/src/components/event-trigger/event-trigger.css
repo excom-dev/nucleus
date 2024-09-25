@@ -2,7 +2,6 @@ event-trigger:not(.unstyled) {
   appearance: auto;
   writing-mode: horizontal-tb !important;
   text-rendering: auto;
-  color: buttontext;
   letter-spacing: normal;
   word-spacing: normal;
   line-height: normal;
@@ -14,7 +13,6 @@ event-trigger:not(.unstyled) {
   align-items: flex-start;
   cursor: pointer;
   box-sizing: border-box;
-  background-color: buttonface;
   margin: 0em;
   padding: 1px 6px;
   border-width: 2px;

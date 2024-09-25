@@ -1,5 +1,4 @@
 import { Nuke } from "../../nucleus";
-import "./event-trigger.css";
 
 export const EventTrigger = Nuke({
   tag: "event-trigger",
