@@ -1,22 +1,46 @@
-import { Nuke } from "../../nucleus";
+import { Nuke, functionalMutator } from "../../nucleus";
+import "./close-watcher-polyfill.js";
 
 export const ContentDrawer = Nuke({
   tag: "content-drawer",
   props: {
     open: "boolean",
     direction: "string",
+    watcher: "object",
+    handleDocumentClick: "object",
+    handleClose: "object",
   },
 })
-  // when drawer is connected but no direction is set, assume right and calculate variables
-  .onConnected(
-    ({ direction }) =>
-      !direction && {
-        emit: ["content-drawer-calc-size"],
-      }
-  )
-  .onPropSet("direction", () => ({
-    emit: ["content-drawer-calc-size"],
+  .onConstructed((el) => ({
+    handleDocumentClick: functionalMutator((e) => {
+      return (
+        el.open &&
+        !el.contains(e.target) && {
+          open: false,
+        }
+      );
+    }).bind(el),
+    handleClose: functionalMutator(() => {
+      return {
+        open: false,
+      };
+    }).bind(el),
   }))
+  .onDisconnected(destroyWatchers)
+  .onPropUnset("open", destroyWatchers)
+  .onPropSet("open", ({ watcher, handleClose, handleDocumentClick }) => {
+    // click on document outside of drawer
+    document.body.removeEventListener("mouseup", handleDocumentClick);
+    document.body.addEventListener("mouseup", handleDocumentClick);
+    if (!watcher) {
+      // escape keys and other escape inputs
+      const newWatcher = new CloseWatcher();
+      newWatcher.addEventListener("close", handleClose);
+      return {
+        watcher: newWatcher,
+      };
+    }
+  })
   .onEvent("content-drawer-close", (e) => {
     e.stopPropagation();
     return {
@@ -34,14 +58,17 @@ export const ContentDrawer = Nuke({
     return {
       open: !e.currentTarget.open,
     };
-  })
-  .onEventDefault("content-drawer-calc-size", (e) => {
-    const { direction, clientWidth, clientHeight } = e.target;
-    const topBottom = ["top", "bottom"].includes(direction || "right");
-    return {
-      style: {
-        [topBottom ? "--content-drawer-height" : "--content-drawer-width"]:
-          topBottom ? clientHeight + "px" : clientWidth + "px",
-      },
-    };
   });
+
+function destroyWatchers({ watcher, handleClose, handleDocumentClick }) {
+  // clean up document event listener
+  document.body.removeEventListener("mouseup", handleDocumentClick);
+  if (watcher) {
+    // closewatcher
+    watcher.removeEventListener("close", handleClose);
+    watcher.destroy();
+    return {
+      watcher: null,
+    };
+  }
+}

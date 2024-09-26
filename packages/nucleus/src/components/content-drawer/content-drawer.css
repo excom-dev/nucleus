@@ -1,51 +1,92 @@
-.content-drawer-container {
-    position: relative;
-    overflow: hidden;
+*:has(> content-drawer:not(.unstyled)) {
+  position: relative;
+  overflow: hidden;
 }
 
 content-drawer:not(.unstyled) {
-    display: block;
-    position: absolute;
-}
+  display: block;
+  position: absolute;
+  z-index: 3;
 
-/* right */
-content-drawer:not(.unstyled):not([direction]),
-content-drawer:not(.unstyled)[direction="right"] {
-    right: calc(-1 * var(--content-drawer-width));
+  /* right */
+  &:not([direction]),
+  &[direction="right"] {
     top: 0;
-    transition: right 0.3s ease-in-out;
-}
-content-drawer:not(.unstyled):not([direction])[open],
-content-drawer:not(.unstyled)[direction="right"][open] {
     right: 0;
-}
+    height: 100%;
+    transition: transform 0.3s ease-in-out;
+    &[open] {
+      transform: translateX(0);
+    }
+    &:not([open]) {
+      transform: translateX(100%);
+    }
+  }
 
-/* left */
-content-drawer:not(.unstyled)[direction="left"] {
-    left: calc(-1 * var(--content-drawer-width));
+  /* left */
+  &[direction="left"] {
     top: 0;
-    transition: left 0.3s ease-in-out;
-}
-content-drawer:not(.unstyled)[direction="left"][open] {
     left: 0;
-}
+    height: 100%;
+    transition: transform 0.3s ease-in-out;
+    &[open] {
+      transform: translateX(0);
+    }
+    &:not([open]) {
+      transform: translateX(-100%);
+    }
+  }
 
-/* top */
-content-drawer:not(.unstyled)[direction="top"] {
-    top: calc(-1 * var(--content-drawer-height));
-    left: 0;
-    transition: top 0.3s ease-in-out;
-}
-content-drawer:not(.unstyled)[direction="top"][open] {
+  /* top */
+  &[direction="top"] {
     top: 0;
-}
-
-/* bottom */
-content-drawer:not(.unstyled)[direction="bottom"] {
-    bottom: calc(-1 * var(--content-drawer-height));
     left: 0;
-    transition: bottom 0.3s ease-in-out;
-}
-content-drawer:not(.unstyled)[direction="bottom"][open] {
+    width: 100%;
+    transition: transform 0.3s ease-in-out;
+    &[open] {
+      top: 0;
+    }
+    &[open] {
+      transform: translateY(0);
+    }
+    &:not([open]) {
+      transform: translateY(-100%);
+    }
+  }
+
+  /* bottom */
+  &[direction="bottom"] {
     bottom: 0;
+    left: 0;
+    width: 100%;
+    transition: transform 0.3s ease-in-out;
+    &[open] {
+      transform: translateY(0);
+    }
+    &:not([open]) {
+      transform: translateY(100%);
+    }
+  }
+
+  & + content-drawer-overlay {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    background-color: #000;
+    opacity: 0;
+    transition: opacity .3s ease-in-out, display .3s allow-discrete;
+  }
+
+  &[open] + content-drawer-overlay {
+    opacity: .15;
+    display: block;
+    @starting-style {
+        opacity: 0;
+    }
+  }
+
 }

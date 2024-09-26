@@ -5,7 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   server: {
-    port: 3000, // must be a port other than 5173
+    port: 3001, // must be a port other than 5173
     host: true,
     watch: {
       usePolling: true,
