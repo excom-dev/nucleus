@@ -1,4 +1,5 @@
 export * from "./wrap-fetch-element";
+export * from "./wrap-template-element";
 
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore

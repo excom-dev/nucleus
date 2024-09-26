@@ -21,6 +21,7 @@ export const TemplateInclude = Nuke({
         loading: true,
         success: false,
         error: null,
+        templatePromise: null,
       }
   )
   .onPropSet("loading", async ({ templateRef }) => ({
@@ -32,8 +33,10 @@ export const TemplateInclude = Nuke({
       return {
         loading: false,
         success: true,
-        replaceChildren: [
-          ...(content.cloneNode(true) as HTMLTemplateElement).children,
+        templatePromise: null,
+        emit: [
+          "template-include-insert",
+          { detail: [...(content.cloneNode(true) as HTMLTemplateElement).children] },
         ],
       };
     } catch (e: any) {
@@ -41,6 +44,12 @@ export const TemplateInclude = Nuke({
         error: e.message,
         success: false,
         loading: false,
+        templatePromise: null,
       };
     }
+  })
+  .onEventDefault("template-include-insert", ({ detail }) => {
+    return {
+      replaceChildren: detail,
+    };
   });
