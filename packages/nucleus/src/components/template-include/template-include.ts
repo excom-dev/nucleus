@@ -10,6 +10,7 @@ export const TemplateInclude = Nuke({
     success: "boolean",
     loading: "boolean",
     error: "string",
+    templatePromise: "object",
   },
 })
   .onPropSet(
@@ -22,9 +23,12 @@ export const TemplateInclude = Nuke({
         error: null,
       }
   )
-  .onPropSet("loading", async ({ templateRef }) => {
+  .onPropSet("loading", async ({ templateRef }) => ({
+    templatePromise: resolveTemplate(templateRef!),
+  }))
+  .onPropSet("templatePromise", async ({ templatePromise }) => {
     try {
-      const content = await resolveTemplate(templateRef!);
+      const content = await templatePromise;
       return {
         loading: false,
         success: true,
@@ -35,6 +39,7 @@ export const TemplateInclude = Nuke({
     } catch (e: any) {
       return {
         error: e.message,
+        success: false,
         loading: false,
       };
     }
