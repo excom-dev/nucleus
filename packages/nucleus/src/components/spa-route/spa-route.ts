@@ -1,22 +1,31 @@
-import { functionalMutator } from "../../nucleus";
-import { TemplateInclude } from "../template-include";
+import { functionalMutator, Nuke } from "../../nucleus";
 import { router } from "./router";
+import { wrapTemplateElement, Transition } from "../../common";
 
-const activateCb = TemplateInclude.onPropSetCallbacks.templateRef[0];
+Transition.init();
 
-export const SpaRoute = TemplateInclude.extend({
-  tag: "spa-route",
-  props: {
-    ...TemplateInclude.config.props,
-    route: "string",
-    activeUrl: "string",
-    resetBackScroll: "boolean",
-    preserveForwardScroll: "boolean",
-    wentBack: "boolean",
-  },
-})
-  .onConstructed((el) => {
-    el.routeChanged = functionalMutator(({ match, back }) => ({
+export const SpaRoute = wrapTemplateElement(
+  Nuke({
+    tag: "spa-route",
+    props: {
+      templateRef: "string",
+      success: "boolean",
+      loading: "boolean",
+      error: "string",
+      route: "string",
+      activeUrl: "string",
+      noTransition: "boolean",
+      resetBackScroll: "boolean",
+      preserveForwardScroll: "boolean",
+      wentBack: "boolean",
+      routeChanged: "object",
+      router: "object",
+      templatePromise: "object",
+    },
+  })
+)
+  .onConstructed((el) => ({
+    routeChanged: functionalMutator(({ match, back }) => ({
       activeUrl: !!match
         ? location.pathname + location.search + location.hash
         : null,
@@ -24,31 +33,62 @@ export const SpaRoute = TemplateInclude.extend({
       emit: !!match
         ? [!!back ? "navigated-back" : "navigated-forward"]
         : undefined,
-    })).bind(el);
-  })
+    })).bind(el),
+    router,
+  }))
   .onPropSet("route", ({ route, routeChanged, templateRef }) => {
     router.on(route!, routeChanged!);
     return !templateRef && { templateRef: route };
   })
-  // TODO: not a huge fan of this design...
-  // this reassigns the callback to a different property
-  .offPropSet("templateRef", activateCb)
-  .onPropSet("activeUrl", activateCb)
-  .onPropUnset("activeUrl", () => ({
-    replaceChildren: [],
-  }))
   .onPropSet(
-    "success",
-    ({ wentBack, resetBackScroll, preserveForwardScroll }) => {
-      console.log(
-        { wentBack, resetBackScroll, preserveForwardScroll },
-        history.state
+    "activeUrl",
+    ({ templateRef, loading }) =>
+      templateRef &&
+      !loading && {
+        loading: true,
+        success: false,
+        error: null,
+        templatePromise: null,
+      }
+  )
+  .onPropUnset("activeUrl", (el) => {
+    Transition.queue("unrender", () => el.replaceChildren());
+    return {
+      success: false,
+      loading: false,
+      error: null,
+    };
+  })
+  .onEvent("spa-route-insert", async (e) => {
+    const { currentTarget, detail } = e;
+    if (Transition.firstLoad) {
+      Transition.firstLoad = false;
+    } else {
+      e.preventDefault();
+      const transition = await Transition.queue(
+        "render",
+        () => currentTarget.replaceChildren(...detail),
+        { skipTransition: currentTarget.noTransition }
       );
-      if (wentBack && !resetBackScroll) {
-        window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
-      }
-      if (!wentBack && !preserveForwardScroll) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+      return {
+        emit: [
+          "spa-route-transition",
+          {
+            detail: {
+              transition,
+              router: currentTarget.router,
+            },
+          },
+        ],
+      };
     }
-  );
+  })
+  .onPropSet("success", (el) => {
+    const { wentBack, resetBackScroll, preserveForwardScroll } = el;
+    if (wentBack && !resetBackScroll) {
+      window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
+    }
+    if (!wentBack && !preserveForwardScroll) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  });

@@ -93,7 +93,7 @@ export function functionalMutator<
 export const processStateMutation = <El extends Nucleus>(
   element: El,
   obj: PossibleSubState<El>,
-  _parent: El
+  _parent?: El
 ): void => {
   if (isPojo(obj)) {
     const props = obj as SubState<El>;

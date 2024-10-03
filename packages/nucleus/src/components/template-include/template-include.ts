@@ -1,18 +1,17 @@
 import { Nuke } from "../../nucleus";
-// import "sass"
-// import '../../styles/pokemon-demo.module.scss';
-import { resolveTemplate } from "../../common";
+import { wrapTemplateElement } from "../../common";
 
-export const TemplateInclude = Nuke({
-  tag: "template-include",
-  props: {
-    templateRef: "string",
-    success: "boolean",
-    loading: "boolean",
-    error: "string",
-  },
-})
-  .onPropSet(
+export const TemplateInclude = wrapTemplateElement(
+  Nuke({
+    tag: "template-include",
+    props: {
+      templateRef: "string",
+      success: "boolean",
+      loading: "boolean",
+      error: "string",
+      templatePromise: "object",
+    },
+  }).onPropSet(
     "templateRef",
     ({ templateRef, loading }) =>
       templateRef &&
@@ -20,22 +19,7 @@ export const TemplateInclude = Nuke({
         loading: true,
         success: false,
         error: null,
+        templatePromise: null,
       }
   )
-  .onPropSet("loading", async ({ templateRef }) => {
-    try {
-      const content = await resolveTemplate(templateRef!);
-      return {
-        loading: false,
-        success: true,
-        replaceChildren: [
-          ...(content.cloneNode(true) as HTMLTemplateElement).children,
-        ],
-      };
-    } catch (e: any) {
-      return {
-        error: e.message,
-        loading: false,
-      };
-    }
-  });
+);
