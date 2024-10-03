@@ -186,13 +186,14 @@ export const Nuke = <
     static onEvent(names: string | string[], fn: EventCb<CustomElement>) {
       pushPropCallback(this.onEventCallbacks, names, (async (e) => {
         const returnedMutation = fn(e);
+        const { currentTarget } = e;
         const stateMutation = (
           returnedMutation?.constructor.name === "Promise"
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
         if (stateMutation)
-          processStateMutation((e.currentTarget as CustomElement), stateMutation as any);
+          processStateMutation((currentTarget as CustomElement), stateMutation as any);
       }) as EventCb<CustomElement>);
       return this;
     }

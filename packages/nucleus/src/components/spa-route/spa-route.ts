@@ -1,65 +1,29 @@
-import { functionalMutator } from "../../nucleus";
-import { TemplateInclude } from "../template-include";
+import { functionalMutator, Nuke } from "../../nucleus";
 import { router } from "./router";
+import { wrapTemplateElement, Transition } from "../../common";
 
-const activateCb = TemplateInclude.onPropSetCallbacks.templateRef[0];
+Transition.init();
 
-const Transition = {
-  firstLoad: true,
-  unrender: null,
-  render: null,
-  queue: (step, callback) => {
-    Transition[step] = callback;
-    if (Transition.render && Transition.unrender) {
-      const { unrender, render } = Transition;
-      const tsn = transitionHelper({
-        updateDOM() {
-          unrender();
-          render();
-        },
-      });
-      Transition.unrender = null;
-      Transition.render = null;
-      return tsn.ready.then(() => {
-        const x = innerWidth / 2;
-        const y = innerHeight / 2;
-        const endRadius = Math.hypot(
-          Math.max(x, innerWidth - x),
-          Math.max(y, innerHeight - y)
-        );
-        document.documentElement.animate(
-          [
-            { clipPath: `circle(0 at ${x}px ${y}px)` },
-            { clipPath: `circle(${endRadius}px at ${x}px ${y}px)` },
-          ],
-          {
-            duration: 500,
-            easing: "ease-in",
-            pseudoElement: "::view-transition-new(root)",
-          }
-        );
-      });
-    }
-  },
-};
-
-export const SpaRoute = TemplateInclude.extend({
-  tag: "spa-route",
-  props: {
-    templateRef: "string",
-    success: "boolean",
-    loading: "boolean",
-    error: "string",
-    route: "string",
-    activeUrl: "string",
-    resetBackScroll: "boolean",
-    preserveForwardScroll: "boolean",
-    wentBack: "boolean",
-    routeChanged: "object",
-    router: "object",
-    templatePromise: "object",
-  },
-})
+export const SpaRoute = wrapTemplateElement(
+  Nuke({
+    tag: "spa-route",
+    props: {
+      templateRef: "string",
+      success: "boolean",
+      loading: "boolean",
+      error: "string",
+      route: "string",
+      activeUrl: "string",
+      noTransition: "boolean",
+      resetBackScroll: "boolean",
+      preserveForwardScroll: "boolean",
+      wentBack: "boolean",
+      routeChanged: "object",
+      router: "object",
+      templatePromise: "object",
+    },
+  })
+)
   .onConstructed((el) => ({
     routeChanged: functionalMutator(({ match, back }) => ({
       activeUrl: !!match
@@ -76,10 +40,17 @@ export const SpaRoute = TemplateInclude.extend({
     router.on(route!, routeChanged!);
     return !templateRef && { templateRef: route };
   })
-  // TODO: not a huge fan of this design...
-  // this reassigns the callback to a different property
-  .offPropSet("templateRef", activateCb)
-  .onPropSet("activeUrl", activateCb)
+  .onPropSet(
+    "activeUrl",
+    ({ templateRef, loading }) =>
+      templateRef &&
+      !loading && {
+        loading: true,
+        success: false,
+        error: null,
+        templatePromise: null,
+      }
+  )
   .onPropUnset("activeUrl", (el) => {
     Transition.queue("unrender", () => el.replaceChildren());
     return {
@@ -88,15 +59,28 @@ export const SpaRoute = TemplateInclude.extend({
       error: null,
     };
   })
-  .onEvent("template-include-insert", async (e) => {
+  .onEvent("spa-route-insert", async (e) => {
     const { currentTarget, detail } = e;
     if (Transition.firstLoad) {
       Transition.firstLoad = false;
     } else {
       e.preventDefault();
-      Transition.queue("render", () =>
-        currentTarget.replaceChildren(...detail)
+      const transition = await Transition.queue(
+        "render",
+        () => currentTarget.replaceChildren(...detail),
+        { skipTransition: currentTarget.noTransition }
       );
+      return {
+        emit: [
+          "spa-route-transition",
+          {
+            detail: {
+              transition,
+              router: currentTarget.router,
+            },
+          },
+        ],
+      };
     }
   })
   .onPropSet("success", (el) => {
@@ -108,34 +92,3 @@ export const SpaRoute = TemplateInclude.extend({
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   });
-
-function transitionHelper({
-  skipTransition = false,
-  classNames = "",
-  updateDOM,
-}) {
-  if (skipTransition || !document.startViewTransition) {
-    const updateCallbackDone = Promise.resolve(updateDOM()).then(
-      () => undefined
-    );
-
-    return {
-      ready: Promise.reject(Error("View transitions unsupported")),
-      domUpdated: updateCallbackDone,
-      updateCallbackDone,
-      finished: updateCallbackDone,
-    };
-  }
-
-  const classNamesArray = classNames.split(/\s+/g).filter(Boolean);
-
-  document.documentElement.classList.add(...classNamesArray);
-
-  const transition = document.startViewTransition(updateDOM);
-
-  transition.finished.finally(() =>
-    document.documentElement.classList.remove(...classNamesArray)
-  );
-
-  return transition;
-}
