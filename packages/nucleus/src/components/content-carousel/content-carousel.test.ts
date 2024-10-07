@@ -1,0 +1,77 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, beforeEach } from "vitest";
+import "./define";
+
+describe("content-carousel-slide", () => {
+  it("has active boolean", () => {
+    document.body.innerHTML = `<content-carousel-slide></content-carousel-slide>`;
+    const slide = document.querySelector("content-carousel-slide");
+    expect(slide.active).to.be.false;
+    slide.setAttribute("active", "");
+    expect(slide.active).to.be.true;
+  });
+});
+
+describe("content-carousel", () => {
+  it("defaults to first slide if no slides are active", async () => {
+    document.body.innerHTML = `
+      <content-carousel>
+        <content-carousel-slide></content-carousel-slide>
+        <content-carousel-slide></content-carousel-slide>
+      </content-carousel>
+    `;
+    const carousel = document.querySelector("content-carousel");
+    const firstSlide = carousel.querySelector("content-carousel-slide");
+    expect(carousel.activeSlide).to.equal(firstSlide);
+  });
+
+  it("auto-plays", async () => {
+    document.body.innerHTML = `
+      <content-carousel auto-play="0.1">
+        <content-carousel-slide></content-carousel-slide>
+        <content-carousel-slide></content-carousel-slide>
+      </content-carousel>
+    `;
+    const carousel = document.querySelector("content-carousel");
+    const firstSlide = carousel.activeSlide;
+    await new Promise((r) => setTimeout(r, 150));
+    const secondSlide = carousel.activeSlide;
+    expect(firstSlide?.localName).to.equal("content-carousel-slide");
+    expect(secondSlide?.localName).to.equal("content-carousel-slide");
+    expect(secondSlide).not.to.equal(firstSlide);
+  });
+
+  it("navigates", () => {
+    document.body.innerHTML = `
+      <content-carousel>
+        <content-carousel-slide></content-carousel-slide>
+        <content-carousel-slide active></content-carousel-slide>
+        <content-carousel-slide></content-carousel-slide>
+      </content-carousel>
+    `;
+    const carousel = document.querySelector("content-carousel");
+    const secondSlide = carousel.activeSlide;
+    carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
+    expect(secondSlide.active).to.be.false;
+    expect(carousel.activeSlide).not.to.equal(secondSlide);
+    expect(secondSlide.nextElementSibling.active).to.be.true;
+    carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
+    expect(secondSlide.active).to.be.true;
+  });
+
+  it("stops auto-play on manual navigation", async () => {
+    document.body.innerHTML = `
+      <content-carousel auto-play="0.1">
+        <content-carousel-slide></content-carousel-slide>
+        <content-carousel-slide></content-carousel-slide>
+      </content-carousel>
+    `;
+    const carousel = document.querySelector("content-carousel");
+    const firstSlide = carousel.activeSlide;
+    carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
+    await new Promise((r) => setTimeout(r, 150));
+    const secondSlide = carousel.activeSlide;
+    expect(secondSlide).not.to.equal(firstSlide);
+    expect(carousel.autoPlayStopped).to.be.true;
+  });
+});

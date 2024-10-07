@@ -10,6 +10,7 @@ const CONFIG = {
   tag: "content-carousel",
   props: {
     autoPlay: "number",
+    autoPlayStopped: "boolean",
     lastMove: "string",
     slideAnimation: "string",
     activeSlide: "element",
@@ -29,25 +30,35 @@ export const ContentCarousel = Nuke<
   })
   .onConnected((self) => {
     // default to first slide if no slides are active
-    return {
-      activeSlide: (self.querySelector("content-carousel-slide[active]") ||
-        self.querySelector("content-carousel-slide")) as TContentCarouselSlide,
-    };
+    // this is a total hack. not recommended. need to create a native solution, like in prop config
+    // or a lifecycle handler
+    Object.defineProperty(self, "activeSlide", {
+      get: () =>
+        (self.querySelector("content-carousel-slide[active]") ||
+          self.querySelector(
+            "content-carousel-slide"
+          )) as TContentCarouselSlide,
+    });
   })
-  .onPropChanged("autoPlay", ({ autoPlay, autoPlayInterval, intervalCallback }, { oldValue }) => {
-    if (oldValue && autoPlayInterval) {
-      clearInterval(autoPlayInterval);
+  .onPropChanged(
+    "autoPlay",
+    ({ autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped }, { oldValue }) => {
+      if (oldValue && autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+      }
+      return {
+        autoPlayInterval:
+          autoPlay && !autoPlayStopped
+            ? setInterval(intervalCallback, autoPlay * 1000)
+            : null,
+      };
     }
+  )
+  .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
+    clearInterval(autoPlayInterval);
     return {
-      autoPlayInterval: autoPlay
-        ? setInterval(intervalCallback, autoPlay * 1000)
-        : null,
+      autoPlayInterval: null,
     };
-  })
-  .onPropSet("activeSlide", ({ activeSlide }, { oldValue }) => {
-    // must set using attribute since JS setter doesn't exist yet (slide is not yet connected)
-    activeSlide?.setAttribute?.("active", "");
-    oldValue?.removeAttribute("active");
   })
   .onEvent(
     [
@@ -59,15 +70,19 @@ export const ContentCarousel = Nuke<
       e.stopPropagation();
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";
+      const currentSlide = e.currentTarget?.activeSlide;
       const nextSlide = findSlide(
-        e.currentTarget?.activeSlide as TContentCarouselSlide,
+        currentSlide as TContentCarouselSlide,
         isBack
       );
+      nextSlide?.setAttribute?.("active", "");
+      currentSlide?.removeAttribute("active");
       return {
         lastMove: isBack ? "back" : "next",
-        activeSlide: nextSlide,
         // manual navigation of carousel stops auto-play
-        ...(isClick && e.currentTarget.autoPlay ? { autoPlay: null } : {}),
+        ...(isClick && e.currentTarget.autoPlay
+          ? { autoPlayStopped: true }
+          : {}),
       };
     }
   );

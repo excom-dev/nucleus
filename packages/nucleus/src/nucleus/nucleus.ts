@@ -15,7 +15,7 @@ import {
   attrToProp,
   isNullish,
   isPojo,
-  objToProps,
+  objToAttrs,
   setAttrFromProp,
   tc,
   isBuiltInElement,
@@ -66,6 +66,8 @@ export class Nucleus extends HTMLElement {
           set: (val) => {
             this.setProp(propName, val, propConfig);
           },
+          // TODO should end-users be able to override getters/setters?
+          configurable: true,
         });
         if (!isNullish(propConfig.defaultValue)) {
           // set default value but do not trigger prop callbacks
@@ -151,7 +153,7 @@ export class Nucleus extends HTMLElement {
   set data(value: Obj | undefined) {
     if (value) {
       this._data = value;
-      const props = objToProps(value, { prefix: "data-" });
+      const props = objToAttrs(value, { prefix: "data-" });
       Object.entries(props).forEach(([key, val]) => this.setAttr(key, val));
     }
   }

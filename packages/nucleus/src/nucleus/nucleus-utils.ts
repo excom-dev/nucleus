@@ -85,7 +85,7 @@ const bulkConvertVal = (val: unknown) => {
     : val === true
     ? ""
     : val === false
-    ? undefined
+    ? null
     : val + "";
 };
 
@@ -105,7 +105,7 @@ const bulkSetAttrs = (
   }
 };
 
-export const objToProps = (
+export const objToAttrs = (
   obj: Obj,
   options: {
     lowerCase?: boolean;
