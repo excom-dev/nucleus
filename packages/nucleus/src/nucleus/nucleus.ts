@@ -166,11 +166,11 @@ export class Nucleus extends HTMLElement {
     if (this._hasBeenConnected) {
       this._reconnectListeners();
     } else {
-      if (this._constructor.config.mirror) {
+      if (typeof this._constructor.config.mirror?.tag === "string") {
         // TODO constrain this node finding so that it grabs element only by tag name,
         // not full selector. This API should be used strictly for super-ing child elements.
         const mirror = this.root.querySelector(
-          this._constructor.config.mirror.tag as string
+          this._constructor.config.mirror.tag
         );
         if (mirror) {
           // @ts-ignore
@@ -286,6 +286,7 @@ export class Nucleus extends HTMLElement {
     // Disconnect all listeners to prevent memory leaks
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this, []);
+    // @ts-ignore
     [...Object.values(this._props), this.mirror]
       .filter(isBuiltInElement)
       .forEach((el) => {

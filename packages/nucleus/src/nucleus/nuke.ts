@@ -22,7 +22,7 @@ import type {
   PropConfig,
   ElementMap,
   HelperNucleusMirrorTag,
-  ReturnState
+  ReturnState,
 } from "./nucleus-types";
 import {
   cloneCbStruct,
@@ -46,7 +46,7 @@ export type NullFields<T> = {
   [P in keyof T]: null;
 };
 
-interface CEL {};
+interface CEL {}
 
 export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
 
@@ -56,7 +56,6 @@ export const Nuke = <
 >(
   config: CtrConfig
 ) => {
-
   type _PropTypeMap = PropTypeMap<CustomElement>;
   type Conf = typeof config;
   type P = Conf["props"];
@@ -188,12 +187,15 @@ export const Nuke = <
         const returnedMutation = fn(e);
         const { currentTarget } = e;
         const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
+          returnedMutation instanceof Promise
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
         if (stateMutation)
-          processStateMutation((currentTarget as CustomElement), stateMutation as any);
+          processStateMutation(
+            currentTarget as CustomElement,
+            stateMutation as any
+          );
       }) as EventCb<CustomElement>);
       return this;
     }
@@ -235,7 +237,7 @@ export const Nuke = <
       for (const fn of FunctionalElement.onConstructedCallbacks) {
         const returnedMutation = fn(this as unknown as CustomElement);
         const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
+          returnedMutation instanceof Promise
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
@@ -246,17 +248,14 @@ export const Nuke = <
       Object.entries(FunctionalElement.onEventCallbacks).forEach(
         ([eventName, handlers]) => {
           handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this, [
-              eventName,
-              fn as any,
-            ]);
+            CommonElement.addListener.apply(this, [eventName, fn as any]);
           });
         }
       );
       for (const fn of FunctionalElement.onConnectedCallbacks) {
         const returnedMutation = fn(this as unknown as CustomElement);
         const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
+          returnedMutation instanceof Promise
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
@@ -274,7 +273,7 @@ export const Nuke = <
           event
         );
         const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
+          returnedMutation instanceof Promise
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
@@ -387,7 +386,7 @@ export const Nuke = <
       for (const fn of FunctionalElement.onDisconnectedCallbacks) {
         const returnedMutation = fn(this as unknown as CustomElement);
         const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
+          returnedMutation instanceof Promise
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
