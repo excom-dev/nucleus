@@ -1,4 +1,4 @@
-import { Nuke } from "../../nucleus";
+import { Nuke, functionalMutator } from "../../nucleus";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
@@ -7,13 +7,18 @@ const CONFIG = {
     isOpen: "boolean",
     disappearAfter: "number",
     timeoutId: "number",
+    timeoutCallback: "object",
   },
 } as const;
 
-export const ActionSheet = Nuke<
-  { timeoutId: number | null },
-  typeof CONFIG
->(CONFIG)
+export const ActionSheet = Nuke<{ timeoutId: number | null }, typeof CONFIG>(
+  CONFIG
+)
+  .onConstructed((el) => ({
+    timeoutCallback: functionalMutator(() => ({
+      isOpen: false,
+    })).bind(el),
+  }))
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();
     return {
@@ -32,7 +37,7 @@ export const ActionSheet = Nuke<
       isOpen: !e.currentTarget.isOpen,
     };
   })
-  .onPropSet("isOpen", ({ isOpen, disappearAfter }) => {
+  .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
     if (isOpen && disappearAfter) {
       return {
         timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
@@ -47,9 +52,3 @@ export const ActionSheet = Nuke<
       timeoutId: null,
     };
   });
-
-function timeoutCallback() {
-  return {
-    isOpen: false,
-  };
-}

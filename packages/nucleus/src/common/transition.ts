@@ -1,4 +1,4 @@
-const prefersReducedMotion = window.matchMedia(`(prefers-reduced-motion: reduce)`) === true || window.matchMedia(`(prefers-reduced-motion: reduce)`).matches === true;
+const prefersReducedMotion = window.matchMedia?.(`(prefers-reduced-motion: reduce)`) === true || window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches === true;
 
 function transitionHelper({
   skipTransition = false,

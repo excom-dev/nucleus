@@ -19,7 +19,7 @@ export const tc = (t: () => any): any => {
 export const attrToProp = (value: string | null, type: PropConstructor) => {
   switch (type) {
     case "boolean":
-      if (value === null) return value;
+      if (value === null) return false;
       else return "string" === typeof value;
     case "number":
       if (value === null) return value;
