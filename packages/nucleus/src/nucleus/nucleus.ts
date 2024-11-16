@@ -110,11 +110,13 @@ export class Nucleus extends HTMLElement {
     tag: string = this.config.tag,
     options: ElementDefinitionOptions | undefined = this.config.definitionOpts
   ) {
-    customElements.define(
-      tag ?? this.config.tag,
-      this as CustomElementConstructor,
-      options
-    );
+    if (!customElements.get(tag)) {
+      customElements.define(
+        tag ?? this.config.tag,
+        this as CustomElementConstructor,
+        options
+      );
+    }
   }
   static get observedAttributes() {
     return Object.keys(this.config.props ?? {})

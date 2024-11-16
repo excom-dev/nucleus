@@ -54,7 +54,7 @@ describe("content-carousel", () => {
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
     expect(secondSlide.active).to.be.false;
     expect(carousel.activeSlide).not.to.equal(secondSlide);
-    expect(secondSlide.nextElementSibling.active).to.be.true;
+    expect((secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).active).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
     expect(secondSlide.active).to.be.true;
   });

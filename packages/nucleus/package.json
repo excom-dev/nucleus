@@ -11,6 +11,7 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@types/dom-view-transitions": "^1.0.5",
     "@vitejs/plugin-react": "^4.3.1",
     "happy-dom": "^15.7.4",
     "input-format": "^0.3.10",

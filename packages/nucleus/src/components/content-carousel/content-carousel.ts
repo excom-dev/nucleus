@@ -1,10 +1,5 @@
 import { functionalMutator } from "../../nucleus";
 import { Nuke } from "../../nucleus";
-import type { ContentCarouselSlide } from "./content-carousel-slide";
-
-type TContentCarouselSlide = ReturnType<
-  (typeof ContentCarouselSlide)["create"]
->;
 
 const CONFIG = {
   tag: "content-carousel",
@@ -22,7 +17,10 @@ const CONFIG = {
 } as const;
 
 export const ContentCarousel = Nuke<
-  { autoPlayInterval: number | null },
+  {
+    autoPlayInterval: number | null;
+    activeSlide: HTMLContentCarouselSlideElement | null;
+  },
   typeof CONFIG
 >(CONFIG)
   .onConstructed((self) => {
@@ -37,12 +35,15 @@ export const ContentCarousel = Nuke<
         (self.querySelector("content-carousel-slide[active]") ||
           self.querySelector(
             "content-carousel-slide"
-          )) as TContentCarouselSlide,
+          )) as HTMLContentCarouselSlideElement,
     });
   })
   .onPropChanged(
     "autoPlay",
-    ({ autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped }, { oldValue }) => {
+    (
+      { autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped },
+      { oldValue }
+    ) => {
       if (oldValue && autoPlayInterval) {
         clearInterval(autoPlayInterval);
       }
@@ -72,7 +73,7 @@ export const ContentCarousel = Nuke<
       const isBack = e.type === "content-carousel-back";
       const currentSlide = e.currentTarget?.activeSlide;
       const nextSlide = findSlide(
-        currentSlide as TContentCarouselSlide,
+        currentSlide as HTMLContentCarouselSlideElement,
         isBack
       );
       nextSlide?.setAttribute?.("active", "");
@@ -94,9 +95,9 @@ function intervalCallback() {
 }
 
 function findSlide(
-  currentSlide: TContentCarouselSlide | null,
+  currentSlide: HTMLContentCarouselSlideElement | null,
   isPrevious: boolean
-): TContentCarouselSlide | null {
+): HTMLContentCarouselSlideElement | null {
   if (!currentSlide) return null;
   const siblingToSelect = isPrevious
     ? "previousElementSibling"
@@ -107,5 +108,6 @@ function findSlide(
       : currentSlide.parentElement?.querySelector(
           `content-carousel-slide:${isPrevious ? "last" : "first"}-of-type`
         );
-  return nextSlide as TContentCarouselSlide;
+  return nextSlide as HTMLContentCarouselSlideElement;
 }
+

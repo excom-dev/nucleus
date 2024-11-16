@@ -1,3 +1,4 @@
+// @ts-ignore
 const prefersReducedMotion = window.matchMedia?.(`(prefers-reduced-motion: reduce)`) === true || window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches === true;
 
 function transitionHelper({
