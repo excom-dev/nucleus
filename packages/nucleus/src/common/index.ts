@@ -76,3 +76,20 @@ export const LOGGER = {
     if (LOG_LEVEL >= 1) console.error("NUCLEUS ERROR: ", ...args);
   },
 };
+
+export const isPojo = (obj: unknown): boolean => {
+  const type = typeof obj;
+  return !!obj && type === "object" && obj.constructor?.name === "Object";
+};
+
+export const deepMerge = <T1 extends object, T2 extends object> (target: T1, source: T2): T1 & T2 => {
+  const output = Object.assign({}, target);
+  Object.keys(source).forEach((key) => {
+    if (isPojo(source[key]) && key in target) {
+      output[key] = deepMerge(target[key], source[key]);
+    } else {
+      output[key] = source[key];
+    }
+  });
+  return output as T1 & T2;
+}

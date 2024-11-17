@@ -104,11 +104,9 @@ export const CommonElement: _TCommonElement = {
   },
 
   // @ts-ignore
-  emit(type, eventInitObj = {}, _defaultHandler) {
+  emit(type, eventInitObj = {}) {
     const { target, ...eventInit } = eventInitObj;
     const element = (target || this) as _TCommonElement;
-    const defaultHandler =
-      _defaultHandler || element.onceEventDefaulted?.bind(element);
 
     const event = new CustomEvent(type, {
       bubbles: true,
@@ -121,9 +119,6 @@ export const CommonElement: _TCommonElement = {
     }
     if (element.parentNode) {
       element.dispatchEvent(event);
-      if (typeof defaultHandler === "function" && !event.defaultPrevented) {
-        defaultHandler(event);
-      }
     }
     return event;
   },

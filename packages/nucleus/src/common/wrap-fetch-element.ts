@@ -2,7 +2,7 @@ import { headersToEntries } from "./index";
 
 export const wrapFetchElement = (element: any) => {
   element
-    .onEventDefault(`${element.config.tag}-submit`, ({ detail }) => ({
+    .onEventDefault(`${element.config.tag}-loading`, ({ detail }) => ({
       loading: true,
       success: false,
       error: false,

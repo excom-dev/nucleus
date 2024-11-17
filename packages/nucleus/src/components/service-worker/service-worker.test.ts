@@ -1,0 +1,85 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, afterAll, beforeAll } from "vitest";
+import "./define";
+
+function serviceWorkerMock() {
+  const listeners = {};
+  return {
+    addEventListener: (type, cb) => {
+      listeners[type] = cb;
+    },
+    removeEventListener: (type, cb) => {
+      delete listeners[type];
+    },
+    dispatchEvent: (event) => {
+      listeners[event.type]?.(event);
+    },
+    ready: Promise.resolve(),
+  };
+}
+
+describe("service-worker", () => {
+  const actualServiceWorker = navigator.serviceWorker;
+  beforeAll(() => {
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: serviceWorkerMock(),
+      configurable: true,
+    });
+  });
+  it("instatiates the right booleans when connected", async () => {
+    const sw = document.createElement("service-worker");
+    expect(sw.isConnected).to.be.false;
+    expect(sw.isSupported).to.be.false;
+    expect(sw.isReady).to.be.false;
+    document.body.appendChild(sw);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(sw.isConnected).to.be.true;
+    expect(sw.isSupported).to.be.true;
+    expect(sw.isReady).to.be.true;
+  });
+
+  it("relays events from service worker", async () => {
+    document.body.innerHTML = `<service-worker relay-events></service-worker>`;
+    const sw = document.querySelector("service-worker");
+    let message = "";
+    sw.addEventListener("message", (e: CustomEvent) => {
+      message = e.detail;
+    });
+    const event = new MessageEvent("message", { data: "hello" });
+    navigator.serviceWorker.dispatchEvent(event);
+    expect(message).to.equal("hello");
+  });
+
+  it("removes relayed events when relay-events is removed", async () => {
+    document.body.innerHTML = `<service-worker relay-events></service-worker>`;
+    const sw = document.querySelector("service-worker");
+    let message = "";
+    sw.addEventListener("message", (e: CustomEvent) => {
+      message = e.detail;
+    });
+    sw.removeAttribute("relay-events");
+    const event = new MessageEvent("message", { data: "hello" });
+    navigator.serviceWorker.dispatchEvent(event);
+    expect(message).to.not.equal("hello");
+  });
+
+  it("removes isConnected and relayed event listeners when element is disconnected", async () => {
+    document.body.innerHTML = `<service-worker relay-events></service-worker>`;
+    const sw = document.querySelector("service-worker");
+    let message = {};
+    sw.addEventListener("message", (e: MessageEvent) => {
+      message = e.data;
+    });
+    document.body.removeChild(sw);
+    const event = new MessageEvent("message", { data: "hello" });
+    navigator.serviceWorker.dispatchEvent(event);
+    expect(message).to.not.equal("hello");
+    expect(sw.isConnected).to.be.false;
+  });
+
+  afterAll(() => {
+    Object.defineProperty(navigator, "serviceWorker", {
+      value: actualServiceWorker,
+    });
+  });
+});

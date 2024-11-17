@@ -119,10 +119,5 @@ export const objToAttrs = (
   return props;
 };
 
-export const isPojo = (obj: unknown): boolean => {
-  const type = typeof obj;
-  return !!obj && type === "object" && obj.constructor?.name === "Object";
-};
-
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");

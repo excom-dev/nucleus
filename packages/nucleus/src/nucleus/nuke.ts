@@ -5,6 +5,8 @@ import type {
   Config,
   EventCb,
   EventCbsObj,
+  EventDefaultCb,
+  EventDefaultCbsObj,
   LifecycleCb,
   LifecycleCbs,
   NEvent,
@@ -91,7 +93,7 @@ export const Nuke = <
     static onPropChangedCallbacks: PropChangedCbsObj<CustomElement> = {};
     static onDisconnectedCallbacks: LifecycleCbs<CustomElement> = [];
     static onEventCallbacks: EventCbsObj<CustomElement> = {};
-    static onEventDefaultCallbacks: EventCbsObj<CustomElement> = {};
+    static onEventDefaultCallbacks: EventDefaultCbsObj<CustomElement> = {};
     static extend<CT extends DefaultCustomTypes, A extends CtrConfig>(conf: A) {
       // TODO: don't like that we're not cloning the callbacks themselves...
       // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
@@ -184,8 +186,8 @@ export const Nuke = <
     }
     static onEvent(names: string | string[], fn: EventCb<CustomElement>) {
       pushPropCallback(this.onEventCallbacks, names, (async (e) => {
-        const returnedMutation = fn(e);
         const { currentTarget } = e;
+        const returnedMutation = fn(e);
         const stateMutation = (
           returnedMutation instanceof Promise
             ? await returnedMutation
@@ -205,14 +207,41 @@ export const Nuke = <
     }
     static onEventDefault(
       names: string | string[],
-      fn: EventCb<CustomElement>
+      fn: EventDefaultCb<CustomElement>
     ) {
-      pushPropCallback(this.onEventDefaultCallbacks, names, fn);
+      pushPropCallback(this.onEventDefaultCallbacks, names, async (e) => {
+        // TODO no guarantee that the target is the right CustomElement.
+        // this means this mutation could be called on any element,
+        // not just the CustomElement. This will be an issue with
+        // event bubbling. Normally this would be fixed
+        // by comparing `e.target` to `this`, but we don't have
+        // access to the instance here.
+        if (!e.defaultPrevented) {
+          const { target } = e;
+          const returnedMutation = fn(e);
+          const stateMutation = (
+            returnedMutation instanceof Promise
+              ? await returnedMutation
+              : returnedMutation
+          ) as PossibleSubState<CustomElement>;
+          const key = e.type as keyof SubState<CustomElement>;
+          if (
+            stateMutation &&
+            typeof stateMutation === "object" &&
+            key === stateMutation?.emit?.[0]
+          ) {
+            throw new NucleusError(
+              `Cannot emit ${e.type} event in its own onEventDefault handler.`
+            );
+          }
+          if (stateMutation) processStateMutation(target, stateMutation as any);
+        }
+      });
       return this;
     }
     static offEventDefault(
       names: string | string[],
-      fn: PropChangedCb<CustomElement>
+      fn: EventDefaultCb<CustomElement>
     ) {
       removePropCallback(this.onEventDefaultCallbacks, names, fn);
       return this;
@@ -245,13 +274,13 @@ export const Nuke = <
       }
     }
     async onceConnected(): Promise<void> {
-      Object.entries(FunctionalElement.onEventCallbacks).forEach(
-        ([eventName, handlers]) => {
+      Object.entries(FunctionalElement.onEventCallbacks)
+        .concat(Object.entries(FunctionalElement.onEventDefaultCallbacks))
+        .forEach(([eventName, handlers]) => {
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this, [eventName, fn as any]);
           });
-        }
-      );
+        });
       for (const fn of FunctionalElement.onConnectedCallbacks) {
         const returnedMutation = fn(this as unknown as CustomElement);
         const stateMutation = (
@@ -259,34 +288,6 @@ export const Nuke = <
             ? await returnedMutation
             : returnedMutation
         ) as PossibleSubState<CustomElement>;
-        if (stateMutation) processStateMutation(this, stateMutation as any);
-      }
-    }
-    async _triggerOnEventDefaulted(event: NEvent<CustomElement>) {
-      const handlers = getLifecycleHandlers(
-        FunctionalElement.onEventDefaultCallbacks,
-        event.type
-      );
-      for (const fn of handlers) {
-        const returnedMutation = fn(
-          // this as unknown as CustomElement,
-          event
-        );
-        const stateMutation = (
-          returnedMutation instanceof Promise
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        const key = event.type as keyof SubState<CustomElement>;
-        if (
-          stateMutation &&
-          typeof stateMutation === "object" &&
-          key === stateMutation?.emit?.[0]
-        ) {
-          throw new NucleusError(
-            `Cannot emit ${event.type} event in its own onEventDefault handler.`
-          );
-        }
         if (stateMutation) processStateMutation(this, stateMutation as any);
       }
     }
@@ -378,9 +379,6 @@ export const Nuke = <
       this._triggerOnPropChangeds(changeData);
       this._triggerOnPropSets(changeData);
       this._triggerOnPropUnsets(changeData);
-    }
-    async onceEventDefaulted(event: NEvent<CustomElement>) {
-      this._triggerOnEventDefaulted(event);
     }
     async onceDisconnected(): Promise<void> {
       for (const fn of FunctionalElement.onDisconnectedCallbacks) {

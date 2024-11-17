@@ -1,5 +1,5 @@
 import parse from "./parse";
-import { observeNode, unobserveNode } from "./observer";
+import { addObserver, removeObserver } from "./observer";
 import { schedulePaint } from "./paint";
 import { FIELD_RESOLVERS } from "./resolvers";
 import { stringToHash } from "./utils";
@@ -12,6 +12,7 @@ import type {
   ContextSheet,
 } from "./types";
 import { LOGGER } from "../common";
+import { debounce } from "throttle-debounce";
 
 const reduceAST = (_obj: any): AST | AST[] | string => {
   const obj = JSON.parse(JSON.stringify(_obj));
@@ -111,20 +112,22 @@ const getQuarkPlainText = (sheet: string) => {
 
 const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   const rules = parse(plain ?? "", options?.variables || {});
+  let cb;
   LOGGER.info("rules", rules);
   if (rules) {
-    const cb = runQuark.bind(null, { rules, host, plain, hash, options });
-    // const debouncedQuark = debounce(15, cb);
+    cb = debounce(20, runQuark.bind(null, { rules, host, plain, hash, options }));
     cb();
     if (options.observe) {
-      observeNode(host, cb);
+      addObserver(host, cb);
     }
   }
-};
-
-const uninitQuark = (el: HTMLElement) => {
-  const host = getQuarkHost(el);
-  unobserveNode(host);
+  return {
+    unregister: () => {
+      if (cb) {
+        removeObserver(cb);
+      }
+    },
+  };
 };
 
 export const DEFAULT_OPTIONS = {
@@ -156,8 +159,5 @@ export const Quark = {
         ...DEFAULT_OPTIONS,
         variables: addDollarSignToVariables(args.variables ?? {}),
       },
-    }),
-  unregister: ({ host }: { host: QuarkArgs["host"] }) => {
-    uninitQuark(getQuarkHost(host) as QuarkHtmlElement);
-  },
+    })
 };

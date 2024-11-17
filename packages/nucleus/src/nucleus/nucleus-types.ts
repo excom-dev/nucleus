@@ -29,7 +29,6 @@ export interface PropChangedData {
 type Fn = (...args: any) => any;
 
 export type TCommonElement<El = HTMLElement> = {
-  onceEventDefaulted?(event: NEvent<any>): void;
   addListener(
     // TODO use NEvent instead of EventListener args
     ...args: EventListenerArgs<
@@ -263,6 +262,12 @@ export type EventCb<CE extends Nucleus> = (
 ) => ReturnState<CE>;
 export type EventCbs<CE extends Nucleus> = EventCb<CE>[];
 export type EventCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
+
+export type EventDefaultCb<CE extends Nucleus> = (
+  event: NEvent<unknown, CE>
+) => ReturnState<CE>;
+export type EventDefaultCbs<CE extends Nucleus> = EventCb<CE>[];
+export type EventDefaultCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
 
 type Noop = <T, U>(...args: T[]) => U;
 

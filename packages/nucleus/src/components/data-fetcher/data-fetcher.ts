@@ -1,5 +1,5 @@
 import { Nuke } from "../../nucleus";
-import { wrapFetchElement } from "../../common";
+import { wrapFetchElement, deepMerge } from "../../common";
 
 export const DataFetcher = wrapFetchElement(
   Nuke({
@@ -8,6 +8,7 @@ export const DataFetcher = wrapFetchElement(
       // user-controlled
       action: "string",
       method: "string",
+      isPaused: "boolean",
       fetchCacheControl: "string",
       fetchRedirect: "string",
       fetchCredentials: "string",
@@ -24,41 +25,50 @@ export const DataFetcher = wrapFetchElement(
       fetchArgs: "object",
       responsePromise: "object",
     },
-  }).onPropSet(
-    "action",
-    ({
-      method,
-      action,
-      loading,
-      fetchCacheControl,
-      fetchRedirect,
-      fetchCredentials,
-    }) =>
-      action &&
-      !loading && {
-        emit: [
-          "data-fetcher-submit",
-          {
-            detail: {
-              method: method ?? "GET",
+  })
+    .onPropChanged(
+      ["action", "isPaused"],
+      ({ action, isPaused, loading }) =>
+        action &&
+        !isPaused &&
+        !loading && {
+          emit: [
+            "data-fetcher-submit",
+            {
+              bubbles: true,
+              composed: true,
+              cancelable: true,
+            },
+          ],
+        }
+    )
+    .onEventDefault("data-fetcher-submit", async ({ target, detail = {} }) => ({
+      emit: [
+        "data-fetcher-loading",
+        {
+          detail: deepMerge(
+            {
+              method: target.method ?? "GET",
               headers: {
                 Accept: "application/json",
-                ...(fetchCacheControl && {
-                  "Cache-Control": fetchCacheControl,
+                ...(target.fetchCacheControl && {
+                  "Cache-Control": target.fetchCacheControl,
                 }),
               },
-              ...(["follow", "error", "manual"].includes(fetchRedirect) && {
-                redirect: fetchRedirect,
+              ...(["follow", "error", "manual"].includes(
+                target.fetchRedirect
+              ) && {
+                redirect: target.fetchRedirect,
               }),
-              ...(fetchCredentials
-                ? { credentials: fetchCredentials }
+              ...(target.fetchCredentials
+                ? { credentials: target.fetchCredentials }
                 : { credentials: "include" }),
             },
-            bubbles: true,
-            composed: true,
-            cancelable: true,
-          },
-        ],
-      }
-  )
+            detail || {}
+          ),
+          bubbles: true,
+          composed: true,
+        },
+      ],
+    }))
 );

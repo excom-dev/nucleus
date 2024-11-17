@@ -1,6 +1,6 @@
 import { Nuke } from "../../nucleus";
 import * as pathval from "pathval";
-import { wrapFetchElement } from "../../common";
+import { wrapFetchElement, deepMerge } from "../../common";
 
 export const SuperForm = wrapFetchElement(
   Nuke({
@@ -51,10 +51,14 @@ export const SuperForm = wrapFetchElement(
     .onEvent("submit", (e) => {
       e.preventDefault();
       // should this stopPropagation?
+      return {
+        emit: ["super-form-submit"],
+      };
+    })
+    .onEventDefault("super-form-submit", ({ target, detail = {} }) => {
       const { method, fetchCacheControl, fetchRedirect, fetchCredentials } =
-        e.currentTarget;
-      const form = e.target as HTMLFormElement;
-      const fetchArgs = new FormData(form);
+        target;
+      const fetchArgs = new FormData(target.mirror);
       const formEntries = [...fetchArgs.entries()];
       const formValues = {};
       formEntries.forEach(([key, value]) => {
@@ -62,24 +66,27 @@ export const SuperForm = wrapFetchElement(
       });
       return {
         emit: [
-          "super-form-submit",
+          "super-form-loading",
           {
-            detail: {
-              method: method ?? "POST",
-              headers: {
-                "Content-Type": "application/json",
-                ...(fetchCacheControl && {
-                  "Cache-Control": fetchCacheControl,
+            detail: deepMerge(
+              {
+                method: method ?? "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  ...(fetchCacheControl && {
+                    "Cache-Control": fetchCacheControl,
+                  }),
+                },
+                ...(["follow", "error", "manual"].includes(fetchRedirect) && {
+                  redirect: fetchRedirect,
                 }),
+                ...(fetchCredentials
+                  ? { credentials: fetchCredentials }
+                  : { credentials: "include" }),
+                body: formValues,
               },
-              ...(["follow", "error", "manual"].includes(fetchRedirect) && {
-                redirect: fetchRedirect,
-              }),
-              ...(fetchCredentials
-                ? { credentials: fetchCredentials }
-                : { credentials: "include" }),
-              body: formValues,
-            },
+              detail || {}
+            ),
             bubbles: true,
             composed: true,
             cancelable: true,

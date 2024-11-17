@@ -1,4 +1,4 @@
-import { camelToDash, dashToCamel, isPrimitive, LOGGER } from "../common";
+import { camelToDash, dashToCamel, isPrimitive, isPojo, LOGGER } from "../common";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import type {
@@ -14,7 +14,6 @@ import type {
 import {
   attrToProp,
   isNullish,
-  isPojo,
   objToAttrs,
   setAttrFromProp,
   tc,

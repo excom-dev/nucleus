@@ -3,22 +3,19 @@
 import { trackMutation, trackerHas } from "./mutation-tracker";
 import { LOGGER } from "../common";
 
-
 const hasElementNodes = (nodes?: NodeList): boolean =>
   (nodes?.length ?? 0) > 0 &&
   Array.from(nodes!).some((node) => node.constructor.name !== "Text");
 
+export let OBSERVER: MutationObserver;
+const OBSERVER_CBS = [];
+window.OBSERVER_CBS = OBSERVER_CBS;
 
-export const OBSERVER_MAP: Map<HTMLElement, MutationObserver> = new Map();
-
-export const observeNode = (
-  root: HTMLElement,
-  cb: () => void
-) => {
-  if (!OBSERVER_MAP.has(root)) {
-    OBSERVER_MAP.set(
-      root,
-      new MutationObserver((mutationRecords) => {
+export const addObserver = (root: HTMLElement, cb: () => void) => {
+  if (!OBSERVER) {
+    OBSERVER = new MutationObserver(
+      (mutationRecords) => {
+        const callbacksToRun = [];
         LOGGER.info("dom mutated", mutationRecords);
         mutationRecords.forEach((record) => {
           const { type, attributeName, target } = record;
@@ -27,7 +24,11 @@ export const observeNode = (
             if (attributeName && isTracked) {
               trackMutation(target, attributeName, "remove");
             } else {
-              cb();
+              OBSERVER_CBS.forEach(({root, callback}) => {
+                if (root.contains(target) && !callbacksToRun.includes(callback)) {
+                  callbacksToRun.push(callback);
+                }
+              });
             }
           } else if (type === "childList") {
             if (
@@ -38,26 +39,38 @@ export const observeNode = (
               if (isTracked) {
                 trackMutation(target, "html", "remove");
               } else {
-                cb()
-              };
+                OBSERVER_CBS.forEach(({root, callback}) => {
+                  if (root.contains(target) && !callbacksToRun.includes(callback)) {
+                    callbacksToRun.push(callback);
+                  }
+                });
+              }
             }
           }
         });
-      })
+        console.log("callbacks to run", callbacksToRun);
+        callbacksToRun.forEach((callback) => callback());
+      }
     );
+    OBSERVER.observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      // attributeFilter,
+      attributeOldValue: true,
+      characterData: false,
+    });
   }
-  const observer = OBSERVER_MAP.get(root);
-  observer?.observe(root, {
-    // childList: true,
-    // subtree: true,
-    attributes: true,
-    // attributeFilter,
-    attributeOldValue: true,
-    characterData: false,
-  });
+  OBSERVER_CBS.push({root, callback: cb});
 };
 
-export const unobserveNode = (root: HTMLElement) => {
-  const observer = OBSERVER_MAP.get(root);
-  observer?.disconnect();
+export const removeObserver = (cb: () => void) => {
+  OBSERVER_CBS.splice(
+    OBSERVER_CBS.findIndex(({callback}) => callback === cb),
+    1
+  );
+  if (!OBSERVER_CBS.length) {
+    OBSERVER.disconnect();
+    OBSERVER = null;
+  }
 };

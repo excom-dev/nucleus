@@ -5,6 +5,8 @@ export const ContentDrawer = Nuke({
   tag: "content-drawer",
   props: {
     open: "boolean",
+    // isModal means drawer is globally dismissable via click outside or escape key
+    isModal: "boolean",
     direction: "string",
     watcher: "object",
     handleDocumentClick: "object",
@@ -28,19 +30,24 @@ export const ContentDrawer = Nuke({
   }))
   .onDisconnected(destroyWatchers)
   .onPropUnset("open", destroyWatchers)
-  .onPropSet("open", ({ watcher, handleClose, handleDocumentClick }) => {
-    // click on document outside of drawer
-    document.body.removeEventListener("mouseup", handleDocumentClick);
-    document.body.addEventListener("mouseup", handleDocumentClick);
-    if (!watcher) {
-      // escape keys and other escape inputs
-      const newWatcher = new CloseWatcher();
-      newWatcher.addEventListener("close", handleClose);
-      return {
-        watcher: newWatcher,
-      };
+  .onPropSet(
+    "open",
+    ({ isModal, watcher, handleClose, handleDocumentClick }) => {
+      if (isModal) {
+        // click on document outside of drawer
+        document.body.removeEventListener("mouseup", handleDocumentClick);
+        document.body.addEventListener("mouseup", handleDocumentClick);
+        if (!watcher) {
+          // escape keys and other escape inputs
+          const newWatcher = new CloseWatcher();
+          newWatcher.addEventListener("close", handleClose);
+          return {
+            watcher: newWatcher,
+          };
+        }
+      }
     }
-  })
+  )
   .onEvent("content-drawer-close", (e) => {
     e.stopPropagation();
     return {

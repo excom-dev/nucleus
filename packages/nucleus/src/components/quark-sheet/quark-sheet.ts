@@ -2,7 +2,6 @@ import { Nuke } from "../../nucleus";
 import { Quark, QuarkArgs } from "../../quark";
 // import { resolveModuleReference } from "../../utils";
 
-
 const pathJoin = (parts: string[], sep?: string) => {
   const separator = sep || "/";
   parts = parts.map((part, index) => {
@@ -34,6 +33,7 @@ export const QuarkSheet = Nuke({
       attr: false,
     },
     quarkArgs: "object",
+    quarkInstance: "object",
     inline: "boolean",
     loading: "boolean",
     success: "boolean",
@@ -75,16 +75,21 @@ export const QuarkSheet = Nuke({
       }
     }
   )
-  .onPropSet("quarkArgs", ({ quarkArgs }) => {
+  .onPropSet("quarkArgs", ({ quarkArgs, quarkInstance }) => {
     const args = quarkArgs as QuarkArgs;
     try {
-      Quark.unregister(args);
-      Quark.register(args);
-      return { loading: false, success: true };
+      if (quarkInstance) {
+        quarkInstance.unregister();
+      }
+      return {
+        quarkInstance: Quark.register(args),
+        loading: false,
+        success: true,
+      };
     } catch (e: any) {
       return { loading: false, success: false, error: e.message };
     }
   })
-  .onDisconnected(({ parentElement }) => {
-    parentElement && Quark.unregister({ host: parentElement });
+  .onDisconnected(({ quarkInstance }) => {
+    quarkInstance?.unregister();
   });

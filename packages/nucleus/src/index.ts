@@ -12,6 +12,7 @@ import "./components/event-trigger/define";
 import "./components/inert-content/define";
 import "./components/pop-over/define";
 import "./components/quark-sheet/define";
+import "./components/service-worker/define";
 import "./components/spa-route/define";
 import "./components/super-form/define";
 import "./components/super-img/define";
