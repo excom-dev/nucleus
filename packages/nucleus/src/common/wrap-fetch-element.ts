@@ -1,6 +1,9 @@
 import { headersToEntries } from "./index";
+import type { Nuke } from "../nucleus";
 
-export const wrapFetchElement = (element: any) => {
+export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
+  element: T
+): T => {
   element
     .onEventDefault(`${element.config.tag}-loading`, ({ detail }) => ({
       loading: true,

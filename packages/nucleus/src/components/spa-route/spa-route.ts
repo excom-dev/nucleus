@@ -25,15 +25,18 @@ export const SpaRoute = wrapTemplateElement(
   })
 )
   .onConstructed((el) => ({
-    routeChanged: functionalMutator(({ match, back }) => ({
-      activeUrl: !!match
-        ? location.pathname + location.search + location.hash
-        : null,
-      wentBack: !!back,
-      emit: !!match
-        ? [!!back ? "navigated-back" : "navigated-forward"]
-        : undefined,
-    })).bind(el),
+    routeChanged: functionalMutator(
+      el,
+      ({ match, back }: { match: boolean; back: boolean }) => ({
+        activeUrl: !!match
+          ? location.pathname + location.search + location.hash
+          : null,
+        wentBack: !!back,
+        emit: !!match
+          ? [!!back ? "navigated-back" : "navigated-forward"]
+          : undefined,
+      })
+    ),
     router,
   }))
   .onPropSet("route", ({ route, routeChanged, templateRef }) => {

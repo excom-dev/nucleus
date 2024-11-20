@@ -9,7 +9,7 @@ import type {
 } from "./types";
 import { resolveVariable } from "./variables";
 import hash from "object-hash";
-import { isPrimitive, resolveTemplate, LOGGER } from "../common";
+import { isPrimitive, resolveTemplate, LOGGER, incrementNumberOfPaints, appendToAttribute } from "../common";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 
@@ -95,20 +95,12 @@ const resolveExpression = ({
       )}} = this; return(${script})`
     ).bind(scope)();
   return scopedEval(
-    {
-      host: host,
-      item: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
-        ?.__quark_item,
-      index: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
-        ?.__quark_index,
-      log: (e: Event) => LOGGER.info("QUARK_LOG:", e),
-      error: (e: Event) => LOGGER.error("QUARK_ERROR:", e),
-      preventDefault: (e: Event) => e.preventDefault(),
-      stopPropagation: (e: Event) => e.stopPropagation(),
-      dangerousHtml: (x: string) => x,
-      // debug: (e) => {debugger;},
-      ...(options.variables ?? {}),
-    },
+    resolveVariable({
+      host,
+      element,
+      variable: null,
+      options,
+    }),
     newVal
   );
 };
@@ -263,15 +255,16 @@ const VALUE_RESOLVERS = {
 };
 
 export const FIELD_RESOLVERS = {
-  content: async ({
-    host,
-    element,
-    plain,
-    hash,
-    key,
-    value,
-    options,
-  }: ContextField) => {
+  content: async (args: ContextField) => {
+    const {
+      host,
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      options,
+    } = args;
     const isNull = value === null;
     const oldVal = element.textContent;
     const newVal = isNull ? "" : value;
@@ -290,16 +283,18 @@ export const FIELD_RESOLVERS = {
         options,
       });
     }
+    heatmapDebug(args);
   },
-  default: ({
-    host,
-    element,
-    plain,
-    hash,
-    key,
-    value,
-    options,
-  }: ContextField) => {
+  default: (args: ContextField) => {
+    const {
+      host,
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      options,
+    } = args
     const isNull = value === null;
     if (key.startsWith("on-")) {
       // Don't think trackMutation is needed here
@@ -335,5 +330,31 @@ export const FIELD_RESOLVERS = {
         );
       }
     }
+    heatmapDebug(args);
   },
 };
+
+const DEBUG = {
+  // heatmap: {
+    // report: "SELF"
+  // }
+};
+
+function heatmapDebug({
+  host,
+  element,
+  plain,
+  hash,
+  key,
+  value,
+  options,
+}: ContextField) {
+  if (DEBUG?.heatmap) {
+    if (DEBUG.heatmap.report === "HOST") {
+      incrementNumberOfPaints(host);
+    } else if (DEBUG.heatmap.report === "SELF") {
+      incrementNumberOfPaints(element);
+    }
+    appendToAttribute(element, "quark-debug", `${key}=${value};`);
+  }
+}

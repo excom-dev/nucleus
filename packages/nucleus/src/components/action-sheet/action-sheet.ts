@@ -15,9 +15,9 @@ export const ActionSheet = Nuke<{ timeoutId: number | null }, typeof CONFIG>(
   CONFIG
 )
   .onConstructed((el) => ({
-    timeoutCallback: functionalMutator(() => ({
+    timeoutCallback: functionalMutator(el, () => ({
       isOpen: false,
-    })).bind(el),
+    }))
   }))
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();

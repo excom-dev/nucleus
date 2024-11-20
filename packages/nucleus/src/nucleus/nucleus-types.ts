@@ -272,7 +272,7 @@ export type EventDefaultCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>
 type Noop = <T, U>(...args: T[]) => U;
 
 export type FunctionalMutator<
-  CE = HTMLElement,
+  CE = Nucleus,
   Args extends Parameters<Noop> = Parameters<Noop>
 > = (...args: Args) => ReturnState<CE>;
 
@@ -299,6 +299,7 @@ export interface PropConfig {
   type: PropConstructor;
   notify?: boolean;
   attr?: boolean;
+  prop?: string;
   // TODO: need to type this
   defaultValue?: any;
 }

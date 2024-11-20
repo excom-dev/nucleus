@@ -116,12 +116,20 @@ const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   LOGGER.info("rules", rules);
   if (rules) {
     cb = debounce(20, runQuark.bind(null, { rules, host, plain, hash, options }));
+    // TODO remove
+    cb._quark_debug_ = host;
+    console.log("QUARK: rules", host, rules);
     cb();
     if (options.observe) {
       addObserver(host, cb);
     }
   }
   return {
+    run: () => {
+      if (cb) {
+        cb();
+      }
+    },
     unregister: () => {
       if (cb) {
         removeObserver(cb);

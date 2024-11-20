@@ -62,26 +62,35 @@ export const removePropCallback = <El extends Nucleus>(
 
 export function functionalMutator<
   El extends Nucleus,
-  T extends FunctionalMutator<El, any>
+  T extends FunctionalMutator<El>,
+  PreV extends (args: Parameters<T>) => boolean,
+  PostV extends (args: Parameters<T>, s: PossibleSubState<El>) => boolean
 >(
+  el: El,
   functionToWrap: T,
-  { captureSrc = false }: { captureSrc: boolean } = { captureSrc: false }
+  {
+    captureSrc = false,
+    preValidator = null,
+    postValidator = null,
+  }: { captureSrc: boolean; preValidator: PreV; postValidator: PostV } = {
+    captureSrc: false,
+    preValidator: null,
+    postValidator: null,
+  }
 ) {
   const wrapper = async function (...args: Parameters<T>) {
-    const _this = this as El;
-    const returnedMutation =
-      typeof functionToWrap.apply === "function"
-        ? functionToWrap.apply(_this, args)
-        : functionToWrap(...args);
-    const stateMutation =
-      returnedMutation?.constructor.name === "Promise"
-        ? await returnedMutation
-        : returnedMutation;
-    if (stateMutation) {
-      processStateMutation(
-        _this,
-        stateMutation as unknown as PossibleSubState<El>
-      );
+    if (!preValidator || preValidator(args)) {
+      const returnedMutation = functionToWrap.apply(el, args);
+      const stateMutation = (
+        returnedMutation instanceof Promise
+          ? await returnedMutation
+          : returnedMutation
+      ) as PossibleSubState<El>;
+      if (!postValidator || postValidator(args, stateMutation)) {
+        if (stateMutation) {
+          processStateMutation(el, stateMutation);
+        }
+      }
     }
   };
   // TODO also set src reference for named, non-effector functions?... and compare in common element?
@@ -108,8 +117,11 @@ export const processStateMutation = <El extends Nucleus>(
         );
       }
       if (typeof CommonElement[key] === "function") {
-        if (['addListener', 'addListeners', 'toggleListeners'].includes(key)) {
-          CommonElement[key].apply(element, _parent ? [...value, { _parent }] : value);
+        if (["addListener", "addListeners", "toggleListeners"].includes(key)) {
+          CommonElement[key].apply(
+            element,
+            _parent ? [...value, { _parent }] : value
+          );
         } else {
           CommonElement[key].apply(element, value);
         }
@@ -129,7 +141,7 @@ export const processStateMutation = <El extends Nucleus>(
           propType === "function" &&
           typeof value === "function"
         ) {
-          element[key] = functionalMutator(value);
+          element[key] = functionalMutator(element, value);
         } else if (
           key.startsWith("on") &&
           (typeof value === "function" || value === null)

@@ -3,6 +3,7 @@ import { functionalMutator } from "./nuke-utils";
 
 type _TCommonElement = TCommonElement & {
   _eventListeners: [string, EventListener, EventListenerOptions][];
+  _disconnectedEventListeners: [string, EventListener, EventListenerOptions][];
   _customEventQueue?: any[];
   parentNode?: any;
   addEventListener: HTMLElement["addEventListener"];
@@ -22,8 +23,8 @@ export const CommonElement: _TCommonElement = {
   // Custom methods
   addListener(type, _fn, _opts = {}, meta = {}) {
     // TODO clean up this inconsistent _parent args mess
-    const {_parent, ...opts} = _opts
-    const parent = _parent || meta._parent
+    const { _parent, ...opts } = _opts;
+    const parent = _parent || meta._parent;
     const element = this as unknown as _TCommonElement;
     if (!element._eventListeners) {
       element._eventListeners = [];
@@ -31,23 +32,30 @@ export const CommonElement: _TCommonElement = {
     const fn = _fn._effector
       ? _fn
       : // meta.parent is for binding top-level element for returned effector object
-        functionalMutator(_fn, { captureSrc: true }).bind(
-          parent ?? element
-        );
+        functionalMutator(parent ?? element, _fn, { captureSrc: true });
+    let sameInstance = false;
     const existingListenerIndex = element._eventListeners.findIndex(
-      ([t, f]) =>
-        t === type &&
-        (f === fn ||
-          (fn._effectorSrc ? fn._effectorSrc === f._effectorSrc : false))
+      ([t, f]) => {
+        sameInstance = f === fn;
+        return (
+          t === type &&
+          (sameInstance ||
+            (fn._effectorSrc ? fn._effectorSrc === f._effectorSrc : false))
+        );
+      }
     );
     if (existingListenerIndex < 0) {
+      // if listener doesn't exist, add it
       element.addEventListener.apply(element, [type, fn, opts]);
       element._eventListeners.push([type, fn, opts]);
-    } else {
+    } else if (!sameInstance) {
+      // replace listener if newer function with identical src is applied
       const previousListener = element._eventListeners[existingListenerIndex];
       element.removeEventListener.apply(element, previousListener);
+      element.addEventListener.apply(element, [type, fn, opts]);
       element._eventListeners[existingListenerIndex] = [type, fn, opts];
     }
+    // do nothing if same instance of listener already exists
   },
 
   removeListener(type, fn, opts = {}) {
@@ -64,7 +72,11 @@ export const CommonElement: _TCommonElement = {
   addListeners(..._args) {
     const { args, meta } = parseArgs(_args);
     args.forEach(([type, listener, options]) =>
-      CommonElement.addListener.apply(this, [type, listener, {...(options || {}), ...(meta || {})}])
+      CommonElement.addListener.apply(this, [
+        type,
+        listener,
+        { ...(options || {}), ...(meta || {}) },
+      ])
     );
   },
 
@@ -78,7 +90,11 @@ export const CommonElement: _TCommonElement = {
     const { args, meta } = parseArgs(_args);
     args.forEach(([type, listener, toggle, options]) => {
       const action = toggle ? "addListener" : "removeListener";
-      CommonElement[action].apply(this, [type, listener, {...(options || {}), ...(meta || {})}]);
+      CommonElement[action].apply(this, [
+        type,
+        listener,
+        { ...(options || {}), ...(meta || {}) },
+      ]);
     });
   },
 
@@ -91,16 +107,18 @@ export const CommonElement: _TCommonElement = {
 
   internal_disconnectEventListeners() {
     const element = this as unknown as _TCommonElement;
+    element._disconnectedEventListeners = element._eventListeners || [];
     element._eventListeners?.forEach((params) =>
-      element.removeEventListener(...params)
+      CommonElement.removeListener.apply(element, params)
     );
   },
 
   internal_reconnectEventListeners() {
     const element = this as unknown as _TCommonElement;
-    element._eventListeners?.forEach((params) =>
-      element.addEventListener(...params)
+    element._disconnectedEventListeners?.forEach((params) =>
+      CommonElement.addListener.apply(element, params)
     );
+    element._disconnectedEventListeners = [];
   },
 
   // @ts-ignore
@@ -117,8 +135,10 @@ export const CommonElement: _TCommonElement = {
     if (!element._customEventQueue) {
       element._customEventQueue = [];
     }
-    if (element.parentNode) {
+    if (element._isConnected !== false && element.parentNode) {
       element.dispatchEvent(event);
+    } else {
+      element._customEventQueue.push(event);
     }
     return event;
   },

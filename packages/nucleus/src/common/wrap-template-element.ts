@@ -1,7 +1,8 @@
 import { resolveTemplate } from "./index";
+import type { Nuke } from "../nucleus";
 
-export const wrapTemplateElement = (element: any) => {
-  return element
+export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(element: T): T => {
+  element
     .onPropSet("loading", async ({ templateRef }) => ({
       templatePromise: resolveTemplate(templateRef!),
     }))
@@ -33,4 +34,5 @@ export const wrapTemplateElement = (element: any) => {
     .onEventDefault(`${element.config.tag}-insert`, ({ detail }) => ({
       replaceChildren: detail,
     }));
+  return element;
 };

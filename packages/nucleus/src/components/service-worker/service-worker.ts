@@ -15,12 +15,12 @@ export const ServiceWorker = Nuke({
   },
 })
   .onConstructed((el) => ({
-    messageCallback: functionalMutator((event: MessageEvent) => ({
+    messageCallback: functionalMutator(el, (event: MessageEvent) => ({
       emit: [event.type, { detail: event.data }],
-    })).bind(el),
-    readyCallback: functionalMutator(() => ({
+    })),
+    readyCallback: functionalMutator(el, () => ({
       isReady: true,
-    })).bind(el),
+    }))
   }))
   .onConnected(({ readyCallback }) => {
     if ("serviceWorker" in navigator) {

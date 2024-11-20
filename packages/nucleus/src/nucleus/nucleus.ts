@@ -1,4 +1,10 @@
-import { camelToDash, dashToCamel, isPrimitive, isPojo, LOGGER } from "../common";
+import {
+  camelToDash,
+  dashToCamel,
+  isPrimitive,
+  isPojo,
+  LOGGER,
+} from "../common";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import type {
@@ -39,7 +45,9 @@ export class Nucleus extends HTMLElement {
   static _config: Config;
   _customEventQueue: CustomEvent[] = [];
   _eventListeners: EventListenerArgs[] = [];
+  _disconnectedEventListeners: EventListenerArgs[] = [];
   _hasBeenConnected: boolean = false;
+  _isConnected: boolean = false;
   _props: Obj = {};
   _data?: Obj;
   _promises: PromiseMap = {};
@@ -127,11 +135,16 @@ export class Nucleus extends HTMLElement {
       })
       .map((p) => camelToDash(p));
   }
+  static _getPropsConfig(): PropConfig[] {
+    return Object.keys(this.config.props ?? {})
+      .map((p) => (this._getPropConfig(p)))
+  }
   static _getPropConfig(name: string): PropConfig {
     const val = (this.config.props ?? {})[name];
     if (typeof val === "string") {
       return {
         type: val,
+        prop: name,
         attr: isPrimitive(val),
         notify: true,
         defaultValue: undefined,
@@ -139,6 +152,7 @@ export class Nucleus extends HTMLElement {
     } else if (isPojo(val)) {
       return {
         type: val.type,
+        prop: name,
         attr: val.attr ?? isPrimitive(val.type),
         notify: val.notify ?? true,
         defaultValue: val.defaultValue ?? undefined,
@@ -189,13 +203,15 @@ export class Nucleus extends HTMLElement {
             this.listeners?.[type] as any,
           ])
         );
-        if (this._customEventQueue.length > 0) {
-          this.dispatchEvent(this._customEventQueue.shift()!);
-        }
       }
-      this._hasBeenConnected = true;
     }
     this.onceConnected?.();
+    this._isConnected = true;
+    this._hasBeenConnected = true;
+    if (this._customEventQueue.length > 0) {
+      this._customEventQueue.forEach((e) => this.dispatchEvent(e));
+      this._customEventQueue = [];
+    }
   }
   adoptedCallback() {
     this.onceAdopted?.();
@@ -203,6 +219,7 @@ export class Nucleus extends HTMLElement {
   disconnectedCallback() {
     this.onceDisconnected?.();
     this._disconnectListeners();
+    this._isConnected = false;
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
     const propType = this._constructor._getPropConfig(dashToCamel(name)).type;
@@ -216,6 +233,15 @@ export class Nucleus extends HTMLElement {
   }
 
   /* Exposed methods */
+  getAttrs() {
+    const propsConfig: PropConfig[] = this._constructor._getPropsConfig();
+    return propsConfig.filter((p) => p.attr).map((p) => {
+      const attrName = camelToDash(p.prop);
+      return this.hasAttribute(attrName) ? {
+        [attrName]: this.getAttribute(attrName),
+      } : {};
+    }).reduce((acc, val) => ({ ...acc, ...val }), {});
+  }
   setAttr(
     name: string,
     _value: string | null | undefined | unknown,

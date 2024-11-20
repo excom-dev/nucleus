@@ -362,6 +362,22 @@ data-fetcher.list {
             )
         }
     }
+
+    // @each alternative.2.2 (@each automatically assumes `content` prop output)
+    &[success] {
+        $sightings: $sortSightings(&.response);
+        #sighting-list {
+            @each $sighting, $index in $sightings {
+                template: "/shards/sightings";
+                .sighting-name {
+                    content: $index + ": " + $sighting.displayName;
+                }
+                .sighting-distance {
+                    content: $toMeters($sighting.distance);
+                }
+            }
+        }
+    }
 }
 ```
 

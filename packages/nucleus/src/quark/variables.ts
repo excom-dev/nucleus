@@ -9,17 +9,41 @@ export const resolveVariable = ({
 }: {
   host: HTMLElement;
   element: HTMLElement;
-  variable: string;
+  variable: string | null;
   options: QuarkOptions;
-}) =>
-  ({
-    host,
-    item: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)?.__quark_item,
-    index: (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)?.__quark_index,
-    log: (e: Event) => LOGGER.info("QUARK_LOG:", e),
-    error: (e: Event) => LOGGER.error("QUARK_ERROR:", e),
-    preventDefault: (e: Event) => e.preventDefault(),
-    stopPropagation: (e: Event) => e.stopPropagation(),
+}) => {
+  const customVars = (options.variables ?? {});
+  const VARS = {
+    host: () => host,
+    find: () => (arr: Record<string, any>[], field: string, value: any) => arr.find(a => a?.[field] === value),
+    item: () =>
+      (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
+        ?.__quark_item,
+    index: () =>
+      (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
+        ?.__quark_index,
+    log: () => (...args) => console.log(...args),
+    error: () => (...args) => console.error(...args),
+    preventDefault: () => (e: Event) => e.preventDefault(),
+    stopPropagation: () => (e: Event) => e.stopPropagation(),
+    dangerousHtml: () => (x: string) => x,
+    data: () => (selector: string) => element.closest(selector)?.data,
     // debug: (e) => {debugger;},
-    ...(options.variables ?? {}),
-  }[variable]);
+  }
+  if (variable !== null) {
+    if (variable in customVars) {
+      return customVars[variable];
+    } else {
+      return VARS[variable]();
+    }
+  } else {
+    // return entire scope
+    return {
+      ...Object.keys(VARS).reduce((acc, fn) => {
+        acc[fn] = VARS[fn]();
+        return acc;
+      }, {}),
+      ...customVars
+    }
+  }
+};

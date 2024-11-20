@@ -14,19 +14,20 @@ export const ContentDrawer = Nuke({
   },
 })
   .onConstructed((el) => ({
-    handleDocumentClick: functionalMutator((e) => {
+    handleDocumentClick: functionalMutator(el, (e: MouseEvent) => {
       return (
         el.open &&
+        e.target instanceof Node &&
         !el.contains(e.target) && {
           open: false,
         }
       );
-    }).bind(el),
-    handleClose: functionalMutator(() => {
+    }),
+    handleClose: functionalMutator(el, () => {
       return {
         open: false,
       };
-    }).bind(el),
+    })
   }))
   .onDisconnected(destroyWatchers)
   .onPropUnset("open", destroyWatchers)

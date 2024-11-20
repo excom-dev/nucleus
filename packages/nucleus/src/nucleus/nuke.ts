@@ -28,6 +28,7 @@ import type {
 } from "./nucleus-types";
 import {
   cloneCbStruct,
+  functionalMutator,
   getLifecycleHandlers,
   processStateMutation,
   pushPropCallback,
@@ -144,7 +145,7 @@ export const Nuke = <
       return this;
     }
     static onPropUnset<Name extends OneOrManyPropNames>(
-      names: OneOrManyPropNames,
+      names: Name,
       fn: PropUnsetCb<
         Name extends PropName
           ? // TODO overriding this field to null doesn't work.
@@ -185,20 +186,7 @@ export const Nuke = <
       return this;
     }
     static onEvent(names: string | string[], fn: EventCb<CustomElement>) {
-      pushPropCallback(this.onEventCallbacks, names, (async (e) => {
-        const { currentTarget } = e;
-        const returnedMutation = fn(e);
-        const stateMutation = (
-          returnedMutation instanceof Promise
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        if (stateMutation)
-          processStateMutation(
-            currentTarget as CustomElement,
-            stateMutation as any
-          );
-      }) as EventCb<CustomElement>);
+      pushPropCallback(this.onEventCallbacks, names, fn);
       return this;
     }
     static offEvent(names: string | string[], fn: EventCb<CustomElement>) {
@@ -209,34 +197,7 @@ export const Nuke = <
       names: string | string[],
       fn: EventDefaultCb<CustomElement>
     ) {
-      pushPropCallback(this.onEventDefaultCallbacks, names, async (e) => {
-        // TODO no guarantee that the target is the right CustomElement.
-        // this means this mutation could be called on any element,
-        // not just the CustomElement. This will be an issue with
-        // event bubbling. Normally this would be fixed
-        // by comparing `e.target` to `this`, but we don't have
-        // access to the instance here.
-        if (!e.defaultPrevented) {
-          const { target } = e;
-          const returnedMutation = fn(e);
-          const stateMutation = (
-            returnedMutation instanceof Promise
-              ? await returnedMutation
-              : returnedMutation
-          ) as PossibleSubState<CustomElement>;
-          const key = e.type as keyof SubState<CustomElement>;
-          if (
-            stateMutation &&
-            typeof stateMutation === "object" &&
-            key === stateMutation?.emit?.[0]
-          ) {
-            throw new NucleusError(
-              `Cannot emit ${e.type} event in its own onEventDefault handler.`
-            );
-          }
-          if (stateMutation) processStateMutation(target, stateMutation as any);
-        }
-      });
+      pushPropCallback(this.onEventDefaultCallbacks, names, fn);
       return this;
     }
     static offEventDefault(
@@ -274,13 +235,42 @@ export const Nuke = <
       }
     }
     async onceConnected(): Promise<void> {
-      Object.entries(FunctionalElement.onEventCallbacks)
-        .concat(Object.entries(FunctionalElement.onEventDefaultCallbacks))
-        .forEach(([eventName, handlers]) => {
+      Object.entries(FunctionalElement.onEventCallbacks).forEach(
+        ([eventName, handlers]) => {
           handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this, [eventName, fn as any]);
+            CommonElement.addListener.apply(this, [
+              eventName,
+              functionalMutator(this, fn as any, { captureSrc: true }),
+            ]);
           });
-        });
+        }
+      );
+      Object.entries(FunctionalElement.onEventDefaultCallbacks).forEach(
+        ([eventName, handlers]) => {
+          handlers.forEach((fn) => {
+            CommonElement.addListener.apply(this, [
+              eventName,
+              functionalMutator(this as unknown as CustomElement, fn, {
+                captureSrc: true,
+                preValidator: ([e]) => this === e.target && !e.defaultPrevented,
+                postValidator: ([e], stateMutation) => {
+                  const key = e.type as keyof SubState<CustomElement>;
+                  if (
+                    stateMutation &&
+                    typeof stateMutation === "object" &&
+                    key === stateMutation?.emit?.[0]
+                  ) {
+                    throw new NucleusError(
+                      `Cannot emit event in its own onEventDefault handler.`
+                    );
+                  }
+                  return true;
+                },
+              }),
+            ]);
+          });
+        }
+      );
       for (const fn of FunctionalElement.onConnectedCallbacks) {
         const returnedMutation = fn(this as unknown as CustomElement);
         const stateMutation = (

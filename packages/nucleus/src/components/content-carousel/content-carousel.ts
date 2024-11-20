@@ -24,7 +24,7 @@ export const ContentCarousel = Nuke<
   typeof CONFIG
 >(CONFIG)
   .onConstructed((self) => {
-    self.intervalCallback = functionalMutator(intervalCallback).bind(self);
+    self.intervalCallback = functionalMutator(self, intervalCallback);
   })
   .onConnected((self) => {
     // default to first slide if no slides are active
