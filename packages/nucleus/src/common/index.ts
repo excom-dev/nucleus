@@ -175,3 +175,11 @@ export const appendToAttribute = (
   const existing = element.getAttribute(attribute);
   element.setAttribute(attribute, existing ? `${existing} ${value}` : value);
 }
+
+export const tc = (t: () => any): any => {
+  try {
+    return t();
+  } catch (_) {
+    return;
+  }
+};

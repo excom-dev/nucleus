@@ -4,15 +4,6 @@ import { describe, it, expect } from "vitest";
 import * as utils from "./nucleus-utils";
 
 describe("nucleus-utils", () => {
-  it("tc", () => {
-    expect(utils.tc(() => 1)).to.equal(1);
-    expect(
-      utils.tc(() => {
-        throw new Error();
-      })
-    ).to.be.undefined;
-  });
-
   it("capitalize", () => {
     expect(utils.capitalize("hello")).to.equal("Hello");
     expect(utils.capitalize("")).to.equal("");

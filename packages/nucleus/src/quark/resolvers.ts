@@ -77,12 +77,10 @@ const T = {
   },
 };
 const resolveExpression = ({
-  host,
   element,
   options,
   newVal,
 }: {
-  host: HTMLElement;
   element: QuarkHtmlElement;
   options: QuarkOptions;
   newVal: string;
@@ -96,17 +94,15 @@ const resolveExpression = ({
     ).bind(scope)();
   return scopedEval(
     resolveVariable({
-      host,
       element,
       variable: null,
       options,
     }),
-    newVal
+    newVal.replace(/&/g, `"${element.localName}"`)
   );
 };
 
 const renderChildren = async ({
-  host,
   element,
   rendererMatch,
   options,
@@ -117,7 +113,6 @@ const renderChildren = async ({
     const [_, templateRef, variable] = matched;
     const templateHtml = await resolveTemplate(templateRef);
     const dataArray = resolveExpression({
-      host,
       element,
       options,
       newVal: variable,
@@ -162,7 +157,6 @@ const renderChildren = async ({
   } else if (fnName === "dangerousHtml") {
     const [_, variable] = matched;
     return resolveExpression({
-      host,
       element,
       options,
       newVal: variable,
@@ -170,21 +164,20 @@ const renderChildren = async ({
   }
 };
 
-const VALUE_RESOLVERS = {
+export const VALUE_RESOLVERS = {
   text({
-    host,
     element,
     key,
     newVal,
     options,
   }: ContextField & { key: string }) {
-    return resolveExpression({ host, element, options, newVal });
+    return resolveExpression({ element, options, newVal });
     // const variableMatch = Array.from(
     //   newVal.matchAll(new RegExp(REGEXES.VARIABLE(), "g"))
     //   )?.[0];
     // if (variableMatch) {
     // const [variable, pv] = variableMatch.slice(1);
-    // const resolved = resolveVariable({ host, element, variable, options });
+    // const resolved = resolveVariable({ element, variable, options });
     // if (resolved) {
     //   const val = pv ? pathval.getPathValue(resolved, pv) : resolved;
     //   // console.log("painting text", el, key, root, variable, _val, pv, val);
@@ -201,7 +194,6 @@ const VALUE_RESOLVERS = {
     // }
   },
   async htmlOrText({
-    host,
     element,
     plain,
     hash,
@@ -218,7 +210,6 @@ const VALUE_RESOLVERS = {
     )?.[0]?.filter(Boolean);
     if (rendererMatch) {
       const result = await renderChildren({
-        host,
         element,
         plain,
         hash,
@@ -238,7 +229,6 @@ const VALUE_RESOLVERS = {
     } else {
       // console.log("painting html", el, key, value);
       const result = await this.text({
-        host,
         element,
         plain,
         hash,
@@ -257,7 +247,6 @@ const VALUE_RESOLVERS = {
 export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
     const {
-      host,
       element,
       plain,
       hash,
@@ -271,7 +260,6 @@ export const FIELD_RESOLVERS = {
     // TODO: this condition shouldn't run for variables... right?
     if (oldVal !== newVal) {
       const result = await VALUE_RESOLVERS.htmlOrText({
-        host,
         element,
         plain,
         hash,
@@ -285,9 +273,29 @@ export const FIELD_RESOLVERS = {
     }
     heatmapDebug(args);
   },
+  variable: (args: ContextField) => {
+    const {
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      options,
+    } = args;
+    return VALUE_RESOLVERS.text({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      isNull: false,
+      oldVal: null,
+      newVal: value,
+      options,
+    })
+  },
   default: (args: ContextField) => {
     const {
-      host,
       element,
       plain,
       hash,
@@ -299,7 +307,7 @@ export const FIELD_RESOLVERS = {
     if (key.startsWith("on-")) {
       // Don't think trackMutation is needed here
       const eventType = key.replace("on-", "");
-      setListener({ host, element, hash, eventType, fnList: value, options });
+      setListener({ element, hash, eventType, fnList: value, options });
     } else if (isNull) {
       const oldVal = element.getAttribute(key);
       if (oldVal !== null) {
@@ -316,7 +324,6 @@ export const FIELD_RESOLVERS = {
           element,
           key,
           VALUE_RESOLVERS.text({
-            host,
             element,
             plain,
             hash,
@@ -341,7 +348,6 @@ const DEBUG = {
 };
 
 function heatmapDebug({
-  host,
   element,
   plain,
   hash,
@@ -350,9 +356,7 @@ function heatmapDebug({
   options,
 }: ContextField) {
   if (DEBUG?.heatmap) {
-    if (DEBUG.heatmap.report === "HOST") {
-      incrementNumberOfPaints(host);
-    } else if (DEBUG.heatmap.report === "SELF") {
+    if (DEBUG.heatmap.report === "SELF") {
       incrementNumberOfPaints(element);
     }
     appendToAttribute(element, "quark-debug", `${key}=${value};`);

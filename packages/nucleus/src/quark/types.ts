@@ -1,3 +1,4 @@
+import type { Rule } from "./rule";
 export type UtilFn = (e: any) => any;
 
 export interface QuarkHtmlElement extends HTMLElement {
@@ -16,12 +17,6 @@ export interface Vars {
   [key: string]: any;
 }
 
-export interface Rule {
-  selector: string;
-  block: Block;
-  variables: Vars;
-}
-
 export interface AST {
   type: string;
   value: string;
@@ -33,6 +28,7 @@ export type PaintFn = () => void;
 export interface QuarkOptions {
   variables?: Vars;
   observe?: boolean;
+  rule?: Rule;
 }
 
 export interface QuarkArgs {
@@ -42,7 +38,7 @@ export interface QuarkArgs {
 }
 
 export interface ContextSheet {
-  host: HTMLElement;
+  host?: HTMLElement;
   plain: string;
   hash: string;
   options: QuarkOptions;

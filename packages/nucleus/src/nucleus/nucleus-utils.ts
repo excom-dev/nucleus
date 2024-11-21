@@ -8,14 +8,6 @@ export const isNullish = (value: unknown): boolean =>
 export const capitalize = (t: string = ""): string =>
   t.charAt(0).toUpperCase() + t.slice(1);
 
-export const tc = (t: () => any): any => {
-  try {
-    return t();
-  } catch (_) {
-    return;
-  }
-};
-
 export const attrToProp = (value: string | null, type: PropConstructor) => {
   switch (type) {
     case "boolean":

@@ -13,8 +13,7 @@ import type {
   PropCbsObj,
   SubState,
 } from "./nucleus-types";
-import { tc } from "./nucleus-utils";
-import { isPojo } from "../common";
+import { isPojo, tc } from "../common";
 
 export const getLifecycleHandlers = (
   obj: Record<string, any>,

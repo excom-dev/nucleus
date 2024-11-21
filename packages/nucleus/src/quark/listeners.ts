@@ -72,14 +72,12 @@ export const removeAllListeners = ({
 };
 
 export const addAllListeners = ({
-  host,
   element,
   hash,
   eventType,
   fnList,
   options,
 }: ContextListener & {
-  host: HTMLElement;
   fnList: string;
   options: QuarkOptions;
 }) => {
@@ -88,7 +86,7 @@ export const addAllListeners = ({
     const fnName = _fn.trim();
     const shouldRemove = fnName.startsWith("-");
     const name = fnName.replace(/[-]/g, "");
-    const fn = resolveVariable({ host, element, variable: name, options });
+    const fn = resolveVariable({ element, variable: name, options });
     const set = getSet({ element, hash, eventType });
     if (set.has(fn) && shouldRemove) {
       removeListener({ element, hash, eventType, fn, set });
@@ -99,14 +97,12 @@ export const addAllListeners = ({
 };
 
 export const setListener = ({
-  host,
   element,
   hash,
   eventType,
   fnList,
   options,
 }: ContextListener & {
-  host: HTMLElement;
   fnList: string | null;
   options: QuarkOptions;
 }) => {
@@ -114,6 +110,6 @@ export const setListener = ({
     // remove all listeners
     removeAllListeners({ element, hash, eventType });
   } else {
-    addAllListeners({ host, element, hash, eventType, fnList, options });
+    addAllListeners({ element, hash, eventType, fnList, options });
   }
 };

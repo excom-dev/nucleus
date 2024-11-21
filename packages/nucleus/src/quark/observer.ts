@@ -10,12 +10,19 @@ const hasElementNodes = (nodes?: NodeList): boolean =>
   Array.from(nodes!).some((node) => node.constructor.name !== "Text");
 
 export let OBSERVER: MutationObserver;
-const OBSERVER_CBS = [];
 
-export const addObserver = (root: HTMLElement, cb: () => void) => {
+export const observe = (
+  cb: ({
+    element,
+    type,
+  }: {
+    element: HTMLElement;
+    type: "childList" | "attributes";
+    all?: boolean;
+  }) => any
+) => {
   if (!OBSERVER) {
     OBSERVER = new MutationObserver((mutationRecords) => {
-      const callbacksToRun = [];
       LOGGER.info("dom mutated", mutationRecords);
       const validRecords = mutationRecords.filter((record) => {
         const { type, attributeName, target } = record;
@@ -28,14 +35,15 @@ export const addObserver = (root: HTMLElement, cb: () => void) => {
           if (attributeName && isTracked) {
             trackMutation(target, attributeName, "remove");
           } else {
-            OBSERVER_CBS.forEach(({ root, callback }) => {
-              if (root.contains(target)) {
-                if (!callbacksToRun.includes(callback)) {
-                  callbacksToRun.push(callback);
-                }
-                validRecord = true;
-              }
-            });
+            cb({ element: target as HTMLElement, type: "attributes" });
+            // OBSERVER_CBS.forEach(({ root, callback }) => {
+            //   if (root.contains(target)) {
+            //     if (!callbacksToRun.includes(callback)) {
+            //       callbacksToRun.push(callback);
+            //     }
+            validRecord = true;
+            //   }
+            // });
           }
         } else if (type === "childList") {
           if (
@@ -46,14 +54,15 @@ export const addObserver = (root: HTMLElement, cb: () => void) => {
             if (isTracked) {
               trackMutation(target, "html", "remove");
             } else {
-              OBSERVER_CBS.forEach(({ root, callback }) => {
-                if (root.contains(target)) {
-                  if (!callbacksToRun.includes(callback)) {
-                    callbacksToRun.push(callback);
-                  }
-                  validRecord = true;
-                }
-              });
+              cb({ element: target as HTMLElement, type: "childList" });
+              // OBSERVER_CBS.forEach(({ root, callback }) => {
+              //   if (root.contains(target)) {
+              //     if (!callbacksToRun.includes(callback)) {
+              //       callbacksToRun.push(callback);
+              //     }
+              validRecord = true;
+              //   }
+              // });
             }
           }
         }
@@ -61,10 +70,6 @@ export const addObserver = (root: HTMLElement, cb: () => void) => {
           return record;
         }
       });
-      if (callbacksToRun.length) {
-        logRecords(callbacksToRun, validRecords);
-        callbacksToRun.forEach((callback) => callback());
-      }
     });
     OBSERVER.observe(document, {
       childList: true,
@@ -75,21 +80,14 @@ export const addObserver = (root: HTMLElement, cb: () => void) => {
       characterData: false,
     });
   }
-  OBSERVER_CBS.push({ root, callback: cb });
 };
 
-export const removeObserver = (cb: () => void) => {
-  OBSERVER_CBS.splice(
-    OBSERVER_CBS.findIndex(({ callback }) => callback === cb),
-    1
-  );
-  if (!OBSERVER_CBS.length) {
-    OBSERVER.disconnect();
-    OBSERVER = null;
-  }
+export const unobserve = () => {
+  OBSERVER.disconnect();
+  OBSERVER = null;
 };
 
-function logRecords(callbacksToRun, validRecords) {
+function logRecords(validRecords) {
   const attrColors = [
     "color: white;",
     "color: #a7c6f9;",
@@ -97,10 +95,6 @@ function logRecords(callbacksToRun, validRecords) {
     "color: #fba258;",
     "color: white;",
   ];
-  console.log(
-    "QUARK: host descendants changed:",
-    callbacksToRun.map((c) => c._quark_debug_)
-  );
   validRecords
     .reduce((acc, r) => {
       // Reduce MutationRecord[] to [HTMLElement, MutationRecord[]][]

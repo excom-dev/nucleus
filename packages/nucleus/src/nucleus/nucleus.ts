@@ -22,7 +22,6 @@ import {
   isNullish,
   objToAttrs,
   setAttrFromProp,
-  tc,
   isBuiltInElement,
 } from "./nucleus-utils";
 import { CommonElement } from "./common-element";
