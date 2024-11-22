@@ -57,3 +57,5 @@ export interface ContextField extends ContextFieldValue {
 }
 
 export interface ContextValue extends ContextField {}
+
+export type MutationMap = Map<HTMLElement, Set<string>>;

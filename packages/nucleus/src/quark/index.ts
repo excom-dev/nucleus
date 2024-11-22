@@ -10,6 +10,7 @@ import type {
   QuarkArgs,
   ContextFieldValue,
   ContextSheet,
+  MutationMap
 } from "./types";
 import { LOGGER } from "../common";
 import { debounce } from "throttle-debounce";
@@ -20,46 +21,28 @@ const log = (...args) => (LOG ? console.log(...args) : undefined);
 
 export const ALL_QUARKS: QuarkInstance[] = [];
 window.ALL_QUARKS = ALL_QUARKS;
-const ATTR_ELEMENTS_TO_MATCH = new Set<HTMLElement>();
-const CL_ELEMENTS_TO_MATCH = new Set<HTMLElement>();
+const ELEMENTS_TO_MATCH: MutationMap = new Map();
 
 const runRules = debounce(20, () => {
-  const attrElements = Array.from(ATTR_ELEMENTS_TO_MATCH);
-  const clElements = Array.from(CL_ELEMENTS_TO_MATCH);
-  const quarksToRunHost = new Set<QuarkInstance>();
-  clElements.forEach((element) => {
-    ALL_QUARKS.forEach((quark) => {
-      if (quark.host.contains(element)) {
-        quarksToRunHost.add(quark);
-        quark.run({ host: element })
-      }
-    });
-  });
   ALL_QUARKS.forEach((quark) => {
-    if (!quarksToRunHost.has(quark)) {
-      quark.run({ elements: attrElements });
-    }
-  });
-  console.log(`QUARK: runRules - running rules. ${quarksToRunHost.size} "all" runs`, ALL_QUARKS);
-  ATTR_ELEMENTS_TO_MATCH.clear();
-  CL_ELEMENTS_TO_MATCH.clear();
+    quark.run(ELEMENTS_TO_MATCH);
+  })
+  ELEMENTS_TO_MATCH.clear();
 });
 
 const queueRunRules = ({
   element,
-  type,
+  attribute,
 }: {
   element: HTMLElement;
-  type: "childList" | "attributes";
+  attribute: string;
 }) => {
-  // console.log("Quark: queueRunRules", element);
-  if (type === "childList") {
-    CL_ELEMENTS_TO_MATCH.add(element);
-    runRules();
-  } else if (type === "attributes") {
-    ATTR_ELEMENTS_TO_MATCH.add(element);
-    runRules();
+  if (ELEMENTS_TO_MATCH.has(element)) {
+    ELEMENTS_TO_MATCH.get(element).add(attribute);
+  } else {
+    ELEMENTS_TO_MATCH.set(element, new Set([attribute]));
   }
+  runRules();
 };
 
 const reduceAllQuarksAttrs = (quarks: QuarkInstance[]) => {
@@ -70,12 +53,12 @@ const reduceAllQuarksAttrs = (quarks: QuarkInstance[]) => {
     });
   });
   return Array.from(attrs);
-}
+};
 
 const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   const quark = new QuarkInstance({ host, src: plain ?? "", hash, options });
   ALL_QUARKS.push(quark);
-  quark.run({ scope: host });
+  quark.runAll();
   if (options.observe) {
     const allAttrs = reduceAllQuarksAttrs(ALL_QUARKS);
     observe(queueRunRules, allAttrs);
@@ -83,7 +66,7 @@ const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   }
   return {
     run: () => {
-      quark.run({ scope: host });
+      quark.runAll();
     },
     unregister: () => {
       // remove quark from ALL_QUARKS

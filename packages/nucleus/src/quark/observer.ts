@@ -14,15 +14,14 @@ const hasElementNodes = (nodes?: NodeList): boolean =>
 export let OBSERVER: MutationObserver;
 export let CB: ({
   element,
-  type,
+  attribute,
 }: {
   element: HTMLElement;
-  type: "childList" | "attributes";
-  all?: boolean;
+  attribute: string;
 }) => any;
 const listenToQuarkRender = (e: CustomEvent) => {
   console.log("QUARK: quark-render event", e);
-  CB({ element: e.target as HTMLElement, type: "childList" });
+  CB({ element: e.target as HTMLElement, attribute: "childList" });
 };
 
 const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
@@ -36,7 +35,7 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
       if (attributeName && isTracked) {
         trackMutation(target, attributeName, "remove");
       } else {
-        CB({ element: target as HTMLElement, type: "attributes" });
+        CB({ element: target as HTMLElement, attribute: attributeName });
         // OBSERVER_CBS.forEach(({ root, callback }) => {
         //   if (root.contains(target)) {
         //     if (!callbacksToRun.includes(callback)) {
@@ -55,7 +54,7 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
         if (isTracked) {
           trackMutation(target, "html", "remove");
         } else {
-          CB({ element: target as HTMLElement, type: "childList" });
+          CB({ element: target as HTMLElement, attribute: "childList" });
           // OBSERVER_CBS.forEach(({ root, callback }) => {
           //   if (root.contains(target)) {
           //     if (!callbacksToRun.includes(callback)) {

@@ -87,6 +87,7 @@ export const QuarkSheet = Nuke({
         success: true,
       };
     } catch (e: any) {
+      console.error(e);
       return { loading: false, success: false, error: e.message };
     }
   })
