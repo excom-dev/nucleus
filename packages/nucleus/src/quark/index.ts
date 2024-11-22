@@ -1,5 +1,4 @@
 export type * from "./types";
-import parse from "./parse";
 import QuarkInstance from "./quark";
 import { observe, unobserve } from "./observer";
 import { schedulePaint } from "./paint";
@@ -8,7 +7,6 @@ import { stringToHash } from "./utils";
 import type {
   AST,
   QuarkHtmlElement,
-  Rule,
   QuarkArgs,
   ContextFieldValue,
   ContextSheet,
@@ -20,88 +18,29 @@ const LOG = false;
 // @ts-ignore
 const log = (...args) => (LOG ? console.log(...args) : undefined);
 
-const setAttr = ({
-  element,
-  plain,
-  hash,
-  key,
-  value,
-  options,
-}: ContextFieldValue): void => {
-  schedulePaint(() => {
-    // @ts-ignore
-    (FIELD_RESOLVERS[key] ?? FIELD_RESOLVERS.default)?.({
-      element,
-      plain,
-      hash,
-      key,
-      value,
-      options,
-    });
-  });
-};
-
-const runQuark = ({
-  rules,
-  host,
-  plain,
-  hash,
-  options,
-}: ContextSheet & { rules: Rule[] }) => {
-  rules?.forEach((rule) => {
-    const { selector, block, variables } = rule;
-    [
-      ...host?.querySelectorAll(selector),
-      // this is needed because host needs to be able to match itself
-      // for example, ".my-element" will not match if host is "div.my-element"
-      // but the above will work if selecting ".my-element span" for some reason
-      host.matches(selector) ? host : undefined,
-    ]
-      .filter(Boolean)
-      .forEach((matchedElement) => {
-        Object.entries(block ?? {}).forEach(([key, value]) => {
-          setAttr({
-            host,
-            element: matchedElement as QuarkHtmlElement,
-            plain,
-            hash,
-            key,
-            value,
-            options: {
-              ...options,
-              variables: {
-                ...options?.variables,
-                ...variables,
-              },
-            },
-          });
-        });
-      });
-  });
-};
-
 export const ALL_QUARKS: QuarkInstance[] = [];
-window._debug_quarks = ALL_QUARKS;
+window.ALL_QUARKS = ALL_QUARKS;
 const ATTR_ELEMENTS_TO_MATCH = new Set<HTMLElement>();
 const CL_ELEMENTS_TO_MATCH = new Set<HTMLElement>();
-const runAllRules = debounce(20, () => {
+
+const runRules = debounce(20, () => {
   const attrElements = Array.from(ATTR_ELEMENTS_TO_MATCH);
   const clElements = Array.from(CL_ELEMENTS_TO_MATCH);
-  const quarksToRunAll = new Set<QuarkInstance>();
+  const quarksToRunHost = new Set<QuarkInstance>();
   clElements.forEach((element) => {
     ALL_QUARKS.forEach((quark) => {
       if (quark.host.contains(element)) {
-        quarksToRunAll.add(quark);
+        quarksToRunHost.add(quark);
+        quark.run({ host: element })
       }
     });
   });
   ALL_QUARKS.forEach((quark) => {
-    if (quarksToRunAll.has(quark)) {
-      quark.run({ all: true });
-    } else {
+    if (!quarksToRunHost.has(quark)) {
       quark.run({ elements: attrElements });
     }
   });
+  console.log(`QUARK: runRules - running rules. ${quarksToRunHost.size} "all" runs`, ALL_QUARKS);
   ATTR_ELEMENTS_TO_MATCH.clear();
   CL_ELEMENTS_TO_MATCH.clear();
 });
@@ -116,23 +55,35 @@ const queueRunRules = ({
   // console.log("Quark: queueRunRules", element);
   if (type === "childList") {
     CL_ELEMENTS_TO_MATCH.add(element);
-    runAllRules();
+    runRules();
   } else if (type === "attributes") {
     ATTR_ELEMENTS_TO_MATCH.add(element);
-    runAllRules();
+    runRules();
   }
 };
+
+const reduceAllQuarksAttrs = (quarks: QuarkInstance[]) => {
+  const attrs = new Set<string>();
+  quarks.forEach((quark) => {
+    quark.rules.forEach((rule) => {
+      rule?.attrs?.forEach((attr) => attrs.add(attr));
+    });
+  });
+  return Array.from(attrs);
+}
 
 const initQuark = ({ host, plain, hash, options }: ContextSheet) => {
   const quark = new QuarkInstance({ host, src: plain ?? "", hash, options });
   ALL_QUARKS.push(quark);
-  quark.run({ all: true });
+  quark.run({ scope: host });
   if (options.observe) {
-    observe(queueRunRules);
+    const allAttrs = reduceAllQuarksAttrs(ALL_QUARKS);
+    observe(queueRunRules, allAttrs);
+    console.log("QUARK: initQuark", allAttrs);
   }
   return {
     run: () => {
-      quark.run({ all: true });
+      quark.run({ scope: host });
     },
     unregister: () => {
       // remove quark from ALL_QUARKS

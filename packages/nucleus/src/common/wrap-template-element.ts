@@ -1,7 +1,9 @@
 import { resolveTemplate } from "./index";
 import type { Nuke } from "../nucleus";
 
-export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(element: T): T => {
+export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(
+  element: T
+): T => {
   element
     .onPropSet("loading", async ({ templateRef }) => ({
       templatePromise: resolveTemplate(templateRef!),
@@ -31,8 +33,13 @@ export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(elem
         };
       }
     })
-    .onEventDefault(`${element.config.tag}-insert`, ({ detail }) => ({
-      replaceChildren: detail,
-    }));
+    .onEventDefault(`${element.config.tag}-insert`, ({ detail }) => {
+      return {
+        replaceChildren: detail,
+        ...(detail?.length
+          ? { emit: ["quark-render", { bubbles: true }] }
+          : {}),
+      };
+    });
   return element;
 };

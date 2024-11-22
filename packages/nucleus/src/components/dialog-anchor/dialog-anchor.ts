@@ -9,10 +9,13 @@ export const DialogAnchor = Nuke({
   },
 }).onEvent("click", ({ currentTarget }) => {
   const targetRef = currentTarget.targetRef;
+  const nextElement = currentTarget.nextElementSibling;
   const dialog = targetRef
-    ? (document.querySelector(targetRef) as HTMLDialogElement)
+    ? document.querySelector(targetRef)
+    : nextElement?.nodeName === "DIALOG"
+    ? nextElement
     : currentTarget.closest("dialog");
-  if (dialog) {
+  if (dialog instanceof HTMLDialogElement) {
     const isOpen = dialog.open;
     const isModal = currentTarget.isModal;
     if (typeof currentTarget.vibrate === "number") {

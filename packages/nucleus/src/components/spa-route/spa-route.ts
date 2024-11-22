@@ -55,7 +55,9 @@ export const SpaRoute = wrapTemplateElement(
       }
   )
   .onPropUnset("activeUrl", (el) => {
-    Transition.queue("unrender", () => el.replaceChildren());
+    Transition.queue("unrender", () => {
+      el.replaceChildren();
+    });
     return {
       success: false,
       loading: false,
@@ -70,7 +72,10 @@ export const SpaRoute = wrapTemplateElement(
       e.preventDefault();
       const transition = await Transition.queue(
         "render",
-        () => currentTarget.replaceChildren(...detail),
+        () => {
+          currentTarget.replaceChildren(...detail)
+          currentTarget.dispatchEvent(new CustomEvent("quark-render", { bubbles: true }));
+        },
         { skipTransition: currentTarget.noTransition }
       );
       return {

@@ -1,8 +1,10 @@
 import { Nuke } from "../../nucleus";
+import { resolveTemplate } from "../../common";
 
 export const InertContent = Nuke({
   tag: "inert-content",
   props: {
+    templateRef: "string",
     active: "boolean",
     lazyLoad: "boolean",
     lazyUnload: "boolean",
@@ -15,7 +17,6 @@ export const InertContent = Nuke({
 })
   .onPropSet(["lazyLoad", "lazyUnload"], (self) => {
     // TODO infinite loop when element is partly on screen
-    console.log(visibilityCb);
     if (!self.observer) {
       return {
         observer: createObserver(self),
@@ -42,13 +43,16 @@ export const InertContent = Nuke({
   //     };
   //   }
   // })
-  .onPropSet("active", (self) => {
+  .onPropSet("active", async (self) => {
     // TODO add config to fetch template from URL rather than just inline
-    const template = self.querySelector("template");
-    const content = template?.content.cloneNode(true);
+    const template = self.templateRef
+      ? await resolveTemplate(self.templateRef)
+      : self.querySelector("template")?.content;
+    const content = template?.cloneNode?.(true) as HTMLTemplateElement;
     if (content) {
       return {
-        appendChild: [content.cloneNode(true) as HTMLTemplateElement],
+        appendChild: [content],
+        emit: ["quark-render", { bubbles: true }],
       };
     }
   })
@@ -92,12 +96,12 @@ export const InertContent = Nuke({
 // this function watches an element and triggers a callback when it enters the viewport
 function watchElementWithIntersectionObserver(
   element: HTMLElement,
-  callback: (entry: IntersectionObserverEntry) => void,
+  callback: (element: HTMLElement, entry: IntersectionObserverEntry) => void,
   options: IntersectionObserverInit = {}
 ) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
-      callback(entry);
+      callback(element, entry);
     });
   }, options);
   observer.observe(element);
@@ -127,16 +131,12 @@ function createObserver(self) {
   });
 }
 
-function visibilityCb(entry) {
+function visibilityCb(element, entry) {
   // TODO this results in infinite loop when element is partly on screen and lazy unload and load are true
   // console.log(entry);
-  // const isVisible = elementIsVisible(self);
-  if (entry.isIntersecting && !self.active && self.lazyLoad)
-    return {
-      active: true,
-    };
-  else if (!entry.isIntersecting && self.active && self.lazyUnload)
-    return {
-      active: false,
-    };
+  const isVisible = elementIsVisible(element);
+  if (isVisible && entry.isIntersecting && !element.active && element.lazyLoad)
+    element.active = true
+  else if ((!isVisible || !entry.isIntersecting) && element.active && element.lazyUnload)
+    element.active = false
 }

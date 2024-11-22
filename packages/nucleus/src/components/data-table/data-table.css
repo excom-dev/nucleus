@@ -42,6 +42,10 @@ data-tr:not(.unstyled) {
     border-color: inherit;
 }
 
+data-tr:not(.unstyled)[hidden] {
+    display: none;
+}
+
 data-td:not(.unstyled) {
     display: table-cell;
     vertical-align: inherit;
@@ -62,3 +66,4 @@ data-tf:not(.unstyled) {
     text-align: center;
     border: 2px solid black;
 }
+

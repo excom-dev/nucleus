@@ -59,6 +59,8 @@ export const addListener = ({
   element.addEventListener(eventType, fn);
 };
 
+// TODO: do we need to periodically check if elments are still
+// in the DOM and if not, call this to prevent memory leaks?
 export const removeAllListeners = ({
   element,
   hash,

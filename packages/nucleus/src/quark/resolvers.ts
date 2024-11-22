@@ -9,7 +9,13 @@ import type {
 } from "./types";
 import { resolveVariable } from "./variables";
 import hash from "object-hash";
-import { isPrimitive, resolveTemplate, LOGGER, incrementNumberOfPaints, appendToAttribute } from "../common";
+import {
+  isPrimitive,
+  resolveTemplate,
+  LOGGER,
+  incrementNumberOfPaints,
+  appendToAttribute,
+} from "../common";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 
@@ -85,13 +91,27 @@ const resolveExpression = ({
   options: QuarkOptions;
   newVal: string;
 }) => {
+  // [
+  //   `iterate`,
+  //   [
+  //     `"#template-sightings"`,
+  //     `data`,
+  //     [`'data-fetcher[action*="sightings"]'`],
+  //     `.body`,
+  //   ],
+  // ];
   // DONT JUDGE MEEEEEEE
-  const scopedEval = (scope: Record<string, any>, script: string) =>
-    Function(
-      `"use strict"; const {${Object.keys(scope).join(
-        ","
-      )}} = this; return(${script})`
-    ).bind(scope)();
+  const scopedEval = (scope: Record<string, any>, script: string) => {
+    try {
+      return Function(
+        `"use strict"; const {${Object.keys(scope).join(
+          ","
+        )}} = this; return(${script})`
+      ).bind(scope)();
+    } catch (_) {
+      console.error("Quark: resolveExpression error", element, script, [scope]);
+    }
+  };
   return scopedEval(
     resolveVariable({
       element,
@@ -165,12 +185,7 @@ const renderChildren = async ({
 };
 
 export const VALUE_RESOLVERS = {
-  text({
-    element,
-    key,
-    newVal,
-    options,
-  }: ContextField & { key: string }) {
+  text({ element, key, newVal, options }: ContextField & { key: string }) {
     return resolveExpression({ element, options, newVal });
     // const variableMatch = Array.from(
     //   newVal.matchAll(new RegExp(REGEXES.VARIABLE(), "g"))
@@ -222,9 +237,14 @@ export const VALUE_RESOLVERS = {
         rendererMatch,
       });
       if (isPrimitive(typeof result)) {
-        element.innerHTML = result;
+        element.innerText = result;
       } else if (Array.isArray(result)) {
         element.replaceChildren(...result);
+        if (result.length) {
+          element.dispatchEvent(
+            new CustomEvent("quark-render", { bubbles: true })
+          );
+        }
       }
     } else {
       // console.log("painting html", el, key, value);
@@ -246,14 +266,7 @@ export const VALUE_RESOLVERS = {
 
 export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
-    const {
-      element,
-      plain,
-      hash,
-      key,
-      value,
-      options,
-    } = args;
+    const { element, plain, hash, key, value, options } = args;
     const isNull = value === null;
     const oldVal = element.textContent;
     const newVal = isNull ? "" : value;
@@ -274,14 +287,7 @@ export const FIELD_RESOLVERS = {
     heatmapDebug(args);
   },
   variable: (args: ContextField) => {
-    const {
-      element,
-      plain,
-      hash,
-      key,
-      value,
-      options,
-    } = args;
+    const { element, plain, hash, key, value, options } = args;
     return VALUE_RESOLVERS.text({
       element,
       plain,
@@ -292,17 +298,10 @@ export const FIELD_RESOLVERS = {
       oldVal: null,
       newVal: value,
       options,
-    })
+    });
   },
   default: (args: ContextField) => {
-    const {
-      element,
-      plain,
-      hash,
-      key,
-      value,
-      options,
-    } = args
+    const { element, plain, hash, key, value, options } = args;
     const isNull = value === null;
     if (key.startsWith("on-")) {
       // Don't think trackMutation is needed here
@@ -343,7 +342,7 @@ export const FIELD_RESOLVERS = {
 
 const DEBUG = {
   // heatmap: {
-    // report: "SELF"
+  // report: "SELF"
   // }
 };
 

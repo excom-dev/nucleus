@@ -33,23 +33,13 @@ export class QuarkInstance {
     this.options = options;
     const minified = minifyScss(src);
     const lexed = lexer(minified);
-    new Rule(this, lexed);
-  }
-  run({ elements, all = false }: { elements?: HTMLElement[]; all?: boolean }) {
-    if (this.rules.length) {
-      if (!this._debug_time) {
-        this._debug_time = Date.now();
-      }
-      console.log(
-        "Quark: Lexer: run " + (all ? "all" : "elements"),
-        [this],
-        [elements],
-        Date.now() - this._debug_time
-      );
-      this._debug_time = Date.now();
+    for (let i = 0; i < lexed.length; i += 2) {
+      new Rule(this, [lexed[i], lexed[i + 1]]);
     }
+  }
+  run({ scope, elements }: { scope?: HTMLElement; elements?: HTMLElement[] }) {
     this.rules?.forEach((rule) => {
-      rule.run({ host: this.host, elements, all, options: this.options });
+      rule.run({ scope: scope ?? this.host, elements, options: this.options });
     });
   }
 }
@@ -57,7 +47,8 @@ export default QuarkInstance;
 
 export class Rule {
   selector: string;
-  paths: string[][];
+  paths?: string[][];
+  attrs?: Set<string>;
   properties: Record<string, string> = {};
   variables: Record<string, string> = {};
   variableDefinitions: Record<string, any> = {};
@@ -69,7 +60,6 @@ export class Rule {
   ) {
     this.selector = (selector as string).trim();
     this.parent = parent;
-    this.paths = parseCssSelectorIntoPath(this.selector);
     const childRulesToCreate = [];
     for (let i = 0; i < block.length; i++) {
       // if it starts with a dollar sign, it's a variable
@@ -83,7 +73,9 @@ export class Rule {
           ]);
           i++;
         } else if (line.includes(":")) {
-          const [_key, _value] = line.split(":");
+          const colonIndex = line.indexOf(":");
+          const _key = line.substring(0, colonIndex);
+          const _value = line.substring(colonIndex + 1);
           const key = _key.trim();
           const value = squeezeExceptStrings(_value);
           this[key.startsWith("$") ? "variables" : "properties"][key] = value;
@@ -95,6 +87,9 @@ export class Rule {
       Object.keys(this.variables).length > 0;
     if (hasPropertiesOrVariables) {
       quarkInstance.rules.push(this);
+      const selectorResult = parseCssSelector(this.selector);
+      this.paths = selectorResult.path;
+      this.attrs = selectorResult.attrs;
     }
     childRulesToCreate.forEach(
       (args) =>
@@ -102,23 +97,37 @@ export class Rule {
     );
   }
   run({
-    host,
+    scope,
     elements,
-    all = false,
     options,
   }: {
-    host: HTMLElement;
+    scope: HTMLElement;
     elements?: HTMLElement[];
-    all?: boolean;
     options: QuarkOptions;
   }) {
-    const _all =
-      all || elements?.some((element) => this.elementIsInPath(element));
-    const _elements = _all ? host.querySelectorAll(this.selector) : elements;
-    if (_elements.length) {
-      _elements.forEach((element) => {
-        if (_all || element.matches(this.selector)) {
-          this.mutateElement({ element, options });
+    const didPathMutate = elements?.some((element) =>
+      this.elementIsInPath(element)
+    );
+    if (!elements || didPathMutate) {
+      // if some element in the path mutated or was appended,
+      // we need to run the rule on all elements
+      const elementsToMutate = [
+        ...scope?.querySelectorAll(this.selector),
+        // this is needed because host needs to be able to match itself
+        // for example, ".my-element" will not match if host is "div.my-element"
+        // but the above will work if selecting ".my-element span" for some reason
+        scope?.matches(this.selector) ? scope : undefined,
+      ].filter(Boolean);
+      if (elementsToMutate.length) {
+        elementsToMutate.forEach((element) => {
+          this.mutateElement({ element: element as HTMLElement, options });
+        });
+      }
+    } else {
+      // check if mutated element directly matches the selector
+      elements.forEach((element) => {
+        if (element.matches(this.selector)) {
+          this.mutateElement({ element: element as HTMLElement, options });
         }
       });
     }
@@ -162,6 +171,7 @@ export class Rule {
             ...options?.variables,
             ...this.variables,
           },
+          rule: this,
         },
       });
     });
@@ -170,7 +180,14 @@ export class Rule {
         element,
         key,
         value,
-        options,
+        options: {
+          ...options,
+          variables: {
+            ...options?.variables,
+            ...this.variables,
+          },
+          rule: this,
+        },
         isNull: null,
         oldVal: null,
         newVal: value,
@@ -186,7 +203,7 @@ export class Rule {
         element,
         key,
         value,
-        options: { ...options, rule: this },
+        options,
       });
     });
   }
@@ -274,11 +291,15 @@ function splitCssSelectorOnCommas(selector: string): string[] {
 }
 
 // example input: "div:not( .red) .my-section span"
-// example output: ["div:not( .red)", ".my-section", "span"]
-function parseCssSelectorIntoPath(_selector: string): string[][] {
+// example output: [["div:not( .red)", ".my-section", "span"]]
+function parseCssSelector(_selector: string): {
+  path: string[][];
+  attrs: Set<string>;
+} {
   const selectors = splitCssSelectorOnCommas(_selector);
   // ignores all spaces that are inside parentheses, brackets, or quotes
-  return selectors.map((selector) => {
+  let attrs: Set<string> = new Set();
+  const path = selectors.map((selector) => {
     const path = [];
     let current = "";
     let depth = 0;
@@ -286,17 +307,27 @@ function parseCssSelectorIntoPath(_selector: string): string[][] {
       const char = selector[i];
       if (char === "(" || char === "[") {
         depth++;
-      } else if (char === ")" || char === "]") {
+      } else if (char === ")") {
         depth--;
+      } else if (char === "]") {
+        depth--;
+        current?.match?.(/\[[\w-]*/g)?.forEach?.((attr) => {
+          attrs.add(attr.substring(1));
+        });
       }
       if (char === " " && depth === 0) {
-        current && path.push(current);
+        if (current) {
+          path.push(current);
+        }
         current = "";
       } else {
         current += char;
       }
     }
-    current && path.push(current);
+    if (current) {
+      path.push(current);
+    }
     return path;
   });
+  return { path, attrs };
 }
