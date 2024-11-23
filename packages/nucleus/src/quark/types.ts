@@ -29,6 +29,7 @@ export interface QuarkOptions {
   variables?: Vars;
   observe?: boolean;
   rule?: Rule;
+  runId?: string;
 }
 
 export interface QuarkArgs {

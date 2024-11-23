@@ -1,6 +1,5 @@
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
-import { trackMutation, trackerHas } from "./mutation-tracker";
 import { LOGGER } from "../common";
 
 type L = "MUTATION_OBSERVER" | "EVENT";
@@ -31,10 +30,10 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
     const { type, attributeName, target } = record;
     let validRecord = false;
     if (type === "attributes" && !ATTRIBUTE_BLACKLIST.includes(attributeName)) {
-      const isTracked = trackerHas(target, attributeName);
-      if (attributeName && isTracked) {
-        trackMutation(target, attributeName, "remove");
-      } else {
+      // const isTracked = trackerHas(target, attributeName);
+      // if (attributeName && isTracked) {
+      //   trackMutation(target, attributeName, "remove");
+      // } else {
         CB({ element: target as HTMLElement, attribute: attributeName });
         // OBSERVER_CBS.forEach(({ root, callback }) => {
         //   if (root.contains(target)) {
@@ -44,16 +43,16 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
         validRecord = true;
         //   }
         // });
-      }
+      // }
     } else if (type === "childList") {
       if (
         hasElementNodes(record.addedNodes) ||
         hasElementNodes(record.removedNodes)
       ) {
-        const isTracked = trackerHas(target, "html");
-        if (isTracked) {
-          trackMutation(target, "html", "remove");
-        } else {
+        // const isTracked = trackerHas(target, "html");
+        // if (isTracked) {
+        //   trackMutation(target, "html", "remove");
+        // } else {
           CB({ element: target as HTMLElement, attribute: "childList" });
           // OBSERVER_CBS.forEach(({ root, callback }) => {
           //   if (root.contains(target)) {
@@ -63,7 +62,7 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
           validRecord = true;
           //   }
           // });
-        }
+        // }
       }
     }
     if (validRecord) {

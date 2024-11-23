@@ -10,13 +10,15 @@ import type {
 import { tc } from "../common";
 
 type LexedBlocks = Array<string | LexedBlocks>;
-
+let quarkIdTotal = 0;
 export class QuarkInstance {
+  id: number;
   rules: Rule[] = [];
   host: HTMLElement;
   src: string;
   hash: string;
   options: QuarkOptions;
+  ruleIdTotal: number = 0;
   constructor({
     host,
     src,
@@ -28,6 +30,8 @@ export class QuarkInstance {
     hash: string;
     options: QuarkOptions;
   }) {
+    this.id = quarkIdTotal;
+    quarkIdTotal++;
     this.host = host;
     this.src = src;
     this.hash = hash;
@@ -39,27 +43,34 @@ export class QuarkInstance {
     }
   }
   run(mutationMap: MutationMap) {
+    // console.log(`Quark: run: changes: id: ${this.id}`, new Map(mutationMap));
     this.rules?.forEach((rule) => {
       rule.run(mutationMap, {
         host: this.host,
-        options: this.options,
+        options: {
+          runId: generateID(),
+          ...this.options,
+        },
       });
     });
   }
   runAll() {
     console.log("Quark: runAll", this.host);
     const mutationMap = new Map();
-    mutationMap.set(this.host, new Set(["childList"]));
+    mutationMap.set(this.host, new Set(["RUN_ALL"]));
     this.run(mutationMap);
   }
 }
 export default QuarkInstance;
 
 export class Rule {
+  // for debugging
+  id: number;
+  numberOfRuns: number = 0;
+  // for runtime
   selector: string;
-  paths: string[][];
+  path: string[];
   attrs: Set<string>;
-  selectorLines: string[];
   properties: Record<string, string> = {};
   variables: Record<string, string> = {};
   variableDefinitions: Record<string, any> = {};
@@ -67,16 +78,20 @@ export class Rule {
   constructor(
     quarkInstance: QuarkInstance,
     [_selector, block]: LexedBlocks,
-    parent?: Rule
+    parent?: Rule,
+    parentSelector?: string
   ) {
     const selector = (_selector as string).trim();
-    this.selectorLines = buildSelectorLines(
+    const selectorLines = buildSelectorLines(
       splitCssSelectorOnCommas(selector),
-      parent?.selectorLines
+      parentSelector
     );
-    this.selector = this.selectorLines.join(", ");
-    const selectorResult = parseCssSelector(this.selectorLines);
-    this.paths = selectorResult.path;
+    this.selector = selectorLines[0];
+    selectorLines.slice(1).forEach((selector) => {
+      new Rule(quarkInstance, [selector, block], parent, parentSelector);
+    });
+    const selectorResult = parseCssSelector(this.selector);
+    this.path = selectorResult.path;
     this.attrs = selectorResult.attrs;
     this.parent = parent;
     const childRulesToCreate = [];
@@ -98,13 +113,26 @@ export class Rule {
         }
       }
     }
+
+    // if there are no properties or variables, do not pass reference to self anywhere
+    // so garbage collection can clean this instance up
     const hasPropertiesOrVariables =
       Object.keys(this.properties).length > 0 ||
       Object.keys(this.variables).length > 0;
     if (hasPropertiesOrVariables) {
       quarkInstance.rules.push(this);
+      this.id = quarkInstance.ruleIdTotal;
+      quarkInstance.ruleIdTotal++;
     }
-    childRulesToCreate.forEach((args) => new Rule(args[0], args[1], this));
+    childRulesToCreate.forEach(
+      (args) =>
+        new Rule(
+          args[0],
+          args[1],
+          hasPropertiesOrVariables ? this : parent,
+          this.selector
+        )
+    );
   }
   run(
     mutationMap: MutationMap,
@@ -117,129 +145,148 @@ export class Rule {
     }
   ) {
     const elementsToMutate = new Set<HTMLElement>();
-    const finalSelector = this.paths.slice(-1)[0];
+    const finalSelector = this.path.slice(-1)[0];
+    const pathAncestors: Array<HTMLElement[] | undefined> = [];
+    const newAncestors: Array<HTMLElement> = [];
+    if (this.id === 11) {
+      console.log(
+        "Quark: run: START:",
+        options.runId,
+        mapOfSetsToFlatEntries(mutationMap)
+      );
+    }
     mutationMap?.forEach((attrs, element) => {
-      [...attrs]
-        .sort((a, b) => {
-          if (a === "childList") {
-            return -1;
-          } else if (b === "childList") {
-            return 1;
-          } else {
+      let ranSelector = false;
+      let addedSelf = false;
+      const mutateSelf = (attr?: string) => {
+        this.numberOfRuns++;
+        elementsToMutate.add(element);
+        addedSelf = true;
+        if (this.id === 11) {
+        if (attr) console.log("    Quark: run: ATTR:",[element],"- attr changed -",attr,"\n\n              " + options?.runId + " | #"+ this.id + " | " + this.numberOfRuns + " |     " + this.selector,[this.variables, this.properties]);
+        else console.log("    Quark: run: SELF:",[host],"- self added children -","\n\n              " + options?.runId + " | #"+ this.id + " | " + this.numberOfRuns + " |     " + this.selector,[this.variables, this.properties]);
+        }
+      };
+      const queueNewChildrenMutation = (attr?: string) => {
+        this.numberOfRuns++;
+        newAncestors.push(element);
+        ranSelector = true;
+        // debug
+        if (this.id === 11) {
+        console.log(`    Quark: run: ${attr || "TREE:"}`,[element],`- queue new children selector -`,"\n\n              " + options?.runId + " | #"+ this.id + " | " + this.numberOfRuns + " |     " + this.selector,[this.variables, this.properties]);
+        }
+      };
+      const queuePathChildrenMutation = (pathIndex?: number, attr?: string) => {
+        this.numberOfRuns++;
+        if (pathAncestors[pathIndex]) {
+          pathAncestors[pathIndex].push(element);
+        } else {
+          pathAncestors[pathIndex] = [element];
+        }
+        ranSelector = true;
+        // debug
+        if (this.id === 11) {
+          console.log("    Quark: run: PATH:",[element],`- ${"path changed from attr"} -`,attr,"\n\n              " + options?.runId + " | #"+ this.id + " | " + this.numberOfRuns + " |     " + this.selector,[this.variables, this.properties]);
+        }
+      };
+      if (!ranSelector || !addedSelf) {
+        [...attrs]
+          .sort((a, b) => {
+            // sort RUN_ALL first, then childList, then everything else
+            if (a === "RUN_ALL") return -1;
+            if (b === "RUN_ALL") return 1;
+            if (a === "childList") return -1;
+            if (b === "childList") return 1;
             return 0;
-          }
-        })
-        .forEach((attr) => {
-          if (attr === "childList") {
-            const scope = element;
-            if (
-              // if host itself added children
-              host === scope &&
-              scope.matches(this.selector)
-            ) {
-              console.log(
-                "Quark: run: SELF:",
-                [host],
-                "- self added children -",
-                "\n\n              " + this.selector,
-                [this.variables, this.properties]
-              );
-              elementsToMutate.add(host);
+          })
+          // .find will short-circuit the loop once it finds all possible matches
+          .find((attr) => {
+            if (attr === "RUN_ALL") {
+              if (
+                !addedSelf &&
+                element === host &&
+                element.matches(this.selector)
+              ) {
+                // on init, if host matches selector
+                mutateSelf();
+              }
+              queueNewChildrenMutation(attr);
             } else if (
+              attr === "childList" &&
+              !ranSelector &&
+              host.contains(element)
+            ) {
               // if matching children were added
-              host.contains(scope)
-            ) {
-              const matchedEls = scope?.querySelectorAll(this.selector);
-              if (matchedEls.length) {
-                const isInit = scope === host;
-                console.log(
-                  `Quark: run: ${isInit ? "INIT:" : "TREE:"}`,
-                  [scope],
-                  `- found matching children -`,
-                  [...matchedEls],
-                  "\n\n              " + this.selector,
-                  [this.variables, this.properties]
-                );
-                matchedEls.forEach((el) =>
-                  elementsToMutate.add(el as HTMLElement)
-                );
-              }
-            }
-          } else {
-            if (
-              // check if attr-changed-element directly matches the selector. also captures host changes
-              element.matches(this.selector) &&
-              // do not run rule if changed attr is not in finalSelector... this may be too aggressive, TBD
-              finalSelector.includes(attr)
-            ) {
-              console.log(
-                "Quark: run: ATTR:",
-                [element],
-                "- attr changed -",
-                attr,
-                "\n\n              " + this.selector,
-                [this.variables, this.properties]
-              );
-              elementsToMutate.add(element as HTMLElement);
+              queueNewChildrenMutation();
             } else {
-              // if any attr-changed-element is in selector path
-              // do not run rule if changed attr is not in path... this may be too aggressive, TBD
-              const matchedSelectorLineIndices = this.elementIsInPath(
-                element,
-                attr
-              );
-              if (matchedSelectorLineIndices.size) {
-                matchedSelectorLineIndices.forEach((lineIndex) => {
-                  const selectorLine = this.selectorLines[lineIndex];
-                  const matchedEls = host?.querySelectorAll(selectorLine);
-                  if (matchedEls.length) {
-                    console.log(
-                      "Quark: run: PATH:",
-                      [host],
-                      `- ${"path changed from attr"} -`,
-                      [element],
-                      attr,
-                      [...matchedEls],
-                      "\n\n              " + selectorLine,
-                      [this.variables, this.properties]
-                    );
-                    matchedEls.forEach((el) =>
-                      elementsToMutate.add(el as HTMLElement)
-                    );
-                  }
-                });
+              if (
+                !addedSelf &&
+                element.matches(this.selector) &&
+                finalSelector.includes(attr)
+              ) {
+                // check if attr-changed-element directly matches the selector. also captures host changes
+                // do not run rule if changed attr is not in finalSelector... this is a perf optimization that may be too aggressive, TBD
+                mutateSelf(attr);
+              } else if (!ranSelector) {
+                const pathIndex = this.elementIsInPath(element, attr);
+                if (pathIndex >= 0) {
+                  // if any attr-changed-element is in selector path
+                  // do not run rule if changed attr is not in path... this is a perf optimization that may be too aggressive, TBD
+                  queuePathChildrenMutation(pathIndex, attr);
+                }
               }
             }
-          }
-        });
+            return ranSelector && addedSelf;
+          });
+      }
     });
+    const _pathAncestors = pathAncestors.find((elements) => {
+      if (elements?.length) {
+        // to break out of the loop
+        return elements;
+      }
+    }) || [];
+    // find the most distant ancestors
+    [..._pathAncestors, ...newAncestors].forEach((ancestor, _, arr) => {
+      const ancestorHasAncestor = arr.find((el) => el !== ancestor && el.contains(ancestor))
+      if (!ancestorHasAncestor) {
+        const matchedEls = ancestor?.querySelectorAll(this.selector);
+        matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
+        if (this.id === 11) {
+          console.log("    Quark: run: SELECTOR:",[ancestor], [...matchedEls],"\n\n              " + options?.runId + " | #"+ this.id + " | " + this.numberOfRuns + " |     " + this.selector,[this.variables, this.properties]);
+        }
+      }
+    })
+    // execute mutations
     elementsToMutate.forEach((element) => {
-      this.mutateElement({ element: element as HTMLElement, options });
+      this.mutateElement({ element, options });
     });
+    if (this.id === 11) {
+      console.log(
+        "Quark: run: END:",
+        options.runId,
+        Array.from(elementsToMutate),
+        elementsToMutate.size
+      );
+    }
   }
-  elementIsInPath(element: HTMLElement, attr: string): Set<number> {
+  elementIsInPath(element: HTMLElement, attr: string): number {
     // iterate over this.paths
     // console.log("Quark: Lexer: elementIsInPath", this.selector, element);
-    const matchedSelectorLineIndeces = new Set<number>();
-    for (let pathIndex = 0; pathIndex < this.paths.length; pathIndex++) {
-      let path = this.paths[pathIndex]?.slice(0, -1);
-      if (path.length) {
-        // TODO: backwards or forwards loop more efficient in most cases?
-        for (let t = path.length - 1; t >= 0; t--) {
-          const lastSelector = path[t];
-          let _path = path.slice(0, t).join(" ") + " " + lastSelector;
-          // try/catch needed for stuff like ["div", ">"], which will error
-          if (tc(() => element.matches(_path)) && lastSelector.includes(attr)) {
-            // console.log("Quark: Lexer: elementIsInPath", true);
-            matchedSelectorLineIndeces.add(pathIndex);
-            break;
-          }
+    let path = this.path?.slice(0, -1);
+    if (path.length) {
+      // TODO: backwards or forwards loop more efficient in most cases?
+      for (let pathIndex = path.length - 1; pathIndex >= 0; pathIndex--) {
+        const lastSelector = path[pathIndex];
+        let _path = path.slice(0, pathIndex).join(" ") + " " + lastSelector;
+        // try/catch needed for stuff like ["div", ">"], which will error
+        if (tc(() => element.matches(_path)) && lastSelector.includes(attr)) {
+          // console.log("Quark: Lexer: elementIsInPath", true);
+          return pathIndex;
         }
-      } else {
-        break;
       }
     }
-    return matchedSelectorLineIndeces;
+    return -1;
   }
   mutateElement({
     element,
@@ -345,15 +392,15 @@ function replaceAmp(selector: string, parentSelector: string): string {
 }
 function buildSelectorLines(
   selectorLines: string[],
-  parentSelectorLines: string[] = []
+  parentSelector: string = ""
 ) {
-  const allLines = parentSelectorLines?.length
+  const allLines = parentSelector
     ? selectorLines.map((_selector) => {
         const selector = addAmpIfNeeded(_selector.trim());
-        return parentSelectorLines.map((line) => replaceAmp(selector, line));
+        return replaceAmp(selector, parentSelector);
       })
     : selectorLines;
-  return allLines.flat();
+  return allLines;
 }
 
 function squeezeExceptStrings(str) {
@@ -392,42 +439,53 @@ function splitCssSelectorOnCommas(selector: string): string[] {
 
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
-function parseCssSelector(selectorLines: string[]): {
-  path: string[][];
+function parseCssSelector(selector: string): {
+  path: string[];
   attrs: Set<string>;
-  selectorLines: string[];
 } {
   // ignores all spaces that are inside parentheses, brackets, or quotes
   let attrs: Set<string> = new Set();
-  const path = selectorLines.map((selector) => {
-    const path = [];
-    let current = "";
-    let depth = 0;
-    for (let i = 0; i < selector.length; i++) {
-      const char = selector[i];
-      if (char === "(" || char === "[") {
-        depth++;
-      } else if (char === ")") {
-        depth--;
-      } else if (char === "]") {
-        depth--;
-        current?.match?.(/\[[\w-]*/g)?.forEach?.((attr) => {
-          attrs.add(attr.substring(1));
-        });
-      }
-      if (char === " " && depth === 0) {
-        if (current) {
-          path.push(current);
-        }
-        current = "";
-      } else {
-        current += char;
-      }
+  const path = [];
+  let current = "";
+  let depth = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const char = selector[i];
+    if (char === "(" || char === "[") {
+      depth++;
+    } else if (char === ")") {
+      depth--;
+    } else if (char === "]") {
+      depth--;
+      current?.match?.(/\[[\w-]*/g)?.forEach?.((attr) => {
+        attrs.add(attr.substring(1));
+      });
     }
-    if (current) {
-      path.push(current);
+    if (char === " " && depth === 0) {
+      if (current) {
+        path.push(current);
+      }
+      current = "";
+    } else {
+      current += char;
     }
-    return path;
-  });
+  }
+  if (current) {
+    path.push(current);
+  }
+
   return { path, attrs };
+}
+
+function generateID() {
+  return Math.random().toString(36).substring(2, 10);
+}
+
+function mapOfSetsToFlatEntries(
+  map: Map<HTMLElement, Set<string>>
+): Array<HTMLElement | string> {
+  return Array.from(map)
+    .map(([element, attrs]) => {
+      return [element, Array.from(attrs).map((attr) => `[${attr}]`)];
+    })
+    .flat(2);
 }

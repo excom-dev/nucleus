@@ -1,6 +1,5 @@
 import pathval from "pathval";
 import { setListener } from "./listeners";
-import { trackMutation } from "./mutation-tracker";
 import type {
   ContextField,
   ContextValue,
@@ -219,7 +218,6 @@ export const VALUE_RESOLVERS = {
     newVal,
     options,
   }: ContextValue) {
-    trackMutation(element, key, "set");
     const rendererMatch = Array.from(
       newVal.matchAll(new RegExp(REGEXES.ITERATE(), "g"))
     )?.[0]?.filter(Boolean);
@@ -304,13 +302,11 @@ export const FIELD_RESOLVERS = {
     const { element, plain, hash, key, value, options } = args;
     const isNull = value === null;
     if (key.startsWith("on-")) {
-      // Don't think trackMutation is needed here
       const eventType = key.replace("on-", "");
       setListener({ element, hash, eventType, fnList: value, options });
     } else if (isNull) {
       const oldVal = element.getAttribute(key);
       if (oldVal !== null) {
-        trackMutation(element, key, "set");
         // console.log("removing attr", el, key, value);
         element.removeAttribute(key);
       }
@@ -318,7 +314,6 @@ export const FIELD_RESOLVERS = {
       // Assume this is normal text attribute
       const oldVal = element.getAttribute(key);
       if (oldVal !== value) {
-        trackMutation(element, key, "set");
         return setAttr(
           element,
           key,
