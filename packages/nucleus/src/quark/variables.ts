@@ -5,25 +5,32 @@ import type { Rule } from "./quark"
 // recursively traverse parent rules for variable
 // if no variableName is provided, return all variables of all parents
 const traverseParentRulesForVariable = (
+  element: HTMLElement,
   rule: Rule,
   variableName?: string
 ): any => {
   if (!rule) return {};
   if (variableName) {
-    if (rule.variableDefinitions[variableName]) {
-      return rule.variableDefinitions[variableName];
+    if (rule.variables[variableName]) {
+      return rule.variableDefinitions[variableName]?.(element);
     }
     if (rule.parent) {
-      return traverseParentRulesForVariable(rule.parent, variableName);
+      return traverseParentRulesForVariable(element, rule.parent, variableName);
     }
   } else {
     let vars = {};
     if (rule.parent) {
-      vars = traverseParentRulesForVariable(rule.parent);
+      vars = traverseParentRulesForVariable(element, rule.parent);
     }
     return {
       ...vars,
-      ...rule.variableDefinitions
+      ...Object.keys(rule.variables).reduce((acc, variableName) => {
+        const val = rule.variableDefinitions[variableName]
+        if (val) {
+          acc[variableName] = rule.variableDefinitions[variableName](element);
+        }
+        return acc;
+      }, {})
     };
   }
   console.error(`Variable ${variableName} not found`);
@@ -62,7 +69,7 @@ export const resolveVariable = ({
     } else if (variable in VARS) {
       return VARS[variable]();
     } else if (options.rule) {
-      return traverseParentRulesForVariable(options.rule, variable);
+      return traverseParentRulesForVariable(element, options.rule, variable);
     }
   } else {
     // return entire scope
@@ -72,7 +79,7 @@ export const resolveVariable = ({
         return acc;
       }, {}),
       ...customVars,
-      ...traverseParentRulesForVariable(options.rule)
+      ...traverseParentRulesForVariable(element, options.rule)
     }
   }
 };

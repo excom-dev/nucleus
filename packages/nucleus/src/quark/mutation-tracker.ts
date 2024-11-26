@@ -1,5 +1,4 @@
 export const TRACKER = new Map();
-window.TRACKER = TRACKER;
 
 export const trackerHas = (el?: Node | null, key?: string | null): boolean => {
   return el && key ? !!TRACKER.get(el)?.includes(key) : false;

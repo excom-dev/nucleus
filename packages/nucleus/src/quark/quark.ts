@@ -73,6 +73,8 @@ export class Rule {
   attrs: Set<string>;
   properties: Record<string, string> = {};
   variables: Record<string, string> = {};
+  _properties: Record<string, string> = {};
+  _variables: Record<string, string[]> = {};
   variableDefinitions: Record<string, any> = {};
   parent?: Rule;
   constructor(
@@ -110,6 +112,7 @@ export class Rule {
           const key = _key.trim();
           const value = squeezeExceptStrings(_value);
           this[key.startsWith("$") ? "variables" : "properties"][key] = value;
+          this[key.startsWith("$") ? "_variables" : "_properties"][key] = parseExpression(value);
         }
       }
     }
@@ -311,7 +314,7 @@ export class Rule {
       });
     });
     Object.entries(this.variables ?? {}).forEach(([key, value]) => {
-      this.variableDefinitions[key] = FIELD_RESOLVERS.variable({
+      element["__"+key] = FIELD_RESOLVERS.variable({
         element,
         key,
         value,
@@ -329,6 +332,7 @@ export class Rule {
         plain: null,
         hash: null,
       });
+      this.variableDefinitions[key] = (el) => el?.closest(this.selector)["__" + key]
     });
   }
   setAttr({ element, key, value, options }): void {
@@ -474,6 +478,47 @@ function parseCssSelector(selector: string): {
   }
 
   return { path, attrs };
+}
+// example input: "iterate('#template-sightings', data(&).body)"
+// example output: ["iterate", ["'#template-sightings'", "data", ['&'], ".body"]]
+function parseExpression(expression: string): string[] {
+  const blocks = [];
+  let currentBlock = "";
+  let depth = 0;
+  for (let i = 0; i < expression.length; i++) {
+    const char = expression[i];
+    if (char === "(") {
+      depth++;
+      if (depth === 1) {
+        currentBlock.split(",").forEach((block) => {
+          if (block) {
+            blocks.push(block.trim());
+          }
+        });
+        currentBlock = "";
+      } else {
+        currentBlock += char;
+      }
+    } else if (char === ")") {
+      depth--;
+      if (depth === 0) {
+        blocks.push(parseExpression(currentBlock));
+        currentBlock = "";
+      } else {
+        currentBlock += char;
+      }
+    } else {
+      currentBlock += char;
+    }
+  }
+  if (currentBlock.length > 0) {
+    currentBlock.split(",").forEach((block) => {
+      if (block) {
+        blocks.push(block.trim());
+      }
+    });
+  }
+  return blocks;
 }
 
 function generateID() {
