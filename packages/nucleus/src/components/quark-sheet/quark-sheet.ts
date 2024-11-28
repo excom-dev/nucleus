@@ -1,5 +1,5 @@
 import { Nuke } from "../../nucleus";
-import { Quark, QuarkArgs } from "../../quark";
+import Quark, { Vars, QuarkOptions } from "../../quark";
 // import { resolveModuleReference } from "../../utils";
 
 const pathJoin = (parts: string[], sep?: string) => {
@@ -70,19 +70,24 @@ export const QuarkSheet = Nuke({
         return {
           success: false,
           error: null,
-          quarkArgs: { host: parentElement, sheet, variables: vars },
+          quarkArgs: { host: parentElement, src: sheet, variables: vars },
         };
       }
     }
   )
   .onPropSet("quarkArgs", ({ quarkArgs, quarkInstance }) => {
-    const args = quarkArgs as QuarkArgs;
+    const args = quarkArgs as {
+      host: HTMLElement;
+      src: string;
+      variables?: Vars;
+      options?: QuarkOptions;
+    };
     try {
       if (quarkInstance) {
         quarkInstance.unregister();
       }
       return {
-        quarkInstance: Quark.register(args),
+        quarkInstance: new Quark(args),
         loading: false,
         success: true,
       };

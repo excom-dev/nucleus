@@ -1,4 +1,4 @@
-import type { Rule } from "./rule";
+import type { Rule } from "./quark";
 export type UtilFn = (e: any) => any;
 
 export interface QuarkHtmlElement extends HTMLElement {
@@ -12,6 +12,8 @@ export interface QuarkHtmlElement extends HTMLElement {
 }
 
 export type Block = Record<string, string | null>;
+
+export type LexedBlocks = Array<string | LexedBlocks>;
 
 export interface Vars {
   [key: string]: any;
@@ -30,6 +32,7 @@ export interface QuarkOptions {
   observe?: boolean;
   rule?: Rule;
   runId?: string;
+  autoRegister?: boolean;
 }
 
 export interface QuarkArgs {

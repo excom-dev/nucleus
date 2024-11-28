@@ -1,3 +1,7 @@
+import type {
+  QuarkHtmlElement
+} from "./types";
+
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
     h2 = 0x41c6ce57 ^ seed;
@@ -13,3 +17,26 @@ export const stringToHash = (str: string, seed: number = 0): string => {
 
   return 4294967296 * (2097151 & h2) + (h1 >>> 0) + "";
 };
+
+export const addDollarSignToVariables = (obj: Record<string, any>) =>
+  Object.entries(obj).reduce((acc, [key, value]) => {
+    acc[`$${key}`] = value;
+    return acc;
+  }, {} as Record<string, any>);
+
+export const getQuarkHost = (el: Element | null): HTMLElement =>
+  ((["HTML", "HEAD", "BODY"].includes((el as QuarkHtmlElement)?.tagName)
+    ? document.body
+    : el) ?? document.body) as HTMLElement;
+
+export const getQuarkPlainText = (sheet: string) => {
+  const plain = minifyQuark(sheet ?? "");
+  return {
+    plain,
+    hash: stringToHash(plain),
+  };
+}
+
+export function minifyQuark(scssString: string): string {
+  return scssString.replace(/\s+|\n/g, " ");
+}

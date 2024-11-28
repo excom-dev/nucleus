@@ -81,7 +81,11 @@ export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
       }
     })
     .onEventDefault(`${element.config.tag}-success`, ({ detail, target }) => {
-      if (target.navigateSuccess) {
+      if (
+        target.navigateSuccess &&
+        window.location.href !==
+          new URL(target.navigateSuccess, window.location.origin).href
+      ) {
         window.location.href = target.navigateSuccess;
       }
       return {
@@ -92,7 +96,11 @@ export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
       };
     })
     .onEventDefault(`${element.config.tag}-error`, ({ detail, target }) => {
-      if (target.navigateError) {
+      if (
+        target.navigateError &&
+        window.location.href !==
+          new URL(target.navigateError, window.location.origin).href
+      ) {
         window.location.href = target.navigateError;
       }
       return {

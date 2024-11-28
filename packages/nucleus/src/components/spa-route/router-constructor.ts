@@ -53,7 +53,7 @@ export class Router {
   private prevHash?: string | null;
   private prevState: RouterState | null;
   private _subscribed: boolean;
-  private _listener: () => void;
+  runRoutes: () => void;
   private _popStateListener: () => void;
 
   /**
@@ -68,12 +68,12 @@ export class Router {
       options
     );
     this.always(() => null);
-    this._listener = () => this._onLocationChange({ applied: false });
+    this.runRoutes = () => this._onLocationChange({ applied: false });
     this._popStateListener = () =>
       this._onLocationChange({ applied: false, back: true });
     this._subscribe();
     this.resolve();
-    window.addEventListener("DOMContentLoaded", this._listener);
+    window.addEventListener("DOMContentLoaded", this.runRoutes);
   }
 
   /**
@@ -260,17 +260,17 @@ export class Router {
    * Location change callback
    */
   private _onLocationChange({ applied, back = false }: StateMeta) {
+    // Resolve already in progress
+    if (this._resolving) {
+      return this._resolving;
+    }
+
     const path = decodeURI(location.pathname);
     const search = location.search;
     const hash = location.hash;
 
     if (this.options.debug) {
       log(`pushChange, ${path}`);
-    }
-
-    // Resolve already in progress
-    if (this._resolving) {
-      return this._resolving;
     }
 
     this._resolving = this._resolver(this.prevPath, path).then((result) => {

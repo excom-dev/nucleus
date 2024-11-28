@@ -41,6 +41,8 @@ export const SpaRoute = wrapTemplateElement(
   }))
   .onPropSet("route", ({ route, routeChanged, templateRef }) => {
     router.on(route!, routeChanged!);
+    // force listener to run. This is necessary for routes that are registered asynchronously
+    router.runRoutes();
     return !templateRef && { templateRef: route };
   })
   .onPropSet(

@@ -107,8 +107,8 @@ const resolveExpression = ({
           ","
         )}} = this; return(${script})`
       ).bind(scope)();
-    } catch (_) {
-      console.error("Quark: resolveExpression error", element, script, [scope]);
+    } catch (error) {
+      console.error("Quark: resolveExpression error", element, script, [error], [scope]);
     }
   };
   return scopedEval(
