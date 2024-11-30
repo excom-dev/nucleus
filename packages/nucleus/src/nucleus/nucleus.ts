@@ -28,7 +28,6 @@ import { CommonElement } from "./common-element";
 
 export class Nucleus extends HTMLElement {
   // TODO `implements` not doing anything, noop methods below get around TS's implements bs
-  listeners?: NListeners<typeof Nucleus>;
   onceConstructed() {}
   onceConnected() {}
   onceAdopted() {}
@@ -190,18 +189,6 @@ export class Nucleus extends HTMLElement {
           // @ts-ignore
           this.mirror = mirror;
         }
-      }
-      if (
-        typeof this.listeners === "object" &&
-        !this._constructor._getPropConfig("listeners").type
-      ) {
-        // TODO remove `listeners` feature
-        Object.keys(this.listeners).forEach((type) =>
-          CommonElement.addListener.apply(this, [
-            type,
-            this.listeners?.[type] as any,
-          ])
-        );
       }
     }
     this.onceConnected?.();
