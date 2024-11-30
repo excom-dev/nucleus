@@ -1,39 +1,42 @@
+import { isPojo, isPrimitive, LOGGER } from "../common";
 import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
+import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
+import { objToAttrs } from "./nucleus-utils";
 import type {
   Config,
+  ElementMap,
   EventCb,
   EventCbsObj,
   EventDefaultCb,
   EventDefaultCbsObj,
+  HelperNucleusMirrorTag,
   LifecycleCb,
   LifecycleCbs,
-  NEvent,
   PossibleSubState,
   PropChangedCb,
   PropChangedCbsObj,
   PropChangedData,
+  PropConfig,
   PropConstructor,
   PropSetCb,
   PropSetCbsObj,
+  PropTypeMap,
   PropUnsetCb,
   PropUnsetCbsObj,
   SubState,
-  PropTypeMap,
-  PropConfig,
-  ElementMap,
-  HelperNucleusMirrorTag,
-  ReturnState,
+  ConstructorNInternal,
+  Obj,
 } from "./nucleus-types";
 import {
   cloneCbStruct,
   functionalMutator,
   getLifecycleHandlers,
-  processStateMutation,
   pushPropCallback,
   removePropCallback,
   splicePropCallback,
+  invokeLifecycleHandlers,
 } from "./nuke-utils";
 
 interface DefaultCustomTypes {}
@@ -80,6 +83,59 @@ export const Nuke = <
   type MirrorElement = ElementMap[HelperNucleusMirrorTag<Conf>];
 
   class FunctionalElement extends Nucleus {
+    /* Static */
+    static _n_: ConstructorNInternal = {
+      getPropsConfig(): PropConfig[] {
+        return Object.keys(this.config.props ?? {}).map((p) =>
+          this._n_.getPropConfig(p)
+        );
+      },
+      getPropConfig(name: string): PropConfig {
+        const val = (this.config.props ?? {})[name];
+        if (typeof val === "string") {
+          return {
+            type: val,
+            prop: name,
+            attr: isPrimitive(val),
+            notify: true,
+            defaultValue: undefined,
+          };
+        } else if (isPojo(val)) {
+          return {
+            type: val.type,
+            prop: name,
+            attr: val.attr ?? isPrimitive(val.type),
+            notify: val.notify ?? true,
+            defaultValue: val.defaultValue ?? undefined,
+          };
+        } else {
+          throw new NucleusError(
+            "Incorrect property config: " + JSON.stringify(name)
+          );
+        }
+      },
+    };
+    static set config(config: Config) {
+      Object.keys(config.props ?? {}).forEach((propName) => {
+        if (PROTECTED_PROP_NAMES.includes(propName)) {
+          throw new NucleusError(
+            `Cannot use protected prop name: "${propName}" on element "${config.tag}"`
+          );
+        }
+        if (ENV === "development") {
+          const dummyElement = document.createElement("div");
+          if (propName in dummyElement) {
+            LOGGER.warn(
+              `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
+            );
+          }
+        }
+      });
+      this._n_.config = config;
+    }
+    static get config(): Config {
+      return this._n_.config;
+    }
     static props() {
       // TODO temporary to test export of types
       return config.props as unknown as Props;
@@ -208,31 +264,39 @@ export const Nuke = <
       return this;
     }
 
-    _mirror?: MirrorElement;
     set mirror(value: MirrorElement) {
-      this._mirror = value;
+      this._n_.mirror = value;
       if (value) {
-        this._mirrorProps();
-        this._resolvePromise("mirror", value);
+        this._n_.mirrorProps();
+        this._n_.resolvePromise("mirror", value);
       } else {
-        delete this._promises.mirror;
-        this._initPromise("mirror");
+        delete this._n_.promises.mirror;
+        this._n_.initPromise("mirror");
       }
     }
     get mirror(): MirrorElement {
-      return this._mirror as MirrorElement;
+      return this._n_.mirror as MirrorElement;
+    }
+
+    /* Instance property getter/setters */
+    set data(value: Obj | undefined) {
+      if (value) {
+        this._n_.data = value;
+        const props = objToAttrs(value, { prefix: "data-" });
+        Object.entries(props).forEach(([key, val]) =>
+          this._n_.setAttr(key, val)
+        );
+      }
+    }
+    get data(): Obj | undefined {
+      return this._n_.data;
     }
 
     async onceConstructed(): Promise<void> {
-      for (const fn of FunctionalElement.onConstructedCallbacks) {
-        const returnedMutation = fn(this as unknown as CustomElement);
-        const stateMutation = (
-          returnedMutation instanceof Promise
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        if (stateMutation) processStateMutation(this, stateMutation as any);
-      }
+      invokeLifecycleHandlers({
+        handlers: FunctionalElement.onConstructedCallbacks,
+        args: [this],
+      });
     }
     async onceConnected(): Promise<void> {
       Object.entries(FunctionalElement.onEventCallbacks).forEach(
@@ -271,69 +335,57 @@ export const Nuke = <
           });
         }
       );
-      for (const fn of FunctionalElement.onConnectedCallbacks) {
-        const returnedMutation = fn(this as unknown as CustomElement);
-        const stateMutation = (
-          returnedMutation instanceof Promise
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        if (stateMutation) processStateMutation(this, stateMutation as any);
-      }
+      invokeLifecycleHandlers({
+        handlers: FunctionalElement.onConnectedCallbacks,
+        args: [this],
+      });
     }
     async _triggerOnPropChangeds(changeData: PropChangedData) {
       const handlers = getLifecycleHandlers(
         FunctionalElement.onPropChangedCallbacks,
         changeData.name
       );
-      for (const fn of handlers) {
-        const returnedMutation = fn(
-          this as unknown as CustomElement,
-          changeData
-        );
-        const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        const key = changeData.name as keyof SubState<CustomElement>;
-        if (
-          stateMutation &&
-          typeof stateMutation === "object" &&
-          key in stateMutation
-        ) {
-          throw new NucleusError(
-            `Cannot change prop ${changeData.name} in its own onPropChange handler.`
-          );
-        }
-        if (stateMutation) processStateMutation(this, stateMutation as any);
-      }
+      const propName = changeData.name as keyof SubState<CustomElement>;
+      invokeLifecycleHandlers({
+        handlers,
+        args: [this, changeData],
+        validator: (mutation) => {
+          if (
+            mutation &&
+            typeof mutation === "object" &&
+            propName in mutation
+          ) {
+            throw new NucleusError(
+              `Cannot change prop ${propName as string} in its own onPropChange handler.`
+            );
+          }
+          return true;
+        },
+      });
     }
     async _triggerOnPropSets(changeData: PropChangedData) {
       const handlers = getLifecycleHandlers(
         FunctionalElement.onPropSetCallbacks,
         changeData.name
       );
-      for (const fn of handlers) {
-        const returnedMutation =
-          !!changeData.newValue &&
-          fn(this as unknown as CustomElement, changeData);
-        const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        const key = changeData.name as keyof SubState<CustomElement>;
-        if (
-          stateMutation &&
-          typeof stateMutation === "object" &&
-          stateMutation[key]
-        ) {
-          throw new NucleusError(
-            `Cannot set prop ${changeData.name} in its own onPropSet handler.`
-          );
-        }
-        if (stateMutation) processStateMutation(this, stateMutation as any);
+      if (!!changeData.newValue) {
+        const propName = changeData.name as keyof SubState<CustomElement>;
+        invokeLifecycleHandlers({
+          handlers,
+          args: [this, changeData],
+          validator: (mutation) => {
+            if (
+              mutation &&
+              typeof mutation === "object" &&
+              mutation[propName]
+            ) {
+              throw new NucleusError(
+                `Cannot set prop ${propName as string} in its own onPropSet handler.`
+              );
+            }
+            return true;
+          },
+        });
       }
     }
     async _triggerOnPropUnsets(changeData: PropChangedData) {
@@ -341,27 +393,26 @@ export const Nuke = <
         FunctionalElement.onPropUnsetCallbacks,
         changeData.name
       );
-      for (const fn of handlers) {
-        const returnedMutation =
-          !changeData.newValue &&
-          fn(this as unknown as CustomElement, changeData);
-        const stateMutation = (
-          returnedMutation?.constructor.name === "Promise"
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        const key = changeData.name as keyof SubState<CustomElement>;
-        if (
-          stateMutation &&
-          typeof stateMutation === "object" &&
-          key in stateMutation &&
-          !stateMutation[key]
-        ) {
-          throw new NucleusError(
-            `Cannot unset prop ${changeData.name} in its own onPropUnset handler.`
-          );
-        }
-        if (stateMutation) processStateMutation(this, stateMutation as any);
+      
+      if (!changeData.newValue) {
+        const propName = changeData.name as keyof SubState<CustomElement>;
+        invokeLifecycleHandlers({
+          handlers,
+          args: [this, changeData],
+          validator: (mutation) => {
+            if (
+              mutation &&
+              typeof mutation === "object" &&
+              propName in mutation &&
+              !mutation[propName]
+            ) {
+              throw new NucleusError(
+                `Cannot unset prop ${propName as string} in its own onPropUnset handler.`
+              );
+            }
+            return true;
+          },
+        });
       }
     }
     async oncePropChanged(name: string, oldValue: unknown, newValue: unknown) {
@@ -371,15 +422,10 @@ export const Nuke = <
       this._triggerOnPropUnsets(changeData);
     }
     async onceDisconnected(): Promise<void> {
-      for (const fn of FunctionalElement.onDisconnectedCallbacks) {
-        const returnedMutation = fn(this as unknown as CustomElement);
-        const stateMutation = (
-          returnedMutation instanceof Promise
-            ? await returnedMutation
-            : returnedMutation
-        ) as PossibleSubState<CustomElement>;
-        if (stateMutation) processStateMutation(this, stateMutation as any);
-      }
+      invokeLifecycleHandlers({
+        handlers: FunctionalElement.onDisconnectedCallbacks,
+        args: [this],
+      });
     }
   }
 

@@ -14,6 +14,7 @@ export const DataFetcher = wrapFetchElement(
       fetchCredentials: "string",
       navigateSuccess: "string",
       navigateError: "string",
+      eventsSubmit: "tokens",
 
       // exposed state
       success: "boolean",

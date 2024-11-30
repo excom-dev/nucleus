@@ -15,6 +15,38 @@ import type {
 } from "./nucleus-types";
 import { isPojo, tc } from "../common";
 
+export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
+  handlers,
+  args,
+  validator,
+}: {
+  handlers: Function[];
+  args: [CustomElement, ...any];
+  validator?: (mutation: any) => boolean;
+}) => {
+  for (const fn of handlers) {
+    const result = fn.apply(null, args);
+    const stateMutation = (
+      result?.constructor.name === "Promise" ? await result : result
+    ) as PossibleSubState<CustomElement>;
+    const mutations = Array.isArray(stateMutation)
+      ? stateMutation
+      : [stateMutation];
+    for (const _mutation of mutations) {
+      const mutation = _mutation instanceof Promise ? await _mutation : _mutation;
+      if (mutation) {
+        if (validator instanceof Function) {
+          if (validator(mutation)) {
+            processStateMutation(args[0], mutation);
+          }
+        } else {
+          processStateMutation(args[0], mutation);
+        }
+      }
+    }
+  }
+};
+
 export const getLifecycleHandlers = (
   obj: Record<string, any>,
   name: string
@@ -132,7 +164,8 @@ export const processStateMutation = <El extends Nucleus>(
         }
         const propType = tc(
           () =>
-            (element.constructor as typeof Nucleus)?._getPropConfig?.(key)?.type
+            (element.constructor as typeof Nucleus)?._n_?.getPropConfig?.(key)
+              ?.type
         );
         // set listener property, e.g. element.onclick = () => {}
         if (
@@ -168,7 +201,7 @@ export const processStateMutation = <El extends Nucleus>(
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
-            element._resolvePromise(promiseKey, value);
+            element._n_?.resolvePromise(promiseKey, value);
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
@@ -176,7 +209,7 @@ export const processStateMutation = <El extends Nucleus>(
               processStateMutation(element[key], value, element);
             } else {
               // if not
-              element._promises[promiseKey].promise?.then((el) => {
+              element._n_?.promises[promiseKey].promise?.then((el) => {
                 processStateMutation(el, value, element);
               });
             }

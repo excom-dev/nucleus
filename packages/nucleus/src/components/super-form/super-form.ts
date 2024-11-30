@@ -21,6 +21,9 @@ export const SuperForm = wrapFetchElement(
       fetchCredentials: "string",
       submitEvent: "string",
       nocache: "boolean",
+      eventsSubmit: "tokens",
+      emitsSuccess: "tokens",
+      emitsError: "tokens",
 
       // exposed state
       loading: "boolean",

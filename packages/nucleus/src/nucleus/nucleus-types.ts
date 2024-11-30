@@ -1,5 +1,11 @@
 import type { Nucleus } from "./nucleus";
 
+export interface ConstructorNInternal {
+  config?: Config;
+  getPropsConfig(): PropConfig[];
+  getPropConfig(name: string): PropConfig;
+}
+
 export interface PropChangedData {
   name: string;
   oldValue: any;
@@ -59,6 +65,7 @@ export type TCommonElement<El = HTMLElement> = {
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
   emit(...args: EmitArgs): CustomEvent;
+  emits(...args: EmitArgs[]): CustomEvent[];
 };
 
 type NativeElementFnSignatures<El = Nucleus> = {
@@ -216,7 +223,9 @@ export type PossibleSubState<CE = Nucleus> =
 
 export type ReturnState<CE = Nucleus> =
   | PossibleSubState<CE>
-  | Promise<PossibleSubState<CE>>;
+  | Array<PossibleSubState<CE>>
+  | Promise<PossibleSubState<CE>>
+  | Array<Promise<PossibleSubState<CE>>>;
 // TODO: type any as the instance (CE ?)
 export type LifecycleCb<CE = Nucleus> = (element: CE) => ReturnState<CE>;
 export type LifecycleCbs<CE = Nucleus> = LifecycleCb<CE>[];
@@ -267,7 +276,10 @@ export type EventDefaultCb<CE extends Nucleus> = (
   event: NEvent<unknown, CE>
 ) => ReturnState<CE>;
 export type EventDefaultCbs<CE extends Nucleus> = EventCb<CE>[];
-export type EventDefaultCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
+export type EventDefaultCbsObj<CE extends Nucleus> = Record<
+  string,
+  EventCbs<CE>
+>;
 
 type Noop = <T, U>(...args: T[]) => U;
 
@@ -322,10 +334,11 @@ export interface Config {
   definitionOpts?: ElementDefinitionOptions;
 }
 
-export type NEvent<CT = unknown, T = unknown, E extends Event = CustomEvent> = Omit<
-  E,
-  "currentTarget" | "target"
-> & {
+export type NEvent<
+  CT = unknown,
+  T = unknown,
+  E extends Event = CustomEvent
+> = Omit<E, "currentTarget" | "target"> & {
   currentTarget: CT;
   target: T;
 };

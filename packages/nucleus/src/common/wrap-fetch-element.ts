@@ -1,10 +1,22 @@
 import { headersToEntries } from "./index";
-import type { Nuke } from "../nucleus";
+import type { NEvent, Nuke } from "../nucleus";
+
+const triggerSubmit = (event: NEvent<any>) => ({
+  emit: [event.currentTarget.config.tag + "-submit"],
+});
 
 export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
   element: T
 ): T => {
   element
+    .onPropChanged("eventsSubmit", ({ eventsSubmit }, { oldValue }) => ({
+      ...(oldValue?.length
+        ? { removeListeners: oldValue.map((eventName) => [eventName, triggerSubmit]) }
+        : {}),
+      ...(eventsSubmit?.length
+        ? { addListeners: eventsSubmit.map((eventName) => [eventName, triggerSubmit]) }
+        : {}),
+    }))
     .onEventDefault(`${element.config.tag}-loading`, ({ detail }) => ({
       loading: true,
       success: false,
@@ -45,30 +57,40 @@ export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
         };
       }
     })
-    .onEventDefault(`${element.config.tag}-response`, async ({ detail }) => {
+    .onEventDefault(`${element.config.tag}-response`, async ({ target, detail }) => {
       try {
+        const didRequestFail = detail.status >= 400;
+        const eventInit = {
+          detail: {
+            bodyUsed: detail.bodyUsed,
+            headers: headersToEntries(detail.headers),
+            ok: detail.ok,
+            redirected: detail.redirected,
+            status: detail.status,
+            statusText: detail.statusText,
+            type: detail.type,
+            url: detail.url,
+            body: detail.headers
+              .get("content-type")
+              ?.includes("application/json")
+              ? await detail.json()
+              : await detail.text(),
+          },
+        };
         return {
-          emit: [
-            detail.status >= 400
-              ? `${element.config.tag}-error`
-              : `${element.config.tag}-success`,
-            {
-              detail: {
-                bodyUsed: detail.bodyUsed,
-                headers: headersToEntries(detail.headers),
-                ok: detail.ok,
-                redirected: detail.redirected,
-                status: detail.status,
-                statusText: detail.statusText,
-                type: detail.type,
-                url: detail.url,
-                body: detail.headers
-                  .get("content-type")
-                  ?.includes("application/json")
-                  ? await detail.json()
-                  : await detail.text(),
-              },
-            },
+          emits: [
+            [
+              didRequestFail
+                ? `${element.config.tag}-error`
+                : `${element.config.tag}-success`,
+              eventInit,
+            ],
+            ...(!didRequestFail && target.emitsSuccess?.length
+              ? target.emitsSuccess.map((eventName) => [eventName, eventInit])
+              : []),
+            ...(didRequestFail && target.emitsError?.length
+              ? target.emitsError.map((eventName) => [eventName, eventInit])
+              : []),
           ],
         };
       } catch (error) {

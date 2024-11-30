@@ -67,11 +67,11 @@ export const InertContent = Nuke({
     }
   })
   .onPropUnset("active", (self) => {
-    const content = self.querySelector(":not(template)");
-    if (content) {
-      return {
-        removeChild: [content],
-      };
+    const content = self.querySelectorAll(":scope > :not(template)");
+    if (content?.length) {
+      return [...content].map((node) => ({
+        removeChild: [node],
+      }));
     }
   })
 
@@ -136,7 +136,11 @@ function visibilityCb(element, entry) {
   // console.log(entry);
   const isVisible = elementIsVisible(element);
   if (isVisible && entry.isIntersecting && !element.active && element.lazyLoad)
-    element.active = true
-  else if ((!isVisible || !entry.isIntersecting) && element.active && element.lazyUnload)
-    element.active = false
+    element.active = true;
+  else if (
+    (!isVisible || !entry.isIntersecting) &&
+    element.active &&
+    element.lazyUnload
+  )
+    element.active = false;
 }

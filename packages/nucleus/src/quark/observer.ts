@@ -130,7 +130,7 @@ function logRecords(validRecords) {
       const id = element.id ? `#${element.id}` : "";
       const str = `    %c${tag}%c${id}`;
       let numOfAttrs = 0;
-      const strToLog = Object.entries(element?.getAttrs?.() || {})
+      const strToLog = Object.entries(element?._n_?.getAttrs?.() || {})
         .map(([key, value]) =>
           records.some((r) => r.attributeName === key) ? null : [key, value]
         )
