@@ -34,7 +34,7 @@ export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
       : [stateMutation];
     for (const _mutation of mutations) {
       const mutation = _mutation instanceof Promise ? await _mutation : _mutation;
-      if (mutation) {
+      if (mutation && typeof mutation === "object") {
         if (validator instanceof Function) {
           if (validator(mutation)) {
             processStateMutation(args[0], mutation);

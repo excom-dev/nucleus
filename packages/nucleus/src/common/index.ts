@@ -39,16 +39,22 @@ const fetchTemplate = async (templateRef: string) => {
   return doc.body;
 };
 
-export const resolveTemplate = async (templateRef: string) => {
+export const resolveTemplate = async (
+  templateRef: string,
+  scope: Node | Document = document
+) => {
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
     if (!TEMPLATES[templateRef]) {
       TEMPLATES[templateRef] = fetchTemplate(templateRef);
     }
     return TEMPLATES[templateRef];
   } else {
+    const _scope = scope as Element;
+    if (!_scope.querySelector) {
+      throw new Error("resolveTemplate requires a scope with querySelector");
+    }
     return (
-      (document.querySelector(templateRef) as HTMLTemplateElement)?.content ??
-      ""
+      (_scope.querySelector(templateRef) as HTMLTemplateElement)?.content ?? ""
     );
   }
 };
@@ -165,7 +171,7 @@ export const trackMinPaints = (
   if (existingMin > possibleMin) {
     element.style.setProperty(`--${namespace}-min-paints`, possibleMin + "");
   }
-}
+};
 
 export const appendToAttribute = (
   element: HTMLElement,
@@ -174,7 +180,7 @@ export const appendToAttribute = (
 ) => {
   const existing = element.getAttribute(attribute);
   element.setAttribute(attribute, existing ? `${existing} ${value}` : value);
-}
+};
 
 export const tc = (t: () => any): any => {
   try {

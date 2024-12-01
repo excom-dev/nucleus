@@ -341,22 +341,17 @@ export const Nuke = <
       });
     }
     async _triggerOnPropChangeds(changeData: PropChangedData) {
-      const handlers = getLifecycleHandlers(
-        FunctionalElement.onPropChangedCallbacks,
-        changeData.name
-      );
-      const propName = changeData.name as keyof SubState<CustomElement>;
+      const propName = changeData.name;
       invokeLifecycleHandlers({
-        handlers,
+        handlers: getLifecycleHandlers(
+          FunctionalElement.onPropChangedCallbacks,
+          changeData.name
+        ),
         args: [this, changeData],
         validator: (mutation) => {
-          if (
-            mutation &&
-            typeof mutation === "object" &&
-            propName in mutation
-          ) {
+          if (propName in mutation) {
             throw new NucleusError(
-              `Cannot change prop ${propName as string} in its own onPropChange handler.`
+              `Cannot change prop ${propName} in its own onPropChange handler.`
             );
           }
           return true;
@@ -364,23 +359,18 @@ export const Nuke = <
       });
     }
     async _triggerOnPropSets(changeData: PropChangedData) {
-      const handlers = getLifecycleHandlers(
-        FunctionalElement.onPropSetCallbacks,
-        changeData.name
-      );
       if (!!changeData.newValue) {
-        const propName = changeData.name as keyof SubState<CustomElement>;
+        const propName = changeData.name;
         invokeLifecycleHandlers({
-          handlers,
+          handlers: getLifecycleHandlers(
+            FunctionalElement.onPropSetCallbacks,
+            changeData.name
+          ),
           args: [this, changeData],
           validator: (mutation) => {
-            if (
-              mutation &&
-              typeof mutation === "object" &&
-              mutation[propName]
-            ) {
+            if (mutation[propName]) {
               throw new NucleusError(
-                `Cannot set prop ${propName as string} in its own onPropSet handler.`
+                `Cannot set prop ${propName} in its own onPropSet handler.`
               );
             }
             return true;
@@ -389,25 +379,18 @@ export const Nuke = <
       }
     }
     async _triggerOnPropUnsets(changeData: PropChangedData) {
-      const handlers = getLifecycleHandlers(
-        FunctionalElement.onPropUnsetCallbacks,
-        changeData.name
-      );
-      
       if (!changeData.newValue) {
-        const propName = changeData.name as keyof SubState<CustomElement>;
+        const propName = changeData.name;
         invokeLifecycleHandlers({
-          handlers,
+          handlers: getLifecycleHandlers(
+            FunctionalElement.onPropUnsetCallbacks,
+            changeData.name
+          ),
           args: [this, changeData],
           validator: (mutation) => {
-            if (
-              mutation &&
-              typeof mutation === "object" &&
-              propName in mutation &&
-              !mutation[propName]
-            ) {
+            if (propName in mutation && !mutation[propName]) {
               throw new NucleusError(
-                `Cannot unset prop ${propName as string} in its own onPropUnset handler.`
+                `Cannot unset prop ${propName} in its own onPropUnset handler.`
               );
             }
             return true;
