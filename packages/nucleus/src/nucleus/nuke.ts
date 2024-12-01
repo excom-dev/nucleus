@@ -294,6 +294,7 @@ export const Nuke = <
 
     async onceConstructed(): Promise<void> {
       invokeLifecycleHandlers({
+        element: this,
         handlers: FunctionalElement.onConstructedCallbacks,
         args: [this],
       });
@@ -316,14 +317,11 @@ export const Nuke = <
               eventName,
               functionalMutator(this as unknown as CustomElement, fn, {
                 captureSrc: true,
-                preValidator: ([e]) => this === e.target && !e.defaultPrevented,
-                postValidator: ([e], stateMutation) => {
-                  const key = e.type as keyof SubState<CustomElement>;
-                  if (
-                    stateMutation &&
-                    typeof stateMutation === "object" &&
-                    key === stateMutation?.emit?.[0]
-                  ) {
+                preValidator: ([e]) =>
+                  this === e.target && !e.defaultPrevented,
+                postValidator: (mutation, [e]) => {
+                  const propName = e.type as keyof SubState<CustomElement>;
+                  if (propName === mutation?.emit?.[0]) {
                     throw new NucleusError(
                       `Cannot emit event in its own onEventDefault handler.`
                     );
@@ -336,6 +334,7 @@ export const Nuke = <
         }
       );
       invokeLifecycleHandlers({
+        element: this,
         handlers: FunctionalElement.onConnectedCallbacks,
         args: [this],
       });
@@ -343,6 +342,7 @@ export const Nuke = <
     async _triggerOnPropChangeds(changeData: PropChangedData) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
+        element: this,
         handlers: getLifecycleHandlers(
           FunctionalElement.onPropChangedCallbacks,
           changeData.name
@@ -362,6 +362,7 @@ export const Nuke = <
       if (!!changeData.newValue) {
         const propName = changeData.name;
         invokeLifecycleHandlers({
+          element: this,
           handlers: getLifecycleHandlers(
             FunctionalElement.onPropSetCallbacks,
             changeData.name
@@ -382,6 +383,7 @@ export const Nuke = <
       if (!changeData.newValue) {
         const propName = changeData.name;
         invokeLifecycleHandlers({
+          element: this,
           handlers: getLifecycleHandlers(
             FunctionalElement.onPropUnsetCallbacks,
             changeData.name
@@ -406,6 +408,7 @@ export const Nuke = <
     }
     async onceDisconnected(): Promise<void> {
       invokeLifecycleHandlers({
+        element: this,
         handlers: FunctionalElement.onDisconnectedCallbacks,
         args: [this],
       });

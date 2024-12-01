@@ -15,38 +15,6 @@ import type {
 } from "./nucleus-types";
 import { isPojo, tc } from "../common";
 
-export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
-  handlers,
-  args,
-  validator,
-}: {
-  handlers: Function[];
-  args: [CustomElement, ...any];
-  validator?: (mutation: any) => boolean;
-}) => {
-  for (const fn of handlers) {
-    const result = fn.apply(null, args);
-    const stateMutation = (
-      result?.constructor.name === "Promise" ? await result : result
-    ) as PossibleSubState<CustomElement>;
-    const mutations = Array.isArray(stateMutation)
-      ? stateMutation
-      : [stateMutation];
-    for (const _mutation of mutations) {
-      const mutation = _mutation instanceof Promise ? await _mutation : _mutation;
-      if (mutation && typeof mutation === "object") {
-        if (validator instanceof Function) {
-          if (validator(mutation)) {
-            processStateMutation(args[0], mutation);
-          }
-        } else {
-          processStateMutation(args[0], mutation);
-        }
-      }
-    }
-  }
-};
-
 export const getLifecycleHandlers = (
   obj: Record<string, any>,
   name: string
@@ -91,11 +59,42 @@ export const removePropCallback = <El extends Nucleus>(
   });
 };
 
+export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
+  element,
+  handlers,
+  args,
+  validator,
+}: {
+  element: CustomElement;
+  handlers: Function[];
+  args: any[];
+  validator?: (mutation: any, args: any[]) => boolean;
+}) => {
+  for (const fn of handlers) {
+    const result = fn.apply(element, args);
+    const stateMutation = (
+      result?.constructor.name === "Promise" ? await result : result
+    ) as PossibleSubState<CustomElement>;
+    const mutations = Array.isArray(stateMutation)
+      ? stateMutation
+      : [stateMutation];
+    for (const _mutation of mutations) {
+      const mutation =
+        _mutation instanceof Promise ? await _mutation : _mutation;
+      if (mutation && typeof mutation === "object") {
+        if (!validator || validator.call(element, mutation, args)) {
+          processStateMutation(element, mutation);
+        }
+      }
+    }
+  }
+};
+
 export function functionalMutator<
   El extends Nucleus,
   T extends FunctionalMutator<El>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (args: Parameters<T>, s: PossibleSubState<El>) => boolean
+  PostV extends (s: PossibleSubState<El>, args: Parameters<T>) => boolean
 >(
   el: El,
   functionToWrap: T,
@@ -103,25 +102,20 @@ export function functionalMutator<
     captureSrc = false,
     preValidator = null,
     postValidator = null,
-  }: { captureSrc: boolean; preValidator: PreV; postValidator: PostV } = {
+  }: { captureSrc?: boolean; preValidator?: PreV; postValidator?: PostV } = {
     captureSrc: false,
     preValidator: null,
     postValidator: null,
   }
 ) {
   const wrapper = async function (...args: Parameters<T>) {
-    if (!preValidator || preValidator(args)) {
-      const returnedMutation = functionToWrap.apply(el, args);
-      const stateMutation = (
-        returnedMutation instanceof Promise
-          ? await returnedMutation
-          : returnedMutation
-      ) as PossibleSubState<El>;
-      if (!postValidator || postValidator(args, stateMutation)) {
-        if (stateMutation) {
-          processStateMutation(el, stateMutation);
-        }
-      }
+    if (!preValidator || preValidator.call(el, args)) {
+      invokeLifecycleHandlers({
+        element: el,
+        handlers: [functionToWrap],
+        args,
+        validator: postValidator,
+      });
     }
   };
   // TODO also set src reference for named, non-effector functions?... and compare in common element?
