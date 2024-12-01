@@ -1,5 +1,5 @@
 import type { NEvent, TCommonElement } from "./nucleus-types";
-import { functionalMutator } from "./nuke-utils";
+import { functionalMutator } from "./nucleus-utils";
 import NInternal from "./n-internal";
 
 type _TCommonElement = TCommonElement & {

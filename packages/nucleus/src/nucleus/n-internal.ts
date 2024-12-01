@@ -7,11 +7,11 @@ import type {
   EventListenerArgs,
   Obj,
 } from "./nucleus-types";
-import { attrToProp, isBuiltInElement, setAttrFromProp } from "./nucleus-utils";
-import type { Nucleus } from "./nuke";
+import { attrToProp, isBuiltInElement, setAttrFromProp } from "./nucleus-core-utils";
+import type { Nucleus } from "./nucleus";
 
-type NukeStatic = ReturnType<typeof Nucleus<any>>;
-type NukeInstance = InstanceType<NukeStatic>;
+type NucleusStatic = ReturnType<typeof Nucleus<any>>;
+type NucleusInstance = InstanceType<NucleusStatic>;
 
 export default class NInternal {
   customEventQueue: CustomEvent[] = [];
@@ -23,11 +23,11 @@ export default class NInternal {
   data?: Obj;
   promises: PromiseMap = {};
   mirror?: HTMLElement;
-  _constructor: NukeStatic;
-  element: NukeInstance;
-  constructor(element: NukeInstance) {
+  _constructor: NucleusStatic;
+  element: NucleusInstance;
+  constructor(element: NucleusInstance) {
     this.element = element;
-    this._constructor = element.constructor as NukeStatic;
+    this._constructor = element.constructor as NucleusStatic;
   }
   /* Exposed methods */
   getAttrs() {

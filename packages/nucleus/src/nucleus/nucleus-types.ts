@@ -1,4 +1,4 @@
-import type { NucleusCore } from "./nucleus";
+import type { NucleusCore } from "./nucleus-core";
 
 export interface ConstructorNInternal {
   config?: Config;
@@ -128,7 +128,7 @@ export interface ElementMap {
   html: HTMLHtmlElement;
 }
 
-export type NukeProperty<MirrorTag extends keyof ElementMap = "default"> = {
+export type NucleusProperty<MirrorTag extends keyof ElementMap = "default"> = {
   // root?: Partial<CE>;
   style?: Partial<CSSStyleDeclaration>;
   mirror?: ElementMap[MirrorTag] | ReturnSubSubState<ElementMap[MirrorTag]>;
@@ -157,12 +157,12 @@ export type HelperMirrorTag<CustomElement = NucleusCore> =
 //   Omit<
 //     // AddPartialChildElements<>
 //     CE,
-//     keyof CommonElementFnSignatures | keyof NukeProperty<CE>
+//     keyof CommonElementFnSignatures | keyof NucleusProperty<CE>
 //   > &
 //     // NucleusCore & HTMLElement properties
-//     Omit<CommonElementFnSignatures, keyof NukeProperty<CE>> &
+//     Omit<CommonElementFnSignatures, keyof NucleusProperty<CE>> &
 //     // Special properties with divergent logic
-//     NukeProperty<CE>
+//     NucleusProperty<CE>
 // >;
 
 export type SubSubState<ForElement = HTMLElement> = Partial<
@@ -195,11 +195,11 @@ export type ReturnSubSubState<ForElement = HTMLElement> =
 // };
 
 export type SubState<CE = NucleusCore> = Partial<CommonElementFnSignatures<CE>> & {
-  mirror?: NukeProperty<HelperMirrorTag<CE>>["mirror"];
+  mirror?: NucleusProperty<HelperMirrorTag<CE>>["mirror"];
 } & {
   // if the property is a property defined by nuke
-  [Key in keyof CE]?: Key extends keyof NukeProperty
-    ? NukeProperty<HelperMirrorTag<CE>>[Key]
+  [Key in keyof CE]?: Key extends keyof NucleusProperty
+    ? NucleusProperty<HelperMirrorTag<CE>>[Key]
     : // if the property is of type HTMLElement, it can be a HTMLElement, SubState, or null
     CE[Key] extends HTMLElement
     ? HTMLElement | SubSubState | null
