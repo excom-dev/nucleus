@@ -1,4 +1,4 @@
-import type { Nucleus } from "./nucleus";
+import type { NucleusCore } from "./nucleus";
 
 export interface ConstructorNInternal {
   config?: Config;
@@ -26,8 +26,8 @@ export interface PropChangedData {
 // type RequireKeys<T extends object, K extends keyof T> =
 //   Required<Pick<T, K>> & Omit<T, K>;
 
-// type StateToFns<CE extends Nucleus> = {
-//   -readonly [Key in keyof Nucleus]: PropTypeMap<CE>[Props[Key]];
+// type StateToFns<CE extends NucleusCore> = {
+//   -readonly [Key in keyof NucleusCore]: PropTypeMap<CE>[Props[Key]];
 // };
 
 // type FunctionsFromUnion = Extract<string | number | (() => void), Function>;
@@ -68,19 +68,19 @@ export type TCommonElement<El = HTMLElement> = {
   emits(...args: EmitArgs[]): CustomEvent[];
 };
 
-type NativeElementFnSignatures<El = Nucleus> = {
+type NativeElementFnSignatures<El = NucleusCore> = {
   [Key in keyof El as El[Key] extends Fn ? Key : never]: El[Key] extends Fn
     ? Parameters<El[Key]>
     : never;
 };
 
 // TODO bring back event listener typing from inside
-// type CommonElementFnSignatures<El = Nucleus> = {
+// type CommonElementFnSignatures<El = NucleusCore> = {
 //   [Key in keyof TCommonElement]: TCommonElement<El>[Key] extends Fn
 //     ? Parameters<TCommonElement<El>[Key]>
 //     : never;
 // };
-type CommonElementFnSignatures<El = Nucleus> = {
+type CommonElementFnSignatures<El = NucleusCore> = {
   [Key in keyof TCommonElement]: any;
 };
 
@@ -141,8 +141,8 @@ export type HelperNucleusMirrorTag<Conf extends Config> =
       : "default"
     : "default";
 
-export type HelperMirrorTag<CustomElement = Nucleus> =
-  CustomElement extends Nucleus
+export type HelperMirrorTag<CustomElement = NucleusCore> =
+  CustomElement extends NucleusCore
     ? HelperNucleusMirrorTag<CustomElement["config"]>
     : "default";
 
@@ -153,13 +153,13 @@ export type HelperMirrorTag<CustomElement = Nucleus> =
 // };
 
 // export type SubStateX<CE extends HTMLElement> = Partial<
-//   // HTMLElement & FunctionalElement properties
+//   // HTMLElement & NucleusElement properties
 //   Omit<
 //     // AddPartialChildElements<>
 //     CE,
 //     keyof CommonElementFnSignatures | keyof NukeProperty<CE>
 //   > &
-//     // Nucleus & HTMLElement properties
+//     // NucleusCore & HTMLElement properties
 //     Omit<CommonElementFnSignatures, keyof NukeProperty<CE>> &
 //     // Special properties with divergent logic
 //     NukeProperty<CE>
@@ -194,7 +194,7 @@ export type ReturnSubSubState<ForElement = HTMLElement> =
 //       CE[Key];
 // };
 
-export type SubState<CE = Nucleus> = Partial<CommonElementFnSignatures<CE>> & {
+export type SubState<CE = NucleusCore> = Partial<CommonElementFnSignatures<CE>> & {
   mirror?: NukeProperty<HelperMirrorTag<CE>>["mirror"];
 } & {
   // if the property is a property defined by nuke
@@ -210,9 +210,9 @@ export type SubState<CE = Nucleus> = Partial<CommonElementFnSignatures<CE>> & {
       CE[Key];
 };
 
-// export type SubState<CE extends Nucleus> = (_SubState<CE> & Partial<Record<string, UnrecognizedKey>>) | _SubState<CE>;
+// export type SubState<CE extends NucleusCore> = (_SubState<CE> & Partial<Record<string, UnrecognizedKey>>) | _SubState<CE>;
 
-export type PossibleSubState<CE = Nucleus> =
+export type PossibleSubState<CE = NucleusCore> =
   | SubState<CE>
   | undefined
   | false
@@ -221,62 +221,62 @@ export type PossibleSubState<CE = Nucleus> =
   | string
   | number;
 
-export type ReturnState<CE = Nucleus> =
+export type ReturnState<CE = NucleusCore> =
   | PossibleSubState<CE>
   | Array<PossibleSubState<CE>>
   | Promise<PossibleSubState<CE>>
   | Array<Promise<PossibleSubState<CE>>>;
 // TODO: type any as the instance (CE ?)
-export type LifecycleCb<CE = Nucleus> = (element: CE) => ReturnState<CE>;
-export type LifecycleCbs<CE = Nucleus> = LifecycleCb<CE>[];
-export type PropSetCb<CE = Nucleus> = (
+export type LifecycleCb<CE = NucleusCore> = (element: CE) => ReturnState<CE>;
+export type LifecycleCbs<CE = NucleusCore> = LifecycleCb<CE>[];
+export type PropSetCb<CE = NucleusCore> = (
   element: CE,
   changeData: PropChangedData
 ) => ReturnState<CE>;
-export type PropSetCbs<CE = Nucleus> = PropSetCb<CE>[];
-export type PropSetCbsObj<CE = Nucleus> = Record<string, PropSetCbs<CE>>;
+export type PropSetCbs<CE = NucleusCore> = PropSetCb<CE>[];
+export type PropSetCbsObj<CE = NucleusCore> = Record<string, PropSetCbs<CE>>;
 
-export type PropUnsetCb<CE = Nucleus> = (
+export type PropUnsetCb<CE = NucleusCore> = (
   element: CE,
   changeData: PropChangedData
 ) => ReturnState<CE>;
-export type PropUnsetCbs<CE = Nucleus> = PropUnsetCb<CE>[];
-export type PropUnsetCbsObj<CE = Nucleus> = Record<string, PropUnsetCbs<CE>>;
+export type PropUnsetCbs<CE = NucleusCore> = PropUnsetCb<CE>[];
+export type PropUnsetCbsObj<CE = NucleusCore> = Record<string, PropUnsetCbs<CE>>;
 
-export type PropChangedCb<CE = Nucleus> = (
+export type PropChangedCb<CE = NucleusCore> = (
   element: CE,
   changeData: PropChangedData
 ) => ReturnState<CE>;
-export type PropChangedCbs<CE = Nucleus> = PropChangedCb<CE>[];
-export type PropChangedCbsObj<CE = Nucleus> = Record<
+export type PropChangedCbs<CE = NucleusCore> = PropChangedCb<CE>[];
+export type PropChangedCbsObj<CE = NucleusCore> = Record<
   string,
   PropChangedCbs<CE>
 >;
 
-export type PropCb<CE extends Nucleus> =
+export type PropCb<CE extends NucleusCore> =
   | PropSetCb<CE>
   | PropUnsetCb<CE>
   | PropChangedCb<CE>;
-export type PropCbs<CE extends Nucleus> =
+export type PropCbs<CE extends NucleusCore> =
   | PropSetCbs<CE>
   | PropUnsetCbs<CE>
   | PropChangedCbs<CE>;
-export type PropCbsObj<CE extends Nucleus> =
+export type PropCbsObj<CE extends NucleusCore> =
   | PropSetCbsObj<CE>
   | PropUnsetCbsObj<CE>
   | PropChangedCbsObj<CE>;
 
-export type EventCb<CE extends Nucleus> = (
+export type EventCb<CE extends NucleusCore> = (
   event: NEvent<CE>
 ) => ReturnState<CE>;
-export type EventCbs<CE extends Nucleus> = EventCb<CE>[];
-export type EventCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
+export type EventCbs<CE extends NucleusCore> = EventCb<CE>[];
+export type EventCbsObj<CE extends NucleusCore> = Record<string, EventCbs<CE>>;
 
-export type EventDefaultCb<CE extends Nucleus> = (
+export type EventDefaultCb<CE extends NucleusCore> = (
   event: NEvent<unknown, CE>
 ) => ReturnState<CE>;
-export type EventDefaultCbs<CE extends Nucleus> = EventCb<CE>[];
-export type EventDefaultCbsObj<CE extends Nucleus> = Record<
+export type EventDefaultCbs<CE extends NucleusCore> = EventCb<CE>[];
+export type EventDefaultCbsObj<CE extends NucleusCore> = Record<
   string,
   EventCbs<CE>
 >;
@@ -284,12 +284,12 @@ export type EventDefaultCbsObj<CE extends Nucleus> = Record<
 type Noop = <T, U>(...args: T[]) => U;
 
 export type FunctionalMutator<
-  CE = Nucleus,
+  CE = NucleusCore,
   Args extends Parameters<Noop> = Parameters<Noop>
 > = (...args: Args) => ReturnState<CE>;
 
-// Nucleus Core
-export interface PropTypeMap<CE extends Nucleus> {
+// NucleusCore Core
+export interface PropTypeMap<CE extends NucleusCore> {
   string: string | null;
   number: number | null;
   boolean: boolean;
@@ -305,7 +305,7 @@ export interface PropTypeMap<CE extends Nucleus> {
    */
 }
 
-export type PropConstructor = keyof PropTypeMap<Nucleus>;
+export type PropConstructor = keyof PropTypeMap<NucleusCore>;
 
 export interface PropConfig {
   type: PropConstructor;
@@ -378,11 +378,11 @@ export type SetEventListenerEntry<Fn = EventListener> = [
   AddEventListenerOptions?
 ];
 
-export type NCustomEventInit<CE extends Nucleus> = CustomEventInit & {
+export type NCustomEventInit<CE extends NucleusCore> = CustomEventInit & {
   target?: CE;
 };
 
-export type EmitArgs = [string, NCustomEventInit<Nucleus>?, EventListener?];
+export type EmitArgs = [string, NCustomEventInit<NucleusCore>?, EventListener?];
 
 export interface PromiseObj {
   promise?: Promise<any>;

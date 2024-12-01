@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const EventTrigger = Nuke({
+export const EventTrigger = Nucleus({
   tag: "event-trigger",
   props: {
     inputEvent: "string",
@@ -43,7 +43,7 @@ function handleEvent(e) {
     e.stopPropagation();
   }
   // Used as both boolean and number. If attr is used as boolean,
-  // it will default to 20, since Nucleus processes [vibrate=""] as 0.
+  // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
   if (typeof currentTarget.vibrate === "number") {
     navigator.vibrate?.(currentTarget.vibrate || 20);
   }

@@ -13,7 +13,7 @@ import {
   isNullish
 } from "./nucleus-utils";
 
-export class Nucleus extends HTMLElement {
+export class NucleusCore extends HTMLElement {
   // TODO `implements` not doing anything, noop methods below get around TS's implements bs
   onceConstructed() {}
   onceConnected() {}
@@ -21,19 +21,19 @@ export class Nucleus extends HTMLElement {
   onceDisconnected() {}
   oncePropChanged(_: string, __: any, ___: any) {}
 
-  // TODO below type only for type compatibility with Nucleus
+  // TODO below type only for type compatibility with NucleusCore
   // subclass-defined properties
 
-  // private properties used by Nucleus
+  // private properties used by NucleusCore
   // below is workaround to make TS happy
-  _constructor: typeof Nucleus = this.constructor as typeof Nucleus;
+  _constructor: typeof NucleusCore = this.constructor as typeof NucleusCore;
   _n_: NInternal;
 
   // developer accessible properties
   static config: Config;
   static _n_: ConstructorNInternal;
   config: Config = this._constructor.config;
-  root: ShadowRoot | Nucleus = this.config.shadow
+  root: ShadowRoot | NucleusCore = this.config.shadow
     ? this.attachShadow({ mode: this.config.shadow })
     : this;
   // TODO in constructor for typing? private readonly _createClass?: {new (): PropTypes}

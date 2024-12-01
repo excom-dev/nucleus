@@ -1,5 +1,5 @@
 import { functionalMutator } from "../../nucleus";
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 const CONFIG = {
   tag: "content-carousel",
@@ -16,7 +16,7 @@ const CONFIG = {
   },
 } as const;
 
-export const ContentCarousel = Nuke<
+export const ContentCarousel = Nucleus<
   {
     autoPlayInterval: number | null;
     activeSlide: HTMLContentCarouselSlideElement | null;

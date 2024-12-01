@@ -1,6 +1,6 @@
 import { isPojo, isPrimitive, LOGGER } from "../common";
 import { CommonElement } from "./common-element";
-import { Nucleus } from "./nucleus";
+import { NucleusCore } from "./nucleus";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import { objToAttrs } from "./nucleus-utils";
@@ -56,7 +56,7 @@ interface CEL {}
 
 export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
 
-export const Nuke = <
+export const Nucleus = <
   CtrCustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
   CtrConfig extends Config = Config
 >(
@@ -76,13 +76,13 @@ export const Nuke = <
     keyof CtrCustomTypes
   > &
     CtrCustomTypes;
-  type CustomElement = Props & { config: Conf } & FunctionalElement;
+  type CustomElement = Props & { config: Conf } & NucleusElement;
   type PropName = keyof Props;
   type OneOrManyPropNames = PropName | Array<PropName>;
 
   type MirrorElement = ElementMap[HelperNucleusMirrorTag<Conf>];
 
-  class FunctionalElement extends Nucleus {
+  class NucleusElement extends NucleusCore {
     /* Static */
     static _n_: ConstructorNInternal = {
       getPropsConfig(): PropConfig[] {
@@ -141,7 +141,7 @@ export const Nuke = <
       return config.props as unknown as Props;
     }
     static create() {
-      return new this() as FunctionalElement & { config: Conf } & Props;
+      return new this() as NucleusElement & { config: Conf } & Props;
     }
     static onConnectedCallbacks: LifecycleCbs<CustomElement> = [];
     static onConstructedCallbacks: LifecycleCbs<CustomElement> = [];
@@ -154,7 +154,7 @@ export const Nuke = <
     static extend<CT extends DefaultCustomTypes, A extends CtrConfig>(conf: A) {
       // TODO: don't like that we're not cloning the callbacks themselves...
       // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-      return Object.assign(Nuke<CT, A>(conf), {
+      return Object.assign(Nucleus<CT, A>(conf), {
         onConnectedCallbacks: cloneCbStruct(this.onConnectedCallbacks),
         onConstructedCallbacks: cloneCbStruct(this.onConstructedCallbacks),
         onPropSetCallbacks: cloneCbStruct(this.onPropSetCallbacks),
@@ -295,12 +295,12 @@ export const Nuke = <
     async onceConstructed(): Promise<void> {
       invokeLifecycleHandlers({
         element: this,
-        handlers: FunctionalElement.onConstructedCallbacks,
+        handlers: NucleusElement.onConstructedCallbacks,
         args: [this],
       });
     }
     async onceConnected(): Promise<void> {
-      Object.entries(FunctionalElement.onEventCallbacks).forEach(
+      Object.entries(NucleusElement.onEventCallbacks).forEach(
         ([eventName, handlers]) => {
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this, [
@@ -310,7 +310,7 @@ export const Nuke = <
           });
         }
       );
-      Object.entries(FunctionalElement.onEventDefaultCallbacks).forEach(
+      Object.entries(NucleusElement.onEventDefaultCallbacks).forEach(
         ([eventName, handlers]) => {
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this, [
@@ -335,7 +335,7 @@ export const Nuke = <
       );
       invokeLifecycleHandlers({
         element: this,
-        handlers: FunctionalElement.onConnectedCallbacks,
+        handlers: NucleusElement.onConnectedCallbacks,
         args: [this],
       });
     }
@@ -344,7 +344,7 @@ export const Nuke = <
       invokeLifecycleHandlers({
         element: this,
         handlers: getLifecycleHandlers(
-          FunctionalElement.onPropChangedCallbacks,
+          NucleusElement.onPropChangedCallbacks,
           changeData.name
         ),
         args: [this, changeData],
@@ -364,7 +364,7 @@ export const Nuke = <
         invokeLifecycleHandlers({
           element: this,
           handlers: getLifecycleHandlers(
-            FunctionalElement.onPropSetCallbacks,
+            NucleusElement.onPropSetCallbacks,
             changeData.name
           ),
           args: [this, changeData],
@@ -385,7 +385,7 @@ export const Nuke = <
         invokeLifecycleHandlers({
           element: this,
           handlers: getLifecycleHandlers(
-            FunctionalElement.onPropUnsetCallbacks,
+            NucleusElement.onPropUnsetCallbacks,
             changeData.name
           ),
           args: [this, changeData],
@@ -409,12 +409,12 @@ export const Nuke = <
     async onceDisconnected(): Promise<void> {
       invokeLifecycleHandlers({
         element: this,
-        handlers: FunctionalElement.onDisconnectedCallbacks,
+        handlers: NucleusElement.onDisconnectedCallbacks,
         args: [this],
       });
     }
   }
 
-  FunctionalElement.config = config;
-  return FunctionalElement;
+  NucleusElement.config = config;
+  return NucleusElement;
 };

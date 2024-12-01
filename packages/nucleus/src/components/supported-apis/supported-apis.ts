@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const SupportedApis = Nuke({
+export const SupportedApis = Nucleus({
   tag: "supported-apis",
   props: {
     fullSupport: "tokens",

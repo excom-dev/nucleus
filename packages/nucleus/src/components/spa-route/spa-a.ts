@@ -1,7 +1,7 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { router } from "./router";
 
-export const SpaA = Nuke({
+export const SpaA = Nucleus({
   tag: "spa-a",
   props: {
     href: "string",

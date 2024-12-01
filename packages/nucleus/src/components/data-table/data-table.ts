@@ -1,4 +1,4 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
 
 type TDataThElement = ReturnType<(typeof DataTh)["create"]>;
@@ -21,7 +21,7 @@ const SORTER_MAP = {
 type Directions = keyof typeof SORTER_MAP;
 type SortableTypes = keyof typeof SORTER_MAP.asc;
 
-export const DataTable = Nuke({
+export const DataTable = Nucleus({
   tag: "data-table",
   props: {
     filterValue: "string",

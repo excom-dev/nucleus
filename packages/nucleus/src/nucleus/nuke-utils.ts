@@ -1,5 +1,5 @@
 import { CommonElement } from "./common-element";
-import type { Nucleus } from "./nucleus";
+import type { NucleusCore } from "./nucleus";
 import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import type {
@@ -36,7 +36,7 @@ export const pushPropCallback = <T>(
   });
 };
 
-export const splicePropCallback = <El extends Nucleus>(
+export const splicePropCallback = <El extends NucleusCore>(
   arr: any[],
   fn: LifecycleCb<El> | PropCb<El>
 ) => {
@@ -46,7 +46,7 @@ export const splicePropCallback = <El extends Nucleus>(
   }
 };
 
-export const removePropCallback = <El extends Nucleus>(
+export const removePropCallback = <El extends NucleusCore>(
   obj: Record<string, any>,
   _name: string | string[],
   fn: any
@@ -59,7 +59,7 @@ export const removePropCallback = <El extends Nucleus>(
   });
 };
 
-export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
+export const invokeLifecycleHandlers = async <CustomElement extends NucleusCore>({
   element,
   handlers,
   args,
@@ -91,7 +91,7 @@ export const invokeLifecycleHandlers = async <CustomElement extends Nucleus>({
 };
 
 export function functionalMutator<
-  El extends Nucleus,
+  El extends NucleusCore,
   T extends FunctionalMutator<El>,
   PreV extends (args: Parameters<T>) => boolean,
   PostV extends (s: PossibleSubState<El>, args: Parameters<T>) => boolean
@@ -125,7 +125,7 @@ export function functionalMutator<
   wrapper._effector = true;
   return wrapper;
 }
-export const processStateMutation = <El extends Nucleus>(
+export const processStateMutation = <El extends NucleusCore>(
   element: El,
   obj: PossibleSubState<El>,
   _parent?: El
@@ -158,7 +158,7 @@ export const processStateMutation = <El extends Nucleus>(
         }
         const propType = tc(
           () =>
-            (element.constructor as typeof Nucleus)?._n_?.getPropConfig?.(key)
+            (element.constructor as typeof NucleusCore)?._n_?.getPropConfig?.(key)
               ?.type
         );
         // set listener property, e.g. element.onclick = () => {}
@@ -216,7 +216,7 @@ export const processStateMutation = <El extends Nucleus>(
   }
 };
 
-export const cloneCbStruct = <El extends Nucleus>(
+export const cloneCbStruct = <El extends NucleusCore>(
   o: PropCbsObj<El> | LifecycleCbs<El> | EventCbsObj<El>
 ) => {
   if (Array.isArray(o)) {

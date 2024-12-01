@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const DataTh = Nuke({
+export const DataTh = Nucleus({
   tag: "data-th",
   props: {
     sortBy: "string",

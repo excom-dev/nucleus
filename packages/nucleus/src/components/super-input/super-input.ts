@@ -1,4 +1,4 @@
-import { Nuke, NEvent, ReturnState } from "../../nucleus";
+import { Nucleus, NEvent, ReturnState } from "../../nucleus";
 
 // TODO swap this library to something lighter.
 import {
@@ -48,7 +48,7 @@ const INPUT_PROPS = {
   align: "string",
 } as const;
 
-export const SuperInput = Nuke({
+export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
     hasValue: "boolean",

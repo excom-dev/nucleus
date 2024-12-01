@@ -1,4 +1,4 @@
-import { Nuke, functionalMutator } from "../../nucleus";
+import { Nucleus, functionalMutator } from "../../nucleus";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
@@ -11,7 +11,7 @@ const CONFIG = {
   },
 } as const;
 
-export const ActionSheet = Nuke<{ timeoutId: number | null }, typeof CONFIG>(
+export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
   CONFIG
 )
   .onConstructed((el) => ({

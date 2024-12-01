@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const ContentDrawerOverlay = Nuke({
+export const ContentDrawerOverlay = Nucleus({
   tag: "content-drawer-overlay",
   props: {},
 }).onEvent("click", (e) => {

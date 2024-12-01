@@ -1,4 +1,4 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 // import "sass"
 // import '../../styles/pokemon-demo.module.scss';
 import {
@@ -77,7 +77,7 @@ const fetchData = async (queryName: string, variables: Record<string, any>) => {
   return data?.[queryName];
 };
 
-export const GqlFetcher = Nuke({
+export const GqlFetcher = Nucleus({
   tag: "gql-fetcher",
   props: {
     query: "string",

@@ -8,9 +8,9 @@ import type {
   Obj,
 } from "./nucleus-types";
 import { attrToProp, isBuiltInElement, setAttrFromProp } from "./nucleus-utils";
-import type { Nuke } from "./nuke";
+import type { Nucleus } from "./nuke";
 
-type NukeStatic = ReturnType<typeof Nuke<any>>;
+type NukeStatic = ReturnType<typeof Nucleus<any>>;
 type NukeInstance = InstanceType<NukeStatic>;
 
 export default class NInternal {

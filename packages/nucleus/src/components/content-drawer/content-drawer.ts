@@ -1,7 +1,7 @@
-import { Nuke, functionalMutator } from "../../nucleus";
+import { Nucleus, functionalMutator } from "../../nucleus";
 import "./close-watcher-polyfill.js";
 
-export const ContentDrawer = Nuke({
+export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
     open: "boolean",

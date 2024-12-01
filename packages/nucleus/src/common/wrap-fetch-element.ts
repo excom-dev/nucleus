@@ -1,11 +1,11 @@
 import { headersToEntries } from "./index";
-import type { NEvent, Nuke } from "../nucleus";
+import type { NEvent, Nucleus } from "../nucleus";
 
 const triggerSubmit = (event: NEvent<any>) => ({
   emit: [event.currentTarget.config.tag + "-submit"],
 });
 
-export const wrapFetchElement = <T extends ReturnType<typeof Nuke<any>>>(
+export const wrapFetchElement = <T extends ReturnType<typeof Nucleus<any>>>(
   element: T
 ): T => {
   element

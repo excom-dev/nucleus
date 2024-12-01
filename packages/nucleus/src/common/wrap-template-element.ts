@@ -1,7 +1,7 @@
 import { resolveTemplate } from "./index";
-import type { Nuke } from "../nucleus";
+import type { Nucleus } from "../nucleus";
 
-export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(
+export const wrapTemplateElement = <T extends ReturnType<typeof Nucleus<any>>>(
   element: T
 ): T => {
   element

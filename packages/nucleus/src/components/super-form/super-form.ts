@@ -1,9 +1,9 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import * as pathval from "pathval";
 import { wrapFetchElement, deepMerge } from "../../common";
 
 export const SuperForm = wrapFetchElement(
-  Nuke({
+  Nucleus({
     tag: "super-form",
     props: {
       // user-controlled (reflect to native form)

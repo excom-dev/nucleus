@@ -1,11 +1,11 @@
-import { functionalMutator, Nuke } from "../../nucleus";
+import { functionalMutator, Nucleus } from "../../nucleus";
 import { router } from "./router";
 import { wrapTemplateElement, Transition } from "../../common";
 
 Transition.init();
 
 export const SpaRoute = wrapTemplateElement(
-  Nuke({
+  Nucleus({
     tag: "spa-route",
     props: {
       templateRef: "string",

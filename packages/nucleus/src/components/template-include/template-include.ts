@@ -1,8 +1,8 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { wrapTemplateElement } from "../../common";
 
 export const TemplateInclude = wrapTemplateElement(
-  Nuke({
+  Nucleus({
     tag: "template-include",
     props: {
       templateRef: "string",

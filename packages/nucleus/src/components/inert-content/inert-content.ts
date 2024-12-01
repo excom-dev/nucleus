@@ -1,7 +1,7 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { resolveTemplate } from "../../common";
 
-export const InertContent = Nuke({
+export const InertContent = Nucleus({
   tag: "inert-content",
   props: {
     templateRef: "string",

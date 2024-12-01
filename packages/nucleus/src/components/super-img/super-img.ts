@@ -1,6 +1,6 @@
-import { Nuke, ReturnState, NEvent } from "../../nucleus";
+import { Nucleus, ReturnState, NEvent } from "../../nucleus";
 
-export const SuperImg = Nuke({
+export const SuperImg = Nucleus({
   tag: "super-img",
   props: {
     src: "string",

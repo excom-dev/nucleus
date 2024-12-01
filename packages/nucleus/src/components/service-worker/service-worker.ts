@@ -1,8 +1,8 @@
-import { Nuke, functionalMutator } from "../../nucleus";
+import { Nucleus, functionalMutator } from "../../nucleus";
 
 const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
-export const ServiceWorker = Nuke({
+export const ServiceWorker = Nucleus({
   tag: "service-worker",
   props: {
     isConnected: "boolean",
