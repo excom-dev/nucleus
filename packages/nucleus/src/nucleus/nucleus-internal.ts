@@ -104,8 +104,8 @@ export default class NucleusInternal {
                 // @ts-ignore
                 this.element === e.target && !e.defaultPrevented,
               postValidator: (mutation, [e]) => {
-                // @ts-ignore
                 const propName = e.type;
+                // @ts-ignore
                 if (propName === mutation?.emit?.[0]) {
                   throw new NucleusError(
                     `Cannot emit event in its own onEventDefault handler.`

@@ -6,7 +6,7 @@ import { NucleusError } from "./nucleus-error";
 import type {
   EventCb,
   FunctionalMutator,
-  SyncReturnState
+  SyncReturnState,
 } from "./nucleus-types";
 
 export const getLifecycleHandlers = (
@@ -203,15 +203,16 @@ export const processStateMutation = <El extends NucleusElement>(
   }
 };
 
-export const cloneCbStruct = (o) => {
+export const cloneCbStruct = <T extends Function[], R extends Record<string, Function[]>>(
+  o: T | R
+) => {
   if (Array.isArray(o)) {
-    return [...o];
+    return [...o] as T;
   } else {
     const clone = {};
     Object.entries(o).forEach(([key, value]) => {
       clone[key] = [...value];
     });
-    return clone;
+    return clone as R;
   }
 };
-

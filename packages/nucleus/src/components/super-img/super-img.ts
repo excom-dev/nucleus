@@ -17,7 +17,9 @@ export const SuperImg = Nucleus({
   },
 })
   .onConnected(() => ({
+    // random: 123,
     mirror: {
+      // src: 123,
       addListeners: [
         ["error", errorHandler],
         ["load", successHandler],

@@ -31,6 +31,40 @@ export type NullFields<T> = {
 };
 export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
 
+export type NEvent<
+  CT = unknown,
+  T = unknown,
+  E extends Event = CustomEvent
+> = Omit<E, "currentTarget" | "target"> & {
+  currentTarget: CT;
+  target: T;
+};
+
+export type EventListenerArgs<Fn = EventListener> = [
+  string,
+  // TODO type as EventListener | FunctionalMutator
+  Fn,
+  AddEventListenerOptions?
+];
+
+export type SetEventListenerEntry<Fn = EventListener> = [
+  string,
+  // TODO type as EventListener | FunctionalMutator
+  Fn,
+  boolean,
+  AddEventListenerOptions?
+];
+
+export type NCustomEventInit<CE extends HTMLElement> = CustomEventInit & {
+  target?: CE;
+};
+
+export type EmitArgs<CE extends HTMLElement> = [
+  string,
+  NCustomEventInit<CE>?,
+  EventListener?
+];
+
 export type TCommonElement<El extends HTMLElement = HTMLElement> = {
   addListener(
     // TODO use NEvent instead of EventListener args
@@ -40,7 +74,9 @@ export type TCommonElement<El extends HTMLElement = HTMLElement> = {
   ): void;
   removeListener(
     ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
+    // Just passing Function here, since declaring anything more
+    // specific seems to be unnecessary
+      Function
     >
   ): void;
   addListeners(
@@ -50,7 +86,7 @@ export type TCommonElement<El extends HTMLElement = HTMLElement> = {
   ): void;
   removeListeners(
     ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
+      Function
     >[]
   ): void;
   toggleListeners(
@@ -61,8 +97,8 @@ export type TCommonElement<El extends HTMLElement = HTMLElement> = {
   removeAllListeners(): void;
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
-  emit(...args: EmitArgs): CustomEvent;
-  emits(...args: EmitArgs[]): CustomEvent[];
+  emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
+  emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
 };
 
 type NativeElementFnSignatures<El extends HTMLElement> = {
@@ -133,7 +169,7 @@ export type ReturnState<CE extends NucleusElement> = StateWrappers<
   SyncReturnState<CE>
 >;
 
-// TODO: type any as the instance (CE ?)
+
 export type LifecycleCb<CE = unknown, RS = {}> = (element: CE) => RS;
 
 export type PropSetCb<CE = unknown, RS = {}> = (
@@ -177,11 +213,9 @@ export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
   EventCb<CE, RS>[]
 >;
 
-type Noop = <T, U>(...args: T[]) => U;
-
 export type FunctionalMutator<
   RS,
-  Args extends Parameters<Noop> = Parameters<Noop>
+  Args extends Array<any> = any[]
 > = (...args: Args) => RS;
 
 // NucleusElement Core
@@ -229,40 +263,6 @@ export interface Config {
   mirror?: ConfigMirror;
   definitionOpts?: ElementDefinitionOptions;
 }
-
-export type NEvent<
-  CT = unknown,
-  T = unknown,
-  E extends Event = CustomEvent
-> = Omit<E, "currentTarget" | "target"> & {
-  currentTarget: CT;
-  target: T;
-};
-
-export type EventListenerArgs<Fn = EventListener> = [
-  string,
-  // TODO type as EventListener | FunctionalMutator
-  Fn,
-  AddEventListenerOptions?
-];
-
-export type SetEventListenerEntry<Fn = EventListener> = [
-  string,
-  // TODO type as EventListener | FunctionalMutator
-  Fn,
-  boolean,
-  AddEventListenerOptions?
-];
-
-export type NCustomEventInit<CE extends NucleusElement> = CustomEventInit & {
-  target?: CE;
-};
-
-export type EmitArgs = [
-  string,
-  NCustomEventInit<NucleusElement>?,
-  EventListener?
-];
 
 export interface PromiseObj {
   promise?: Promise<any>;
