@@ -48,7 +48,7 @@ export const InertContent = Nucleus({
     const template = self.templateRef
       ? await resolveTemplate(self.templateRef)
       : self.querySelector("template")?.content;
-    const content = template?.cloneNode?.(true) as HTMLTemplateElement;
+    const content = (template as HTMLTemplateElement)?.cloneNode?.(true);
     if (content) {
       return {
         appendChild: [content],

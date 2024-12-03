@@ -1,4 +1,4 @@
-import { Nucleus, ReturnState, NEvent } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 export const SuperImg = Nucleus({
   tag: "super-img",
@@ -17,7 +17,9 @@ export const SuperImg = Nucleus({
   },
 })
   .onConnected(() => ({
+    // random: 123,
     mirror: {
+      src: true,
       addListeners: [
         ["error", errorHandler],
         ["load", successHandler],
@@ -30,9 +32,10 @@ export const SuperImg = Nucleus({
     isLoading: true,
   }));
 
-type CE = ReturnType<typeof SuperImg.create>;
+type X = typeof SuperImg.SubState
 
-function successHandler(_: NEvent): ReturnState<CE> {
+
+function successHandler(_: any): any {
   return {
     isLoading: false,
     success: true,
@@ -42,8 +45,8 @@ function successHandler(_: NEvent): ReturnState<CE> {
 function errorHandler({
   currentTarget,
   message,
-}: NEvent<HTMLImageElement, any, ErrorEvent>): ReturnState<CE> {
-  const parentElement = currentTarget.parentElement as CE;
+}: any): any {
+  const parentElement = currentTarget.parentElement as any;
   return {
     mirror: {
       src:

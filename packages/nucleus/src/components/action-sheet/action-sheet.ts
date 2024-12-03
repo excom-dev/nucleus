@@ -40,6 +40,7 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
   .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
     if (isOpen && disappearAfter) {
       return {
+        // @ts-ignore
         timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
       };
     }

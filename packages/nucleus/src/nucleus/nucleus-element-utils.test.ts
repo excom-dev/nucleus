@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect } from "vitest";
-import * as utils from "./nucleus-core-utils";
+import * as utils from "./nucleus-element-utils";
 
 describe("nucleus-utils", () => {
   it("capitalize", () => {

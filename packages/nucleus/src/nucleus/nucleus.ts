@@ -1,60 +1,26 @@
-import { isPojo, isPrimitive, LOGGER } from "../common";
-import { CommonElement } from "./common-element";
-import { NucleusCore } from "./nucleus-core";
-import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
-import { NucleusError } from "./nucleus-error";
-import { objToAttrs } from "./nucleus-core-utils";
+import { camelToDash, isPrimitive } from "../common";
+import NElement from "./nucleus-element";
+import NInternal from "./nucleus-internal";
 import type {
   Config,
-  ElementMap,
   EventCb,
-  EventCbsObj,
   EventDefaultCb,
-  EventDefaultCbsObj,
-  HelperNucleusMirrorTag,
+  GuaranteedField,
+  PickMirrorTag,
   LifecycleCb,
-  LifecycleCbs,
-  PossibleSubState,
+  NullField,
   PropChangedCb,
-  PropChangedCbsObj,
-  PropChangedData,
   PropConfig,
   PropConstructor,
   PropSetCb,
-  PropSetCbsObj,
   PropTypeMap,
   PropUnsetCb,
-  PropUnsetCbsObj,
   SubState,
-  ConstructorNInternal,
-  Obj,
+  ReturnState
 } from "./nucleus-types";
-import {
-  cloneCbStruct,
-  functionalMutator,
-  getLifecycleHandlers,
-  pushPropCallback,
-  removePropCallback,
-  splicePropCallback,
-  invokeLifecycleHandlers,
-} from "./nucleus-utils";
+import { cloneCbStruct } from "./nucleus-utils";
 
 interface DefaultCustomTypes {}
-
-export type GuaranteedFields<T> = {
-  [P in keyof T]: NonNullable<T[P]>;
-};
-
-export type GuaranteedField<T, K extends keyof T> = T &
-  GuaranteedFields<Pick<T, K>>;
-
-export type NullFields<T> = {
-  [P in keyof T]: null;
-};
-
-interface CEL {}
-
-export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
 
 export const Nucleus = <
   CtrCustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
@@ -62,101 +28,46 @@ export const Nucleus = <
 >(
   config: CtrConfig
 ) => {
-  type _PropTypeMap = PropTypeMap<CustomElement>;
+  // Config
   type Conf = typeof config;
+  // Props
   type P = Conf["props"];
   type Props = Omit<
     {
       [Name in keyof P]: P[Name] extends PropConstructor
-        ? _PropTypeMap[P[Name]]
+        ? PropTypeMap[P[Name]]
         : P[Name] extends PropConfig
-        ? _PropTypeMap[P[Name]["type"]]
+        ? PropTypeMap[P[Name]["type"]]
         : never;
     },
     keyof CtrCustomTypes
   > &
     CtrCustomTypes;
-  type CustomElement = Props & { config: Conf } & NucleusElement;
-  type PropName = keyof Props;
-  type OneOrManyPropNames = PropName | Array<PropName>;
+  type PropEnum = keyof Props;
+  type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
+  // Elements
+  type MirrorElement = PickMirrorTag<Conf>;
+  type CustomElement = NucleusElement & Props;
+  type RS = ReturnState<CustomElement>
 
-  type MirrorElement = ElementMap[HelperNucleusMirrorTag<Conf>];
-
-  class NucleusElement extends NucleusCore {
+  class NucleusInternal extends NInternal {
+    static onConnectedCallbacks = [];
+    static onConstructedCallbacks = [];
+    static onAdoptedCallbacks = [];
+    static onPropSetCallbacks = {};
+    static onPropUnsetCallbacks = {};
+    static onPropChangedCallbacks = {};
+    static onDisconnectedCallbacks = [];
+    static onEventCallbacks = {};
+    static onEventDefaultCallbacks = {};
     /* Static */
-    static _n_: ConstructorNInternal = {
-      getPropsConfig(): PropConfig[] {
-        return Object.keys(this.config.props ?? {}).map((p) =>
-          this._n_.getPropConfig(p)
-        );
-      },
-      getPropConfig(name: string): PropConfig {
-        const val = (this.config.props ?? {})[name];
-        if (typeof val === "string") {
-          return {
-            type: val,
-            prop: name,
-            attr: isPrimitive(val),
-            notify: true,
-            defaultValue: undefined,
-          };
-        } else if (isPojo(val)) {
-          return {
-            type: val.type,
-            prop: name,
-            attr: val.attr ?? isPrimitive(val.type),
-            notify: val.notify ?? true,
-            defaultValue: val.defaultValue ?? undefined,
-          };
-        } else {
-          throw new NucleusError(
-            "Incorrect property config: " + JSON.stringify(name)
-          );
-        }
-      },
-    };
-    static set config(config: Config) {
-      Object.keys(config.props ?? {}).forEach((propName) => {
-        if (PROTECTED_PROP_NAMES.includes(propName)) {
-          throw new NucleusError(
-            `Cannot use protected prop name: "${propName}" on element "${config.tag}"`
-          );
-        }
-        if (ENV === "development") {
-          const dummyElement = document.createElement("div");
-          if (propName in dummyElement) {
-            LOGGER.warn(
-              `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
-            );
-          }
-        }
-      });
-      this._n_.config = config;
-    }
-    static get config(): Config {
-      return this._n_.config;
-    }
-    static props() {
-      // TODO temporary to test export of types
-      return config.props as unknown as Props;
-    }
-    static create() {
-      return new this() as NucleusElement & { config: Conf } & Props;
-    }
-    static onConnectedCallbacks: LifecycleCbs<CustomElement> = [];
-    static onConstructedCallbacks: LifecycleCbs<CustomElement> = [];
-    static onPropSetCallbacks: PropSetCbsObj<CustomElement> = {};
-    static onPropUnsetCallbacks: PropUnsetCbsObj<CustomElement> = {};
-    static onPropChangedCallbacks: PropChangedCbsObj<CustomElement> = {};
-    static onDisconnectedCallbacks: LifecycleCbs<CustomElement> = [];
-    static onEventCallbacks: EventCbsObj<CustomElement> = {};
-    static onEventDefaultCallbacks: EventDefaultCbsObj<CustomElement> = {};
     static extend<CT extends DefaultCustomTypes, A extends CtrConfig>(conf: A) {
       // TODO: don't like that we're not cloning the callbacks themselves...
       // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
       return Object.assign(Nucleus<CT, A>(conf), {
-        onConnectedCallbacks: cloneCbStruct(this.onConnectedCallbacks),
         onConstructedCallbacks: cloneCbStruct(this.onConstructedCallbacks),
+        onConnectedCallbacks: cloneCbStruct(this.onConnectedCallbacks),
+        onAdoptedCallbacks: cloneCbStruct(this.onAdoptedCallbacks),
         onPropSetCallbacks: cloneCbStruct(this.onPropSetCallbacks),
         onPropUnsetCallbacks: cloneCbStruct(this.onPropUnsetCallbacks),
         onPropChangedCallbacks: cloneCbStruct(this.onPropChangedCallbacks),
@@ -165,105 +76,18 @@ export const Nucleus = <
         onEventDefaultCallbacks: cloneCbStruct(this.onEventDefaultCallbacks),
       });
     }
-    static onConnected(fn: LifecycleCb<CustomElement>) {
-      this.onConnectedCallbacks.push(fn);
-      return this;
-    }
-    static offConnected(fn: LifecycleCb<CustomElement>) {
-      splicePropCallback(this.onConnectedCallbacks, fn);
-      return this;
-    }
-    static onConstructed(fn: LifecycleCb<CustomElement>) {
-      this.onConstructedCallbacks.push(fn);
-      return this;
-    }
-    static offConstructed(fn: LifecycleCb<CustomElement>) {
-      splicePropCallback(this.onConstructedCallbacks, fn);
-      return this;
-    }
-    // FEATURE: guaranteed prop
-    // <Name extends PropName>   ... names: Name ... PropSetCb<Name, CustomElement>)
-    static onPropSet<Name extends OneOrManyPropNames>(
-      names: Name,
-      // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
-      fn: PropSetCb<
-        Name extends PropName
-          ? GuaranteedField<CustomElement, Name>
-          : CustomElement
-      >
-    ) {
-      // below could also be `as string[]`. Forcing for now to fix typing
-      pushPropCallback(this.onPropSetCallbacks, names as string, fn);
-      return this;
-    }
-    static offPropSet(names: OneOrManyPropNames, fn: PropSetCb<CustomElement>) {
-      removePropCallback(this.onPropSetCallbacks, names as string, fn);
-      return this;
-    }
-    static onPropUnset<Name extends OneOrManyPropNames>(
-      names: Name,
-      fn: PropUnsetCb<
-        Name extends PropName
-          ? // TODO overriding this field to null doesn't work.
-            NullField<CustomElement, Name>
-          : CustomElement
-      >
-    ) {
-      pushPropCallback(this.onPropUnsetCallbacks, names as string, fn);
-      return this;
-    }
-    static offPropUnset(
-      names: OneOrManyPropNames,
-      fn: PropUnsetCb<CustomElement>
-    ) {
-      removePropCallback(this.onPropUnsetCallbacks, names as string, fn);
-      return this;
-    }
-    static onPropChanged(
-      names: OneOrManyPropNames,
-      fn: PropChangedCb<CustomElement>
-    ) {
-      pushPropCallback(this.onPropChangedCallbacks, names as string, fn);
-      return this;
-    }
-    static offPropChanged(
-      names: OneOrManyPropNames,
-      fn: PropChangedCb<CustomElement>
-    ) {
-      removePropCallback(this.onPropChangedCallbacks, names as string, fn);
-      return this;
-    }
-    static onDisconnected(fn: LifecycleCb<CustomElement>) {
-      this.onDisconnectedCallbacks.push(fn);
-      return this;
-    }
-    static offDisconnected(fn: LifecycleCb<CustomElement>) {
-      splicePropCallback(this.onDisconnectedCallbacks, fn);
-      return this;
-    }
-    static onEvent(names: string | string[], fn: EventCb<CustomElement>) {
-      pushPropCallback(this.onEventCallbacks, names, fn);
-      return this;
-    }
-    static offEvent(names: string | string[], fn: EventCb<CustomElement>) {
-      removePropCallback(this.onEventCallbacks, names, fn);
-      return this;
-    }
-    static onEventDefault(
-      names: string | string[],
-      fn: EventDefaultCb<CustomElement>
-    ) {
-      pushPropCallback(this.onEventDefaultCallbacks, names, fn);
-      return this;
-    }
-    static offEventDefault(
-      names: string | string[],
-      fn: EventDefaultCb<CustomElement>
-    ) {
-      removePropCallback(this.onEventDefaultCallbacks, names, fn);
-      return this;
-    }
+  }
+  NucleusInternal.config = config;
 
+  class NucleusElement extends NElement {
+    static observedAttributes = Object.keys(NucleusInternal.config.props ?? {})
+      .filter((t) => {
+        const propConfig = NucleusInternal.getPropConfig(t);
+        return (
+          isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
+        );
+      })
+      .map((p) => camelToDash(p));
     set mirror(value: MirrorElement) {
       this._n_.mirror = value;
       if (value) {
@@ -275,146 +99,110 @@ export const Nucleus = <
       }
     }
     get mirror(): MirrorElement {
-      return this._n_.mirror as MirrorElement;
+      return this._n_.mirror;
     }
-
-    /* Instance property getter/setters */
-    set data(value: Obj | undefined) {
-      if (value) {
-        this._n_.data = value;
-        const props = objToAttrs(value, { prefix: "data-" });
-        Object.entries(props).forEach(([key, val]) =>
-          this._n_.setAttr(key, val)
-        );
-      }
-    }
-    get data(): Obj | undefined {
-      return this._n_.data;
-    }
-
-    async onceConstructed(): Promise<void> {
-      invokeLifecycleHandlers({
-        element: this,
-        handlers: NucleusElement.onConstructedCallbacks,
-        args: [this],
-      });
-    }
-    async onceConnected(): Promise<void> {
-      Object.entries(NucleusElement.onEventCallbacks).forEach(
-        ([eventName, handlers]) => {
-          handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this, [
-              eventName,
-              functionalMutator(this, fn as any, { captureSrc: true }),
-            ]);
-          });
-        }
-      );
-      Object.entries(NucleusElement.onEventDefaultCallbacks).forEach(
-        ([eventName, handlers]) => {
-          handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this, [
-              eventName,
-              functionalMutator(this as unknown as CustomElement, fn, {
-                captureSrc: true,
-                preValidator: ([e]) =>
-                  this === e.target && !e.defaultPrevented,
-                postValidator: (mutation, [e]) => {
-                  const propName = e.type as keyof SubState<CustomElement>;
-                  if (propName === mutation?.emit?.[0]) {
-                    throw new NucleusError(
-                      `Cannot emit event in its own onEventDefault handler.`
-                    );
-                  }
-                  return true;
-                },
-              }),
-            ]);
-          });
-        }
-      );
-      invokeLifecycleHandlers({
-        element: this,
-        handlers: NucleusElement.onConnectedCallbacks,
-        args: [this],
-      });
-    }
-    async _triggerOnPropChangeds(changeData: PropChangedData) {
-      const propName = changeData.name;
-      invokeLifecycleHandlers({
-        element: this,
-        handlers: getLifecycleHandlers(
-          NucleusElement.onPropChangedCallbacks,
-          changeData.name
-        ),
-        args: [this, changeData],
-        validator: (mutation) => {
-          if (propName in mutation) {
-            throw new NucleusError(
-              `Cannot change prop ${propName} in its own onPropChange handler.`
-            );
-          }
-          return true;
-        },
-      });
-    }
-    async _triggerOnPropSets(changeData: PropChangedData) {
-      if (!!changeData.newValue) {
-        const propName = changeData.name;
-        invokeLifecycleHandlers({
-          element: this,
-          handlers: getLifecycleHandlers(
-            NucleusElement.onPropSetCallbacks,
-            changeData.name
-          ),
-          args: [this, changeData],
-          validator: (mutation) => {
-            if (mutation[propName]) {
-              throw new NucleusError(
-                `Cannot set prop ${propName} in its own onPropSet handler.`
-              );
-            }
-            return true;
-          },
-        });
-      }
-    }
-    async _triggerOnPropUnsets(changeData: PropChangedData) {
-      if (!changeData.newValue) {
-        const propName = changeData.name;
-        invokeLifecycleHandlers({
-          element: this,
-          handlers: getLifecycleHandlers(
-            NucleusElement.onPropUnsetCallbacks,
-            changeData.name
-          ),
-          args: [this, changeData],
-          validator: (mutation) => {
-            if (propName in mutation && !mutation[propName]) {
-              throw new NucleusError(
-                `Cannot unset prop ${propName} in its own onPropUnset handler.`
-              );
-            }
-            return true;
-          },
-        });
-      }
-    }
-    async oncePropChanged(name: string, oldValue: unknown, newValue: unknown) {
-      const changeData = { name, oldValue, newValue };
-      this._triggerOnPropChangeds(changeData);
-      this._triggerOnPropSets(changeData);
-      this._triggerOnPropUnsets(changeData);
-    }
-    async onceDisconnected(): Promise<void> {
-      invokeLifecycleHandlers({
-        element: this,
-        handlers: NucleusElement.onDisconnectedCallbacks,
-        args: [this],
-      });
+    constructor() {
+      super(NucleusInternal);
     }
   }
+  NucleusInternal.elementConstructor = NucleusElement;
 
-  NucleusElement.config = config;
-  return NucleusElement;
+  abstract class NucleusTypes {
+    // TS Export
+    static Element: CustomElement;
+    // For debugging
+    static SubState: SubState<CustomElement>;
+    static MirrorElement: MirrorElement;
+    static Props: Props;
+    static PropEnum: PropEnum;
+    // Actual properties
+    static config: Config;
+    static onConstructed: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static offConstructed: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onConnected: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
+    static offConnected: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onAdopted: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
+    static offAdopted: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
+    // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
+    static onPropSet: <Name extends OneOrManyPropEnums>(
+      names: Name,
+      fn: PropSetCb<
+        Name extends PropEnum
+          ? GuaranteedField<CustomElement, Name>
+          : CustomElement
+      , RS>
+    ) => typeof NucleusTypes;
+    static offPropSet: (
+      names: OneOrManyPropEnums,
+      fn: PropSetCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onPropUnset: <Name extends OneOrManyPropEnums>(
+      names: Name,
+      fn: PropUnsetCb<
+        Name extends PropEnum
+          ? // TODO overriding this field to null doesn't work.
+            NullField<CustomElement, Name>
+          : CustomElement,RS
+      >
+    ) => typeof NucleusTypes;
+    static offPropUnset: (
+      names: OneOrManyPropEnums,
+      fn: PropUnsetCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onPropChanged: (
+      names: OneOrManyPropEnums,
+      fn: PropChangedCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static offPropChanged: (
+      names: OneOrManyPropEnums,
+      fn: PropChangedCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onDisconnected: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static offDisconnected: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onEvent: (
+      names: string | string[],
+      fn: EventCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static offEvent: (
+      names: string | string[],
+      fn: EventCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static onEventDefault: (
+      names: string | string[],
+      fn: EventDefaultCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static offEventDefault: (
+      names: string | string[],
+      fn: EventDefaultCb<CustomElement, RS>
+    ) => typeof NucleusTypes;
+    static getPropsConfig: () => PropConfig[];
+    static getPropConfig: (name: string) => PropConfig;
+    static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
+    static onConstructedCallbacks: typeof NucleusInternal.onConstructedCallbacks;
+    static onAdoptedCallbacks: typeof NucleusInternal.onAdoptedCallbacks;
+    static onPropSetCallbacks: typeof NucleusInternal.onPropSetCallbacks;
+    static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
+    static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
+    static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
+    static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
+    static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
+    static extend: typeof NucleusInternal.extend;
+    static define: typeof NInternal.define;
+    getAttrs: typeof NucleusInternal.prototype.getAttrs;
+    setAttr: typeof NucleusInternal.prototype.setAttr;
+    getProp: typeof NucleusInternal.prototype.getProp;
+    setProp: typeof NucleusInternal.prototype.setProp;
+  }
+
+  return NucleusInternal as unknown as typeof NucleusTypes;
 };

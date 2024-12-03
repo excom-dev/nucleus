@@ -2,8 +2,8 @@ import { Nucleus } from "../../nucleus";
 import type { ContentTabHeader } from "./content-tab-header";
 import type { ContentTabBody } from "./content-tab-body";
 
-type HeaderInstance = ReturnType<(typeof ContentTabHeader)["create"]>;
-type BodyInstance = ReturnType<(typeof ContentTabBody)["create"]>;
+type HeaderInstance = typeof ContentTabHeader.Element;
+type BodyInstance = typeof ContentTabBody.Element;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",

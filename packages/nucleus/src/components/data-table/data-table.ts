@@ -1,7 +1,7 @@
 import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
 
-type TDataThElement = ReturnType<(typeof DataTh)["create"]>;
+type TDataThElement = typeof DataTh.Element
 
 const SORTER_MAP = {
   asc: {

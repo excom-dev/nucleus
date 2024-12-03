@@ -1,19 +1,21 @@
 import { CommonElement } from "./common-element";
-import type { NucleusCore } from "./nucleus-core";
 import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
 import { NucleusError } from "./nucleus-error";
 import type {
   Config,
   EventCbsObj,
+  EventDefaultCbsObj,
   FunctionalMutator,
   LifecycleCb,
   LifecycleCbs,
-  PossibleSubState,
+  SyncReturnState,
   PropCb,
   PropCbsObj,
   SubState,
+  EventCb
 } from "./nucleus-types";
 import { isPojo, tc } from "../common";
+import type NucleusElement from "./nucleus-element";
 
 export const getLifecycleHandlers = (
   obj: Record<string, any>,
@@ -36,7 +38,7 @@ export const pushPropCallback = <T>(
   });
 };
 
-export const splicePropCallback = <El extends NucleusCore>(
+export const splicePropCallback = <El extends NucleusElement>(
   arr: any[],
   fn: LifecycleCb<El> | PropCb<El>
 ) => {
@@ -46,7 +48,7 @@ export const splicePropCallback = <El extends NucleusCore>(
   }
 };
 
-export const removePropCallback = <El extends NucleusCore>(
+export const removePropCallback = <El extends NucleusElement>(
   obj: Record<string, any>,
   _name: string | string[],
   fn: any
@@ -59,7 +61,9 @@ export const removePropCallback = <El extends NucleusCore>(
   });
 };
 
-export const invokeLifecycleHandlers = async <CustomElement extends NucleusCore>({
+export const invokeLifecycleHandlers = async <
+  CustomElement extends NucleusElement
+>({
   element,
   handlers,
   args,
@@ -74,7 +78,7 @@ export const invokeLifecycleHandlers = async <CustomElement extends NucleusCore>
     const result = fn.apply(element, args);
     const stateMutation = (
       result?.constructor.name === "Promise" ? await result : result
-    ) as PossibleSubState<CustomElement>;
+    ) as SyncReturnState<CustomElement>;
     const mutations = Array.isArray(stateMutation)
       ? stateMutation
       : [stateMutation];
@@ -91,10 +95,10 @@ export const invokeLifecycleHandlers = async <CustomElement extends NucleusCore>
 };
 
 export function functionalMutator<
-  El extends NucleusCore,
-  T extends FunctionalMutator<El>,
+  El extends NucleusElement,
+  T extends FunctionalMutator<El> | EventCb<El>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: PossibleSubState<El>, args: Parameters<T>) => boolean
+  PostV extends (s: SyncReturnState<El>, args: Parameters<T>) => boolean
 >(
   el: El,
   functionToWrap: T,
@@ -125,18 +129,16 @@ export function functionalMutator<
   wrapper._effector = true;
   return wrapper;
 }
-export const processStateMutation = <El extends NucleusCore>(
+export const processStateMutation = <El extends NucleusElement>(
   element: El,
-  obj: PossibleSubState<El>,
+  props: Record<string, any>,
   _parent?: El
 ): void => {
-  if (isPojo(obj)) {
-    const props = obj as SubState<El>;
-    Object.entries(props).forEach(([_k, value]) => {
-      const key = _k as keyof SubState<El>;
+  if (isPojo(props)) {
+    Object.entries(props).forEach(([key, value]) => {
       if (typeof key !== "string") {
         throw new NucleusError(
-          `Returned prop "${key?.toString()}" must be a string to be set on element ${
+          `Returned prop "${key}" must be a string to be set on element ${
             element.localName
           }.`
         );
@@ -158,8 +160,7 @@ export const processStateMutation = <El extends NucleusCore>(
         }
         const propType = tc(
           () =>
-            (element.constructor as typeof NucleusCore)?._n_?.getPropConfig?.(key)
-              ?.type
+            element?._n_?.subClass?.getPropConfig?.(key)?.type
         );
         // set listener property, e.g. element.onclick = () => {}
         if (
@@ -184,7 +185,7 @@ export const processStateMutation = <El extends NucleusCore>(
         } else if (key === "style") {
           if (isPojo(value)) {
             Object.entries(value).forEach(([k, v]) =>
-              (element[key] as CSSStyleDeclaration).setProperty(k, v)
+              (element[key] as CSSStyleDeclaration).setProperty(k, v.toString())
             );
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
@@ -216,8 +217,8 @@ export const processStateMutation = <El extends NucleusCore>(
   }
 };
 
-export const cloneCbStruct = <El extends NucleusCore>(
-  o: PropCbsObj<El> | LifecycleCbs<El> | EventCbsObj<El>
+export const cloneCbStruct = <El extends NucleusElement>(
+  o: PropCbsObj<El> | LifecycleCbs<El> | EventCbsObj<El> | EventDefaultCbsObj<El>
 ) => {
   if (Array.isArray(o)) {
     return [...o];

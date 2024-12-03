@@ -21,12 +21,15 @@ export const EventTrigger = Nucleus({
 })
   .onConnected(
     ({ inputEvent }) =>
+      // @ts-ignore
       !inputEvent && {
         addListener: ["click", handleEvent],
       }
   )
   .onPropChanged("inputEvent", ({ inputEvent }, { oldValue }) => ({
+    // @ts-ignore
     removeListener: [oldValue ?? "click", handleEvent],
+    // @ts-ignore
     addListener: [inputEvent ?? "click", handleEvent],
     // releasePointerCapture: [2],
     // emit: ["input-event-changed"],
