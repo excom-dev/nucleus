@@ -1,5 +1,4 @@
 export * from "./nucleus-element"
 export * from "./nucleus-types"
-export * from "./nucleus-element-utils"
 export * from "./nucleus"
 export * from "./nucleus-utils"

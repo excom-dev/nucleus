@@ -213,6 +213,21 @@ export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
   EventCb<CE, RS>[]
 >;
 
+
+// interface CustomFunction2<Args extends any[] = any[], R = any> {
+//   _effector: boolean;
+//   _effectorSrc: string;
+//   (...args: Args): R;
+// }
+
+// export interface CustomFunction<Args = any, R = any> extends Function {
+//   _effector: boolean;
+//   _effectorSrc: string;
+//   apply(this: Function, thisArg: any, argArray?: Args): R;
+//   call(this: Function, thisArg: any, ...argArray: Args[]): R;
+//   bind(this: Function, thisArg: any, ...argArray: Args[]): R;
+// }
+
 export type FunctionalMutator<
   RS,
   Args extends Array<any> = any[]

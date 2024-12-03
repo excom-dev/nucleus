@@ -6,38 +6,36 @@ import {
   LOGGER,
 } from "../common";
 import { CommonElement } from "./common-element";
+import { Nucleus } from "./nucleus";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import type NucleusElementType from "./nucleus-element";
-import {
-  attrToProp,
-  isBuiltInElement,
-  setAttrFromProp,
-} from "./nucleus-element-utils";
 import { NucleusError } from "./nucleus-error";
 import type {
   Config,
-  EventListenerArgs,
-  Obj,
-  PromiseMap,
-  PropChangedData,
-  PropConfig,
-  LifecycleCb,
-  PropSetCbsObj,
-  PropUnsetCbsObj,
-  PropChangedCbsObj,
   EventCbsObj,
   EventDefaultCbsObj,
+  EventListenerArgs,
+  LifecycleCb,
+  Obj,
+  PromiseMap,
+  PropChangedCbsObj,
+  PropChangedData,
+  PropConfig,
+  PropSetCbsObj,
+  PropUnsetCbsObj,
 } from "./nucleus-types";
 import {
+  attrToProp,
+  cloneCbStruct,
   functionalMutator,
   getLifecycleHandlers,
   invokeLifecycleHandlers,
+  isBuiltInElement,
   pushPropCallback,
   removePropCallback,
+  setAttrFromProp,
   splicePropCallback,
-  cloneCbStruct,
 } from "./nucleus-utils";
-import { Nucleus } from "./nucleus";
 
 export default class NucleusInternal {
   // these static props are set by subclass.
@@ -63,7 +61,6 @@ export default class NucleusInternal {
   hasBeenConnected: boolean = false;
   isConnected: boolean = false;
   props: Obj = {};
-  data?: Obj;
   promises: PromiseMap = {};
   mirror?: any;
 
@@ -73,14 +70,14 @@ export default class NucleusInternal {
   }
 
   // Lifecycle methods
-  async onceConstructed(): Promise<void> {
+  async onceConstructed() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
       args: [this.element],
     });
   }
-  async onceConnected(): Promise<void> {
+  async onceConnected() {
     Object.entries(this.subClass.onEventCallbacks).forEach(
       ([eventName, handlers]) => {
         // @ts-ignore
@@ -124,7 +121,7 @@ export default class NucleusInternal {
       args: [this.element],
     });
   }
-  async onceAdopted(): Promise<void> {
+  async onceAdopted() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onAdoptedCallbacks,
@@ -137,7 +134,7 @@ export default class NucleusInternal {
     this.triggerOnPropSets(changeData);
     this.triggerOnPropUnsets(changeData);
   }
-  async onceDisconnected(): Promise<void> {
+  async onceDisconnected() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onDisconnectedCallbacks,
@@ -173,11 +170,8 @@ export default class NucleusInternal {
     options: ElementDefinitionOptions | undefined = this.config.definitionOpts
   ) {
     if (!customElements.get(tag)) {
-      customElements.define(
-        tag ?? this.config.tag,
-        this.NucleusElement,
-        options
-      );
+      this.NucleusElement.observedAttributes = this.buildObservedAttrs();
+      customElements.define(tag, this.NucleusElement, options);
     }
   }
   static extend(conf) {
@@ -297,9 +291,18 @@ export default class NucleusInternal {
       );
     }
   }
-  static buildObservedAttrs() {
+  private static buildObservedAttrs() {
+    const allLifecycleProps = [
+      ...Object.keys(this.onPropSetCallbacks),
+      ...Object.keys(this.onPropUnsetCallbacks),
+      ...Object.keys(this.onPropChangedCallbacks),
+    ];
     return Object.keys(this.config.props ?? {})
       .filter((t) => {
+        // do not observe attr if no prop callbacks are registered for it
+        if (!allLifecycleProps.includes(t)) {
+          return false;
+        }
         const propConfig = this.getPropConfig(t);
         return (
           isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
@@ -323,10 +326,10 @@ export default class NucleusInternal {
   }
   setAttr(
     name: string,
-    _value: string | null | undefined | unknown,
+    value: string | null | undefined | unknown,
     type = this.subClass.getPropConfig(dashToCamel(name)).type
   ) {
-    setAttrFromProp(this.element, name, _value, type);
+    setAttrFromProp(this.element, name, value, type);
   }
   getProp(
     name: string,
@@ -375,7 +378,7 @@ export default class NucleusInternal {
     }
   }
 
-  // Internal use only
+  // Nucleus use only
   static setup(config: Config, NucleusElement: typeof NucleusElementType) {
     this.config = config;
     this.onConnectedCallbacks = [];
@@ -388,7 +391,6 @@ export default class NucleusInternal {
     this.onEventCallbacks = {};
     this.onEventDefaultCallbacks = {};
     // setup element and associate
-    NucleusElement.observedAttributes = this.buildObservedAttrs();
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
   }

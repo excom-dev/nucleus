@@ -1,5 +1,5 @@
 import { dashToCamel } from "../common";
-import { attrToProp, isNullish } from "./nucleus-element-utils";
+import { attrToProp, isNullish } from "./nucleus-utils";
 import type NucleusInternalType from "./nucleus-internal";
 
 export default class NucleusElement extends HTMLElement {
@@ -18,7 +18,7 @@ export default class NucleusElement extends HTMLElement {
     this._n_ = new NucleusInternal(this);
     if (this._n_.subClass.config.mirror) {
       this._n_.initPromise("mirror");
-      // mirror is defined this way, as opposed to defined as a class method,
+      // mirror is defined this way, as opposed to being defined as getter/setter methods,
       // to avoid typechecking, so type can be overridden by `Nucleus()`
       Object.defineProperty(this, "mirror", {
         get: () => this._n_.mirror,
@@ -45,8 +45,8 @@ export default class NucleusElement extends HTMLElement {
       Object.keys(this._n_.subClass.config.props).forEach((propName) => {
         const propConfig = this._n_.subClass.getPropConfig(propName);
         // props must be set this way, since there is no way to dynamically
-        // type the properties of a class. The typing is therefore being
-        // done by `Nucleus()`
+        // type or set/get the properties of a class. The typing is therefore
+        // being done by `Nucleus()`, and setting/getting here.
         Object.defineProperty(this, propName, {
           get: () => this._n_.getProp(propName, propConfig),
           set: (val) => {
