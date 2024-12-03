@@ -97,15 +97,15 @@ export type SyncReturnSubState<ForElement extends HTMLElement = HTMLElement> =
 export type SubState<CE extends NucleusElement> = Partial<
   CommonElementFnSignatures<CE>
 > & {
-  // if the property is a property defined by nuke
+  // short circuit if the property is never
   [Key in keyof CE]?: CE[Key] extends never
     ? never
-    : Key extends keyof NucleusProperty
+    : // if native key is handled specially by `processStateMutation()`
+    Key extends keyof NucleusProperty
     ? NucleusProperty[Key]
-    : // if the property is of type HTMLElement, it can be a HTMLElement, SubState, or null
+    : // if the prop type is "element" or prop is `mirror`
     CE[Key] extends HTMLElement
-    ? // <CE[Key]>
-      CE[Key] | StateWrappers<SyncReturnSubState<CE[Key]>> | null
+    ? CE[Key] | StateWrappers<SyncReturnSubState<CE[Key]>> | null
     : // if the property is a function on the element itself
     Key extends keyof NativeElementFnSignatures<CE>
     ? NativeElementFnSignatures<CE>[Key]
@@ -125,69 +125,56 @@ export type SyncReturnState<CE extends NucleusElement> =
 export type StateWrappers<RS = {}> =
   | RS
   | Array<RS>
+  | Array<Promise<RS>>
   | Promise<RS>
-  | Array<Promise<RS>>;
+  | Promise<Array<RS>>;
 
 export type ReturnState<CE extends NucleusElement> = StateWrappers<
   SyncReturnState<CE>
 >;
 
 // TODO: type any as the instance (CE ?)
-export type LifecycleCb<CE, RS = {}> = (element: CE) => RS;
-export type LifecycleCbs<CE, RS = {}> = LifecycleCb<CE, RS>[];
-export type PropSetCb<CE, RS = {}> = (
+export type LifecycleCb<CE = unknown, RS = {}> = (element: CE) => RS;
+
+export type PropSetCb<CE = unknown, RS = {}> = (
   element: CE,
   changeData: PropChangedData
 ) => RS;
-export type PropSetCbs<CE, RS = {}> = PropSetCb<CE, RS>[];
-export type PropSetCbsObj<CE, RS = {}> = Record<
+export type PropSetCbsObj<CE = unknown, RS = {}> = Record<
   string,
-  PropSetCbs<CE, RS>
+  PropSetCb<CE, RS>[]
 >;
 
-export type PropUnsetCb<CE, RS = {}> = (
+export type PropUnsetCb<CE = unknown, RS = {}> = (
   element: CE,
   changeData: PropChangedData
 ) => RS;
-export type PropUnsetCbs<CE, RS = {}> = PropUnsetCb<CE, RS>[];
-export type PropUnsetCbsObj<CE, RS = {}> = Record<
+export type PropUnsetCbsObj<CE = unknown, RS = {}> = Record<
   string,
-  PropUnsetCbs<CE, RS>
+  PropUnsetCb<CE, RS>[]
 >;
 
-export type PropChangedCb<CE, RS = {}> = (
+export type PropChangedCb<CE = unknown, RS = {}> = (
   element: CE,
   changeData: PropChangedData
 ) => RS;
-export type PropChangedCbs<CE, RS = {}> = PropChangedCb<CE, RS>[];
-export type PropChangedCbsObj<CE, RS = {}> = Record<
+export type PropChangedCbsObj<CE = unknown, RS = {}> = Record<
   string,
-  PropChangedCbs<CE, RS>
+  PropChangedCb<CE, RS>[]
 >;
 
-export type PropCb<CE> =
-  | PropSetCb<CE, {}>
-  | PropUnsetCb<CE, {}>
-  | PropChangedCb<CE, {}>;
-export type PropCbsObj<CE> =
-  | PropSetCbsObj<CE, {}>
-  | PropUnsetCbsObj<CE, {}>
-  | PropChangedCbsObj<CE, {}>;
-
-export type EventCb<CE, RS = {}> = (event: NEvent<CE>) => RS;
-export type EventCbs<CE, RS = {}> = EventCb<CE, RS>[];
-export type EventCbsObj<CE, RS = {}> = Record<
+export type EventCb<CE = unknown, RS = {}> = (event: NEvent<CE>) => RS;
+export type EventCbsObj<CE = unknown, RS = {}> = Record<
   string,
-  EventCbs<CE, RS>
+  EventCb<CE, RS>[]
 >;
 
-export type EventDefaultCb<CE, RS = {}> = (
+export type EventDefaultCb<CE = unknown, RS = {}> = (
   event: NEvent<unknown, CE>
 ) => RS;
-export type EventDefaultCbs<CE, RS = {}> = EventCb<CE, RS>[];
-export type EventDefaultCbsObj<CE, RS = {}> = Record<
+export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
   string,
-  EventCbs<CE, RS>
+  EventCb<CE, RS>[]
 >;
 
 type Noop = <T, U>(...args: T[]) => U;

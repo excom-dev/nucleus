@@ -17,9 +17,7 @@ export const SuperImg = Nucleus({
   },
 })
   .onConnected(() => ({
-    // random: 123,
     mirror: {
-      src: true,
       addListeners: [
         ["error", errorHandler],
         ["load", successHandler],
@@ -32,7 +30,7 @@ export const SuperImg = Nucleus({
     isLoading: true,
   }));
 
-type X = typeof SuperImg.SubState
+// type X = typeof SuperImg.NucleusElement
 
 
 function successHandler(_: any): any {

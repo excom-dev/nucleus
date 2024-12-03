@@ -1,20 +1,40 @@
 import { dashToCamel } from "../common";
-import { attrToProp, isNullish, objToAttrs } from "./nucleus-element-utils";
-import type NucleusInternal from "./nucleus-internal";
-import type { Obj } from "./nucleus-types";
+import { attrToProp, isNullish } from "./nucleus-element-utils";
+import type NucleusInternalType from "./nucleus-internal";
 
 export default class NucleusElement extends HTMLElement {
-  _n_: NucleusInternal;
+  static observedAttributes: string[] = [];
+  static NucleusInternal: typeof NucleusInternalType;
+  _n_: NucleusInternalType;
   // developer accessible properties
   root: ShadowRoot | NucleusElement;
   // TODO in constructor for typing? private readonly _createClass?: {new (): PropTypes}
 
   // Constructor
-  constructor(nucleusInternal: typeof NucleusInternal) {
+  constructor() {
     super();
-    this._n_ = new nucleusInternal(this);
+    const NucleusInternal = (this.constructor as unknown as typeof NucleusElement)
+      .NucleusInternal;
+    this._n_ = new NucleusInternal(this);
     if (this._n_.subClass.config.mirror) {
       this._n_.initPromise("mirror");
+      // mirror is defined this way, as opposed to defined as a class method,
+      // to avoid typechecking, so type can be overridden by `Nucleus()`
+      Object.defineProperty(this, "mirror", {
+        get: () => this._n_.mirror,
+        set: (val) => {
+          this._n_.mirror = val;
+          if (val) {
+            this._n_.mirrorProps();
+            this._n_.resolvePromise("mirror", val);
+          } else {
+            delete this._n_.promises.mirror;
+            this._n_.initPromise("mirror");
+          }
+        },
+        // TODO should end-users be able to override getters/setters?
+        configurable: true,
+      });
     }
     this.root = this._n_.subClass.config.shadow
       ? this.attachShadow({
@@ -24,6 +44,9 @@ export default class NucleusElement extends HTMLElement {
     if (this._n_.subClass.config.props) {
       Object.keys(this._n_.subClass.config.props).forEach((propName) => {
         const propConfig = this._n_.subClass.getPropConfig(propName);
+        // props must be set this way, since there is no way to dynamically
+        // type the properties of a class. The typing is therefore being
+        // done by `Nucleus()`
         Object.defineProperty(this, propName, {
           get: () => this._n_.getProp(propName, propConfig),
           set: (val) => {
@@ -47,21 +70,22 @@ export default class NucleusElement extends HTMLElement {
     this._n_.onceConstructed?.();
   }
 
-  set data(value: Obj | undefined) {
-    if (value) {
-      const props = objToAttrs(value, { prefix: "data-" });
-      Object.entries(props).forEach(([key, val]) => this._n_.setAttr(key, val));
-    } else {
-      const props = objToAttrs(this._n_.data, { prefix: "data-" });
-      Object.entries(props).forEach(([key]) =>
-        this._n_.setAttr(key, null)
-      );
-    }
-    this._n_.data = value;
-  }
-  get data(): Obj | undefined {
-    return this._n_.data;
-  }
+  // TODO: Needs reconsideration as API. Needs better use cases to drive design.
+  // set data(value: Obj | undefined) {
+  //   if (value) {
+  //     const props = objToAttrs(value, { prefix: "data-" });
+  //     Object.entries(props).forEach(([key, val]) => this._n_.setAttr(key, val));
+  //   } else {
+  //     const props = objToAttrs(this._n_.data, { prefix: "data-" });
+  //     Object.entries(props).forEach(([key]) =>
+  //       this._n_.setAttr(key, null)
+  //     );
+  //   }
+  //   this._n_.data = value;
+  // }
+  // get data(): Obj | undefined {
+  //   return this._n_.data;
+  // }
 
   /* Native lifecycle callbacks */
   connectedCallback() {

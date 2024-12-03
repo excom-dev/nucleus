@@ -1,21 +1,13 @@
+import { isPojo, tc } from "../common";
 import { CommonElement } from "./common-element";
 import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
+import type NucleusElement from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  Config,
-  EventCbsObj,
-  EventDefaultCbsObj,
+  EventCb,
   FunctionalMutator,
-  LifecycleCb,
-  LifecycleCbs,
-  SyncReturnState,
-  PropCb,
-  PropCbsObj,
-  SubState,
-  EventCb
+  SyncReturnState
 } from "./nucleus-types";
-import { isPojo, tc } from "../common";
-import type NucleusElement from "./nucleus-element";
 
 export const getLifecycleHandlers = (
   obj: Record<string, any>,
@@ -38,17 +30,14 @@ export const pushPropCallback = <T>(
   });
 };
 
-export const splicePropCallback = <El extends NucleusElement>(
-  arr: any[],
-  fn: LifecycleCb<El> | PropCb<El>
-) => {
+export const splicePropCallback = (arr, fn) => {
   const index = arr.indexOf(fn);
   if (index !== -1) {
     arr.splice(index, 1);
   }
 };
 
-export const removePropCallback = <El extends NucleusElement>(
+export const removePropCallback = (
   obj: Record<string, any>,
   _name: string | string[],
   fn: any
@@ -138,9 +127,7 @@ export const processStateMutation = <El extends NucleusElement>(
     Object.entries(props).forEach(([key, value]) => {
       if (typeof key !== "string") {
         throw new NucleusError(
-          `Returned prop "${key}" must be a string to be set on element ${
-            element.localName
-          }.`
+          `Returned prop "${key}" must be a string to be set on element ${element.localName}.`
         );
       }
       if (typeof CommonElement[key] === "function") {
@@ -159,8 +146,7 @@ export const processStateMutation = <El extends NucleusElement>(
           );
         }
         const propType = tc(
-          () =>
-            element?._n_?.subClass?.getPropConfig?.(key)?.type
+          () => element?._n_?.subClass?.getPropConfig?.(key)?.type
         );
         // set listener property, e.g. element.onclick = () => {}
         if (
@@ -217,16 +203,15 @@ export const processStateMutation = <El extends NucleusElement>(
   }
 };
 
-export const cloneCbStruct = <El extends NucleusElement>(
-  o: PropCbsObj<El> | LifecycleCbs<El> | EventCbsObj<El> | EventDefaultCbsObj<El>
-) => {
+export const cloneCbStruct = (o) => {
   if (Array.isArray(o)) {
     return [...o];
   } else {
-    const clone: PropCbsObj<El> = {};
+    const clone = {};
     Object.entries(o).forEach(([key, value]) => {
       clone[key] = [...value];
     });
     return clone;
   }
 };
+

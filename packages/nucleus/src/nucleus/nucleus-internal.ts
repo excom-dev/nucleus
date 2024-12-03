@@ -7,7 +7,7 @@ import {
 } from "../common";
 import { CommonElement } from "./common-element";
 import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
-import NucleusElement from "./nucleus-element";
+import type NucleusElementType from "./nucleus-element";
 import {
   attrToProp,
   isBuiltInElement,
@@ -21,6 +21,12 @@ import type {
   PromiseMap,
   PropChangedData,
   PropConfig,
+  LifecycleCb,
+  PropSetCbsObj,
+  PropUnsetCbsObj,
+  PropChangedCbsObj,
+  EventCbsObj,
+  EventDefaultCbsObj,
 } from "./nucleus-types";
 import {
   functionalMutator,
@@ -29,24 +35,26 @@ import {
   pushPropCallback,
   removePropCallback,
   splicePropCallback,
+  cloneCbStruct,
 } from "./nucleus-utils";
+import { Nucleus } from "./nucleus";
 
 export default class NucleusInternal {
   // these static props are set by subclass.
   // declarations below simply to make TS happy.
-  static onConnectedCallbacks: any;
-  static onConstructedCallbacks: any;
-  static onAdoptedCallbacks: any;
-  static onPropSetCallbacks: any;
-  static onPropUnsetCallbacks: any;
-  static onPropChangedCallbacks: any;
-  static onDisconnectedCallbacks: any;
-  static onEventCallbacks: any;
-  static onEventDefaultCallbacks: any;
+  static onConnectedCallbacks: LifecycleCb[];
+  static onConstructedCallbacks: LifecycleCb[];
+  static onAdoptedCallbacks: LifecycleCb[];
+  static onPropSetCallbacks: PropSetCbsObj;
+  static onPropUnsetCallbacks: PropUnsetCbsObj;
+  static onPropChangedCallbacks: PropChangedCbsObj;
+  static onDisconnectedCallbacks: LifecycleCb[];
+  static onEventCallbacks: EventCbsObj;
+  static onEventDefaultCallbacks: EventDefaultCbsObj;
 
-  static elementConstructor: typeof NucleusElement;
+  static NucleusElement: typeof NucleusElementType;
 
-  element: NucleusElement;
+  element: NucleusElementType;
   subClass: typeof NucleusInternal;
 
   customEventQueue: CustomEvent[] = [];
@@ -59,7 +67,7 @@ export default class NucleusInternal {
   promises: PromiseMap = {};
   mirror?: any;
 
-  constructor(element: NucleusElement) {
+  constructor(element: NucleusElementType) {
     this.element = element;
     this.subClass = this.constructor as unknown as typeof NucleusInternal;
   }
@@ -167,10 +175,25 @@ export default class NucleusInternal {
     if (!customElements.get(tag)) {
       customElements.define(
         tag ?? this.config.tag,
-        this.elementConstructor,
+        this.NucleusElement,
         options
       );
     }
+  }
+  static extend(conf) {
+    // TODO: don't like that we're not cloning the callbacks themselves...
+    // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
+    return Object.assign(Nucleus(conf), {
+      onConstructedCallbacks: cloneCbStruct(this.onConstructedCallbacks),
+      onConnectedCallbacks: cloneCbStruct(this.onConnectedCallbacks),
+      onAdoptedCallbacks: cloneCbStruct(this.onAdoptedCallbacks),
+      onPropSetCallbacks: cloneCbStruct(this.onPropSetCallbacks),
+      onPropUnsetCallbacks: cloneCbStruct(this.onPropUnsetCallbacks),
+      onPropChangedCallbacks: cloneCbStruct(this.onPropChangedCallbacks),
+      onDisconnectedCallbacks: cloneCbStruct(this.onDisconnectedCallbacks),
+      onEventCallbacks: cloneCbStruct(this.onEventCallbacks),
+      onEventDefaultCallbacks: cloneCbStruct(this.onEventDefaultCallbacks),
+    });
   }
   static onConstructed(fn) {
     this.onConstructedCallbacks.push(fn);
@@ -274,6 +297,16 @@ export default class NucleusInternal {
       );
     }
   }
+  static buildObservedAttrs() {
+    return Object.keys(this.config.props ?? {})
+      .filter((t) => {
+        const propConfig = this.getPropConfig(t);
+        return (
+          isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
+        );
+      })
+      .map((p) => camelToDash(p));
+  }
   getAttrs() {
     const propsConfig: PropConfig[] = this.subClass.getPropsConfig();
     return propsConfig
@@ -343,6 +376,22 @@ export default class NucleusInternal {
   }
 
   // Internal use only
+  static setup(config: Config, NucleusElement: typeof NucleusElementType) {
+    this.config = config;
+    this.onConnectedCallbacks = [];
+    this.onConstructedCallbacks = [];
+    this.onAdoptedCallbacks = [];
+    this.onPropSetCallbacks = {};
+    this.onPropUnsetCallbacks = {};
+    this.onPropChangedCallbacks = {};
+    this.onDisconnectedCallbacks = [];
+    this.onEventCallbacks = {};
+    this.onEventDefaultCallbacks = {};
+    // setup element and associate
+    NucleusElement.observedAttributes = this.buildObservedAttrs();
+    NucleusElement.NucleusInternal = this;
+    this.NucleusElement = NucleusElement;
+  }
   private async triggerOnPropChangeds(changeData: PropChangedData) {
     const propName = changeData.name;
     invokeLifecycleHandlers({
@@ -405,7 +454,7 @@ export default class NucleusInternal {
     }
   }
 
-  /* Should only be used by NucleusElement */
+  /* Should only be used by NucleusElementType */
   reconnectListeners() {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements

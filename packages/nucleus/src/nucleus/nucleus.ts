@@ -1,4 +1,3 @@
-import { camelToDash, isPrimitive } from "../common";
 import NElement from "./nucleus-element";
 import NInternal from "./nucleus-internal";
 import type {
@@ -6,19 +5,17 @@ import type {
   EventCb,
   EventDefaultCb,
   GuaranteedField,
-  PickMirrorTag,
   LifecycleCb,
   NullField,
+  PickMirrorTag,
   PropChangedCb,
   PropConfig,
   PropConstructor,
   PropSetCb,
   PropTypeMap,
   PropUnsetCb,
-  SubState,
-  ReturnState
+  ReturnState,
 } from "./nucleus-types";
-import { cloneCbStruct } from "./nucleus-utils";
 
 interface DefaultCustomTypes {}
 
@@ -47,144 +44,102 @@ export const Nucleus = <
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
   type MirrorElement = PickMirrorTag<Conf>;
-  type CustomElement = NucleusElement & Props;
-  type RS = ReturnState<CustomElement>
+  type CustomElement = NucleusElement &
+    Props & {
+      mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
+    };
+  type RS = ReturnState<CustomElement>;
 
-  class NucleusInternal extends NInternal {
-    static onConnectedCallbacks = [];
-    static onConstructedCallbacks = [];
-    static onAdoptedCallbacks = [];
-    static onPropSetCallbacks = {};
-    static onPropUnsetCallbacks = {};
-    static onPropChangedCallbacks = {};
-    static onDisconnectedCallbacks = [];
-    static onEventCallbacks = {};
-    static onEventDefaultCallbacks = {};
-    /* Static */
-    static extend<CT extends DefaultCustomTypes, A extends CtrConfig>(conf: A) {
-      // TODO: don't like that we're not cloning the callbacks themselves...
-      // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-      return Object.assign(Nucleus<CT, A>(conf), {
-        onConstructedCallbacks: cloneCbStruct(this.onConstructedCallbacks),
-        onConnectedCallbacks: cloneCbStruct(this.onConnectedCallbacks),
-        onAdoptedCallbacks: cloneCbStruct(this.onAdoptedCallbacks),
-        onPropSetCallbacks: cloneCbStruct(this.onPropSetCallbacks),
-        onPropUnsetCallbacks: cloneCbStruct(this.onPropUnsetCallbacks),
-        onPropChangedCallbacks: cloneCbStruct(this.onPropChangedCallbacks),
-        onDisconnectedCallbacks: cloneCbStruct(this.onDisconnectedCallbacks),
-        onEventCallbacks: cloneCbStruct(this.onEventCallbacks),
-        onEventDefaultCallbacks: cloneCbStruct(this.onEventDefaultCallbacks),
-      });
-    }
-  }
-  NucleusInternal.config = config;
-
-  class NucleusElement extends NElement {
-    static observedAttributes = Object.keys(NucleusInternal.config.props ?? {})
-      .filter((t) => {
-        const propConfig = NucleusInternal.getPropConfig(t);
-        return (
-          isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
-        );
-      })
-      .map((p) => camelToDash(p));
-    set mirror(value: MirrorElement) {
-      this._n_.mirror = value;
-      if (value) {
-        this._n_.mirrorProps();
-        this._n_.resolvePromise("mirror", value);
-      } else {
-        delete this._n_.promises.mirror;
-        this._n_.initPromise("mirror");
-      }
-    }
-    get mirror(): MirrorElement {
-      return this._n_.mirror;
-    }
-    constructor() {
-      super(NucleusInternal);
-    }
-  }
-  NucleusInternal.elementConstructor = NucleusElement;
-
-  abstract class NucleusTypes {
+  // export types
+  abstract class NucleusType {
     // TS Export
-    static Element: CustomElement;
+    static NucleusElement: CustomElement;
     // For debugging
-    static SubState: SubState<CustomElement>;
+    static ReturnState: RS;
     static MirrorElement: MirrorElement;
     static Props: Props;
     static PropEnum: PropEnum;
     // Actual properties
     static config: Config;
+    static extend: <CT extends DefaultCustomTypes, A extends CtrConfig>(
+      conf: A
+    ) => typeof Nucleus<CT, A>;
     static onConstructed: (
       fn: LifecycleCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offConstructed: (
       fn: LifecycleCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
-    static onConnected: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
+    ) => typeof NucleusType;
+    static onConnected: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusType;
     static offConnected: (
       fn: LifecycleCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
-    static onAdopted: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
-    static offAdopted: (fn: LifecycleCb<CustomElement, RS>) => typeof NucleusTypes;
+    ) => typeof NucleusType;
+    static onAdopted: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusType;
+    static offAdopted: (
+      fn: LifecycleCb<CustomElement, RS>
+    ) => typeof NucleusType;
     // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
     static onPropSet: <Name extends OneOrManyPropEnums>(
       names: Name,
       fn: PropSetCb<
         Name extends PropEnum
           ? GuaranteedField<CustomElement, Name>
-          : CustomElement
-      , RS>
-    ) => typeof NucleusTypes;
+          : CustomElement,
+        RS
+      >
+    ) => typeof NucleusType;
     static offPropSet: (
       names: OneOrManyPropEnums,
       fn: PropSetCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static onPropUnset: <Name extends OneOrManyPropEnums>(
       names: Name,
       fn: PropUnsetCb<
         Name extends PropEnum
           ? // TODO overriding this field to null doesn't work.
             NullField<CustomElement, Name>
-          : CustomElement,RS
+          : CustomElement,
+        RS
       >
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offPropUnset: (
       names: OneOrManyPropEnums,
       fn: PropUnsetCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static onPropChanged: (
       names: OneOrManyPropEnums,
       fn: PropChangedCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offPropChanged: (
       names: OneOrManyPropEnums,
       fn: PropChangedCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static onDisconnected: (
       fn: LifecycleCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offDisconnected: (
       fn: LifecycleCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static onEvent: (
       names: string | string[],
       fn: EventCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offEvent: (
       names: string | string[],
       fn: EventCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static onEventDefault: (
       names: string | string[],
       fn: EventDefaultCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static offEventDefault: (
       names: string | string[],
       fn: EventDefaultCb<CustomElement, RS>
-    ) => typeof NucleusTypes;
+    ) => typeof NucleusType;
     static getPropsConfig: () => PropConfig[];
     static getPropConfig: (name: string) => PropConfig;
     static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
@@ -196,7 +151,6 @@ export const Nucleus = <
     static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
     static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
     static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
-    static extend: typeof NucleusInternal.extend;
     static define: typeof NInternal.define;
     getAttrs: typeof NucleusInternal.prototype.getAttrs;
     setAttr: typeof NucleusInternal.prototype.setAttr;
@@ -204,5 +158,10 @@ export const Nucleus = <
     setProp: typeof NucleusInternal.prototype.setProp;
   }
 
-  return NucleusInternal as unknown as typeof NucleusTypes;
+  // Nucleus init
+  class NucleusElement extends NElement {}
+  class NucleusInternal extends NInternal {}
+  NucleusInternal.setup(config, NucleusElement);
+
+  return NucleusInternal as unknown as typeof NucleusType;
 };
