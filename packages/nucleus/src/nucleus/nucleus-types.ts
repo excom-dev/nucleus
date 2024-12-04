@@ -95,17 +95,12 @@ interface TCommonElementOther<El> {
 export interface TCommonElement<El, RS>
   extends TCommonElementListeners<El, RS>,
     TCommonElementOther<El> {}
-type CommonElementSignatures<El = unknown, RS = {}> = {
-  [Key in keyof TCommonElement<El, RS>]: Parameters<
-    TCommonElement<El, RS>[Key]
-  >;
-};
-type CommonElementListenerSignatures<El = unknown, RS = {}> = {
+export type CommonElementListenerSignatures<El = unknown, RS = {}> = {
   [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
     TCommonElementListeners<El, RS>[Key]
   >;
 };
-type CommonElementOtherSignatures<El = unknown> = {
+export type CommonElementOtherSignatures<El = unknown> = {
   [Key in keyof TCommonElementOther<El>]: Parameters<
     TCommonElementOther<El>[Key]
   >;
@@ -122,8 +117,10 @@ export type NucleusProperty = {
   style?: Partial<CSSStyleDeclaration>;
 };
 
-// SUBSTATE
-export type BaseState<CE extends HTMLElement> = {
+// PartialState
+export type BaseState<CE extends HTMLElement> = Partial<
+  CommonElementOtherSignatures<CE>
+> & {
   // short circuit if the property is never
   [Key in keyof CE]?: CE[Key] extends never
     ? never
@@ -137,22 +134,23 @@ export type BaseState<CE extends HTMLElement> = {
       CE[Key];
 };
 
-export type ChildSubState<El extends HTMLElement, ParentSubState = {}> = Partial<
-  CommonElementSignatures<El, ParentSubState>
-> &
+export type ChildPartialState<
+  El extends HTMLElement,
+  ParentPartialState = {}
+> = Partial<CommonElementListenerSignatures<El, ParentPartialState>> &
   BaseState<El>;
 
-export type SubState<
+export type PartialState<
   CE extends NucleusElement,
-  _SubState = BaseState<CE>
-> = Partial<CommonElementSignatures<CE, _SubState>> & {
+  _PartialState = BaseState<CE>
+> =  {
   // if the prop type is "element" or prop is `mirror`
-  [Key in keyof _SubState]: _SubState[Key] extends HTMLElement
+  [Key in keyof _PartialState]: _PartialState[Key] extends HTMLElement
     ?
-        | _SubState[Key]
-        | StateWrappers<ChildSubState<_SubState[Key], _SubState>>
+        | _PartialState[Key]
+        | StateWrappers<ChildPartialState<_PartialState[Key], _PartialState>>
         | null
-    : _SubState[Key];
+    : _PartialState[Key];
 };
 
 // WRAPPERS
@@ -171,52 +169,11 @@ export type StateWrappers<RS = {}, Wrapped = NonStateTypes<RS>> =
   | Promise<Wrapped>
   | Promise<Array<Wrapped>>;
 
-export type ReturnState<CE extends NucleusElement> = StateWrappers<
-  SubState<CE>
+export type ReturnState<CE extends NucleusElement, Other = {}> = StateWrappers<
+  PartialState<CE> & Other
 >;
 
-export type LifecycleCb<CE = unknown, RS = {}> = (element: CE) => RS;
 
-export type PropSetCb<CE = unknown, RS = {}> = (
-  element: CE,
-  changeData: PropChangedData
-) => RS;
-export type PropSetCbsObj<CE = unknown, RS = {}> = Record<
-  string,
-  PropSetCb<CE, RS>[]
->;
-
-export type PropUnsetCb<CE = unknown, RS = {}> = (
-  element: CE,
-  changeData: PropChangedData
-) => RS;
-export type PropUnsetCbsObj<CE = unknown, RS = {}> = Record<
-  string,
-  PropUnsetCb<CE, RS>[]
->;
-
-export type PropChangedCb<CE = unknown, RS = {}> = (
-  element: CE,
-  changeData: PropChangedData
-) => RS;
-export type PropChangedCbsObj<CE = unknown, RS = {}> = Record<
-  string,
-  PropChangedCb<CE, RS>[]
->;
-
-export type EventCb<CE = unknown, RS = {}> = (event: NEvent<CE>) => RS;
-export type EventCbsObj<CE = unknown, RS = {}> = Record<
-  string,
-  EventCb<CE, RS>[]
->;
-
-export type EventDefaultCb<CE = unknown, RS = {}> = (
-  event: NEvent<unknown, CE>
-) => RS;
-export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
-  string,
-  EventCb<CE, RS>[]
->;
 
 // interface CustomFunction2<Args extends any[] = any[], R = any> {
 //   _effector: boolean;

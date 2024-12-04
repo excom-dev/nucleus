@@ -12,17 +12,11 @@ import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   Config,
-  EventCbsObj,
-  EventDefaultCbsObj,
   EventListenerArgs,
-  LifecycleCb,
   Obj,
   PromiseMap,
-  PropChangedCbsObj,
   PropChangedData,
-  PropConfig,
-  PropSetCbsObj,
-  PropUnsetCbsObj,
+  PropConfig
 } from "./nucleus-types";
 import {
   attrToProp,
@@ -40,15 +34,16 @@ import {
 export default class NucleusInternal {
   // these static props are set by subclass.
   // declarations below simply to make TS happy.
-  static onConnectedCallbacks: LifecycleCb[];
-  static onConstructedCallbacks: LifecycleCb[];
-  static onAdoptedCallbacks: LifecycleCb[];
-  static onPropSetCallbacks: PropSetCbsObj;
-  static onPropUnsetCallbacks: PropUnsetCbsObj;
-  static onPropChangedCallbacks: PropChangedCbsObj;
-  static onDisconnectedCallbacks: LifecycleCb[];
-  static onEventCallbacks: EventCbsObj;
-  static onEventDefaultCallbacks: EventDefaultCbsObj;
+  // TODO add typing
+  static onConnectedCallbacks: any[];
+  static onConstructedCallbacks: any[];
+  static onAdoptedCallbacks: any[];
+  static onPropSetCallbacks: any;
+  static onPropUnsetCallbacks: any;
+  static onPropChangedCallbacks: any;
+  static onDisconnectedCallbacks: any[];
+  static onEventCallbacks: any;
+  static onEventDefaultCallbacks: any;
 
   static NucleusElement: typeof NucleusElementType;
 

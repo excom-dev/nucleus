@@ -4,9 +4,9 @@ import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
 import type NucleusElement from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  EventCb,
+  ReturnState,
   FunctionalMutator,
-  SubState,
+  PartialState,
 } from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
 
@@ -174,7 +174,7 @@ export const invokeLifecycleHandlers = async <
   element: CustomElement;
   handlers: Function[];
   args: unknown[];
-  validator?: (mutation: SubState<CustomElement>, args: unknown[]) => boolean;
+  validator?: (mutation: PartialState<CustomElement>, args: unknown[]) => boolean;
 }) => {
   for (const fn of handlers) {
     const result = fn.apply(element, args);
@@ -198,9 +198,9 @@ export const invokeLifecycleHandlers = async <
 
 export function functionalMutator<
   El extends NucleusElement,
-  T extends FunctionalMutator<El> | EventCb<El>,
+  T extends FunctionalMutator<ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: SubState<El>, args: Parameters<T>) => boolean
+  PostV extends (s: PartialState<El>, args: Parameters<T>) => boolean
 >(
   el: El,
   functionToWrap: T,
