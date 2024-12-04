@@ -21,7 +21,7 @@ export const EventTrigger = Nucleus({
 })
   .onConnected(
     ({ inputEvent }) =>
-      // @ts-ignore
+
       !inputEvent && {
         addListener: ["click", handleEvent],
       }

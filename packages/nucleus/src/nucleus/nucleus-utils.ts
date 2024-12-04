@@ -6,7 +6,7 @@ import { NucleusError } from "./nucleus-error";
 import type {
   EventCb,
   FunctionalMutator,
-  SyncReturnState,
+  SubState,
 } from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
 
@@ -173,14 +173,14 @@ export const invokeLifecycleHandlers = async <
 }: {
   element: CustomElement;
   handlers: Function[];
-  args: any[];
-  validator?: (mutation: any, args: any[]) => boolean;
+  args: unknown[];
+  validator?: (mutation: SubState<CustomElement>, args: unknown[]) => boolean;
 }) => {
   for (const fn of handlers) {
     const result = fn.apply(element, args);
     const stateMutation = (
       result?.constructor.name === "Promise" ? await result : result
-    ) as SyncReturnState<CustomElement>;
+    );
     const mutations = Array.isArray(stateMutation)
       ? stateMutation
       : [stateMutation];
@@ -200,7 +200,7 @@ export function functionalMutator<
   El extends NucleusElement,
   T extends FunctionalMutator<El> | EventCb<El>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: SyncReturnState<El>, args: Parameters<T>) => boolean
+  PostV extends (s: SubState<El>, args: Parameters<T>) => boolean
 >(
   el: El,
   functionToWrap: T,

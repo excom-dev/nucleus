@@ -55,50 +55,60 @@ export type SetEventListenerEntry<Fn = EventListener> = [
   AddEventListenerOptions?
 ];
 
-export type NCustomEventInit<CE extends HTMLElement> = CustomEventInit & {
+export type NCustomEventInit<CE> = CustomEventInit & {
   target?: CE;
 };
 
-export type EmitArgs<CE extends HTMLElement> = [
-  string,
-  NCustomEventInit<CE>?,
-  EventListener?
-];
+export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
 
-export type TCommonElement<El extends HTMLElement = HTMLElement> = {
+interface TCommonElementListeners<El, RS> {
   addListener(
     // TODO use NEvent instead of EventListener args
     ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
+      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
     >
   ): void;
   removeListener(
-    ...args: EventListenerArgs<
-    // Just passing Function here, since declaring anything more
+    ...args: EventListenerArgs<// Just passing Function here, since declaring anything more
     // specific seems to be unnecessary
-      Function
-    >
+    Function>
   ): void;
   addListeners(
     ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
+      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
     >[]
   ): void;
-  removeListeners(
-    ...args: EventListenerArgs<
-      Function
-    >[]
-  ): void;
+  removeListeners(...args: EventListenerArgs<Function>[]): void;
   toggleListeners(
     ...args: SetEventListenerEntry<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
+      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
     >[]
   ): void;
+}
+interface TCommonElementOther<El> {
   removeAllListeners(): void;
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
   emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
   emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
+}
+export interface TCommonElement<El, RS>
+  extends TCommonElementListeners<El, RS>,
+    TCommonElementOther<El> {}
+type CommonElementSignatures<El = unknown, RS = {}> = {
+  [Key in keyof TCommonElement<El, RS>]: Parameters<
+    TCommonElement<El, RS>[Key]
+  >;
+};
+type CommonElementListenerSignatures<El = unknown, RS = {}> = {
+  [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
+    TCommonElementListeners<El, RS>[Key]
+  >;
+};
+type CommonElementOtherSignatures<El = unknown> = {
+  [Key in keyof TCommonElementOther<El>]: Parameters<
+    TCommonElementOther<El>[Key]
+  >;
 };
 
 type NativeElementFnSignatures<El extends HTMLElement> = {
@@ -107,41 +117,19 @@ type NativeElementFnSignatures<El extends HTMLElement> = {
     : never;
 };
 
-type CommonElementFnSignatures<El extends HTMLElement> = {
-  [Key in keyof TCommonElement]: Parameters<TCommonElement<El>[Key]>;
-};
-
 export type NucleusProperty = {
   // root?: Partial<CE>;
   style?: Partial<CSSStyleDeclaration>;
 };
 
-export type SubSubState<ForElement extends HTMLElement> = Partial<
-  Omit<ForElement, keyof NativeElementFnSignatures<ForElement>> &
-    NativeElementFnSignatures<ForElement> &
-    CommonElementFnSignatures<ForElement>
->;
-export type SyncReturnSubState<ForElement extends HTMLElement = HTMLElement> =
-  | SubSubState<ForElement>
-  | undefined
-  | false
-  | null
-  | void
-  | string
-  | number;
-
-export type SubState<CE extends NucleusElement> = Partial<
-  CommonElementFnSignatures<CE>
-> & {
+// SUBSTATE
+export type BaseState<CE extends HTMLElement> = {
   // short circuit if the property is never
   [Key in keyof CE]?: CE[Key] extends never
     ? never
     : // if native key is handled specially by `processStateMutation()`
     Key extends keyof NucleusProperty
     ? NucleusProperty[Key]
-    : // if the prop type is "element" or prop is `mirror`
-    CE[Key] extends HTMLElement
-    ? CE[Key] | StateWrappers<SyncReturnSubState<CE[Key]>> | null
     : // if the property is a function on the element itself
     Key extends keyof NativeElementFnSignatures<CE>
     ? NativeElementFnSignatures<CE>[Key]
@@ -149,26 +137,43 @@ export type SubState<CE extends NucleusElement> = Partial<
       CE[Key];
 };
 
-export type SyncReturnState<CE extends NucleusElement> =
-  | SubState<CE>
+export type ChildSubState<El extends HTMLElement, ParentSubState = {}> = Partial<
+  CommonElementSignatures<El, ParentSubState>
+> &
+  BaseState<El>;
+
+export type SubState<
+  CE extends NucleusElement,
+  _SubState = BaseState<CE>
+> = Partial<CommonElementSignatures<CE, _SubState>> & {
+  // if the prop type is "element" or prop is `mirror`
+  [Key in keyof _SubState]: _SubState[Key] extends HTMLElement
+    ?
+        | _SubState[Key]
+        | StateWrappers<ChildSubState<_SubState[Key], _SubState>>
+        | null
+    : _SubState[Key];
+};
+
+// WRAPPERS
+export type NonStateTypes<S> =
+  | S
   | undefined
   | false
   | null
   | void
   | string
   | number;
-
-export type StateWrappers<RS = {}> =
-  | RS
-  | Array<RS>
-  | Array<Promise<RS>>
-  | Promise<RS>
-  | Promise<Array<RS>>;
+export type StateWrappers<RS = {}, Wrapped = NonStateTypes<RS>> =
+  | Wrapped
+  | Array<Wrapped>
+  | Array<Promise<Wrapped>>
+  | Promise<Wrapped>
+  | Promise<Array<Wrapped>>;
 
 export type ReturnState<CE extends NucleusElement> = StateWrappers<
-  SyncReturnState<CE>
+  SubState<CE>
 >;
-
 
 export type LifecycleCb<CE = unknown, RS = {}> = (element: CE) => RS;
 
@@ -213,7 +218,6 @@ export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
   EventCb<CE, RS>[]
 >;
 
-
 // interface CustomFunction2<Args extends any[] = any[], R = any> {
 //   _effector: boolean;
 //   _effectorSrc: string;
@@ -228,10 +232,9 @@ export type EventDefaultCbsObj<CE = unknown, RS = {}> = Record<
 //   bind(this: Function, thisArg: any, ...argArray: Args[]): R;
 // }
 
-export type FunctionalMutator<
-  RS,
-  Args extends Array<any> = any[]
-> = (...args: Args) => RS;
+export type FunctionalMutator<RS, Args extends Array<any> = any[]> = (
+  ...args: Args
+) => RS;
 
 // NucleusElement Core
 export interface PropTypeMap {
