@@ -11,7 +11,11 @@ import type {
   ReturnState,
   FunctionalMutator,
   NEvent,
-  PropChangedData,CommonElementListenerSignatures, PartialState
+  PropChangedData,
+  StateWrapper,
+  PartialState,
+  CommonElementListenerSignatures,
+  ChildPartialState,
 } from "./nucleus-types";
 
 interface DefaultCustomTypes {}
@@ -45,8 +49,17 @@ export const Nucleus = <
     Props & {
       mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
     };
-  type CommonElementListenerSigs = Partial<CommonElementListenerSignatures<CustomElement, ReturnState<CustomElement>>>
-  type RS = ReturnState<CustomElement, CommonElementListenerSigs>;
+
+  type _PartialState = PartialState<CustomElement>;
+  type _ChildPartialState = ChildPartialState<CustomElement>;
+  type _BottomOfState = StateWrapper<_PartialState & _ChildPartialState>;
+  type _StateWithoutListeners = _PartialState &
+    ChildPartialState<CustomElement, _BottomOfState>;
+  type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
+  type RS = StateWrapper<
+    _StateWithoutListeners &
+      CommonElementListenerSignatures<CustomElement, _BottomOfState>
+  >;
 
   type LifecycleCb = (element: CustomElement) => RS;
   type PropSetCb = (element: CustomElement, changeData: PropChangedData) => RS;
@@ -59,11 +72,11 @@ export const Nucleus = <
     changeData: PropChangedData
   ) => RS;
   type CurrentTargetEventEffector = FunctionalMutator<
-    ReturnState<CustomElement>,
+    RSWithoutListeners,
     [NEvent<CustomElement, unknown, CustomEvent>]
   >;
   type TargetEventEffector = FunctionalMutator<
-    ReturnState<CustomElement>,
+    RSWithoutListeners,
     [NEvent<unknown, CustomElement, CustomEvent>]
   >;
 

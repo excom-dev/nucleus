@@ -95,18 +95,18 @@ interface TCommonElementOther<El> {
 export interface TCommonElement<El, RS>
   extends TCommonElementListeners<El, RS>,
     TCommonElementOther<El> {}
-export type CommonElementListenerSignatures<El = unknown, RS = {}> = {
+export type CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
   [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
     TCommonElementListeners<El, RS>[Key]
   >;
-};
-export type CommonElementOtherSignatures<El = unknown> = {
-  [Key in keyof TCommonElementOther<El>]: Parameters<
+}>;
+export type CommonElementOtherSignatures<El = unknown> = Partial<{
+  [Key in keyof TCommonElementOther<El>]?: Parameters<
     TCommonElementOther<El>[Key]
   >;
-};
+}>;
 
-type NativeElementFnSignatures<El extends HTMLElement> = {
+type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends Fn ? Key : never]: El[Key] extends Fn
     ? Parameters<El[Key]>
     : never;
@@ -118,40 +118,40 @@ export type NucleusProperty = {
 };
 
 // PartialState
-export type BaseState<CE extends HTMLElement> = Partial<
-  CommonElementOtherSignatures<CE>
-> & {
-  // short circuit if the property is never
-  [Key in keyof CE]?: CE[Key] extends never
-    ? never
-    : // if native key is handled specially by `processStateMutation()`
-    Key extends keyof NucleusProperty
-    ? NucleusProperty[Key]
-    : // if the property is a function on the element itself
-    Key extends keyof NativeElementFnSignatures<CE>
-    ? NativeElementFnSignatures<CE>[Key]
-    : // all other properties, pull from the element itself
-      CE[Key];
-};
+export type BaseState<CE> =
+  CommonElementOtherSignatures<CE> & {
+    // short circuit if the property is never
+    [Key in keyof CE as CE[Key] extends never | HTMLElement
+      ? never
+      : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
+      ? NucleusProperty[Key]
+      : // if the property is a function on the element itself
+      Key extends keyof NativeElementFnSignatures<CE>
+      ? NativeElementFnSignatures<CE>[Key]
+      : // all other properties, pull from the element itself
+        CE[Key];
+  };
 
 export type ChildPartialState<
-  El extends HTMLElement,
-  ParentPartialState = {}
-> = Partial<CommonElementListenerSignatures<El, ParentPartialState>> &
-  BaseState<El>;
-
-export type PartialState<
-  CE extends NucleusElement,
-  _PartialState = BaseState<CE>
-> =  {
-  // if the prop type is "element" or prop is `mirror`
-  [Key in keyof _PartialState]: _PartialState[Key] extends HTMLElement
+  CE,
+  BottomOfState = never
+> = {
+  [Key in keyof CE as CE[Key] extends HTMLElement
+    ? Key
+    : never]?: CE[Key] extends HTMLElement
     ?
-        | _PartialState[Key]
-        | StateWrappers<ChildPartialState<_PartialState[Key], _PartialState>>
-        | null
-    : _PartialState[Key];
+        | CE[Key]
+        | StateWrapper<
+            BaseState<CE[Key]> & BottomOfState extends never
+              ? {}
+              : CommonElementListenerSignatures<CE[Key], BottomOfState>
+          >
+    : never;
 };
+
+// if the prop type is "element" or prop is `mirror`
+
+export type PartialState<CE> = BaseState<CE>;
 
 // WRAPPERS
 export type NonStateTypes<S> =
@@ -162,18 +162,25 @@ export type NonStateTypes<S> =
   | void
   | string
   | number;
-export type StateWrappers<RS = {}, Wrapped = NonStateTypes<RS>> =
+export type StateWrapper<RS = {}, Wrapped = NonStateTypes<RS>> =
   | Wrapped
   | Array<Wrapped>
   | Array<Promise<Wrapped>>
   | Promise<Wrapped>
   | Promise<Array<Wrapped>>;
 
-export type ReturnState<CE extends NucleusElement, Other = {}> = StateWrappers<
-  PartialState<CE> & Other
->;
-
-
+export type ReturnState<
+  CustomElement extends NucleusElement,
+  _PartialState = PartialState<CustomElement>,
+  _ChildPartialState = ChildPartialState<CustomElement>,
+  _BottomOfState = StateWrapper<_PartialState & _ChildPartialState>,
+  _StateWithoutListeners = _PartialState &
+    ChildPartialState<CustomElement, _BottomOfState>,
+  RS = StateWrapper<
+    _StateWithoutListeners &
+      CommonElementListenerSignatures<CustomElement, _BottomOfState>
+  >
+> = RS;
 
 // interface CustomFunction2<Args extends any[] = any[], R = any> {
 //   _effector: boolean;
