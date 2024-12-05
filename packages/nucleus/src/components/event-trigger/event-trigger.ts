@@ -1,4 +1,4 @@
-import { Nucleus, LifecycleCb, FunctionalMutator, NEvent, ReturnState } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 const CONFIG = {
   tag: "event-trigger",
@@ -15,6 +15,7 @@ const CONFIG = {
 } as const;
 
 type CE = ReturnType<typeof Nucleus<{}, typeof CONFIG>>;
+
 const handleEvent: CE["CurrentTargetEventEffector"] = (e) => {
 const { currentTarget } = e;
 if (currentTarget.preventDefault) {
@@ -45,7 +46,6 @@ return {
 export const EventTrigger = Nucleus(CONFIG)
   .onConnected(
     ({ inputEvent }) =>
-
       !inputEvent && {
         // addListeners: [["xyz", handleEvent]],
         addListener: ["click", handleEvent],
@@ -53,11 +53,11 @@ export const EventTrigger = Nucleus(CONFIG)
   )
   .onPropChanged("inputEvent", ({ inputEvent }, { oldValue }) => ({
 
-    removeListener: [oldValue ?? "click", handleEvent as any],
+    removeListener: [oldValue ?? "click", handleEvent],
 
-    addListener: [inputEvent ?? "click", handleEvent as any],
+    addListener: [inputEvent ?? "click", handleEvent],
     // releasePointerCapture: [2],
-    // emit: ["input-event-changed"],
+    emit: ["input-event-changed"],
     // xyz: [1, 2, 3],
     // test: "1"
   }));

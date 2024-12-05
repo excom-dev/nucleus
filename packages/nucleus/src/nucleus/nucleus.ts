@@ -18,6 +18,8 @@ import type {
   ChildPartialState,
 } from "./nucleus-types";
 
+type _PartialNative = PartialState<HTMLElement>
+
 interface DefaultCustomTypes {}
 
 export const Nucleus = <
@@ -45,16 +47,18 @@ export const Nucleus = <
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
   type MirrorElement = PickMirrorTag<Conf>;
-  type CustomElement = NucleusElement &
-    Props & {
-      mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
-    };
+  type AllProps = Props & {
+    mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
+  }
+  type CustomElement = NucleusElement & AllProps;
 
-  type _PartialState = PartialState<CustomElement>;
-  type _ChildPartialState = ChildPartialState<CustomElement>;
+  // Attempting to improve type perf with _PartialNative & PartialState<AllProps>
+  // instead of PartialState<CustomElement>
+  type _PartialState = _PartialNative & PartialState<AllProps>;
+  type _ChildPartialState = ChildPartialState<AllProps>;
   type _BottomOfState = StateWrapper<_PartialState & _ChildPartialState>;
   type _StateWithoutListeners = _PartialState &
-    ChildPartialState<CustomElement, _BottomOfState>;
+    ChildPartialState<AllProps, _BottomOfState>;
   type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
   type RS = StateWrapper<
     _StateWithoutListeners &
