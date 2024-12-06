@@ -1,4 +1,4 @@
-import { effector, Nucleus } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { router } from "./router";
 import { wrapTemplateElement, Transition } from "../../common";
 

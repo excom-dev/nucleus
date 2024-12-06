@@ -1,4 +1,4 @@
-import { Nucleus, effector } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
