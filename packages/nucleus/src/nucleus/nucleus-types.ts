@@ -42,14 +42,14 @@ export type NEvent<
 
 export type EventListenerArgs<Fn = EventListener> = [
   string,
-  // TODO type as EventListener | FunctionalMutator
+  // TODO type as EventListener | Effector
   Fn,
   AddEventListenerOptions?
 ];
 
 export type SetEventListenerEntry<Fn = EventListener> = [
   string,
-  // TODO type as EventListener | FunctionalMutator
+  // TODO type as EventListener | Effector
   Fn,
   boolean,
   AddEventListenerOptions?
@@ -65,7 +65,7 @@ interface TCommonElementListeners<El, RS> {
   addListener(
     // TODO use NEvent instead of EventListener args
     ...args: EventListenerArgs<
-      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
+      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
     >
   ): void;
   removeListener(
@@ -75,13 +75,13 @@ interface TCommonElementListeners<El, RS> {
   ): void;
   addListeners(
     ...args: EventListenerArgs<
-      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
+      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
     >[]
   ): void;
   removeListeners(...args: EventListenerArgs<Function>[]): void;
   toggleListeners(
     ...args: SetEventListenerEntry<
-      FunctionalMutator<RS, [NEvent<El, unknown, CustomEvent>]>
+      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
     >[]
   ): void;
 }
@@ -182,6 +182,8 @@ export type ReturnState<
   >
 > = RS;
 
+export type PartialNative = PartialState<HTMLElement>
+
 // interface CustomFunction2<Args extends any[] = any[], R = any> {
 //   _effector: boolean;
 //   _effectorSrc: string;
@@ -196,7 +198,7 @@ export type ReturnState<
 //   bind(this: Function, thisArg: any, ...argArray: Args[]): R;
 // }
 
-export type FunctionalMutator<RS, Args extends Array<any> = any[]> = (
+export type Effector<RS = {}, Args extends Array<any> = any[]> = (
   ...args: Args
 ) => RS;
 
@@ -209,6 +211,7 @@ export interface PropTypeMap {
   tokens: string[];
   object: Record<string, any> | null;
   element: HTMLElement | null;
+  effector: Effector | null;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,

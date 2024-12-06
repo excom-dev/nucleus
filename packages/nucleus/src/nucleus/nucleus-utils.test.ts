@@ -104,7 +104,7 @@ describe("nucleus-utils", () => {
     expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
   });
 
-  // TODO functionalMutator, processStateMutation
+  // TODO effector, processStateMutation
 
   it("cloneCbStruct", () => {
     const mockStruct = { a: [() => {}] };

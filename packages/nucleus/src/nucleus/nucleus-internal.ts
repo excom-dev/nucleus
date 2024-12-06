@@ -21,7 +21,7 @@ import type {
 import {
   attrToProp,
   cloneCbStruct,
-  functionalMutator,
+  effector,
   getLifecycleHandlers,
   invokeLifecycleHandlers,
   isBuiltInElement,
@@ -79,7 +79,7 @@ export default class NucleusInternal {
         handlers.forEach((fn) => {
           CommonElement.addListener.apply(this.element, [
             eventName,
-            functionalMutator(this.element, fn as any, { captureSrc: true }),
+            effector(this.element, fn as any, { captureSrc: true }),
           ]);
         });
       }
@@ -90,12 +90,13 @@ export default class NucleusInternal {
         handlers.forEach((fn) => {
           CommonElement.addListener.apply(this.element, [
             eventName,
-            functionalMutator(this.element, fn, {
+            effector(this.element, fn, {
               captureSrc: true,
               preValidator: ([e]) =>
                 // @ts-ignore
                 this.element === e.target && !e.defaultPrevented,
               postValidator: (mutation, [e]) => {
+                // @ts-ignore
                 const propName = e.type;
                 // @ts-ignore
                 if (propName === mutation?.emit?.[0]) {
@@ -269,7 +270,7 @@ export default class NucleusInternal {
         type: val,
         prop: name,
         attr: isPrimitive(val),
-        notify: true,
+        notify: val !== "effector",
         defaultValue: undefined,
       };
     } else if (isPojo(val)) {
@@ -277,7 +278,7 @@ export default class NucleusInternal {
         type: val.type,
         prop: name,
         attr: val.attr ?? isPrimitive(val.type),
-        notify: val.notify ?? true,
+        notify: val.notify ?? val.type !== "effector",
         defaultValue: val.defaultValue ?? undefined,
       };
     } else {
@@ -361,6 +362,8 @@ export default class NucleusInternal {
               this.initPromise("element_" + name);
               this.props[name] = value;
             }
+          } else if (propConfig.type === "effector") {
+            this.props[name] = effector(this.element, value as () => void)
           } else {
             this.props[name] = value;
           }

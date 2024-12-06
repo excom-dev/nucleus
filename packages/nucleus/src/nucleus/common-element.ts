@@ -2,7 +2,7 @@ import type {
   TCommonElement,
   EventListenerArgs,
 } from "./nucleus-types";
-import { functionalMutator } from "./nucleus-utils";
+import { effector } from "./nucleus-utils";
 
 type _TCommonElement = TCommonElement & {
   // mocking _n_ for native elements
@@ -55,7 +55,7 @@ export const CommonElement: TCommonElement = {
     const fn = _fn._effector
       ? _fn
       : // meta.parent is for binding top-level element for returned effector object
-        functionalMutator(parent ?? element, _fn, { captureSrc: true });
+        effector(parent ?? element, _fn, { captureSrc: true });
     let sameInstance = false;
     const existingListenerIndex = element._n_.eventListeners.findIndex(
       ([t, f]) => {

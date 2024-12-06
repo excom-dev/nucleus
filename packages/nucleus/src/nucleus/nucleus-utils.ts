@@ -5,7 +5,7 @@ import type NucleusElement from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   ReturnState,
-  FunctionalMutator,
+  Effector,
   PartialState,
 } from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
@@ -196,9 +196,9 @@ export const invokeLifecycleHandlers = async <
   }
 };
 
-export function functionalMutator<
+export function effector<
   El extends NucleusElement,
-  T extends FunctionalMutator<ReturnState<El>>,
+  T extends Effector<ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
   PostV extends (s: PartialState<El>, args: Parameters<T>) => boolean
 >(
@@ -268,7 +268,7 @@ export const processStateMutation = <El extends NucleusElement>(
         ) {
           // if effector
           // TODO revisit effector
-          element[key] = functionalMutator(element, value);
+          element[key] = effector(element, value);
         } else if (
           key.startsWith("on") &&
           (typeof value === "function" || value === null)

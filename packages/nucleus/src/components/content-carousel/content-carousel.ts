@@ -1,4 +1,3 @@
-import { functionalMutator } from "../../nucleus";
 import { Nucleus } from "../../nucleus";
 
 const CONFIG = {
@@ -23,9 +22,11 @@ export const ContentCarousel = Nucleus<
   },
   typeof CONFIG
 >(CONFIG)
-  .onConstructed((self) => {
-    self.intervalCallback = functionalMutator(self, intervalCallback);
-  })
+  .onConstructed(() => ({
+    intervalCallback: () => ({
+      emit: ["content-carousel-next-auto"],
+    }),
+  }))
   .onConnected((self) => {
     // default to first slide if no slides are active
     // this is a total hack. not recommended. need to create a native solution, like in prop config
@@ -88,12 +89,6 @@ export const ContentCarousel = Nucleus<
     }
   );
 
-function intervalCallback() {
-  return {
-    emit: ["content-carousel-next-auto"],
-  };
-}
-
 function findSlide(
   currentSlide: HTMLContentCarouselSlideElement | null,
   isPrevious: boolean
@@ -110,4 +105,3 @@ function findSlide(
         );
   return nextSlide as HTMLContentCarouselSlideElement;
 }
-

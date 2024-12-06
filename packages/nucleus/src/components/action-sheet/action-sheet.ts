@@ -1,4 +1,4 @@
-import { Nucleus, functionalMutator } from "../../nucleus";
+import { Nucleus, effector } from "../../nucleus";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
@@ -7,17 +7,17 @@ const CONFIG = {
     isOpen: "boolean",
     disappearAfter: "number",
     timeoutId: "number",
-    timeoutCallback: "object",
+    timeoutCallback: "effector",
   },
 } as const;
 
 export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
   CONFIG
 )
-  .onConstructed((el) => ({
-    timeoutCallback: functionalMutator(el, () => ({
+  .onConstructed(() => ({
+    timeoutCallback: () => ({
       isOpen: false,
-    }))
+    }),
   }))
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();
@@ -40,7 +40,6 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
   .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
     if (isOpen && disappearAfter) {
       return {
-        // @ts-ignore
         timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
       };
     }
@@ -53,4 +52,3 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       timeoutId: null,
     };
   });
-

@@ -8,17 +8,15 @@ import type {
   PropConfig,
   PropConstructor,
   PropTypeMap,
-  ReturnState,
-  FunctionalMutator,
+  Effector,
   NEvent,
   PropChangedData,
   StateWrapper,
   PartialState,
   CommonElementListenerSignatures,
   ChildPartialState,
+  PartialNative,
 } from "./nucleus-types";
-
-type _PartialNative = PartialState<HTMLElement>
 
 interface DefaultCustomTypes {}
 
@@ -43,28 +41,45 @@ export const Nucleus = <
     keyof CtrCustomTypes
   > &
     CtrCustomTypes;
-  type PropEnum = keyof Props;
+  type PropsWithoutEffectors = {
+    [K in keyof Props as Props[K] extends Effector
+      ? never
+      : K]?: Props[K] extends Effector
+      ? never
+      : Props[K];
+  };
+  type EffectorProps = {
+    [K in keyof Props as Props[K] extends Effector
+      ? K
+      : never]?: Props[K] extends Effector
+      // include _CustomElement
+      ? Effector<RS, [...unknown[]]>
+      : never;
+  };
+  type PropEnum = keyof PropsWithoutEffectors;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
   type MirrorElement = PickMirrorTag<Conf>;
-  type AllProps = Props & {
+  type AllProps = PropsWithoutEffectors & {
     mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
-  }
-  type CustomElement = NucleusElement & AllProps;
+  };
+  type _CustomElement = NucleusElement & AllProps;
+  type CustomElement = _CustomElement & EffectorProps;
 
   // Attempting to improve type perf with _PartialNative & PartialState<AllProps>
   // instead of PartialState<CustomElement>
-  type _PartialState = _PartialNative & PartialState<AllProps>;
-  type _ChildPartialState = ChildPartialState<AllProps>;
-  type _BottomOfState = StateWrapper<_PartialState & _ChildPartialState>;
+  type _PartialState = PartialNative & PartialState<AllProps>;
+  type _BottomOfState = StateWrapper<_PartialState & ChildPartialState<AllProps>>;
   type _StateWithoutListeners = _PartialState &
     ChildPartialState<AllProps, _BottomOfState>;
   type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
-  type RS = StateWrapper<
-    _StateWithoutListeners &
-      CommonElementListenerSignatures<CustomElement, _BottomOfState>
+  type TopLevelListeners = CommonElementListenerSignatures<
+    _CustomElement,
+    _BottomOfState
   >;
+  type RS = StateWrapper<_StateWithoutListeners & TopLevelListeners>;
 
+  type ConstructorLifecycleCb = (element: CustomElement) => GuaranteedField<RS, keyof EffectorProps>;
   type LifecycleCb = (element: CustomElement) => RS;
   type PropSetCb = (element: CustomElement, changeData: PropChangedData) => RS;
   type PropUnsetCb = (
@@ -75,11 +90,11 @@ export const Nucleus = <
     element: CustomElement,
     changeData: PropChangedData
   ) => RS;
-  type CurrentTargetEventEffector = FunctionalMutator<
+  type CurrentTargetEventEffector = Effector<
     RSWithoutListeners,
     [NEvent<CustomElement, unknown, CustomEvent>]
   >;
-  type TargetEventEffector = FunctionalMutator<
+  type TargetEventEffector = Effector<
     RSWithoutListeners,
     [NEvent<unknown, CustomElement, CustomEvent>]
   >;
@@ -91,7 +106,7 @@ export const Nucleus = <
     // For debugging
     static ReturnState: RS;
     static MirrorElement: MirrorElement;
-    static Props: Props;
+    static Props: EffectorProps;
     static PropEnum: PropEnum;
     static CurrentTargetEventEffector: CurrentTargetEventEffector;
     static TargetEventEffector: TargetEventEffector;
@@ -100,8 +115,8 @@ export const Nucleus = <
     static extend: <CT extends DefaultCustomTypes, A extends CtrConfig>(
       conf: A
     ) => typeof Nucleus<CT, A>;
-    static onConstructed: (fn: LifecycleCb) => typeof NucleusType;
-    static offConstructed: (fn: LifecycleCb) => typeof NucleusType;
+    static onConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
+    static offConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
     // attempts to infer the type of the callback. none work
     // fn: T extends _LifecycleCb ? T : _LifecycleCb
     // fn: _LifecycleCb extends infer U ? U : _LifecycleCb

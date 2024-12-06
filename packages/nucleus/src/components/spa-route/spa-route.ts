@@ -1,4 +1,4 @@
-import { functionalMutator, Nucleus } from "../../nucleus";
+import { effector, Nucleus } from "../../nucleus";
 import { router } from "./router";
 import { wrapTemplateElement, Transition } from "../../common";
 
@@ -18,25 +18,22 @@ export const SpaRoute = wrapTemplateElement(
       resetBackScroll: "boolean",
       preserveForwardScroll: "boolean",
       wentBack: "boolean",
-      routeChanged: "object",
+      routeChanged: "effector",
       router: "object",
       templatePromise: "object",
     },
   })
 )
-  .onConstructed((el) => ({
-    routeChanged: functionalMutator(
-      el,
-      ({ match, back }: { match: boolean; back: boolean }) => ({
-        activeUrl: !!match
-          ? location.pathname + location.search + location.hash
-          : null,
-        wentBack: !!back,
-        emit: !!match
-          ? [!!back ? "navigated-back" : "navigated-forward"]
-          : undefined,
-      })
-    ),
+  .onConstructed(() => ({
+    routeChanged: ({ match, back }: { match: boolean; back: boolean }) => ({
+      activeUrl: !!match
+        ? location.pathname + location.search + location.hash
+        : null,
+      wentBack: !!back,
+      emit: !!match
+        ? [!!back ? "navigated-back" : "navigated-forward"]
+        : undefined,
+    }),
     router,
   }))
   .onPropSet("route", ({ route, routeChanged, templateRef }) => {
@@ -75,8 +72,10 @@ export const SpaRoute = wrapTemplateElement(
       const transition = await Transition.queue(
         "render",
         () => {
-          currentTarget.replaceChildren(...detail)
-          currentTarget.dispatchEvent(new CustomEvent("quark-render", { bubbles: true }));
+          currentTarget.replaceChildren(...detail);
+          currentTarget.dispatchEvent(
+            new CustomEvent("quark-render", { bubbles: true })
+          );
         },
         { skipTransition: currentTarget.noTransition }
       );

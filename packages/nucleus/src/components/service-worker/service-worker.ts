@@ -1,4 +1,4 @@
-import { Nucleus, functionalMutator } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
@@ -10,17 +10,17 @@ export const ServiceWorker = Nucleus({
     isReady: "boolean",
     relayEvents: "tokens",
     swContainer: "object",
-    messageCallback: "object",
-    readyCallback: "object",
+    messageCallback: "effector",
+    readyCallback: "effector",
   },
 })
-  .onConstructed((el) => ({
-    messageCallback: functionalMutator(el, (event: MessageEvent) => ({
+  .onConstructed(() => ({
+    messageCallback: (event: MessageEvent) => ({
       emit: [event.type, { detail: event.data }],
-    })),
-    readyCallback: functionalMutator(el, () => ({
+    }),
+    readyCallback: () => ({
       isReady: true,
-    }))
+    }),
   }))
   .onConnected(({ readyCallback }) => {
     if ("serviceWorker" in navigator) {
@@ -75,6 +75,6 @@ export const ServiceWorker = Nucleus({
       );
     }
     return {
-        isConnected: false,
-    }
+      isConnected: false,
+    };
   });
