@@ -1,10 +1,7 @@
-import type {
-  TCommonElement,
-  EventListenerArgs,
-} from "./nucleus-types";
+import type { EventListenerArgs } from "./nucleus-types";
 import { effector } from "./nucleus-utils";
 
-type _TCommonElement = TCommonElement & {
+type MockCommonElement = {
   // mocking _n_ for native elements
   _n_: {
     customEventQueue: CustomEvent[];
@@ -26,7 +23,7 @@ const parseArgs = (_args: any[]) => {
   };
 };
 
-const initNamespace = (element: _TCommonElement) => {
+const initNamespace = (element: MockCommonElement) => {
   if (!element._n_) {
     element._n_ = {
       customEventQueue: [],
@@ -37,10 +34,10 @@ const initNamespace = (element: _TCommonElement) => {
   }
 };
 
-export const CommonElement: TCommonElement = {
+export const CommonElement = {
   // Custom methods
   addListener(type, _fn, _opts = {}, meta = {}) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     // TODO clean up this inconsistent _parent args mess
@@ -86,7 +83,7 @@ export const CommonElement: TCommonElement = {
   },
 
   removeListener(type, fn, opts = {}) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     element.removeEventListener.apply(element, [type, fn, opts]);
@@ -99,7 +96,7 @@ export const CommonElement: TCommonElement = {
   },
 
   addListeners(..._args) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     const { args, meta } = parseArgs(_args);
@@ -113,7 +110,7 @@ export const CommonElement: TCommonElement = {
   },
 
   removeListeners(..._args) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     // meta is not used here
@@ -124,7 +121,7 @@ export const CommonElement: TCommonElement = {
   },
 
   toggleListeners(..._args) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     const { args, meta } = parseArgs(_args);
@@ -139,7 +136,7 @@ export const CommonElement: TCommonElement = {
   },
 
   removeAllListeners() {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(this);
 
     element._n_.eventListeners?.forEach((params) =>
@@ -148,7 +145,7 @@ export const CommonElement: TCommonElement = {
   },
 
   internal_disconnectEventListeners() {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(this);
 
     element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
@@ -158,7 +155,7 @@ export const CommonElement: TCommonElement = {
   },
 
   internal_reconnectEventListeners() {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     initNamespace(this);
 
     element._n_.disconnectedEventListeners?.forEach((params) =>
@@ -167,10 +164,10 @@ export const CommonElement: TCommonElement = {
     element._n_.disconnectedEventListeners = [];
   },
 
-  // @ts-ignore
   emit(type, eventInitObj = {}) {
+    // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
-    const element = (target || this) as _TCommonElement;
+    const element = (target || this) as MockCommonElement;
     initNamespace(element);
 
     const event = new CustomEvent(type, {
@@ -191,7 +188,7 @@ export const CommonElement: TCommonElement = {
   },
 
   emits(...eventConfigs) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
     return eventConfigs.map((conf) => CommonElement.emit.apply(element, conf));
   },
 };

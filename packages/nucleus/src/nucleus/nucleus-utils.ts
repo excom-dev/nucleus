@@ -6,7 +6,7 @@ import { NucleusError } from "./nucleus-error";
 import type {
   ReturnState,
   Effector,
-  PartialState,
+  BaseState,
 } from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
 
@@ -174,7 +174,7 @@ export const invokeLifecycleHandlers = async <
   element: CustomElement;
   handlers: Function[];
   args: unknown[];
-  validator?: (mutation: PartialState<CustomElement>, args: unknown[]) => boolean;
+  validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
 }) => {
   for (const fn of handlers) {
     const result = fn.apply(element, args);
@@ -200,7 +200,7 @@ export function effector<
   El extends NucleusElement,
   T extends Effector<ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: PartialState<El>, args: Parameters<T>) => boolean
+  PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
 >(
   el: El,
   functionToWrap: T,
@@ -213,7 +213,7 @@ export function effector<
     preValidator: null,
     postValidator: null,
   }
-) {
+): (...args: Parameters<T>) => void {
   const wrapper = async function (...args: Parameters<T>) {
     if (!preValidator || preValidator.call(el, args)) {
       invokeLifecycleHandlers({

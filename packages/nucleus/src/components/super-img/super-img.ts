@@ -1,4 +1,6 @@
-import { Nucleus } from "../../nucleus";
+import {
+  Nucleus,
+} from "../../nucleus";
 
 export const SuperImg = Nucleus({
   tag: "super-img",
@@ -16,13 +18,31 @@ export const SuperImg = Nucleus({
     props: ["src", "alt", "loading"],
   },
 })
-  .onConnected(() => ({
-    // random: 123,
+  .onConnected((self) => ({
     mirror: {
-      // src: 123,
       addListeners: [
-        ["error", errorHandler],
-        ["load", successHandler],
+        [
+          "error",
+          ({ currentTarget, message }) => {
+            return {
+              mirror: {
+                src:
+                  self.fallback && currentTarget?.src !== self.fallback
+                    ? self.fallback
+                    : currentTarget?.src,
+              },
+              isLoading: false,
+              error: message,
+            };
+          },
+        ],
+        [
+          "load",
+          () => ({
+            isLoading: false,
+            success: true,
+          }),
+        ],
       ],
     },
   }))
@@ -31,30 +51,3 @@ export const SuperImg = Nucleus({
     error: null,
     isLoading: true,
   }));
-
-// type X = typeof SuperImg.NucleusElement
-
-
-function successHandler(_: any): any {
-  return {
-    isLoading: false,
-    success: true,
-  };
-}
-
-function errorHandler({
-  currentTarget,
-  message,
-}: any): any {
-  const parentElement = currentTarget.parentElement as any;
-  return {
-    mirror: {
-      src:
-        parentElement.fallback && currentTarget?.src !== parentElement.fallback
-          ? parentElement.fallback
-          : currentTarget?.src,
-    },
-    isLoading: false,
-    error: message,
-  };
-}

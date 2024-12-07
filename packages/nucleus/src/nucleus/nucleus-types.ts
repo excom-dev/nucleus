@@ -61,28 +61,54 @@ export type NCustomEventInit<CE> = CustomEventInit & {
 
 export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
 
-interface TCommonElementListeners<El, RS> {
-  addListener(
+export type GlobalEventMap = GlobalEventHandlersEventMap &
+  WindowEventHandlersEventMap &
+  ElementEventMap;
+export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
+  ? GlobalEventMap[EventName]
+  : CustomEvent;
+
+export type ListenerArgs<
+  El,
+  RS,
+  EventName extends keyof GlobalEventMap | string
+> = [
+  EventName,
+  // TODO type as EventListener | Effector
+  Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+  AddEventListenerOptions?
+];
+
+export interface TCommonElementListeners<El, RS> {
+  addListener<EventName extends keyof GlobalEventMap | string>(
     // TODO use NEvent instead of EventListener args
-    ...args: EventListenerArgs<
-      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
-    >
+    name: EventName,
+    // TODO type as EventListener | Effector
+    listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+    opts?: AddEventListenerOptions
   ): void;
   removeListener(
-    ...args: EventListenerArgs<// Just passing Function here, since declaring anything more
+    // Just passing Function here, since declaring anything more
     // specific seems to be unnecessary
-    Function>
+    ...args: [string, Function]
   ): void;
-  addListeners(
-    ...args: EventListenerArgs<
-      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
-    >[]
+  addListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      AddEventListenerOptions?
+    ][]
   ): void;
-  removeListeners(...args: EventListenerArgs<Function>[]): void;
-  toggleListeners(
-    ...args: SetEventListenerEntry<
-      Effector<RS, [NEvent<El, unknown, CustomEvent>]>
-    >[]
+  removeListeners(...args: [string, Function][]): void;
+  toggleListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      boolean,
+      AddEventListenerOptions?
+    ]
   ): void;
 }
 interface TCommonElementOther<El> {
@@ -117,41 +143,82 @@ export type NucleusProperty = {
   style?: Partial<CSSStyleDeclaration>;
 };
 
-// PartialState
-export type BaseState<CE> =
-  CommonElementOtherSignatures<CE> & {
-    // short circuit if the property is never
-    [Key in keyof CE as CE[Key] extends never | HTMLElement
-      ? never
-      : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
-      ? NucleusProperty[Key]
-      : // if the property is a function on the element itself
-      Key extends keyof NativeElementFnSignatures<CE>
-      ? NativeElementFnSignatures<CE>[Key]
-      : // all other properties, pull from the element itself
-        CE[Key];
-  };
 
-export type ChildPartialState<
-  CE,
-  BottomOfState = never
-> = {
+// type UnionKeys<T> = T extends T? keyof T : never;
+// type StrictUnionHelper<T, TAll> = T extends T? T & Partial<Record<Exclude<UnionKeys<TAll>, keyof T>, undefined>> : never;
+// export type StrictUnion<T> = StrictUnionHelper<T, T>
+
+// type ExactKeys<T1, T2> = Exclude<keyof T1, keyof T2> extends never
+//     ? T1
+//     : never
+// export type Exact<T, Shape> = T extends Shape
+//     ? ExactKeys<T, Shape>
+//     : never;
+// type Exact<A, B> = AreSame<A, B> extends true ? B : never;
+// export type Exact2<T, U extends T> = {
+//   [Key in keyof U]:
+//       Key extends keyof T
+//           ? U[Key] extends object
+//               ? Exact2<T[Key], U[Key]>
+//               : U[Key]
+//           : never
+// };
+export type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
+
+export type SkipUnknown<T, U> = unknown extends T ? never : U;
+
+export type XOR<
+  A,
+  B,
+  C = unknown,
+  D = unknown,
+  E = unknown,
+  F = unknown,
+  G = unknown,
+  H = unknown,
+  I = unknown,
+  J = unknown,
+  K = unknown,
+> =
+  | (Without<B & C & D & E & F & G & H & I & J & K, A> & A)
+  | (Without<A & C & D & E & F & G & H & I & J & K, B> & B)
+  | SkipUnknown<C, Without<A & B & D & E & F & G & H & I & J & K, C> & C>
+  | SkipUnknown<D, Without<A & B & C & E & F & G & H & I & J & K, D> & D>
+  | SkipUnknown<E, Without<A & B & C & D & F & G & H & I & J & K, E> & E>
+  | SkipUnknown<F, Without<A & B & C & D & E & G & H & I & J & K, F> & F>
+  | SkipUnknown<G, Without<A & B & C & D & E & F & H & I & J & K, G> & G>
+  | SkipUnknown<H, Without<A & B & C & D & E & F & G & I & J & K, H> & H>
+  | SkipUnknown<I, Without<A & B & C & D & E & F & G & H & J & K, I> & I>
+  | SkipUnknown<J, Without<A & B & C & D & E & F & G & H & I & K, J> & J>
+  | SkipUnknown<K, Without<A & B & C & D & E & F & G & H & I & J, K> & K>;
+
+
+// BaseState
+export type BaseState<El> = CommonElementOtherSignatures<El> & {
+  // short circuit if the property is never
+  [Key in keyof El as El[Key] extends never | HTMLElement
+    ? never
+    : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
+    ? NucleusProperty[Key]
+    : // if the property is a function on the element itself
+    Key extends keyof NativeElementFnSignatures<El>
+    ? NativeElementFnSignatures<El>[Key]
+    : // all other properties, pull from the element itself
+      El[Key];
+};
+
+export type ChildPartialState<CE, BottomOfState = never> = {
   [Key in keyof CE as CE[Key] extends HTMLElement
     ? Key
     : never]?: CE[Key] extends HTMLElement
     ?
-        | CE[Key]
-        | StateWrapper<
+    XOR<CE[Key], StateWrapper<
             BaseState<CE[Key]> & BottomOfState extends never
               ? {}
               : CommonElementListenerSignatures<CE[Key], BottomOfState>
-          >
+          >>
     : never;
 };
-
-// if the prop type is "element" or prop is `mirror`
-
-export type PartialState<CE> = BaseState<CE>;
 
 // WRAPPERS
 export type NonStateTypes<S> =
@@ -171,10 +238,10 @@ export type StateWrapper<RS = {}, Wrapped = NonStateTypes<RS>> =
 
 export type ReturnState<
   CustomElement extends NucleusElement,
-  _PartialState = PartialState<CustomElement>,
+  _BaseState = BaseState<CustomElement>,
   _ChildPartialState = ChildPartialState<CustomElement>,
-  _BottomOfState = StateWrapper<_PartialState & _ChildPartialState>,
-  _StateWithoutListeners = _PartialState &
+  _BottomOfState = StateWrapper<_BaseState & _ChildPartialState>,
+  _StateWithoutListeners = _BaseState &
     ChildPartialState<CustomElement, _BottomOfState>,
   RS = StateWrapper<
     _StateWithoutListeners &
@@ -182,7 +249,7 @@ export type ReturnState<
   >
 > = RS;
 
-export type PartialNative = PartialState<HTMLElement>
+export type BaseNative = BaseState<HTMLElement>;
 
 // interface CustomFunction2<Args extends any[] = any[], R = any> {
 //   _effector: boolean;
@@ -207,8 +274,8 @@ export interface PropTypeMap {
   string: string | null;
   number: number | null;
   boolean: boolean;
-  array: any[] | null;
   tokens: string[];
+  array: any[] | null;
   object: Record<string, any> | null;
   element: HTMLElement | null;
   effector: Effector | null;

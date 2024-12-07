@@ -1,13 +1,15 @@
 import { headersToEntries } from "./index";
 import type { NEvent, Nucleus } from "../nucleus";
+type N = ReturnType<typeof Nucleus>
 
 const triggerSubmit = (event: NEvent<any>) => ({
   emit: [event.currentTarget.config.tag + "-submit"],
 });
 
-export const wrapFetchElement = <T extends ReturnType<typeof Nucleus<any>>>(
-  element: T
+export const wrapFetchElement = <T>(
+  _element: T
 ): T => {
+  const element = _element as N
   element
     .onPropChanged("eventsSubmit", ({ eventsSubmit }, { oldValue }) => ({
       ...(oldValue?.length

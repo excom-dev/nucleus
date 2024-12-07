@@ -12,10 +12,10 @@ import type {
   NEvent,
   PropChangedData,
   StateWrapper,
-  PartialState,
+  BaseState,
   CommonElementListenerSignatures,
   ChildPartialState,
-  PartialNative,
+  BaseNative,
 } from "./nucleus-types";
 
 interface DefaultCustomTypes {}
@@ -66,11 +66,11 @@ export const Nucleus = <
   type _CustomElement = NucleusElement & AllProps;
   type CustomElement = _CustomElement & EffectorProps;
 
-  // Attempting to improve type perf with _PartialNative & PartialState<AllProps>
-  // instead of PartialState<CustomElement>
-  type _PartialState = PartialNative & PartialState<AllProps>;
-  type _BottomOfState = StateWrapper<_PartialState & ChildPartialState<AllProps>>;
-  type _StateWithoutListeners = _PartialState &
+  // Attempting to improve type perf with BaseNative & BaseState<AllProps>
+  // instead of BaseState<CustomElement>
+  type _BaseState = BaseNative & BaseState<AllProps>;
+  type _BottomOfState = StateWrapper<_BaseState & ChildPartialState<AllProps>>;
+  type _StateWithoutListeners = _BaseState &
     ChildPartialState<AllProps, _BottomOfState>;
   type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
   type TopLevelListeners = CommonElementListenerSignatures<
@@ -108,6 +108,7 @@ export const Nucleus = <
     static MirrorElement: MirrorElement;
     static Props: EffectorProps;
     static PropEnum: PropEnum;
+    static TopLevelListeners: TopLevelListeners;
     static CurrentTargetEventEffector: CurrentTargetEventEffector;
     static TargetEventEffector: TargetEventEffector;
     // Actual properties
