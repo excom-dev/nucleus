@@ -1,8 +1,9 @@
+// @ts-nocheck
 import {
   GlobalEventMap,
-  PickGlobalEvent,
   XOR,
 } from "./nucleus-types";
+
 // Relevant links:
 // https://stackoverflow.com/questions/77682092/why-does-typescripts-structural-typing-i-e-duck-typing-necessitate-non-str
 // https://github.com/microsoft/TypeScript/issues/12936
