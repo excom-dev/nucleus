@@ -1,7 +1,7 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { resolveTemplate } from "../../common";
 
-export const InertContent = Nuke({
+export const InertContent = Nucleus({
   tag: "inert-content",
   props: {
     templateRef: "string",
@@ -48,7 +48,7 @@ export const InertContent = Nuke({
     const template = self.templateRef
       ? await resolveTemplate(self.templateRef)
       : self.querySelector("template")?.content;
-    const content = template?.cloneNode?.(true) as HTMLTemplateElement;
+    const content = (template as HTMLTemplateElement)?.cloneNode?.(true);
     if (content) {
       return {
         appendChild: [content],
@@ -67,11 +67,11 @@ export const InertContent = Nuke({
     }
   })
   .onPropUnset("active", (self) => {
-    const content = self.querySelector(":not(template)");
-    if (content) {
-      return {
-        removeChild: [content],
-      };
+    const content = self.querySelectorAll(":scope > :not(template)");
+    if (content?.length) {
+      return [...content].map((node) => ({
+        removeChild: [node],
+      }));
     }
   })
 
@@ -136,7 +136,11 @@ function visibilityCb(element, entry) {
   // console.log(entry);
   const isVisible = elementIsVisible(element);
   if (isVisible && entry.isIntersecting && !element.active && element.lazyLoad)
-    element.active = true
-  else if ((!isVisible || !entry.isIntersecting) && element.active && element.lazyUnload)
-    element.active = false
+    element.active = true;
+  else if (
+    (!isVisible || !entry.isIntersecting) &&
+    element.active &&
+    element.lazyUnload
+  )
+    element.active = false;
 }

@@ -7,7 +7,7 @@ import type {
   QuarkOptions,
 } from "./types";
 import { resolveVariable } from "./variables";
-import hash from "object-hash";
+import hashObject from "object-hash";
 import {
   isPrimitive,
   resolveTemplate,
@@ -43,7 +43,10 @@ const REGEXES = {
     return "\\$([a-z0-9A-Z]*)\\.?(.*)?";
   },
   ITERATE() {
-    return `(?:(iterate)\\("(.*)",.(.*)\\))|(?:(dangerousHtml)\\((.*)\\))`;
+    return `(?:(iterate)\\("(.*)",.(.*)\\))`;
+  },
+  DANGEROUS_HTML() {
+    return `(?:(dangerousHtml)\\((.*)\\))`;
   },
 };
 
@@ -108,7 +111,13 @@ const resolveExpression = ({
         )}} = this; return(${script})`
       ).bind(scope)();
     } catch (error) {
-      console.error("Quark: resolveExpression error", element, script, [error], [scope]);
+      console.error(
+        "Quark: resolveExpression error",
+        element,
+        script,
+        [error],
+        [scope]
+      );
     }
   };
   return scopedEval(
@@ -121,66 +130,13 @@ const resolveExpression = ({
   );
 };
 
-const renderChildren = async ({
-  element,
-  rendererMatch,
-  options,
-}: ContextValue & { rendererMatch: string[] }) => {
-  const matched = rendererMatch.slice(1);
-  const [fnName] = matched;
-  if (fnName === "iterate") {
-    const [_, templateRef, variable] = matched;
-    const templateHtml = await resolveTemplate(templateRef);
-    const dataArray = resolveExpression({
-      element,
-      options,
-      newVal: variable,
-    }) as any[];
-    if (dataArray) {
-      const oldHash = element.getAttribute("quark-data-hash") || "";
-      const newHash = hash(dataArray);
-      if (oldHash !== newHash) {
-        const children = dataArray
-          .map((data, index) => {
-            const item = (templateHtml.cloneNode(true) as HTMLElement)
-              ?.children?.[0] as QuarkHtmlElement;
-            item.__quark_item = data;
-            item.__quark_index = index;
-            return item;
-          })
-          .filter(Boolean);
-        // TODO: diff?
-        // const newValStr = `<div class="_iterator">${children
-        //   .map((c) => c.outerHTML)
-        //   .join("")}</div>`;
-        // const oldValStr = `<div class="_iterator">${el.innerHTML}</div>`;
-        // const diff = dd.diff(oldValStr, newValStr);
-        // console.log("diff", el, diff);
-        // if (diff) {
-        //   dd.apply(el, diff);
-        //   Array.from(el.children).forEach((node, i) => {
-        //     if (node) {
-        //       // @ts-ignore
-        //       node.__quark_item = dataArray[i];
-        //     }
-        //   });
-        // }
-        // TODO move this mutation up caller chain? To keep this function immutable?
-        element.setAttribute("quark-data-hash", newHash);
-        return children;
-      }
-    } else {
-      // TODO what to do when variable is not found?
-      return [];
-    }
-  } else if (fnName === "dangerousHtml") {
-    const [_, variable] = matched;
-    return resolveExpression({
-      element,
-      options,
-      newVal: variable,
-    });
-  }
+const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
+  const newChild = (templateHtml.cloneNode(true) as HTMLElement)
+    ?.children?.[0] as QuarkHtmlElement;
+  newChild.__quark_index = index;
+  newChild.__quark_item = obj;
+  newChild.__quark_hash = newHash;
+  return newChild;
 };
 
 export const VALUE_RESOLVERS = {
@@ -218,46 +174,114 @@ export const VALUE_RESOLVERS = {
     newVal,
     options,
   }: ContextValue) {
-    const rendererMatch = Array.from(
+    const iterateMatch = Array.from(
       newVal.matchAll(new RegExp(REGEXES.ITERATE(), "g"))
     )?.[0]?.filter(Boolean);
-    if (rendererMatch) {
-      const result = await renderChildren({
+    if (iterateMatch) {
+      const matched = iterateMatch.slice(1);
+      // TODO: hack
+      let [_, templateRef, variable] = matched;
+      if (!variable) {
+        variable = templateRef;
+        templateRef = null;
+      }
+      // END hack
+      const templateHtml = await resolveTemplate(
+        templateRef || ":scope > template",
+        templateRef ? element.getRootNode() : element
+      );
+      const result = resolveExpression({
         element,
-        plain,
-        hash,
-        key,
-        value,
-        isNull,
-        oldVal,
-        newVal,
         options,
-        rendererMatch,
-      });
-      if (isPrimitive(typeof result)) {
-        element.innerText = result;
-      } else if (Array.isArray(result)) {
-        element.replaceChildren(...result);
+        newVal: variable,
+      }) as any[];
+      if (Array.isArray(result)) {
+        element.setAttribute("q-iterate", "");
+        const hasTemplateChild =
+          element.children?.[0] instanceof HTMLTemplateElement;
+        const existingChildren = hasTemplateChild
+          ? [...element.children].slice(1)
+          : [...element.children];
         if (result.length) {
-          element.dispatchEvent(
-            new CustomEvent("quark-render", { bubbles: true })
-          );
+          const newElements = [];
+          result.forEach((obj, index) => {
+            const existingChild = existingChildren[index];
+            const newHash = hashObject(obj);
+            if (existingChild) {
+              if (
+                newHash !== (existingChild as QuarkHtmlElement).__quark_hash
+              ) {
+                const newChild = buildNewChild(
+                  templateHtml,
+                  index,
+                  obj,
+                  newHash
+                );
+                existingChild.replaceWith(newChild);
+                newElements.push(newChild);
+              }
+              // else do nothing, since object is the same
+            } else {
+              const newChild = buildNewChild(templateHtml, index, obj, newHash);
+              element.appendChild(newChild);
+              newElements.push(newChild);
+            }
+          });
+          if (result.length < existingChildren.length) {
+            existingChildren.slice(result.length).forEach((el) => {
+              el.remove();
+            });
+          }
+          if (result.length === newElements.length) {
+            // if all items changed, emit render event on parent
+            element.dispatchEvent(
+              new CustomEvent("quark-render", {
+                bubbles: true,
+              })
+            );
+          } else {
+            // else if not all items changed, emit render event on each changed item
+            newElements.forEach((el) => {
+              el.dispatchEvent(
+                new CustomEvent("quark-render", {
+                  bubbles: true,
+                })
+              );
+            });
+          }
+        } else {
+          element.replaceChildren();
         }
       }
     } else {
-      // console.log("painting html", el, key, value);
-      const result = await this.text({
-        element,
-        plain,
-        hash,
-        key,
-        value,
-        isNull,
-        oldVal,
-        newVal,
-        options,
-      });
-      element.textContent = result;
+      const dangerousMatch = Array.from(
+        newVal.matchAll(new RegExp(REGEXES.DANGEROUS_HTML(), "g"))
+      )?.[0]?.filter(Boolean);
+      if (dangerousMatch) {
+        const matched = dangerousMatch.slice(1);
+        const [_, variable] = matched;
+        const result = resolveExpression({
+          element,
+          options,
+          newVal: variable,
+        });
+        if (isPrimitive(typeof result)) {
+          element.innerHTML = result;
+        }
+      } else {
+        const result = await this.text({
+          element,
+          plain,
+          hash,
+          key,
+          value,
+          isNull,
+          oldVal,
+          newVal,
+          options,
+        });
+        element.textContent = result;
+      }
     }
   },
 };

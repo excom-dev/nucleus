@@ -50,10 +50,10 @@ export const resolveVariable = ({
     none: () => null,
     find: () => (arr: Record<string, any>[], field: string, value: any) => arr.find(a => a?.[field] === value),
     item: () =>
-      (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
+      (element.closest("[q-iterate] > *") as QuarkHtmlElement)
         ?.__quark_item,
     index: () =>
-      (element.closest("[quark-data-hash] > *") as QuarkHtmlElement)
+      (element.closest("[q-iterate] > *") as QuarkHtmlElement)
         ?.__quark_index,
     log: () => (...args) => console.log(...args),
     error: () => (...args) => console.error(...args),

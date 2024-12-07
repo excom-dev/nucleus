@@ -1,4 +1,4 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import Quark, { Vars, QuarkOptions } from "../../quark";
 // import { resolveModuleReference } from "../../utils";
 
@@ -21,7 +21,7 @@ const resolveModuleReference = async (ref: string) =>
 const resolveSrcReference = async (ref: string) =>
   await (await fetch(ref)).text();
 
-export const QuarkSheet = Nuke({
+export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
     src: "string",

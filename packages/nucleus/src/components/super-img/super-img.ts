@@ -1,6 +1,8 @@
-import { Nuke, ReturnState, NEvent } from "../../nucleus";
+import {
+  Nucleus,
+} from "../../nucleus";
 
-export const SuperImg = Nuke({
+export const SuperImg = Nucleus({
   tag: "super-img",
   props: {
     src: "string",
@@ -16,11 +18,31 @@ export const SuperImg = Nuke({
     props: ["src", "alt", "loading"],
   },
 })
-  .onConnected(() => ({
+  .onConnected((self) => ({
     mirror: {
       addListeners: [
-        ["error", errorHandler],
-        ["load", successHandler],
+        [
+          "error",
+          ({ currentTarget, message }) => {
+            return {
+              mirror: {
+                src:
+                  self.fallback && currentTarget?.src !== self.fallback
+                    ? self.fallback
+                    : currentTarget?.src,
+              },
+              isLoading: false,
+              error: message,
+            };
+          },
+        ],
+        [
+          "load",
+          () => ({
+            isLoading: false,
+            success: true,
+          }),
+        ],
       ],
     },
   }))
@@ -29,29 +51,3 @@ export const SuperImg = Nuke({
     error: null,
     isLoading: true,
   }));
-
-type CE = ReturnType<typeof SuperImg.create>;
-
-function successHandler(_: NEvent): ReturnState<CE> {
-  return {
-    isLoading: false,
-    success: true,
-  };
-}
-
-function errorHandler({
-  currentTarget,
-  message,
-}: NEvent<HTMLImageElement, any, ErrorEvent>): ReturnState<CE> {
-  const parentElement = currentTarget.parentElement as CE;
-  return {
-    mirror: {
-      src:
-        parentElement.fallback && currentTarget?.src !== parentElement.fallback
-          ? parentElement.fallback
-          : currentTarget?.src,
-    },
-    isLoading: false,
-    error: message,
-  };
-}

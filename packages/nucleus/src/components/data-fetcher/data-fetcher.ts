@@ -1,8 +1,8 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import { wrapFetchElement, deepMerge } from "../../common";
 
 export const DataFetcher = wrapFetchElement(
-  Nuke({
+  Nucleus({
     tag: "data-fetcher",
     props: {
       // user-controlled
@@ -14,6 +14,7 @@ export const DataFetcher = wrapFetchElement(
       fetchCredentials: "string",
       navigateSuccess: "string",
       navigateError: "string",
+      eventsSubmit: "tokens",
 
       // exposed state
       success: "boolean",

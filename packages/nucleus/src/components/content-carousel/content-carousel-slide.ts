@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const ContentCarouselSlide = Nuke({
+export const ContentCarouselSlide = Nucleus({
   tag: "content-carousel-slide",
   props: {
     active: "boolean",

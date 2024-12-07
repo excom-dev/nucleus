@@ -1,12 +1,12 @@
-import { Nuke, NEvent, ReturnState } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 // TODO swap this library to something lighter.
 import {
-  templateParser,
-  templateFormatter,
-  parseDigit,
   format as formatInput,
+  parseDigit,
   parse as parseInput,
+  templateFormatter,
+  templateParser,
 } from "input-format";
 
 const formatValue = (
@@ -48,7 +48,7 @@ const INPUT_PROPS = {
   align: "string",
 } as const;
 
-export const SuperInput = Nuke({
+export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
     hasValue: "boolean",
@@ -69,6 +69,7 @@ export const SuperInput = Nuke({
   .onPropChanged(
     "format",
     ({ mirror, format }, { oldValue }) =>
+      // @ts-ignore
       mirror?.value && {
         mirror: {
           value: formatValue(mirror.value, -1, format || "", oldValue),
@@ -91,11 +92,11 @@ export const SuperInput = Nuke({
     },
   }));
 
-type CE = ReturnType<typeof SuperInput.create>;
+
 
 function handleBeforeInput(
-  e: NEvent<CE, HTMLInputElement, InputEvent>
-): ReturnState<CE> {
+  e: any
+): any {
   const { currentTarget, target } = e;
   const val = target.value + (e.data || "");
   if (currentTarget.format && val && val.length > target.value.length) {
@@ -111,15 +112,15 @@ function handleBeforeInput(
 
 function handleInvalid({
   target,
-}: NEvent<any, HTMLInputElement, InputEvent>): ReturnState<CE> {
-  const ce = target.closest("super-input") as CE;
+}: any): any {
+  const ce = target.closest("super-input") as any;
   return ce.invalidMessage && {
     mirror: {
       setCustomValidity: [ce.invalidMessage],
     },
   };
 }
-function handleValid(): ReturnState<CE> {
+function handleValid(): any {
   return {
     mirror: {
       setCustomValidity: [""],

@@ -1,9 +1,11 @@
 import { resolveTemplate } from "./index";
-import type { Nuke } from "../nucleus";
+import type { Nucleus } from "../nucleus";
+type N = ReturnType<typeof Nucleus>
 
-export const wrapTemplateElement = <T extends ReturnType<typeof Nuke<any>>>(
-  element: T
+export const wrapTemplateElement = <T>(
+  _element: T
 ): T => {
+  const element = _element as N
   element
     .onPropSet("loading", async ({ templateRef }) => ({
       templatePromise: resolveTemplate(templateRef!),

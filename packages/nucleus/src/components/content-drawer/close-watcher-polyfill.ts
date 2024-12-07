@@ -1,16 +1,15 @@
 const closeWatcherStack = [];
-
-window.CloseWatcher = window.CloseWatcher || class CloseWatcher extends EventTarget {
+class CloseWatcher extends EventTarget {
   #isActive = true;
   #firingCancelEvent = false;
   #oncancelHandler = null;
   #oncloseHandler = null;
 
-  constructor({ signal } = {}) {
+  constructor({ signal }: { signal?: AbortSignal } = {}) {
     super();
     // We can't do the user activation checking. So sometimes in the real CloseWatcher,
     // it would be grouped with previous watchers, but we don't.
-    
+
     if (signal) {
       if (signal.aborted) {
         this.#isActive = false;
@@ -25,14 +24,14 @@ window.CloseWatcher = window.CloseWatcher || class CloseWatcher extends EventTar
   destroy() {
     this.#deactivate();
   }
-  
+
   close() {
     if (!this.#isActive || !document.defaultView) {
       return;
     }
 
     this.dispatchEvent(new Event("close"));
-    
+
     this.#deactivate();
   }
 
@@ -48,7 +47,9 @@ window.CloseWatcher = window.CloseWatcher || class CloseWatcher extends EventTar
     // event would get skipped, but in the polyfill, we always fire it.
 
     this.#firingCancelEvent = true;
-    const shouldContinue = this.dispatchEvent(new Event("cancel", { cancelable: true }));
+    const shouldContinue = this.dispatchEvent(
+      new Event("cancel", { cancelable: true })
+    );
     this.#firingCancelEvent = false;
     if (!shouldContinue) {
       return;
@@ -97,11 +98,11 @@ window.CloseWatcher = window.CloseWatcher || class CloseWatcher extends EventTar
     this.#oncloseHandler = handler;
     this.addEventListener("close", this.#oncloseHandler);
   }
-};
+}
 
 // We only listen for Escape keydowns as close signals. The polyfill doesn't listen for anything
 // else, like Android back button presses.
-document.addEventListener("keydown", e => {
+document.addEventListener("keydown", (e) => {
   if (!e.isTrusted) {
     // Not an actual user-triggered keydown.
     return;
@@ -111,6 +112,7 @@ document.addEventListener("keydown", e => {
     return;
   }
 
+  // @ts-ignore
   const closeWatcher = closeWatcherStack.at(-1);
   if (!closeWatcher) {
     return;
@@ -120,7 +122,7 @@ document.addEventListener("keydown", e => {
   // to queue a task. (queueMicrotask() won't work because the microtask queue is emptied in between
   // each event listener, for browser-triggered events).
   setTimeout(() => {
-    if (e.defaultPrevented) { 
+    if (e.defaultPrevented) {
       // Don't deliver to the CloseWatcher; some other listener canceled the event.
       return;
     }
@@ -128,3 +130,5 @@ document.addEventListener("keydown", e => {
     closeWatcher.requestClose();
   }, 0);
 });
+
+export default CloseWatcher;

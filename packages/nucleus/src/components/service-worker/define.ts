@@ -5,14 +5,11 @@ ServiceWorker.define();
 export { ServiceWorker };
 
 declare global {
-    type HTMLServiceWorkerElement = ReturnType<
-      (typeof ServiceWorker)["create"]
-    >;
-    interface Window {
-      HTMLServiceWorkerElement: HTMLServiceWorkerElement;
-    }
-    interface HTMLElementTagNameMap {
-      "service-worker": HTMLServiceWorkerElement;
-    }
+  type HTMLServiceWorkerElement = typeof ServiceWorker.Element;
+  interface Window {
+    HTMLServiceWorkerElement: HTMLServiceWorkerElement;
   }
-  
+  interface HTMLElementTagNameMap {
+    "service-worker": HTMLServiceWorkerElement;
+  }
+}

@@ -1,4 +1,6 @@
-import type { Nucleus } from "./nucleus";
+import type NucleusElement from "./nucleus-element";
+
+// export type NucleusElement = NucleusInternalConstructor["Element"];
 
 export interface PropChangedData {
   name: string;
@@ -6,285 +8,277 @@ export interface PropChangedData {
   newValue: any;
 }
 
-// type NonNullableKeys<T extends object, K extends keyof T> = NonNullable<
-//   Pick<T, K>
-// > &
-//   Omit<T, K>;
-
-// type RemoveNullFromValueUnion<T extends object, K extends keyof T> =
-//   (Pick<T, K> & Omit<T, K>) extends
-//   infer O ? { [P in keyof O]: Exclude<O[P], null> } : never;
-// type RemoveNullFromValueUnion<T extends object, K extends keyof T> = {
-//   [Key in keyof T]: T[Key];
-// } & { [Key in K]: Exclude<T[Key], null> };
-// type RequireKeys<T extends object, K extends keyof T> =
-//   Required<Pick<T, K>> & Omit<T, K>;
-
-// type StateToFns<CE extends Nucleus> = {
-//   -readonly [Key in keyof Nucleus]: PropTypeMap<CE>[Props[Key]];
-// };
-
-// type FunctionsFromUnion = Extract<string | number | (() => void), Function>;
-// type OmitNever<T> = { [K in keyof T as T[K] extends never ? never : K]: T[K] };
 type Fn = (...args: any) => any;
 
-export type TCommonElement<El = HTMLElement> = {
-  addListener(
+export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
+  ? HTMLElementTagNameMap[Tag]
+  : HTMLElement;
+
+export type PickMirrorTag<Conf extends Config> =
+  Conf["mirror"] extends ConfigMirror
+    ? PickGlobalElement<Conf["mirror"]["tag"]>
+    : never;
+
+export type GuaranteedFields<T> = {
+  [P in keyof T]: NonNullable<T[P]>;
+};
+
+export type GuaranteedField<T, K extends keyof T> = T &
+  GuaranteedFields<Pick<T, K>>;
+
+export type NullFields<T> = {
+  [P in keyof T]: null;
+};
+export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
+
+export type NEvent<
+  CT = unknown,
+  T = unknown,
+  E extends Event = CustomEvent
+> = Omit<E, "currentTarget" | "target"> & {
+  currentTarget: CT;
+  target: T;
+};
+
+export type EventListenerArgs<Fn = EventListener> = [
+  string,
+  // TODO type as EventListener | Effector
+  Fn,
+  AddEventListenerOptions?
+];
+
+export type SetEventListenerEntry<Fn = EventListener> = [
+  string,
+  // TODO type as EventListener | Effector
+  Fn,
+  boolean,
+  AddEventListenerOptions?
+];
+
+export type NCustomEventInit<CE> = CustomEventInit & {
+  target?: CE;
+};
+
+export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
+
+export type GlobalEventMap = GlobalEventHandlersEventMap &
+  WindowEventHandlersEventMap &
+  ElementEventMap;
+export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
+  ? GlobalEventMap[EventName]
+  : CustomEvent;
+
+export type ListenerArgs<
+  El,
+  RS,
+  EventName extends keyof GlobalEventMap | string
+> = [
+  EventName,
+  // TODO type as EventListener | Effector
+  Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+  AddEventListenerOptions?
+];
+
+export interface TCommonElementListeners<El, RS> {
+  addListener<EventName extends keyof GlobalEventMap | string>(
     // TODO use NEvent instead of EventListener args
-    ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
-    >
+    name: EventName,
+    // TODO type as EventListener | Effector
+    listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+    opts?: AddEventListenerOptions
   ): void;
   removeListener(
-    ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
-    >
+    // Just passing Function here, since declaring anything more
+    // specific seems to be unnecessary
+    ...args: [string, Function]
   ): void;
-  addListeners(
-    ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
-    >[]
+  addListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      AddEventListenerOptions?
+    ][]
   ): void;
-  removeListeners(
-    ...args: EventListenerArgs<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
-    >[]
+  removeListeners(...args: [string, Function][]): void;
+  toggleListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      boolean,
+      AddEventListenerOptions?
+    ]
   ): void;
-  toggleListeners(
-    ...args: SetEventListenerEntry<
-      FunctionalMutator<El, [NEvent<El, unknown, CustomEvent>]>
-    >[]
-  ): void;
+}
+interface TCommonElementOther<El> {
   removeAllListeners(): void;
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
-  emit(...args: EmitArgs): CustomEvent;
-};
+  emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
+  emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
+}
+export interface TCommonElement<El, RS>
+  extends TCommonElementListeners<El, RS>,
+    TCommonElementOther<El> {}
+export type CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
+  [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
+    TCommonElementListeners<El, RS>[Key]
+  >;
+}>;
+export type CommonElementOtherSignatures<El = unknown> = Partial<{
+  [Key in keyof TCommonElementOther<El>]?: Parameters<
+    TCommonElementOther<El>[Key]
+  >;
+}>;
 
-type NativeElementFnSignatures<El = Nucleus> = {
+type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends Fn ? Key : never]: El[Key] extends Fn
     ? Parameters<El[Key]>
     : never;
 };
 
-// TODO bring back event listener typing from inside
-// type CommonElementFnSignatures<El = Nucleus> = {
-//   [Key in keyof TCommonElement]: TCommonElement<El>[Key] extends Fn
-//     ? Parameters<TCommonElement<El>[Key]>
-//     : never;
-// };
-type CommonElementFnSignatures<El = Nucleus> = {
-  [Key in keyof TCommonElement]: any;
-};
-
-export interface ElementMap {
-  default: HTMLElement;
-  summary: HTMLElement;
-  input: HTMLInputElement;
-  form: HTMLFormElement;
-  button: HTMLButtonElement;
-  select: HTMLSelectElement;
-  option: HTMLOptionElement;
-  label: HTMLLabelElement;
-  textarea: HTMLTextAreaElement;
-  progress: HTMLProgressElement;
-  meter: HTMLMeterElement;
-  output: HTMLOutputElement;
-  fieldset: HTMLFieldSetElement;
-  legend: HTMLLegendElement;
-  details: HTMLDetailsElement;
-  dialog: HTMLDialogElement;
-  menu: HTMLMenuElement;
-  optgroup: HTMLOptGroupElement;
-  datalist: HTMLDataListElement;
-  time: HTMLTimeElement;
-  track: HTMLTrackElement;
-  source: HTMLSourceElement;
-  audio: HTMLAudioElement;
-  video: HTMLVideoElement;
-  img: HTMLImageElement;
-  iframe: HTMLIFrameElement;
-  embed: HTMLEmbedElement;
-  object: HTMLObjectElement;
-  param: HTMLParamElement;
-  area: HTMLAreaElement;
-  map: HTMLMapElement;
-  canvas: HTMLCanvasElement;
-  script: HTMLScriptElement;
-  style: HTMLStyleElement;
-  link: HTMLLinkElement;
-  meta: HTMLMetaElement;
-  base: HTMLBaseElement;
-  title: HTMLTitleElement;
-  head: HTMLHeadElement;
-  body: HTMLBodyElement;
-  html: HTMLHtmlElement;
-}
-
-export type NukeProperty<MirrorTag extends keyof ElementMap = "default"> = {
+export type NucleusProperty = {
   // root?: Partial<CE>;
   style?: Partial<CSSStyleDeclaration>;
-  mirror?: ElementMap[MirrorTag] | ReturnSubSubState<ElementMap[MirrorTag]>;
 };
 
-export type HelperNucleusMirrorTag<Conf extends Config> =
-  Conf["mirror"] extends ConfigMirror
-    ? Conf["mirror"]["tag"] extends keyof ElementMap
-      ? Conf["mirror"]["tag"]
-      : "default"
-    : "default";
 
-export type HelperMirrorTag<CustomElement = Nucleus> =
-  CustomElement extends Nucleus
-    ? HelperNucleusMirrorTag<CustomElement["config"]>
-    : "default";
+// type UnionKeys<T> = T extends T? keyof T : never;
+// type StrictUnionHelper<T, TAll> = T extends T? T & Partial<Record<Exclude<UnionKeys<TAll>, keyof T>, undefined>> : never;
+// export type StrictUnion<T> = StrictUnionHelper<T, T>
 
-// export type AddPartialChildElements<CE extends HTMLElement> = {
-//   [Key in keyof CE]: CE[Key] extends HTMLElement
-//     ? SubState<CE[Key]> | null
-//     : CE[Key];
+// type ExactKeys<T1, T2> = Exclude<keyof T1, keyof T2> extends never
+//     ? T1
+//     : never
+// export type Exact<T, Shape> = T extends Shape
+//     ? ExactKeys<T, Shape>
+//     : never;
+// type Exact<A, B> = AreSame<A, B> extends true ? B : never;
+// export type Exact2<T, U extends T> = {
+//   [Key in keyof U]:
+//       Key extends keyof T
+//           ? U[Key] extends object
+//               ? Exact2<T[Key], U[Key]>
+//               : U[Key]
+//           : never
 // };
+export type Without<T, U> = { [P in Exclude<keyof T, keyof U>]?: never };
 
-// export type SubStateX<CE extends HTMLElement> = Partial<
-//   // HTMLElement & FunctionalElement properties
-//   Omit<
-//     // AddPartialChildElements<>
-//     CE,
-//     keyof CommonElementFnSignatures | keyof NukeProperty<CE>
-//   > &
-//     // Nucleus & HTMLElement properties
-//     Omit<CommonElementFnSignatures, keyof NukeProperty<CE>> &
-//     // Special properties with divergent logic
-//     NukeProperty<CE>
-// >;
+export type SkipUnknown<T, U> = unknown extends T ? never : U;
 
-export type SubSubState<ForElement = HTMLElement> = Partial<
-  /*
-    e.g. if "form" mirror:
-    { mirror: { submit: [] } }
-    submit signature needs to be removed from element and replaced with array-ized signature
-  */
-  Omit<ForElement, keyof NativeElementFnSignatures<ForElement>> &
-    NativeElementFnSignatures<ForElement> &
-    CommonElementFnSignatures<ForElement>
->;
-export type PossibleSubSubState<ForElement> =
-  | SubSubState<ForElement>
-  | undefined
-  | false
-  | null
-  | void
-  | string
-  | number;
-export type ReturnSubSubState<ForElement = HTMLElement> =
-  | PossibleSubSubState<ForElement>
-  | Promise<PossibleSubSubState<ForElement>>;
-// & {
-//   // if the property is an HTMLElement, it can be a SubState or null
-//   [Key in keyof CE]?: Key extends keyof CommonElementFnSignatures
-//     ? CommonElementFnSignatures[Key]
-//     : // all other properties, pull from the element itself
-//       CE[Key];
-// };
+export type XOR<
+  A,
+  B,
+  C = unknown,
+  D = unknown,
+  E = unknown,
+  F = unknown,
+  G = unknown,
+  H = unknown,
+  I = unknown,
+  J = unknown,
+  K = unknown,
+> =
+  | (Without<B & C & D & E & F & G & H & I & J & K, A> & A)
+  | (Without<A & C & D & E & F & G & H & I & J & K, B> & B)
+  | SkipUnknown<C, Without<A & B & D & E & F & G & H & I & J & K, C> & C>
+  | SkipUnknown<D, Without<A & B & C & E & F & G & H & I & J & K, D> & D>
+  | SkipUnknown<E, Without<A & B & C & D & F & G & H & I & J & K, E> & E>
+  | SkipUnknown<F, Without<A & B & C & D & E & G & H & I & J & K, F> & F>
+  | SkipUnknown<G, Without<A & B & C & D & E & F & H & I & J & K, G> & G>
+  | SkipUnknown<H, Without<A & B & C & D & E & F & G & I & J & K, H> & H>
+  | SkipUnknown<I, Without<A & B & C & D & E & F & G & H & J & K, I> & I>
+  | SkipUnknown<J, Without<A & B & C & D & E & F & G & H & I & K, J> & J>
+  | SkipUnknown<K, Without<A & B & C & D & E & F & G & H & I & J, K> & K>;
 
-export type SubState<CE = Nucleus> = Partial<CommonElementFnSignatures<CE>> & {
-  mirror?: NukeProperty<HelperMirrorTag<CE>>["mirror"];
-} & {
-  // if the property is a property defined by nuke
-  [Key in keyof CE]?: Key extends keyof NukeProperty
-    ? NukeProperty<HelperMirrorTag<CE>>[Key]
-    : // if the property is of type HTMLElement, it can be a HTMLElement, SubState, or null
-    CE[Key] extends HTMLElement
-    ? HTMLElement | SubSubState | null
+
+// BaseState
+export type BaseState<El> = CommonElementOtherSignatures<El> & {
+  // short circuit if the property is never
+  [Key in keyof El as El[Key] extends never | HTMLElement
+    ? never
+    : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
+    ? NucleusProperty[Key]
     : // if the property is a function on the element itself
-    Key extends keyof NativeElementFnSignatures<CE>
-    ? NativeElementFnSignatures<CE>[Key]
+    Key extends keyof NativeElementFnSignatures<El>
+    ? NativeElementFnSignatures<El>[Key]
     : // all other properties, pull from the element itself
-      CE[Key];
+      El[Key];
 };
 
-// export type SubState<CE extends Nucleus> = (_SubState<CE> & Partial<Record<string, UnrecognizedKey>>) | _SubState<CE>;
+export type ChildPartialState<CE, BottomOfState = never> = {
+  [Key in keyof CE as CE[Key] extends HTMLElement
+    ? Key
+    : never]?: CE[Key] extends HTMLElement
+    ?
+    XOR<CE[Key], StateWrapper<
+            BaseState<CE[Key]> & BottomOfState extends never
+              ? {}
+              : CommonElementListenerSignatures<CE[Key], BottomOfState>
+          >>
+    : never;
+};
 
-export type PossibleSubState<CE = Nucleus> =
-  | SubState<CE>
+// WRAPPERS
+export type NonStateTypes<S> =
+  | S
   | undefined
   | false
   | null
   | void
   | string
   | number;
+export type StateWrapper<RS = {}, Wrapped = NonStateTypes<RS>> =
+  | Wrapped
+  | Array<Wrapped>
+  | Array<Promise<Wrapped>>
+  | Promise<Wrapped>
+  | Promise<Array<Wrapped>>;
 
-export type ReturnState<CE = Nucleus> =
-  | PossibleSubState<CE>
-  | Promise<PossibleSubState<CE>>;
-// TODO: type any as the instance (CE ?)
-export type LifecycleCb<CE = Nucleus> = (element: CE) => ReturnState<CE>;
-export type LifecycleCbs<CE = Nucleus> = LifecycleCb<CE>[];
-export type PropSetCb<CE = Nucleus> = (
-  element: CE,
-  changeData: PropChangedData
-) => ReturnState<CE>;
-export type PropSetCbs<CE = Nucleus> = PropSetCb<CE>[];
-export type PropSetCbsObj<CE = Nucleus> = Record<string, PropSetCbs<CE>>;
+export type ReturnState<
+  CustomElement extends NucleusElement,
+  _BaseState = BaseState<CustomElement>,
+  _ChildPartialState = ChildPartialState<CustomElement>,
+  _BottomOfState = StateWrapper<_BaseState & _ChildPartialState>,
+  _StateWithoutListeners = _BaseState &
+    ChildPartialState<CustomElement, _BottomOfState>,
+  RS = StateWrapper<
+    _StateWithoutListeners &
+      CommonElementListenerSignatures<CustomElement, _BottomOfState>
+  >
+> = RS;
 
-export type PropUnsetCb<CE = Nucleus> = (
-  element: CE,
-  changeData: PropChangedData
-) => ReturnState<CE>;
-export type PropUnsetCbs<CE = Nucleus> = PropUnsetCb<CE>[];
-export type PropUnsetCbsObj<CE = Nucleus> = Record<string, PropUnsetCbs<CE>>;
+export type BaseNative = BaseState<HTMLElement>;
 
-export type PropChangedCb<CE = Nucleus> = (
-  element: CE,
-  changeData: PropChangedData
-) => ReturnState<CE>;
-export type PropChangedCbs<CE = Nucleus> = PropChangedCb<CE>[];
-export type PropChangedCbsObj<CE = Nucleus> = Record<
-  string,
-  PropChangedCbs<CE>
->;
+// interface CustomFunction2<Args extends any[] = any[], R = any> {
+//   _effector: boolean;
+//   _effectorSrc: string;
+//   (...args: Args): R;
+// }
 
-export type PropCb<CE extends Nucleus> =
-  | PropSetCb<CE>
-  | PropUnsetCb<CE>
-  | PropChangedCb<CE>;
-export type PropCbs<CE extends Nucleus> =
-  | PropSetCbs<CE>
-  | PropUnsetCbs<CE>
-  | PropChangedCbs<CE>;
-export type PropCbsObj<CE extends Nucleus> =
-  | PropSetCbsObj<CE>
-  | PropUnsetCbsObj<CE>
-  | PropChangedCbsObj<CE>;
+// export interface CustomFunction<Args = any, R = any> extends Function {
+//   _effector: boolean;
+//   _effectorSrc: string;
+//   apply(this: Function, thisArg: any, argArray?: Args): R;
+//   call(this: Function, thisArg: any, ...argArray: Args[]): R;
+//   bind(this: Function, thisArg: any, ...argArray: Args[]): R;
+// }
 
-export type EventCb<CE extends Nucleus> = (
-  event: NEvent<CE>
-) => ReturnState<CE>;
-export type EventCbs<CE extends Nucleus> = EventCb<CE>[];
-export type EventCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
+export type Effector<RS = {}, Args extends Array<any> = any[]> = (
+  ...args: Args
+) => RS;
 
-export type EventDefaultCb<CE extends Nucleus> = (
-  event: NEvent<unknown, CE>
-) => ReturnState<CE>;
-export type EventDefaultCbs<CE extends Nucleus> = EventCb<CE>[];
-export type EventDefaultCbsObj<CE extends Nucleus> = Record<string, EventCbs<CE>>;
-
-type Noop = <T, U>(...args: T[]) => U;
-
-export type FunctionalMutator<
-  CE = Nucleus,
-  Args extends Parameters<Noop> = Parameters<Noop>
-> = (...args: Args) => ReturnState<CE>;
-
-// Nucleus Core
-export interface PropTypeMap<CE extends Nucleus> {
+// NucleusElement Core
+export interface PropTypeMap {
   string: string | null;
   number: number | null;
   boolean: boolean;
-  array: any[] | null;
   tokens: string[];
+  array: any[] | null;
   object: Record<string, any> | null;
-  element: ElementMap[HelperMirrorTag<CE>];
+  element: HTMLElement | null;
+  effector: Effector | null;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
@@ -293,7 +287,7 @@ export interface PropTypeMap<CE extends Nucleus> {
    */
 }
 
-export type PropConstructor = keyof PropTypeMap<Nucleus>;
+export type PropConstructor = keyof PropTypeMap;
 
 export interface PropConfig {
   type: PropConstructor;
@@ -309,7 +303,7 @@ export type Obj = Record<string, any>;
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
 
 export type ConfigMirror = {
-  tag: keyof ElementMap;
+  tag: keyof HTMLElementTagNameMap;
   // TODO make this typecheck props e.g. keyof Config["props"]
   props: string[];
 };
@@ -321,55 +315,6 @@ export interface Config {
   mirror?: ConfigMirror;
   definitionOpts?: ElementDefinitionOptions;
 }
-
-export type NEvent<CT = unknown, T = unknown, E extends Event = CustomEvent> = Omit<
-  E,
-  "currentTarget" | "target"
-> & {
-  currentTarget: CT;
-  target: T;
-};
-
-// TODO replace all instances of EventListener with NEventListener?
-export interface NEventListener<CE> {
-  (evt: NEvent<CE>): void;
-}
-
-// Args are
-// CE = CustomElement (required, always used for return type, used as custom element param by default)
-// E = Event (optional, defaults to CustomEvent where currentTarget is CE)
-export type NListener<
-  CE,
-  E extends NEvent<any, any, any> | null = null
-> = FunctionalMutator<
-  CE,
-  E extends null ? [NEvent<CE, unknown, CustomEvent>] : [E]
->;
-
-export interface NListeners<CE> {
-  [key: string]: NEventListener<CE>;
-}
-
-export type EventListenerArgs<Fn = EventListener> = [
-  string,
-  // TODO type as EventListener | FunctionalMutator
-  Fn,
-  AddEventListenerOptions?
-];
-
-export type SetEventListenerEntry<Fn = EventListener> = [
-  string,
-  // TODO type as EventListener | FunctionalMutator
-  Fn,
-  boolean,
-  AddEventListenerOptions?
-];
-
-export type NCustomEventInit<CE extends Nucleus> = CustomEventInit & {
-  target?: CE;
-};
-
-export type EmitArgs = [string, NCustomEventInit<Nucleus>?, EventListener?];
 
 export interface PromiseObj {
   promise?: Promise<any>;

@@ -1,8 +1,16 @@
+import { isPojo, tc } from "../common";
+import { CommonElement } from "./common-element";
 import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
+import type NucleusElement from "./nucleus-element";
+import { NucleusError } from "./nucleus-error";
+import type {
+  ReturnState,
+  Effector,
+  BaseState,
+} from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
 
 export const isNullish = (value: unknown): boolean =>
-  // @ts-ignore
   [null, undefined].includes(value);
 
 export const capitalize = (t: string = ""): string =>
@@ -32,21 +40,21 @@ export const attrToProp = (value: string | null, type: PropConstructor) => {
   }
 };
 
-export const propToAttr = (_value: unknown, type: PropConstructor) => {
+export const propToAttr = (value: unknown, type: PropConstructor) => {
   switch (type) {
     case "boolean":
-      return _value || typeof _value === "string" ? "" : null;
+      return value || typeof value === "string" ? "" : null;
     case "tokens":
-      if (Array.isArray(_value)) {
-        const value = _value.filter((v) => v !== "" && !isNullish(v)).join(" ");
-        return value ? value : null;
+      if (Array.isArray(value)) {
+        const v = value.filter((v) => v !== "" && !isNullish(v)).join(" ");
+        return v ? v : null;
       } else {
         return null;
       }
     case "number":
-      return isNullish(_value) ? null : _value + "";
+      return isNullish(value) ? null : value + "";
     case "string":
-      return isNullish(_value) ? null : _value;
+      return isNullish(value) ? null : value;
     // else remove attribute
     default:
       return null;
@@ -56,17 +64,17 @@ export const propToAttr = (_value: unknown, type: PropConstructor) => {
 export const setAttrFromProp = (
   element: HTMLElement,
   name: string,
-  _value: unknown,
+  propValue: unknown,
   type: PropConstructor
 ) => {
-  const value = propToAttr(_value, type);
-  const shouldRemove = isNullish(value);
+  const attrValue = propToAttr(propValue, type);
+  const shouldRemove = isNullish(attrValue);
   const oldVal = element.getAttribute(name);
   // condition might be overkill since this is being done in caller setProp
-  if (value !== oldVal) {
+  if (attrValue !== oldVal) {
     element[shouldRemove ? "removeAttribute" : "setAttribute"](
       name,
-      value as string
+      attrValue as string
     );
   }
 };
@@ -113,3 +121,224 @@ export const objToAttrs = (
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
+
+export const getLifecycleHandlers = (
+  obj: Record<string, any>,
+  name: string
+) => {
+  return obj[name] ?? [];
+};
+
+export const pushPropCallback = <T>(
+  obj: Record<string, any>,
+  _name: string | string[],
+  fn: T
+) => {
+  const names = Array.isArray(_name) ? _name : [_name];
+  names.forEach((name) => {
+    if (!obj[name]) {
+      obj[name] = [];
+    }
+    obj[name].push(fn);
+  });
+};
+
+export const splicePropCallback = (arr, fn) => {
+  const index = arr.indexOf(fn);
+  if (index !== -1) {
+    arr.splice(index, 1);
+  }
+};
+
+export const removePropCallback = (
+  obj: Record<string, any>,
+  _name: string | string[],
+  fn: any
+) => {
+  const names = Array.isArray(_name) ? _name : [_name];
+  names.forEach((name) => {
+    if (obj[name]) {
+      splicePropCallback(obj[name], fn);
+    }
+  });
+};
+
+export const invokeLifecycleHandlers = async <
+  CustomElement extends NucleusElement
+>({
+  element,
+  handlers,
+  args,
+  validator,
+}: {
+  element: CustomElement;
+  handlers: Function[];
+  args: unknown[];
+  validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
+}) => {
+  for (const fn of handlers) {
+    const result = fn.apply(element, args);
+    const stateMutation = (
+      result?.constructor.name === "Promise" ? await result : result
+    );
+    const mutations = Array.isArray(stateMutation)
+      ? stateMutation
+      : [stateMutation];
+    for (const _mutation of mutations) {
+      const mutation =
+        _mutation instanceof Promise ? await _mutation : _mutation;
+      if (mutation && typeof mutation === "object") {
+        if (!validator || validator.call(element, mutation, args)) {
+          processStateMutation(element, mutation);
+        }
+      }
+    }
+  }
+};
+
+export function effector<
+  El extends NucleusElement,
+  T extends Effector<ReturnState<El>>,
+  PreV extends (args: Parameters<T>) => boolean,
+  PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
+>(
+  el: El,
+  functionToWrap: T,
+  {
+    captureSrc = false,
+    preValidator = null,
+    postValidator = null,
+  }: { captureSrc?: boolean; preValidator?: PreV; postValidator?: PostV } = {
+    captureSrc: false,
+    preValidator: null,
+    postValidator: null,
+  }
+): (...args: Parameters<T>) => void {
+  const wrapper = async function (...args: Parameters<T>) {
+    if (!preValidator || preValidator.call(el, args)) {
+      invokeLifecycleHandlers({
+        element: el,
+        handlers: [functionToWrap],
+        args,
+        validator: postValidator,
+      });
+    }
+  };
+  // TODO also set src reference for named, non-effector functions?... and compare in common element?
+  if (captureSrc) {
+    wrapper._effectorSrc = functionToWrap.toString();
+  }
+  wrapper._effector = true;
+  return wrapper;
+}
+export const processStateMutation = <El extends NucleusElement>(
+  element: El,
+  props: Record<string, any>,
+  _parent?: El
+): void => {
+  if (isPojo(props)) {
+    Object.entries(props).forEach(([key, value]) => {
+      if (typeof key !== "string") {
+        throw new NucleusError(
+          `Cannot set property \`${key}\` on ${element.localName} - key must be a string.`
+        );
+      }
+      if (typeof CommonElement[key] === "function") {
+        if (["addListener", "addListeners", "toggleListeners"].includes(key)) {
+          CommonElement[key].apply(
+            element,
+            _parent ? [...value, { _parent }] : value
+          );
+        } else {
+          CommonElement[key].apply(element, value);
+        }
+      } else {
+        if (!(key in element)) {
+          throw new NucleusError(
+            `Cannot set property \`${key}\` on ${element.localName} - property does not exist.`
+          );
+        }
+        const propType = tc(
+          () => element?._n_?.subClass?.getPropConfig?.(key)?.type
+        );
+        if (
+          !key.startsWith("on") &&
+          propType === "function" &&
+          typeof value === "function"
+        ) {
+          // if effector
+          // TODO revisit effector
+          element[key] = effector(element, value);
+        } else if (
+          key.startsWith("on") &&
+          (typeof value === "function" || value === null)
+        ) {
+          // if listener property, e.g. element.onclick = () => {}
+          element[key] = value;
+        } else if (typeof element[key] === "function") {
+          // if function call
+          if (Array.isArray(value)) {
+            element[key](...value);
+          } else {
+            throw new NucleusError(`Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`);
+          }
+        } else if (key === "style") {
+          if (isPojo(value)) {
+            Object.entries(value).forEach(([k, v]) =>
+              (element[key] as CSSStyleDeclaration).setProperty(k, v.toString())
+            );
+          } else {
+            throw new NucleusError(`Cannot set property \`style\` on ${element.localName} - value must be an object.`);
+          }
+        } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
+          // if deep merge
+          // TODO revisit `root`
+          Object.assign(element[key], value);
+        } else if (key === "mirror" || propType === "element") {
+          // recurse if element
+          const promiseKey = key === "mirror" ? "mirror" : "element_" + key;
+          if (value?.nodeName) {
+            // if the element is being set
+            element[key] = value;
+            element._n_?.resolvePromise(promiseKey, value);
+          } else if (isPojo(value)) {
+            // if the element is being updated with pojo
+            if (element[key]?.nodeName) {
+              // if element exists
+              processStateMutation(element[key], value, element);
+            } else {
+              // if element doesn't exist yet, queue state mutation
+              // against it once promise is resolved
+              element._n_?.promises[promiseKey].promise?.then((el) => {
+                processStateMutation(el, value, element);
+              });
+            }
+          } else {
+            throw new NucleusError(
+              `Cannot set property \`${key}\` on ${element.localName} - value must be an element or an object.`
+            );
+          }
+        } else {
+          element[key] = value;
+        }
+      }
+    });
+  }
+};
+
+export const cloneCbStruct = <
+  T extends Function[],
+  R extends Record<string, Function[]>
+>(
+  o: T | R
+) => {
+  if (Array.isArray(o)) {
+    return [...o] as T;
+  } else {
+    const clone = {};
+    Object.entries(o).forEach(([key, value]) => {
+      clone[key] = [...value];
+    });
+    return clone as R;
+  }
+};

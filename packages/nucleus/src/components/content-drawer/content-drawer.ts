@@ -1,7 +1,7 @@
-import { Nuke, functionalMutator } from "../../nucleus";
-import "./close-watcher-polyfill.js";
+import { Nucleus } from "../../nucleus";
+import CloseWatcher from "./close-watcher-polyfill.js";
 
-export const ContentDrawer = Nuke({
+export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
     open: "boolean",
@@ -9,26 +9,24 @@ export const ContentDrawer = Nuke({
     isModal: "boolean",
     direction: "string",
     watcher: "object",
-    handleDocumentClick: "object",
-    handleClose: "object",
+    handleDocumentClick: "effector",
+    handleClose: "effector",
   },
-})
-  .onConstructed((el) => ({
-    handleDocumentClick: functionalMutator(el, (e: MouseEvent) => {
-      return (
-        el.open &&
-        e.target instanceof Node &&
-        !el.contains(e.target) && {
-          open: false,
-        }
-      );
-    }),
-    handleClose: functionalMutator(el, () => {
-      return {
-        open: false,
-      };
-    })
-  }))
+});
+
+type CustomElement = typeof ContentDrawer.CustomElement;
+
+ContentDrawer.onConstructed((self) => ({
+  handleDocumentClick: (e: MouseEvent) =>
+    self.open &&
+    e.target instanceof Node &&
+    !self.contains(e.target) && {
+      open: false,
+    },
+  handleClose: () => ({
+    open: false,
+  }),
+}))
   .onDisconnected(destroyWatchers)
   .onPropUnset("open", destroyWatchers)
   .onPropSet(
@@ -68,7 +66,11 @@ export const ContentDrawer = Nuke({
     };
   });
 
-function destroyWatchers({ watcher, handleClose, handleDocumentClick }) {
+function destroyWatchers({
+  watcher,
+  handleClose,
+  handleDocumentClick,
+}: CustomElement) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
   if (watcher) {

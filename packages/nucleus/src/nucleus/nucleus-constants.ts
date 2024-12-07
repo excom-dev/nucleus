@@ -6,5 +6,8 @@ export const PROPS_TO_DEEP_MERGE = [
 ]
 
 export const PROTECTED_PROP_NAMES = [
-    "root"
+    "root",
+    "mirror",
+    "NucleusInternal",
+    "_n_"
 ]

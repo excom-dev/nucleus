@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const DialogAnchor = Nuke({
+export const DialogAnchor = Nucleus({
   tag: "dialog-anchor",
   props: {
     targetRef: "string",

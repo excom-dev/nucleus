@@ -1,10 +1,14 @@
-import type { NEvent, TCommonElement } from "./nucleus-types";
-import { functionalMutator } from "./nuke-utils";
+import type { EventListenerArgs } from "./nucleus-types";
+import { effector } from "./nucleus-utils";
 
-type _TCommonElement = TCommonElement & {
-  _eventListeners: [string, EventListener, EventListenerOptions][];
-  _disconnectedEventListeners: [string, EventListener, EventListenerOptions][];
-  _customEventQueue?: any[];
+type MockCommonElement = {
+  // mocking _n_ for native elements
+  _n_: {
+    customEventQueue: CustomEvent[];
+    eventListeners: EventListenerArgs[];
+    disconnectedEventListeners: EventListenerArgs[];
+    isConnected: undefined;
+  };
   parentNode?: any;
   addEventListener: HTMLElement["addEventListener"];
   removeEventListener: HTMLElement["removeEventListener"];
@@ -19,27 +23,44 @@ const parseArgs = (_args: any[]) => {
   };
 };
 
-export const CommonElement: _TCommonElement = {
+const initNamespace = (element: MockCommonElement) => {
+  if (!element._n_) {
+    element._n_ = {
+      customEventQueue: [],
+      eventListeners: [],
+      disconnectedEventListeners: [],
+      isConnected: undefined,
+    };
+  }
+};
+
+export const CommonElement = {
   // Custom methods
   addListener(type, _fn, _opts = {}, meta = {}) {
+    const element = this as unknown as MockCommonElement;
+    initNamespace(element);
+
     // TODO clean up this inconsistent _parent args mess
+    // @ts-ignore
     const { _parent, ...opts } = _opts;
+    // @ts-ignore
     const parent = _parent || meta._parent;
-    const element = this as unknown as _TCommonElement;
-    if (!element._eventListeners) {
-      element._eventListeners = [];
+    if (!element._n_.eventListeners) {
+      element._n_.eventListeners = [];
     }
+    // @ts-ignore
     const fn = _fn._effector
       ? _fn
       : // meta.parent is for binding top-level element for returned effector object
-        functionalMutator(parent ?? element, _fn, { captureSrc: true });
+        effector(parent ?? element, _fn, { captureSrc: true });
     let sameInstance = false;
-    const existingListenerIndex = element._eventListeners.findIndex(
+    const existingListenerIndex = element._n_.eventListeners.findIndex(
       ([t, f]) => {
         sameInstance = f === fn;
         return (
           t === type &&
           (sameInstance ||
+            // @ts-ignore
             (fn._effectorSrc ? fn._effectorSrc === f._effectorSrc : false))
         );
       }
@@ -47,32 +68,40 @@ export const CommonElement: _TCommonElement = {
     if (existingListenerIndex < 0) {
       // if listener doesn't exist, add it
       element.addEventListener.apply(element, [type, fn, opts]);
-      element._eventListeners.push([type, fn, opts]);
+      // @ts-ignore
+      element._n_.eventListeners.push([type, fn, opts]);
     } else if (!sameInstance) {
       // replace listener if newer function with identical src is applied
-      const previousListener = element._eventListeners[existingListenerIndex];
+      const previousListener =
+        element._n_.eventListeners[existingListenerIndex];
       element.removeEventListener.apply(element, previousListener);
       element.addEventListener.apply(element, [type, fn, opts]);
-      element._eventListeners[existingListenerIndex] = [type, fn, opts];
+      // @ts-ignore
+      element._n_.eventListeners[existingListenerIndex] = [type, fn, opts];
     }
     // do nothing if same instance of listener already exists
   },
 
   removeListener(type, fn, opts = {}) {
-    const element = this as unknown as _TCommonElement;
+    const element = this as unknown as MockCommonElement;
+    initNamespace(element);
+
     element.removeEventListener.apply(element, [type, fn, opts]);
-    if (!element._eventListeners) {
-      element._eventListeners = [];
+    if (!element._n_.eventListeners) {
+      element._n_.eventListeners = [];
     }
-    element._eventListeners = element._eventListeners.filter(
+    element._n_.eventListeners = element._n_.eventListeners.filter(
       ([t, f]) => t === type && f === fn
     );
   },
 
   addListeners(..._args) {
+    const element = this as unknown as MockCommonElement;
+    initNamespace(element);
+
     const { args, meta } = parseArgs(_args);
     args.forEach(([type, listener, options]) =>
-      CommonElement.addListener.apply(this, [
+      CommonElement.addListener.apply(element, [
         type,
         listener,
         { ...(options || {}), ...(meta || {}) },
@@ -81,16 +110,24 @@ export const CommonElement: _TCommonElement = {
   },
 
   removeListeners(..._args) {
+    const element = this as unknown as MockCommonElement;
+    initNamespace(element);
+
     // meta is not used here
     const { args } = parseArgs(_args);
-    args.forEach((params) => CommonElement.removeListener.apply(this, params));
+    args.forEach((params) =>
+      CommonElement.removeListener.apply(element, params)
+    );
   },
 
   toggleListeners(..._args) {
+    const element = this as unknown as MockCommonElement;
+    initNamespace(element);
+
     const { args, meta } = parseArgs(_args);
     args.forEach(([type, listener, toggle, options]) => {
       const action = toggle ? "addListener" : "removeListener";
-      CommonElement[action].apply(this, [
+      CommonElement[action].apply(element, [
         type,
         listener,
         { ...(options || {}), ...(meta || {}) },
@@ -99,47 +136,59 @@ export const CommonElement: _TCommonElement = {
   },
 
   removeAllListeners() {
-    const element = this as unknown as _TCommonElement;
-    element._eventListeners?.forEach((params) =>
+    const element = this as unknown as MockCommonElement;
+    initNamespace(this);
+
+    element._n_.eventListeners?.forEach((params) =>
       CommonElement.removeListener.apply(element, params)
     );
   },
 
   internal_disconnectEventListeners() {
-    const element = this as unknown as _TCommonElement;
-    element._disconnectedEventListeners = element._eventListeners || [];
-    element._eventListeners?.forEach((params) =>
+    const element = this as unknown as MockCommonElement;
+    initNamespace(this);
+
+    element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
+    element._n_.eventListeners?.forEach((params) =>
       CommonElement.removeListener.apply(element, params)
     );
   },
 
   internal_reconnectEventListeners() {
-    const element = this as unknown as _TCommonElement;
-    element._disconnectedEventListeners?.forEach((params) =>
+    const element = this as unknown as MockCommonElement;
+    initNamespace(this);
+
+    element._n_.disconnectedEventListeners?.forEach((params) =>
       CommonElement.addListener.apply(element, params)
     );
-    element._disconnectedEventListeners = [];
+    element._n_.disconnectedEventListeners = [];
   },
 
-  // @ts-ignore
   emit(type, eventInitObj = {}) {
+    // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
-    const element = (target || this) as _TCommonElement;
+    const element = (target || this) as MockCommonElement;
+    initNamespace(element);
 
     const event = new CustomEvent(type, {
       bubbles: true,
       cancelable: true,
       composed: true,
       ...eventInit,
-    }) as unknown as NEvent<TCommonElement>;
-    if (!element._customEventQueue) {
-      element._customEventQueue = [];
+    });
+    if (!element._n_?.customEventQueue) {
+      element._n_.customEventQueue = [];
     }
-    if (element._isConnected !== false && element.parentNode) {
+    if (element._n_?.isConnected !== false && element.parentNode) {
       element.dispatchEvent(event);
     } else {
-      element._customEventQueue.push(event);
+      element._n_?.customEventQueue.push(event);
     }
     return event;
+  },
+
+  emits(...eventConfigs) {
+    const element = this as unknown as MockCommonElement;
+    return eventConfigs.map((conf) => CommonElement.emit.apply(element, conf));
   },
 };

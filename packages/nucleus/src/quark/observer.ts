@@ -3,7 +3,7 @@
 import { LOGGER } from "../common";
 
 type L = "MUTATION_OBSERVER" | "EVENT";
-const ATTRIBUTE_BLACKLIST = ["style", "quark-debug", "quark-data-hash"];
+const ATTRIBUTE_BLACKLIST = ["style", "quark-debug", "q-iterate"];
 const TREE_LISTENER: L = "EVENT";
 
 const hasElementNodes = (nodes?: NodeList): boolean =>
@@ -19,12 +19,10 @@ export let CB: ({
   attribute: string;
 }) => any;
 const listenToQuarkRender = (e: CustomEvent) => {
-  console.log("QUARK: quark-render event", e);
   CB({ element: e.target as HTMLElement, attribute: "childList" });
 };
 
 const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
-  console.log("QUARK: mutation observer running", mutationRecords);
   LOGGER.info("dom mutated", mutationRecords);
   const validRecords = mutationRecords.filter((record) => {
     const { type, attributeName, target } = record;
@@ -130,7 +128,7 @@ function logRecords(validRecords) {
       const id = element.id ? `#${element.id}` : "";
       const str = `    %c${tag}%c${id}`;
       let numOfAttrs = 0;
-      const strToLog = Object.entries(element?.getAttrs?.() || {})
+      const strToLog = Object.entries(element?._n_?.getAttrs?.() || {})
         .map(([key, value]) =>
           records.some((r) => r.attributeName === key) ? null : [key, value]
         )

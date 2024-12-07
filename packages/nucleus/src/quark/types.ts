@@ -9,6 +9,7 @@ export interface QuarkHtmlElement extends HTMLElement {
   };
   __quark_item?: any;
   __quark_index?: any;
+  __quark_hash?: string;
 }
 
 export type Block = Record<string, string | null>;

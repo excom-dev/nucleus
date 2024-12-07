@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const ContentTabHeader = Nuke({
+export const ContentTabHeader = Nucleus({
   tag: "content-tab-header",
   props: {
     active: "boolean",

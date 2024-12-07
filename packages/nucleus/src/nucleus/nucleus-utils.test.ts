@@ -52,19 +52,19 @@ describe("nucleus-utils", () => {
   });
 
   it("objToAttrs", () => {
-    let result
+    let result;
     result = utils.objToAttrs({ autoPlay: true });
-    expect(result).to.deep.equal({ autoplay: '' });
+    expect(result).to.deep.equal({ autoplay: "" });
     result = utils.objToAttrs({ autoPlay: false });
     expect(result).to.deep.equal({ autoplay: null });
     result = utils.objToAttrs({ autoPlay: 1 });
-    expect(result).to.deep.equal({ autoplay: '1' });
+    expect(result).to.deep.equal({ autoplay: "1" });
     result = utils.objToAttrs({ autoPlay: 1.1 });
-    expect(result).to.deep.equal({ autoplay: '1.1' });
-    result = utils.objToAttrs({ autoPlay: 'hello' });
-    expect(result).to.deep.equal({ autoplay: 'hello' });
-    result = utils.objToAttrs({ autoPlay: ['hello', 'world'] });
-    expect(result).to.deep.equal({ autoplay: '2' });
+    expect(result).to.deep.equal({ autoplay: "1.1" });
+    result = utils.objToAttrs({ autoPlay: "hello" });
+    expect(result).to.deep.equal({ autoplay: "hello" });
+    result = utils.objToAttrs({ autoPlay: ["hello", "world"] });
+    expect(result).to.deep.equal({ autoplay: "2" });
   });
 
   it("isBuiltInElement", () => {
@@ -72,5 +72,43 @@ describe("nucleus-utils", () => {
     expect(utils.isBuiltInElement(el)).to.be.true;
     const el2 = document.createElement("c-e");
     expect(utils.isBuiltInElement(el2)).to.be.false;
-  })
+  });
+  it("getLifecycleHandlers", () => {
+    const mockEl = { onEventDefaultCallbacks: [() => {}] };
+    const result = utils.getLifecycleHandlers(
+      mockEl,
+      "onEventDefaultCallbacks"
+    );
+    expect(result).to.equal(mockEl.onEventDefaultCallbacks);
+  });
+
+  it("pushPropCallback", () => {
+    const mockEl = {};
+    const mockFn = () => {};
+    utils.pushPropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
+    // @ts-ignore
+    expect(mockEl.onEventDefaultCallbacks).to.deep.equal([mockFn]);
+  });
+
+  it("splicePropCallback", () => {
+    const mockFn = () => {};
+    const mockArr = [mockFn];
+    utils.splicePropCallback(mockArr, mockFn);
+    expect(mockArr).to.deep.equal([]);
+  });
+
+  it("removePropCallback", () => {
+    const mockFn = () => {};
+    const mockEl = { onEventDefaultCallbacks: [mockFn] };
+    utils.removePropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
+    expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
+  });
+
+  // TODO effector, processStateMutation
+
+  it("cloneCbStruct", () => {
+    const mockStruct = { a: [() => {}] };
+    const result = utils.cloneCbStruct(mockStruct);
+    expect(result).to.deep.equal(mockStruct);
+  });
 });

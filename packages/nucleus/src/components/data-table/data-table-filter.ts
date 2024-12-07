@@ -1,6 +1,6 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
-export const DataTableFilter = Nuke({
+export const DataTableFilter = Nucleus({
   tag: "data-table-filter",
   props: {
     targetRef: "string",

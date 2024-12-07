@@ -31,20 +31,28 @@ export default class Rule {
   _variables: Record<string, string[]> = {};
   variableDefinitions: Record<string, any> = {};
   parent?: Rule;
-  constructor(
-    quarkInstance: Quark,
-    [_selector, block]: LexedBlocks,
-    parent?: Rule,
-    parentSelector?: string
-  ) {
-    const selector = (_selector as string).trim();
+  quarkInstance: Quark;
+  constructor({
+    quarkInstance,
+    selector,
+    block,
+    parent,
+    parentSelector,
+  }: {
+    quarkInstance: Quark;
+    selector: string;
+    block: LexedBlocks;
+    parent?: Rule;
+    parentSelector?: string;
+  }) {
+    const _selector = selector.trim();
     const selectorLines = buildSelectorLines(
-      splitCssSelectorOnCommas(selector),
+      splitCssSelectorOnCommas(_selector),
       parentSelector
     );
     this.selector = selectorLines[0];
-    selectorLines.slice(1).forEach((selector) => {
-      new Rule(quarkInstance, [selector, block], parent, parentSelector);
+    selectorLines.slice(1).forEach((sel) => {
+      new Rule({ quarkInstance, selector: sel, block, parent, parentSelector });
     });
     const selectorResult = parseCssSelector(this.selector);
     this.path = selectorResult.path;
@@ -81,15 +89,17 @@ export default class Rule {
       quarkInstance.rules.push(this);
       this.id = quarkInstance.ruleIdTotal;
       quarkInstance.ruleIdTotal++;
+      this.quarkInstance = quarkInstance;
     }
     childRulesToCreate.forEach(
       (args) =>
-        new Rule(
-          args[0],
-          args[1],
-          hasPropertiesOrVariables ? this : parent,
-          this.selector
-        )
+        new Rule({
+          quarkInstance: args[0],
+          selector: args[1][0],
+          block: args[1][1],
+          parent: hasPropertiesOrVariables ? this : parent,
+          parentSelector: this.selector,
+        })
     );
   }
   run(
@@ -110,7 +120,9 @@ export default class Rule {
       console.log(
         "Quark: run: START:",
         options.runId,
-        mapOfSetsToFlatEntries(mutationMap)
+        mapOfSetsToFlatEntries(mutationMap),
+        [[this.selector]],
+        [this.variables, this.properties],
       );
     }
     mutationMap?.forEach((attrs, element) => {
@@ -132,10 +144,7 @@ export default class Rule {
                 " | #" +
                 this.id +
                 " | " +
-                this.numberOfRuns +
-                " |     " +
-                this.selector,
-              [this.variables, this.properties]
+                this.numberOfRuns
             );
           else
             console.log(
@@ -147,15 +156,11 @@ export default class Rule {
                 " | #" +
                 this.id +
                 " | " +
-                this.numberOfRuns +
-                " |     " +
-                this.selector,
-              [this.variables, this.properties]
+                this.numberOfRuns
             );
         }
       };
       const queueNewChildrenMutation = (attr?: string) => {
-        this.numberOfRuns++;
         newAncestors.push(element);
         ranSelector = true;
         // debug
@@ -169,15 +174,11 @@ export default class Rule {
               " | #" +
               this.id +
               " | " +
-              this.numberOfRuns +
-              " |     " +
-              this.selector,
-            [this.variables, this.properties]
+              this.numberOfRuns
           );
         }
       };
       const queuePathChildrenMutation = (pathIndex?: number, attr?: string) => {
-        this.numberOfRuns++;
         if (pathAncestors[pathIndex]) {
           pathAncestors[pathIndex].push(element);
         } else {
@@ -196,10 +197,7 @@ export default class Rule {
               " | #" +
               this.id +
               " | " +
-              this.numberOfRuns +
-              " |     " +
-              this.selector,
-            [this.variables, this.properties]
+              this.numberOfRuns
           );
         }
       };
@@ -279,12 +277,10 @@ export default class Rule {
               " | #" +
               this.id +
               " | " +
-              this.numberOfRuns +
-              " |     " +
-              this.selector,
-            [this.variables, this.properties]
+              this.numberOfRuns
           );
         }
+        this.numberOfRuns++;
       }
     });
     // execute mutations
@@ -357,7 +353,7 @@ export default class Rule {
         oldVal: null,
         newVal: value,
         plain: null,
-        hash: null,
+        hash: this.quarkInstance.hash,
       });
       this.variableDefinitions[key] = (el) =>
         el?.closest(this.selector)["__" + key];
@@ -365,25 +361,27 @@ export default class Rule {
   }
   setAttr({ element, key, value, options }): void {
     schedulePaint(() => {
-      // @ts-ignore
       FIELD_RESOLVERS[key === "content" ? "content" : "default"]?.({
         element,
         key,
         value,
         options,
+        isNull: undefined,
+        oldVal: undefined,
+        newVal: undefined,
+        plain: undefined,
+        hash: this.quarkInstance.hash,
       });
     });
   }
 }
 
-
 function mapOfSetsToFlatEntries(
-    map: Map<HTMLElement, Set<string>>
-  ): Array<HTMLElement | string> {
-    return Array.from(map)
-      .map(([element, attrs]) => {
-        return [element, Array.from(attrs).map((attr) => `[${attr}]`)];
-      })
-      .flat(2);
-  }
-  
+  map: Map<HTMLElement, Set<string>>
+): Array<HTMLElement | string> {
+  return Array.from(map)
+    .map(([element, attrs]) => {
+      return [element, Array.from(attrs).map((attr) => `[${attr}]`)];
+    })
+    .flat(2);
+}

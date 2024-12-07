@@ -1,7 +1,7 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 
 
-export const PopOver = Nuke({
+export const PopOver = Nucleus({
   tag: "pop-over",
   props: {
     direction: "string",

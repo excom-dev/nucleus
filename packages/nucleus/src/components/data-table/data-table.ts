@@ -1,7 +1,7 @@
-import { Nuke } from "../../nucleus";
+import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
 
-type TDataThElement = ReturnType<(typeof DataTh)["create"]>;
+type TDataThElement = typeof DataTh.Element
 
 const SORTER_MAP = {
   asc: {
@@ -21,7 +21,7 @@ const SORTER_MAP = {
 type Directions = keyof typeof SORTER_MAP;
 type SortableTypes = keyof typeof SORTER_MAP.asc;
 
-export const DataTable = Nuke({
+export const DataTable = Nucleus({
   tag: "data-table",
   props: {
     filterValue: "string",
@@ -35,9 +35,8 @@ export const DataTable = Nuke({
     const dataTh = self.querySelector("data-th[sort-by]") as TDataThElement;
     const dataTbody = self.querySelector("data-tbody") as HTMLElement;
     return {
-      dataTh,
-      dataTbody,
-      ...(dataTh ? { emit: ["data-table-sort"] } : {}),
+      ...(dataTbody ? { dataTbody } : {}),
+      ...(dataTh ? { emit: ["data-table-sort"], dataTh } : {}),
     };
   })
   .onEvent("data-th-sort", (e) => {

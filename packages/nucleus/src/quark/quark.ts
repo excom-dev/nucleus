@@ -3,7 +3,7 @@ import { debounce } from "throttle-debounce";
 import { lexer, minifyScss } from "./lexer";
 import { observe, unobserve } from "./observer";
 import Rule from "./rule";
-import type { MutationMap, QuarkOptions, Vars } from "./types";
+import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import {
   addDollarSignToVariables,
   getQuarkHost,
@@ -48,7 +48,7 @@ const reduceAllQuarksAttrs = (quarks: Quark[]) => {
 
 export const DEFAULT_OPTIONS = {
   observe: true,
-  autoRegister: true
+  autoRegister: true,
 };
 
 let quarkIdTotal = 0;
@@ -84,7 +84,11 @@ export default class Quark {
     };
     const lexed = lexer(this.src);
     for (let i = 0; i < lexed.length; i += 2) {
-      new Rule(this, [lexed[i], lexed[i + 1]]);
+      new Rule({
+        quarkInstance: this,
+        selector: lexed[i] as string,
+        block: lexed[i + 1] as LexedBlocks,
+      });
     }
 
     if (this.options.autoRegister) {
@@ -93,7 +97,6 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap) {
-    // console.log(`Quark: run: changes: id: ${this.id}`, new Map(mutationMap));
     this.rules?.forEach((rule) => {
       rule.run(mutationMap, {
         host: this.host,
@@ -106,7 +109,6 @@ export default class Quark {
   }
 
   runAll() {
-    console.log("Quark: runAll", this.host);
     const mutationMap = new Map();
     mutationMap.set(this.host, new Set(["RUN_ALL"]));
     this.run(mutationMap);
@@ -118,7 +120,7 @@ export default class Quark {
     if (this.options.observe) {
       const allAttrs = reduceAllQuarksAttrs(ALL_QUARKS);
       observe(queueRunRules, allAttrs);
-      console.log("QUARK: initQuark", allAttrs);
+      console.log("Quark: initQuark", allAttrs);
     }
   }
 
