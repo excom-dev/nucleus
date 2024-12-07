@@ -35,9 +35,8 @@ export const DataTable = Nucleus({
     const dataTh = self.querySelector("data-th[sort-by]") as TDataThElement;
     const dataTbody = self.querySelector("data-tbody") as HTMLElement;
     return {
-      dataTh,
-      dataTbody,
-      ...(dataTh ? { emit: ["data-table-sort"] } : {}),
+      ...(dataTbody ? { dataTbody } : {}),
+      ...(dataTh ? { emit: ["data-table-sort"], dataTh } : {}),
     };
   })
   .onEvent("data-th-sort", (e) => {

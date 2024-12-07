@@ -3,7 +3,7 @@ import type { NEvent, Nucleus } from "../nucleus";
 type N = ReturnType<typeof Nucleus>
 
 const triggerSubmit = (event: NEvent<any>) => ({
-  emit: [event.currentTarget.config.tag + "-submit"],
+  emit: [event.currentTarget?.localName + "-submit"],
 });
 
 export const wrapFetchElement = <T>(
