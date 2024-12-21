@@ -1,7 +1,7 @@
 import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
 
-type TDataThElement = typeof DataTh.Element
+type TDataThElement = typeof DataTh.Element;
 
 const SORTER_MAP = {
   asc: {
@@ -26,39 +26,44 @@ export const DataTable = Nucleus({
   props: {
     filterValue: "string",
     isFilterCaseSensitive: "boolean",
-    dataTh: "element",
+    activeDataTh: "element",
     dataTbody: "element",
   },
 })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((self) => {
-    const dataTh = self.querySelector("data-th[sort-by]") as TDataThElement;
+    const activeDataTh = self.querySelector(
+      "data-th[sort-by]"
+    ) as TDataThElement;
     const dataTbody = self.querySelector("data-tbody") as HTMLElement;
-    return {
-      ...(dataTbody ? { dataTbody } : {}),
-      ...(dataTh ? { emit: ["data-table-sort"], dataTh } : {}),
-    };
+    return [
+      dataTbody && { dataTbody },
+      activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
+    ];
   })
   .onEvent("data-th-sort", (e) => {
     e.stopPropagation();
     return {
-      dataTh: e.target as TDataThElement,
+      activeDataTh: e.target as TDataThElement,
       emit: ["data-table-sort"],
     };
   })
-  .onPropChanged("dataTh", (_, { oldValue }) => {
+  .onPropChanged("activeDataTh", (_, { oldValue }) => {
     oldValue?.removeAttribute("sort-by");
   })
   .onEventDefault("data-table-sort", (e) => {
-    const { dataTh, dataTbody } = e.target;
-    if (!dataTh || !dataTbody) return {};
+    const { activeDataTh, dataTbody } = e.target;
+    if (!activeDataTh || !dataTbody) return {};
     // Need to use attributes on TH instead of properties because elements may not
     // be connected yet when this sorting logic is run on table.onConnected()
-    const sortBy = (dataTh.getAttribute("sort-by") || "desc") as Directions;
-    const type = dataTh.getAttribute("type") as SortableTypes;
+    const sortBy = (activeDataTh.getAttribute("sort-by") ||
+      "desc") as Directions;
+    const type = activeDataTh.getAttribute("type") as SortableTypes;
     // If it's valid to have nested data tables, then selector will need to change
     // to "> data-thead > data-th"
-    const sortedIndex = [...dataTh.parentElement!.children].indexOf(dataTh);
+    const sortedIndex = [...activeDataTh.parentElement!.children].indexOf(
+      activeDataTh
+    );
     // Problem right now is that because data-table isn't a native <table> element, the dome doesn't render a <tbody> element.
     if (dataTbody?.children?.length && type) {
       const trs = [...dataTbody.children];
@@ -91,6 +96,43 @@ export const DataTable = Nucleus({
     filterValue: detail.value || null,
     isFilterCaseSensitive: detail.value ? detail.caseSensitive : null,
   }))
+  .onEvent("data-table-export", ({ currentTarget }) => {
+    const separator = ",";
+    // Select rows from table_id
+    const rows = currentTarget.querySelectorAll("data-tr");
+    // Construct csv
+    const csv = [];
+    for (let i = 0; i < rows.length; i++) {
+      const row = [],
+        cols = rows[i].querySelectorAll("data-td, data-th");
+      for (let j = 0; j < cols.length; j++) {
+        // Clean innertext to remove multiple spaces and jumpline (break csv)
+        let data = cols[j].innerText
+          .replace(/(\r\n|\n|\r)/gm, "")
+          .replace(/(\s\s)/gm, " ");
+        // Escape double-quote with double-double-quote (see https://stackoverflow.com/questions/17808511/properly-escape-a-double-quote-in-csv)
+        data = data.replace(/"/g, '""');
+        // Push escaped string
+        row.push('"' + data + '"');
+      }
+      csv.push(row.join(separator));
+    }
+    const csv_string = csv.join("\n");
+    // Download it
+    const filename =
+      "export_table_" + new Date().toLocaleDateString() + ".csv";
+    const link = document.createElement("a");
+    link.style.display = "none";
+    link.setAttribute("target", "_blank");
+    link.setAttribute(
+      "href",
+      "data:text/csv;charset=utf-8," + encodeURIComponent(csv_string)
+    );
+    link.setAttribute("download", filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  })
   .onPropChanged(["filterValue", "isFilterCaseSensitive"], (self) => {
     const { filterValue, isFilterCaseSensitive } = self;
     const trs = [

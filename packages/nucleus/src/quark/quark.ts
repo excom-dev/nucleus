@@ -1,6 +1,6 @@
 export type * from "./types";
 import { debounce } from "throttle-debounce";
-import { lexer, minifyScss } from "./lexer";
+import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
@@ -12,39 +12,6 @@ import {
 
 export const ALL_QUARKS: Quark[] = [];
 window.ALL_QUARKS = ALL_QUARKS;
-const ELEMENTS_TO_MATCH: MutationMap = new Map();
-
-const runRules = debounce(20, () => {
-  ALL_QUARKS.forEach((quark) => {
-    quark.run(ELEMENTS_TO_MATCH);
-  });
-  ELEMENTS_TO_MATCH.clear();
-});
-
-const queueRunRules = ({
-  element,
-  attribute,
-}: {
-  element: HTMLElement;
-  attribute: string;
-}) => {
-  if (ELEMENTS_TO_MATCH.has(element)) {
-    ELEMENTS_TO_MATCH.get(element).add(attribute);
-  } else {
-    ELEMENTS_TO_MATCH.set(element, new Set([attribute]));
-  }
-  runRules();
-};
-
-const reduceAllQuarksAttrs = (quarks: Quark[]) => {
-  const attrs = new Set<string>();
-  quarks.forEach((quark) => {
-    quark.rules.forEach((rule) => {
-      rule?.attrs?.forEach((attr) => attrs.add(attr));
-    });
-  });
-  return Array.from(attrs);
-};
 
 export const DEFAULT_OPTIONS = {
   observe: true,
@@ -60,6 +27,31 @@ export default class Quark {
   hash: string;
   options: QuarkOptions;
   ruleIdTotal: number = 0;
+  isRegistered: boolean = false;
+  observer: MutationObserver | null = null;
+  ELEMENTS_TO_MATCH: MutationMap = new Map();
+  allAttrs: string[] = [];
+  runRules = debounce(20, () => {
+    this.run(this.ELEMENTS_TO_MATCH);
+    this.ELEMENTS_TO_MATCH.clear();
+  });
+  childrenChangedListener = (e: CustomEvent) => {
+    this.queueRunRules({ element: e.target as HTMLElement, attribute: "childList" });
+  };
+  queueRunRules = ({
+    element,
+    attribute,
+  }: {
+    element: HTMLElement;
+    attribute: string;
+  }) => {
+    if (this.ELEMENTS_TO_MATCH.has(element)) {
+      this.ELEMENTS_TO_MATCH.get(element).add(attribute);
+    } else {
+      this.ELEMENTS_TO_MATCH.set(element, new Set([attribute]));
+    }
+    this.runRules();
+  };
   constructor({
     host,
     src,
@@ -115,12 +107,17 @@ export default class Quark {
   }
 
   register() {
-    ALL_QUARKS.push(this);
-    this.runAll();
-    if (this.options.observe) {
-      const allAttrs = reduceAllQuarksAttrs(ALL_QUARKS);
-      observe(queueRunRules, allAttrs);
-      console.log("Quark: initQuark", allAttrs);
+    if (!this.isRegistered) {
+      ALL_QUARKS.push(this);
+      this.runAll();
+      if (this.options.observe) {
+        this.allAttrs = this.reduceAttrs();
+        this.observer = observe(this.host, this.allAttrs, this.queueRunRules, this.childrenChangedListener);
+        console.log("Quark: initQuark", this.allAttrs);
+      }
+      this.isRegistered = true;
+    } else {
+      throw new Error("Quark: Quark sheet already registered");
     }
   }
 
@@ -130,11 +127,18 @@ export default class Quark {
     if (qi > -1) {
       ALL_QUARKS.splice(qi, 1);
     }
-    // remove observer if no more quarks
-    if (!ALL_QUARKS.length) {
-      unobserve();
-    }
+    unobserve(this.host, this.observer, this.childrenChangedListener);
+    this.observer = null;
+    this.isRegistered = false;
   }
+
+  private reduceAttrs = () => {
+    const attrs = new Set<string>();
+    this.rules.forEach((rule) => {
+      rule?.attrs?.forEach((attr) => attrs.add(attr));
+    });
+    return Array.from(attrs);
+  };
 }
 
 function generateID() {

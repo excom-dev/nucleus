@@ -37,6 +37,10 @@ export const getQuarkPlainText = (sheet: string) => {
   };
 }
 
+function stripComments(scssString: string): string {
+  return scssString.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+}
+
 export function minifyQuark(scssString: string): string {
-  return scssString.replace(/\s+|\n/g, " ");
+  return stripComments(scssString).replace(/\s+|\n/g, " ");
 }

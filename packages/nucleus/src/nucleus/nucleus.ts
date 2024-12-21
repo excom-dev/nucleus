@@ -102,7 +102,7 @@ export const Nucleus = <
   // export types
   abstract class NucleusType {
     // TS Export
-    static CustomElement: CustomElement;
+    static Element: CustomElement;
     // For debugging
     static ReturnState: RS;
     static MirrorElement: MirrorElement;

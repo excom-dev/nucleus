@@ -6,21 +6,26 @@ export const SpaA = Nucleus({
   props: {
     href: "string",
     navigateOn: "string",
-    vibrate: "number",
+    vibrateMs: "number",
+    handleNavigate: "effector",
   },
 })
-  .onConnected(({ navigateOn }) => ({
-    addEventListener: [navigateOn ?? "click", navigateHandler!],
+  .onConstructed((self) => ({
+    handleNavigate: () => {
+      const { href, vibrateMs } = self;
+      if (typeof vibrateMs === "number") {
+        navigator.vibrate?.(vibrateMs || 20);
+      }
+      router.pushState(href);
+    },
   }))
-  .onPropChanged("navigateOn", ({ navigateOn }, { oldValue }) => ({
-    removeEventListener: [oldValue ?? "click", navigateHandler!],
-    addEventListener: [navigateOn ?? "click", navigateHandler!],
-  }));
-
-// TODO typing
-function navigateHandler({ currentTarget }: { currentTarget: any }) {
-  if (typeof currentTarget.vibrate === "number") {
-    navigator.vibrate?.(currentTarget.vibrate || 20);
-  }
-  router.pushState(currentTarget.href);
-}
+  .onConnected(({ navigateOn, handleNavigate }) => ({
+    addEventListener: [navigateOn ?? "click", handleNavigate!],
+  }))
+  .onPropChanged(
+    "navigateOn",
+    ({ navigateOn, handleNavigate }, { oldValue }) => [
+      { removeEventListener: [oldValue ?? "click", handleNavigate!] },
+      { addEventListener: [navigateOn ?? "click", handleNavigate!] },
+    ]
+  );

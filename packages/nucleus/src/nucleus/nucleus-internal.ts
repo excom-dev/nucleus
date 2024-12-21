@@ -16,7 +16,7 @@ import type {
   Obj,
   PromiseMap,
   PropChangedData,
-  PropConfig
+  PropConfig,
 } from "./nucleus-types";
 import {
   attrToProp,
@@ -304,6 +304,7 @@ export default class NucleusInternal {
           isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
         );
       })
+      .concat(this.config.mirror?.props ?? [])
       .map((p) => camelToDash(p));
   }
   getAttrs() {
@@ -363,7 +364,7 @@ export default class NucleusInternal {
               this.props[name] = value;
             }
           } else if (propConfig.type === "effector") {
-            this.props[name] = effector(this.element, value as () => void)
+            this.props[name] = effector(this.element, value as () => void);
           } else {
             this.props[name] = value;
           }

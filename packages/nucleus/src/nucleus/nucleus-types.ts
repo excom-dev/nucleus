@@ -143,7 +143,6 @@ export type NucleusProperty = {
   style?: Partial<CSSStyleDeclaration>;
 };
 
-
 // type UnionKeys<T> = T extends T? keyof T : never;
 // type StrictUnionHelper<T, TAll> = T extends T? T & Partial<Record<Exclude<UnionKeys<TAll>, keyof T>, undefined>> : never;
 // export type StrictUnion<T> = StrictUnionHelper<T, T>
@@ -178,7 +177,7 @@ export type XOR<
   H = unknown,
   I = unknown,
   J = unknown,
-  K = unknown,
+  K = unknown
 > =
   | (Without<B & C & D & E & F & G & H & I & J & K, A> & A)
   | (Without<A & C & D & E & F & G & H & I & J & K, B> & B)
@@ -191,7 +190,6 @@ export type XOR<
   | SkipUnknown<I, Without<A & B & C & D & E & F & G & H & J & K, I> & I>
   | SkipUnknown<J, Without<A & B & C & D & E & F & G & H & I & K, J> & J>
   | SkipUnknown<K, Without<A & B & C & D & E & F & G & H & I & J, K> & K>;
-
 
 // BaseState
 export type BaseState<El> = CommonElementOtherSignatures<El> & {
@@ -211,12 +209,14 @@ export type ChildPartialState<CE, BottomOfState = never> = {
   [Key in keyof CE as CE[Key] extends HTMLElement
     ? Key
     : never]?: CE[Key] extends HTMLElement
-    ?
-    XOR<CE[Key], StateWrapper<
-            BaseState<CE[Key]> & BottomOfState extends never
-              ? {}
-              : CommonElementListenerSignatures<CE[Key], BottomOfState>
-          >>
+    ? XOR<
+        StateWrapper<
+          BaseState<CE[Key]> & (BottomOfState extends never
+            ? {}
+            : CommonElementListenerSignatures<CE[Key], BottomOfState>)
+        >,
+        CE[Key]
+      >
     : never;
 };
 

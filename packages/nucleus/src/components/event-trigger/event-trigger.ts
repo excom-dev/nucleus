@@ -1,6 +1,6 @@
 import { Nucleus } from "../../nucleus";
 
-const CONFIG = {
+export const EventTrigger = Nucleus({
   tag: "event-trigger",
   props: {
     inputEvent: "string",
@@ -10,58 +10,55 @@ const CONFIG = {
     targetRef: "string",
     preventDefault: "boolean",
     stopPropagation: "boolean",
-    vibrate: "number",
+    vibrateMs: "number",
+    handleEvent: "effector",
   },
-} as const;
-
-type CE = ReturnType<typeof Nucleus<{}, typeof CONFIG>>;
-
-const handleEvent: CE["CurrentTargetEventEffector"] = (e) => {
-const { currentTarget } = e;
-if (currentTarget.preventDefault) {
-  e.preventDefault();
-}
-if (currentTarget.stopPropagation) {
-  e.stopPropagation();
-}
-// Used as both boolean and number. If attr is used as boolean,
-// it will default to 20, since NucleusCore processes [vibrate=""] as 0.
-if (typeof currentTarget.vibrate === "number") {
-  navigator.vibrate?.(currentTarget.vibrate || 20);
-}
-return {
-  emit: [
-    currentTarget.outputEvent,
-    {
-      bubbles: true,
-      target: currentTarget.targetRef
-        ? document.querySelector(currentTarget.targetRef)
-        : null,
+})
+  .onConstructed((self) => ({
+    handleEvent: (e) => {
+      const {
+        preventDefault,
+        stopPropagation,
+        vibrateMs,
+        outputEvent,
+        targetRef,
+      } = self;
+      if (preventDefault) {
+        e.preventDefault();
+      }
+      if (stopPropagation) {
+        e.stopPropagation();
+      }
+      // Used as both boolean and number. If attr is used as boolean,
+      // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
+      if (typeof vibrateMs === "number") {
+        navigator.vibrate?.(vibrateMs || 20);
+      }
+      return {
+        emit: [
+          outputEvent,
+          {
+            bubbles: true,
+            target: targetRef ? document.querySelector(targetRef) : null,
+          },
+        ],
+      };
     },
-  ],
-};
-}
-
-
-export const EventTrigger = Nucleus(CONFIG)
+  }))
   .onConnected(
-    ({ inputEvent }) =>
+    ({ inputEvent, handleEvent }) =>
       !inputEvent && {
-        // addListeners: [["xyz", handleEvent]],
         addListener: ["click", handleEvent],
       }
   )
-  .onPropChanged("inputEvent", ({ inputEvent }, { oldValue }) => ({
-
-    removeListener: [oldValue ?? "click", handleEvent],
-
-    addListener: [inputEvent ?? "click", handleEvent],
+  .onPropChanged("inputEvent", ({ inputEvent, handleEvent }, { oldValue }) => [
+    { removeListener: [oldValue ?? "click", handleEvent] },
+    { addListener: [inputEvent ?? "click", handleEvent] },
+    { emit: ["input-event-changed"] },
     // releasePointerCapture: [2],
-    emit: ["input-event-changed"],
     // xyz: [1, 2, 3],
     // test: "1"
-  }));
-
+  ]);
 
 // const et = EventTrigger.create();
 // et.inputEvent = "click";

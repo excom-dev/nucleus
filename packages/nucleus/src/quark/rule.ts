@@ -116,7 +116,7 @@ export default class Rule {
     const finalSelector = this.path.slice(-1)[0];
     const pathAncestors: Array<HTMLElement[] | undefined> = [];
     const newAncestors: Array<HTMLElement> = [];
-    if (this.id === 11) {
+    if (this.id === 13) {
       console.log(
         "Quark: run: START:",
         options.runId,
@@ -132,7 +132,7 @@ export default class Rule {
         this.numberOfRuns++;
         elementsToMutate.add(element);
         addedSelf = true;
-        if (this.id === 11) {
+        if (this.id === 13) {
           if (attr)
             console.log(
               "    Quark: run: ATTR:",
@@ -164,7 +164,7 @@ export default class Rule {
         newAncestors.push(element);
         ranSelector = true;
         // debug
-        if (this.id === 11) {
+        if (this.id === 13) {
           console.log(
             `    Quark: run: ${attr || "TREE:"}`,
             [element],
@@ -186,7 +186,7 @@ export default class Rule {
         }
         ranSelector = true;
         // debug
-        if (this.id === 11) {
+        if (this.id === 13) {
           console.log(
             "    Quark: run: PATH:",
             [element],
@@ -267,7 +267,7 @@ export default class Rule {
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
         matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
-        if (this.id === 11) {
+        if (this.id === 13) {
           console.log(
             "    Quark: run: SELECTOR:",
             [ancestor],
@@ -287,7 +287,7 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.mutateElement({ element, options });
     });
-    if (this.id === 11) {
+    if (this.id === 13) {
       console.log(
         "Quark: run: END:",
         options.runId,
