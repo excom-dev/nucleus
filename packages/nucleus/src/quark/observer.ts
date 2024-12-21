@@ -2,37 +2,35 @@
 // const dd = new DiffDOM();
 import { LOGGER } from "../common";
 
+type CB = (arg: { element: HTMLElement; attribute: string }) => any;
+
 type L = "MUTATION_OBSERVER" | "EVENT";
-const ATTRIBUTE_BLACKLIST = ["style", "quark-debug", "q-iterate"];
 const TREE_LISTENER: L = "EVENT";
 
 const hasElementNodes = (nodes?: NodeList): boolean =>
   (nodes?.length ?? 0) > 0 &&
   Array.from(nodes!).some((node) => node.constructor.name !== "Text");
 
-export let OBSERVER: MutationObserver;
-export let CB: ({
-  element,
-  attribute,
-}: {
-  element: HTMLElement;
-  attribute: string;
-}) => any;
-const listenToQuarkRender = (e: CustomEvent) => {
-  CB({ element: e.target as HTMLElement, attribute: "childList" });
-};
-
-const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
-  LOGGER.info("dom mutated", mutationRecords);
-  const validRecords = mutationRecords.filter((record) => {
-    const { type, attributeName, target } = record;
-    let validRecord = false;
-    if (type === "attributes" && !ATTRIBUTE_BLACKLIST.includes(attributeName)) {
-      // const isTracked = trackerHas(target, attributeName);
-      // if (attributeName && isTracked) {
-      //   trackMutation(target, attributeName, "remove");
-      // } else {
-        CB({ element: target as HTMLElement, attribute: attributeName });
+export const observe = (
+  host: HTMLElement,
+  attributeFilter: string[],
+  cb: CB,
+  eventListener: EventListener
+) => {
+  if (TREE_LISTENER === "EVENT") {
+    host.addEventListener("quark-render", eventListener);
+  }
+  const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
+    LOGGER.info("dom mutated", mutationRecords);
+    const validRecords = mutationRecords.filter((record) => {
+      const { type, attributeName, target } = record;
+      let validRecord = false;
+      if (type === "attributes") {
+        // const isTracked = trackerHas(target, attributeName);
+        // if (attributeName && isTracked) {
+        //   trackMutation(target, attributeName, "remove");
+        // } else {
+        cb({ element: target as HTMLElement, attribute: attributeName });
         // OBSERVER_CBS.forEach(({ root, callback }) => {
         //   if (root.contains(target)) {
         //     if (!callbacksToRun.includes(callback)) {
@@ -41,17 +39,17 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
         validRecord = true;
         //   }
         // });
-      // }
-    } else if (type === "childList") {
-      if (
-        hasElementNodes(record.addedNodes) ||
-        hasElementNodes(record.removedNodes)
-      ) {
-        // const isTracked = trackerHas(target, "html");
-        // if (isTracked) {
-        //   trackMutation(target, "html", "remove");
-        // } else {
-          CB({ element: target as HTMLElement, attribute: "childList" });
+        // }
+      } else if (type === "childList") {
+        if (
+          hasElementNodes(record.addedNodes) ||
+          hasElementNodes(record.removedNodes)
+        ) {
+          // const isTracked = trackerHas(target, "html");
+          // if (isTracked) {
+          //   trackMutation(target, "html", "remove");
+          // } else {
+          cb({ element: target as HTMLElement, attribute: "childList" });
           // OBSERVER_CBS.forEach(({ root, callback }) => {
           //   if (root.contains(target)) {
           //     if (!callbacksToRun.includes(callback)) {
@@ -60,29 +58,15 @@ const mutationObserverCallback = (mutationRecords: MutationRecord[]) => {
           validRecord = true;
           //   }
           // });
-        // }
+          // }
+        }
       }
-    }
-    if (validRecord) {
-      return record;
-    }
+      if (validRecord) {
+        return record;
+      }
+    });
   });
-};
-
-export const observe = (cb: typeof CB, attributeFilter: string[]) => {
-  if (!OBSERVER) {
-    if (TREE_LISTENER === "EVENT") {
-      document.addEventListener("quark-render", listenToQuarkRender);
-    }
-    OBSERVER = new MutationObserver(mutationObserverCallback);
-  }
-  OBSERVER.disconnect();
-  const leftOverRecords = OBSERVER.takeRecords();
-  if (leftOverRecords.length) {
-    mutationObserverCallback(leftOverRecords);
-    console.log("QUARK: left over records", leftOverRecords);
-  }
-  OBSERVER.observe(document, {
+  observer.observe(host, {
     childList: TREE_LISTENER === "MUTATION_OBSERVER",
     subtree: true,
     attributes: true,
@@ -90,15 +74,16 @@ export const observe = (cb: typeof CB, attributeFilter: string[]) => {
     attributeOldValue: false,
     characterData: false,
   });
-  if (!CB && cb) {
-    CB = cb;
-  }
+  return observer;
 };
 
-export const unobserve = () => {
-  document.removeEventListener("quark-render", listenToQuarkRender);
-  OBSERVER.disconnect();
-  OBSERVER = null;
+export const unobserve = (
+  host: HTMLElement,
+  observer: MutationObserver,
+  eventListener: EventListener
+) => {
+  host.removeEventListener("quark-render", eventListener);
+  observer.disconnect();
 };
 
 function logRecords(validRecords) {

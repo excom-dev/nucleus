@@ -2,6 +2,10 @@ import type { QuarkHtmlElement, QuarkOptions } from "./types";
 import { LOGGER } from "../common";
 import type { Rule } from "./quark"
 
+const pathval = (obj: any, path: string) => {
+  return path.split(".").reduce((acc, key) => acc?.[key], obj);
+}
+
 // recursively traverse parent rules for variable
 // if no variableName is provided, return all variables of all parents
 const traverseParentRulesForVariable = (
@@ -48,7 +52,7 @@ export const resolveVariable = ({
   const customVars = (options.variables ?? {});
   const VARS = {
     none: () => null,
-    find: () => (arr: Record<string, any>[], field: string, value: any) => arr.find(a => a?.[field] === value),
+    find: () => (arr: Record<string, any>[], pv: string, value: any) => arr.find(a => pathval(a, pv) === value),
     item: () =>
       (element.closest("[q-iterate] > *") as QuarkHtmlElement)
         ?.__quark_item,

@@ -21,6 +21,17 @@ const resolveModuleReference = async (ref: string) =>
 const resolveSrcReference = async (ref: string) =>
   await (await fetch(ref)).text();
 
+const IDS = []
+const generateID = () => {
+  const id = Math.random().toString(36).substr(2, 9)
+  if (IDS.includes(id)) {
+    return generateID()
+  } else {
+    IDS.push(id)
+    return id
+  }
+};
+
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
@@ -67,10 +78,13 @@ export const QuarkSheet = Nucleus({
       const vars = variables ? fetchedVariables : {};
 
       if (parentElement && sheet && vars && !success) {
+        const hostId = generateID();
+        parentElement.setAttribute("q-host-id", hostId);
         return {
           success: false,
           error: null,
-          quarkArgs: { host: parentElement, src: sheet, variables: vars },
+          // TODO remove q-host-id hack when @scope is implemented
+          quarkArgs: { host: parentElement, src: `${parentElement.localName}[q-host-id="${hostId}"]{${sheet}}`, variables: vars },
         };
       }
     }

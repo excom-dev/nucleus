@@ -5,21 +5,21 @@ export const DialogAnchor = Nucleus({
   props: {
     targetRef: "string",
     isModal: "boolean",
-    vibrate: "number",
+    vibrateMs: "number",
   },
 }).onEvent("click", ({ currentTarget }) => {
   const targetRef = currentTarget.targetRef;
-  const nextElement = currentTarget.nextElementSibling;
+  const previousElement = currentTarget.previousElementSibling;
   const dialog = targetRef
     ? document.querySelector(targetRef)
-    : nextElement?.nodeName === "DIALOG"
-    ? nextElement
+    : previousElement?.nodeName === "DIALOG"
+    ? previousElement
     : currentTarget.closest("dialog");
   if (dialog instanceof HTMLDialogElement) {
     const isOpen = dialog.open;
     const isModal = currentTarget.isModal;
-    if (typeof currentTarget.vibrate === "number") {
-      navigator.vibrate?.(currentTarget.vibrate || 20);
+    if (typeof currentTarget.vibrateMs === "number") {
+      navigator.vibrate?.(currentTarget.vibrateMs || 20);
     }
     if (isOpen) {
       dialog.close();

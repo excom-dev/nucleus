@@ -8,6 +8,7 @@ import "./components/data-fetcher/define";
 import "./components/data-table/define";
 import "./components/dialog-anchor/define";
 import "./components/event-trigger/define";
+import "./components/geolocation-provider/define";
 // import "./components/gql-fetcher/define";
 import "./components/inert-content/define";
 import "./components/pop-over/define";

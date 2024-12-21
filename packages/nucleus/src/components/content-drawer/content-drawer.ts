@@ -14,7 +14,7 @@ export const ContentDrawer = Nucleus({
   },
 });
 
-type CustomElement = typeof ContentDrawer.CustomElement;
+type CustomElement = typeof ContentDrawer.Element;
 
 ContentDrawer.onConstructed((self) => ({
   handleDocumentClick: (e: MouseEvent) =>

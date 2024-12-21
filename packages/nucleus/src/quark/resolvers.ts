@@ -43,7 +43,7 @@ const REGEXES = {
     return "\\$([a-z0-9A-Z]*)\\.?(.*)?";
   },
   ITERATE() {
-    return `(?:(iterate)\\("(.*)",.(.*)\\))`;
+    return `(?:(iterate)\\((\\$[^,]*),?(?:."(.*)")?\\))`;
   },
   DANGEROUS_HTML() {
     return `(?:(dangerousHtml)\\((.*)\\))`;
@@ -179,13 +179,7 @@ export const VALUE_RESOLVERS = {
     )?.[0]?.filter(Boolean);
     if (iterateMatch) {
       const matched = iterateMatch.slice(1);
-      // TODO: hack
-      let [_, templateRef, variable] = matched;
-      if (!variable) {
-        variable = templateRef;
-        templateRef = null;
-      }
-      // END hack
+      const [_, variable, templateRef] = matched;
       const templateHtml = await resolveTemplate(
         templateRef || ":scope > template",
         templateRef ? element.getRootNode() : element
