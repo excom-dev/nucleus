@@ -16,11 +16,11 @@ export const ContentDrawer = Nucleus({
 
 type CustomElement = typeof ContentDrawer.Element;
 
-ContentDrawer.onConstructed((self) => ({
+ContentDrawer.onConstructed((element) => ({
   handleDocumentClick: (e: MouseEvent) =>
-    self.open &&
+    element.open &&
     e.target instanceof Node &&
-    !self.contains(e.target) && {
+    !element.contains(e.target) && {
       open: false,
     },
   handleClose: () => ({

@@ -10,9 +10,9 @@ export const SpaA = Nucleus({
     handleNavigate: "effector",
   },
 })
-  .onConstructed((self) => ({
+  .onConstructed((element) => ({
     handleNavigate: () => {
-      const { href, vibrateMs } = self;
+      const { href, vibrateMs } = element;
       if (typeof vibrateMs === "number") {
         navigator.vibrate?.(vibrateMs || 20);
       }

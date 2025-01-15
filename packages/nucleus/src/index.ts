@@ -11,6 +11,7 @@ import "./components/event-trigger/define";
 import "./components/geolocation-provider/define";
 // import "./components/gql-fetcher/define";
 import "./components/inert-content/define";
+import "./components/mapbox-view/define";
 import "./components/pop-over/define";
 import "./components/quark-sheet/define";
 import "./components/service-worker/define";

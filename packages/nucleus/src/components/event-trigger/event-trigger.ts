@@ -1,4 +1,5 @@
 import { Nucleus } from "../../nucleus";
+import { selectRef } from "../../common";
 
 export const EventTrigger = Nucleus({
   tag: "event-trigger",
@@ -14,7 +15,7 @@ export const EventTrigger = Nucleus({
     handleEvent: "effector",
   },
 })
-  .onConstructed((self) => ({
+  .onConstructed((element) => ({
     handleEvent: (e) => {
       const {
         preventDefault,
@@ -22,7 +23,7 @@ export const EventTrigger = Nucleus({
         vibrateMs,
         outputEvent,
         targetRef,
-      } = self;
+      } = element;
       if (preventDefault) {
         e.preventDefault();
       }
@@ -39,7 +40,7 @@ export const EventTrigger = Nucleus({
           outputEvent,
           {
             bubbles: true,
-            target: targetRef ? document.querySelector(targetRef) : null,
+            target: targetRef ? selectRef(element, targetRef) : element,
           },
         ],
       };

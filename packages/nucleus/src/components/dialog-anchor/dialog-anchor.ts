@@ -28,10 +28,3 @@ export const DialogAnchor = Nucleus({
     }
   }
 });
-
-declare global {
-  interface HTMLElementTagNameMap {
-    "dialog-anchor": typeof DialogAnchor;
-  }
-  type HTMLDialogAnchor = typeof DialogAnchor;
-}

@@ -2,6 +2,23 @@ import { Nucleus } from "../../nucleus";
 import * as pathval from "pathval";
 import { wrapFetchElement, deepMerge } from "../../common";
 
+function parseValue(target, key, value) {
+  const input = target.querySelector(`[name="${key}"]`);
+  if (input) {
+    if (input.type === "number") {
+      return Number(value);
+    }
+    if (input.type === "checkbox") {
+      return input.checked;
+    }
+    if (input.type === "radio") {
+      return input.checked ? value : null;
+    }
+    return value;
+  }
+  return value;
+}
+
 export const SuperForm = wrapFetchElement(
   Nucleus({
     tag: "super-form",
@@ -61,11 +78,12 @@ export const SuperForm = wrapFetchElement(
     .onEventDefault("super-form-submit", ({ target, detail = {} }) => {
       const { method, fetchCacheControl, fetchRedirect, fetchCredentials } =
         target;
-      const fetchArgs = new FormData(target.mirror);
-      const formEntries = [...fetchArgs.entries()];
+      const formData = new FormData(target.mirror);
+      const formEntries = [...formData.entries()];
       const formValues = {};
       formEntries.forEach(([key, value]) => {
-        pathval.setPathValue(formValues, key, value);
+        const parsedValue = parseValue(target, key, value);
+        pathval.setPathValue(formValues, key, parsedValue);
       });
       return {
         emit: [

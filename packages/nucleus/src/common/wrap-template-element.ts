@@ -1,15 +1,19 @@
 import { resolveTemplate } from "./index";
 import type { Nucleus } from "../nucleus";
-type N = ReturnType<typeof Nucleus>
+type N = ReturnType<typeof Nucleus>;
 
-export const wrapTemplateElement = <T>(
-  _element: T
-): T => {
-  const element = _element as N
-  element
-    .onPropSet("loading", async ({ templateRef }) => ({
-      templatePromise: resolveTemplate(templateRef!),
-    }))
+export const wrapTemplateElement = <T>(_elementClass: T): T => {
+  const elementClass = _elementClass as N;
+  elementClass
+    .onPropSet("loading", async (element) => {
+      const { templateRef } = element;
+      return {
+        templatePromise: resolveTemplate(
+          templateRef || ":scope > template",
+          templateRef ? undefined : element
+        )
+      };
+    })
     .onPropSet("templatePromise", async ({ templatePromise }) => {
       try {
         const content = await templatePromise;
@@ -18,11 +22,9 @@ export const wrapTemplateElement = <T>(
           success: true,
           templatePromise: null,
           emit: [
-            `${element.config.tag}-insert`,
+            `${elementClass.config.tag}-insert`,
             {
-              detail: [
-                ...(content.cloneNode(true) as HTMLTemplateElement).children,
-              ],
+              detail: [content],
             },
           ],
         };
@@ -35,7 +37,7 @@ export const wrapTemplateElement = <T>(
         };
       }
     })
-    .onEventDefault(`${element.config.tag}-insert`, ({ detail }) => {
+    .onEventDefault(`${elementClass.config.tag}-insert`, ({ detail }) => {
       return {
         replaceChildren: detail,
         ...(detail?.length
@@ -43,5 +45,5 @@ export const wrapTemplateElement = <T>(
           : {}),
       };
     });
-  return element;
+  return elementClass;
 };
