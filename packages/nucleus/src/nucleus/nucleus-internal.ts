@@ -29,6 +29,7 @@ import {
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
+  isChildPartialState
 } from "./nucleus-utils";
 
 export default class NucleusInternal {
@@ -65,14 +66,14 @@ export default class NucleusInternal {
   }
 
   // Lifecycle methods
-  async onceConstructed() {
+  onceConstructed() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
       args: [this.element],
     });
   }
-  async onceConnected() {
+  onceConnected() {
     Object.entries(this.subClass.onEventCallbacks).forEach(
       ([eventName, handlers]) => {
         // @ts-ignore
@@ -117,20 +118,20 @@ export default class NucleusInternal {
       args: [this.element],
     });
   }
-  async onceAdopted() {
+  onceAdopted() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onAdoptedCallbacks,
       args: [this.element],
     });
   }
-  async oncePropChanged(name: string, oldValue: unknown, newValue: unknown) {
+  oncePropChanged(name: string, oldValue: unknown, newValue: unknown, propConfig: PropConfig) {
     const changeData = { name, oldValue, newValue };
-    this.triggerOnPropChangeds(changeData);
-    this.triggerOnPropSets(changeData);
-    this.triggerOnPropUnsets(changeData);
+    this.triggerOnPropChangeds(changeData, propConfig);
+    this.triggerOnPropSets(changeData, propConfig);
+    this.triggerOnPropUnsets(changeData, propConfig);
   }
-  async onceDisconnected() {
+  onceDisconnected() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onDisconnectedCallbacks,
@@ -370,7 +371,7 @@ export default class NucleusInternal {
           }
           if (propConfig.notify) {
             this.mirrorProp(name);
-            this.oncePropChanged?.(name, oldVal, value);
+            this.oncePropChanged?.(name, oldVal, value, propConfig);
           }
         }
       }
@@ -393,7 +394,7 @@ export default class NucleusInternal {
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
   }
-  private async triggerOnPropChangeds(changeData: PropChangedData) {
+  private triggerOnPropChangeds(changeData: PropChangedData, propConfig: PropConfig) {
     const propName = changeData.name;
     invokeLifecycleHandlers({
       element: this.element,
@@ -403,16 +404,16 @@ export default class NucleusInternal {
       ),
       args: [this.element, changeData],
       validator: (mutation) => {
-        if (propName in mutation) {
+        if (propName in mutation && !isChildPartialState(mutation[propName], propConfig)) {
           throw new NucleusError(
-            `Cannot change prop ${propName} in its own onPropChange handler.`
+            `Cannot change prop ${propName} in its own onPropChanged handler.`
           );
         }
         return true;
       },
     });
   }
-  private async triggerOnPropSets(changeData: PropChangedData) {
+  private triggerOnPropSets(changeData: PropChangedData, propConfig: PropConfig) {
     if (!!changeData.newValue) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
@@ -423,7 +424,8 @@ export default class NucleusInternal {
         ),
         args: [this.element, changeData],
         validator: (mutation) => {
-          if (mutation[propName]) {
+          // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
+          if (mutation[propName] && !isChildPartialState(mutation[propName], propConfig)) {
             throw new NucleusError(
               `Cannot set prop ${propName} in its own onPropSet handler.`
             );
@@ -433,7 +435,7 @@ export default class NucleusInternal {
       });
     }
   }
-  private async triggerOnPropUnsets(changeData: PropChangedData) {
+  private triggerOnPropUnsets(changeData: PropChangedData, propConfig: PropConfig) {
     if (!changeData.newValue) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
@@ -444,7 +446,7 @@ export default class NucleusInternal {
         ),
         args: [this.element, changeData],
         validator: (mutation) => {
-          if (propName in mutation && !mutation[propName]) {
+          if (propName in mutation && !mutation[propName] && !isChildPartialState(mutation[propName], propConfig)) {
             throw new NucleusError(
               `Cannot unset prop ${propName} in its own onPropUnset handler.`
             );

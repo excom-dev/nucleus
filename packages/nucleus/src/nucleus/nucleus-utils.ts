@@ -7,6 +7,7 @@ import type {
   ReturnState,
   Effector,
   BaseState,
+  PropConfig,
 } from "./nucleus-types";
 import type { Obj, PropConstructor } from "./nucleus-types";
 
@@ -178,9 +179,8 @@ export const invokeLifecycleHandlers = async <
 }) => {
   for (const fn of handlers) {
     const result = fn.apply(element, args);
-    const stateMutation = (
-      result?.constructor.name === "Promise" ? await result : result
-    );
+    const stateMutation =
+      result?.constructor.name === "Promise" ? await result : result;
     const mutations = Array.isArray(stateMutation)
       ? stateMutation
       : [stateMutation];
@@ -231,6 +231,10 @@ export function effector<
   wrapper._effector = true;
   return wrapper;
 }
+
+export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
+  propConfig.type === "element" && isPojo(val);
+
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
   props: Record<string, any>,
@@ -280,7 +284,9 @@ export const processStateMutation = <El extends NucleusElement>(
           if (Array.isArray(value)) {
             element[key](...value);
           } else {
-            throw new NucleusError(`Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`);
+            throw new NucleusError(
+              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`
+            );
           }
         } else if (key === "style") {
           if (isPojo(value)) {
@@ -288,7 +294,9 @@ export const processStateMutation = <El extends NucleusElement>(
               (element[key] as CSSStyleDeclaration).setProperty(k, v.toString())
             );
           } else {
-            throw new NucleusError(`Cannot set property \`style\` on ${element.localName} - value must be an object.`);
+            throw new NucleusError(
+              `Cannot set property \`style\` on ${element.localName} - value must be an object.`
+            );
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           // if deep merge

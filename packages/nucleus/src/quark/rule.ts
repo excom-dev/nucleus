@@ -122,7 +122,7 @@ export default class Rule {
         options.runId,
         mapOfSetsToFlatEntries(mutationMap),
         [[this.selector]],
-        [this.variables, this.properties],
+        [this.variables, this.properties]
       );
     }
     mutationMap?.forEach((attrs, element) => {
@@ -355,8 +355,15 @@ export default class Rule {
         plain: null,
         hash: this.quarkInstance.hash,
       });
-      this.variableDefinitions[key] = (el) =>
-        el?.closest(this.selector)["__" + key];
+      this.variableDefinitions[key] = (el) => {
+        try {
+          return el?.closest(this.selector)["__" + key];
+        } catch (_) {
+          console.error(
+            `QUARK: Element not found: ${this.selector} - var: ${key}`
+          );
+        }
+      };
     });
   }
   setAttr({ element, key, value, options }): void {

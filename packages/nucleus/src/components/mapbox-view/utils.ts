@@ -34,18 +34,37 @@ export const deleteUndefined = (obj: Record<string, any>) => {
   Object.keys(obj).forEach((key) => obj[key] === undefined && delete obj[key]);
   return obj;
 };
-export const parseCoordsFromTokens = (tokens): [number, number] | undefined => {
+export const parseCoordsFromTokens = (
+  tokens,
+  offsetTokens?
+): [number, number] | undefined => {
   if (tokens?.length === 2) {
     const long = Number(tokens[0]);
     const lat = Number(tokens[1]);
     if (!isNaN(long) && !isNaN(lat)) {
-      return [long, lat];
+      const offset = parseCoordsFromTokens(offsetTokens);
+      if (offset) {
+        return [long + offset[0], lat + offset[1]];
+      } else {
+        return [long, lat];
+      }
     }
   }
   return undefined;
 };
 
-export const queueTask = (mapInstance: MapInstance, task: (m: MapInstance) => any) => {
+export const parseNumsFromTokens = (tokens): number[] | undefined => {
+  const parsed = tokens.map((t) => Number(t));
+  if (!parsed.some(isNaN)) {
+    return parsed as number[];
+  }
+  return undefined;
+};
+
+export const queueTask = (
+  mapInstance: MapInstance,
+  task: (m: MapInstance) => any
+) => {
   if (mapInstance) {
     if (mapInstance._loaded) {
       task(mapInstance);

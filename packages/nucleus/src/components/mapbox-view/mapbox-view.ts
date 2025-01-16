@@ -25,6 +25,7 @@ const CONFIG = {
     activeZoom: "number",
     activePitch: "number",
     activeBearing: "number",
+    camOffset: "tokens",
     camAnimation: "string",
     camAnimationDuration: "number",
     camAnimationOffset: "tokens",
@@ -44,17 +45,18 @@ export const MapboxView = Nucleus<
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
 
 const centerCameraOpts = (el: PartialProps): CameraOptions => {
-  const coords = parseCoordsFromTokens(el.centerCoords);
+  const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
-    center: coords || [0, 0], // starting position [lng, lat]. Note that lat must be set between -90 and 90
+    center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
     zoom: el.centerZoom || 1, // starting zoom
     pitch: el.centerPitch || 0, // pitch in degrees
     bearing: el.centerBearing || 0, // bearing in degrees
   });
 };
 const activeCameraOpts = (el: PartialProps): CameraOptions => {
+  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
-    center: parseCoordsFromTokens(el.activeCoords),
+    center: coords,
     zoom: el.activeZoom ?? undefined,
     pitch: el.activePitch ?? undefined,
     bearing: el.activeBearing ?? undefined,
@@ -143,8 +145,8 @@ MapboxView.onConstructed((el) => ({
   })
   .onPropSet(
     "centerCoords",
-    ({ centerCoords, activeCoords, isMoved, mapInstance }) => {
-      const coords = parseCoordsFromTokens(centerCoords);
+    ({ centerCoords, activeCoords, camOffset, isMoved, mapInstance }) => {
+      const coords = parseCoordsFromTokens(centerCoords, camOffset);
       if (coords) {
         queueTask(
           mapInstance,

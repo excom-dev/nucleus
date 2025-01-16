@@ -199,6 +199,7 @@ export const VALUE_RESOLVERS = {
           ? [...element.children].slice(1)
           : [...element.children];
         if (result.length) {
+          console.log("QUARK: ITERATE:", variable)
           const newElements = [];
           result.forEach((obj, index) => {
             const existingChild = existingChildren[index];

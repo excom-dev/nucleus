@@ -1,7 +1,12 @@
 import { Nucleus } from "../../nucleus";
 import mapboxgl, { MarkerOptions } from "mapbox-gl";
 import { selectRef } from "../../common";
-import { deleteUndefined, parseCoordsFromTokens, queueTask } from "./utils";
+import {
+  deleteUndefined,
+  parseCoordsFromTokens,
+  queueTask,
+  parseNumsFromTokens,
+} from "./utils";
 
 const CONFIG = {
   tag: "mapbox-view-marker",
@@ -9,6 +14,7 @@ const CONFIG = {
     mapRef: "string",
     mapElement: "element",
     markerInstance: "object",
+    markerElement: "element",
     pinCoords: "tokens",
     pinOffset: "tokens",
     pinColor: "string",
@@ -19,6 +25,9 @@ const CONFIG = {
     pinRotationAlignment: "string",
     pinPitchAlignment: "string",
     pinOccludedOpacity: "number",
+    panEvents: "tokens",
+    panBoundaries: "tokens",
+    panToMarker: "effector",
   },
 } as const;
 type TMapboxgl = typeof mapboxgl;
@@ -45,14 +54,45 @@ const markerOpts = (el: PartialProps): MarkerOptions => {
   });
 };
 
-MapboxViewMarker.onConnected((el) => {
-  return {
-    mapElement: selectRef(
-      el,
-      el.mapRef || "mapbox-view"
-    ) as HTMLMapboxViewElement,
-  };
-})
+MapboxViewMarker.onConstructed((el) => ({
+  panToMarker: () => {
+    const markerRect = (el.markerElement as Element).getBoundingClientRect?.();
+    const mapRect = (el.mapElement as Element).getBoundingClientRect?.();
+    const panBoundaries = parseNumsFromTokens(el.panBoundaries);
+    const isTop =
+      markerRect.top < mapRect.height * ((panBoundaries[0] ?? 15) / 100);
+    const isRight =
+      markerRect.right > mapRect.width * (1 - (panBoundaries[1] ?? 15) / 100);
+    const isBottom =
+      markerRect.bottom > mapRect.height * (1 - (panBoundaries[2] ?? 15) / 100);
+    const isLeft =
+      markerRect.left < mapRect.width * ((panBoundaries[3] ?? 15) / 100);
+    if (isTop || isRight || isBottom || isLeft) {
+      return {
+        mapElement: {
+          activeCoords: el.pinCoords,
+          emit: ["mapbox-view-reactive"],
+        },
+        emit: ["mapbox-view-marker-click", { bubbles: true }],
+      };
+    } else {
+      return { emit: ["mapbox-view-marker-click", { bubbles: true }] };
+    }
+  },
+}))
+  .onConnected((el) => {
+    return {
+      mapElement: selectRef(
+        el,
+        el.mapRef || "mapbox-view"
+      ) as HTMLMapboxViewElement,
+    };
+  })
+  .onDisconnected(({ markerInstance }) => {
+    if (markerInstance) {
+      markerInstance.remove();
+    }
+  })
   .onPropSet("mapRef", (el) => {
     if (!el.mapElement) {
       return {
@@ -70,12 +110,30 @@ MapboxViewMarker.onConnected((el) => {
       queueTask(mapInstance, (m) => markerInstance.addTo(m));
       return {
         markerInstance,
+        markerElement: markerInstance.getElement(),
       };
     }
   })
-  .onPropSet("markerInstance", ({ markerInstance, mapElement, pinCoords }) => {
-    markerInstance.getElement().onclick = () => {
-      mapElement.activeCoords = pinCoords;
-      mapElement.dispatchEvent(new CustomEvent("mapbox-view-reactive"));
+  .onPropChanged(
+    ["markerElement", "panEvents"],
+    ({ markerElement, panToMarker, panEvents }, { name, oldVal }) => {
+      if (markerElement) {
+        return {
+          markerElement: {
+            toggleListeners: [
+              ["click", panToMarker, !panEvents.length],
+              ...panEvents.map((k) => [k, panToMarker, true]),
+              ...(name === "panEvents"
+                ? oldVal.map((k) => [k, panToMarker, false])
+                : []),
+            ],
+          },
+        };
+      }
+    }
+  )
+  .onEvent("click", () => {
+    return {
+      panToMarker: [],
     };
   });

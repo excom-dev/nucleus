@@ -121,13 +121,14 @@ export default class NucleusElement extends HTMLElement {
     this._n_.isConnected = false;
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
-    const propType = this._n_.subClass.getPropConfig(dashToCamel(name)).type;
+    const propConfig = this._n_.subClass.getPropConfig(dashToCamel(name));
+    const propType = propConfig.type;
     const parsedOldVal = attrToProp(oldVal, propType);
     const parsedNewVal = attrToProp(newVal, propType);
     const propName = dashToCamel(name);
     if (parsedOldVal !== parsedNewVal) {
       this._n_.mirrorProp(propName);
-      this._n_.oncePropChanged?.(propName, parsedOldVal, parsedNewVal);
+      this._n_.oncePropChanged?.(propName, parsedOldVal, parsedNewVal, propConfig);
     }
   }
 }

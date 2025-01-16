@@ -127,10 +127,8 @@ export const LOGGER = {
   },
 };
 
-export const isPojo = (obj: unknown): boolean => {
-  const type = typeof obj;
-  return !!obj && type === "object" && obj.constructor?.name === "Object";
-};
+export const isPojo = (obj: unknown): boolean =>
+  !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";
 
 export const deepMerge = <T1 extends object, T2 extends object>(
   target: T1,
