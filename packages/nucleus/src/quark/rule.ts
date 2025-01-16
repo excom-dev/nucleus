@@ -74,6 +74,7 @@ export default class Rule {
           const key = _key.trim();
           const value = squeezeExceptStrings(_value);
           this[key.startsWith("$") ? "variables" : "properties"][key] = value;
+          // TODO expression parser
           this[key.startsWith("$") ? "_variables" : "_properties"][key] =
             parseExpression(value);
         }

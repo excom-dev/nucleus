@@ -5,7 +5,6 @@ import { observe, unobserve } from "./observer";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import {
-  addDollarSignToVariables,
   getQuarkHost,
   getQuarkPlainText,
 } from "./utils";
@@ -72,7 +71,7 @@ export default class Quark {
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,
-      variables: addDollarSignToVariables(variables ?? {}),
+      variables: variables ?? {},
     };
     const lexed = lexer(this.src);
     for (let i = 0; i < lexed.length; i += 2) {

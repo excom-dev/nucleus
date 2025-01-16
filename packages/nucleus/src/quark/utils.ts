@@ -18,12 +18,6 @@ export const stringToHash = (str: string, seed: number = 0): string => {
   return 4294967296 * (2097151 & h2) + (h1 >>> 0) + "";
 };
 
-export const addDollarSignToVariables = (obj: Record<string, any>) =>
-  Object.entries(obj).reduce((acc, [key, value]) => {
-    acc[`$${key}`] = value;
-    return acc;
-  }, {} as Record<string, any>);
-
 export const getQuarkHost = (el: Element | null): HTMLElement =>
   ((["HTML", "HEAD", "BODY"].includes((el as QuarkHtmlElement)?.tagName)
     ? document.body

@@ -43,7 +43,7 @@ const REGEXES = {
     return "\\$([a-z0-9A-Z]*)\\.?(.*)?";
   },
   ITERATE() {
-    return `(?:(iterate)\\((\\$[^,]*),?(?:."(.*)")?\\))`;
+    return `(?:(iterate)\\(([^,]*),?(?:."(.*)")?\\))`;
   },
   DANGEROUS_HTML() {
     return `(?:(dangerousHtml)\\((.*)\\))`;
