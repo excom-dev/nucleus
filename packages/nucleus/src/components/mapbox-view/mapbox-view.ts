@@ -1,11 +1,21 @@
 import { Nucleus } from "../../nucleus";
 import mapboxgl, { CameraOptions, AnimationOptions } from "mapbox-gl";
 import css from "mapbox-gl/dist/mapbox-gl.css?inline";
-import { deleteUndefined, EASINGS, parseCoordsFromTokens , queueTask} from "./utils";
+import {
+  deleteUndefined,
+  EASINGS,
+  parseCoordsFromTokens,
+  queueTask,
+} from "./utils";
+import { createElement } from "../../common";
 import type { MapInstance, TMapboxgl } from "./types";
 
 const CONFIG = {
   tag: "mapbox-view",
+  mirror: {
+    tag: "div",
+    shadow: "open",
+  },
   props: {
     containerElement: "element",
     mapBox: "object",
@@ -108,13 +118,13 @@ MapboxView.onConstructed((el) => ({
   }),
   mapBox: mapboxgl,
 }))
-  .onConnected((el) => {
-    const root = el.shadowRoot || el.attachShadow({ mode: "open" });
-    root.innerHTML = `<style>${css}</style>`;
-    const div = document.createElement("div");
-    div.setAttribute("style", "height: 100%; width: 100%;");
-    root.appendChild(div);
+  .onConnected(() => {
+    const style = createElement("style", { textContent: css });
+    const div = createElement("div", { style: "height: 100%; width: 100%;" });
     return {
+      mirror: {
+        append: [style, div],
+      },
       containerElement: div,
     };
   })

@@ -7,7 +7,8 @@ type MockCommonElement = {
     customEventQueue: CustomEvent[];
     eventListeners: EventListenerArgs[];
     disconnectedEventListeners: EventListenerArgs[];
-    isConnected: undefined;
+    isConnected?: boolean;
+    hasBeenConnected?: boolean;
   };
   parentNode?: any;
   addEventListener: HTMLElement["addEventListener"];
@@ -29,7 +30,6 @@ const initNamespace = (element: MockCommonElement) => {
       customEventQueue: [],
       eventListeners: [],
       disconnectedEventListeners: [],
-      isConnected: undefined,
     };
   }
 };
@@ -179,7 +179,8 @@ export const CommonElement = {
     if (!element._n_?.customEventQueue) {
       element._n_.customEventQueue = [];
     }
-    if (element._n_?.isConnected !== false && element.parentNode) {
+    // if not nucleus element or is connected nucleus element, emit
+    if ((!element._n_ || element._n_?.isConnected) && element.parentNode) {
       element.dispatchEvent(event);
     } else {
       element._n_?.customEventQueue.push(event);

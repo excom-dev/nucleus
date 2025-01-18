@@ -81,12 +81,15 @@ MapboxViewMarker.onConstructed((el) => ({
   },
 }))
   .onConnected((el) => {
-    return {
-      mapElement: selectRef(
-        el,
-        el.mapRef || "mapbox-view"
-      ) as HTMLMapboxViewElement,
-    };
+    const mapElement = selectRef(
+      el,
+      el.mapRef || "mapbox-view"
+    ) as HTMLMapboxViewElement;
+    if (mapElement) {
+      return {
+        mapElement,
+      };
+    }
   })
   .onDisconnected(({ markerInstance }) => {
     if (markerInstance) {
@@ -95,9 +98,12 @@ MapboxViewMarker.onConstructed((el) => ({
   })
   .onPropSet("mapRef", (el) => {
     if (!el.mapElement) {
-      return {
-        mapElement: selectRef(el, el.mapRef) as HTMLMapboxViewElement,
-      };
+      const mapElement = selectRef(el, el.mapRef) as HTMLMapboxViewElement
+      if (mapElement) {
+        return {
+          mapElement
+        };
+      }
     }
   })
   .onPropSet(["mapElement", "pinCoords"], (el) => {

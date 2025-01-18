@@ -301,17 +301,28 @@ export interface PropConfig {
 export type Obj = Record<string, any>;
 
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
+export type BuiltPropsConfig = Record<string, PropConfig>;
 
 export type ConfigMirror = {
   tag: keyof HTMLElementTagNameMap;
+  shadow?: ShadowRootMode;
+  create?: boolean;
+  defaultSlots?: boolean;
   // TODO make this typecheck props e.g. keyof Config["props"]
-  props: string[];
+  props?: string[];
 };
 
 export interface Config {
   tag: string;
   shadow?: ShadowRootMode;
   props: PropsConfig;
+  mirror?: ConfigMirror;
+  definitionOpts?: ElementDefinitionOptions;
+}
+export interface BuiltConfig {
+  tag: string;
+  shadow?: ShadowRootMode;
+  props: BuiltPropsConfig;
   mirror?: ConfigMirror;
   definitionOpts?: ElementDefinitionOptions;
 }

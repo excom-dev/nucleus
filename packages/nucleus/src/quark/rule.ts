@@ -17,6 +17,21 @@ import type {
 } from "./types";
 import type Quark from "./quark";
 
+window.logMessages = {}
+const trackLog = (msg: string) => {
+  if (!window.logMessages[msg]) {
+    window.logMessages[msg] = 1;
+  } else {
+    window.logMessages[msg]++;
+  }
+}
+// setInterval(() => {
+//   Object.entries(logMessages).forEach(([msg, count]) => {
+//     console.log("QUARK: trackLog: " + msg, count);
+//   })
+// }, 3000)
+
+
 export default class Rule {
   // for debugging
   id: number;
@@ -358,10 +373,14 @@ export default class Rule {
       });
       this.variableDefinitions[key] = (el) => {
         try {
-          return el?.closest(this.selector)["__" + key];
+          const result = el?.closest(this.selector)["__" + key];
+          trackLog(
+            `Found: ${this.selector} - var: ${key}`
+          );
+          return result
         } catch (_) {
-          console.error(
-            `QUARK: Element not found: ${this.selector} - var: ${key}`
+          trackLog(
+            `Not found: ${this.selector} - var: ${key}`
           );
         }
       };

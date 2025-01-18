@@ -10,7 +10,7 @@ content-carousel:not(.unstyled) {
 }
 
 content-carousel:not(.unstyled)
-  event-trigger[output-event="content-carousel-back"] {
+  event-trigger[trigger-emits="content-carousel-back"] {
   position: absolute;
   top: calc(50% - 12.5px);
   left: 0;
@@ -20,7 +20,7 @@ content-carousel:not(.unstyled)
   z-index: 3;
 }
 content-carousel:not(.unstyled)
-  event-trigger[output-event="content-carousel-next"] {
+  event-trigger[trigger-emits="content-carousel-next"] {
   position: absolute;
   top: calc(50% - 12.5px);
   right: 0;

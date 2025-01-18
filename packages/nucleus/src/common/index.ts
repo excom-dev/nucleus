@@ -231,3 +231,8 @@ export const tc = (t: () => any): any => {
     return;
   }
 };
+
+export const createElement = (tagName: string, properties: Record<string, any> = {}) => {
+  const element = document.createElement(tagName);
+  return Object.assign(element, properties);
+}

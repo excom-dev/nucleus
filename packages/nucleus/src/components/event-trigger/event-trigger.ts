@@ -4,8 +4,8 @@ import { selectRef } from "../../common";
 export const EventTrigger = Nucleus({
   tag: "event-trigger",
   props: {
-    inputEvents: "tokens",
-    outputEvent: "string",
+    triggerOn: "tokens",
+    triggerEmits: "tokens",
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from event-trigger
     targetRef: "string",
@@ -21,7 +21,7 @@ export const EventTrigger = Nucleus({
         preventDefault,
         stopPropagation,
         vibrateMs,
-        outputEvent,
+        triggerEmits,
         targetRef,
       } = element;
       if (preventDefault) {
@@ -35,41 +35,38 @@ export const EventTrigger = Nucleus({
       if (typeof vibrateMs === "number") {
         navigator.vibrate?.(vibrateMs || 20);
       }
-      return {
+      return triggerEmits.map((eventName) => ({
         emit: [
-          outputEvent,
+          eventName,
           {
             bubbles: true,
             target: targetRef ? selectRef(element, targetRef) : element,
           },
         ],
-      };
+      }));
     },
   }))
   .onConnected(
-    ({ inputEvents, handleEvent }) =>
-      !inputEvents.length && {
+    ({ triggerOn, handleEvent }) =>
+      !triggerOn.length && {
         addListener: ["click", handleEvent],
       }
   )
-  .onPropChanged(
-    "inputEvents",
-    ({ inputEvents, handleEvent }, { oldValue }) => [
-      {
-        removeListeners: oldValue?.length
-          ? oldValue.map((k) => [k, handleEvent])
-          : [["click", handleEvent]],
-      },
-      {
-        addListeners: inputEvents.length
-          ? inputEvents.map((k) => [k, handleEvent])
-          : [["click", handleEvent]],
-      },
-      // releasePointerCapture: [2],
-      // xyz: [1, 2, 3],
-      // test: "1"
-    ]
-  );
+  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, { oldValue }) => [
+    {
+      removeListeners: oldValue?.length
+        ? oldValue.map((k) => [k, handleEvent])
+        : [["click", handleEvent]],
+    },
+    {
+      addListeners: triggerOn.length
+        ? triggerOn.map((k) => [k, handleEvent])
+        : [["click", handleEvent]],
+    },
+    // releasePointerCapture: [2],
+    // xyz: [1, 2, 3],
+    // test: "1"
+  ]);
 
 // const et = EventTrigger.create();
-// et.inputEvents = "click";
+// et.triggerOn = "click";

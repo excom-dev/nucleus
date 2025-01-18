@@ -1,17 +1,16 @@
 import {
   camelToDash,
+  createElement,
   dashToCamel,
-  isPojo,
   isPrimitive,
-  LOGGER,
 } from "../common";
 import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
-import { ENV, PROTECTED_PROP_NAMES } from "./nucleus-constants";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   Config,
+  BuiltConfig,
   EventListenerArgs,
   Obj,
   PromiseMap,
@@ -20,19 +19,22 @@ import type {
 } from "./nucleus-types";
 import {
   attrToProp,
+  buildConfig,
   cloneCbStruct,
   effector,
   getLifecycleHandlers,
   invokeLifecycleHandlers,
   isBuiltInElement,
+  isChildPartialState,
+  isNullish,
   pushPropCallback,
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
-  isChildPartialState
 } from "./nucleus-utils";
 
 export default class NucleusInternal {
+  static config: BuiltConfig;
   // these static props are set by subclass.
   // declarations below simply to make TS happy.
   // TODO add typing
@@ -54,11 +56,11 @@ export default class NucleusInternal {
   customEventQueue: CustomEvent[] = [];
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
-  hasBeenConnected: boolean = false;
-  isConnected: boolean = false;
   props: Obj = {};
   promises: PromiseMap = {};
   mirror?: any;
+  // isConnected: boolean = false;
+  // hasBeenConnected: boolean = false;
 
   constructor(element: NucleusElementType) {
     this.element = element;
@@ -125,7 +127,12 @@ export default class NucleusInternal {
       args: [this.element],
     });
   }
-  oncePropChanged(name: string, oldValue: unknown, newValue: unknown, propConfig: PropConfig) {
+  oncePropChanged(
+    name: string,
+    oldValue: unknown,
+    newValue: unknown,
+    propConfig: PropConfig
+  ) {
     const changeData = { name, oldValue, newValue };
     this.triggerOnPropChangeds(changeData, propConfig);
     this.triggerOnPropSets(changeData, propConfig);
@@ -140,28 +147,6 @@ export default class NucleusInternal {
   }
 
   /* Exposed methods for developers */
-  static _config: Config;
-  static set config(config: Config) {
-    Object.keys(config.props ?? {}).forEach((propName) => {
-      if (PROTECTED_PROP_NAMES.includes(propName)) {
-        throw new NucleusError(
-          `Cannot use protected prop name: "${propName}" on element "${config.tag}"`
-        );
-      }
-      if (ENV === "development") {
-        const dummyElement = document.createElement("div");
-        if (propName in dummyElement) {
-          LOGGER.warn(
-            `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
-          );
-        }
-      }
-    });
-    this._config = config;
-  }
-  static get config(): Config {
-    return this._config;
-  }
   static define(
     tag: string = this.config.tag,
     options: ElementDefinitionOptions | undefined = this.config.definitionOpts
@@ -265,28 +250,7 @@ export default class NucleusInternal {
     );
   }
   static getPropConfig(name) {
-    const val = (this.config.props ?? {})[name];
-    if (typeof val === "string") {
-      return {
-        type: val,
-        prop: name,
-        attr: isPrimitive(val),
-        notify: val !== "effector",
-        defaultValue: undefined,
-      };
-    } else if (isPojo(val)) {
-      return {
-        type: val.type,
-        prop: name,
-        attr: val.attr ?? isPrimitive(val.type),
-        notify: val.notify ?? val.type !== "effector",
-        defaultValue: val.defaultValue ?? undefined,
-      };
-    } else {
-      throw new NucleusError(
-        "Incorrect property config: " + JSON.stringify(name)
-      );
-    }
+    return this.config.props[name];
   }
   private static buildObservedAttrs() {
     const allLifecycleProps = [
@@ -328,6 +292,34 @@ export default class NucleusInternal {
     type = this.subClass.getPropConfig(dashToCamel(name)).type
   ) {
     setAttrFromProp(this.element, name, value, type);
+  }
+  defineProps() {
+    if (this.subClass.config.props) {
+      Object.keys(this.subClass.config.props).forEach((propName) => {
+        const propConfig = this.subClass.getPropConfig(propName);
+        // props must be set this way, since there is no way to dynamically
+        // type or set/get the properties of a class. The typing is therefore
+        // being done by `Nucleus()`, and setting/getting here.
+        Object.defineProperty(this.element, propName, {
+          get: () => this.getProp(propName, propConfig),
+          set: (val) => {
+            this.setProp(propName, val, propConfig);
+          },
+          // TODO should end-users be able to override getters/setters?
+          configurable: true,
+        });
+        if (!isNullish(propConfig.defaultValue)) {
+          // set default value but do not trigger prop callbacks
+          this.setProp(propName, propConfig.defaultValue, {
+            ...propConfig,
+            notify: false,
+          });
+        }
+        if (propConfig.type === "element") {
+          this.initPromise("element_" + propName);
+        }
+      });
+    }
   }
   getProp(
     name: string,
@@ -380,7 +372,7 @@ export default class NucleusInternal {
 
   // Nucleus use only
   static setup(config: Config, NucleusElement: typeof NucleusElementType) {
-    this.config = config;
+    this.config = buildConfig(config);
     this.onConnectedCallbacks = [];
     this.onConstructedCallbacks = [];
     this.onAdoptedCallbacks = [];
@@ -394,7 +386,10 @@ export default class NucleusInternal {
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
   }
-  private triggerOnPropChangeds(changeData: PropChangedData, propConfig: PropConfig) {
+  private triggerOnPropChangeds(
+    changeData: PropChangedData,
+    propConfig: PropConfig
+  ) {
     const propName = changeData.name;
     invokeLifecycleHandlers({
       element: this.element,
@@ -404,7 +399,10 @@ export default class NucleusInternal {
       ),
       args: [this.element, changeData],
       validator: (mutation) => {
-        if (propName in mutation && !isChildPartialState(mutation[propName], propConfig)) {
+        if (
+          propName in mutation &&
+          !isChildPartialState(mutation[propName], propConfig)
+        ) {
           throw new NucleusError(
             `Cannot change prop ${propName} in its own onPropChanged handler.`
           );
@@ -413,7 +411,10 @@ export default class NucleusInternal {
       },
     });
   }
-  private triggerOnPropSets(changeData: PropChangedData, propConfig: PropConfig) {
+  private triggerOnPropSets(
+    changeData: PropChangedData,
+    propConfig: PropConfig
+  ) {
     if (!!changeData.newValue) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
@@ -425,7 +426,10 @@ export default class NucleusInternal {
         args: [this.element, changeData],
         validator: (mutation) => {
           // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
-          if (mutation[propName] && !isChildPartialState(mutation[propName], propConfig)) {
+          if (
+            mutation[propName] &&
+            !isChildPartialState(mutation[propName], propConfig)
+          ) {
             throw new NucleusError(
               `Cannot set prop ${propName} in its own onPropSet handler.`
             );
@@ -435,7 +439,10 @@ export default class NucleusInternal {
       });
     }
   }
-  private triggerOnPropUnsets(changeData: PropChangedData, propConfig: PropConfig) {
+  private triggerOnPropUnsets(
+    changeData: PropChangedData,
+    propConfig: PropConfig
+  ) {
     if (!changeData.newValue) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
@@ -446,7 +453,11 @@ export default class NucleusInternal {
         ),
         args: [this.element, changeData],
         validator: (mutation) => {
-          if (propName in mutation && !mutation[propName] && !isChildPartialState(mutation[propName], propConfig)) {
+          if (
+            propName in mutation &&
+            !mutation[propName] &&
+            !isChildPartialState(mutation[propName], propConfig)
+          ) {
             throw new NucleusError(
               `Cannot unset prop ${propName} in its own onPropUnset handler.`
             );
@@ -499,6 +510,109 @@ export default class NucleusInternal {
     // so far, this method is not used
     this.promises[name].reject(reason);
   }
+
+  private getChild(tagName: string) {
+    return [...(this.element.shadowRoot || this.element).children].find(
+      (c) => c?.localName === tagName
+    );
+  }
+  defineMirror() {
+    const mirrorConfig = this.subClass.config?.mirror;
+    if (mirrorConfig) {
+      this.initPromise("mirror");
+      Object.defineProperty(this.element, "mirror", {
+        get: () => {
+          if (this.mirror) {
+            return this.mirror;
+          } else {
+            const selectedMirror = this.getChild(mirrorConfig.tag);
+            if (selectedMirror) {
+              this.mirror = selectedMirror;
+            }
+            return selectedMirror || null;
+          }
+        },
+        set: (val) => {
+          if (val) {
+            if (!(val instanceof Element)) {
+              throw new NucleusError(
+                `Cannot set mirror to ${val} - must be an element or nullish.`
+              );
+            }
+            if (val !== this.mirror) {
+              if (this.mirror) {
+                this.mirror.replaceWith(val);
+              } else {
+                (this.element.shadowRoot || this.element).prepend(val);
+              }
+              this.mirror = val;
+              if (mirrorConfig.props?.length) {
+                this.mirrorProps();
+              }
+              this.resolvePromise("mirror", val);
+            }
+          } else {
+            if (this.mirror) {
+              this.mirror.remove();
+              this.mirror = null;
+            }
+            this.initPromise("mirror");
+          }
+        },
+        configurable: true,
+      });
+    }
+  }
+  setDefaultMirror() {
+    const mirrorConfig = this.subClass.config?.mirror;
+    if (mirrorConfig) {
+      const root = mirrorConfig.shadow
+        ? this.element.attachShadow({
+            mode: mirrorConfig.shadow,
+          })
+        : this.element;
+      let defaultMirrorElement;
+      if (mirrorConfig.create) {
+        defaultMirrorElement = createElement(
+          mirrorConfig.tag,
+          mirrorConfig.shadow
+            ? {
+                style: "display: contents;",
+              }
+            : {}
+        );
+        root.append(
+          ...[
+            defaultMirrorElement,
+            mirrorConfig.defaultSlots &&
+              createElement("slot", {
+                name: "nucleus-adopt",
+                onslotchange: (e) => {
+                  const slot = e.target as HTMLSlotElement;
+                  const shadowDom = slot.getRootNode() as ShadowRoot;
+                  const templateElements = slot.assignedElements();
+                  while (slot.nextElementSibling) {
+                    slot.nextElementSibling.remove();
+                  }
+                  templateElements.forEach((templateElement) => {
+                    if (templateElement instanceof HTMLTemplateElement) {
+                      const content = templateElement.content.cloneNode(true);
+                      shadowDom.append(content);
+                    }
+                  });
+                },
+              }),
+          ].filter(Boolean)
+        );
+      } else {
+        defaultMirrorElement = this.getChild(mirrorConfig.tag);
+      }
+      if (defaultMirrorElement) {
+        // @ts-ignore
+        this.element.mirror = defaultMirrorElement;
+      }
+    }
+  }
   mirrorProp(name: string) {
     if (
       // mirror is defined by subclass
@@ -524,14 +638,14 @@ export default class NucleusInternal {
     // but it may not be functionally necessary since `mirrorProps` is guaranteed
     // to be called after mirror is set
     // @ts-ignore
-    if (this.element.mirror && this.subClass.config.mirror?.props) {
+    if (this.element.mirror && this.subClass.config.mirror?.props?.length > 0) {
       Object.assign(
         // @ts-ignore
         this.element.mirror,
         ...this.subClass.config.mirror?.props.map((p) =>
-          this.element[p as keyof Config["props"]] !== null
+          this.element[p as keyof BuiltConfig["props"]] !== null
             ? {
-                [p]: this.element[p as keyof Config["props"]],
+                [p]: this.element[p as keyof BuiltConfig["props"]],
               }
             : {}
         )

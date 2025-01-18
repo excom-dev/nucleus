@@ -43,7 +43,7 @@ const REGEXES = {
     return "\\$([a-z0-9A-Z]*)\\.?(.*)?";
   },
   ITERATE() {
-    return `(?:(iterate)\\(([^,]*),?(?:."(.*)")?\\))`;
+    return `(?:(iterate)\\((.*)\\))`;
   },
   DANGEROUS_HTML() {
     return `(?:(dangerousHtml)\\((.*)\\))`;
@@ -120,14 +120,16 @@ const resolveExpression = ({
       );
     }
   };
-  return scopedEval(
-    resolveVariable({
-      element,
-      variable: null,
-      options,
-    }),
-    newVal.replace(/&/g, `"${element.localName}"`)
-  );
+  const script = newVal.replace(/&/g, `"${element.localName}"`);
+  const dependencies = Array.from(
+    script.matchAll(new RegExp("\\$[\\w\\d]+", "g"))
+  ).map((r) => r[0]);
+  const vars = resolveVariable({
+    element,
+    variable: dependencies,
+    options,
+  });
+  return scopedEval(vars, script);
 };
 
 const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
@@ -179,7 +181,9 @@ export const VALUE_RESOLVERS = {
     )?.[0]?.filter(Boolean);
     if (iterateMatch) {
       const matched = iterateMatch.slice(1);
-      const [_, variable, templateRef] = matched;
+      const [_, variable] = matched;
+      // TODO fix template ref functionality
+      const templateRef = null;
       const templateHtml = await resolveTemplate(
         templateRef || ":scope > template",
         templateRef ? undefined : element,
@@ -199,7 +203,7 @@ export const VALUE_RESOLVERS = {
           ? [...element.children].slice(1)
           : [...element.children];
         if (result.length) {
-          console.log("QUARK: ITERATE:", variable)
+          console.log("QUARK: ITERATE:", variable);
           const newElements = [];
           result.forEach((obj, index) => {
             const existingChild = existingChildren[index];
@@ -247,7 +251,10 @@ export const VALUE_RESOLVERS = {
             });
           }
         } else {
-          element.replaceChildren();
+          // remove all children except template
+          existingChildren.forEach((el) => {
+            el.remove();
+          });
         }
       }
     } else {
