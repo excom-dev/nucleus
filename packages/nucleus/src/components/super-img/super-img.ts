@@ -18,7 +18,7 @@ export const SuperImg = Nucleus({
     props: ["src", "alt", "loading"],
   },
 })
-  .onConnected((self) => ({
+  .onConnected((element) => ({
     mirror: {
       addListeners: [
         [
@@ -27,8 +27,8 @@ export const SuperImg = Nucleus({
             return {
               mirror: {
                 src:
-                  self.fallback && currentTarget?.src !== self.fallback
-                    ? self.fallback
+                element.fallback && currentTarget?.src !== element.fallback
+                    ? element.fallback
                     : currentTarget?.src,
               },
               isLoading: false,

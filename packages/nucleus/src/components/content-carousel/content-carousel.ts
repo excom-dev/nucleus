@@ -27,14 +27,14 @@ export const ContentCarousel = Nucleus<
       emit: ["content-carousel-next-auto"],
     }),
   }))
-  .onConnected((self) => {
+  .onConnected((element) => {
     // default to first slide if no slides are active
     // this is a total hack. not recommended. need to create a native solution, like in prop config
     // or a lifecycle handler
-    Object.defineProperty(self, "activeSlide", {
+    Object.defineProperty(element, "activeSlide", {
       get: () =>
-        (self.querySelector("content-carousel-slide[active]") ||
-          self.querySelector(
+        (element.querySelector("content-carousel-slide[active]") ||
+          element.querySelector(
             "content-carousel-slide"
           )) as HTMLContentCarouselSlideElement,
     });

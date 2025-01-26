@@ -1,7 +1,7 @@
 ```html
 <content-carousel auto-play="3" slide-animation="fade">
-    <event-trigger output-event="content-carousel-back"><</event-trigger>
-    <event-trigger output-event="content-carousel-next">></event-trigger>
+    <event-trigger trigger-emits="content-carousel-back"><</event-trigger>
+    <event-trigger trigger-emits="content-carousel-next">></event-trigger>
     <content-carousel-slide>
         <img alt="slide 1" src="/imgs/0">
     </content-carousel-slide>

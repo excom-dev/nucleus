@@ -106,7 +106,7 @@ export const Nucleus = <
     // For debugging
     static ReturnState: RS;
     static MirrorElement: MirrorElement;
-    static Props: EffectorProps;
+    static Props: AllProps;
     static PropEnum: PropEnum;
     static TopLevelListeners: TopLevelListeners;
     static CurrentTargetEventEffector: CurrentTargetEventEffector;

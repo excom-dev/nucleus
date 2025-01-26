@@ -6,20 +6,31 @@ export const TemplateInclude = wrapTemplateElement(
     tag: "template-include",
     props: {
       templateRef: "string",
+      isDisabled: "boolean",
       success: "boolean",
       loading: "boolean",
       error: "string",
       templatePromise: "object",
     },
-  }).onPropSet(
-    "templateRef",
-    ({ templateRef, loading }) =>
-      templateRef &&
-      !loading && {
-        loading: true,
-        success: false,
-        error: null,
-        templatePromise: null,
-      }
-  )
+  })
+    .onPropUnset("isDisabled", ({ templateRef, loading }) =>
+      activeCb({ templateRef, loading })
+    )
+    .onPropSet(
+      "templateRef",
+      ({ templateRef, loading, isDisabled }) =>
+        !isDisabled && activeCb({ templateRef, loading })
+    )
 );
+
+function activeCb({ templateRef, loading }) {
+  return (
+    templateRef &&
+    !loading && {
+      loading: true,
+      success: false,
+      error: null,
+      templatePromise: null,
+    }
+  );
+}

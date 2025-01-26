@@ -31,11 +31,11 @@ export const DataTable = Nucleus({
   },
 })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
-  .onConnected((self) => {
-    const activeDataTh = self.querySelector(
+  .onConnected((element) => {
+    const activeDataTh = element.querySelector(
       "data-th[sort-by]"
     ) as TDataThElement;
-    const dataTbody = self.querySelector("data-tbody") as HTMLElement;
+    const dataTbody = element.querySelector("data-tbody") as HTMLElement;
     return [
       dataTbody && { dataTbody },
       activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
@@ -133,10 +133,10 @@ export const DataTable = Nucleus({
     link.click();
     document.body.removeChild(link);
   })
-  .onPropChanged(["filterValue", "isFilterCaseSensitive"], (self) => {
-    const { filterValue, isFilterCaseSensitive } = self;
+  .onPropChanged(["filterValue", "isFilterCaseSensitive"], (element) => {
+    const { filterValue, isFilterCaseSensitive } = element;
     const trs = [
-      ...self.querySelectorAll("data-tbody > data-tr"),
+      ...element.querySelectorAll("data-tbody > data-tr"),
     ] as HTMLElement[];
     if (filterValue) {
       trs.forEach(

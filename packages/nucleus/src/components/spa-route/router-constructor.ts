@@ -197,6 +197,17 @@ export class Router {
   }
 
   /**
+   * Detach route handler
+   */
+  public off(route: string | RegExp, handler: RouteHandler) {
+    this.routes = this.routes.filter(
+      (r) => !(r.route === route && r.handler === handler)
+    );
+
+    return this;
+  }
+
+  /**
    *  Default route fallback
    */
   public default(handler: RouteHandler) {

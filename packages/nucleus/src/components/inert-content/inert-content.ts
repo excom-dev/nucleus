@@ -15,11 +15,11 @@ export const InertContent = Nucleus({
     observerDelay: "number",
   },
 })
-  .onPropSet(["lazyLoad", "lazyUnload"], (self) => {
+  .onPropSet(["lazyLoad", "lazyUnload"], (element) => {
     // TODO infinite loop when element is partly on screen
-    if (!self.observer) {
+    if (!element.observer) {
       return {
-        observer: createObserver(self),
+        observer: createObserver(element),
       };
     }
   })
@@ -43,12 +43,13 @@ export const InertContent = Nucleus({
   //     };
   //   }
   // })
-  .onPropSet("active", async (self) => {
+  .onPropSet("active", async (element) => {
     // TODO add config to fetch template from URL rather than just inline
-    const template = self.templateRef
-      ? await resolveTemplate(self.templateRef)
-      : self.querySelector("template")?.content;
-    const content = (template as HTMLTemplateElement)?.cloneNode?.(true);
+    const { templateRef } = element;
+    const content = await resolveTemplate(
+      templateRef || ":scope > template",
+      templateRef ? undefined : element
+    );
     if (content) {
       return {
         appendChild: [content],
@@ -66,8 +67,8 @@ export const InertContent = Nucleus({
       };
     }
   })
-  .onPropUnset("active", (self) => {
-    const content = self.querySelectorAll(":scope > :not(template)");
+  .onPropUnset("active", (element) => {
+    const content = element.querySelectorAll(":scope > :not(template)");
     if (content?.length) {
       return [...content].map((node) => ({
         removeChild: [node],
@@ -85,10 +86,11 @@ export const InertContent = Nucleus({
     }
   })
   // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt
-  .onConnected(({ observer, lazyLoad, lazyUnload }) => {
+  .onConnected((element) => {
+    const { observer, lazyLoad, lazyUnload } = element;
     if (!observer && (lazyLoad || lazyUnload)) {
       return {
-        observer: createObserver(self),
+        observer: createObserver(element),
       };
     }
   });
@@ -118,16 +120,16 @@ function elementIsVisible(element: HTMLElement) {
   return vertInView && horInView;
 }
 
-function createObserver(self) {
-  return watchElementWithIntersectionObserver(self, visibilityCb, {
-    root: self.observerRoot
-      ? document.querySelector(self.observerRoot)
+function createObserver(element) {
+  return watchElementWithIntersectionObserver(element, visibilityCb, {
+    root: element.observerRoot
+      ? document.querySelector(element.observerRoot)
       : undefined,
-    rootMargin: self.observerRootMargin ?? undefined,
-    threshold: self.observerThreshold ?? 1,
+    rootMargin: element.observerRootMargin ?? undefined,
+    threshold: element.observerThreshold ?? 1,
     // intersection observer spec v2, typescript not updated yet
     // @ts-ignore
-    delay: self.observerDelay ?? 100,
+    delay: element.observerDelay ?? 100,
   });
 }
 

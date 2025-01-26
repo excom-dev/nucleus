@@ -1,14 +1,23 @@
-import { isPojo, tc } from "../common";
+import { isPojo, isPrimitive, LOGGER, tc } from "../common";
 import { CommonElement } from "./common-element";
-import { PROPS_TO_DEEP_MERGE } from "./nucleus-constants";
+import {
+  ENV,
+  PROPS_TO_DEEP_MERGE,
+  PROTECTED_PROP_NAMES,
+  DEFAULT_PROPS
+} from "./nucleus-constants";
 import type NucleusElement from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  ReturnState,
-  Effector,
   BaseState,
+  Config,
+  BuiltConfig,
+  Effector,
+  Obj,
+  PropConfig,
+  PropConstructor,
+  ReturnState,
 } from "./nucleus-types";
-import type { Obj, PropConstructor } from "./nucleus-types";
 
 export const isNullish = (value: unknown): boolean =>
   [null, undefined].includes(value);
@@ -178,9 +187,8 @@ export const invokeLifecycleHandlers = async <
 }) => {
   for (const fn of handlers) {
     const result = fn.apply(element, args);
-    const stateMutation = (
-      result?.constructor.name === "Promise" ? await result : result
-    );
+    const stateMutation =
+      result?.constructor.name === "Promise" ? await result : result;
     const mutations = Array.isArray(stateMutation)
       ? stateMutation
       : [stateMutation];
@@ -231,6 +239,10 @@ export function effector<
   wrapper._effector = true;
   return wrapper;
 }
+
+export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
+  propConfig.type === "element" && isPojo(val);
+
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
   props: Record<string, any>,
@@ -280,7 +292,9 @@ export const processStateMutation = <El extends NucleusElement>(
           if (Array.isArray(value)) {
             element[key](...value);
           } else {
-            throw new NucleusError(`Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`);
+            throw new NucleusError(
+              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`
+            );
           }
         } else if (key === "style") {
           if (isPojo(value)) {
@@ -288,11 +302,12 @@ export const processStateMutation = <El extends NucleusElement>(
               (element[key] as CSSStyleDeclaration).setProperty(k, v.toString())
             );
           } else {
-            throw new NucleusError(`Cannot set property \`style\` on ${element.localName} - value must be an object.`);
+            throw new NucleusError(
+              `Cannot set property \`style\` on ${element.localName} - value must be an object.`
+            );
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           // if deep merge
-          // TODO revisit `root`
           Object.assign(element[key], value);
         } else if (key === "mirror" || propType === "element") {
           // recurse if element
@@ -342,3 +357,73 @@ export const cloneCbStruct = <
     return clone as R;
   }
 };
+
+export const buildPropConfig = (
+  name: string,
+  conf: PropConstructor | PropConfig
+): PropConfig => {
+  if (typeof conf === "string") {
+    return {
+      type: conf,
+      prop: name,
+      attr: isPrimitive(conf),
+      notify: conf !== "effector",
+      defaultValue: undefined,
+    };
+  } else if (isPojo(conf)) {
+    return {
+      type: conf.type,
+      prop: name,
+      attr: conf.attr ?? isPrimitive(conf.type),
+      notify: conf.notify ?? conf.type !== "effector",
+      defaultValue: conf.defaultValue ?? undefined,
+    };
+  } else {
+    throw new NucleusError(
+      "Incorrect property config: " + JSON.stringify(name)
+    );
+  }
+};
+
+export const buildMirrorConfig = (
+  mirrorConfig?: Config["mirror"]
+): BuiltConfig["mirror"] | undefined => {
+  if (mirrorConfig) {
+    const isShadow = ["open", "closed"].includes(mirrorConfig.shadow);
+    return {
+      tag: mirrorConfig.tag || "div",
+      props: mirrorConfig.props || [],
+      shadow: isShadow ? mirrorConfig.shadow : undefined,
+      create: mirrorConfig.create ?? isShadow,
+      defaultSlots: mirrorConfig.defaultSlots ?? isShadow,
+    };
+  }
+};
+
+export const buildConfig = (config: Config): BuiltConfig => ({
+  ...config,
+  mirror: buildMirrorConfig(config.mirror),
+  props: {
+    ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
+      acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName]);
+      return acc;
+    }, {}),
+    ...Object.keys(config.props || {}).reduce((acc, propName) => {
+      if (PROTECTED_PROP_NAMES.includes(propName)) {
+        throw new NucleusError(
+          `Cannot use protected prop name: "${propName}" on element "${config.tag}"`
+        );
+      }
+      if (ENV === "development") {
+        const dummyElement = document.createElement("div");
+        if (propName in dummyElement) {
+          LOGGER.warn(
+            `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
+          );
+        }
+      }
+      acc[propName] = buildPropConfig(propName, config.props[propName]);
+      return acc;
+    }, {}),
+  },
+});

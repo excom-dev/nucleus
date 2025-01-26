@@ -2,13 +2,17 @@ import { Nucleus } from "../../nucleus";
 
 let promise;
 
-function makeRequest(refresh: boolean = false) {
+function makeRequest({ refresh, mockCoords }: { refresh?: boolean, mockCoords?: string[] } = {}) {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {
-        navigator.geolocation.getCurrentPosition((location) => {
-          resolve(location);
-        });
+        if (mockCoords?.length === 2) {
+          resolve({ coords: { longitude: Number(mockCoords[0]), latitude: Number(mockCoords[1]) } });
+        } else {
+          navigator.geolocation.getCurrentPosition((location) => {
+            resolve(location);
+          });
+        }
       } catch (e) {
         reject(e);
       }
@@ -26,22 +30,23 @@ export const GeolocationProvider = Nucleus({
     isRequesting: "boolean",
     isSuccess: "boolean",
     isError: "boolean",
+    mockCoords: "tokens",
   },
 })
-  .onConnected(({ isPaused }) => {
+  .onConnected(({ isPaused, mockCoords }) => {
     if (!isPaused) {
       return {
-        geoPromise: makeRequest(),
+        geoPromise: makeRequest({ mockCoords }),
         isRequesting: true,
       };
     }
   })
-  .onPropUnset("isPaused", () => ({
-    geoPromise: makeRequest(),
+  .onPropUnset("isPaused", ({ mockCoords }) => ({
+    geoPromise: makeRequest({ mockCoords }),
     isRequesting: true,
   }))
-  .onEvent("geolocation-provider-request", () => ({
-    geoPromise: makeRequest(true),
+  .onEvent("geolocation-provider-request", ({ currentTarget }) => ({
+    geoPromise: makeRequest({ refresh: true, mockCoords: currentTarget.mockCoords }),
     isRequesting: true,
   }))
   .onPropSet("geoPromise", async ({ geoPromise }) => {

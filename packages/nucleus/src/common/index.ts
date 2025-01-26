@@ -12,13 +12,28 @@ export const dashToCamel = (str: string): string =>
 export const camelToDash = (str: string): string =>
   str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 
-const TEMPLATES: { [templateRef: string]: Promise<HTMLElement> } = {};
+const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};
 
 const fetchResource = async (url: string) => {
   const res = await fetch(url);
   const text = await res.text();
   return text;
+};
+
+export const selectRef = (scope: Element | Document, _ref: string) => {
+  const ref = _ref.trim();
+  if (ref === ":previous" && !(scope instanceof Document)) {
+    // TODO determine better long-term solution here, and remove this non-standard ::previous hack.
+    // selecting previous elements using standard CSS selectors doesn't appear compatible with either
+    // .querySelector or .closest, since these methods limit the selection scope to either up or down,
+    // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
+    // :has(+ :scope)
+    return scope.previousElementSibling;
+  }
+  return (
+    ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
+  ).querySelector(ref);
 };
 
 export const resolveResource = async (resourceId: string) => {
@@ -28,35 +43,64 @@ export const resolveResource = async (resourceId: string) => {
     }
     return RESOURCES[resourceId];
   } else {
-    return document.querySelector(resourceId)?.textContent ?? "";
+    return selectRef(document, resourceId)?.textContent ?? "";
   }
+};
+
+const wrapContent = (content: Node) => {
+  const wrapper = document.createElement("div");
+  wrapper.appendChild(content);
+  return wrapper;
+};
+
+const buildContent = (
+  content: DocumentFragment,
+  options: { cloneNode: boolean }
+) => {
+  const _content = options.cloneNode ? content.cloneNode(true) : content;
+  // @ts-ignore
+  return _content?.children?.length > 1 ? wrapContent(_content) : _content;
 };
 
 const fetchTemplate = async (templateRef: string) => {
   const html = await fetchResource(templateRef);
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-  return doc.body;
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const content = template.content;
+  return content;
+};
+
+const selectTemplate = (templateRef: string, scope: Element) => {
+  return (
+    (selectRef(scope, templateRef) as HTMLTemplateElement)?.content ?? null
+  );
 };
 
 export const resolveTemplate = async (
   templateRef: string,
-  scope: Node | Document = document
+  scope: Node | Document = document,
+  options: { cloneNode: boolean } = { cloneNode: true }
 ) => {
+  let templateContent: DocumentFragment | null;
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
+    // if templateRef is a URL
     if (!TEMPLATES[templateRef]) {
+      // cache promise
       TEMPLATES[templateRef] = fetchTemplate(templateRef);
     }
-    return TEMPLATES[templateRef];
+    templateContent = await TEMPLATES[templateRef];
   } else {
+    // else select from DOM
     const _scope = scope as Element;
     if (!_scope.querySelector) {
       throw new Error("resolveTemplate requires a scope with querySelector");
     }
-    return (
-      (_scope.querySelector(templateRef) as HTMLTemplateElement)?.content ?? ""
-    );
+    templateContent = selectTemplate(templateRef, _scope);
   }
+  if (!templateContent) {
+    throw new Error(`Template not found: ${templateRef}`);
+  }
+  return buildContent(templateContent, options);
 };
 
 export const headersToEntries = (headers: Headers) => {
@@ -83,10 +127,8 @@ export const LOGGER = {
   },
 };
 
-export const isPojo = (obj: unknown): boolean => {
-  const type = typeof obj;
-  return !!obj && type === "object" && obj.constructor?.name === "Object";
-};
+export const isPojo = (obj: unknown): boolean =>
+  !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";
 
 export const deepMerge = <T1 extends object, T2 extends object>(
   target: T1,
@@ -189,3 +231,8 @@ export const tc = (t: () => any): any => {
     return;
   }
 };
+
+export const createElement = (tagName: string, properties: Record<string, any> = {}) => {
+  const element = document.createElement(tagName);
+  return Object.assign(element, properties);
+}

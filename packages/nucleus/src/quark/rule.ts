@@ -17,6 +17,21 @@ import type {
 } from "./types";
 import type Quark from "./quark";
 
+window.logMessages = {}
+const trackLog = (msg: string) => {
+  if (!window.logMessages[msg]) {
+    window.logMessages[msg] = 1;
+  } else {
+    window.logMessages[msg]++;
+  }
+}
+// setInterval(() => {
+//   Object.entries(logMessages).forEach(([msg, count]) => {
+//     console.log("QUARK: trackLog: " + msg, count);
+//   })
+// }, 3000)
+
+
 export default class Rule {
   // for debugging
   id: number;
@@ -74,6 +89,7 @@ export default class Rule {
           const key = _key.trim();
           const value = squeezeExceptStrings(_value);
           this[key.startsWith("$") ? "variables" : "properties"][key] = value;
+          // TODO expression parser
           this[key.startsWith("$") ? "_variables" : "_properties"][key] =
             parseExpression(value);
         }
@@ -122,7 +138,7 @@ export default class Rule {
         options.runId,
         mapOfSetsToFlatEntries(mutationMap),
         [[this.selector]],
-        [this.variables, this.properties],
+        [this.variables, this.properties]
       );
     }
     mutationMap?.forEach((attrs, element) => {
@@ -355,8 +371,19 @@ export default class Rule {
         plain: null,
         hash: this.quarkInstance.hash,
       });
-      this.variableDefinitions[key] = (el) =>
-        el?.closest(this.selector)["__" + key];
+      this.variableDefinitions[key] = (el) => {
+        try {
+          const result = el?.closest(this.selector)["__" + key];
+          trackLog(
+            `Found: ${this.selector} - var: ${key}`
+          );
+          return result
+        } catch (_) {
+          trackLog(
+            `Not found: ${this.selector} - var: ${key}`
+          );
+        }
+      };
     });
   }
   setAttr({ element, key, value, options }): void {
