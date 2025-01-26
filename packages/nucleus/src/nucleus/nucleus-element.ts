@@ -6,6 +6,8 @@ export default class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
+  isConnected: boolean;
+  hasBeenConnected: boolean;
   // Constructor
   constructor() {
     super();
@@ -15,7 +17,7 @@ export default class NucleusElement extends HTMLElement {
     this._n_ = new NucleusInternal(this);
     this._n_.defineMirror();
     this._n_.defineProps();
-    this._n_.onceConstructed?.();
+    this._n_.onceConstructed();
   }
 
   // TODO: Needs reconsideration as API. Needs better use cases to drive design.
@@ -37,26 +39,26 @@ export default class NucleusElement extends HTMLElement {
 
   /* Native lifecycle callbacks */
   connectedCallback() {
-    if (this._n_.hasBeenConnected) {
+    if (this.hasBeenConnected) {
       this._n_.reconnectListeners();
     } else {
       this._n_.setDefaultMirror();
     }
-    this._n_.onceConnected?.();
-    this._n_.isConnected = true;
-    this._n_.hasBeenConnected = true;
+    this._n_.onceConnected();
+    this.isConnected = true;
+    this.hasBeenConnected = true;
     if (this._n_.customEventQueue.length > 0) {
       this._n_.customEventQueue.forEach((e) => this.dispatchEvent(e));
       this._n_.customEventQueue = [];
     }
   }
   adoptedCallback() {
-    this._n_.onceAdopted?.();
+    this._n_.onceAdopted();
   }
   disconnectedCallback() {
-    this._n_.onceDisconnected?.();
+    this._n_.onceDisconnected();
     this._n_.disconnectListeners();
-    this._n_.isConnected = false;
+    this.isConnected = false;
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
     const propConfig = this._n_.subClass.getPropConfig(dashToCamel(name));
@@ -66,7 +68,7 @@ export default class NucleusElement extends HTMLElement {
     const propName = dashToCamel(name);
     if (parsedOldVal !== parsedNewVal) {
       this._n_.mirrorProp(propName);
-      this._n_.oncePropChanged?.(
+      this._n_.oncePropChanged(
         propName,
         parsedOldVal,
         parsedNewVal,

@@ -59,8 +59,6 @@ export default class NucleusInternal {
   props: Obj = {};
   promises: PromiseMap = {};
   mirror?: any;
-  // isConnected: boolean = false;
-  // hasBeenConnected: boolean = false;
 
   constructor(element: NucleusElementType) {
     this.element = element;
