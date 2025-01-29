@@ -6,7 +6,7 @@ export default class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
-  didOnConnect: boolean;
+  didOnConnected: boolean;
   // Constructor
   constructor() {
     super();
@@ -38,14 +38,14 @@ export default class NucleusElement extends HTMLElement {
 
   /* Native lifecycle callbacks */
   connectedCallback() {
-    if (this.didOnConnect) {
+    if (this.didOnConnected) {
       this._n_.reconnectListeners();
     } else {
       this._n_.setDefaultMirror();
     }
     this._n_.onceConnected();
-    // Should didOnConnect be set after flushEventQueue called?
-    this.didOnConnect = true;
+    // Should didOnConnected be set after flushEventQueue called?
+    this.didOnConnected = true;
     this._n_.flushEventQueue();
   }
   adoptedCallback() {
