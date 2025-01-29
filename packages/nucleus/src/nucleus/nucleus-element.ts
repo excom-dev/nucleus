@@ -6,8 +6,7 @@ export default class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
-  isConnected: boolean;
-  hasBeenConnected: boolean;
+  didOnConnect: boolean;
   // Constructor
   constructor() {
     super();
@@ -39,18 +38,15 @@ export default class NucleusElement extends HTMLElement {
 
   /* Native lifecycle callbacks */
   connectedCallback() {
-    if (this.hasBeenConnected) {
+    if (this.didOnConnect) {
       this._n_.reconnectListeners();
     } else {
       this._n_.setDefaultMirror();
     }
     this._n_.onceConnected();
-    this.isConnected = true;
-    this.hasBeenConnected = true;
-    if (this._n_.customEventQueue.length > 0) {
-      this._n_.customEventQueue.forEach((e) => this.dispatchEvent(e));
-      this._n_.customEventQueue = [];
-    }
+    // Should didOnConnect be set after flushEventQueue called?
+    this.didOnConnect = true;
+    this._n_.flushEventQueue();
   }
   adoptedCallback() {
     this._n_.onceAdopted();
@@ -58,7 +54,6 @@ export default class NucleusElement extends HTMLElement {
   disconnectedCallback() {
     this._n_.onceDisconnected();
     this._n_.disconnectListeners();
-    this.isConnected = false;
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
     const propConfig = this._n_.subClass.getPropConfig(dashToCamel(name));

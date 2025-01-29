@@ -466,7 +466,12 @@ export default class NucleusInternal {
     }
   }
 
-  /* Should only be used by NucleusElementType */
+  flushEventQueue() {
+    if (this.customEventQueue.length > 0) {
+      this.customEventQueue.forEach((e) => this.element.dispatchEvent(e));
+      this.customEventQueue = [];
+    }
+  }
   reconnectListeners() {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements
