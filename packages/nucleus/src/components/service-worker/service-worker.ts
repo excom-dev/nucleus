@@ -4,8 +4,8 @@ const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
 export const ServiceWorker = Nucleus({
   tag: "service-worker",
+  reflectDefaultProps: ['didOnConnected'],
   props: {
-    isConnected: "boolean",
     isSupported: "boolean",
     isReady: "boolean",
     relayEvents: "tokens",
@@ -26,13 +26,8 @@ export const ServiceWorker = Nucleus({
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.ready.then(readyCallback);
       return {
-        isConnected: true,
         isSupported: true,
         swContainer: navigator.serviceWorker,
-      };
-    } else {
-      return {
-        isConnected: true,
       };
     }
   })
@@ -74,7 +69,4 @@ export const ServiceWorker = Nucleus({
         navigator.serviceWorker.removeEventListener(eventName, messageCallback)
       );
     }
-    return {
-      isConnected: false,
-    };
   });

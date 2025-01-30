@@ -1,9 +1,4 @@
-import {
-  camelToDash,
-  createElement,
-  dashToCamel,
-  isPrimitive,
-} from "../common";
+import { camelToDash, createElement } from "../common";
 import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
@@ -150,7 +145,9 @@ export default class NucleusInternal {
     options: ElementDefinitionOptions | undefined = this.config.definitionOpts
   ) {
     if (!customElements.get(tag)) {
-      this.NucleusElement.observedAttributes = this.buildObservedAttrs();
+      // now that all prop callbacks are registered, mutate prop configs by setting notify
+      this.setPropNotifyConfigs();
+      this.NucleusElement.observedAttributes = this.getObservedAttrs();
       customElements.define(tag, this.NucleusElement, options);
     }
   }
@@ -243,39 +240,38 @@ export default class NucleusInternal {
     return this;
   }
   static getPropsConfig() {
-    return Object.keys(this.config.props ?? {}).map((p) =>
-      this.getPropConfig(p)
+    return Object.values(this.config.props);
+  }
+  static getPropConfig({ attr, prop }: { attr?: string; prop?: string }) {
+    return Object.values(this.config.props).find((c) =>
+      attr ? c.attr === attr : c.prop === prop
     );
   }
-  static getPropConfig(name) {
-    return this.config.props[name];
-  }
-  private static buildObservedAttrs() {
+  private static setPropNotifyConfigs() {
     const allLifecycleProps = [
       ...Object.keys(this.onPropSetCallbacks),
       ...Object.keys(this.onPropUnsetCallbacks),
       ...Object.keys(this.onPropChangedCallbacks),
     ];
-    return Object.keys(this.config.props ?? {})
-      .filter((t) => {
-        // do not observe attr if no prop callbacks are registered for it
-        if (!allLifecycleProps.includes(t)) {
-          return false;
-        }
-        const propConfig = this.getPropConfig(t);
-        return (
-          isPrimitive(propConfig.type) && propConfig.notify && propConfig.attr
-        );
+    Object.values(this.config.props ?? {}).forEach((propConfig) => {
+      // do not observe attr if no prop callbacks are registered for it
+      propConfig.notify = allLifecycleProps.includes(propConfig.prop);
+    });
+  }
+  private static getObservedAttrs() {
+    return Object.values(this.config.props ?? {})
+      .filter((propConfig) => {
+        return propConfig.notify && propConfig.attr;
       })
-      .concat(this.config.mirror?.props ?? [])
-      .map((p) => camelToDash(p));
+      .map((propConfig) => propConfig.attr as string)
+      .concat((this.config.mirror?.props ?? []).map((p) => camelToDash(p)));
   }
   getAttrs() {
     const propsConfig: PropConfig[] = this.subClass.getPropsConfig();
     return propsConfig
       .filter((p) => p.attr)
       .map((p) => {
-        const attrName = camelToDash(p.prop);
+        const attrName = p.attr as string;
         return this.element.hasAttribute(attrName)
           ? {
               [attrName]: this.element.getAttribute(attrName),
@@ -287,14 +283,14 @@ export default class NucleusInternal {
   setAttr(
     name: string,
     value: string | null | undefined | unknown,
-    type = this.subClass.getPropConfig(dashToCamel(name)).type
+    type = this.subClass.getPropConfig({ attr: name }).type
   ) {
     setAttrFromProp(this.element, name, value, type);
   }
   defineProps() {
     if (this.subClass.config.props) {
       Object.keys(this.subClass.config.props).forEach((propName) => {
-        const propConfig = this.subClass.getPropConfig(propName);
+        const propConfig = this.subClass.config.props[propName];
         // props must be set this way, since there is no way to dynamically
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
@@ -321,10 +317,10 @@ export default class NucleusInternal {
   }
   getProp(
     name: string,
-    propConfig: PropConfig = this.subClass.getPropConfig(name)
+    propConfig: PropConfig = this.subClass.getPropConfig({ prop: name })
   ) {
     if (propConfig.attr) {
-      const attrName = camelToDash(name);
+      const attrName = propConfig.attr;
       const attr = this.element.getAttribute(attrName);
       return attrToProp(attr, propConfig.type);
     } else {
@@ -334,12 +330,12 @@ export default class NucleusInternal {
   setProp(
     name: string,
     value: unknown,
-    propConfig = this.subClass.getPropConfig(name)
+    propConfig = this.subClass.getPropConfig({ prop: name })
   ) {
-    const attrName = camelToDash(name);
+    const attrName = propConfig.attr;
     const oldVal = this.getProp(name, propConfig);
     if (value !== oldVal) {
-      if (propConfig.attr) {
+      if (attrName) {
         this.setAttr(attrName, value, propConfig.type);
       } else {
         const oldVal = this.props[name] === undefined ? null : this.props[name];
@@ -655,4 +651,7 @@ export default class NucleusInternal {
       );
     }
   }
+}
+function concat(arg0: string[]) {
+  throw new Error("Function not implemented.");
 }

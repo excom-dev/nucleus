@@ -1,4 +1,3 @@
-import { dashToCamel } from "../common";
 import { attrToProp } from "./nucleus-utils";
 import type NucleusInternalType from "./nucleus-internal";
 
@@ -56,11 +55,11 @@ export default class NucleusElement extends HTMLElement {
     this._n_.disconnectListeners();
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
-    const propConfig = this._n_.subClass.getPropConfig(dashToCamel(name));
+    const propConfig = this._n_.subClass.getPropConfig({attr: name});
     const propType = propConfig.type;
     const parsedOldVal = attrToProp(oldVal, propType);
     const parsedNewVal = attrToProp(newVal, propType);
-    const propName = dashToCamel(name);
+    const propName = propConfig.prop;
     if (parsedOldVal !== parsedNewVal) {
       this._n_.mirrorProp(propName);
       this._n_.oncePropChanged(

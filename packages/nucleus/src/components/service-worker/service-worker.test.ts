@@ -28,12 +28,12 @@ describe("service-worker", () => {
   });
   it("instatiates the right booleans when connected", async () => {
     const sw = document.createElement("service-worker");
-    expect(sw.isConnected).to.be.false;
+    expect(sw.didOnConnected).to.be.false;
     expect(sw.isSupported).to.be.false;
     expect(sw.isReady).to.be.false;
     document.body.appendChild(sw);
     await new Promise((r) => setTimeout(r, 100));
-    expect(sw.isConnected).to.be.true;
+    expect(sw.didOnConnected).to.be.true;
     expect(sw.isSupported).to.be.true;
     expect(sw.isReady).to.be.true;
   });
@@ -63,7 +63,7 @@ describe("service-worker", () => {
     expect(message).to.not.equal("hello");
   });
 
-  it("removes isConnected and relayed event listeners when element is disconnected", async () => {
+  it("relayed event listeners when element is disconnected", async () => {
     document.body.innerHTML = `<service-worker relay-events></service-worker>`;
     const sw = document.querySelector("service-worker");
     let message = {};

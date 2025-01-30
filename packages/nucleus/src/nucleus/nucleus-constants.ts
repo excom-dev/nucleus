@@ -1,15 +1,16 @@
-import type { PropsConfig } from "./nucleus-types";
+import type { DefaultPropsConfig } from "./nucleus-types";
 // TODO temporary variable
 export const ENV = "development";
 
 export const PROPS_TO_DEEP_MERGE = [];
 
 export const PROTECTED_PROP_NAMES = ["mirror", "NucleusInternal", "_n_"];
+export const PROTECTED_ATTR_NAMES = ["did-on-connected"];
 
-export const DEFAULT_PROPS: PropsConfig = {
+export const DEFAULT_PROPS: DefaultPropsConfig = {
   didOnConnected: {
     type: "boolean",
-    notify: true,
+    notify: false,
     attr: false,
   },
 };
