@@ -292,16 +292,26 @@ export type PropConstructor = keyof PropTypeMap;
 export interface PropConfig {
   type: PropConstructor;
   notify?: boolean;
-  attr?: boolean;
+  attr?: false | string;
   prop?: string;
+  // TODO: need to type this
+  defaultValue?: any;
+}
+export interface BuiltPropConfig {
+  type: PropConstructor;
+  notify: boolean;
+  attr: false | string;
+  prop: string;
   // TODO: need to type this
   defaultValue?: any;
 }
 
 export type Obj = Record<string, any>;
 
+export type DefaultPropName = "didOnConnected"
+export type DefaultPropsConfig = Record<DefaultPropName, PropConstructor | PropConfig>;
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
-export type BuiltPropsConfig = Record<string, PropConfig>;
+export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
 
 export type ConfigMirror = {
   tag: keyof HTMLElementTagNameMap;
@@ -314,6 +324,7 @@ export type ConfigMirror = {
 
 export interface Config {
   tag: string;
+  reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: PropsConfig;
   mirror?: ConfigMirror;
@@ -321,6 +332,7 @@ export interface Config {
 }
 export interface BuiltConfig {
   tag: string;
+  reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: BuiltPropsConfig;
   mirror?: ConfigMirror;

@@ -1,10 +1,11 @@
-import { isPojo, isPrimitive, LOGGER, tc } from "../common";
+import { isPojo, isPrimitive, LOGGER, tc, camelToDash } from "../common";
 import { CommonElement } from "./common-element";
 import {
   ENV,
   PROPS_TO_DEEP_MERGE,
   PROTECTED_PROP_NAMES,
-  DEFAULT_PROPS
+  PROTECTED_ATTR_NAMES,
+  DEFAULT_PROPS,
 } from "./nucleus-constants";
 import type NucleusElement from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
@@ -17,6 +18,7 @@ import type {
   PropConfig,
   PropConstructor,
   ReturnState,
+  DefaultPropName,
 } from "./nucleus-types";
 
 export const isNullish = (value: unknown): boolean =>
@@ -271,7 +273,7 @@ export const processStateMutation = <El extends NucleusElement>(
           );
         }
         const propType = tc(
-          () => element?._n_?.subClass?.getPropConfig?.(key)?.type
+          () => element?._n_?.subClass?.getPropConfig?.({ prop: key })?.type
         );
         if (
           !key.startsWith("on") &&
@@ -358,15 +360,49 @@ export const cloneCbStruct = <
   }
 };
 
+const determineAttrName = (
+  name: string,
+  confStr: string | null,
+  confObj: PropConfig | null
+): false | string => {
+  let attrVal;
+  if (confStr) {
+    const isPrim = isPrimitive(confStr);
+    attrVal = isPrim ? camelToDash(name) : false;
+  } else {
+    if (confObj.attr === false || typeof confObj.attr === "string") {
+      return confObj.attr;
+    } else {
+      const isPrim = isPrimitive(confObj.type);
+      attrVal = isPrim ? camelToDash(name) : false;
+    }
+  }
+  if (PROTECTED_ATTR_NAMES.includes(attrVal)) {
+    throw new NucleusError(`Cannot use protected attribute: "${attrVal}"`);
+  }
+  return attrVal;
+};
+
 export const buildPropConfig = (
   name: string,
   conf: PropConstructor | PropConfig
 ): PropConfig => {
+  if (PROTECTED_PROP_NAMES.includes(name)) {
+    throw new NucleusError(`Cannot use protected prop name: "${name}"`);
+  }
+  if (ENV === "development") {
+    const dummyElement = document.createElement("div");
+    if (name in dummyElement) {
+      LOGGER.warn(
+        `Overriding existing property "${name}". Hope you know what you're doing!`
+      );
+    }
+  }
   if (typeof conf === "string") {
     return {
       type: conf,
       prop: name,
-      attr: isPrimitive(conf),
+      attr: determineAttrName(name, conf, null),
       notify: conf !== "effector",
       defaultValue: undefined,
     };
@@ -374,7 +410,7 @@ export const buildPropConfig = (
     return {
       type: conf.type,
       prop: name,
-      attr: conf.attr ?? isPrimitive(conf.type),
+      attr: determineAttrName(name, null, conf),
       notify: conf.notify ?? conf.type !== "effector",
       defaultValue: conf.defaultValue ?? undefined,
     };
@@ -406,22 +442,12 @@ export const buildConfig = (config: Config): BuiltConfig => ({
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
       acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName]);
+      if (config.reflectDefaultProps?.includes(propName as DefaultPropName)) {
+        acc[propName].attr = camelToDash(propName);
+      }
       return acc;
     }, {}),
     ...Object.keys(config.props || {}).reduce((acc, propName) => {
-      if (PROTECTED_PROP_NAMES.includes(propName)) {
-        throw new NucleusError(
-          `Cannot use protected prop name: "${propName}" on element "${config.tag}"`
-        );
-      }
-      if (ENV === "development") {
-        const dummyElement = document.createElement("div");
-        if (propName in dummyElement) {
-          LOGGER.warn(
-            `Overriding existing property "${propName}" on element "${config.tag}". Hope you know what you're doing!`
-          );
-        }
-      }
       acc[propName] = buildPropConfig(propName, config.props[propName]);
       return acc;
     }, {}),

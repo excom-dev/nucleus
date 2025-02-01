@@ -1,23 +1,36 @@
 /* pops up from bottom with animation */
 action-sheet:not(.unstyled):not(.modal) {
-    &.global {
-        position: fixed;
-    }
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    background-color: white;
-    transition: transform 0.3s ease-out;
-    &[is-open] {
-        transform: translateY(0);
-    }
-    &:not([is-open]) {
-        transform: translateY(100%);
-    }
+  &.global {
+    position: fixed;
+  }
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background-color: white;
+  transition: transform 0.25s ease-out;
+  &[is-open] {
+    transform: translateY(0);
+  }
+  &:not([is-open]) {
+    transform: translateY(100%);
+  }
+}
+action-sheet:not(.unstyled):not(.modal),
+.action-sheet {
+  border-radius: 10px 10px 0 0;
+  z-index: 1;
+  position: absolute;
+  bottom: 0;
+  box-sizing: border-box;
+  overflow-y: scroll;
+  background-color: #f7f7f7;
 }
 
+*[hidden] {
+  display: none !important;
+}
 
 /* === Sheet Modal === */
 .sheet-backdrop {
@@ -54,7 +67,11 @@ dfas.modal {
   &.modal-in-swipe-step,
   &.modal-in-breakpoint {
     display: block;
-    transform: translate3d(0, var(--f7-sheet-breakpoint, var(--f7-sheet-swipe-step, 0)), 0);
+    transform: translate3d(
+      0,
+      var(--f7-sheet-breakpoint, var(--f7-sheet-swipe-step, 0)),
+      0
+    );
   }
   &.modal-out {
     transform: translate3d(0, 100%, 0);
@@ -125,14 +142,16 @@ html.with-modal-sheet-push,
 html.with-modal-sheet-push-closing {
   .sheet-modal-push {
     --f7-sheet-border-color: transparent;
-    border-radius: var(--f7-sheet-push-border-radius) var(--f7-sheet-push-border-radius) 0 0;
+    border-radius: var(--f7-sheet-push-border-radius)
+      var(--f7-sheet-push-border-radius) 0 0;
     overflow: hidden;
     .view,
     .page {
       --f7-safe-area-top: 0px;
     }
     &.sheet-modal-top {
-      border-radius: 0 0 var(--f7-sheet-push-border-radius) var(--f7-sheet-push-border-radius);
+      border-radius: 0 0 var(--f7-sheet-push-border-radius)
+        var(--f7-sheet-push-border-radius);
     }
   }
   .framework7-root {
