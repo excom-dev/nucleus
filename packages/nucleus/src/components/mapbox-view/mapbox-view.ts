@@ -42,6 +42,15 @@ const CONFIG = {
     camAnimationEssential: "boolean",
     loadedCallback: "effector",
     calcIsMoved: "effector",
+    timerId: "number",
+    isDragging: "boolean",
+    clickholdMs: "number",
+    emitClickhold: "effector",
+    mousedownCb: "effector",
+    mouseupCb: "effector",
+    dragstartCb: "effector",
+    dragendCb: "effector",
+    droppedPin: "object",
   },
 } as const;
 export const MapboxView = Nucleus<
@@ -110,6 +119,38 @@ const checkMapMoved = (el: PartialProps): boolean => {
 };
 
 MapboxView.onConstructed((el) => ({
+  mousedownCb: (e) => {
+    return (
+      !el.isDragging && {
+        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
+      }
+    );
+  },
+  mouseupCb: () => {
+    clearTimeout(el.timerId);
+  },
+  dragstartCb: () => {
+    clearTimeout(el.timerId);
+    return {
+      isDragging: true,
+    };
+  },
+  dragendCb: () => {
+    return {
+      isDragging: false,
+    };
+  },
+  emitClickhold: (lngLat) => {
+    return {
+      emit: [
+        "mapbox-view-clickhold",
+        {
+          detail: lngLat,
+          bubbles: true,
+        },
+      ],
+    };
+  },
   loadedCallback: () => ({
     emit: ["mapbox-view-loaded"],
   }),
@@ -213,6 +254,35 @@ MapboxView.onConstructed((el) => ({
       // eagerly presume map is off center
       return currentTarget.calcIsMoved(true);
     });
+  })
+  .onPropChanged(
+    ["clickholdMs", "mapInstance"],
+    ({
+      clickholdMs,
+      mapInstance,
+      mousedownCb,
+      mouseupCb,
+      dragstartCb,
+      dragendCb,
+    }) => {
+      if (mapInstance) {
+        mapInstance.off("mousedown", mousedownCb);
+        mapInstance.off("mouseup", mouseupCb);
+        mapInstance.off("dragstart", dragstartCb);
+        mapInstance.off("dragend", dragendCb);
+        if (clickholdMs) {
+          mapInstance.on("mousedown", mousedownCb);
+          mapInstance.on("mouseup", mouseupCb);
+          mapInstance.on("dragstart", dragstartCb);
+          mapInstance.on("dragend", dragendCb);
+        }
+      }
+    }
+  )
+  .onPropSet("droppedPin", (_, { oldValue }) => {
+    if (oldValue) {
+      oldValue.remove();
+    }
   })
   .onDisconnected(({ mapInstance, shadowRoot }) => {
     shadowRoot.innerHTML = "";

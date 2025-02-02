@@ -15,8 +15,11 @@ const CONFIG = {
     mapElement: "element",
     markerInstance: "object",
     markerElement: "element",
+    pinTag: "string",
+    pinClass: "string",
     pinCoords: "tokens",
     pinOffset: "tokens",
+    pinAnchor: "string",
     pinColor: "string",
     pinScale: "number",
     pinDraggable: "boolean",
@@ -43,14 +46,17 @@ type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
 const markerOpts = (el: PartialProps): MarkerOptions => {
   return deleteUndefined({
+    element: el.pinTag ? document.createElement(el.pinTag) : undefined,
     offset: parseCoordsFromTokens(el.pinOffset),
     color: el.pinColor,
     scale: el.pinScale,
+    anchor: el.pinAnchor,
     draggable: el.pinDraggable,
     rotation: el.pinRotation,
     rotationAlignment: el.pinRotationAlignment,
     pitchAlignment: el.pinPitchAlignment,
     occludedOpacity: el.pinOccludedOpacity,
+    className: el.pinClass,
   });
 };
 
@@ -67,17 +73,15 @@ MapboxViewMarker.onConstructed((el) => ({
       markerRect.bottom > mapRect.height * (1 - (panBoundaries[2] ?? 15) / 100);
     const isLeft =
       markerRect.left < mapRect.width * ((panBoundaries[3] ?? 15) / 100);
-    if (isTop || isRight || isBottom || isLeft) {
-      return {
+    return [
+      (isTop || isRight || isBottom || isLeft) && {
         mapElement: {
           activeCoords: el.pinCoords,
           emit: ["mapbox-view-reactive"],
         },
-        emit: ["mapbox-view-marker-click", { bubbles: true }],
-      };
-    } else {
-      return { emit: ["mapbox-view-marker-click", { bubbles: true }] };
-    }
+      },
+      { emit: ["mapbox-view-marker-click", { bubbles: true }] },
+    ];
   },
 }))
   .onConnected((el) => {
@@ -98,10 +102,10 @@ MapboxViewMarker.onConstructed((el) => ({
   })
   .onPropSet("mapRef", (el) => {
     if (!el.mapElement) {
-      const mapElement = selectRef(el, el.mapRef) as HTMLMapboxViewElement
+      const mapElement = selectRef(el, el.mapRef) as HTMLMapboxViewElement;
       if (mapElement) {
         return {
-          mapElement
+          mapElement,
         };
       }
     }
@@ -120,6 +124,27 @@ MapboxViewMarker.onConstructed((el) => ({
       };
     }
   })
+  .onPropSet(["pinCoords", "markerInstance"], ({pinCoords, markerInstance}) => {
+    const coords = parseCoordsFromTokens(pinCoords);
+    if (markerInstance && coords) {
+      markerInstance.setLngLat(
+        coords
+      ); 
+    }
+  })
+  .onPropChanged(
+    ["markerInstance", "pinClass"],
+    ({ markerInstance, pinClass }, { name, oldValue }) => {
+      if (markerInstance) {
+        if (name === "pinClass") {
+          oldValue
+            ?.split(" ")
+            ?.forEach((c) => markerInstance.removeClassName(c));
+        }
+        pinClass?.split(" ")?.forEach((c) => markerInstance.addClassName(c));
+      }
+    }
+  )
   .onPropChanged(
     ["markerElement", "panEvents"],
     ({ markerElement, panToMarker, panEvents }, { name, oldVal }) => {
