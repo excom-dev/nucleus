@@ -15,6 +15,7 @@ import {
   incrementNumberOfPaints,
   appendToAttribute,
 } from "../common";
+import { extractVarNames } from "./lexer";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 
@@ -93,7 +94,14 @@ const resolveExpression = ({
   options: QuarkOptions;
   newVal: string;
 }) => {
-  // [
+  const script = newVal.replace(/&/g, `"${element.localName}"`);
+  const dependencies = extractVarNames(script);
+  const vars = resolveVariable({
+    element,
+    variable: dependencies,
+    options,
+  });
+    // [
   //   `iterate`,
   //   [
   //     `"#template-sightings"`,
@@ -120,15 +128,6 @@ const resolveExpression = ({
       );
     }
   };
-  const script = newVal.replace(/&/g, `"${element.localName}"`);
-  const dependencies = Array.from(
-    script.matchAll(new RegExp("\\$[\\w\\d]+", "g"))
-  ).map((r) => r[0]);
-  const vars = resolveVariable({
-    element,
-    variable: dependencies,
-    options,
-  });
   return scopedEval(vars, script);
 };
 

@@ -4,13 +4,17 @@ import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
-import {
-  getQuarkHost,
-  getQuarkPlainText,
-} from "./utils";
+import { getQuarkHost, getQuarkPlainText } from "./utils";
 
 export const ALL_QUARKS: Quark[] = [];
 window.ALL_QUARKS = ALL_QUARKS;
+window.FIND_RULES = (selector: string) => {
+  return ALL_QUARKS.flatMap((q) =>
+    q.rules.filter((r) =>
+      r.selector.split(" ")?.slice(-1)?.[0]?.includes(selector)
+    )
+  );
+};
 
 export const DEFAULT_OPTIONS = {
   observe: true,
@@ -28,6 +32,7 @@ export default class Quark {
   ruleIdTotal: number = 0;
   isRegistered: boolean = false;
   observer: MutationObserver | null = null;
+  provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
   runRules = debounce(20, () => {
@@ -35,7 +40,10 @@ export default class Quark {
     this.ELEMENTS_TO_MATCH.clear();
   });
   childrenChangedListener = (e: CustomEvent) => {
-    this.queueRunRules({ element: e.target as HTMLElement, attribute: "childList" });
+    this.queueRunRules({
+      element: e.target as HTMLElement,
+      attribute: "childList",
+    });
   };
   queueRunRules = ({
     element,
@@ -87,22 +95,25 @@ export default class Quark {
     }
   }
 
-  run(mutationMap: MutationMap) {
+  run(mutationMap: MutationMap, options: QuarkOptions = {}) {
     this.rules?.forEach((rule) => {
-      rule.run(mutationMap, {
-        host: this.host,
-        options: {
-          runId: generateID(),
-          ...this.options,
-        },
-      });
+      if (!options.properties || options.properties.find((p) => p.parent === rule)) {
+        rule.run(mutationMap, {
+          host: this.host,
+          options: {
+            runId: generateID(),
+            ...this.options,
+            ...options,
+          },
+        });
+      }
     });
   }
 
-  runAll() {
+  runAll(scope = this.host, options: QuarkOptions = {}) {
     const mutationMap = new Map();
-    mutationMap.set(this.host, new Set(["RUN_ALL"]));
-    this.run(mutationMap);
+    mutationMap.set(scope, new Set(["RUN_ALL"]));
+    this.run(mutationMap, options);
   }
 
   register() {
@@ -111,7 +122,12 @@ export default class Quark {
       this.runAll();
       if (this.options.observe) {
         this.allAttrs = this.reduceAttrs();
-        this.observer = observe(this.host, this.allAttrs, this.queueRunRules, this.childrenChangedListener);
+        this.observer = observe(
+          this.host,
+          this.allAttrs,
+          this.queueRunRules,
+          this.childrenChangedListener
+        );
         console.log("Quark: initQuark", this.allAttrs);
       }
       this.isRegistered = true;
@@ -128,7 +144,26 @@ export default class Quark {
     }
     unobserve(this.host, this.observer, this.childrenChangedListener);
     this.observer = null;
+    const root = this.host.getRootNode();
+    this.provisionListeners.forEach((cb) => {
+      root.removeEventListener("nucleus-provision", cb);
+    });
+    this.provisionListeners = [];
     this.isRegistered = false;
+  }
+
+  watchSubject(
+    selector: string,
+    cb: (el: HTMLElement, options: QuarkOptions) => void
+  ) {
+    const callback = (e: CustomEvent) => {
+      const el = e.target as HTMLElement;
+      if (el.matches(selector)) {
+        cb(el, this.options);
+      }
+    };
+    this.host.getRootNode().addEventListener("nucleus-provision", callback);
+    this.provisionListeners.push(callback);
   }
 
   private reduceAttrs = () => {

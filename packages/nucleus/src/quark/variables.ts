@@ -15,8 +15,9 @@ const traverseParentRulesForVariable = (
 ): any => {
   if (!rule) return {};
   if (variableName) {
-    if (rule.variables[variableName]) {
-      return rule.variableDefinitions[variableName]?.(element);
+    const foundVariable = rule.variables.find(({key}) => key === variableName)
+    if (foundVariable) {
+      return foundVariable.cbHack?.(element);
     }
     if (rule.parent) {
       return traverseParentRulesForVariable(element, rule.parent, variableName);

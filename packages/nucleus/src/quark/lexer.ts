@@ -1,6 +1,4 @@
-import type {
-    LexedBlocks
-} from "./types";
+import type { LexedBlocks } from "./types";
 
 export function lexer(scssString: string): LexedBlocks {
   const blocks: LexedBlocks = [];
@@ -90,7 +88,6 @@ export function splitCssSelectorOnCommas(selector: string): string[] {
   return selectors;
 }
 
-
 const ATTRIBUTE_BLACKLIST = ["style", "quark-debug", "q-iterate", "q-host-id"];
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
@@ -112,7 +109,7 @@ export function parseCssSelector(selector: string): {
     } else if (char === "]") {
       depth--;
       current?.match?.(/\[[\w-]*/g)?.forEach?.((attr) => {
-        const a = attr.substring(1)
+        const a = attr.substring(1);
         if (!ATTRIBUTE_BLACKLIST.includes(a)) {
           attrs.add(a);
         }
@@ -174,3 +171,6 @@ export function parseExpression(expression: string): string[] {
   }
   return blocks;
 }
+
+export const extractVarNames = (str: string): string[] =>
+  Array.from(str.matchAll(new RegExp("\\$[\\w\\d]+", "g"))).map((r) => r[0]);

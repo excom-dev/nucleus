@@ -3,7 +3,6 @@ import { tc } from "../common";
 import {
   buildSelectorLines,
   parseCssSelector,
-  parseExpression,
   splitCssSelectorOnCommas,
   squeezeExceptStrings,
 } from "./lexer";
@@ -16,21 +15,13 @@ import type {
   QuarkOptions,
 } from "./types";
 import type Quark from "./quark";
+import { Variable, Attribute, Listener } from "./properties";
 
-window.logMessages = {}
-const trackLog = (msg: string) => {
-  if (!window.logMessages[msg]) {
-    window.logMessages[msg] = 1;
-  } else {
-    window.logMessages[msg]++;
-  }
-}
 // setInterval(() => {
 //   Object.entries(logMessages).forEach(([msg, count]) => {
 //     console.log("QUARK: trackLog: " + msg, count);
 //   })
 // }, 3000)
-
 
 export default class Rule {
   // for debugging
@@ -40,11 +31,9 @@ export default class Rule {
   selector: string;
   path: string[];
   attrs: Set<string>;
-  properties: Record<string, string> = {};
-  variables: Record<string, string> = {};
-  _properties: Record<string, string> = {};
-  _variables: Record<string, string[]> = {};
-  variableDefinitions: Record<string, any> = {};
+  attributes: Attribute[] = [];
+  variables: Variable[] = [];
+  listeners: Listener[] = [];
   parent?: Rule;
   quarkInstance: Quark;
   constructor({
@@ -73,6 +62,7 @@ export default class Rule {
     this.path = selectorResult.path;
     this.attrs = selectorResult.attrs;
     this.parent = parent;
+    this.quarkInstance = quarkInstance;
     const childRulesToCreate = [];
     for (let i = 0; i < block.length; i++) {
       // if it starts with a dollar sign, it's a variable
@@ -88,24 +78,39 @@ export default class Rule {
           const _value = line.substring(colonIndex + 1);
           const key = _key.trim();
           const value = squeezeExceptStrings(_value);
-          this[key.startsWith("$") ? "variables" : "properties"][key] = value;
-          // TODO expression parser
-          this[key.startsWith("$") ? "_variables" : "_properties"][key] =
-            parseExpression(value);
+          if (key.startsWith("$")) {
+            this.variables.push(
+              new Variable({
+                key,
+                value,
+                parent: this,
+              })
+            );
+          } else if (key.startsWith("on-")) {
+            this.listeners.push(
+              new Listener({
+                key,
+                value,
+                parent: this,
+              })
+            );
+          } else {
+            this.attributes.push(new Attribute({ key, value, parent: this }));
+          }
         }
       }
     }
 
-    // if there are no properties or variables, do not pass reference to self anywhere
+    // if there are no attributes or variables, do not pass reference to self anywhere
     // so garbage collection can clean this instance up
-    const hasPropertiesOrVariables =
-      Object.keys(this.properties).length > 0 ||
-      Object.keys(this.variables).length > 0;
-    if (hasPropertiesOrVariables) {
+    const hasProperties =
+      this.attributes.length > 0 ||
+      this.variables.length > 0 ||
+      this.listeners.length > 0;
+    if (hasProperties) {
       quarkInstance.rules.push(this);
       this.id = quarkInstance.ruleIdTotal;
       quarkInstance.ruleIdTotal++;
-      this.quarkInstance = quarkInstance;
     }
     childRulesToCreate.forEach(
       (args) =>
@@ -113,12 +118,30 @@ export default class Rule {
           quarkInstance: args[0],
           selector: args[1][0],
           block: args[1][1],
-          parent: hasPropertiesOrVariables ? this : parent,
+          parent: hasProperties ? this : parent,
           parentSelector: this.selector,
         })
     );
   }
   run(
+    mutationMap: MutationMap,
+    {
+      host,
+      options,
+    }: {
+      host: HTMLElement;
+      options: QuarkOptions;
+    }
+  ) {
+    const propertiesToRun = this.filterPropertiesToRun(options);
+    if (propertiesToRun.length > 0) {
+      this._run(mutationMap, {
+        host,
+        options: { ...options, propertiesToRun },
+      });
+    }
+  }
+  _run(
     mutationMap: MutationMap,
     {
       host,
@@ -138,7 +161,7 @@ export default class Rule {
         options.runId,
         mapOfSetsToFlatEntries(mutationMap),
         [[this.selector]],
-        [this.variables, this.properties]
+        [this.variables, this.attributes, this.listeners]
       );
     }
     mutationMap?.forEach((attrs, element) => {
@@ -301,7 +324,7 @@ export default class Rule {
     });
     // execute mutations
     elementsToMutate.forEach((element) => {
-      this.mutateElement({ element, options });
+      this.runProps(element, options);
     });
     if (this.id === 13) {
       console.log(
@@ -330,76 +353,33 @@ export default class Rule {
     }
     return -1;
   }
-  mutateElement({
-    element,
-    options,
-  }: {
-    element: HTMLElement;
-    options: QuarkOptions;
-  }) {
-    Object.entries(this.properties ?? {}).forEach(([key, value]) => {
-      this.setAttr({
-        element: element as QuarkHtmlElement,
-        key,
-        value,
-        options: {
-          ...options,
-          variables: {
-            ...options?.variables,
-            ...this.variables,
-          },
-          rule: this,
-        },
-      });
+  runProps(element: HTMLElement, options: QuarkOptions) {
+    const fp = options.propertiesToRun;
+    this.variables.forEach((v) => {
+      if (!fp || fp.includes(v)) {
+        v.run(element, options);
+      }
     });
-    Object.entries(this.variables ?? {}).forEach(([key, value]) => {
-      element["__" + key] = FIELD_RESOLVERS.variable({
-        element,
-        key,
-        value,
-        options: {
-          ...options,
-          variables: {
-            ...options?.variables,
-            ...this.variables,
-          },
-          rule: this,
-        },
-        isNull: null,
-        oldVal: null,
-        newVal: value,
-        plain: null,
-        hash: this.quarkInstance.hash,
-      });
-      this.variableDefinitions[key] = (el) => {
-        try {
-          const result = el?.closest(this.selector)["__" + key];
-          trackLog(
-            `Found: ${this.selector} - var: ${key}`
-          );
-          return result
-        } catch (_) {
-          trackLog(
-            `Not found: ${this.selector} - var: ${key}`
-          );
-        }
-      };
+    this.listeners.forEach((l) => {
+      if (!fp || fp.includes(l)) {
+        l.run(element, options);
+      }
+    });
+    this.attributes.forEach((a) => {
+      if (!fp || fp.includes(a)) {
+        a.run(element, options);
+      }
     });
   }
-  setAttr({ element, key, value, options }): void {
-    schedulePaint(() => {
-      FIELD_RESOLVERS[key === "content" ? "content" : "default"]?.({
-        element,
-        key,
-        value,
-        options,
-        isNull: undefined,
-        oldVal: undefined,
-        newVal: undefined,
-        plain: undefined,
-        hash: this.quarkInstance.hash,
-      });
-    });
+  filterPropertiesToRun(options: QuarkOptions) {
+    return [...this.variables, ...this.attributes, ...this.listeners].filter(
+      (prop) => {
+        // if no options.properties passed, run all sync properties
+        return !options.properties
+          ? !prop.isResolvedAsync
+          : options.properties.includes(prop);
+      }
+    );
   }
 }
 
