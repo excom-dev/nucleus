@@ -155,7 +155,7 @@ export default class Rule {
     const finalSelector = this.path.slice(-1)[0];
     const pathAncestors: Array<HTMLElement[] | undefined> = [];
     const newAncestors: Array<HTMLElement> = [];
-    if (this.id === 13) {
+    if (this.id === 7) {
       console.log(
         "Quark: run: START:",
         options.runId,
@@ -171,7 +171,7 @@ export default class Rule {
         this.numberOfRuns++;
         elementsToMutate.add(element);
         addedSelf = true;
-        if (this.id === 13) {
+        if (this.id === 7) {
           if (attr)
             console.log(
               "    Quark: run: ATTR:",
@@ -203,7 +203,7 @@ export default class Rule {
         newAncestors.push(element);
         ranSelector = true;
         // debug
-        if (this.id === 13) {
+        if (this.id === 7) {
           console.log(
             `    Quark: run: ${attr || "TREE:"}`,
             [element],
@@ -225,7 +225,7 @@ export default class Rule {
         }
         ranSelector = true;
         // debug
-        if (this.id === 13) {
+        if (this.id === 7) {
           console.log(
             "    Quark: run: PATH:",
             [element],
@@ -270,7 +270,12 @@ export default class Rule {
               // if matching children were added
               queueNewChildrenMutation();
             } else {
-              if (
+              if (attr === "VARIABLE") {
+                const pathIndex = this.elementIsInPath(element, "*");
+                if (pathIndex >= 0) {
+                  queuePathChildrenMutation(pathIndex, attr);
+                }
+              } else if (
                 !addedSelf &&
                 element.matches(this.selector) &&
                 finalSelector.includes(attr)
@@ -300,13 +305,13 @@ export default class Rule {
       }) || [];
     // find the most distant ancestors
     [..._pathAncestors, ...newAncestors].forEach((ancestor, _, arr) => {
-      const ancestorHasAncestor = arr.find(
-        (el) => el !== ancestor && el.contains(ancestor)
-      );
+      const ancestorHasAncestor =
+        arr.length !== 1 &&
+        arr.find((el) => el !== ancestor && el.contains(ancestor));
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
         matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
-        if (this.id === 13) {
+        if (this.id === 7) {
           console.log(
             "    Quark: run: SELECTOR:",
             [ancestor],
@@ -326,7 +331,7 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (this.id === 13) {
+    if (this.id === 7) {
       console.log(
         "Quark: run: END:",
         options.runId,
@@ -335,6 +340,7 @@ export default class Rule {
       );
     }
   }
+  // * is wildcard. Bypasses attribute check. Only checks element.
   elementIsInPath(element: HTMLElement, attr: string): number {
     // iterate over this.paths
     // console.log("Quark: Lexer: elementIsInPath", this.selector, element);
@@ -345,7 +351,10 @@ export default class Rule {
         const lastSelector = path[pathIndex];
         let _path = path.slice(0, pathIndex).join(" ") + " " + lastSelector;
         // try/catch needed for stuff like ["div", ">"], which will error
-        if (tc(() => element.matches(_path)) && lastSelector.includes(attr)) {
+        if (
+          tc(() => element.matches(_path)) &&
+          (attr === "*" || lastSelector.includes(attr))
+        ) {
           // console.log("Quark: Lexer: elementIsInPath", true);
           return pathIndex;
         }
@@ -372,14 +381,12 @@ export default class Rule {
     });
   }
   filterPropertiesToRun(options: QuarkOptions) {
-    return [...this.variables, ...this.attributes, ...this.listeners].filter(
-      (prop) => {
-        // if no options.properties passed, run all sync properties
-        return !options.properties
-          ? !prop.isResolvedAsync
-          : options.properties.includes(prop);
-      }
-    );
+    const allProps = [...this.variables, ...this.attributes, ...this.listeners];
+    return !options.properties
+      ? allProps
+      : allProps.filter((prop) => {
+          return options.properties.includes(prop);
+        });
   }
 }
 

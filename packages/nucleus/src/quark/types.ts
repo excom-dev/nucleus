@@ -37,7 +37,7 @@ export interface QuarkOptions {
   autoRegister?: boolean;
   properties?: Array<Variable | Attribute | Listener>;
   propertiesToRun?: Array<Variable | Attribute | Listener>;
-  resolved?: boolean;
+  isAsyncRun?: boolean;
 }
 
 export interface QuarkArgs {
@@ -60,8 +60,6 @@ export interface ContextFieldValue extends ContextSheet {
 }
 
 export interface ContextField extends ContextFieldValue {
-  isNull: boolean;
-  oldVal: string | null;
   newVal: string;
 }
 

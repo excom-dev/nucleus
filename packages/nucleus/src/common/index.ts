@@ -2,6 +2,9 @@ export * from "./wrap-fetch-element";
 export * from "./wrap-template-element";
 export * from "./transition";
 
+export const isNullish = (value: unknown): boolean =>
+  [null, undefined].includes(value);
+
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
   ["string", "number", "boolean", "tokens"].includes(value);
@@ -236,3 +239,47 @@ export const createElement = (tagName: string, properties: Record<string, any> =
   const element = document.createElement(tagName);
   return Object.assign(element, properties);
 }
+
+
+type Obj = Record<string, any>;
+const bulkConvertVal = (val: unknown) => {
+  return Array.isArray(val)
+    ? val.length + ""
+    : val === true
+    ? ""
+    : val === false
+    ? null
+    : isNullish(val)
+    ? null
+    : val + "";
+};
+
+const bulkBuildAttrs = (
+  result: Obj,
+  key: string,
+  value: Obj,
+  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
+): void => {
+  const method = lowerCase ? "toLowerCase" : "toString";
+  if (value?.constructor === Object) {
+    Object.entries(value).forEach(([k, v]) => {
+      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
+    });
+  } else {
+    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
+  }
+};
+
+export const objToAttrs = (
+  obj: Obj,
+  options: {
+    lowerCase?: boolean;
+    prefix?: string;
+  } = { lowerCase: true, prefix: "" }
+): Obj => {
+  const props = {};
+  Object.entries(obj).forEach(([key, val]) => {
+    bulkBuildAttrs(props, key, val, options);
+  });
+  return props;
+};

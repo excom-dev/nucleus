@@ -1,4 +1,4 @@
-import { camelToDash, createElement } from "../common";
+import { camelToDash, createElement, isNullish } from "../common";
 import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
@@ -21,7 +21,6 @@ import {
   invokeLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
-  isNullish,
   pushPropCallback,
   removePropCallback,
   setAttrFromProp,

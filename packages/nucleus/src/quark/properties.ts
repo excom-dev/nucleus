@@ -1,6 +1,6 @@
 export type * from "./types";
 import { schedulePaint } from "./paint";
-import { FIELD_RESOLVERS } from "./resolvers";
+import { resolveField } from "./resolvers";
 import type { QuarkHtmlElement, QuarkOptions } from "./types";
 
 import { extractVarNames, parseExpression } from "./lexer";
@@ -37,7 +37,7 @@ export class Property {
     // 1. data("foo")
     // 2. $myAsyncVar
     // 3. data("foo") + $myAsyncVar
-    this.mustWatch = this.value.includes(`data("`);
+    this.mustWatch = this.value.includes(`data(`);
     this.isResolvedAsync = this.mustWatch;
     // this.dependsOnWatcher = recursiveHasMustWatch(this);
     // this.isAsync = this.mustWatch || this.dependsOnWatcher;
@@ -47,7 +47,7 @@ export class Property {
         // temporary: if & is used, use the parent selector
         extractDataString(this.value) || this.parent.selector,
         (el, options) => {
-          this.parent.quarkInstance.runAll(this.parent.quarkInstance.host, { ...options, properties: [this], resolved: true });
+          this.parent.quarkInstance.runAll({ ...options, properties: [this], isAsyncRun: true });
         }
       );
     }
@@ -88,29 +88,31 @@ export class Variable extends Property {
   //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
   // }
   run(element: QuarkHtmlElement, options: QuarkOptions) {
-    if (options?.resolved || !this.isResolvedAsync) {
+    // if (options?.isAsyncRun || !this.isResolvedAsync) {
       const result = this.setVar(element, options);
 
       // check if self is a watcher variable that just resolved and if there are any subscriptions
-      if (options.resolved && this.mustWatch && this.subscriptions.length > 0) {
-        // variable resolved, set on element, re-run rule and all child rules, while filtering
+      
+      // Problems?
+      // 
+      // problems below:
+      // mustwatch is only for src variable. not second level. bad check here
+      // should isAsyncRun be passed to all subscribers? because it is...
+      if (options.isAsyncRun && result !== undefined && this.subscriptions.length > 0) {
+        // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
         // only the properties that are subscribed to this variable
-        this.parent.quarkInstance.runAll(element, {
+        this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
           ...options,
           properties: this.subscriptions,
           // triggerAllChildRules: true,
         });
-        // this.parent.quarkInstance.runAll(element, {
-        //   ...options,
-        //   properties: this.subscriptions,
-        // });
       }
-    }
+    // }
   }
   setVar(element: QuarkHtmlElement, options: QuarkOptions) {
     // this is wrong because it tracks as singleton
     // if (!this.isResolved) {
-    const varResult = FIELD_RESOLVERS.variable({
+    const varResult = resolveField({
       element,
       key: this.key,
       value: this.value,
@@ -127,8 +129,6 @@ export class Variable extends Property {
         },
         rule: this.parent,
       },
-      isNull: null,
-      oldVal: null,
       newVal: this.value,
       plain: null,
       hash: this.parent.quarkInstance.hash,
@@ -151,9 +151,9 @@ export class Variable extends Property {
 
 export class Attribute extends Property {
   run(element: QuarkHtmlElement, options: QuarkOptions): void {
-    if (options?.resolved || !this.isResolvedAsync) {
+    // if (options?.isAsyncRun || !this.isResolvedAsync) {
       schedulePaint(() => {
-        FIELD_RESOLVERS[this.key === "content" ? "content" : "default"]?.({
+        resolveField({
           element,
           key: this.key,
           value: this.value,
@@ -170,22 +170,20 @@ export class Attribute extends Property {
             },
             rule: this.parent,
           },
-          isNull: undefined,
-          oldVal: undefined,
           newVal: undefined,
           plain: undefined,
           hash: this.parent.quarkInstance.hash,
         });
       });
     }
-  }
+  // }
 }
 
 export class Listener extends Property {
   run(element: QuarkHtmlElement, options: QuarkOptions): void {
-    if (options?.resolved || !this.isResolvedAsync) {
+    // if (options?.isAsyncRun || !this.isResolvedAsync) {
       schedulePaint(() => {
-        FIELD_RESOLVERS[this.key === "content" ? "content" : "default"]?.({
+        resolveField({
           element,
           key: this.key,
           value: this.value,
@@ -202,15 +200,13 @@ export class Listener extends Property {
             },
             rule: this.parent,
           },
-          isNull: undefined,
-          oldVal: undefined,
           newVal: undefined,
           plain: undefined,
           hash: this.parent.quarkInstance.hash,
         });
       });
     }
-  }
+  // }
 }
 
 function recursivelyFindVarDef(rule, varName) {

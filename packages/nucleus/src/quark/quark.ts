@@ -110,10 +110,14 @@ export default class Quark {
     });
   }
 
-  runAll(scope = this.host, options: QuarkOptions = {}) {
+  runElement(scope: Element, attrs: string[], options: QuarkOptions = {}) {
     const mutationMap = new Map();
-    mutationMap.set(scope, new Set(["RUN_ALL"]));
+    mutationMap.set(scope, new Set(attrs));
     this.run(mutationMap, options);
+  }
+
+  runAll(options: QuarkOptions = {}) {
+    this.runElement(this.host, ["RUN_ALL"], options);
   }
 
   register() {
