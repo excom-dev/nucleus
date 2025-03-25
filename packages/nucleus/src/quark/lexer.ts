@@ -46,16 +46,13 @@ export function addAmpIfNeeded(selector: string): string {
 export function replaceAmp(selector: string, parentSelector: string): string {
   return selector.replace(/&/g, parentSelector).trim();
 }
-export function buildSelectorLines(
-  selectorLines: string[],
+export function buildSelectorLine(
+  selectorLine: string,
   parentSelector: string = ""
 ) {
   const allLines = parentSelector
-    ? selectorLines.map((_selector) => {
-        const selector = addAmpIfNeeded(_selector.trim());
-        return replaceAmp(selector, parentSelector);
-      })
-    : selectorLines;
+    ? replaceAmp(addAmpIfNeeded(selectorLine.trim()), parentSelector)
+    : selectorLine;
   return allLines;
 }
 

@@ -1,7 +1,7 @@
 export type * from "./types";
 import { tc } from "../common";
 import {
-  buildSelectorLines,
+  buildSelectorLine,
   parseCssSelector,
   splitCssSelectorOnCommas,
   squeezeExceptStrings,
@@ -50,12 +50,12 @@ export default class Rule {
     parentSelector?: string;
   }) {
     const _selector = selector.trim();
-    const selectorLines = buildSelectorLines(
-      splitCssSelectorOnCommas(_selector),
+    const endSelectorLines = splitCssSelectorOnCommas(_selector)
+    this.selector = buildSelectorLine(
+      endSelectorLines[0],
       parentSelector
     );
-    this.selector = selectorLines[0];
-    selectorLines.slice(1).forEach((sel) => {
+    endSelectorLines.slice(1).forEach((sel) => {
       new Rule({ quarkInstance, selector: sel, block, parent, parentSelector });
     });
     const selectorResult = parseCssSelector(this.selector);

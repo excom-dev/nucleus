@@ -2,19 +2,10 @@ export type * from "./types";
 import { schedulePaint } from "./paint";
 import { resolveField } from "./resolvers";
 import type { QuarkHtmlElement, QuarkOptions } from "./types";
+import { QuarkElement } from "./QuarkElement";
 
 import { extractVarNames, parseExpression } from "./lexer";
 import type Rule from "./rule";
-
-const recursiveHasMustWatch = (property) => {
-  return property?.referencedVars?.some((v) => {
-    if (v.mustWatch) {
-      return true;
-    } else {
-      return recursiveHasMustWatch(v);
-    }
-  });
-};
 
 export class Property {
   key: string;
@@ -23,8 +14,6 @@ export class Property {
   referencedVars: Variable[];
   parent: Rule;
   mustWatch: boolean;
-  // dependsOnWatcher: boolean;
-  isResolvedAsync: boolean = false;
   constructor({ key, value, parent }) {
     this.key = key;
     this.value = value;
@@ -38,8 +27,6 @@ export class Property {
     // 2. $myAsyncVar
     // 3. data("foo") + $myAsyncVar
     this.mustWatch = this.value.includes(`data(`);
-    this.isResolvedAsync = this.mustWatch;
-    // this.dependsOnWatcher = recursiveHasMustWatch(this);
     // this.isAsync = this.mustWatch || this.dependsOnWatcher;
     if (this.mustWatch) {
       // sets variable here
@@ -47,16 +34,17 @@ export class Property {
         // temporary: if & is used, use the parent selector
         extractDataString(this.value) || this.parent.selector,
         (el, options) => {
-          this.parent.quarkInstance.runAll({ ...options, properties: [this], isAsyncRun: true });
+          this.parent.quarkInstance.runAll({
+            ...options,
+            properties: [this],
+            isAsyncRun: true,
+          });
         }
       );
     }
     if (this.referencedVars.length) {
       this.referencedVars.forEach((varDef) => {
         varDef.subscribe(this);
-        if (varDef.isResolvedAsync) {
-          this.isResolvedAsync = true;
-        }
       });
     }
   }
@@ -88,30 +76,34 @@ export class Variable extends Property {
   //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
   // }
   run(element: QuarkHtmlElement, options: QuarkOptions) {
-    // if (options?.isAsyncRun || !this.isResolvedAsync) {
-      const result = this.setVar(element, options);
-
-      // check if self is a watcher variable that just resolved and if there are any subscriptions
-      
-      // Problems?
-      // 
-      // problems below:
-      // mustwatch is only for src variable. not second level. bad check here
-      // should isAsyncRun be passed to all subscribers? because it is...
-      if (options.isAsyncRun && result !== undefined && this.subscriptions.length > 0) {
-        // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
-        // only the properties that are subscribed to this variable
-        this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
-          ...options,
-          properties: this.subscriptions,
-          // triggerAllChildRules: true,
-        });
-      }
+    let result;
+    // if (!this.mustWatch || options.isAsyncRun) {
+      result = this.setVar(element, options);
     // }
+
+    // check if self is a watcher variable that just resolved and if there are any subscriptions
+
+    // Problems?
+    //
+    // problems below:
+    // mustwatch is only for src variable. not second level. bad check here
+    // should isAsyncRun be passed to all subscribers? because it is...
+    if (
+      options.isAsyncRun &&
+      result !== undefined &&
+      this.subscriptions.length > 0
+    ) {
+      // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
+      // only the properties that are subscribed to this variable
+      this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
+        ...options,
+        properties: this.subscriptions,
+        // triggerAllChildRules: true,
+      });
+    }
   }
   setVar(element: QuarkHtmlElement, options: QuarkOptions) {
     // this is wrong because it tracks as singleton
-    // if (!this.isResolved) {
     const varResult = resolveField({
       element,
       key: this.key,
@@ -133,80 +125,70 @@ export class Variable extends Property {
       plain: null,
       hash: this.parent.quarkInstance.hash,
     });
-    // TODO do hash or deep equals here against element["__" + this.key]
-    if (varResult !== undefined) {
-      element["__" + this.key] = varResult;
-      // this.isResolved = true;
-      return varResult;
-    }
-    // }
+    return QuarkElement.setVar(element, this.parent.quarkInstance.hash, this.key, varResult);
   }
   // dependencyResolved(scope, options) {
-    // if (this.allDependenciesResolved()) {
-    // }
-    // console.log("xyz", varDef.key, scope, options);
-    // this.run(element);
+  // if (this.allDependenciesResolved()) {
+  // }
+  // console.log("xyz", varDef.key, scope, options);
+  // this.run(element);
   // }
 }
 
 export class Attribute extends Property {
   run(element: QuarkHtmlElement, options: QuarkOptions): void {
-    // if (options?.isAsyncRun || !this.isResolvedAsync) {
-      schedulePaint(() => {
-        resolveField({
-          element,
-          key: this.key,
-          value: this.value,
-          options: {
-            ...options,
-            variables: {
-              ...options?.variables,
-              ...Object.assign(
-                {},
-                ...this.parent.variables.map(({ key, value }) => ({
-                  [key]: value,
-                }))
-              ),
-            },
-            rule: this.parent,
+    schedulePaint(() => {
+      resolveField({
+        element,
+        key: this.key,
+        value: this.value,
+        options: {
+          ...options,
+          variables: {
+            ...options?.variables,
+            ...Object.assign(
+              {},
+              ...this.parent.variables.map(({ key, value }) => ({
+                [key]: value,
+              }))
+            ),
           },
-          newVal: undefined,
-          plain: undefined,
-          hash: this.parent.quarkInstance.hash,
-        });
+          rule: this.parent,
+        },
+        newVal: undefined,
+        plain: undefined,
+        hash: this.parent.quarkInstance.hash,
       });
-    }
-  // }
+    });
+  }
 }
 
 export class Listener extends Property {
   run(element: QuarkHtmlElement, options: QuarkOptions): void {
-    // if (options?.isAsyncRun || !this.isResolvedAsync) {
-      schedulePaint(() => {
-        resolveField({
-          element,
-          key: this.key,
-          value: this.value,
-          options: {
-            ...options,
-            variables: {
-              ...options?.variables,
-              ...Object.assign(
-                {},
-                ...this.parent.variables.map(({ key, value }) => ({
-                  [key]: value,
-                }))
-              ),
-            },
-            rule: this.parent,
+    schedulePaint(() => {
+      resolveField({
+        element,
+        key: this.key,
+        value: this.value,
+        options: {
+          ...options,
+          variables: {
+            ...options?.variables,
+            ...Object.assign(
+              {},
+              ...this.parent.variables.map(({ key, value }) => ({
+                [key]: value,
+              }))
+            ),
           },
-          newVal: undefined,
-          plain: undefined,
-          hash: this.parent.quarkInstance.hash,
-        });
+          rule: this.parent,
+        },
+        newVal: undefined,
+        plain: undefined,
+        hash: this.parent.quarkInstance.hash,
       });
-    }
-  // }
+    });
+  }
 }
 
 function recursivelyFindVarDef(rule, varName) {
@@ -217,7 +199,7 @@ function recursivelyFindVarDef(rule, varName) {
 // TODO remove
 Variable.prototype.cbHack = function (el) {
   try {
-    const result = el?.closest(this.parent.selector)["__" + this.key];
+    const result = QuarkElement.getVar(el?.closest(this.parent.selector), this.parent.quarkInstance.hash, this.key);
     trackLog(`Found: ${this.parent.selector} - var: ${this.key}`);
     return result;
   } catch (_) {
@@ -236,5 +218,7 @@ function trackLog(msg: string) {
 }
 
 function extractDataString(str: string) {
-  return Array.from(str.matchAll(new RegExp("(?:(data)\\((.*)\\))", "g")))?.[0]?.[2]?.slice(1, -1);
+  return Array.from(
+    str.matchAll(new RegExp("(?:(data)\\((.*)\\))", "g"))
+  )?.[0]?.[2]?.slice(1, -1);
 }
