@@ -1,7 +1,3 @@
-import type {
-  QuarkHtmlElement
-} from "./types";
-
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
     h2 = 0x41c6ce57 ^ seed;
@@ -19,16 +15,12 @@ export const stringToHash = (str: string, seed: number = 0): string => {
 };
 
 export const getQuarkHost = (el: Element | null): HTMLElement =>
-  ((["HTML", "HEAD", "BODY"].includes((el as QuarkHtmlElement)?.tagName)
+  ((["HTML", "HEAD", "BODY"].includes(el?.tagName)
     ? document.body
     : el) ?? document.body) as HTMLElement;
 
-export const getQuarkPlainText = (sheet: string) => {
-  const plain = minifyQuark(sheet ?? "");
-  return {
-    plain,
-    hash: stringToHash(plain),
-  };
+export const getQuarkMin = (sheet: string) => {
+  return minifyQuark(sheet ?? "");
 }
 
 function stripComments(scssString: string): string {

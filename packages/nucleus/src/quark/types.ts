@@ -2,17 +2,6 @@ import type { Variable, Attribute, Listener } from "./properties";
 import type Rule from "./rule";
 export type UtilFn = (e: any) => any;
 
-export interface QuarkHtmlElement extends HTMLElement {
-  __quark_listeners__?: {
-    [hash: string]: {
-      [eventType: string]: Set<UtilFn>;
-    };
-  };
-  __quark_item?: any;
-  __quark_index?: any;
-  __quark_hash?: string;
-}
-
 export type Block = Record<string, string | null>;
 
 export type LexedBlocks = Array<string | LexedBlocks>;
@@ -54,7 +43,7 @@ export interface ContextSheet {
 }
 
 export interface ContextFieldValue extends ContextSheet {
-  element: QuarkHtmlElement;
+  element: TQuarkElement;
   key: string;
   value: string | null;
 }

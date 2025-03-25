@@ -11,7 +11,6 @@ import { FIELD_RESOLVERS } from "./resolvers";
 import type {
   LexedBlocks,
   MutationMap,
-  QuarkHtmlElement,
   QuarkOptions,
 } from "./types";
 import type Quark from "./quark";

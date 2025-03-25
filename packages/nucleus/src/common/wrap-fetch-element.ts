@@ -133,8 +133,6 @@ export const wrapFetchElement = <T>(
         error: true,
         data: detail,
       };
-    }).onPropSet("data", () => ({
-      emit: ["nucleus-provision", { bubbles: true, composed: true }],
-    }));
+    })
   return element;
 };

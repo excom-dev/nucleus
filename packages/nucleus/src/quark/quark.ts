@@ -4,7 +4,8 @@ import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
-import { getQuarkHost, getQuarkPlainText } from "./utils";
+import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
+import { QuarkElement } from "./quark-element";
 
 export const ALL_QUARKS: Quark[] = [];
 window.ALL_QUARKS = ALL_QUARKS;
@@ -60,26 +61,30 @@ export default class Quark {
     this.runRules();
   };
   constructor({
-    host,
+    sheetElement,
     src,
-    variables,
+    modules,
     options = {},
   }: {
-    host: HTMLElement;
+    sheetElement: HTMLElement;
     src: string;
-    variables?: Vars;
+    modules?: { [key: string]: Vars };
     options?: QuarkOptions;
   }) {
     this.id = quarkIdTotal;
     quarkIdTotal++;
-    this.host = getQuarkHost(host);
-    const { plain, hash } = getQuarkPlainText(src);
-    this.src = plain;
+    this.host = getQuarkHost(sheetElement.parentElement);
+    const min = getQuarkMin(src)
+    const hash = stringToHash(min);
+    // TODO remove q-id hack when @scope is implemented
+    const _src = `*:has(>[q-id="${hash}"]){${min}}`;
+    sheetElement.setAttribute("q-id", hash);
+    this.src = _src;
     this.hash = hash;
+    QuarkElement.addModules(this.host, this.hash, modules);
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,
-      variables: variables ?? {},
     };
     const lexed = lexer(this.src);
     for (let i = 0; i < lexed.length; i += 2) {
@@ -97,7 +102,10 @@ export default class Quark {
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
     this.rules?.forEach((rule) => {
-      if (!options.properties || options.properties.find((p) => p.parent === rule)) {
+      if (
+        !options.properties ||
+        options.properties.find((p) => p.parent === rule)
+      ) {
         rule.run(mutationMap, {
           host: this.host,
           options: {

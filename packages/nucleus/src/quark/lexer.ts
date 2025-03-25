@@ -85,7 +85,7 @@ export function splitCssSelectorOnCommas(selector: string): string[] {
   return selectors;
 }
 
-const ATTRIBUTE_BLACKLIST = ["style", "quark-debug", "q-iterate", "q-host-id"];
+const ATTRIBUTE_BLACKLIST = ["style", "q-debug", "q-loop", "q-id"];
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
 export function parseCssSelector(selector: string): {

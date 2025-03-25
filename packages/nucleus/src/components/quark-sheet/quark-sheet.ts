@@ -21,14 +21,14 @@ const resolveModuleReference = async (ref: string) =>
 const resolveSrcReference = async (ref: string) =>
   await (await fetch(ref)).text();
 
-const IDS = []
+const IDS = [];
 const generateID = () => {
-  const id = Math.random().toString(36).substr(2, 9)
+  const id = Math.random().toString(36).substr(2, 9);
   if (IDS.includes(id)) {
-    return generateID()
+    return generateID();
   } else {
-    IDS.push(id)
-    return id
+    IDS.push(id);
+    return id;
   }
 };
 
@@ -36,8 +36,8 @@ export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
     src: "string",
-    variables: "string",
-    fetchedVariables: "object",
+    defaultModule: "string",
+    fetchedDefaultModule: "object",
     fetchedSrc: {
       type: "string",
       // is far to lengthy to be an attr
@@ -51,51 +51,47 @@ export const QuarkSheet = Nucleus({
     error: "string",
   },
 })
-  .onConnected(({ variables, src, textContent }) =>
-    textContent && !variables && !src ? { inline: true } : { loading: true }
+  .onConnected(({ defaultModule, src, textContent }) =>
+    textContent && !defaultModule && !src ? { inline: true } : { loading: true }
   )
   .onPropSet("src", async ({ src }) => ({
     fetchedSrc: await resolveSrcReference(src),
   }))
-  .onPropSet("variables", async ({ variables }) => ({
-    fetchedVariables: {
-      ...(await resolveModuleReference(variables)),
+  .onPropSet("defaultModule", async ({ defaultModule }) => ({
+    fetchedDefaultModule: {
+      ...(await resolveModuleReference(defaultModule)),
     },
   }))
   .onPropSet(
-    ["src", "fetchedSrc", "variables", "fetchedVariables", "inline"],
-    ({
-      src,
-      fetchedSrc,
-      textContent,
-      variables,
-      fetchedVariables,
-      parentElement,
-      success,
-      inline,
-    }) => {
-      const sheet = !inline && src ? fetchedSrc : textContent;
-      const vars = variables ? fetchedVariables : {};
+    ["src", "fetchedSrc", "defaultModule", "fetchedDefaultModule", "inline"],
+    (ce) => {
+      const {
+        src,
+        fetchedSrc,
+        textContent,
+        defaultModule,
+        fetchedDefaultModule,
+        success,
+        inline,
+      } = ce
+      const sheetText = !inline && src ? fetchedSrc : textContent;
+      const mod = defaultModule ? fetchedDefaultModule : {};
 
-      if (parentElement && sheet && vars && !success) {
-        const hostId = generateID();
-        parentElement.setAttribute("q-host-id", hostId);
+      if (ce.parentElement && sheetText && mod && !success) {
         return {
           success: false,
           error: null,
-          // TODO remove q-host-id hack when @scope is implemented
-          quarkArgs: { host: parentElement, src: `${parentElement.localName}[q-host-id="${hostId}"]{${sheet}}`, variables: vars },
+          quarkArgs: {
+            sheetElement: ce,
+            src: sheetText,
+            modules: { dfault: mod },
+          },
         };
       }
     }
   )
   .onPropSet("quarkArgs", ({ quarkArgs, quarkInstance }) => {
-    const args = quarkArgs as {
-      host: HTMLElement;
-      src: string;
-      variables?: Vars;
-      options?: QuarkOptions;
-    };
+    const args = quarkArgs as ConstructorParameters<typeof Quark>;
     try {
       if (quarkInstance) {
         quarkInstance.unregister();

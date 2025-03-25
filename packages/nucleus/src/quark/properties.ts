@@ -1,8 +1,8 @@
 export type * from "./types";
 import { schedulePaint } from "./paint";
 import { resolveField } from "./resolvers";
-import type { QuarkHtmlElement, QuarkOptions } from "./types";
-import { QuarkElement } from "./QuarkElement";
+import type { QuarkOptions } from "./types";
+import { QuarkElement, TQuarkElement } from "./quark-element";
 
 import { extractVarNames, parseExpression } from "./lexer";
 import type Rule from "./rule";
@@ -63,7 +63,7 @@ export class Property {
   //   }
   // }
   // subclasses override this method
-  run(_: QuarkHtmlElement, __: QuarkOptions): void {}
+  run(_: TQuarkElement, __: QuarkOptions): void {}
 }
 
 export class Variable extends Property {
@@ -75,7 +75,7 @@ export class Variable extends Property {
   // unsubscribe(cb) {
   //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
   // }
-  run(element: QuarkHtmlElement, options: QuarkOptions) {
+  run(element: TQuarkElement, options: QuarkOptions) {
     let result;
     // if (!this.mustWatch || options.isAsyncRun) {
       result = this.setVar(element, options);
@@ -102,7 +102,7 @@ export class Variable extends Property {
       });
     }
   }
-  setVar(element: QuarkHtmlElement, options: QuarkOptions) {
+  setVar(element: TQuarkElement, options: QuarkOptions) {
     // this is wrong because it tracks as singleton
     const varResult = resolveField({
       element,
@@ -136,7 +136,7 @@ export class Variable extends Property {
 }
 
 export class Attribute extends Property {
-  run(element: QuarkHtmlElement, options: QuarkOptions): void {
+  run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,
@@ -164,7 +164,7 @@ export class Attribute extends Property {
 }
 
 export class Listener extends Property {
-  run(element: QuarkHtmlElement, options: QuarkOptions): void {
+  run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,

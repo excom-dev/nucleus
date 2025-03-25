@@ -3,7 +3,7 @@ import { setListener } from "./listeners";
 import type {
   ContextField,
   ContextValue,
-  QuarkHtmlElement,
+  TQuarkElement,
   QuarkOptions,
 } from "./types";
 import { resolveVariable } from "./variables";
@@ -16,9 +16,10 @@ import {
   appendToAttribute,
   objToAttrs,
   isNullish,
-  isPojo
+  isPojo,
 } from "../common";
 import { extractVarNames } from "./lexer";
+import { QuarkElement } from "./quark-element";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
 
@@ -88,7 +89,7 @@ const resolveExpression = ({
   options,
   newVal,
 }: {
-  element: QuarkHtmlElement;
+  element: TQuarkElement;
   options: QuarkOptions;
   newVal: string;
 }) => {
@@ -131,10 +132,10 @@ const resolveExpression = ({
 
 const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
   const newChild = (templateHtml.cloneNode(true) as HTMLElement)
-    ?.children?.[0] as QuarkHtmlElement;
-  newChild.__quark_index = index;
-  newChild.__quark_item = obj;
-  newChild.__quark_hash = newHash;
+    ?.children?.[0] as TQuarkElement;
+  QuarkElement.setLoopIndex(newChild, index);
+  QuarkElement.setLoopItem(newChild, obj);
+  QuarkElement.setLoopHash(newChild, newHash);
   return newChild;
 };
 
@@ -196,7 +197,7 @@ export const VALUE_RESOLVERS = {
         newVal: variable,
       }) as any[];
       if (Array.isArray(result)) {
-        element.setAttribute("q-iterate", "");
+        element.setAttribute("q-loop", "");
         const hasTemplateChild =
           element.children?.[0] instanceof HTMLTemplateElement;
         const existingChildren = hasTemplateChild
@@ -210,7 +211,7 @@ export const VALUE_RESOLVERS = {
             const newHash = hashObject(obj);
             if (existingChild) {
               if (
-                newHash !== (existingChild as QuarkHtmlElement).__quark_hash
+                newHash !== QuarkElement.getLoopHash(existingChild as TQuarkElement)
               ) {
                 const newChild = buildNewChild(
                   templateHtml,
@@ -369,13 +370,13 @@ export const FIELD_RESOLVERS = {
   listener: (args: ContextField) => {
     const { element, hash, key, value, options } = args;
     const eventType = key.replace("on-", "");
-    const result = setListener({
+    const result = QuarkElement.setListener(
       element,
       hash,
       eventType,
-      fnList: value,
-      options,
-    });
+      value,
+      options
+    );
     heatmapDebug(args);
     return result;
   },
@@ -437,6 +438,6 @@ function heatmapDebug({
     if (DEBUG.heatmap.report === "SELF") {
       incrementNumberOfPaints(element);
     }
-    appendToAttribute(element, "quark-debug", `${key}=${value};`);
+    appendToAttribute(element, "q-debug", `${key}=${value};`);
   }
 }
