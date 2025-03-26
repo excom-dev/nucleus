@@ -73,7 +73,7 @@ const centerCameraOpts = (el: PartialProps): CameraOptions => {
   });
 };
 const activeCameraOpts = (el: PartialProps): CameraOptions => {
-  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) || [0, 0];
+  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) || parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
     center: coords,
     zoom: el.activeZoom ?? undefined,
@@ -284,6 +284,22 @@ MapboxView.onConstructed((el) => ({
       oldValue.remove();
     }
   })
+  .onPropChanged("activeZoom", (el) => {
+    queueTask(el.mapInstance, (m) => {
+      m.flyTo({
+        ...activeCameraOpts(el),
+        ...animateCameraOpts(el),
+      });
+      // eagerly presume map is off center
+      return el.calcIsMoved(true);
+    });
+  })
+  .onEvent("mapbox-view-zoom-in", ({ currentTarget }) => ({
+    activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) + 1,
+  }))
+  .onEvent("mapbox-view-zoom-out", ({ currentTarget }) => ({
+    activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) - 1,
+  }))
   .onDisconnected(({ mapInstance, shadowRoot }) => {
     shadowRoot.innerHTML = "";
     if (mapInstance) {

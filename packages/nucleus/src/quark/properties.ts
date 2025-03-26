@@ -1,0 +1,224 @@
+export type * from "./types";
+import { schedulePaint } from "./paint";
+import { resolveField } from "./resolvers";
+import type { QuarkOptions } from "./types";
+import { QuarkElement, TQuarkElement } from "./quark-element";
+
+import { extractVarNames, parseExpression } from "./lexer";
+import type Rule from "./rule";
+
+export class Property {
+  key: string;
+  value: string;
+  parsedValue: string[];
+  referencedVars: Variable[];
+  parent: Rule;
+  mustWatch: boolean;
+  constructor({ key, value, parent }) {
+    this.key = key;
+    this.value = value;
+    this.parent = parent;
+    this.parsedValue = parseExpression(value);
+    this.referencedVars = extractVarNames(value).map((varName) =>
+      recursivelyFindVarDef(parent, varName)
+    );
+    // cases:
+    // 1. data("foo")
+    // 2. $myAsyncVar
+    // 3. data("foo") + $myAsyncVar
+    this.mustWatch = this.value.includes(`data(`);
+    // this.isAsync = this.mustWatch || this.dependsOnWatcher;
+    if (this.mustWatch) {
+      // sets variable here
+      this.parent.quarkInstance.watchSubject(
+        // temporary: if & is used, use the parent selector
+        extractDataString(this.value) || this.parent.selector,
+        (el, options) => {
+          this.parent.quarkInstance.runAll({
+            ...options,
+            properties: [this],
+            isAsyncRun: true,
+          });
+        }
+      );
+    }
+    if (this.referencedVars.length) {
+      this.referencedVars.forEach((varDef) => {
+        varDef.subscribe(this);
+      });
+    }
+  }
+  // protected execOrQueue(cb) {
+  //   if (!this.isAsync) {
+  //     cb();
+  //   } else {
+  //     console.log("NOT READY!", this);
+  // this.referencedVars.forEach((varDef) => {
+  //   varDef.subscribe(() => {
+  //     if (this.canBeSync()) {
+  // cb();
+  //     }
+  //   });
+  // });
+  //   }
+  // }
+  // subclasses override this method
+  run(_: TQuarkElement, __: QuarkOptions): void {}
+}
+
+export class Variable extends Property {
+  subscriptions: Array<Variable | Property | Listener> = [];
+  // isResolved: boolean = false;
+  subscribe(prop: Variable | Property | Listener) {
+    this.subscriptions.push(prop);
+  }
+  // unsubscribe(cb) {
+  //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
+  // }
+  run(element: TQuarkElement, options: QuarkOptions) {
+    let result;
+    // if (!this.mustWatch || options.isAsyncRun) {
+      result = this.setVar(element, options);
+    // }
+
+    // check if self is a watcher variable that just resolved and if there are any subscriptions
+
+    // Problems?
+    //
+    // problems below:
+    // mustwatch is only for src variable. not second level. bad check here
+    // should isAsyncRun be passed to all subscribers? because it is...
+    if (
+      options.isAsyncRun &&
+      result !== undefined &&
+      this.subscriptions.length > 0
+    ) {
+      // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
+      // only the properties that are subscribed to this variable
+      this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
+        ...options,
+        properties: this.subscriptions,
+        // triggerAllChildRules: true,
+      });
+    }
+  }
+  setVar(element: TQuarkElement, options: QuarkOptions) {
+    // this is wrong because it tracks as singleton
+    const varResult = resolveField({
+      element,
+      key: this.key,
+      value: this.value,
+      options: {
+        ...options,
+        variables: {
+          ...options?.variables,
+          ...Object.assign(
+            {},
+            ...this.parent.variables.map(({ key, value }) => ({
+              [key]: value,
+            }))
+          ),
+        },
+        rule: this.parent,
+      },
+      newVal: this.value,
+      plain: null,
+      hash: this.parent.quarkInstance.hash,
+    });
+    return QuarkElement.setVar(element, this.parent.quarkInstance.hash, this.key, varResult);
+  }
+  // dependencyResolved(scope, options) {
+  // if (this.allDependenciesResolved()) {
+  // }
+  // console.log("xyz", varDef.key, scope, options);
+  // this.run(element);
+  // }
+}
+
+export class Attribute extends Property {
+  run(element: TQuarkElement, options: QuarkOptions): void {
+    schedulePaint(() => {
+      resolveField({
+        element,
+        key: this.key,
+        value: this.value,
+        options: {
+          ...options,
+          variables: {
+            ...options?.variables,
+            ...Object.assign(
+              {},
+              ...this.parent.variables.map(({ key, value }) => ({
+                [key]: value,
+              }))
+            ),
+          },
+          rule: this.parent,
+        },
+        newVal: undefined,
+        plain: undefined,
+        hash: this.parent.quarkInstance.hash,
+      });
+    });
+  }
+}
+
+export class Listener extends Property {
+  run(element: TQuarkElement, options: QuarkOptions): void {
+    schedulePaint(() => {
+      resolveField({
+        element,
+        key: this.key,
+        value: this.value,
+        options: {
+          ...options,
+          variables: {
+            ...options?.variables,
+            ...Object.assign(
+              {},
+              ...this.parent.variables.map(({ key, value }) => ({
+                [key]: value,
+              }))
+            ),
+          },
+          rule: this.parent,
+        },
+        newVal: undefined,
+        plain: undefined,
+        hash: this.parent.quarkInstance.hash,
+      });
+    });
+  }
+}
+
+function recursivelyFindVarDef(rule, varName) {
+  const varDef = rule.variables.find(({ key }) => key === varName);
+  return varDef || recursivelyFindVarDef(rule.parent, varName);
+}
+
+// TODO remove
+Variable.prototype.cbHack = function (el) {
+  try {
+    const result = QuarkElement.getVar(el?.closest(this.parent.selector), this.parent.quarkInstance.hash, this.key);
+    trackLog(`Found: ${this.parent.selector} - var: ${this.key}`);
+    return result;
+  } catch (_) {
+    trackLog(`Not found: ${this.parent.selector} - var: ${this.key}`);
+  }
+};
+
+// TODO clean up everything below here when refactored
+window.logMessages = {};
+function trackLog(msg: string) {
+  if (!window.logMessages[msg]) {
+    window.logMessages[msg] = 1;
+  } else {
+    window.logMessages[msg]++;
+  }
+}
+
+function extractDataString(str: string) {
+  return Array.from(
+    str.matchAll(new RegExp("(?:(data)\\((.*)\\))", "g"))
+  )?.[0]?.[2]?.slice(1, -1);
+}

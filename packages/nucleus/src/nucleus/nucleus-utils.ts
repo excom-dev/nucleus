@@ -1,4 +1,4 @@
-import { isPojo, isPrimitive, LOGGER, tc, camelToDash } from "../common";
+import { isPojo, isPrimitive, LOGGER, tc, camelToDash, isNullish } from "../common";
 import { CommonElement } from "./common-element";
 import {
   ENV,
@@ -14,15 +14,11 @@ import type {
   Config,
   BuiltConfig,
   Effector,
-  Obj,
   PropConfig,
   PropConstructor,
   ReturnState,
   DefaultPropName,
 } from "./nucleus-types";
-
-export const isNullish = (value: unknown): boolean =>
-  [null, undefined].includes(value);
 
 export const capitalize = (t: string = ""): string =>
   t.charAt(0).toUpperCase() + t.slice(1);
@@ -88,46 +84,6 @@ export const setAttrFromProp = (
       attrValue as string
     );
   }
-};
-
-const bulkConvertVal = (val: unknown) => {
-  return Array.isArray(val)
-    ? val.length + ""
-    : val === true
-    ? ""
-    : val === false
-    ? null
-    : val + "";
-};
-
-const bulkSetAttrs = (
-  result: Obj,
-  key: string,
-  value: Obj,
-  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
-): void => {
-  const method = lowerCase ? "toLowerCase" : "toString";
-  if (value?.constructor === Object) {
-    Object.entries(value).forEach(([k, v]) => {
-      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
-    });
-  } else {
-    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
-  }
-};
-
-export const objToAttrs = (
-  obj: Obj,
-  options: {
-    lowerCase?: boolean;
-    prefix?: string;
-  } = { lowerCase: true, prefix: "" }
-): Obj => {
-  const props = {};
-  Object.entries(obj).forEach(([key, val]) => {
-    bulkSetAttrs(props, key, val, options);
-  });
-  return props;
 };
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>

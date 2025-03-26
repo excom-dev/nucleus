@@ -133,6 +133,6 @@ export const wrapFetchElement = <T>(
         error: true,
         data: detail,
       };
-    });
+    })
   return element;
 };

@@ -203,5 +203,10 @@ export const Nucleus = <
   class NucleusInternal extends NInternal {}
   NucleusInternal.setup(config, NucleusElement);
 
+  // default prop behavior
+  NucleusInternal.onPropSet("data", () => ({
+    emit: ["nucleus-provision", { bubbles: true }],
+  }));
+
   return NucleusInternal as unknown as typeof NucleusType;
 };

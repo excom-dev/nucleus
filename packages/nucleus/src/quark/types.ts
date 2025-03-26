@@ -1,16 +1,6 @@
-import type { Rule } from "./quark";
+import type { Variable, Attribute, Listener } from "./properties";
+import type Rule from "./rule";
 export type UtilFn = (e: any) => any;
-
-export interface QuarkHtmlElement extends HTMLElement {
-  __quark_listeners__?: {
-    [hash: string]: {
-      [eventType: string]: Set<UtilFn>;
-    };
-  };
-  __quark_item?: any;
-  __quark_index?: any;
-  __quark_hash?: string;
-}
 
 export type Block = Record<string, string | null>;
 
@@ -34,6 +24,9 @@ export interface QuarkOptions {
   rule?: Rule;
   runId?: string;
   autoRegister?: boolean;
+  properties?: Array<Variable | Attribute | Listener>;
+  propertiesToRun?: Array<Variable | Attribute | Listener>;
+  isAsyncRun?: boolean;
 }
 
 export interface QuarkArgs {
@@ -50,14 +43,12 @@ export interface ContextSheet {
 }
 
 export interface ContextFieldValue extends ContextSheet {
-  element: QuarkHtmlElement;
+  element: TQuarkElement;
   key: string;
   value: string | null;
 }
 
 export interface ContextField extends ContextFieldValue {
-  isNull: boolean;
-  oldVal: string | null;
   newVal: string;
 }
 

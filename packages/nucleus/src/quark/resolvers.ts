@@ -3,7 +3,7 @@ import { setListener } from "./listeners";
 import type {
   ContextField,
   ContextValue,
-  QuarkHtmlElement,
+  TQuarkElement,
   QuarkOptions,
 } from "./types";
 import { resolveVariable } from "./variables";
@@ -14,14 +14,14 @@ import {
   LOGGER,
   incrementNumberOfPaints,
   appendToAttribute,
+  objToAttrs,
+  isNullish,
+  isPojo,
 } from "../common";
+import { extractVarNames } from "./lexer";
+import { QuarkElement } from "./quark-element";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
-
-// TODO reuse with nucleus
-const isNullish = (value: unknown): boolean =>
-  // @ts-ignore
-  [null, undefined].includes(value);
 
 const setAttr = (
   el: HTMLElement,
@@ -89,10 +89,17 @@ const resolveExpression = ({
   options,
   newVal,
 }: {
-  element: QuarkHtmlElement;
+  element: TQuarkElement;
   options: QuarkOptions;
   newVal: string;
 }) => {
+  const script = newVal.replace(/&/g, `"${element.localName}"`);
+  const dependencies = extractVarNames(script);
+  const vars = resolveVariable({
+    element,
+    variable: dependencies,
+    options,
+  });
   // [
   //   `iterate`,
   //   [
@@ -120,29 +127,20 @@ const resolveExpression = ({
       );
     }
   };
-  const script = newVal.replace(/&/g, `"${element.localName}"`);
-  const dependencies = Array.from(
-    script.matchAll(new RegExp("\\$[\\w\\d]+", "g"))
-  ).map((r) => r[0]);
-  const vars = resolveVariable({
-    element,
-    variable: dependencies,
-    options,
-  });
   return scopedEval(vars, script);
 };
 
 const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
   const newChild = (templateHtml.cloneNode(true) as HTMLElement)
-    ?.children?.[0] as QuarkHtmlElement;
-  newChild.__quark_index = index;
-  newChild.__quark_item = obj;
-  newChild.__quark_hash = newHash;
+    ?.children?.[0] as TQuarkElement;
+  QuarkElement.setLoopIndex(newChild, index);
+  QuarkElement.setLoopItem(newChild, obj);
+  QuarkElement.setLoopHash(newChild, newHash);
   return newChild;
 };
 
 export const VALUE_RESOLVERS = {
-  text({ element, key, newVal, options }: ContextField & { key: string }) {
+  default({ element, key, newVal, options }: ContextField & { key: string }) {
     return resolveExpression({ element, options, newVal });
     // const variableMatch = Array.from(
     //   newVal.matchAll(new RegExp(REGEXES.VARIABLE(), "g"))
@@ -165,14 +163,17 @@ export const VALUE_RESOLVERS = {
     // return newVal;
     // }
   },
-  async htmlOrText({
+  attrset({ element, key, newVal, options }: ContextField & { key: string }) {
+    return objToAttrs(resolveExpression({ element, options, newVal }), {
+      prefix: key === "dataset" ? "data-" : key === "ariaset" ? "aria-" : "",
+    });
+  },
+  async htmlOrDefault({
     element,
     plain,
     hash,
     key,
     value,
-    isNull,
-    oldVal,
     newVal,
     options,
   }: ContextValue) {
@@ -196,7 +197,7 @@ export const VALUE_RESOLVERS = {
         newVal: variable,
       }) as any[];
       if (Array.isArray(result)) {
-        element.setAttribute("q-iterate", "");
+        element.setAttribute("q-loop", "");
         const hasTemplateChild =
           element.children?.[0] instanceof HTMLTemplateElement;
         const existingChildren = hasTemplateChild
@@ -210,7 +211,7 @@ export const VALUE_RESOLVERS = {
             const newHash = hashObject(obj);
             if (existingChild) {
               if (
-                newHash !== (existingChild as QuarkHtmlElement).__quark_hash
+                newHash !== QuarkElement.getLoopHash(existingChild as TQuarkElement)
               ) {
                 const newChild = buildNewChild(
                   templateHtml,
@@ -273,14 +274,12 @@ export const VALUE_RESOLVERS = {
           element.innerHTML = result;
         }
       } else {
-        const result = await this.text({
+        const result = await VALUE_RESOLVERS.default({
           element,
           plain,
           hash,
           key,
           value,
-          isNull,
-          oldVal,
           newVal,
           options,
         });
@@ -290,76 +289,134 @@ export const VALUE_RESOLVERS = {
   },
 };
 
+export const resolveField = (args: ContextField) => {
+  let key: string;
+  if (args.key.startsWith("$")) {
+    key = "variable";
+  } else if (args.key.startsWith("on-")) {
+    key = "listener";
+  } else if (args.key in FIELD_RESOLVERS) {
+    key = args.key;
+  } else {
+    key = "attribute";
+  }
+  return FIELD_RESOLVERS[key](args);
+};
+
 export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
     const { element, plain, hash, key, value, options } = args;
-    const isNull = value === null;
-    const oldVal = element.textContent;
-    const newVal = isNull ? "" : value;
     // TODO: this condition shouldn't run for variables... right?
-    if (oldVal !== newVal) {
-      const result = await VALUE_RESOLVERS.htmlOrText({
-        element,
-        plain,
-        hash,
-        key,
-        value,
-        isNull,
-        oldVal,
-        newVal,
-        options,
-      });
-    }
-    heatmapDebug(args);
-  },
-  variable: (args: ContextField) => {
-    const { element, plain, hash, key, value, options } = args;
-    return VALUE_RESOLVERS.text({
+    const result = await VALUE_RESOLVERS.htmlOrDefault({
       element,
       plain,
       hash,
       key,
       value,
-      isNull: false,
-      oldVal: null,
       newVal: value,
       options,
     });
+    heatmapDebug(args);
+    return result;
   },
-  default: (args: ContextField) => {
+  variable: (args: ContextField) => {
     const { element, plain, hash, key, value, options } = args;
-    const isNull = value === null;
-    if (key.startsWith("on-")) {
-      const eventType = key.replace("on-", "");
-      setListener({ element, hash, eventType, fnList: value, options });
-    } else if (isNull) {
-      const oldVal = element.getAttribute(key);
-      if (oldVal !== null) {
-        // console.log("removing attr", el, key, value);
-        element.removeAttribute(key);
-      }
-    } else {
-      // Assume this is normal text attribute
-      const oldVal = element.getAttribute(key);
-      if (oldVal !== value) {
-        return setAttr(
-          element,
-          key,
-          VALUE_RESOLVERS.text({
-            element,
-            plain,
-            hash,
-            key,
-            value,
-            isNull,
-            oldVal,
-            newVal: value,
-            options,
-          })
-        );
-      }
+    const result = VALUE_RESOLVERS.default({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      newVal: value,
+      options,
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  dataset: (args: ContextField) => {
+    const { element, plain, hash, key, value, options } = args;
+    const result = VALUE_RESOLVERS.attrset({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      newVal: value,
+      options,
+    });
+    Object.entries(result).forEach(([k, val]) => {
+      setAttr(element, k, val);
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  ariaset: (args: ContextField) => {
+    const { element, plain, hash, key, value, options } = args;
+    const result = VALUE_RESOLVERS.attrset({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      newVal: value,
+      options,
+    });
+    Object.entries(result).forEach(([k, val]) => {
+      setAttr(element, k, val);
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  listener: (args: ContextField) => {
+    const { element, hash, key, value, options } = args;
+    const eventType = key.replace("on-", "");
+    const result = QuarkElement.setListener(
+      element,
+      hash,
+      eventType,
+      value,
+      options
+    );
+    heatmapDebug(args);
+    return result;
+  },
+  class: (args: ContextField) => {
+    const { element, plain, hash, key, value, options } = args;
+    const result = VALUE_RESOLVERS.default({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      newVal: value,
+      options,
+    });
+    if (typeof result === "string") {
+      setAttr(element, key, result);
+    } else if (Array.isArray(result)) {
+      element.className = result.join(" ");
+    } else if (isPojo(result)) {
+      Object.entries(result).forEach(([k, v]) => {
+        element.classList.toggle(k, !!v);
+      });
     }
     heatmapDebug(args);
+    return result;
+  },
+  attribute: (args: ContextField) => {
+    const { element, plain, hash, key, value, options } = args;
+    const result = VALUE_RESOLVERS.default({
+      element,
+      plain,
+      hash,
+      key,
+      value,
+      newVal: value,
+      options,
+    });
+    setAttr(element, key, result);
+    heatmapDebug(args);
+    return result;
   },
 };
 
@@ -381,6 +438,6 @@ function heatmapDebug({
     if (DEBUG.heatmap.report === "SELF") {
       incrementNumberOfPaints(element);
     }
-    appendToAttribute(element, "quark-debug", `${key}=${value};`);
+    appendToAttribute(element, "q-debug", `${key}=${value};`);
   }
 }

@@ -1,6 +1,6 @@
-import type { QuarkHtmlElement, QuarkOptions } from "./types";
-import { LOGGER } from "../common";
-import type { Rule } from "./quark";
+import type { QuarkOptions } from "./types";
+import type Rule from "./rule";
+import { QuarkElement } from "./quark-element";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -15,8 +15,11 @@ const traverseParentRulesForVariable = (
 ): any => {
   if (!rule) return {};
   if (variableName) {
-    if (rule.variables[variableName]) {
-      return rule.variableDefinitions[variableName]?.(element);
+    const foundVariable = rule.variables.find(
+      ({ key }) => key === variableName
+    );
+    if (foundVariable) {
+      return foundVariable.cbHack?.(element);
     }
     if (rule.parent) {
       return traverseParentRulesForVariable(element, rule.parent, variableName);
@@ -34,15 +37,25 @@ export const resolveVariable = ({
   variable: string | string[];
   options: QuarkOptions;
 }) => {
-  const customVars = options.variables ?? {};
+  const { dfault, ...others } = QuarkElement.getModules(
+    options.rule?.quarkInstance.host,
+    options.rule?.quarkInstance.hash
+  );
+  const customVars = {
+    ...dfault,
+    ...others,
+  };
   const VARS = {
     none: () => null,
     find: () => (arr: Record<string, any>[], pv: string, value: any) =>
       arr.find((a) => pathval(a, pv) === value),
-    item: () =>
-      (element.closest("[q-iterate] > *") as QuarkHtmlElement)?.__quark_item,
-    index: () =>
-      (element.closest("[q-iterate] > *") as QuarkHtmlElement)?.__quark_index,
+    item: () => QuarkElement.getLoopItem(element.closest("[q-loop] > *")),
+    index: () => QuarkElement.getLoopIndex(element.closest("[q-loop] > *")),
+    preventDefault: () => (e: Event) => e.preventDefault(),
+    stopPropagation: () => (e: Event) => e.stopPropagation(),
+    dangerousHtml: () => (x: string) => x,
+    data: () => (selector: string) => element.closest(selector)?.data,
+    // debugging
     log:
       () =>
       (...args) =>
@@ -51,11 +64,12 @@ export const resolveVariable = ({
       () =>
       (...args) =>
         console.error(...args),
-    preventDefault: () => (e: Event) => e.preventDefault(),
-    stopPropagation: () => (e: Event) => e.stopPropagation(),
-    dangerousHtml: () => (x: string) => x,
-    data: () => (selector: string) => element.closest(selector)?.data,
-    // debug: (e) => {debugger;},
+    debug:
+      () =>
+      (...args) => {
+        args;
+        debugger;
+      },
   };
   if (typeof variable === "string") {
     if (variable in customVars) {
@@ -78,7 +92,7 @@ export const resolveVariable = ({
         return acc;
       }, {}),
     ]);
-    return result
+    return result;
   } else {
     throw new Error("Quark: Invalid variable type");
   }

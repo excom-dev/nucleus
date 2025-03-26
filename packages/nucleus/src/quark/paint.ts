@@ -15,7 +15,7 @@ export const triggerPaint = debounce(10, () => {
   });
 });
 // interface PaintAction {
-//   element: QuarkHtmlElement;
+//   element: TQuarkElement;
 //   key: string;
 //   value: string | null;
 //   cb: PaintFn;
