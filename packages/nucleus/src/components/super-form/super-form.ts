@@ -2,14 +2,13 @@ import { Nucleus } from "../../nucleus";
 import * as pathval from "pathval";
 import { wrapFetchElement, deepMerge } from "../../common";
 
-function parseValue(target, key, value) {
-  const input = target.querySelector(`[name="${key}"]`);
+function parseValue(input, key, value) {
   if (input) {
     if (input.type === "number") {
       return Number(value);
     }
     if (input.type === "checkbox") {
-      return input.checked;
+      return input.value === "on" || input.value;
     }
     if (input.type === "radio") {
       return input.checked ? value : null;
@@ -80,10 +79,32 @@ export const SuperForm = wrapFetchElement(
         target;
       const formData = new FormData(target.mirror);
       const formEntries = [...formData.entries()];
-      const formValues = {};
+      const json = {};
+      const arrayPaths = {};
       formEntries.forEach(([key, value]) => {
-        const parsedValue = parseValue(target, key, value);
-        pathval.setPathValue(formValues, key, parsedValue);
+        if (key.includes("[]")) {
+          if (!isNaN(arrayPaths[key])) {
+            arrayPaths[key] += 1;
+          } else {
+            arrayPaths[key] = 0;
+          }
+          const arrayKey = key.replace("[]", `[${arrayPaths[key]}]`);
+          const parsedValue = parseValue(
+            [...target.querySelectorAll(`[name="${key}"]`)].filter(
+              (i) => i?.value === value
+            ),
+            key,
+            value
+          );
+          pathval.setPathValue(json, arrayKey, parsedValue);
+        } else {
+          const parsedValue = parseValue(
+            target.querySelector(`[name="${key}"]`),
+            key,
+            value
+          );
+          pathval.setPathValue(json, key, parsedValue);
+        }
       });
       return {
         emit: [
@@ -104,7 +125,7 @@ export const SuperForm = wrapFetchElement(
                 ...(fetchCredentials
                   ? { credentials: fetchCredentials }
                   : { credentials: "include" }),
-                body: formValues,
+                body: json,
               },
               detail || {}
             ),

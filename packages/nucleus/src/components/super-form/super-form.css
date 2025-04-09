@@ -1,0 +1,112 @@
+super-form {
+  input.tag[type="checkbox"] {
+    & {
+      display: none;
+    }
+    ~ label {
+      display: inline-block;
+      margin: 6px 3px;
+      padding: 6px 10px;
+      box-sizing: border-box;
+      cursor: pointer;
+      user-select: none;
+      color: #676767;
+      background-color: #ccc;
+      border-radius: 20px;
+      transition: all 0.15s ease-out;
+    }
+    &:checked ~ label {
+      color: var(--f7-button-text-color, var(--f7-theme-color));
+      background-color: rgba(0, 122, 255, 0.15);
+    }
+  }
+}
+
+li.tag {
+  /* TODO remove */
+  display: inline-block;
+  margin: 6px 3px;
+  padding: 6px 10px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+  color: #676767;
+  background-color: #ccc;
+  border-radius: 20px;
+  transition: all 0.15s ease-out;
+  color: var(--f7-button-text-color, var(--f7-theme-color));
+  background-color: rgba(0, 122, 255, 0.15);
+}
+
+.multi-toggle {
+  --radio-size: 50px;
+  --radio-icon-size: 30px;
+  display: block;
+  position: relative;
+  width: 100%;
+  height: var(--radio-size);
+
+  input {
+    position: absolute;
+    z-index: 3;
+    opacity: 0;
+    cursor: pointer;
+    width: var(--radio-size);
+    height: 100%;
+    margin: 0;
+    &:checked + label {
+      color: black;
+      background: transparent;
+    }
+  }
+  label {
+    text-align: center;
+    display: inline-block;
+    color: #95a5a6;
+    position: absolute;
+    z-index: 2;
+    margin: 0;
+    width: var(--radio-size);
+    height: 100%;
+    box-sizing: border-box;
+    border-radius: 100%;
+    transition: all 0.2s ease-out;
+    i {
+      font-size: var(--radio-icon-size);
+      line-height: var(--radio-size);
+    }
+  }
+
+  input,
+  label {
+    &:first-of-type,
+    &:first-of-type:checked ~ span {
+      transform-origin: 50% 50%;
+      left: 0;
+    }
+    &:nth-of-type(2),
+    &:nth-of-type(2):checked ~ span {
+      transform: translate(-50%, 0%);
+      left: 50%;
+    }
+    &:nth-of-type(3),
+    &:nth-of-type(3):checked ~ span {
+      transform: translate(-100%, 0%);
+      left: 100%;
+    }
+  }
+
+  span {
+    height: 100%;
+    width: var(--radio-size);
+    border-radius: 100%;
+    background: #fff;
+    display: block;
+    position: absolute;
+    left: 0%;
+    top: 0px;
+    box-sizing: border-box;
+    border: 2px solid rgb(0, 122, 255);
+    transition: all 0.2s ease-out;
+  }
+}

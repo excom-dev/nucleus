@@ -188,10 +188,12 @@ export class Router {
    * Attach route with handler
    */
   public on(route: string | RegExp, handler: RouteHandler) {
-    this.routes.push({
-      route,
-      handler,
-    });
+    if (route && handler && !this.routes.some((r) => r.route === route && r.handler === handler)) {
+      this.routes.push({
+        route,
+        handler,
+      });
+    }
 
     return this;
   }
@@ -212,7 +214,7 @@ export class Router {
    */
   public default(handler: RouteHandler) {
     this.routes.push({
-      route: "",
+      route: "/",
       handler,
     });
 
