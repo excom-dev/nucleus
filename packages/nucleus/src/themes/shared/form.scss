@@ -1,29 +1,4 @@
-super-form {
-  input.tag[type="checkbox"] {
-    & {
-      display: none;
-    }
-    ~ label {
-      display: inline-block;
-      margin: 6px 3px;
-      padding: 6px 10px;
-      box-sizing: border-box;
-      cursor: pointer;
-      user-select: none;
-      color: #676767;
-      background-color: #ccc;
-      border-radius: 20px;
-      transition: all 0.15s ease-out;
-    }
-    &:checked ~ label {
-      color: var(--f7-button-text-color, var(--f7-theme-color));
-      background-color: rgba(0, 122, 255, 0.15);
-    }
-  }
-}
-
-li.tag {
-  /* TODO remove */
+@mixin tag-label {
   display: inline-block;
   margin: 6px 3px;
   padding: 6px 10px;
@@ -34,11 +9,26 @@ li.tag {
   background-color: #ccc;
   border-radius: 20px;
   transition: all 0.15s ease-out;
+}
+
+@mixin tag-label-active {
   color: var(--f7-button-text-color, var(--f7-theme-color));
   background-color: rgba(0, 122, 255, 0.15);
 }
 
-.multi-toggle {
+@mixin tag-select {
+  & {
+    display: none;
+  }
+  ~ label {
+    @include tag-label;
+  }
+  &:checked ~ label {
+    @include tag-label-active;
+  }
+}
+
+@mixin multi-toggle {
   --radio-size: 50px;
   --radio-icon-size: 30px;
   display: block;
@@ -109,4 +99,17 @@ li.tag {
     border: 2px solid rgb(0, 122, 255);
     transition: all 0.2s ease-out;
   }
+}
+
+input.tag[type="checkbox"] {
+  @include tag-select;
+}
+
+li.tag {
+  @include tag-label;
+  @include tag-label-active;
+}
+
+.multi-toggle {
+  @include multi-toggle;
 }
