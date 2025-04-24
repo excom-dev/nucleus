@@ -18,13 +18,15 @@
     "mapbox-gl": "^3.9.2",
     "object-hash": "^3.0.0",
     "pathval": "^2.0.0",
-    "sass-embedded": "^1.86.3",
     "scss-parser": "^1.0.6",
     "throttle-debounce": "^5.0.2"
   },
   "devDependencies": {
+    "postcss": "^8.5.3",
+    "postcss-mixins": "^11.0.3",
     "typescript": "^5.2.2",
-    "vite": "^5.4.3",
+    "vite": "^6.2.6",
+    "vite-css-modules": "^1.8.4",
     "vitest": "^2.1.1"
   }
 }
