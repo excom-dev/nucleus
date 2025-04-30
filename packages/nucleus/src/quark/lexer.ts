@@ -11,7 +11,7 @@ export function lexer(scssString: string): LexedBlocks {
       if (depth === 1) {
         currentBlock.split(";").forEach((block) => {
           if (block && !block.match(/^\s+$/)) {
-            blocks.push(block);
+            blocks.push(block.trim());
           }
         });
         currentBlock = "";
@@ -33,7 +33,7 @@ export function lexer(scssString: string): LexedBlocks {
   if (currentBlock.length > 0) {
     currentBlock.split(";").forEach((block) => {
       if (block && !block.match(/^\s+$/)) {
-        blocks.push(block);
+        blocks.push(block.trim());
       }
     });
   }
