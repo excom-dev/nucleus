@@ -8,6 +8,7 @@ const CONFIG = {
     disappearAfter: "number",
     timeoutId: "number",
     timeoutCallback: "effector",
+    singletonName: "string",
   },
 } as const;
 
@@ -44,6 +45,9 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       };
     }
   })
+  .onPropSet("isOpen", (el) => ({
+      broadcast: ["action-sheet-open", {detail: el}],
+  }))
   .onPropUnset("isOpen", ({ timeoutId }) => {
     if (timeoutId) {
       clearTimeout(timeoutId);
@@ -51,4 +55,11 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
     return {
       timeoutId: null,
     };
-  });
+  })
+  .onBroadcast("action-sheet-open", (element, {detail}) => {
+    if (element !== detail && element.singletonName && element.singletonName === detail.singletonName) {
+      return {
+        isOpen: false,
+      }
+    }
+  })
