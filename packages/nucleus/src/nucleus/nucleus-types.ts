@@ -87,9 +87,17 @@ export interface TCommonElementListeners<El, RS> {
     listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
     opts?: AddEventListenerOptions
   ): void;
+  addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
+    name: EventName,
+    listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+    opts?: AddEventListenerOptions
+  ): void;
   removeListener(
     // Just passing Function here, since declaring anything more
     // specific seems to be unnecessary
+    ...args: [string, Function]
+  ): void;
+  removeBroadcastListener(
     ...args: [string, Function]
   ): void;
   addListeners<EventName extends keyof GlobalEventMap | string>(
@@ -100,7 +108,15 @@ export interface TCommonElementListeners<El, RS> {
       AddEventListenerOptions?
     ][]
   ): void;
+  addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      AddEventListenerOptions?
+    ][]
+  ): void;
   removeListeners(...args: [string, Function][]): void;
+  removeBroadcastListeners(...args: [string, Function][]): void;
   toggleListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
@@ -110,13 +126,24 @@ export interface TCommonElementListeners<El, RS> {
       AddEventListenerOptions?
     ]
   ): void;
+  toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      boolean,
+      AddEventListenerOptions?
+    ]
+  ): void;
 }
 interface TCommonElementOther<El> {
   removeAllListeners(): void;
+  removeAllBroadcastListeners(): void;
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
   emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
   emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
+  broadcast(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
+  broadcasts(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
 }
 export interface TCommonElement<El, RS>
   extends TCommonElementListeners<El, RS>,

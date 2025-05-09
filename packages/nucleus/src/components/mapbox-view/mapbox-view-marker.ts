@@ -81,6 +81,12 @@ MapboxViewMarker.onConstructed((el) => ({
         },
       },
       { emit: ["mapbox-view-marker-click", { bubbles: true }] },
+      {
+        broadcast: [
+          "mapbox-view-marker-selected",
+          { detail: { selectedElement: el } },
+        ],
+      },
     ];
   },
 }))
@@ -124,14 +130,15 @@ MapboxViewMarker.onConstructed((el) => ({
       };
     }
   })
-  .onPropSet(["pinCoords", "markerInstance"], ({pinCoords, markerInstance}) => {
-    const coords = parseCoordsFromTokens(pinCoords);
-    if (markerInstance && coords) {
-      markerInstance.setLngLat(
-        coords
-      ); 
+  .onPropSet(
+    ["pinCoords", "markerInstance"],
+    ({ pinCoords, markerInstance }) => {
+      const coords = parseCoordsFromTokens(pinCoords);
+      if (markerInstance && coords) {
+        markerInstance.setLngLat(coords);
+      }
     }
-  })
+  )
   .onPropChanged(
     ["markerInstance", "pinClass"],
     ({ markerInstance, pinClass }, { name, oldValue }) => {
@@ -167,4 +174,12 @@ MapboxViewMarker.onConstructed((el) => ({
     return {
       panToMarker: [],
     };
+  })
+  .onBroadcast("mapbox-view-marker-selected", (element, e) => {
+    const { selectedElement } = e.detail;
+    if (selectedElement === element) {
+      element.markerElement?.classList.add("is-active");
+    } else {
+      element.markerElement?.classList.remove("is-active");
+    }
   });

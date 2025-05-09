@@ -172,10 +172,12 @@ export function effector<
   functionToWrap: T,
   {
     captureSrc = false,
+    elArg = false,
     preValidator = null,
     postValidator = null,
-  }: { captureSrc?: boolean; preValidator?: PreV; postValidator?: PostV } = {
+  }: { captureSrc?: boolean; elArg?: boolean; preValidator?: PreV; postValidator?: PostV } = {
     captureSrc: false,
+    elArg: false,
     preValidator: null,
     postValidator: null,
   }
@@ -185,7 +187,7 @@ export function effector<
       invokeLifecycleHandlers({
         element: el,
         handlers: [functionToWrap],
-        args,
+        args: elArg ? [el, ...args] : args,
         validator: postValidator,
       });
     }
