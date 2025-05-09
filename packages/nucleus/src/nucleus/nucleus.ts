@@ -44,16 +44,14 @@ export const Nucleus = <
   type PropsWithoutEffectors = {
     [K in keyof Props as Props[K] extends Effector
       ? never
-      : K]?: Props[K] extends Effector
-      ? never
-      : Props[K];
+      : K]?: Props[K] extends Effector ? never : Props[K];
   };
   type EffectorProps = {
     [K in keyof Props as Props[K] extends Effector
       ? K
       : never]?: Props[K] extends Effector
-      // include _CustomElement
-      ? Effector<RS, [...unknown[]]>
+      ? // include _CustomElement
+        Effector<RS, [...unknown[]]>
       : never;
   };
   type PropEnum = keyof PropsWithoutEffectors;
@@ -79,7 +77,9 @@ export const Nucleus = <
   >;
   type RS = StateWrapper<_StateWithoutListeners & TopLevelListeners>;
 
-  type ConstructorLifecycleCb = (element: CustomElement) => GuaranteedField<RS, keyof EffectorProps>;
+  type ConstructorLifecycleCb = (
+    element: CustomElement
+  ) => GuaranteedField<RS, keyof EffectorProps>;
   type LifecycleCb = (element: CustomElement) => RS;
   type PropSetCb = (element: CustomElement, changeData: PropChangedData) => RS;
   type PropUnsetCb = (
@@ -90,6 +90,10 @@ export const Nucleus = <
     element: CustomElement,
     changeData: PropChangedData
   ) => RS;
+  type BroadcastEventEffector = Effector<
+    RSWithoutListeners,
+    [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
+  >;
   type CurrentTargetEventEffector = Effector<
     RSWithoutListeners,
     [NEvent<CustomElement, unknown, CustomEvent>]
@@ -164,6 +168,14 @@ export const Nucleus = <
     ) => typeof NucleusType;
     static onDisconnected: (fn: LifecycleCb) => typeof NucleusType;
     static offDisconnected: (fn: LifecycleCb) => typeof NucleusType;
+    static onBroadcast: (
+      names: string | string[],
+      fn: BroadcastEventEffector
+    ) => typeof NucleusType;
+    static offBroadcast: (
+      names: string | string[],
+      fn: CurrentTargetEventEffector
+    ) => typeof NucleusType;
     static onEvent: (
       names: string | string[],
       fn: CurrentTargetEventEffector
@@ -189,6 +201,7 @@ export const Nucleus = <
     static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
     static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
     static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
+    static onBroadcastCallbacks: typeof NucleusInternal.onBroadcastCallbacks;
     static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
     static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
     static define: typeof NInternal.define;

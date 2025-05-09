@@ -1,5 +1,5 @@
 import { camelToDash, createElement, isNullish } from "../common";
-import { CommonElement } from "./common-element";
+import { CommonElement, BROADCAST_CHANNEL } from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
@@ -39,10 +39,13 @@ export default class NucleusInternal {
   static onPropUnsetCallbacks: any;
   static onPropChangedCallbacks: any;
   static onDisconnectedCallbacks: any[];
+  static onBroadcastCallbacks: any;
   static onEventCallbacks: any;
   static onEventDefaultCallbacks: any;
 
   static NucleusElement: typeof NucleusElementType;
+
+  static _broadcastChannel_: EventTarget = BROADCAST_CHANNEL;
 
   element: NucleusElementType;
   subClass: typeof NucleusInternal;
@@ -68,6 +71,17 @@ export default class NucleusInternal {
     });
   }
   onceConnected() {
+    Object.entries(this.subClass.onBroadcastCallbacks).forEach(
+      ([channelName, handlers]) => {
+        // @ts-ignore
+        handlers.forEach((fn) => {
+          CommonElement.addBroadcastListener.apply(this.element, [
+            channelName,
+            effector(this.element, fn as any, { captureSrc: true, elArg: true }),
+          ]);
+        });
+      }
+    );
     Object.entries(this.subClass.onEventCallbacks).forEach(
       ([eventName, handlers]) => {
         // @ts-ignore
@@ -161,6 +175,7 @@ export default class NucleusInternal {
       onPropUnsetCallbacks: cloneCbStruct(this.onPropUnsetCallbacks),
       onPropChangedCallbacks: cloneCbStruct(this.onPropChangedCallbacks),
       onDisconnectedCallbacks: cloneCbStruct(this.onDisconnectedCallbacks),
+      onBroadcastCallbacks: cloneCbStruct(this.onBroadcastCallbacks),
       onEventCallbacks: cloneCbStruct(this.onEventCallbacks),
       onEventDefaultCallbacks: cloneCbStruct(this.onEventDefaultCallbacks),
     });
@@ -220,6 +235,14 @@ export default class NucleusInternal {
   }
   static offDisconnected(fn) {
     splicePropCallback(this.onDisconnectedCallbacks, fn);
+    return this;
+  }
+  static onBroadcast(names, fn) {
+    pushPropCallback(this.onBroadcastCallbacks, names, fn);
+    return this;
+  }
+  static offBroadcast(names, fn) {
+    removePropCallback(this.onBroadcastCallbacks, names, fn);
     return this;
   }
   static onEvent(names, fn) {
@@ -373,6 +396,7 @@ export default class NucleusInternal {
     this.onPropUnsetCallbacks = {};
     this.onPropChangedCallbacks = {};
     this.onDisconnectedCallbacks = [];
+    this.onBroadcastCallbacks = {};
     this.onEventCallbacks = {};
     this.onEventDefaultCallbacks = {};
     // setup element and associate
@@ -650,7 +674,4 @@ export default class NucleusInternal {
       );
     }
   }
-}
-function concat(arg0: string[]) {
-  throw new Error("Function not implemented.");
 }
