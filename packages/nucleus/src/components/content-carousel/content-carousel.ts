@@ -8,6 +8,7 @@ const CONFIG = {
     lastMove: "string",
     slideAnimation: "string",
     activeSlide: "element",
+    intervalCallback: "effector",
     autoPlayInterval: {
       type: "number",
       attr: false,
