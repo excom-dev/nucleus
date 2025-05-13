@@ -91,16 +91,24 @@ export const SuperInput = Nucleus({
       ],
     },
   }))
-  .onEvent("super-input-increment", ({ currentTarget }) => ({
-    value: (
-      Number(currentTarget.value) + Number(currentTarget.step || 1)
-    ).toString(),
-  }))
-  .onEvent("super-input-decrement", ({ currentTarget }) => ({
-    value: (
-      Number(currentTarget.value) - Number(currentTarget.step || 1)
-    ).toString(),
-  }));
+  .onEvent("super-input-increment", (e) => {
+    const { currentTarget } = e;
+    e.stopPropagation();
+    return {
+      value: (
+        Number(currentTarget.value) + Number(currentTarget.step || 1)
+      ).toString(),
+    };
+  })
+  .onEvent("super-input-decrement", (e) => {
+    const { currentTarget } = e;
+    e.stopPropagation();
+    return {
+      value: (
+        Number(currentTarget.value) - Number(currentTarget.step || 1)
+      ).toString(),
+    };
+  });
 
 function handleBeforeInput(e: any): any {
   const { currentTarget, target } = e;
