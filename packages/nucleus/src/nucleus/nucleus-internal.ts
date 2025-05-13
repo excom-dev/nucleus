@@ -77,7 +77,10 @@ export default class NucleusInternal {
         handlers.forEach((fn) => {
           CommonElement.addBroadcastListener.apply(this.element, [
             channelName,
-            effector(this.element, fn as any, { captureSrc: true, elArg: true }),
+            effector(this.element, fn as any, {
+              captureSrc: true,
+              elArg: true,
+            }),
           ]);
         });
       }
@@ -534,10 +537,11 @@ export default class NucleusInternal {
   }
 
   private getChild(tagName: string) {
-    const root = (this.element.shadowRoot || this.element)
-    return [...root.children].find(
-      (c) => c?.localName === tagName
-    ) || root.querySelector(tagName);
+    const root = this.element.shadowRoot || this.element;
+    return (
+      [...root.children].find((c) => c?.localName === tagName) ||
+      root.querySelector(tagName)
+    );
   }
   defineMirror() {
     const mirrorConfig = this.subClass.config?.mirror;
@@ -563,10 +567,11 @@ export default class NucleusInternal {
               );
             }
             if (val !== this.mirror) {
+              const root = this.element.shadowRoot || this.element;
               if (this.mirror) {
                 this.mirror.replaceWith(val);
-              } else {
-                (this.element.shadowRoot || this.element).prepend(val);
+              } else if (!root.contains(val)) {
+                root.prepend(val);
               }
               this.mirror = val;
               if (mirrorConfig.props?.length) {
