@@ -534,9 +534,10 @@ export default class NucleusInternal {
   }
 
   private getChild(tagName: string) {
-    return [...(this.element.shadowRoot || this.element).children].find(
+    const root = (this.element.shadowRoot || this.element)
+    return [...root.children].find(
       (c) => c?.localName === tagName
-    );
+    ) || root.querySelector(tagName);
   }
   defineMirror() {
     const mirrorConfig = this.subClass.config?.mirror;
