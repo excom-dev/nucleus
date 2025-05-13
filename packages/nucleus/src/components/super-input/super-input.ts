@@ -90,18 +90,24 @@ export const SuperInput = Nucleus({
         ["keydown", handleValid, !!invalidMessage],
       ],
     },
+  }))
+  .onEvent("super-input-increment", ({ currentTarget }) => ({
+    value: (
+      Number(currentTarget.value) + Number(currentTarget.step || 1)
+    ).toString(),
+  }))
+  .onEvent("super-input-decrement", ({ currentTarget }) => ({
+    value: (
+      Number(currentTarget.value) - Number(currentTarget.step || 1)
+    ).toString(),
   }));
 
-
-
-function handleBeforeInput(
-  e: any
-): any {
+function handleBeforeInput(e: any): any {
   const { currentTarget, target } = e;
   const val = target.value + (e.data || "");
   if (currentTarget.format && val && val.length > target.value.length) {
     e.preventDefault();
-    console.log(e)
+    console.log(e);
     return {
       mirror: {
         value: formatValue(val, e.selectionEnd, currentTarget.format),
@@ -110,15 +116,15 @@ function handleBeforeInput(
   }
 }
 
-function handleInvalid({
-  target,
-}: any): any {
+function handleInvalid({ target }: any): any {
   const ce = target.closest("super-input") as any;
-  return ce.invalidMessage && {
-    mirror: {
-      setCustomValidity: [ce.invalidMessage],
-    },
-  };
+  return (
+    ce.invalidMessage && {
+      mirror: {
+        setCustomValidity: [ce.invalidMessage],
+      },
+    }
+  );
 }
 function handleValid(): any {
   return {
