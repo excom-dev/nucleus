@@ -337,6 +337,8 @@ export const processStateMutation = <El extends NucleusElement>(
                 processStateMutation(el, value, element);
               });
             }
+          } else if (value === null) {
+            element[key] = null;
           } else {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} - value must be an element or an object.`

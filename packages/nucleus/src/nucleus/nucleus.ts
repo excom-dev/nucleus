@@ -223,3 +223,8 @@ export const Nucleus = <
 
   return NucleusInternal as unknown as typeof NucleusType;
 };
+
+if (import.meta.env.DEV) {
+  // @ts-ignore
+  window.Nucleus = Nucleus;
+}

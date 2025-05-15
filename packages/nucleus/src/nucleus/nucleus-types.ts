@@ -124,7 +124,7 @@ export interface TCommonElementListeners<El, RS> {
       Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
       boolean,
       AddEventListenerOptions?
-    ]
+    ][]
   ): void;
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
@@ -132,7 +132,7 @@ export interface TCommonElementListeners<El, RS> {
       Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
       boolean,
       AddEventListenerOptions?
-    ]
+    ][]
   ): void;
 }
 interface TCommonElementOther<El> {

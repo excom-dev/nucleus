@@ -90,9 +90,6 @@ export const SuperInput = Nucleus({
       toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
     },
   }))
-
-  // validation
-  // TODO event listeners extremely verbose. Better way?
   .onPropChanged("invalidMessage", ({ invalidMessage }) => ({
     mirror: {
       toggleListeners: [
