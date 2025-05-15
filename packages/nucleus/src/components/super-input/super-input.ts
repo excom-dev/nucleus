@@ -24,7 +24,6 @@ const formatValue = (
 const INPUT_PROPS = {
   type: "string",
   placeholder: "string",
-  value: "string",
   name: "string",
   disabled: "boolean",
   required: "boolean",
@@ -52,6 +51,8 @@ export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
     hasValue: "boolean",
+    currentValue: "string",
+    reflectsValue: "boolean",
     // e.g. xx-xx-xxxx or xx/xx/xxxx
     format: "string",
     invalidMessage: "string",
@@ -62,9 +63,11 @@ export const SuperInput = Nucleus({
     props: Object.keys(INPUT_PROPS),
   },
 })
-  .onEvent("keyup", (e) => ({
-    hasValue: !!(e.target as HTMLInputElement)?.value,
-  }))
+  .onEvent("keyup", (e) => {
+    return {
+      hasValue: !!(e.target as HTMLInputElement)?.value,
+    };
+  })
   // in the uncommon scenario where an input needs to be reformatted programatically
   .onPropChanged(
     "format",
@@ -81,6 +84,13 @@ export const SuperInput = Nucleus({
     toggleListeners: [["beforeinput", handleBeforeInput, !!format]],
   }))
 
+  .onPropChanged("reflectsValue", ({ reflectsValue, mirror }) => ({
+    currentValue: reflectsValue ? mirror.value : null,
+    mirror: {
+      toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
+    },
+  }))
+
   // validation
   // TODO event listeners extremely verbose. Better way?
   .onPropChanged("invalidMessage", ({ invalidMessage }) => ({
@@ -92,23 +102,31 @@ export const SuperInput = Nucleus({
     },
   }))
   .onEvent("super-input-increment", (e) => {
-    const { currentTarget } = e;
+    const input = e.currentTarget.mirror;
     e.stopPropagation();
     return {
-      value: (
-        Number(currentTarget.value) + Number(currentTarget.step || 1)
-      ).toString(),
+      mirror: {
+        value: (
+          Number(input.value || 0) + Number(input.step || 1)
+        ).toString(),
+      },
     };
   })
   .onEvent("super-input-decrement", (e) => {
-    const { currentTarget } = e;
+    const input = e.currentTarget.mirror;
     e.stopPropagation();
     return {
-      value: (
-        Number(currentTarget.value) - Number(currentTarget.step || 1)
-      ).toString(),
+      mirror: {
+        value: (
+          Number(input.value || 0) - Number(input.step || 1)
+        ).toString(),
+      },
     };
   });
+
+function setCurrentValue({ target }: any): any {
+  return { currentValue: target.value };
+}
 
 function handleBeforeInput(e: any): any {
   const { currentTarget, target } = e;
