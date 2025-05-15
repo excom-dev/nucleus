@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import "./define";
 
 describe("content-carousel-slide", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
   it("has active boolean", () => {
     document.body.innerHTML = `<content-carousel-slide></content-carousel-slide>`;
     const slide = document.querySelector("content-carousel-slide");
@@ -54,7 +57,9 @@ describe("content-carousel", () => {
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
     expect(secondSlide.active).to.be.false;
     expect(carousel.activeSlide).not.to.equal(secondSlide);
-    expect((secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).active).to.be.true;
+    expect(
+      (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).active
+    ).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
     expect(secondSlide.active).to.be.true;
   });

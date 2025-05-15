@@ -9,66 +9,66 @@ content-drawer:not(.unstyled) {
   z-index: 3;
 
   /* right */
-  &:not([direction]),
-  &[direction="right"] {
+  &:not([anchor-side]),
+  &[anchor-side="right"] {
     top: 0;
     right: 0;
     height: 100%;
     transition: transform 0.3s ease-in-out;
-    &[open] {
+    &[is-open] {
       transform: translateX(0);
     }
-    &:not([open]) {
+    &:not([is-open]) {
       transform: translateX(100%);
     }
   }
 
   /* left */
-  &[direction="left"] {
+  &[anchor-side="left"] {
     top: 0;
     left: 0;
     height: 100%;
     transition: transform 0.3s ease-in-out;
-    &[open] {
+    &[is-open] {
       transform: translateX(0);
     }
-    &:not([open]) {
+    &:not([is-open]) {
       transform: translateX(-100%);
     }
   }
 
   /* top */
-  &[direction="top"] {
+  &[anchor-side="top"] {
     top: 0;
     left: 0;
     width: 100%;
     transition: transform 0.3s ease-in-out;
-    &[open] {
+    &[is-open] {
       top: 0;
     }
-    &[open] {
+    &[is-open] {
       transform: translateY(0);
     }
-    &:not([open]) {
+    &:not([is-open]) {
       transform: translateY(-100%);
     }
   }
 
   /* bottom */
-  &[direction="bottom"] {
+  &[anchor-side="bottom"] {
     bottom: 0;
     left: 0;
     width: 100%;
     transition: transform 0.3s ease-in-out;
-    &[open] {
+    &[is-open] {
       transform: translateY(0);
     }
-    &:not([open]) {
+    &:not([is-open]) {
       transform: translateY(100%);
     }
   }
 
-  & + content-drawer-overlay {
+  & ~ content-drawer-overlay {
     display: none;
     position: absolute;
     top: 0;
@@ -78,15 +78,14 @@ content-drawer:not(.unstyled) {
     z-index: 2;
     background-color: #000;
     opacity: 0;
-    transition: opacity .3s ease-in-out, display .3s allow-discrete;
+    transition: opacity 0.3s ease-in-out, display 0.3s allow-discrete;
   }
 
-  &[open] + content-drawer-overlay {
-    opacity: .15;
+  &[is-open] ~ content-drawer-overlay {
+    opacity: 0.15;
     display: block;
     @starting-style {
-        opacity: 0;
+      opacity: 0;
     }
   }
-
 }

@@ -105,13 +105,6 @@ export const wrapFetchElement = <T>(
       }
     })
     .onEventDefault(`${element.config.tag}-success`, ({ detail, target }) => {
-      if (
-        target.navigateSuccess &&
-        window.location.href !==
-          new URL(target.navigateSuccess, window.location.origin).href
-      ) {
-        window.location.href = target.navigateSuccess;
-      }
       return {
         loading: false,
         success: true,
@@ -120,13 +113,6 @@ export const wrapFetchElement = <T>(
       };
     })
     .onEventDefault(`${element.config.tag}-error`, ({ detail, target }) => {
-      if (
-        target.navigateError &&
-        window.location.href !==
-          new URL(target.navigateError, window.location.origin).href
-      ) {
-        window.location.href = target.navigateError;
-      }
       return {
         loading: false,
         success: false,

@@ -1,3 +1,4 @@
+import NucleusInternal from "./nucleus-internal";
 import type { EventListenerArgs } from "./nucleus-types";
 import { effector } from "./nucleus-utils";
 
@@ -50,12 +51,14 @@ const findExistingListener = (
     return (
       t === type &&
       (isSameInstance ||
-        // @ts-ignore
-        (fn._effectorSrcString
-          ? fn._effectorSrcString === f._effectorSrcString
-          : false) ||
-        // This check is to see if raw function passed in matches an effector's source
-        compareAgainstSrc ? fn === f._effectorSrc : false)
+      // @ts-ignore
+      (fn._effectorSrcString
+        ? fn._effectorSrcString === f._effectorSrcString
+        : false) ||
+      // This check is to see if raw function passed in matches an effector's source
+      compareAgainstSrc
+        ? fn === f._effectorSrc
+        : false)
     );
   });
   return {
@@ -123,23 +126,25 @@ export const CommonElement = {
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
-    const { foundIndex } = findExistingListener(
-      listenerArray,
-      type,
-      fn,
-      { compareAgainstSrc: true }
-    );
+    const { foundIndex } = findExistingListener(listenerArray, type, fn, {
+      compareAgainstSrc: true,
+    });
     const listenerArgsToRemove = listenerArray[foundIndex] || [type, fn, opts];
 
     if (!_broadcast) {
       element.removeEventListener.apply(element, listenerArgsToRemove);
       element._n_.eventListeners = element._n_.eventListeners.filter(
-        ([t, f]) => !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
+        ([t, f]) =>
+          !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
       );
     } else {
-      BROADCAST_CHANNEL.removeEventListener.apply(BROADCAST_CHANNEL, listenerArgsToRemove);
+      BROADCAST_CHANNEL.removeEventListener.apply(
+        BROADCAST_CHANNEL,
+        listenerArgsToRemove
+      );
       element._n_.broadcastListeners = element._n_.broadcastListeners.filter(
-        ([t, f]) => !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
+        ([t, f]) =>
+          !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
       );
     }
   },
@@ -274,7 +279,8 @@ export const CommonElement = {
     // if not nucleus element or is connected nucleus element, emit
     if (
       opts._broadcast ||
-      ((!element._n_ || element.didOnConnected) && element.parentNode)
+      ((!(element._n_ instanceof NucleusInternal) || element.didOnConnected) &&
+        element.parentNode)
     ) {
       (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
     } else {

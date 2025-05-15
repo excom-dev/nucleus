@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { describe, it, expect, beforeAll, vi, afterEach } from "vitest";
 import { Nucleus } from "./nucleus";
 
 describe("test-element", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
   beforeAll(() => {
     const TestElement = Nucleus({
       tag: "test-element",
@@ -14,30 +17,31 @@ describe("test-element", () => {
         pTag: "element",
       },
     })
-    .onPropChanged("myString", vi.fn())
-    .onPropSet("myString", vi.fn())
-    .onPropUnset("myString", vi.fn())
-    .onPropChanged("myNumber", vi.fn())
-    .onPropSet("myNumber", vi.fn())
-    .onPropUnset("myNumber", vi.fn())
-    .onPropChanged("myBoolean", vi.fn())
-    .onPropSet("myBoolean", vi.fn())
-    .onPropUnset("myBoolean", vi.fn())
-    .onPropChanged("myTokens", vi.fn())
-    .onPropSet("myTokens", vi.fn())
-    .onPropUnset("myTokens", vi.fn())
-    .onPropChanged("pTag", vi.fn())
-    .onPropSet("pTag", vi.fn())
-    .onPropUnset("pTag", vi.fn())
-    .onConnected((element) => ({
-      pTag: element.querySelector("p"),
-    }))
+      .onPropChanged("myString", vi.fn())
+      .onPropSet("myString", vi.fn())
+      .onPropUnset("myString", vi.fn())
+      .onPropChanged("myNumber", vi.fn())
+      .onPropSet("myNumber", vi.fn())
+      .onPropUnset("myNumber", vi.fn())
+      .onPropChanged("myBoolean", vi.fn())
+      .onPropSet("myBoolean", vi.fn())
+      .onPropUnset("myBoolean", vi.fn())
+      .onPropChanged("myTokens", vi.fn())
+      .onPropSet("myTokens", vi.fn())
+      .onPropUnset("myTokens", vi.fn())
+      .onPropChanged("pTag", vi.fn())
+      .onPropSet("pTag", vi.fn())
+      .onPropUnset("pTag", vi.fn())
+      .onConnected((element) => ({
+        pTag: element.querySelector("p"),
+      }));
     TestElement.define();
   });
   it("calls correct string prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element");
-    const {onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks} = testElement._n_.subClass
+    const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
+      testElement._n_.subClass;
 
     // test setting
     testElement.myString = "foo";
@@ -59,7 +63,8 @@ describe("test-element", () => {
   it("calls correct boolean prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element");
-    const {onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks} = testElement._n_.subClass
+    const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
+      testElement._n_.subClass;
 
     // test setting
     testElement.myBoolean = true;
@@ -76,7 +81,8 @@ describe("test-element", () => {
   it("calls correct number prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element");
-    const {onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks} = testElement._n_.subClass
+    const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
+      testElement._n_.subClass;
 
     // test setting
     testElement.myNumber = 1;
@@ -98,7 +104,8 @@ describe("test-element", () => {
   it("calls correct tokens prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element");
-    const {onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks} = testElement._n_.subClass
+    const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
+      testElement._n_.subClass;
 
     // test setting
     testElement.myTokens = ["foo", "bar"];
@@ -117,7 +124,8 @@ describe("test-element", () => {
     const testElement = document.createElement("test-element");
     testElement.appendChild(p);
     document.body.appendChild(testElement);
-    const {onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks} = testElement._n_.subClass
+    const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
+      testElement._n_.subClass;
 
     // test setting
     expect(onPropChangedCallbacks.pTag[0]).toHaveBeenCalledTimes(1);

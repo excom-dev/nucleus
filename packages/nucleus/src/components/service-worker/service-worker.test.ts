@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterAll, beforeAll } from "vitest";
+import { describe, it, expect, afterAll, beforeAll, afterEach } from "vitest";
 import "./define";
 
 function serviceWorkerMock() {
@@ -19,6 +19,9 @@ function serviceWorkerMock() {
 }
 
 describe("service-worker", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
   const actualServiceWorker = navigator.serviceWorker;
   beforeAll(() => {
     Object.defineProperty(navigator, "serviceWorker", {

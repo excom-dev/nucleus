@@ -1,4 +1,4 @@
-content-tabs:not(.unstyled) content-tab-body:not([active]) {
+content-tabs:not(.unstyled) content-tab-body:not([is-open]) {
   display: none;
 }
 

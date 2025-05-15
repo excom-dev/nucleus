@@ -13,3 +13,4 @@ declare global {
     "action-sheet": HTMLActionSheetElement;
   }
 }
+export type { HTMLActionSheetElement };

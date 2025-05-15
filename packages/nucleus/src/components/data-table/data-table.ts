@@ -3,18 +3,23 @@ import type { DataTh } from "./data-th";
 
 type TDataThElement = typeof DataTh.Element;
 
+const determineSortNumber = (input: number) =>
+  input === 0 ? 0 : input > 0 ? 1 : -1;
+
 const SORTER_MAP = {
   asc: {
     string: (a: string, b: string) => a.localeCompare(b),
-    number: (a: string, b: string) => Number(a) - Number(b),
+    number: (a: string, b: string) =>
+      determineSortNumber(Number(a) - Number(b)),
     date: (a: string, b: string) =>
-      new Date(a).getTime() - new Date(b).getTime(),
+      determineSortNumber(new Date(b).getTime() - new Date(a).getTime()),
   },
   desc: {
     string: (a: string, b: string) => b.localeCompare(a),
-    number: (a: string, b: string) => Number(b) - Number(a),
+    number: (a: string, b: string) =>
+      determineSortNumber(Number(b) - Number(a)),
     date: (a: string, b: string) =>
-      new Date(b).getTime() - new Date(a).getTime(),
+      determineSortNumber(new Date(a).getTime() - new Date(b).getTime()),
   },
 };
 
@@ -36,6 +41,7 @@ export const DataTable = Nucleus({
       "data-th[sort-by]"
     ) as TDataThElement;
     const dataTbody = element.querySelector("data-tbody") as HTMLElement;
+
     return [
       dataTbody && { dataTbody },
       activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
@@ -119,8 +125,7 @@ export const DataTable = Nucleus({
     }
     const csv_string = csv.join("\n");
     // Download it
-    const filename =
-      "export_table_" + new Date().toLocaleDateString() + ".csv";
+    const filename = "export_table_" + new Date().toLocaleDateString() + ".csv";
     const link = document.createElement("a");
     link.style.display = "none";
     link.setAttribute("target", "_blank");

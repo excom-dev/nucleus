@@ -117,9 +117,9 @@ export const Nucleus = <
     static TargetEventEffector: TargetEventEffector;
     // Actual properties
     static config: Config;
-    static extend: <CT extends DefaultCustomTypes, A extends CtrConfig>(
+    static extend: <CT extends DefaultCustomTypes, A extends Config>(
       conf: A
-    ) => typeof Nucleus<CT, A>;
+    ) => ReturnType<typeof Nucleus<CT, A>>;
     static onConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
     static offConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
     // attempts to infer the type of the callback. none work

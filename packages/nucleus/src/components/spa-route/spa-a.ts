@@ -15,7 +15,7 @@ export const SpaA = Nucleus({
   tag: "spa-a",
   props: {
     href: "string",
-    navigateOn: "string",
+    navigateOn: "tokens",
     vibrateMs: "number",
     isActive: "boolean",
     handleNavigate: "effector",
@@ -38,8 +38,8 @@ export const SpaA = Nucleus({
     if (href) {
       router.on(href, routeChanged);
     }
-    return {
-      addEventListener: [navigateOn ?? "click", handleNavigate!],
+    return !navigateOn.length && {
+      addListener: ["click", handleNavigate],
     };
   })
   .onDisconnected(({ href, routeChanged }) => {
@@ -57,7 +57,15 @@ export const SpaA = Nucleus({
   .onPropChanged(
     "navigateOn",
     ({ navigateOn, handleNavigate }, { oldValue }) => [
-      { removeEventListener: [oldValue ?? "click", handleNavigate!] },
-      { addEventListener: [navigateOn ?? "click", handleNavigate!] },
+      {
+        removeListeners: oldValue?.length
+          ? oldValue.map((k) => [k, handleNavigate])
+          : [["click", handleNavigate]],
+      },
+      {
+        addListeners: navigateOn.length
+          ? navigateOn.map((k) => [k, handleNavigate])
+          : [["click", handleNavigate]],
+      },
     ]
   );

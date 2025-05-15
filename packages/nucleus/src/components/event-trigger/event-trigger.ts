@@ -6,6 +6,10 @@ export const EventTrigger = Nucleus({
   props: {
     triggerOn: "tokens",
     triggerEmits: "tokens",
+    noBubbles: "boolean",
+    notCancelable: "boolean",
+    notComposed: "boolean",
+    selectorFilter: "tokens",
     keycodeFilter: "tokens",
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from event-trigger
@@ -14,20 +18,37 @@ export const EventTrigger = Nucleus({
     stopPropagation: "boolean",
     vibrateMs: "number",
     handleEvent: "effector",
+    triggerCallback: "effector",
   },
 })
+  // @ts-ignore
+  .onConstructed((element) => ({
+    triggerCallback: () =>
+      element.triggerEmits?.map((eventName) => ({
+        emit: [
+          eventName,
+          {
+            bubbles: !element.noBubbles,
+            cancelable: !element.notCancelable,
+            composed: !element.notComposed,
+            target: element.targetRef
+              ? selectRef(element, element.targetRef)
+              : element,
+          },
+        ],
+      })),
+  }))
+  // @ts-ignore
   .onConstructed((element) => ({
     handleEvent: (e) => {
-      const {
-        preventDefault,
-        stopPropagation,
-        vibrateMs,
-        triggerEmits,
-        targetRef,
-      } = element;
+      const { preventDefault, stopPropagation, vibrateMs } = element;
       if (
-        !element.keycodeFilter?.length ||
-        element.keycodeFilter.includes(e.key?.toLowerCase())
+        (!element.keycodeFilter?.length ||
+          element.keycodeFilter.includes(e.key?.toLowerCase())) &&
+        (!element.selectorFilter?.length ||
+          element.selectorFilter.some((s) =>
+            (e.target as HTMLElement).matches(s)
+          ))
       ) {
         if (preventDefault) {
           e.preventDefault();
@@ -40,15 +61,10 @@ export const EventTrigger = Nucleus({
         if (typeof vibrateMs === "number") {
           navigator.vibrate?.(vibrateMs || 20);
         }
-        return triggerEmits.map((eventName) => ({
-          emit: [
-            eventName,
-            {
-              bubbles: true,
-              target: targetRef ? selectRef(element, targetRef) : element,
-            },
-          ],
-        }));
+
+        return {
+          triggerCallback: [],
+        };
       }
     },
   }))
@@ -73,6 +89,3 @@ export const EventTrigger = Nucleus({
     // xyz: [1, 2, 3],
     // test: "1"
   ]);
-
-// const et = EventTrigger.create();
-// et.triggerOn = "click";

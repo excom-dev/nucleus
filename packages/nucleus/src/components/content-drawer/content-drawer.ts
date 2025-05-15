@@ -1,14 +1,14 @@
 import { Nucleus } from "../../nucleus";
-import CloseWatcher from "./close-watcher-polyfill.js";
+import CloseWatcher from "../../common/close-watcher-polyfill.js";
 
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
-    open: "boolean",
+    isOpen: "boolean",
     // isModal means drawer is globally dismissable via click outside or escape key
     isModal: "boolean",
-    direction: "string",
-    watcher: "object",
+    anchorSide: "string",
+    closeWatcher: "object",
     handleDocumentClick: "effector",
     handleClose: "effector",
   },
@@ -18,30 +18,30 @@ type CustomElement = typeof ContentDrawer.Element;
 
 ContentDrawer.onConstructed((element) => ({
   handleDocumentClick: (e: MouseEvent) =>
-    element.open &&
+    element.isOpen &&
     e.target instanceof Node &&
     !element.contains(e.target) && {
-      open: false,
+      isOpen: false,
     },
   handleClose: () => ({
-    open: false,
+    isOpen: false,
   }),
 }))
   .onDisconnected(destroyWatchers)
-  .onPropUnset("open", destroyWatchers)
+  .onPropUnset("isOpen", destroyWatchers)
   .onPropSet(
-    "open",
-    ({ isModal, watcher, handleClose, handleDocumentClick }) => {
+    "isOpen",
+    ({ isModal, closeWatcher, handleClose, handleDocumentClick }) => {
       if (isModal) {
         // click on document outside of drawer
         document.body.removeEventListener("mouseup", handleDocumentClick);
         document.body.addEventListener("mouseup", handleDocumentClick);
-        if (!watcher) {
+        if (!closeWatcher) {
           // escape keys and other escape inputs
           const newWatcher = new CloseWatcher();
           newWatcher.addEventListener("close", handleClose);
           return {
-            watcher: newWatcher,
+            closeWatcher: newWatcher,
           };
         }
       }
@@ -50,35 +50,35 @@ ContentDrawer.onConstructed((element) => ({
   .onEvent("content-drawer-close", (e) => {
     e.stopPropagation();
     return {
-      open: false,
+      isOpen: false,
     };
   })
   .onEvent("content-drawer-open", (e) => {
     e.stopPropagation();
     return {
-      open: true,
+      isOpen: true,
     };
   })
   .onEvent("content-drawer-toggle", (e) => {
     e.stopPropagation();
     return {
-      open: !e.currentTarget.open,
+      isOpen: !e.currentTarget.isOpen,
     };
   });
 
 function destroyWatchers({
-  watcher,
+  closeWatcher,
   handleClose,
   handleDocumentClick,
 }: CustomElement) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
-  if (watcher) {
+  if (closeWatcher) {
     // closewatcher
-    watcher.removeEventListener("close", handleClose);
-    watcher.destroy();
+    closeWatcher.removeEventListener("close", handleClose);
+    closeWatcher.destroy();
     return {
-      watcher: null,
+      closeWatcher: null,
     };
   }
 }

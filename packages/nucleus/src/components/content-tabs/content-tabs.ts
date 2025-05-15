@@ -29,8 +29,8 @@ export const ContentTabs = Nucleus({
     const indexToActivate = allHeaders.indexOf(headerToActivate);
     const bodyToActivate = allBodies[indexToActivate];
     if (contentTabs.multiTab) {
-      headerToActivate.active = !headerToActivate.active;
-      bodyToActivate.active = !bodyToActivate.active;
+      headerToActivate.isOpen = !headerToActivate.isOpen;
+      bodyToActivate.isOpen = !bodyToActivate.isOpen;
     } else {
       const headersToDeactivate = allHeaders.filter(
         (child) => child !== headerToActivate
@@ -38,27 +38,11 @@ export const ContentTabs = Nucleus({
       const bodiesToDeactivate = allBodies.filter(
         (child) => child !== bodyToActivate
       );
-      headerToActivate.active = true;
-      bodyToActivate.active = true;
-      headersToDeactivate.forEach((tab) => (tab.active = false));
-      bodiesToDeactivate.forEach((tab) => (tab.active = false));
+      headerToActivate.isOpen = true;
+      bodyToActivate.isOpen = true;
+      headersToDeactivate.forEach((tab) => (tab.isOpen = false));
+      bodiesToDeactivate.forEach((tab) => (tab.isOpen = false));
     }
   }
 });
 
-/*
-// config
-{
-  tag: "content-tabs",
-  shadow: "open",
-  props: {},
-}
-
-// return 
-root: {
-    innerHTML: `
-      <slot name="header"></slot>
-      <slot name="body"></slot>
-    `,
-  },
-*/

@@ -18,3 +18,5 @@ declare global {
     "content-carousel-slide": HTMLContentCarouselSlideElement;
   }
 }
+
+export type { HTMLContentCarouselElement, HTMLContentCarouselSlideElement };

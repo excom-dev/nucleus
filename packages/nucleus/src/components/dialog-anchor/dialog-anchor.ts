@@ -1,30 +1,37 @@
-import { Nucleus } from "../../nucleus";
+import { EventTrigger } from "../event-trigger/event-trigger";
+import { selectRef } from "../../common";
 
-export const DialogAnchor = Nucleus({
+export const DialogAnchor = EventTrigger.extend({
   tag: "dialog-anchor",
   props: {
+    triggerOn: "tokens",
+    triggerEmits: "tokens",
+    selectorFilter: "string",
+    keycodeFilter: "tokens",
     targetRef: "string",
-    isModal: "boolean",
+    preventDefault: "boolean",
+    stopPropagation: "boolean",
     vibrateMs: "number",
+    handleEvent: "effector",
+    triggerCallback: "effector",
+    isModal: "boolean",
   },
-}).onEvent("click", ({ currentTarget }) => {
-  const targetRef = currentTarget.targetRef;
-  const previousElement = currentTarget.previousElementSibling;
-  const dialog = targetRef
-    ? document.querySelector(targetRef)
-    : previousElement?.nodeName === "DIALOG"
-    ? previousElement
-    : currentTarget.closest("dialog");
-  if (dialog instanceof HTMLDialogElement) {
-    const isOpen = dialog.open;
-    const isModal = currentTarget.isModal;
-    if (typeof currentTarget.vibrateMs === "number") {
-      navigator.vibrate?.(currentTarget.vibrateMs || 20);
-    }
-    if (isOpen) {
-      dialog.close();
-    } else {
-      dialog[isModal ? "showModal" : "show"]();
-    }
-  }
 });
+DialogAnchor.offConstructed(EventTrigger.onConstructedCallbacks[0]);
+// @ts-ignore
+DialogAnchor.onConstructed((element) => ({
+  triggerCallback: () => {
+    const dialog =
+      selectRef(element, element.targetRef || ":previous") ||
+      element.closest("dialog");
+    if (dialog instanceof HTMLDialogElement) {
+      const isOpen = dialog.open;
+      const isModal = element.isModal;
+      if (isOpen) {
+        dialog.close();
+      } else {
+        dialog[isModal ? "showModal" : "show"]();
+      }
+    }
+  },
+}));

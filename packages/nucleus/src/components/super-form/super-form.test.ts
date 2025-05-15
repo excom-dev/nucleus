@@ -1,9 +1,12 @@
 // @vitest-environment happy-dom
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import "./define";
 import { formToJson } from "./utils";
 
 describe("super-form", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
   it("utility: formToJson", async () => {
     document.body.innerHTML = `
         <form>
