@@ -17,14 +17,6 @@ type MockCommonElement = {
   dispatchEvent: HTMLElement["dispatchEvent"];
 };
 
-const parseArgs = (_args: any[]) => {
-  const hasMeta = !Array.isArray(_args.slice(-1)[0]);
-  return {
-    args: hasMeta ? _args.slice(0, -1) : _args,
-    meta: hasMeta ? _args.slice(-1)[0] : undefined,
-  };
-};
-
 const initNamespace = (element: MockCommonElement) => {
   if (!element._n_) {
     element._n_ = {
@@ -46,80 +38,108 @@ const initNamespace = (element: MockCommonElement) => {
   }
 };
 
+const findExistingListener = (
+  listenerArray,
+  type,
+  fn,
+  { compareAgainstSrc } = { compareAgainstSrc: false }
+) => {
+  let isSameInstance = false;
+  const foundIndex = listenerArray.findIndex(([t, f]) => {
+    isSameInstance = f === fn;
+    return (
+      t === type &&
+      (isSameInstance ||
+        // @ts-ignore
+        (fn._effectorSrcString
+          ? fn._effectorSrcString === f._effectorSrcString
+          : false) ||
+        // This check is to see if raw function passed in matches an effector's source
+        compareAgainstSrc ? fn === f._effectorSrc : false)
+    );
+  });
+  return {
+    foundIndex,
+    isSameInstance,
+  };
+};
+
 export const BROADCAST_CHANNEL = new EventTarget();
 
 export const CommonElement = {
   // Custom methods
-  addListener(type, _fn, _opts = {}, meta = {}) {
+  addListener(type, _fn, _opts = {}) {
     const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
     // TODO clean up this inconsistent _parent args mess
     // @ts-ignore
-    const { _parent, broadcast, ...opts } = _opts;
+    const { _parent, _broadcast, ...opts } = _opts;
     // @ts-ignore
-    const parent = _parent || meta._parent;
     // @ts-ignore
     const fn = _fn._effector
       ? _fn
-      : // meta.parent is for binding top-level element for returned effector object
-        effector(parent ?? element, _fn, { captureSrc: true });
-    let sameInstance = false;
-    const listenerArray = broadcast
+      : // opts._parent is for binding top-level element for returned effector object
+        effector(_parent ?? element, _fn, { captureSrc: true });
+    const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
-    const existingListenerIndex = listenerArray.findIndex(([t, f]) => {
-      sameInstance = f === fn;
-      return (
-        t === type &&
-        (sameInstance ||
-          // @ts-ignore
-          (fn._effectorSrc ? fn._effectorSrc === f._effectorSrc : false))
-      );
-    });
-    const host = broadcast ? BROADCAST_CHANNEL : element;
-    if (existingListenerIndex < 0) {
+    const { foundIndex, isSameInstance } = findExistingListener(
+      listenerArray,
+      type,
+      fn
+    );
+    const host = _broadcast ? BROADCAST_CHANNEL : element;
+    if (foundIndex < 0) {
       // if listener doesn't exist, add it
       host.addEventListener.apply(host, [type, fn, opts]);
       // @ts-ignore
       listenerArray.push([type, fn, opts]);
-    } else if (!sameInstance) {
+    } else if (!isSameInstance) {
       // replace listener if newer function with identical src is applied
-      const previousListener = listenerArray[existingListenerIndex];
+      const previousListener = listenerArray[foundIndex];
       host.removeEventListener.apply(host, previousListener);
       host.addEventListener.apply(host, [type, fn, opts]);
       // @ts-ignore
-      listenerArray[existingListenerIndex] = [type, fn, opts];
+      listenerArray[foundIndex] = [type, fn, opts];
     }
     // do nothing if same instance of listener already exists
   },
 
-  addBroadcastListener(type, fn, opts = {}, meta = {}) {
+  addBroadcastListener(type, fn, opts = {}) {
     CommonElement.addListener.apply(this, [
       type,
       fn,
-      { ...opts, broadcast: true },
-      meta
+      { ...opts, _broadcast: true },
     ]);
   },
 
-  removeListener(type, fn, _opts = { broadcast: false }) {
+  removeListener(type, fn, _opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
-    const { broadcast, ...opts } = _opts;
-    if (!broadcast) {
-      element.removeEventListener.apply(element, [type, fn, opts]);
+    const { _broadcast, ...opts } = _opts;
+
+    const listenerArray = _broadcast
+      ? element._n_.broadcastListeners
+      : element._n_.eventListeners;
+    const { foundIndex } = findExistingListener(
+      listenerArray,
+      type,
+      fn,
+      { compareAgainstSrc: true }
+    );
+    const listenerArgsToRemove = listenerArray[foundIndex] || [type, fn, opts];
+
+    if (!_broadcast) {
+      element.removeEventListener.apply(element, listenerArgsToRemove);
       element._n_.eventListeners = element._n_.eventListeners.filter(
-        ([t, f]) => t === type && f === fn
+        ([t, f]) => !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
       );
     } else {
-      BROADCAST_CHANNEL.removeEventListener.apply(
-        BROADCAST_CHANNEL,
-        [type, fn, opts]
-      );
+      BROADCAST_CHANNEL.removeEventListener.apply(BROADCAST_CHANNEL, listenerArgsToRemove);
       element._n_.broadcastListeners = element._n_.broadcastListeners.filter(
-        ([t, f]) => t === type && f === fn
+        ([t, f]) => !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
       );
     }
   },
@@ -128,99 +148,62 @@ export const CommonElement = {
     CommonElement.removeListener.apply(this, [
       type,
       fn,
-      { ...opts, broadcast: true },
+      { ...opts, _broadcast: true },
     ]);
   },
 
-  addListeners(..._args) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(element);
-
-    const { args, meta } = parseArgs(_args);
+  addListeners(...args) {
     args.forEach(([type, listener, options]) =>
-      CommonElement.addListener.apply(element, [
+      CommonElement.addListener.apply(this, [type, listener, options])
+    );
+  },
+
+  addBroadcastListeners(...args) {
+    args.forEach(([type, listener, options]) =>
+      CommonElement.addListener.apply(this, [
         type,
         listener,
-        { ...(options || {}), ...(meta || {}) },
+        { ...(options || {}), _broadcast: true },
       ])
     );
   },
 
-  addBroadcastListeners(..._args) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+  removeListeners(...args) {
+    args.forEach((params) => CommonElement.removeListener.apply(this, params));
+  },
 
-    const { args, meta } = parseArgs(_args);
+  removeBroadcastListeners(...args) {
     args.forEach(([type, listener, options]) =>
-      CommonElement.addListener.apply(element, [
+      CommonElement.removeListeners.apply(this, [
         type,
         listener,
-        { ...(options || {}), ...(meta || {}), broadcast: true },
+        { ...(options || {}), _broadcast: true },
       ])
     );
   },
 
-  removeListeners(..._args) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(element);
-
-    // meta is not used here
-    const { args } = parseArgs(_args);
-    args.forEach((params) =>
-      CommonElement.removeListener.apply(element, params)
-    );
-  },
-
-  removeBroadcastListeners(..._args) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(element);
-
-    // meta is not used here
-    const { args } = parseArgs(_args);
-    args.forEach((params) =>
-      CommonElement.removeListeners.apply(element, [
-        params[0],
-        params[1],
-        { ...(params[2] || {}), broadcast: true },
-      ])
-    );
-  },
-
-  toggleListeners(..._args) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(element);
-
-    const { args, meta } = parseArgs(_args);
+  toggleListeners(...args) {
     args.forEach(([type, listener, toggle, options]) => {
       const action = toggle ? "addListener" : "removeListener";
-      CommonElement[action].apply(element, [
+      CommonElement[action].apply(this, [type, listener, options]);
+    });
+  },
+
+  toggleBroadcastListeners(...args) {
+    args.forEach(([type, listener, toggle, options]) => {
+      const action = toggle ? "addListener" : "removeListener";
+      CommonElement[action].apply(this, [
         type,
         listener,
-        { ...(options || {}), ...(meta || {}) },
+        { ...(options || {}), _broadcast: true },
       ]);
     });
   },
 
-  toggleBroadcastListeners(..._args) {
+  removeAllListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
     initNamespace(element);
-
-    const { args, meta } = parseArgs(_args);
-    args.forEach(([type, listener, toggle, options]) => {
-      const action = toggle ? "addListener" : "removeListener";
-      CommonElement[action].apply(element, [
-        type,
-        listener,
-        { ...(options || {}), ...(meta || {}), broadcast: true },
-      ]);
-    });
-  },
-
-  removeAllListeners(opts = { broadcast: false }) {
-    const element = this as unknown as MockCommonElement;
-    initNamespace(this);
-
-    if (!opts?.broadcast) {
+    if (!opts?._broadcast) {
       element._n_.eventListeners?.forEach((params) =>
         CommonElement.removeListener.apply(element, params)
       );
@@ -232,13 +215,13 @@ export const CommonElement = {
   },
 
   removeAllBroadcastListeners() {
-    CommonElement.removeAllListeners.apply(this, [{ broadcast: true }]);
+    CommonElement.removeAllListeners.apply(this, [{ _broadcast: true }]);
   },
 
-  internal_disconnectEventListeners(opts = { broadcast: false }) {
+  internal_disconnectEventListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(this);
-    if (!opts?.broadcast) {
+    initNamespace(element);
+    if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners?.forEach((params) =>
         CommonElement.removeListener.apply(element, params)
@@ -247,28 +230,36 @@ export const CommonElement = {
       element._n_.disconnectedBroadcastListeners =
         element._n_.broadcastListeners || [];
       element._n_.broadcastListeners?.forEach((params) =>
-        CommonElement.removeListener.apply(element, [params[0], params[1], {...(params[2] || {}), broadcast: true }])
+        CommonElement.removeListener.apply(element, [
+          params[0],
+          params[1],
+          { ...(params[2] || {}), _broadcast: true },
+        ])
       );
     }
   },
 
-  internal_reconnectEventListeners(opts = { broadcast: false }) {
+  internal_reconnectEventListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(this);
-    if (!opts?.broadcast) {
+    initNamespace(element);
+    if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners?.forEach((params) =>
         CommonElement.addListener.apply(element, params)
       );
       element._n_.disconnectedEventListeners = [];
     } else {
       element._n_.disconnectedBroadcastListeners?.forEach((params) =>
-        CommonElement.addListener.apply(element, [params[0], params[1], {...(params[2] || {}), broadcast: true }])
+        CommonElement.addListener.apply(element, [
+          params[0],
+          params[1],
+          { ...(params[2] || {}), _broadcast: true },
+        ])
       );
       element._n_.disconnectedBroadcastListeners = [];
     }
   },
 
-  emit(type, eventInitObj = {}, opts = { broadcast: false }) {
+  emit(type, eventInitObj = {}, opts = { _broadcast: false }) {
     // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
     const element = (target || this) as MockCommonElement;
@@ -282,13 +273,10 @@ export const CommonElement = {
     });
     // if not nucleus element or is connected nucleus element, emit
     if (
-      opts.broadcast ||
+      opts._broadcast ||
       ((!element._n_ || element.didOnConnected) && element.parentNode)
     ) {
-      (opts.broadcast
-        ? BROADCAST_CHANNEL
-        : element
-      ).dispatchEvent(event);
+      (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
     } else {
       element._n_?.customEventQueue.push(event);
     }
@@ -304,7 +292,7 @@ export const CommonElement = {
     CommonElement.emit.apply(this, [
       type,
       { ...eventInitObj, bubbles: false },
-      { broadcast: true },
+      { _broadcast: true },
     ]);
   },
 

@@ -6,6 +6,7 @@ export const EventTrigger = Nucleus({
   props: {
     triggerOn: "tokens",
     triggerEmits: "tokens",
+    keycodeFilter: "tokens",
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from event-trigger
     targetRef: "string",
@@ -24,26 +25,31 @@ export const EventTrigger = Nucleus({
         triggerEmits,
         targetRef,
       } = element;
-      if (preventDefault) {
-        e.preventDefault();
+      if (
+        !element.keycodeFilter?.length ||
+        element.keycodeFilter.includes(e.key?.toLowerCase())
+      ) {
+        if (preventDefault) {
+          e.preventDefault();
+        }
+        if (stopPropagation) {
+          e.stopPropagation();
+        }
+        // Used as both boolean and number. If attr is used as boolean,
+        // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
+        if (typeof vibrateMs === "number") {
+          navigator.vibrate?.(vibrateMs || 20);
+        }
+        return triggerEmits.map((eventName) => ({
+          emit: [
+            eventName,
+            {
+              bubbles: true,
+              target: targetRef ? selectRef(element, targetRef) : element,
+            },
+          ],
+        }));
       }
-      if (stopPropagation) {
-        e.stopPropagation();
-      }
-      // Used as both boolean and number. If attr is used as boolean,
-      // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
-      if (typeof vibrateMs === "number") {
-        navigator.vibrate?.(vibrateMs || 20);
-      }
-      return triggerEmits.map((eventName) => ({
-        emit: [
-          eventName,
-          {
-            bubbles: true,
-            target: targetRef ? selectRef(element, targetRef) : element,
-          },
-        ],
-      }));
     },
   }))
   .onConnected(

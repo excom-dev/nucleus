@@ -1,22 +1,6 @@
 import { Nucleus } from "../../nucleus";
-import * as pathval from "pathval";
 import { wrapFetchElement, deepMerge } from "../../common";
-
-function parseValue(input, key, value) {
-  if (input) {
-    if (input.type === "number") {
-      return Number(value);
-    }
-    if (input.type === "checkbox") {
-      return input.value === "on" || input.value;
-    }
-    if (input.type === "radio") {
-      return input.checked ? value : null;
-    }
-    return value;
-  }
-  return value;
-}
+import { formToJson } from "./utils";
 
 export const SuperForm = wrapFetchElement(
   Nucleus({
@@ -77,35 +61,7 @@ export const SuperForm = wrapFetchElement(
     .onEventDefault("super-form-submit", ({ target, detail = {} }) => {
       const { method, fetchCacheControl, fetchRedirect, fetchCredentials } =
         target;
-      const formData = new FormData(target.mirror);
-      const formEntries = [...formData.entries()];
-      const json = {};
-      const arrayPaths = {};
-      formEntries.forEach(([key, value]) => {
-        if (key.includes("[]")) {
-          if (!isNaN(arrayPaths[key])) {
-            arrayPaths[key] += 1;
-          } else {
-            arrayPaths[key] = 0;
-          }
-          const arrayKey = key.replace("[]", `[${arrayPaths[key]}]`);
-          const parsedValue = parseValue(
-            [...target.querySelectorAll(`[name="${key}"]`)].filter(
-              (i) => i?.value === value
-            ),
-            key,
-            value
-          );
-          pathval.setPathValue(json, arrayKey, parsedValue);
-        } else {
-          const parsedValue = parseValue(
-            target.querySelector(`[name="${key}"]`),
-            key,
-            value
-          );
-          pathval.setPathValue(json, key, parsedValue);
-        }
-      });
+      const json = formToJson(target.mirror);
       return {
         emit: [
           "super-form-loading",

@@ -1,4 +1,11 @@
-import { isPojo, isPrimitive, LOGGER, tc, camelToDash, isNullish } from "../common";
+import {
+  isPojo,
+  isPrimitive,
+  LOGGER,
+  tc,
+  camelToDash,
+  isNullish,
+} from "../common";
 import { CommonElement } from "./common-element";
 import {
   ENV,
@@ -175,7 +182,12 @@ export function effector<
     elArg = false,
     preValidator = null,
     postValidator = null,
-  }: { captureSrc?: boolean; elArg?: boolean; preValidator?: PreV; postValidator?: PostV } = {
+  }: {
+    captureSrc?: boolean;
+    elArg?: boolean;
+    preValidator?: PreV;
+    postValidator?: PostV;
+  } = {
     captureSrc: false,
     elArg: false,
     preValidator: null,
@@ -194,7 +206,8 @@ export function effector<
   };
   // TODO also set src reference for named, non-effector functions?... and compare in common element?
   if (captureSrc) {
-    wrapper._effectorSrc = functionToWrap.toString();
+    wrapper._effectorSrcString = functionToWrap.toString();
+    wrapper._effectorSrc = functionToWrap;
   }
   wrapper._effector = true;
   return wrapper;
@@ -216,10 +229,46 @@ export const processStateMutation = <El extends NucleusElement>(
         );
       }
       if (typeof CommonElement[key] === "function") {
-        if (["addListener", "addListeners", "toggleListeners"].includes(key)) {
+        if (
+          [
+            "addListener",
+            "addBroadcastListener",
+            "removeListener",
+            "removeBroadcastListener",
+          ].includes(key)
+        ) {
+          CommonElement[key].apply(element, [
+            value[0],
+            value[1],
+            { ...(value[2] || {}), _parent },
+          ]);
+        } else if (
+          [
+            "addListeners",
+            "addBroadcastListeners",
+            "removeListeners",
+            "removeBroadcastListeners",
+          ].includes(key)
+        ) {
           CommonElement[key].apply(
             element,
-            _parent ? [...value, { _parent }] : value
+            value.map(([type, fn, opts]) => [
+              type,
+              fn,
+              { ...(opts || {}), _parent },
+            ])
+          );
+        } else if (
+          ["toggleListeners", "toggleBroadcastListeners"].includes(key)
+        ) {
+          CommonElement[key].apply(
+            element,
+            value.map(([type, fn, toggle, opts]) => [
+              type,
+              fn,
+              toggle,
+              { ...(opts || {}), _parent },
+            ])
           );
         } else {
           CommonElement[key].apply(element, value);
