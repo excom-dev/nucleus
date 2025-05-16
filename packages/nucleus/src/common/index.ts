@@ -18,6 +18,51 @@ export const camelToDash = (str: string): string =>
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};
 
+export const getChildren = (element: Element) => {
+  const templateChild =
+    element.children?.[0] instanceof HTMLTemplateElement
+      ? element.children?.[0]
+      : null;
+  const otherChildren = templateChild
+    ? [...element.children].slice(1)
+    : [...element.children];
+  return {
+    templateChild,
+    otherChildren,
+  };
+};
+
+// replaces all children of the element with the new children
+// if none are provided, it will remove all children
+// if a <template> is the first existing child, it will not
+// be removed or replaced
+export const replaceNonTemplateChildren = (element: Element, newChildren: Node[] = []) => {
+  const { otherChildren } = getChildren(element);
+  if (newChildren.length > 0) {
+    newChildren.forEach((newChild, index) => {
+      const oldChild = otherChildren[index];
+      if (oldChild) {
+        if (oldChild !== newChild) {
+          oldChild.replaceWith(newChild);
+        }
+        // if new child is same as old child, do nothing
+      } else {
+        element.appendChild(newChild);
+      }
+    });
+    if (newChildren.length < otherChildren.length) {
+      // remove remaining old children
+      otherChildren.slice(newChildren.length).forEach((oldChild) => {
+        oldChild.remove();
+      });
+    }
+  } else {
+    otherChildren.forEach((oldChild) => {
+      oldChild.remove();
+    });
+  }
+};
+
 const fetchResource = async (url: string) => {
   const res = await fetch(url);
   const text = await res.text();
@@ -62,7 +107,7 @@ const buildContent = (
 ) => {
   const _content = options.cloneNode ? content.cloneNode(true) : content;
   // @ts-ignore
-  return _content?.children?.length > 1 ? wrapContent(_content) : _content;
+  return _content?.childNodes?.length > 1 ? wrapContent(_content) : _content;
 };
 
 const fetchTemplate = async (templateRef: string) => {

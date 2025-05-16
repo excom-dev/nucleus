@@ -1,36 +1,44 @@
 import { headersToEntries } from "./index";
 import type { NEvent, Nucleus } from "../nucleus";
-type N = ReturnType<typeof Nucleus>
+type N = ReturnType<typeof Nucleus>;
 
 const triggerSubmit = (event: NEvent<any>) => ({
   emit: [event.currentTarget?.localName + "-submit"],
 });
 
-export const wrapFetchElement = <T>(
-  _element: T
-): T => {
-  const element = _element as N
+export const wrapFetchElement = <T>(_element: T): T => {
+  const element = _element as N;
   element
     .onPropChanged("eventsSubmit", ({ eventsSubmit }, { oldValue }) => ({
       ...(oldValue?.length
-        ? { removeListeners: oldValue.map((eventName) => [eventName, triggerSubmit]) }
+        ? {
+            removeListeners: oldValue.map((eventName) => [
+              eventName,
+              triggerSubmit,
+            ]),
+          }
         : {}),
       ...(eventsSubmit?.length
-        ? { addListeners: eventsSubmit.map((eventName) => [eventName, triggerSubmit]) }
+        ? {
+            addListeners: eventsSubmit.map((eventName) => [
+              eventName,
+              triggerSubmit,
+            ]),
+          }
         : {}),
     }))
     .onEventDefault(`${element.config.tag}-loading`, ({ detail }) => ({
-      loading: true,
-      success: false,
-      error: false,
+      isLoading: true,
+      isSuccess: false,
+      isError: false,
       fetchArgs: detail,
     }))
     .onPropSet(
-      ["loading", "action", "fetchArgs"],
-      ({ loading, action, fetchArgs, responsePromise }) =>
+      ["isLoading", "action", "fetchArgs"],
+      ({ isLoading, action, fetchArgs, responsePromise }) =>
         // TODO: still need to consider scenario where request is changed and need to abort previous request
         // Currently, if a new request is made before the previous one is resolved, the new one will be ignored
-        loading &&
+        isLoading &&
         action &&
         fetchArgs &&
         !responsePromise && {
@@ -59,66 +67,69 @@ export const wrapFetchElement = <T>(
         };
       }
     })
-    .onEventDefault(`${element.config.tag}-response`, async ({ target, detail }) => {
-      try {
-        const didRequestFail = detail.status >= 400;
-        const eventInit = {
-          detail: {
-            bodyUsed: detail.bodyUsed,
-            headers: headersToEntries(detail.headers),
-            ok: detail.ok,
-            redirected: detail.redirected,
-            status: detail.status,
-            statusText: detail.statusText,
-            type: detail.type,
-            url: detail.url,
-            body: detail.headers
-              .get("content-type")
-              ?.includes("application/json")
-              ? await detail.json()
-              : await detail.text(),
-          },
-        };
-        return {
-          emits: [
-            [
-              didRequestFail
-                ? `${element.config.tag}-error`
-                : `${element.config.tag}-success`,
-              eventInit,
+    .onEventDefault(
+      `${element.config.tag}-response`,
+      async ({ target, detail }) => {
+        try {
+          const didRequestFail = detail.status >= 400;
+          const eventInit = {
+            detail: {
+              bodyUsed: detail.bodyUsed,
+              headers: headersToEntries(detail.headers),
+              ok: detail.ok,
+              redirected: detail.redirected,
+              status: detail.status,
+              statusText: detail.statusText,
+              type: detail.type,
+              url: detail.url,
+              body: detail.headers
+                .get("content-type")
+                ?.includes("application/json")
+                ? await detail.json()
+                : await detail.text(),
+            },
+          };
+          return {
+            emits: [
+              [
+                didRequestFail
+                  ? `${element.config.tag}-error`
+                  : `${element.config.tag}-success`,
+                eventInit,
+              ],
+              ...(!didRequestFail && target.emitsSuccess?.length
+                ? target.emitsSuccess.map((eventName) => [eventName, eventInit])
+                : []),
+              ...(didRequestFail && target.emitsError?.length
+                ? target.emitsError.map((eventName) => [eventName, eventInit])
+                : []),
             ],
-            ...(!didRequestFail && target.emitsSuccess?.length
-              ? target.emitsSuccess.map((eventName) => [eventName, eventInit])
-              : []),
-            ...(didRequestFail && target.emitsError?.length
-              ? target.emitsError.map((eventName) => [eventName, eventInit])
-              : []),
-          ],
-        };
-      } catch (error) {
-        return {
-          emit: [
-            `${element.config.tag}-error`,
-            { detail: { message: error.message, stack: error.stack } },
-          ],
-        };
+          };
+        } catch (error) {
+          return {
+            emit: [
+              `${element.config.tag}-error`,
+              { detail: { message: error.message, stack: error.stack } },
+            ],
+          };
+        }
       }
-    })
-    .onEventDefault(`${element.config.tag}-success`, ({ detail, target }) => {
+    )
+    .onEventDefault(`${element.config.tag}-success`, ({ detail }) => {
       return {
-        loading: false,
-        success: true,
-        error: false,
+        isLoading: false,
+        isSuccess: true,
+        isError: false,
         data: detail,
       };
     })
-    .onEventDefault(`${element.config.tag}-error`, ({ detail, target }) => {
+    .onEventDefault(`${element.config.tag}-error`, ({ detail }) => {
       return {
-        loading: false,
-        success: false,
-        error: true,
+        isLoading: false,
+        isSuccess: false,
+        isError: true,
         data: detail,
       };
-    })
+    });
   return element;
 };

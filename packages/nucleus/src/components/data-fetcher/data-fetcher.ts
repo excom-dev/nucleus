@@ -15,9 +15,9 @@ export const DataFetcher = wrapFetchElement(
       eventsSubmit: "tokens",
 
       // exposed state
-      success: "boolean",
-      loading: "boolean",
-      error: "boolean",
+      isSuccess: "boolean",
+      isLoading: "boolean",
+      isError: "boolean",
       data: "object",
 
       // internal state
@@ -27,10 +27,10 @@ export const DataFetcher = wrapFetchElement(
   })
     .onPropChanged(
       ["action", "isPaused"],
-      ({ action, isPaused, loading }) =>
+      ({ action, isPaused, isLoading }) =>
         action &&
         !isPaused &&
-        !loading && {
+        !isLoading && {
           emit: [
             "data-fetcher-submit",
             {

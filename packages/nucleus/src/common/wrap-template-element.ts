@@ -1,5 +1,8 @@
 import { resolveTemplate } from "./index";
 import type { Nucleus } from "../nucleus";
+import {
+  replaceNonTemplateChildren,
+} from "./index";
 type N = ReturnType<typeof Nucleus>;
 
 export const wrapTemplateElement = <T>(_elementClass: T): T => {
@@ -11,7 +14,7 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         templatePromise: resolveTemplate(
           templateRef || ":scope > template",
           templateRef ? undefined : element
-        )
+        ),
       };
     })
     .onPropSet("templatePromise", async ({ templatePromise }) => {
@@ -38,13 +41,14 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         };
       }
     })
-    .onEventDefault(`${elementClass.config.tag}-insert`, ({ detail }) => {
-      return {
-        replaceChildren: detail,
-        ...(detail?.length
+    .onEventDefault(
+      `${elementClass.config.tag}-insert`,
+      ({ target, detail }) => {
+        replaceNonTemplateChildren(target, detail);
+        return detail?.length
           ? { emit: ["quark-render", { bubbles: true }] }
-          : {}),
-      };
-    });
+          : {};
+      }
+    );
   return elementClass;
 };

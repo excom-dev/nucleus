@@ -1,6 +1,11 @@
 import { Nucleus } from "../../nucleus";
 import { router } from "./router";
-import { wrapTemplateElement, Transition } from "../../common";
+import {
+  wrapTemplateElement,
+  Transition,
+  getChildren,
+  replaceNonTemplateChildren,
+} from "../../common";
 import { debounce } from "throttle-debounce";
 import { stripTrailingSlash } from "./utils";
 
@@ -91,29 +96,32 @@ export const SpaRoute = wrapTemplateElement(
     if (!currentTarget.isDisabled) {
       if (Transition.firstLoad) {
         Transition.firstLoad = false;
-      } else if (!currentTarget.children?.length && detail?.length) {
-        e.preventDefault();
-        const transition = await Transition.queue(
-          "render",
-          () => {
-            currentTarget.replaceChildren(...detail);
-            currentTarget.dispatchEvent(
-              new CustomEvent("quark-render", { bubbles: true })
-            );
-          },
-          { skipTransition: currentTarget.noTransition }
-        );
-        return {
-          emit: [
-            "spa-route-transition",
-            {
-              detail: {
-                transition,
-                router: currentTarget.router,
-              },
+      } else {
+        const children = getChildren(currentTarget).otherChildren;
+        if (!children?.length && detail?.length) {
+          e.preventDefault();
+          const transition = await Transition.queue(
+            "render",
+            () => {
+              replaceNonTemplateChildren(currentTarget, detail);
+              currentTarget.dispatchEvent(
+                new CustomEvent("quark-render", { bubbles: true })
+              );
             },
-          ],
-        };
+            { skipTransition: currentTarget.noTransition }
+          );
+          return {
+            emit: [
+              "spa-route-transition",
+              {
+                detail: {
+                  transition,
+                  router: currentTarget.router,
+                },
+              },
+            ],
+          };
+        }
       }
     }
   })
@@ -142,9 +150,10 @@ function activeCb({ isLoading }) {
 }
 
 function inactiveCb(el) {
-  if (el.children?.length) {
+  const children = getChildren(el).otherChildren;
+  if (children?.length) {
     Transition.queue("unrender", () => {
-      el.replaceChildren();
+      replaceNonTemplateChildren(el, []);
     });
   }
   return {

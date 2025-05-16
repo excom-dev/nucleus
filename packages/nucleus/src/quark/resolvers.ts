@@ -17,6 +17,8 @@ import {
   objToAttrs,
   isNullish,
   isPojo,
+  getChildren,
+  replaceNonTemplateChildren,
 } from "../common";
 import { extractVarNames } from "./lexer";
 import { QuarkElement } from "./quark-element";
@@ -198,42 +200,36 @@ export const VALUE_RESOLVERS = {
       }) as any[];
       if (Array.isArray(result)) {
         element.setAttribute("q-loop", "");
-        const hasTemplateChild =
-          element.children?.[0] instanceof HTMLTemplateElement;
-        const existingChildren = hasTemplateChild
-          ? [...element.children].slice(1)
-          : [...element.children];
+        const existingChildren = getChildren(element).otherChildren;
         if (result.length) {
           console.log("QUARK: ITERATE:", variable);
           const newElements = [];
-          result.forEach((obj, index) => {
-            const existingChild = existingChildren[index];
-            const newHash = hashObject(obj);
-            if (existingChild) {
-              if (
-                newHash !== QuarkElement.getLoopHash(existingChild as TQuarkElement)
-              ) {
-                const newChild = buildNewChild(
-                  templateHtml,
-                  index,
-                  obj,
-                  newHash
-                );
-                existingChild.replaceWith(newChild);
+          replaceNonTemplateChildren(
+            element,
+            result.map((obj, index) => {
+              const existingChild = existingChildren[index];
+              const newHash = hashObject(obj);
+              const createNewChild = () =>
+                buildNewChild(templateHtml, index, obj, newHash);
+              if (existingChild) {
+                if (
+                  newHash !==
+                  QuarkElement.getLoopHash(existingChild as TQuarkElement)
+                ) {
+                  const newChild = createNewChild();
+                  newElements.push(newChild);
+                  return newChild;
+                } else {
+                  return existingChild;
+                }
+                // else do nothing, since object is the same
+              } else {
+                const newChild = createNewChild();
                 newElements.push(newChild);
+                return newChild;
               }
-              // else do nothing, since object is the same
-            } else {
-              const newChild = buildNewChild(templateHtml, index, obj, newHash);
-              element.appendChild(newChild);
-              newElements.push(newChild);
-            }
-          });
-          if (result.length < existingChildren.length) {
-            existingChildren.slice(result.length).forEach((el) => {
-              el.remove();
-            });
-          }
+            })
+          );
           if (result.length === newElements.length) {
             // if all items changed, emit render event on parent
             element.dispatchEvent(

@@ -1,15 +1,61 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import "./define";
 import { formToJson } from "./utils";
 
-describe("super-form", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
-  it("utility: formToJson", async () => {
-    document.body.innerHTML = `
-        <form>
+const fetchStubs = {
+  success: () => {
+    // resolve after 2ms
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          ok: true,
+          status: 200,
+          statusText: "OK",
+          headers: new Headers({
+            "content-type": "application/json",
+          }),
+          bodyUsed: false,
+          redirected: false,
+          type: "basic",
+          url: "/api/submit",
+          text: () => Promise.resolve(""),
+          blob: () => Promise.resolve(new Blob()),
+          formData: () => Promise.resolve(new FormData()),
+          arrayBuffer: () => Promise.resolve(new ArrayBuffer(13)),
+          json: () => ({ results: [{ a: 1 }] }),
+        });
+      }, 5);
+    });
+  },
+  error: () => {
+    // resolve after 2ms
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve({
+          ok: false,
+          status: 500,
+          statusText: "Internal Server Error",
+          headers: new Headers({
+            "content-type": "application/json",
+          }),
+          bodyUsed: false,
+          redirected: false,
+          type: "basic",
+          url: "/api/submit",
+          text: () => Promise.resolve(""),
+          blob: () => Promise.resolve(new Blob()),
+          formData: () => Promise.resolve(new FormData()),
+          arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+          json: () => ({ message: "something broke" }),
+        });
+      }, 5);
+    });
+  },
+};
+
+const formHtml = `
+        <form action="/api/submit" method="PUT">
             <!-- Simple primitives -->
             <input type="text" name="name" value="John Doe">
             <input type="email" name="email" value="j@doe.com">
@@ -70,37 +116,81 @@ describe("super-form", () => {
 
             <!-- Disabled -->
             <input type="text" name="disabledValue" value="test" disabled>
+            <button type="submit">Submit</button>
         </form>
     `;
+const formJson = {
+  name: "John Doe",
+  email: "j@doe.com",
+  age: 50,
+  volume: 20,
+  phone: "123-456-7890",
+  website: "https://example.com",
+  favoriteColor: "#ff0000",
+  password: "secret",
+  isAdmin: true,
+  activity: "swimming",
+  hobbies: ["reading", "gaming"],
+  birthday: "1999-10-01",
+  wakeupTime: "08:00",
+  meetingTime: "2023-10-01T10:00",
+  birthMonth: "1999-10",
+  birthWeek: "1999-W40",
+  country: "CAN",
+  languages: ["english", "spanish"],
+  tags: ["smart", "athletic", "kind"],
+  disabledValue: "test",
+  address: {
+    city: "Anytown",
+    state: "CA",
+    zip: 12345,
+    coordinates: [37.7749, -122.4194],
+  },
+};
+
+describe("super-form", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+  it("utility: formToJson", async () => {
+    document.body.innerHTML = formHtml;
     const form = document.querySelector("form");
     const json = formToJson(form);
-    expect(json).toEqual({
-      name: "John Doe",
-      email: "j@doe.com",
-      age: 50,
-      volume: 20,
-      phone: "123-456-7890",
-      website: "https://example.com",
-      favoriteColor: "#ff0000",
-      password: "secret",
-      isAdmin: true,
-      activity: "swimming",
-      hobbies: ["reading", "gaming"],
-      birthday: "1999-10-01",
-      wakeupTime: "08:00",
-      meetingTime: "2023-10-01T10:00",
-      birthMonth: "1999-10",
-      birthWeek: "1999-W40",
-      country: "CAN",
-      languages: ["english", "spanish"],
-      tags: ["smart", "athletic", "kind"],
-      disabledValue: "test",
-      address: {
-        city: "Anytown",
-        state: "CA",
-        zip: 12345,
-        coordinates: [37.7749, -122.4194],
-      },
-    });
+    expect(json).toEqual(formJson);
+  });
+  it("super-form", async () => {
+    const superForm = document.createElement("super-form");
+    superForm.setAttribute("action", "/api/submit");
+    superForm.setAttribute("method", "PUT");
+    superForm.innerHTML = formHtml;
+    const form = superForm.querySelector("form");
+    document.body.appendChild(superForm);
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(fetchStubs.success as any);
+
+    form.dispatchEvent(new Event("submit", { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 1));
+    expect(superForm.isLoading).toBe(true);
+    expect(superForm.isSuccess).toBe(false);
+    expect(superForm.isError).toBe(false);
+    expect(superForm.data).toEqual(undefined);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/submit",
+      expect.objectContaining({
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+    );
+    // @ts-ignore
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(expect.objectContaining(formJson));
+    await new Promise((r) => setTimeout(r, 4));
+    expect(superForm.isLoading).toBe(false);
+    expect(superForm.isSuccess).toBe(true);
+    expect(superForm.isError).toBe(false);
+    expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
   });
 });

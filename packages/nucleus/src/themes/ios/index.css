@@ -20,3 +20,6 @@
 /* @import "../../components/supported-apis/supported-apis.css"; */
 /* @import "../../components/template-include/template-include.css"; */
 
+[hidden] {
+  display: none !important;
+}

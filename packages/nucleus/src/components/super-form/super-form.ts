@@ -24,9 +24,9 @@ export const SuperForm = wrapFetchElement(
       emitsError: "tokens",
 
       // exposed state
-      loading: "boolean",
-      success: "boolean",
-      error: "boolean",
+      isLoading: "boolean",
+      isSuccess: "boolean",
+      isError: "boolean",
       data: "object",
 
       // internal state

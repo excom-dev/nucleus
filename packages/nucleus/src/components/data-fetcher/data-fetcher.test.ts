@@ -74,15 +74,15 @@ describe("data-fetcher", () => {
         },
       })
     );
-    expect(dataFetcher.loading).toBe(true);
-    expect(dataFetcher.success).toBe(false);
-    expect(dataFetcher.error).toBe(false);
+    expect(dataFetcher.isLoading).toBe(true);
+    expect(dataFetcher.isSuccess).toBe(false);
+    expect(dataFetcher.isError).toBe(false);
     expect(dataFetcher.data).toEqual(undefined);
     // wait for fetch to resolve
     await new Promise((r) => setTimeout(r, 3));
-    expect(dataFetcher.loading).toBe(false);
-    expect(dataFetcher.success).toBe(true);
-    expect(dataFetcher.error).toBe(false);
+    expect(dataFetcher.isLoading).toBe(false);
+    expect(dataFetcher.isSuccess).toBe(true);
+    expect(dataFetcher.isError).toBe(false);
     expect(dataFetcher.data?.body).toEqual({ foo: "bar" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     fetchSpy.mockRestore();
@@ -105,15 +105,15 @@ describe("data-fetcher", () => {
         },
       })
     );
-    expect(dataFetcher.loading).toBe(true);
-    expect(dataFetcher.success).toBe(false);
-    expect(dataFetcher.error).toBe(false);
+    expect(dataFetcher.isLoading).toBe(true);
+    expect(dataFetcher.isSuccess).toBe(false);
+    expect(dataFetcher.isError).toBe(false);
     expect(dataFetcher.data).toEqual(undefined);
     // wait for fetch to resolve
     await new Promise((r) => setTimeout(r, 3));
-    expect(dataFetcher.loading).toBe(false);
-    expect(dataFetcher.success).toBe(false);
-    expect(dataFetcher.error).toBe(true);
+    expect(dataFetcher.isLoading).toBe(false);
+    expect(dataFetcher.isSuccess).toBe(false);
+    expect(dataFetcher.isError).toBe(true);
     expect(dataFetcher.data?.body).toEqual({ error: "bar" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     fetchSpy.mockRestore();
