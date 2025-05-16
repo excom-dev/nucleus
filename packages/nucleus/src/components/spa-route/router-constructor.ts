@@ -48,10 +48,10 @@ export class Router {
   private alwaysFunc: RouteHandler;
   private _resolving: ReturnType<ResolveHandler> | null;
   private _resolver: ResolveHandler;
-  private prevPath: string | null;
-  private prevSearch?: string | null;
-  private prevHash?: string | null;
-  private prevState: RouterState | null;
+  protected prevPath: string | null;
+  protected prevSearch?: string | null;
+  protected prevHash?: string | null;
+  protected prevState: RouterState | null;
   private _subscribed: boolean;
   runRoutes: () => void;
   private _popStateListener: () => void;
@@ -251,7 +251,7 @@ export class Router {
         })
         .replace(/\*/g, "(?:.*)");
 
-      regexp = new RegExp(`${expression}(?:/$|$)`);
+      regexp = new RegExp(`^${expression}(?:/$|$)`);
     }
 
     return {
