@@ -13,3 +13,4 @@ declare global {
     "service-worker": HTMLServiceWorkerElement;
   }
 }
+export type { HTMLServiceWorkerElement };

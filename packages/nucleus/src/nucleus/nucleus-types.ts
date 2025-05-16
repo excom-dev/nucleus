@@ -335,8 +335,11 @@ export interface BuiltPropConfig {
 
 export type Obj = Record<string, any>;
 
+export type DefaultProps = {
+  didOnConnected: boolean;
+}
 export type DefaultPropName = "didOnConnected"
-export type DefaultPropsConfig = Record<DefaultPropName, PropConstructor | PropConfig>;
+export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
 

@@ -16,6 +16,7 @@ import type {
   CommonElementListenerSignatures,
   ChildPartialState,
   BaseNative,
+  DefaultProps
 } from "./nucleus-types";
 
 interface DefaultCustomTypes {}
@@ -39,7 +40,7 @@ export const Nucleus = <
         : never;
     },
     keyof CtrCustomTypes
-  > &
+  > & DefaultProps &
     CtrCustomTypes;
   type PropsWithoutEffectors = {
     [K in keyof Props as Props[K] extends Effector

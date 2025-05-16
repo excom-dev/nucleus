@@ -1,41 +1,11 @@
 import { Nucleus } from "../../nucleus";
-import Quark, { Vars, QuarkOptions } from "../../quark";
-// import { resolveModuleReference } from "../../utils";
-
-const pathJoin = (parts: string[], sep?: string) => {
-  const separator = sep || "/";
-  parts = parts.map((part, index) => {
-    if (index) {
-      part = part.replace(new RegExp("^" + separator), "");
-    }
-    if (index !== parts.length - 1) {
-      part = part.replace(new RegExp(separator + "$"), "");
-    }
-    return part;
-  });
-  return parts.join(separator);
-};
-
-const resolveModuleReference = async (ref: string) =>
-  await import(pathJoin([window.location.origin, ref]));
-const resolveSrcReference = async (ref: string) =>
-  await (await fetch(ref)).text();
-
-const IDS = [];
-const generateID = () => {
-  const id = Math.random().toString(36).substr(2, 9);
-  if (IDS.includes(id)) {
-    return generateID();
-  } else {
-    IDS.push(id);
-    return id;
-  }
-};
+import Quark from "../../quark";
+import { resolveSrcReference, resolveModuleReference } from "../../common";
 
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
-    src: "string",
+    srcUrl: "string",
     defaultModule: "string",
     fetchedDefaultModule: "object",
     fetchedSrc: {
@@ -45,17 +15,29 @@ export const QuarkSheet = Nucleus({
     },
     quarkArgs: "object",
     quarkInstance: "object",
-    inline: "boolean",
-    loading: "boolean",
-    success: "boolean",
-    error: "string",
+    isInline: "boolean",
+    isLoading: "boolean",
+    isSuccess: "boolean",
+    isError: "boolean",
   },
 })
-  .onConnected(({ defaultModule, src, textContent }) =>
-    textContent && !defaultModule && !src ? { inline: true } : { loading: true }
+  .onConnected(
+    ({ defaultModule, srcUrl, textContent }) =>
+      textContent && !defaultModule && !srcUrl && { isInline: true }
   )
-  .onPropSet("src", async ({ src }) => ({
-    fetchedSrc: await resolveSrcReference(src),
+  .onPropSet(
+    ["srcUrl", "didOnConnected"],
+    ({ srcUrl, didOnConnected }) =>
+      srcUrl &&
+      didOnConnected && {
+        isLoading: true,
+        isInline: false,
+        isSuccess: false,
+        isError: false,
+      }
+  )
+  .onPropSet("isLoading", async ({ srcUrl }) => ({
+    fetchedSrc: await resolveSrcReference(srcUrl),
   }))
   .onPropSet("defaultModule", async ({ defaultModule }) => ({
     fetchedDefaultModule: {
@@ -63,24 +45,30 @@ export const QuarkSheet = Nucleus({
     },
   }))
   .onPropSet(
-    ["src", "fetchedSrc", "defaultModule", "fetchedDefaultModule", "inline"],
+    [
+      "srcUrl",
+      "fetchedSrc",
+      "defaultModule",
+      "fetchedDefaultModule",
+      "isInline",
+    ],
     (ce) => {
       const {
-        src,
+        srcUrl,
         fetchedSrc,
         textContent,
         defaultModule,
         fetchedDefaultModule,
-        success,
-        inline,
-      } = ce
-      const sheetText = !inline && src ? fetchedSrc : textContent;
+        isSuccess,
+        isInline,
+      } = ce;
+      const sheetText = !isInline && srcUrl ? fetchedSrc : textContent;
       const mod = defaultModule ? fetchedDefaultModule : {};
 
-      if (ce.parentElement && sheetText && mod && !success) {
+      if (ce.parentElement && sheetText && mod && !isSuccess) {
         return {
-          success: false,
-          error: null,
+          isSuccess: false,
+          isError: false,
           quarkArgs: {
             sheetElement: ce,
             src: sheetText,
@@ -98,12 +86,12 @@ export const QuarkSheet = Nucleus({
       }
       return {
         quarkInstance: new Quark(args),
-        loading: false,
-        success: true,
+        isLoading: false,
+        isSuccess: true,
       };
     } catch (e: any) {
       console.error(e);
-      return { loading: false, success: false, error: e.message };
+      return { isLoading: false, isSuccess: false, isError: true };
     }
   })
   .onDisconnected(({ quarkInstance }) => {

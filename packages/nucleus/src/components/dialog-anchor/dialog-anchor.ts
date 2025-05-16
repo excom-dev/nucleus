@@ -4,8 +4,9 @@ import { selectRef } from "../../common";
 export const DialogAnchor = EventTrigger.extend({
   tag: "dialog-anchor",
   props: {
+    isModal: "boolean",
+    // event trigger props
     triggerOn: "tokens",
-    triggerEmits: "tokens",
     selectorFilter: "string",
     keycodeFilter: "tokens",
     targetRef: "string",
@@ -14,7 +15,6 @@ export const DialogAnchor = EventTrigger.extend({
     vibrateMs: "number",
     handleEvent: "effector",
     triggerCallback: "effector",
-    isModal: "boolean",
   },
 });
 DialogAnchor.offConstructed(EventTrigger.onConstructedCallbacks[0]);

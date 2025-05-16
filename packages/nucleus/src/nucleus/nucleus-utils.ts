@@ -229,49 +229,51 @@ export const processStateMutation = <El extends NucleusElement>(
         );
       }
       if (typeof CommonElement[key] === "function") {
-        if (
-          [
-            "addListener",
-            "addBroadcastListener",
-            "removeListener",
-            "removeBroadcastListener",
-          ].includes(key)
-        ) {
-          CommonElement[key].apply(element, [
-            value[0],
-            value[1],
-            { ...(value[2] || {}), _parent },
-          ]);
-        } else if (
-          [
-            "addListeners",
-            "addBroadcastListeners",
-            "removeListeners",
-            "removeBroadcastListeners",
-          ].includes(key)
-        ) {
-          CommonElement[key].apply(
-            element,
-            value.map(([type, fn, opts]) => [
-              type,
-              fn,
-              { ...(opts || {}), _parent },
-            ])
-          );
-        } else if (
-          ["toggleListeners", "toggleBroadcastListeners"].includes(key)
-        ) {
-          CommonElement[key].apply(
-            element,
-            value.map(([type, fn, toggle, opts]) => [
-              type,
-              fn,
-              toggle,
-              { ...(opts || {}), _parent },
-            ])
-          );
-        } else {
-          CommonElement[key].apply(element, value);
+        if (Array.isArray(value)) {
+          if (
+            [
+              "addListener",
+              "addBroadcastListener",
+              "removeListener",
+              "removeBroadcastListener",
+            ].includes(key)
+          ) {
+            CommonElement[key].apply(element, [
+              value[0],
+              value[1],
+              { ...(value[2] || {}), _parent },
+            ]);
+          } else if (
+            [
+              "addListeners",
+              "addBroadcastListeners",
+              "removeListeners",
+              "removeBroadcastListeners",
+            ].includes(key)
+          ) {
+            CommonElement[key].apply(
+              element,
+              value.map(([type, fn, opts]) => [
+                type,
+                fn,
+                { ...(opts || {}), _parent },
+              ])
+            );
+          } else if (
+            ["toggleListeners", "toggleBroadcastListeners"].includes(key)
+          ) {
+            CommonElement[key].apply(
+              element,
+              value.map(([type, fn, toggle, opts]) => [
+                type,
+                fn,
+                toggle,
+                { ...(opts || {}), _parent },
+              ])
+            );
+          } else {
+            CommonElement[key].apply(element, value);
+          }
         }
       } else {
         if (!(key in element)) {

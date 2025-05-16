@@ -5,7 +5,7 @@ type N = ReturnType<typeof Nucleus>;
 export const wrapTemplateElement = <T>(_elementClass: T): T => {
   const elementClass = _elementClass as N;
   elementClass
-    .onPropSet("loading", async (element) => {
+    .onPropSet("isLoading", async (element) => {
       const { templateRef } = element;
       return {
         templatePromise: resolveTemplate(
@@ -18,8 +18,8 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
       try {
         const content = await templatePromise;
         return {
-          loading: false,
-          success: true,
+          isLoading: false,
+          isSuccess: true,
           templatePromise: null,
           emit: [
             `${elementClass.config.tag}-insert`,
@@ -29,10 +29,11 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
           ],
         };
       } catch (e: any) {
+        console.error(e);
         return {
-          error: e.message,
-          success: false,
-          loading: false,
+          error: true,
+          isSuccess: false,
+          isLoading: false,
           templatePromise: null,
         };
       }

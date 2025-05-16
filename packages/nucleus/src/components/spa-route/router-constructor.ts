@@ -35,7 +35,7 @@ export interface StateParams {
 
 export interface StateMeta {
   applied?: boolean;
-  back: boolean;
+  back?: boolean;
 }
 
 /**
@@ -188,7 +188,11 @@ export class Router {
    * Attach route with handler
    */
   public on(route: string | RegExp, handler: RouteHandler) {
-    if (route && handler && !this.routes.some((r) => r.route === route && r.handler === handler)) {
+    if (
+      route &&
+      handler &&
+      !this.routes.some((r) => r.route === route && r.handler === handler)
+    ) {
       this.routes.push({
         route,
         handler,
@@ -345,6 +349,21 @@ export class Router {
     for (let i = 0; i < this.routes.length; i++) {
       const parser = this._getRouteParser(this.routes[i].route);
       const match = pathname.match(parser.regexp);
+      if (
+        match?.[0] &&
+        pathname?.length > 1 &&
+        pathname?.endsWith?.("/") &&
+        typeof this.routes[i].route === "string" &&
+        // @ts-ignore
+        !this.routes[i].route?.endsWith?.("/")
+      ) {
+        // remove trailing slash from current url
+        return history.replaceState(
+          history.state,
+          document.title,
+          pathname.slice(0, pathname.length - 1) + search + hash
+        );
+      }
 
       const params = this._collectRouteParams(match, parser.paramNames);
       this.routes[i].handler.call(null, {

@@ -1,3 +1,4 @@
+import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
 import type { EventListenerArgs } from "./nucleus-types";
 import { effector } from "./nucleus-utils";
@@ -265,6 +266,9 @@ export const CommonElement = {
   },
 
   emit(type, eventInitObj = {}, opts = { _broadcast: false }) {
+    if (!type) {
+      throw new NucleusError("Event type is required");
+    }
     // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
     const element = (target || this) as MockCommonElement;

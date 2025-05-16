@@ -4,8 +4,9 @@ import { selectRef } from "../../common";
 export const EventTrigger = Nucleus({
   tag: "event-trigger",
   props: {
-    triggerOn: "tokens",
     triggerEmits: "tokens",
+    // used by subclasses
+    triggerOn: "tokens",
     noBubbles: "boolean",
     notCancelable: "boolean",
     notComposed: "boolean",

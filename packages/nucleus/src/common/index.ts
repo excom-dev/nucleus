@@ -148,6 +148,26 @@ export const deepMerge = <T1 extends object, T2 extends object>(
   return output as T1 & T2;
 };
 
+export const pathJoin = (parts: string[], sep?: string) => {
+  const separator = sep || "/";
+  parts = parts.map((part, index) => {
+    if (index) {
+      part = part.replace(new RegExp("^" + separator), "");
+    }
+    if (index !== parts.length - 1) {
+      part = part.replace(new RegExp(separator + "$"), "");
+    }
+    return part;
+  });
+  return parts.join(separator);
+};
+
+export const resolveModuleReference = async (ref: string) =>
+  await import(pathJoin([window.location.origin, ref]));
+
+export const resolveSrcReference = async (ref: string) =>
+  await (await fetch(ref)).text();
+
 let injectedStyles = false;
 
 export const incrementNumberOfPaints = (
@@ -235,11 +255,13 @@ export const tc = (t: () => any): any => {
   }
 };
 
-export const createElement = (tagName: string, properties: Record<string, any> = {}) => {
+export const createElement = (
+  tagName: string,
+  properties: Record<string, any> = {}
+) => {
   const element = document.createElement(tagName);
   return Object.assign(element, properties);
-}
-
+};
 
 type Obj = Record<string, any>;
 const bulkConvertVal = (val: unknown) => {

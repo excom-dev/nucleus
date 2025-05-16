@@ -55,7 +55,7 @@ export default class NucleusElement extends HTMLElement {
     this._n_.disconnectListeners();
   }
   attributeChangedCallback(name: string, oldVal: string, newVal: string) {
-    const propConfig = this._n_.subClass.getPropConfig({attr: name});
+    const propConfig = this._n_.subClass.getPropConfig({ attr: name });
     const propType = propConfig.type;
     const parsedOldVal = attrToProp(oldVal, propType);
     const parsedNewVal = attrToProp(newVal, propType);

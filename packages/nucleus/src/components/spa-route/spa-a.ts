@@ -1,71 +1,60 @@
-import { Nucleus } from "../../nucleus";
+import { EventTrigger } from "../event-trigger";
 import { router } from "./router";
+import { stripTrailingSlash, urlMatchesHref } from "./utils";
 
-const urlMatchesHref = (url: string, href: string) => {
-  const urlObj = new URL(url, location.origin);
-  const hrefObj = new URL(href, location.origin);
-  return (
-    urlObj.pathname === hrefObj.pathname &&
-    urlObj.search === hrefObj.search &&
-    urlObj.hash === hrefObj.hash
-  );
-};
-
-export const SpaA = Nucleus({
+export const SpaA = EventTrigger.extend({
   tag: "spa-a",
   props: {
-    href: "string",
-    navigateOn: "tokens",
-    vibrateMs: "number",
+    routeHref: "string",
     isActive: "boolean",
-    handleNavigate: "effector",
     routeChanged: "effector",
+    goBack: "boolean",
+    preserveSlash: "boolean",
+    // event trigger props
+    triggerOn: "tokens",
+    selectorFilter: "string",
+    keycodeFilter: "tokens",
+    targetRef: "string",
+    preventDefault: "boolean",
+    stopPropagation: "boolean",
+    vibrateMs: "number",
+    handleEvent: "effector",
+    triggerCallback: "effector",
   },
-})
+});
+SpaA.offConstructed(EventTrigger.onConstructedCallbacks[0]);
+SpaA
+  // @ts-ignore
   .onConstructed((element) => ({
-    handleNavigate: () => {
-      const { href, vibrateMs } = element;
-      if (typeof vibrateMs === "number") {
-        navigator.vibrate?.(vibrateMs || 20);
+    triggerCallback: () => {
+      if (element.goBack) {
+        router.popState();
+      } else {
+        router.pushState(
+          element.preserveSlash
+            ? element.routeHref
+            : stripTrailingSlash(element.routeHref)
+        );
       }
-      router.pushState(href);
     },
     routeChanged: () => ({
-      isActive: urlMatchesHref(window.location.href, element.href!),
+      isActive: urlMatchesHref(location.href, element.routeHref!),
     }),
   }))
-  .onConnected(({ navigateOn, handleNavigate, href, routeChanged }) => {
-    if (href) {
-      router.on(href, routeChanged);
+  .onConnected(({ routeHref, routeChanged }) => {
+    if (routeHref) {
+      router.on(routeHref, routeChanged);
     }
-    return !navigateOn.length && {
-      addListener: ["click", handleNavigate],
-    };
   })
-  .onDisconnected(({ href, routeChanged }) => {
-    router.off(href, routeChanged);
+  .onDisconnected(({ routeHref, routeChanged }) => {
+    router.off(routeHref, routeChanged);
   })
-  .onPropChanged("href", ({ href, routeChanged }, { oldValue }) => {
+  .onPropChanged("routeHref", ({ routeHref, routeChanged }, { oldValue }) => {
     if (oldValue) {
       router.off(oldValue, routeChanged);
     }
-    if (href) {
-      router.on(href, routeChanged);
+    if (routeHref) {
+      router.on(routeHref, routeChanged);
     }
     routeChanged();
-  })
-  .onPropChanged(
-    "navigateOn",
-    ({ navigateOn, handleNavigate }, { oldValue }) => [
-      {
-        removeListeners: oldValue?.length
-          ? oldValue.map((k) => [k, handleNavigate])
-          : [["click", handleNavigate]],
-      },
-      {
-        addListeners: navigateOn.length
-          ? navigateOn.map((k) => [k, handleNavigate])
-          : [["click", handleNavigate]],
-      },
-    ]
-  );
+  });

@@ -1,5 +1,5 @@
 import { camelToDash, createElement, isNullish } from "../common";
-import { CommonElement, BROADCAST_CHANNEL } from "./common-element";
+import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
@@ -44,8 +44,6 @@ export default class NucleusInternal {
   static onEventDefaultCallbacks: any;
 
   static NucleusElement: typeof NucleusElementType;
-
-  static _broadcastChannel_: EventTarget = BROADCAST_CHANNEL;
 
   element: NucleusElementType;
   subClass: typeof NucleusInternal;

@@ -2,6 +2,7 @@ import { Nucleus } from "../../nucleus";
 import { router } from "./router";
 import { wrapTemplateElement, Transition } from "../../common";
 import { debounce } from "throttle-debounce";
+import { stripTrailingSlash } from "./utils";
 
 Transition.init();
 
@@ -16,59 +17,67 @@ export const SpaRoute = wrapTemplateElement(
     props: {
       templateRef: "string",
       isDisabled: "boolean",
-      success: "boolean",
-      loading: "boolean",
-      error: "string",
-      route: "string",
+      isSuccess: "boolean",
+      isLoading: "boolean",
+      isError: "boolean",
+      routeHref: "string",
       activeUrl: "string",
+      preserveSlash: "boolean",
       noTransition: "boolean",
+      scrollBehavior: "string",
       resetBackScroll: "boolean",
       preserveForwardScroll: "boolean",
       wentBack: "boolean",
       routeChanged: "effector",
-      router: "object",
       templatePromise: "object",
+      router: "object",
+      transitionManager: "object",
     },
   })
 )
   .onConstructed((element) => ({
     router,
+    transitionManager: Transition,
     routeChanged: ({ match, back }: { match: boolean; back: boolean }) => ({
       activeUrl: match
         ? location.pathname + location.search + location.hash
         : null,
-      wentBack: back,
-      emit:
-        !element.isDisabled && match
-          ? [back ? "navigated-back" : "navigated-forward"]
-          : undefined,
+      wentBack: match ? back : false,
+      emit: !element.isDisabled &&
+        match && [back ? "navigated-back" : "navigated-forward"],
     }),
   }))
-  .onPropSet("route", ({ route, routeChanged, templateRef, children }) => {
-    router.on(route!, routeChanged!);
-    // force listener to run. This is necessary for routes that are registered asynchronously
-    runRoutes();
-    return (
-      !templateRef &&
-      children?.[0]?.localName !== "template" && { templateRef: route }
-    );
-  })
-  .onPropUnset("route", ({ routeChanged }, { oldValue }) => {
+  .onPropSet(
+    "routeHref",
+    ({ routeHref, routeChanged, templateRef, preserveSlash, children }) => {
+      router.on(
+        preserveSlash ? routeHref : stripTrailingSlash(routeHref),
+        routeChanged!
+      );
+      // force listener to run. This is necessary for routes that are registered asynchronously
+      runRoutes();
+      return (
+        !templateRef &&
+        children?.[0]?.localName !== "template" && { templateRef: routeHref }
+      );
+    }
+  )
+  .onPropUnset("routeHref", ({ routeChanged }, { oldValue }) => {
     router.off(oldValue, routeChanged);
   })
   .onPropUnset("isDisabled", (element) => {
     // if isDisabled is removed, the activeUrl logic should be run
-    const { activeUrl, loading } = element;
+    const { activeUrl, isLoading } = element;
     runRoutes();
     if (activeUrl) {
-      return activeCb({ loading });
+      return activeCb({ isLoading });
     } else {
       return inactiveCb(element);
     }
   })
-  .onPropSet("activeUrl", ({ loading, isDisabled }) => {
+  .onPropSet("activeUrl", ({ isLoading, isDisabled }) => {
     if (!isDisabled) {
-      return activeCb({ loading });
+      return activeCb({ isLoading });
     }
   })
   .onPropUnset("activeUrl", (el) => {
@@ -108,22 +117,25 @@ export const SpaRoute = wrapTemplateElement(
       }
     }
   })
-  .onPropSet("success", (el) => {
+  .onPropSet("isSuccess", (el) => {
     const { wentBack, resetBackScroll, preserveForwardScroll } = el;
     if (wentBack && !resetBackScroll) {
       window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
     }
     if (!wentBack && !preserveForwardScroll) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: (el.scrollBehavior as ScrollBehavior) || "smooth",
+      });
     }
   });
 
-function activeCb({ loading }) {
+function activeCb({ isLoading }) {
   return (
-    !loading && {
-      loading: true,
-      success: false,
-      error: null,
+    !isLoading && {
+      isLoading: true,
+      isSuccess: false,
+      isError: false,
       templatePromise: null,
     }
   );
@@ -136,8 +148,8 @@ function inactiveCb(el) {
     });
   }
   return {
-    success: false,
-    loading: false,
-    error: null,
+    isSuccess: false,
+    isLoading: false,
+    isError: false,
   };
 }
