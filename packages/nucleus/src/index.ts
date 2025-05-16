@@ -13,6 +13,7 @@ import "./components/geolocation-provider/define";
 import "./components/inert-content/define";
 import "./components/mapbox-view/define";
 import "./components/pop-over/define";
+import "./components/provider-localstorage/define";
 import "./components/quark-sheet/define";
 import "./components/service-worker/define";
 import "./components/spa-route/define";
