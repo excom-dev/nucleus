@@ -190,8 +190,8 @@ export const VALUE_RESOLVERS = {
       const templateHtml = await resolveTemplate(
         templateRef || ":scope > template",
         templateRef ? undefined : element,
-        // no need to clone, since we're cloning in each iteration
-        { cloneNode: false }
+        // this needs cloning, otherwise it will be removed from the DOM
+        { cloneNode: true }
       );
       const result = resolveExpression({
         element,

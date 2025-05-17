@@ -22,22 +22,10 @@
       Event test:
       <form id="a" onsubmit="console.log('a'); event.preventDefault()">
         <form id="b" onsubmit="console.log('b'); event.preventDefault()">
-          <span onclick="event.target.dispatchEvent(new Event('submit', {bubbles: true}))">Test</span>
+          <span onclick="event.target.dispatchEvent(new SubmitEvent('submit', {bubbles: true}))">Test</span>
         </form>
-
       </form>
       <spa-a route-href="/event-test2">Event test 2</spa-a>
-    </template>
-  </spa-route>
-  <spa-route route-href="/event-test2">
-    <template>
-      Event test 2:
-      <form id="a" onsubmit="console.log('a'); event.preventDefault()">
-        <form id="b" onsubmit="console.log('b'); event.preventDefault()">
-          <span onclick="event.target.dispatchEvent(new Event('submit', {bubbles: true}))">Test</span>
-        </form>
-      </form>
-      <spa-a route-href="/event-test">Event test 1</spa-a>
     </template>
   </spa-route>
 

@@ -1,8 +1,6 @@
 import { resolveTemplate } from "./index";
 import type { Nucleus } from "../nucleus";
-import {
-  replaceNonTemplateChildren,
-} from "./index";
+import { replaceNonTemplateChildren } from "./index";
 type N = ReturnType<typeof Nucleus>;
 
 export const wrapTemplateElement = <T>(_elementClass: T): T => {
@@ -21,6 +19,7 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
       try {
         const content = await templatePromise;
         return {
+          isError: false,
           isLoading: false,
           isSuccess: true,
           templatePromise: null,
@@ -33,12 +32,21 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         };
       } catch (e: any) {
         console.error(e);
-        return {
-          error: true,
-          isSuccess: false,
-          isLoading: false,
-          templatePromise: null,
-        };
+        if (e?.message === "CANCELLED") {
+          return {
+            isError: false,
+            isLoading: false,
+            isSuccess: false,
+            templatePromise: null,
+          };
+        } else {
+          return {
+            isError: true,
+            isSuccess: false,
+            isLoading: false,
+            templatePromise: null,
+          };
+        }
       }
     })
     .onEventDefault(

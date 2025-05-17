@@ -12,8 +12,9 @@ export const SpaA = EventTrigger.extend({
     preserveSlash: "boolean",
     // event trigger props
     triggerOn: "tokens",
-    selectorFilter: "string",
+    selectorFilter: "tokens",
     keycodeFilter: "tokens",
+    pathnameFilter: "tokens",
     targetRef: "string",
     preventDefault: "boolean",
     stopPropagation: "boolean",

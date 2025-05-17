@@ -12,6 +12,7 @@ export const EventTrigger = Nucleus({
     notComposed: "boolean",
     selectorFilter: "tokens",
     keycodeFilter: "tokens",
+    pathnameFilter: "tokens",
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from event-trigger
     targetRef: "string",
@@ -21,7 +22,8 @@ export const EventTrigger = Nucleus({
     handleEvent: "effector",
     triggerCallback: "effector",
   },
-})
+});
+EventTrigger
   // @ts-ignore
   .onConstructed((element) => ({
     triggerCallback: () =>
@@ -44,12 +46,9 @@ export const EventTrigger = Nucleus({
     handleEvent: (e) => {
       const { preventDefault, stopPropagation, vibrateMs } = element;
       if (
-        (!element.keycodeFilter?.length ||
-          element.keycodeFilter.includes(e.key?.toLowerCase())) &&
-        (!element.selectorFilter?.length ||
-          element.selectorFilter.some((s) =>
-            (e.target as HTMLElement).matches(s)
-          ))
+        matchesKeycode(element, e) &&
+        matchesSelector(element, e) &&
+        matchesPathname(element)
       ) {
         if (preventDefault) {
           e.preventDefault();
@@ -90,3 +89,24 @@ export const EventTrigger = Nucleus({
     // xyz: [1, 2, 3],
     // test: "1"
   ]);
+
+function matchesKeycode(element: HTMLEventTriggerElement, e: KeyboardEvent) {
+  return (
+    !element.keycodeFilter?.length ||
+    element.keycodeFilter.includes(e.key?.toLowerCase())
+  );
+}
+
+function matchesSelector(element: HTMLEventTriggerElement, e: KeyboardEvent) {
+  return (
+    !element.selectorFilter?.length ||
+    element.selectorFilter.some((s) => (e.target as HTMLElement).matches(s))
+  );
+}
+
+function matchesPathname(element: HTMLEventTriggerElement) {
+  return (
+    !element.pathnameFilter?.length ||
+    element.pathnameFilter.includes(location.pathname)
+  );
+}

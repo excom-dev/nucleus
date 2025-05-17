@@ -43,14 +43,16 @@ export const SpaRoute = wrapTemplateElement(
   .onConstructed((element) => ({
     router,
     transitionManager: Transition,
-    routeChanged: ({ match, back }: { match: boolean; back: boolean }) => ({
-      activeUrl: match
-        ? location.pathname + location.search + location.hash
-        : null,
-      wentBack: match ? back : false,
-      emit: !element.isDisabled &&
-        match && [back ? "navigated-back" : "navigated-forward"],
-    }),
+    routeChanged: ({ match, back }: { match: boolean; back: boolean }) => {
+      return {
+        activeUrl: match
+          ? location.pathname + location.search + location.hash
+          : null,
+        wentBack: match ? back : false,
+        emit: !element.isDisabled &&
+          match && [back ? "navigated-back" : "navigated-forward"],
+      };
+    },
   }))
   .onPropSet(
     "routeHref",
@@ -156,9 +158,13 @@ function inactiveCb(el) {
       replaceNonTemplateChildren(el, []);
     });
   }
-  return {
-    isSuccess: false,
-    isLoading: false,
-    isError: false,
-  };
+  if (el.templatePromise) {
+    el.templatePromise.reject("CANCELLED");
+  } else {
+    return {
+      isSuccess: false,
+      isLoading: false,
+      isError: false,
+    };
+  }
 }
