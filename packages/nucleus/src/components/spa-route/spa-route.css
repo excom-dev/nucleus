@@ -3,3 +3,7 @@ spa-a:not(.unstyled) {
     cursor: pointer;
     text-decoration: underline;
 }
+
+spa-route:not(.unstyled) {
+    display: block;
+}

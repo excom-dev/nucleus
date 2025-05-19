@@ -12,13 +12,31 @@
 <body>
   <script type="module" src="src/index"></script>
   <style>
-    body {
+    html {
       background: black;
       color: white;
     }
+    .page-links spa-a {
+      display: block;
+      &[is-active] {
+        cursor: default;
+        pointer-events: none;
+        color: #aaa;
+        text-decoration: none;
+      }
+    }
+    spa-route > * {
+      padding: 50px;
+      background: #111;
+      margin-top: 20px;
+      border: 1px solid #444;
+    }
   </style>
-  <spa-a route-href="/event-test">Event test</spa-a>
-  <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
+  Pages:
+  <div class="page-links">
+    <spa-a route-href="/event-test">Event test</spa-a>
+    <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
+  </div>
   <spa-route route-href="/event-test">
     <template>
       Event test:
