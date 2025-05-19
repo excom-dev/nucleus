@@ -237,7 +237,6 @@ export const incrementNumberOfPaints = (
           --q-hue: calc((1 - ((var(--q-num-paints) - 1) / (var(--q-max-paints) - 1))) * 240);
           --q-color: hsl(var(--q-hue), 100%, 50%);
           display: block;
-          box-sizing: border-box;
           /* apply filter */
           /* inset blurred box shadow */
           /* box-shadow: inset 0 0 0 3px hsl(var(--hue), 100%, 50%) !important; */
