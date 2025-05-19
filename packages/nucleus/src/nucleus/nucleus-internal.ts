@@ -102,6 +102,7 @@ export default class NucleusInternal {
             eventName,
             effector(this.element, fn, {
               captureSrc: true,
+              processAfterSyncHandlers: true,
               preValidator: ([e]) =>
                 // @ts-ignore
                 this.element === e.target && !e.defaultPrevented,

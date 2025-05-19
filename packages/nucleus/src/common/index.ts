@@ -36,7 +36,10 @@ export const getChildren = (element: Element) => {
 // if none are provided, it will remove all children
 // if a <template> is the first existing child, it will not
 // be removed or replaced
-export const replaceNonTemplateChildren = (element: Element, newChildren: Node[] = []) => {
+export const replaceNonTemplateChildren = (
+  element: Element,
+  newChildren: Node[] = []
+) => {
   const { otherChildren } = getChildren(element);
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
@@ -350,3 +353,10 @@ export const objToAttrs = (
   });
   return props;
 };
+
+export const wait = (ms: number = 0) =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true);
+    }, ms);
+  });

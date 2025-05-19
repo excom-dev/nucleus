@@ -5,6 +5,7 @@ import {
   tc,
   camelToDash,
   isNullish,
+  wait
 } from "../common";
 import { CommonElement } from "./common-element";
 import {
@@ -179,11 +180,13 @@ export function effector<
   functionToWrap: T,
   {
     captureSrc = false,
+    processAfterSyncHandlers = false,
     elArg = false,
     preValidator = null,
     postValidator = null,
   }: {
     captureSrc?: boolean;
+    processAfterSyncHandlers?: boolean;
     elArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
@@ -195,6 +198,9 @@ export function effector<
   }
 ): (...args: Parameters<T>) => void {
   const wrapper = async function (...args: Parameters<T>) {
+    if (processAfterSyncHandlers) {
+      await wait(0);
+    }
     if (!preValidator || preValidator.call(el, args)) {
       invokeLifecycleHandlers({
         element: el,

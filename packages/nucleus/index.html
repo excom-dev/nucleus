@@ -17,6 +17,8 @@
       color: white;
     }
   </style>
+  <spa-a route-href="/event-test">Event test</spa-a>
+  <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
   <spa-route route-href="/event-test">
     <template>
       Event test:
@@ -25,7 +27,24 @@
           <span onclick="event.target.dispatchEvent(new SubmitEvent('submit', {bubbles: true}))">Test</span>
         </form>
       </form>
-      <spa-a route-href="/event-test2">Event test 2</spa-a>
+    </template>
+  </spa-route>
+  <spa-route route-href="/custom-event-test">
+    <template>
+      Custom Event test:
+      <custom-el></custom-el>
+      <event-trigger target-ref=":previous" trigger-emits="custom-el-event">Trigger test</event-trigger>
+      <script type="application/javascript">
+        Nucleus({
+          tag: 'custom-el',
+        }).onEventDefault("custom-el-event", (event) => {
+          console.log('Default handler ran', event.defaultPrevented);
+        }).define();
+        document.querySelector('custom-el').addEventListener('custom-el-event', (event) => {
+          event.preventDefault();
+          console.log('Default prevented');
+        });
+      </script>
     </template>
   </spa-route>
 
