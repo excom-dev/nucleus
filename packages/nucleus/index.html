@@ -16,8 +16,10 @@
       background: black;
       color: white;
     }
+
     .page-links spa-a {
       display: block;
+
       &[is-active] {
         cursor: default;
         pointer-events: none;
@@ -25,7 +27,8 @@
         text-decoration: none;
       }
     }
-    spa-route > * {
+
+    spa-route>* {
       padding: 50px;
       background: #111;
       margin-top: 20px;
@@ -36,6 +39,7 @@
   <div class="page-links">
     <spa-a route-href="/event-test">Event test</spa-a>
     <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
+    <spa-a route-href="/return-values-test">Return values Test</spa-a>
   </div>
   <spa-route route-href="/event-test">
     <template>
@@ -62,6 +66,40 @@
           event.preventDefault();
           console.log('Default prevented');
         });
+      </script>
+    </template>
+  </spa-route>
+  <spa-route route-href="/return-values-test">
+    <template>
+      Effector return value test:
+      <custom-el2></custom-el2>
+      <script type="application/javascript">
+        (() => {
+          const el2 = document.querySelector('custom-el2')
+          el2.addEventListener('custom-el2-connected', () => {
+            console.log("none", el2.shouldReturnNone());
+            console.log("one", el2.shouldReturnOne());
+            console.log("many", el2.shouldReturnMany());
+          });
+          Nucleus({
+            tag: 'custom-el2',
+            props: {
+              shouldReturnNone: "effector",
+              shouldReturnOne: "effector",
+              shouldReturnMany: "effector"
+            }
+          }).onConstructed(() => ({
+            shouldReturnNone: () => ({}),
+            shouldReturnOne: () => ({
+              returns: "foo"
+            }),
+            shouldReturnMany: () => [({
+              returns: "foo"
+            }), ({
+              returns: "baz"
+            })]
+          })).onConnected(() => ({ emit: ["custom-el2-connected"] })).define();
+        })()
       </script>
     </template>
   </spa-route>
