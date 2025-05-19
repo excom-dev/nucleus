@@ -1,7 +1,7 @@
 const { parse } = require("scss-parser");
 
 const quark = `
-geolocation-provider[is-success] {
+provider-geolocation[is-success] {
   $currentCoords: data(&).coords;
   $currentUserId: data("data-fetcher[action*='checksession'][success]").body.user_id;
   mapbox-view-marker#current-location {

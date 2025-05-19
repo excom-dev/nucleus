@@ -21,8 +21,8 @@ function makeRequest({ refresh, mockCoords }: { refresh?: boolean, mockCoords?: 
   return promise;
 }
 
-export const GeolocationProvider = Nucleus({
-  tag: "geolocation-provider",
+export const ProviderGeolocation = Nucleus({
+  tag: "provider-geolocation",
   props: {
     isPaused: "boolean",
     geoPromise: "object",
@@ -45,7 +45,7 @@ export const GeolocationProvider = Nucleus({
     geoPromise: makeRequest({ mockCoords }),
     isRequesting: true,
   }))
-  .onEvent("geolocation-provider-request", ({ currentTarget }) => ({
+  .onEvent("provider-geolocation-request", ({ currentTarget }) => ({
     geoPromise: makeRequest({ refresh: true, mockCoords: currentTarget.mockCoords }),
     isRequesting: true,
   }))
