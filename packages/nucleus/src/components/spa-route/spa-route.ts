@@ -1,11 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import { router } from "./router";
-import {
-  wrapTemplateElement,
-  Transition,
-  getChildren,
-  replaceNonTemplateChildren,
-} from "../../common";
+import { wrapTemplateElement, Transition, getChildren } from "../../common";
 import { debounce } from "throttle-debounce";
 import { stripTrailingSlash } from "./utils";
 
@@ -37,9 +32,11 @@ export const SpaRoute = wrapTemplateElement(
       templatePromise: "object",
       router: "object",
       transitionManager: "object",
+      renderChildren: "effector",
     },
   })
 )
+  // @ts-ignore
   .onConstructed((element) => ({
     router,
     transitionManager: Transition,
@@ -105,10 +102,7 @@ export const SpaRoute = wrapTemplateElement(
           const transition = await Transition.queue(
             "render",
             () => {
-              replaceNonTemplateChildren(currentTarget, detail);
-              currentTarget.dispatchEvent(
-                new CustomEvent("quark-render", { bubbles: true })
-              );
+              currentTarget.renderChildren(detail);
             },
             { skipTransition: currentTarget.noTransition }
           );
@@ -155,7 +149,7 @@ function inactiveCb(el) {
   const children = getChildren(el).otherChildren;
   if (children?.length) {
     Transition.queue("unrender", () => {
-      replaceNonTemplateChildren(el, []);
+      el.renderChildren([]);
     });
   }
   if (el.templatePromise) {

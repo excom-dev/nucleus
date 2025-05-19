@@ -11,6 +11,7 @@ export const TemplateInclude = wrapTemplateElement(
       isLoading: "boolean",
       isError: "boolean",
       templatePromise: "object",
+      renderChildren: "effector",
     },
   })
     .onPropUnset("isDisabled", ({ templateRef, isLoading }) =>

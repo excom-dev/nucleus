@@ -219,7 +219,7 @@ export const Nucleus = <
 
   // default prop behavior
   NucleusInternal.onPropSet("data", () => ({
-    emit: ["nucleus-provision", { bubbles: true }],
+    emit: ["nucleus-provision"],
   }));
 
   return NucleusInternal as unknown as typeof NucleusType;

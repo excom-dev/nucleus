@@ -80,7 +80,7 @@ MapboxViewMarker.onConstructed((el) => ({
           emit: ["mapbox-view-reactive"],
         },
       },
-      { emit: ["mapbox-view-marker-click", { bubbles: true }] },
+      { emit: ["mapbox-view-marker-click"] },
       {
         broadcast: [
           "mapbox-view-marker-selected",

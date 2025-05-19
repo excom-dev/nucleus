@@ -53,7 +53,7 @@ export const InertContent = Nucleus({
     if (content) {
       return {
         appendChild: [content],
-        emit: ["quark-render", { bubbles: true }],
+        emit: ["quark-render"],
       };
     }
   })

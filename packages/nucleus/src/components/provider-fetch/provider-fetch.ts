@@ -31,43 +31,37 @@ export const ProviderFetch = wrapFetchElement(
         action &&
         !isPaused &&
         !isLoading && {
-          emit: [
-            "provider-fetch-submit",
-            {
-              bubbles: true,
-              composed: true,
-              cancelable: true,
-            },
-          ],
+          emit: ["provider-fetch-submit"],
         }
     )
-    .onEventDefault("provider-fetch-submit", async ({ target, detail = {} }) => ({
-      emit: [
-        "provider-fetch-loading",
-        {
-          detail: deepMerge(
-            {
-              method: target.method ?? "GET",
-              headers: {
-                Accept: "application/json",
-                ...(target.fetchCacheControl && {
-                  "Cache-Control": target.fetchCacheControl,
+    .onEventDefault(
+      "provider-fetch-submit",
+      async ({ target, detail = {} }) => ({
+        emit: [
+          "provider-fetch-loading",
+          {
+            detail: deepMerge(
+              {
+                method: target.method ?? "GET",
+                headers: {
+                  Accept: "application/json",
+                  ...(target.fetchCacheControl && {
+                    "Cache-Control": target.fetchCacheControl,
+                  }),
+                },
+                ...(["follow", "error", "manual"].includes(
+                  target.fetchRedirect
+                ) && {
+                  redirect: target.fetchRedirect,
                 }),
+                ...(target.fetchCredentials
+                  ? { credentials: target.fetchCredentials }
+                  : { credentials: "include" }),
               },
-              ...(["follow", "error", "manual"].includes(
-                target.fetchRedirect
-              ) && {
-                redirect: target.fetchRedirect,
-              }),
-              ...(target.fetchCredentials
-                ? { credentials: target.fetchCredentials }
-                : { credentials: "include" }),
-            },
-            detail || {}
-          ),
-          bubbles: true,
-          composed: true,
-        },
-      ],
-    }))
+              detail || {}
+            ),
+          },
+        ],
+      })
+    )
 );

@@ -83,9 +83,6 @@ export const SuperForm = wrapFetchElement(
               },
               detail || {}
             ),
-            bubbles: true,
-            composed: true,
-            cancelable: true,
           },
         ],
       };

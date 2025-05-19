@@ -6,6 +6,12 @@ type N = ReturnType<typeof Nucleus>;
 export const wrapTemplateElement = <T>(_elementClass: T): T => {
   const elementClass = _elementClass as N;
   elementClass
+    .onConstructed((element) => ({
+      renderChildren: (children = []) => {
+        replaceNonTemplateChildren(element, children);
+        return children?.length ? { emit: ["quark-render"] } : {};
+      },
+    }))
     .onPropSet("isLoading", async (element) => {
       const { templateRef } = element;
       return {
@@ -52,10 +58,7 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
     .onEventDefault(
       `${elementClass.config.tag}-insert`,
       ({ target, detail }) => {
-        replaceNonTemplateChildren(target, detail);
-        return detail?.length
-          ? { emit: ["quark-render", { bubbles: true }] }
-          : {};
+        target.renderChildren(detail);
       }
     );
   return elementClass;

@@ -73,7 +73,8 @@ const centerCameraOpts = (el: PartialProps): CameraOptions => {
   });
 };
 const activeCameraOpts = (el: PartialProps): CameraOptions => {
-  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) || parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
+  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
+    parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
     center: coords,
     zoom: el.activeZoom ?? undefined,
@@ -146,7 +147,6 @@ MapboxView.onConstructed((el) => ({
         "mapbox-view-clickhold",
         {
           detail: lngLat,
-          bubbles: true,
         },
       ],
     };

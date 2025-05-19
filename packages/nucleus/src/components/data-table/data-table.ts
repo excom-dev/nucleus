@@ -86,8 +86,6 @@ export const DataTable = Nucleus({
           {
             detail: resortedTrs,
             bubbles: false,
-            composed: true,
-            cancelable: true,
           },
         ],
       };
