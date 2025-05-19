@@ -140,24 +140,24 @@ Example of routing done with Quark + location & page element
 
 Templating?
 ```html
-<data-fetcher id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
+<provider-fetch id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
     <div id="pokemons-wrapper"></div>
     <template id="pokemon-item">
-        <data-fetcher method="GET" class="pokemon">
+        <provider-fetch method="GET" class="pokemon">
             <img />
             <h2></h2>
             <quark-sheet>
                 $parent = select(#list-call)
-                data-fetcher.pokemon {
+                provider-fetch.pokemon {
                     url: &.data.url;
-                    $data-fetcher: &;
+                    $provider-fetch: &;
                     &[success] {
                         h2 {
-                            content:  $data-fetcher.response.species.name;
+                            content:  $provider-fetch.response.species.name;
                         }
                         img {
-                            src:  $data-fetcher.response.sprites.front_default;
-                            alt:  $data-fetcher.response.species.name;
+                            src:  $provider-fetch.response.sprites.front_default;
+                            alt:  $provider-fetch.response.species.name;
                         }
                     }
                 }
@@ -167,26 +167,26 @@ Templating?
                     text-transform: capitalize;
                 }
             </style>
-        </data-fetcher>
+        </provider-fetch>
     </template>
     <quark-sheet>
-        data-fetcher#list-call[success] #pokemons-wrapper {
+        provider-fetch#list-call[success] #pokemons-wrapper {
             html: iterate(#pokemon-item, $host.response.results);
         }
     </quark-sheet>
-</data-fetcher>
+</provider-fetch>
 ```
 
 
 ```scss
 $random-element = select(#random)
 
-data-fetcher.list {
+provider-fetch.list {
     $list-fetcher: &;
     &[success] {
         #pokemon-list {
             html: iterate(#detail-template, $list-fetcher.response.results);
-            data-fetcher.detail {
+            provider-fetch.detail {
                 url: $item.url;
 
                 $detail-fetcher: &;
@@ -209,9 +209,9 @@ data-fetcher.list {
 
 Adding handlers?
 ```html
-<data-fetcher id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
+<provider-fetch id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
     <quark-sheet variables="#my-vars">
-        data-fetcher#list-call[success] #pokemons-wrapper {
+        provider-fetch#list-call[success] #pokemons-wrapper {
             on-click: $logAction;
             content: $renderText("yay");
         }
@@ -220,13 +220,13 @@ Adding handlers?
         export const logAction = (e) => console.log("event happened", e);
         export const renderText = (input) => `we rendered: ${input}`
     </script>
-</data-fetcher>
+</provider-fetch>
 ```
 
 
 Adding classes/listeners?
 ```scss
-data-fetcher#list-call[success] #pokemons-wrapper {
+provider-fetch#list-call[success] #pokemons-wrapper {
     on-click: (add: $logAction $preventDefault, remove: $somethingElse, toggle: $aToggledHandler);
     class: (add: "red bold", remove: "underline", toggle: "italic big-font");
 }
@@ -235,7 +235,7 @@ data-fetcher#list-call[success] #pokemons-wrapper {
 selecting elements and iterating:
 ```scss
 
-data-fetcher.list {
+provider-fetch.list {
     $random-element: select(#random);
     // with iterate()
     &[success] {

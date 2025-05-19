@@ -2,7 +2,7 @@
 
 <inert-content active lazy-load>
     <template>
-        <data-fetcher url="/posts"></data-fetcher>
+        <provider-fetch url="/posts"></provider-fetch>
         <span></span>
     </template>
 </inert-content>

@@ -4,11 +4,11 @@
 @import "../../components/content-carousel/content-carousel.css";
 @import "../../components/content-drawer/content-drawer.css";
 @import "../../components/content-tabs/content-tabs.css";
-/* @import "../../components/data-fetcher/data-fetcher.css"; */
+/* @import "../../components/provider-fetch/provider-fetch.css"; */
 @import "../../components/data-table/data-table.css";
 @import "../../components/dialog-anchor/dialog-anchor.css";
 @import "../../components/event-trigger/event-trigger.css";
-/* @import "../../components/gql-fetcher/gql-fetcher.css"; */
+/* @import "../../components/provider-gql/provider-gql.css"; */
 /* @import "../../components/inert-content/inert-content.css"; */
 @import "../../components/mapbox-view/mapbox-view.css";
 @import "../../components/pop-over/pop-over.css";

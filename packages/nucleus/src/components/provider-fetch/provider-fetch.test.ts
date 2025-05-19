@@ -53,7 +53,7 @@ const fetchStubs = {
   },
 };
 
-describe("data-fetcher", () => {
+describe("provider-fetch", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
@@ -61,9 +61,9 @@ describe("data-fetcher", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
-    const dataFetcher = document.createElement("data-fetcher");
-    document.body.appendChild(dataFetcher);
-    dataFetcher.setAttribute("action", "/api/test");
+    const providerFetch = document.createElement("provider-fetch");
+    document.body.appendChild(providerFetch);
+    providerFetch.setAttribute("action", "/api/test");
     await new Promise((r) => setTimeout(r, 1));
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
@@ -74,16 +74,16 @@ describe("data-fetcher", () => {
         },
       })
     );
-    expect(dataFetcher.isLoading).toBe(true);
-    expect(dataFetcher.isSuccess).toBe(false);
-    expect(dataFetcher.isError).toBe(false);
-    expect(dataFetcher.data).toEqual(undefined);
+    expect(providerFetch.isLoading).toBe(true);
+    expect(providerFetch.isSuccess).toBe(false);
+    expect(providerFetch.isError).toBe(false);
+    expect(providerFetch.data).toEqual(undefined);
     // wait for fetch to resolve
     await new Promise((r) => setTimeout(r, 3));
-    expect(dataFetcher.isLoading).toBe(false);
-    expect(dataFetcher.isSuccess).toBe(true);
-    expect(dataFetcher.isError).toBe(false);
-    expect(dataFetcher.data?.body).toEqual({ foo: "bar" });
+    expect(providerFetch.isLoading).toBe(false);
+    expect(providerFetch.isSuccess).toBe(true);
+    expect(providerFetch.isError).toBe(false);
+    expect(providerFetch.data?.body).toEqual({ foo: "bar" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     fetchSpy.mockRestore();
   });
@@ -92,9 +92,9 @@ describe("data-fetcher", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.error as any);
-    const dataFetcher = document.createElement("data-fetcher");
-    document.body.appendChild(dataFetcher);
-    dataFetcher.setAttribute("action", "/api/test");
+    const providerFetch = document.createElement("provider-fetch");
+    document.body.appendChild(providerFetch);
+    providerFetch.setAttribute("action", "/api/test");
     await new Promise((r) => setTimeout(r, 1));
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
@@ -105,16 +105,16 @@ describe("data-fetcher", () => {
         },
       })
     );
-    expect(dataFetcher.isLoading).toBe(true);
-    expect(dataFetcher.isSuccess).toBe(false);
-    expect(dataFetcher.isError).toBe(false);
-    expect(dataFetcher.data).toEqual(undefined);
+    expect(providerFetch.isLoading).toBe(true);
+    expect(providerFetch.isSuccess).toBe(false);
+    expect(providerFetch.isError).toBe(false);
+    expect(providerFetch.data).toEqual(undefined);
     // wait for fetch to resolve
     await new Promise((r) => setTimeout(r, 3));
-    expect(dataFetcher.isLoading).toBe(false);
-    expect(dataFetcher.isSuccess).toBe(false);
-    expect(dataFetcher.isError).toBe(true);
-    expect(dataFetcher.data?.body).toEqual({ error: "bar" });
+    expect(providerFetch.isLoading).toBe(false);
+    expect(providerFetch.isSuccess).toBe(false);
+    expect(providerFetch.isError).toBe(true);
+    expect(providerFetch.data?.body).toEqual({ error: "bar" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     fetchSpy.mockRestore();
   });

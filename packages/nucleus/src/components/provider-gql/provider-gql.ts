@@ -77,8 +77,8 @@ const fetchData = async (queryName: string, variables: Record<string, any>) => {
   return data?.[queryName];
 };
 
-export const GqlFetcher = Nucleus({
-  tag: "gql-fetcher",
+export const ProviderGql = Nucleus({
+  tag: "provider-gql",
   props: {
     query: "string",
     ready: "boolean",

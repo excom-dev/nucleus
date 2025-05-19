@@ -107,7 +107,7 @@ const resolveExpression = ({
   //   [
   //     `"#template-sightings"`,
   //     `data`,
-  //     [`'data-fetcher[action*="sightings"]'`],
+  //     [`'provider-fetch[action*="sightings"]'`],
   //     `.body`,
   //   ],
   // ];

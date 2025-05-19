@@ -1,9 +1,9 @@
 import { Nucleus } from "../../nucleus";
 import { wrapFetchElement, deepMerge } from "../../common";
 
-export const DataFetcher = wrapFetchElement(
+export const ProviderFetch = wrapFetchElement(
   Nucleus({
-    tag: "data-fetcher",
+    tag: "provider-fetch",
     props: {
       // user-controlled
       action: "string",
@@ -32,7 +32,7 @@ export const DataFetcher = wrapFetchElement(
         !isPaused &&
         !isLoading && {
           emit: [
-            "data-fetcher-submit",
+            "provider-fetch-submit",
             {
               bubbles: true,
               composed: true,
@@ -41,9 +41,9 @@ export const DataFetcher = wrapFetchElement(
           ],
         }
     )
-    .onEventDefault("data-fetcher-submit", async ({ target, detail = {} }) => ({
+    .onEventDefault("provider-fetch-submit", async ({ target, detail = {} }) => ({
       emit: [
-        "data-fetcher-loading",
+        "provider-fetch-loading",
         {
           detail: deepMerge(
             {
