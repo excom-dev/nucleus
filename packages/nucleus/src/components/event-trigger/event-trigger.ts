@@ -23,27 +23,24 @@ export const EventTrigger = Nucleus({
     triggerCallback: "effector",
   },
 });
-EventTrigger
-  // @ts-ignore
+EventTrigger.onConstructed((element) => ({
+  triggerCallback: () =>
+    element.triggerEmits?.map((eventName) => ({
+      emit: [
+        eventName,
+        {
+          bubbles: !element.noBubbles,
+          cancelable: !element.notCancelable,
+          composed: !element.notComposed,
+          target: (element.targetRef
+            ? selectRef(element, element.targetRef)
+            : element) as HTMLElement,
+        },
+      ],
+    })),
+}))
   .onConstructed((element) => ({
-    triggerCallback: () =>
-      element.triggerEmits?.map((eventName) => ({
-        emit: [
-          eventName,
-          {
-            bubbles: !element.noBubbles,
-            cancelable: !element.notCancelable,
-            composed: !element.notComposed,
-            target: element.targetRef
-              ? selectRef(element, element.targetRef)
-              : element,
-          },
-        ],
-      })),
-  }))
-  // @ts-ignore
-  .onConstructed((element) => ({
-    handleEvent: (e) => {
+    handleEvent: (e: Event) => {
       const { preventDefault, stopPropagation, vibrateMs } = element;
       if (
         matchesKeycode(element, e) &&
@@ -90,14 +87,14 @@ EventTrigger
     // test: "1"
   ]);
 
-function matchesKeycode(element: HTMLEventTriggerElement, e: KeyboardEvent) {
+function matchesKeycode(element: HTMLEventTriggerElement, e: Event) {
   return (
     !element.keycodeFilter?.length ||
-    element.keycodeFilter.includes(e.key?.toLowerCase())
+    element.keycodeFilter.includes((e as KeyboardEvent).key?.toLowerCase())
   );
 }
 
-function matchesSelector(element: HTMLEventTriggerElement, e: KeyboardEvent) {
+function matchesSelector(element: HTMLEventTriggerElement, e: Event) {
   return (
     !element.selectorFilter?.length ||
     element.selectorFilter.some((s) => (e.target as HTMLElement).matches(s))

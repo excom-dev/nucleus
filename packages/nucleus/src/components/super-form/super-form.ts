@@ -91,7 +91,7 @@ export const SuperForm = wrapFetchElement(
 function submit() {
   return {
     mirror: {
-      submit: [],
+      submit: [] as [],
     },
   };
 }

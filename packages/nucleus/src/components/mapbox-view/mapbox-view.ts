@@ -1,5 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import mapboxgl, { CameraOptions, AnimationOptions } from "mapbox-gl";
+import type { MapTouchEvent } from "mapbox-gl";
 import css from "mapbox-gl/dist/mapbox-gl.css?inline";
 import {
   deleteUndefined,
@@ -63,7 +64,9 @@ export const MapboxView = Nucleus<
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
 
-const centerCameraOpts = (el: PartialProps): CameraOptions => {
+const centerCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): CameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
     center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
@@ -72,7 +75,9 @@ const centerCameraOpts = (el: PartialProps): CameraOptions => {
     bearing: el.centerBearing || 0, // bearing in degrees
   });
 };
-const activeCameraOpts = (el: PartialProps): CameraOptions => {
+const activeCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): CameraOptions => {
   const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
     parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
@@ -82,7 +87,7 @@ const activeCameraOpts = (el: PartialProps): CameraOptions => {
     bearing: el.activeBearing ?? undefined,
   });
 };
-const shouldAnimate = (el: PartialProps): boolean => {
+const shouldAnimate = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   return !!(
     typeof el.camAnimation === "string" ||
     el.camAnimationDuration ||
@@ -90,7 +95,9 @@ const shouldAnimate = (el: PartialProps): boolean => {
     el.camAnimationEssential
   );
 };
-const animateCameraOpts = (el: PartialProps): AnimationOptions => {
+const animateCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): AnimationOptions => {
   return deleteUndefined({
     // even if cam-animate="", will animate default
     animate: shouldAnimate(el),
@@ -102,7 +109,7 @@ const animateCameraOpts = (el: PartialProps): AnimationOptions => {
     essential: el.camAnimationEssential || undefined,
   });
 };
-const checkMapMoved = (el: PartialProps): boolean => {
+const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   if (!el.mapInstance) return false;
   const opts = centerCameraOpts(el);
   const camCoords = el.mapInstance?.getCenter();
@@ -120,7 +127,7 @@ const checkMapMoved = (el: PartialProps): boolean => {
 };
 
 MapboxView.onConstructed((el) => ({
-  mousedownCb: (e) => {
+  mousedownCb: (e: MapTouchEvent) => {
     return (
       !el.isDragging && {
         timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),

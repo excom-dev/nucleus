@@ -108,7 +108,9 @@ export const DataTable = Nucleus({
     const csv = [];
     for (let i = 0; i < rows.length; i++) {
       const row = [],
-        cols = rows[i].querySelectorAll("data-td, data-th");
+        cols = rows[i].querySelectorAll(
+          "data-td, data-th"
+        ) as NodeListOf<HTMLElement> | null;
       for (let j = 0; j < cols.length; j++) {
         // Clean innertext to remove multiple spaces and jumpline (break csv)
         let data = cols[j].innerText

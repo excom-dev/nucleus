@@ -148,9 +148,13 @@ function activeCb({ isLoading }) {
 function inactiveCb(el) {
   const children = getChildren(el).otherChildren;
   if (children?.length) {
-    Transition.queue("unrender", () => {
-      el.renderChildren([]);
-    });
+    Transition.queue(
+      "unrender",
+      () => {
+        el.renderChildren([]);
+      },
+      { skipTransition: el.noTransition }
+    );
   }
   if (el.templatePromise) {
     el.templatePromise.reject("CANCELLED");

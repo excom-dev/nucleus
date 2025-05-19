@@ -55,8 +55,8 @@ export type SetEventListenerEntry<Fn = EventListener> = [
   AddEventListenerOptions?
 ];
 
-export type NCustomEventInit<CE> = CustomEventInit & {
-  target?: CE;
+export type NCustomEventInit<CE = HTMLElement> = CustomEventInit & {
+  target?: CE | HTMLElement;
 };
 
 export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
