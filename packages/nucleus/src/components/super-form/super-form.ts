@@ -32,7 +32,7 @@ export const SuperForm = wrapFetchElement(
 
       // internal state
       fetchArgs: "object",
-      responsePromise: "object",
+      fetchPromise: "object",
     },
     mirror: {
       tag: "form",
@@ -103,7 +103,7 @@ function submit() {
 //       [loading]
 //       ![success]
 //       ![error]
-//       [responsePromise]
+//       [fetchPromise]
 //           (response)
 //               (success)
 //                   [success]

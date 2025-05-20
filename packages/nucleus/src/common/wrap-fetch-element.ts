@@ -1,145 +1,96 @@
 import { headersToEntries, superFetch } from "./index";
-import type { NEvent, Nucleus } from "../nucleus";
+import type { Nucleus } from "../nucleus";
 type N = ReturnType<typeof Nucleus>;
 
-const triggerSubmit = (event: NEvent<any>) => ({
-  emit: [event.currentTarget?.localName + "-submit"],
-});
-
-export const wrapFetchElement = <T>(_element: T): T => {
-  const element = _element as N;
-  element
+export const wrapFetchElement = <T>(_nElementClass: T): T => {
+  const nElementClass = _nElementClass as N;
+  const tagName = nElementClass.config.tag;
+  nElementClass
     .onConstructed((element) => ({
       cancelRequest: () => ({
-        returns: element.responsePromise?.cancel?.() || false,
+        // these properties are the necessary ones for every
+        // use case of cancelling a request. Cannot put other
+        // state props like `isSuccess` in here, since those
+        // depend on the use case. E.g. cancelling a req
+        // when making a new one should not see `isLoading`
+        // turned off, but disconnecting the element should.
+        returns: element.fetchPromise?.cancel?.() || false,
+        emit: [`${tagName}-cancelled`],
+        fetchPromise: null,
       }),
     }))
-    .onPropChanged("eventsSubmit", ({ eventsSubmit }, { oldValue }) => ({
-      ...(oldValue?.length
-        ? {
-            removeListeners: oldValue.map((eventName) => [
-              eventName,
-              triggerSubmit,
-            ]),
-          }
-        : {}),
-      ...(eventsSubmit?.length
-        ? {
-            addListeners: eventsSubmit.map((eventName) => [
-              eventName,
-              triggerSubmit,
-            ]),
-          }
-        : {}),
-    }))
-    .onEventDefault(`${element.config.tag}-loading`, ({ detail }) => ({
-      isLoading: true,
-      isSuccess: false,
-      isError: false,
-      fetchArgs: detail,
-    }))
-    .onPropSet(
-      ["isLoading", "action", "fetchArgs"],
-      ({ isLoading, action, fetchArgs, responsePromise }) =>
-        // TODO: still need to consider scenario where request is changed and need to abort previous request
-        // Currently, if a new request is made before the previous one is resolved, the new one will be ignored
-        isLoading &&
-        action &&
-        fetchArgs && [
-          responsePromise ? { cancelRequest: [] } : {},
+    .onEventDefault(
+      `${tagName}-submit`,
+      ({ target, detail }) =>
+        detail.length === 2 && [
+          target.fetchPromise ? { cancelRequest: [] } : {},
           {
-            responsePromise: superFetch(action, {
-              ...fetchArgs,
-              ...(fetchArgs.body && { body: JSON.stringify(fetchArgs.body) }),
+            fetchPromise: superFetch(detail[0], {
+              ...detail[1],
+              ...(detail[1].body
+                ? { body: JSON.stringify(detail[1].body) }
+                : {}),
             }),
+            isLoading: true,
+            isSuccess: false,
+            isError: false,
           },
         ]
     )
     .onDisconnected(() => ({
       cancelRequest: [],
+      isLoading: false,
+      isSuccess: false,
+      isError: false,
     }))
-    .onPropSet("responsePromise", async ({ responsePromise }) => {
+    .onPropSet("fetchPromise", async ({ fetchPromise }) => {
+      let responseData;
       try {
-        const response = await (responsePromise as Promise<Response>);
+        const response = await (fetchPromise as Promise<Response>);
+        responseData = {
+          bodyUsed: response.bodyUsed,
+          headers: headersToEntries(response.headers),
+          ok: response.ok,
+          redirected: response.redirected,
+          status: response.status,
+          statusText: response.statusText,
+          type: response.type,
+          url: response.url,
+          body: response.headers
+            .get("content-type")
+            ?.includes("application/json")
+            ? await response.json()
+            : await response.text(),
+        };
+        if (response.status >= 400) {
+          throw new Error("Reponse error code: " + response.status);
+        }
         return {
-          emit: [`${element.config.tag}-response`, { detail: response }],
-          responsePromise: null,
-          fetchArgs: null,
+          emit: [`${tagName}-success`, { detail: response }],
+          isLoading: false,
+          isSuccess: true,
+          isError: false,
+          data: responseData,
+          fetchPromise: null,
         };
       } catch (error) {
-        return {
-          emit: [
-            `${element.config.tag}-error`,
-            { detail: { message: error.message, stack: error.stack } },
-          ],
-          responsePromise: null,
-          fetchArgs: null,
-        };
-      }
-    })
-    .onEventDefault(
-      `${element.config.tag}-response`,
-      async ({ target, detail }) => {
-        try {
-          const didRequestFail = detail.status >= 400;
-          const eventInit = {
-            detail: {
-              bodyUsed: detail.bodyUsed,
-              headers: headersToEntries(detail.headers),
-              ok: detail.ok,
-              redirected: detail.redirected,
-              status: detail.status,
-              statusText: detail.statusText,
-              type: detail.type,
-              url: detail.url,
-              body: detail.headers
-                .get("content-type")
-                ?.includes("application/json")
-                ? await detail.json()
-                : await detail.text(),
-            },
+        if (error?.name !== "AbortError") {
+          // if error response exists, set that as error data
+          // if not, it's a programmatic error, and set as that
+          const errorDetail = responseData || {
+            detail: { message: error.message, stack: error.stack },
           };
+          console.error(`Element error: ${tagName} - `, error);
           return {
-            emits: [
-              [
-                didRequestFail
-                  ? `${element.config.tag}-error`
-                  : `${element.config.tag}-success`,
-                eventInit,
-              ],
-              ...(!didRequestFail && target.emitsSuccess?.length
-                ? target.emitsSuccess.map((eventName) => [eventName, eventInit])
-                : []),
-              ...(didRequestFail && target.emitsError?.length
-                ? target.emitsError.map((eventName) => [eventName, eventInit])
-                : []),
-            ],
-          };
-        } catch (error) {
-          return {
-            emit: [
-              `${element.config.tag}-error`,
-              { detail: { message: error.message, stack: error.stack } },
-            ],
+            emit: [`${tagName}-error`, errorDetail],
+            isLoading: false,
+            isSuccess: false,
+            isError: true,
+            data: errorDetail,
+            fetchPromise: null,
           };
         }
       }
-    )
-    .onEventDefault(`${element.config.tag}-success`, ({ detail }) => {
-      return {
-        isLoading: false,
-        isSuccess: true,
-        isError: false,
-        data: detail,
-      };
-    })
-    .onEventDefault(`${element.config.tag}-error`, ({ detail }) => {
-      return {
-        isLoading: false,
-        isSuccess: false,
-        isError: true,
-        data: detail,
-      };
     });
-  return element;
+  return nElementClass;
 };

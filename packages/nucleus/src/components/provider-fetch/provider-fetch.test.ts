@@ -64,8 +64,9 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.success as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    providerFetch.setAttribute("action", "/api/test");
-    await waitForEvent(providerFetch, "provider-fetch-loading");
+    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+      providerFetch.setAttribute("action", "/api/test");
+    });
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
       expect.objectContaining({
@@ -86,6 +87,10 @@ describe("provider-fetch", () => {
     expect(providerFetch.isError).toBe(false);
     expect(providerFetch.data?.body).toEqual({ foo: "bar" });
     expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // can be retriggered
+    providerFetch.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
+    
     fetchSpy.mockRestore();
   });
 
@@ -95,8 +100,9 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.error as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    providerFetch.setAttribute("action", "/api/test");
-    await waitForEvent(providerFetch, "provider-fetch-loading");
+    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+      providerFetch.setAttribute("action", "/api/test");
+    });
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
       expect.objectContaining({

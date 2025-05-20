@@ -12,7 +12,6 @@ export const ProviderFetch = wrapFetchElement(
       fetchCacheControl: "string",
       fetchRedirect: "string",
       fetchCredentials: "string",
-      eventsSubmit: "tokens",
       cancelRequest: "effector",
 
       // exposed state
@@ -22,47 +21,54 @@ export const ProviderFetch = wrapFetchElement(
       data: "object",
 
       // internal state
-      fetchArgs: "object",
-      responsePromise: "object",
+      fetchPromise: "object",
     },
   })
     .onPropChanged(
       ["action", "isPaused"],
-      ({ action, isPaused, isLoading }) =>
+      ({ action, isPaused }) =>
         action &&
-        !isPaused &&
-        !isLoading && {
-          emit: ["provider-fetch-submit"],
+        !isPaused && {
+          emit: ["provider-fetch-trigger"],
         }
     )
-    .onEventDefault(
-      "provider-fetch-submit",
-      async ({ target, detail = {} }) => ({
+    // structuring this element's event lifecycle like this
+    // allows for firing the trigger event with fetch args
+    // and catching the submit event and modifying the
+    // identically-structured fetch args after their defaults
+    // have already been built
+    .onEvent("provider-fetch-trigger", async (e) => {
+      const { currentTarget, detail } = e;
+      e.stopPropagation();
+      return {
         emit: [
-          "provider-fetch-loading",
+          "provider-fetch-submit",
           {
-            detail: deepMerge(
-              {
-                method: target.method ?? "GET",
-                headers: {
-                  Accept: "application/json",
-                  ...(target.fetchCacheControl && {
-                    "Cache-Control": target.fetchCacheControl,
+            detail: [
+              detail?.[0] || currentTarget.action,
+              deepMerge(
+                {
+                  method: currentTarget.method ?? "GET",
+                  headers: {
+                    Accept: "application/json",
+                    ...(currentTarget.fetchCacheControl && {
+                      "Cache-Control": currentTarget.fetchCacheControl,
+                    }),
+                  },
+                  ...(["follow", "error", "manual"].includes(
+                    currentTarget.fetchRedirect
+                  ) && {
+                    redirect: currentTarget.fetchRedirect,
                   }),
+                  ...(currentTarget.fetchCredentials
+                    ? { credentials: currentTarget.fetchCredentials }
+                    : { credentials: "include" }),
                 },
-                ...(["follow", "error", "manual"].includes(
-                  target.fetchRedirect
-                ) && {
-                  redirect: target.fetchRedirect,
-                }),
-                ...(target.fetchCredentials
-                  ? { credentials: target.fetchCredentials }
-                  : { credentials: "include" }),
-              },
-              detail || {}
-            ),
+                detail?.[1] || {}
+              ),
+            ],
           },
         ],
-      })
-    )
+      };
+    })
 );

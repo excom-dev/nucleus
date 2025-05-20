@@ -171,7 +171,7 @@ describe("super-form", () => {
       .mockImplementation(fetchStubs.success as any);
 
     form.dispatchEvent(new Event("submit", { bubbles: true }));
-    await waitForEvent(superForm, "super-form-loading");
+    await waitForEvent(superForm, "super-form-submit");
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
