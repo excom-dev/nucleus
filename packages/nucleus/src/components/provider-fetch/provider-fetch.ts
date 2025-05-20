@@ -15,8 +15,8 @@ export const ProviderFetch = wrapFetchElement(
       cancelRequest: "effector",
 
       // exposed state
-      isSuccess: "boolean",
       isLoading: "boolean",
+      isSuccess: "boolean",
       isError: "boolean",
       data: "object",
 
@@ -38,8 +38,8 @@ export const ProviderFetch = wrapFetchElement(
     // identically-structured fetch args after their defaults
     // have already been built
     .onEvent("provider-fetch-trigger", async (e) => {
-      const { currentTarget, detail } = e;
       e.stopPropagation();
+      const { currentTarget, detail } = e;
       return {
         emit: [
           "provider-fetch-submit",

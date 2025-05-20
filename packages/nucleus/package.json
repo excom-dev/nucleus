@@ -2,6 +2,9 @@
   "name": "nucleus",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": "22.5.1"
+  },
   "scripts": {
     "dev": "npx vite --host",
     "build": "npx vite build",

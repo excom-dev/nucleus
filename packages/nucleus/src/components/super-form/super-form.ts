@@ -13,16 +13,11 @@ export const SuperForm = wrapFetchElement(
       target: "string",
       autocomplete: "string",
       novalidate: "boolean",
-      cancelRequest: "effector",
       // user-controlled (custom)
       fetchCacheControl: "string",
       fetchRedirect: "string",
       fetchCredentials: "string",
-      submitEvent: "string",
-      nocache: "boolean",
-      eventsSubmit: "tokens",
-      emitsSuccess: "tokens",
-      emitsError: "tokens",
+      cancelRequest: "effector",
 
       // exposed state
       isLoading: "boolean",
@@ -31,7 +26,6 @@ export const SuperForm = wrapFetchElement(
       data: "object",
 
       // internal state
-      fetchArgs: "object",
       fetchPromise: "object",
     },
     mirror: {
@@ -46,71 +40,48 @@ export const SuperForm = wrapFetchElement(
       ],
     },
   })
-    .onPropChanged("submitEvent", ({ submitEvent }, { oldValue }) => ({
-      ...(submitEvent ? { addListener: [submitEvent, submit] } : {}),
-      ...(oldValue ? { removeListener: [oldValue, submit] } : {}),
-    }))
     .onEvent("submit", (e) => {
       e.preventDefault();
-      // should this stopPropagation?
       return {
-        emit: ["super-form-submit"],
+        emit: ["super-form-trigger"],
       };
     })
-    .onEventDefault("super-form-submit", ({ target, detail = {} }) => {
-      const { method, fetchCacheControl, fetchRedirect, fetchCredentials } =
-        target;
-      const json = formToJson(target.mirror);
+    .onEvent("super-form-trigger", (e) => {
+      e.stopPropagation();
+      const { currentTarget, detail = {} } = e;
+      const json = formToJson(currentTarget.mirror);
       return {
         emit: [
-          "super-form-loading",
+          "super-form-submit",
           {
-            detail: deepMerge(
-              {
-                method: method ?? "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  ...(fetchCacheControl && {
-                    "Cache-Control": fetchCacheControl,
+            detail: [
+              detail?.[0] || currentTarget.action,
+              deepMerge(
+                {
+                  method: currentTarget.method ?? "POST",
+                  headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                    ...(currentTarget.fetchCacheControl && {
+                      "Cache-Control": currentTarget.fetchCacheControl,
+                    }),
+                  },
+                  ...(["follow", "error", "manual"].includes(
+                    currentTarget.fetchRedirect
+                  ) && {
+                    redirect: currentTarget.fetchRedirect,
                   }),
+                  ...(currentTarget.fetchCredentials
+                    ? { credentials: currentTarget.fetchCredentials }
+                    : { credentials: "include" }),
+                  body: json,
                 },
-                ...(["follow", "error", "manual"].includes(fetchRedirect) && {
-                  redirect: fetchRedirect,
-                }),
-                ...(fetchCredentials
-                  ? { credentials: fetchCredentials }
-                  : { credentials: "include" }),
-                body: json,
-              },
-              detail || {}
-            ),
+                detail?.[1] || {}
+              ),
+            ],
           },
         ],
       };
     })
 );
-function submit() {
-  return {
-    mirror: {
-      submit: [] as [],
-    },
-  };
-}
 
-// Control flow - (event), [attribute]
-// (submit)
-//   (loading)
-//       [loading]
-//       ![success]
-//       ![error]
-//       [fetchPromise]
-//           (response)
-//               (success)
-//                   [success]
-//                   ![loading]
-//               (error)
-//                   [error]
-//                   ![loading]
-//            (error)
-//                [error]
-//                ![loading]

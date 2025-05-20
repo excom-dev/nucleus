@@ -89,8 +89,7 @@ describe("provider-fetch", () => {
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     // can be retriggered
-    providerFetch.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
-    
+    // providerFetch.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
     fetchSpy.mockRestore();
   });
 

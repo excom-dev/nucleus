@@ -170,8 +170,9 @@ describe("super-form", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
 
-    form.dispatchEvent(new Event("submit", { bubbles: true }));
-    await waitForEvent(superForm, "super-form-submit");
+    await waitForEvent(superForm, "super-form-submit", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }))
+    });
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
@@ -182,6 +183,7 @@ describe("super-form", () => {
         method: "PUT",
         credentials: "include",
         headers: {
+          "Accept": "application/json",
           "Content-Type": "application/json",
         },
       })
