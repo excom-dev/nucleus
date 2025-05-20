@@ -7,6 +7,7 @@ import {
   HttpLink,
   from,
 } from "@apollo/client/core";
+import { superFetch } from "../../common";
 import { onError } from "@apollo/client/link/error";
 import * as _queries from "../../pages/api/graphql/queries/index";
 
@@ -39,7 +40,7 @@ const customFetch = (uri: string, options: RequestInit) => {
 
   const returnApiUrl = apiUrl.concat(uri);
   // const body = options.body.replace(/\n|\\n/g, '')
-  return fetch(returnApiUrl, { mode: "cors", ...options });
+  return superFetch(returnApiUrl, { mode: "cors", ...options });
 };
 
 const client = new ApolloClient({
@@ -101,14 +102,14 @@ export const ProviderGql = Nucleus({
         loading: false,
         response: data,
         success: true,
-        emit: ["success"]
+        emit: ["success"],
       };
     } catch (e: any) {
       return {
         error: e.message,
         loading: false,
         success: false,
-        emit: ["error"]
+        emit: ["error"],
       };
     }
   });

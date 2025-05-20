@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { urlMatchesHref, stripTrailingSlash } from "./utils";
+import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 if (!document.startViewTransition) {
@@ -105,10 +106,12 @@ describe("spa-route / spa-a", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
 
+    // load route A
     expect(Transition.firstLoad).toBe(true);
     expect(spaRouteA.children.length).toBe(0);
     spaAA.dispatchEvent(new Event("click"));
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(spaRouteA, "quark-render");
+    // wait 10 ms
     expect(mockListener).toHaveBeenCalled();
     expect(Transition.firstLoad).toBe(false);
     expect(spaRouteA.isLoading).toBe(false);
@@ -123,15 +126,15 @@ describe("spa-route / spa-a", () => {
     expect(spaAB.isActive).toBe(false);
     expect(spaABack.isActive).toBe(false);
 
-    // switch to route 2
+    // switch to route B
     spaAB.dispatchEvent(new Event("click"));
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(spaRouteB, "spa-route-forward");
     expect(spaRouteB.isLoading).toBe(true);
     expect(spaRouteB.isSuccess).toBe(false);
     expect(spaRouteB.isError).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledWith("/b");
+    expect(fetchSpy).toHaveBeenCalledWith("/b", expect.any(Object));
     // check that transition manager was called with "render"
-    await new Promise((r) => setTimeout(r, 5));
+    await waitForEvent(spaRouteB, "quark-render");
     expect(Transition.queue?.mock?.calls?.[0]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[1]?.[0]).toBe("render");
     expect(spaRouteB.isLoading).toBe(false);
@@ -146,10 +149,10 @@ describe("spa-route / spa-a", () => {
 
     // go back
     spaABack.dispatchEvent(new Event("click"));
-    // this two line needed to properly simulate back navigation within router
+    // this line needed to properly simulate back navigation within router
     window.dispatchEvent(new Event("popstate"));
-
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(spaRouteA, "quark-render");
+    
     expect(Transition.queue?.mock?.calls?.[2]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[3]?.[0]).toBe("render");
     expect(spaRouteA.isSuccess).toBe(true);
@@ -166,7 +169,7 @@ describe("spa-route / spa-a", () => {
     // disable route B
     spaRouteB.isDisabled = true;
     spaAB.dispatchEvent(new Event("click"));
-    await new Promise((r) => setTimeout(r, 1));
+    await new Promise((r) => setTimeout(r, 10));
     expect(Transition.queue?.mock?.calls?.[4]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe(undefined);
     expect(spaRouteA.isSuccess).toBe(false);
@@ -180,7 +183,7 @@ describe("spa-route / spa-a", () => {
 
     // enable route B
     spaRouteB.isDisabled = false;
-    await new Promise((r) => setTimeout(r, 5));
+    await waitForEvent(spaRouteB, "quark-render");
     expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe("render");
     expect(Transition.queue?.mock?.calls?.[6]?.[0]).toBe(undefined);
     expect(spaRouteB.isLoading).toBe(false);
@@ -190,6 +193,13 @@ describe("spa-route / spa-a", () => {
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
     expect(spaABack.isActive).toBe(false);
+
+    // test cancellation
+    // vi.spyOn(spaRouteB, "cancelRequest");
+    // spaAA.dispatchEvent(new Event("click"));
+    // spaAB.dispatchEvent(new Event("click"));
+    // spaAA.dispatchEvent(new Event("click"));
+    // expect(spaRouteB.cancelRequest).toHaveBeenCalled();
   });
 });
 

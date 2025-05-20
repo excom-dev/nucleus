@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 const fetchStubs = {
@@ -64,7 +65,7 @@ describe("provider-fetch", () => {
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
     providerFetch.setAttribute("action", "/api/test");
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(providerFetch, "provider-fetch-loading");
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
       expect.objectContaining({
@@ -79,7 +80,7 @@ describe("provider-fetch", () => {
     expect(providerFetch.isError).toBe(false);
     expect(providerFetch.data).toEqual(undefined);
     // wait for fetch to resolve
-    await new Promise((r) => setTimeout(r, 3));
+    await waitForEvent(providerFetch, "provider-fetch-success");
     expect(providerFetch.isLoading).toBe(false);
     expect(providerFetch.isSuccess).toBe(true);
     expect(providerFetch.isError).toBe(false);
@@ -95,7 +96,7 @@ describe("provider-fetch", () => {
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
     providerFetch.setAttribute("action", "/api/test");
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(providerFetch, "provider-fetch-loading");
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
       expect.objectContaining({
@@ -110,7 +111,7 @@ describe("provider-fetch", () => {
     expect(providerFetch.isError).toBe(false);
     expect(providerFetch.data).toEqual(undefined);
     // wait for fetch to resolve
-    await new Promise((r) => setTimeout(r, 3));
+    await waitForEvent(providerFetch, "provider-fetch-error");
     expect(providerFetch.isLoading).toBe(false);
     expect(providerFetch.isSuccess).toBe(false);
     expect(providerFetch.isError).toBe(true);

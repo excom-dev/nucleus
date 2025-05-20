@@ -13,6 +13,7 @@ export const SuperForm = wrapFetchElement(
       target: "string",
       autocomplete: "string",
       novalidate: "boolean",
+      cancelRequest: "effector",
       // user-controlled (custom)
       fetchCacheControl: "string",
       fetchRedirect: "string",

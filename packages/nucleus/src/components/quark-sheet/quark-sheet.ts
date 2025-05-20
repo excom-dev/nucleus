@@ -10,7 +10,7 @@ export const QuarkSheet = Nucleus({
     fetchedDefaultModule: "object",
     fetchedSrc: {
       type: "string",
-      // is far to lengthy to be an attr
+      // is far too lengthy to be an attr
       attr: false,
     },
     quarkArgs: "object",

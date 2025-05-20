@@ -33,10 +33,10 @@ export const SpaRoute = wrapTemplateElement(
       router: "object",
       transitionManager: "object",
       renderChildren: "effector",
+      cancelRequest: "effector",
     },
   })
 )
-  // @ts-ignore
   .onConstructed((element) => ({
     router,
     transitionManager: Transition,
@@ -47,23 +47,19 @@ export const SpaRoute = wrapTemplateElement(
           : null,
         wentBack: match ? back : false,
         emit: !element.isDisabled &&
-          match && [back ? "navigated-back" : "navigated-forward"],
+          match && [back ? "spa-route-back" : "spa-route-forward"],
       };
     },
   }))
   .onPropSet(
     "routeHref",
-    ({ routeHref, routeChanged, templateRef, preserveSlash, children }) => {
+    ({ routeHref, routeChanged, preserveSlash }) => {
       router.on(
         preserveSlash ? routeHref : stripTrailingSlash(routeHref),
         routeChanged!
       );
       // force listener to run. This is necessary for routes that are registered asynchronously
       runRoutes();
-      return (
-        !templateRef &&
-        children?.[0]?.localName !== "template" && { templateRef: routeHref }
-      );
     }
   )
   .onPropUnset("routeHref", ({ routeChanged }, { oldValue }) => {
@@ -157,7 +153,7 @@ function inactiveCb(el) {
     );
   }
   if (el.templatePromise) {
-    el.templatePromise.reject("CANCELLED");
+    el.cancelRequest();
   } else {
     return {
       isSuccess: false,

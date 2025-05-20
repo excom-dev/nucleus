@@ -1,4 +1,4 @@
-import { headersToEntries } from "./index";
+import { headersToEntries, superFetch } from "./index";
 import type { NEvent, Nucleus } from "../nucleus";
 type N = ReturnType<typeof Nucleus>;
 
@@ -9,6 +9,11 @@ const triggerSubmit = (event: NEvent<any>) => ({
 export const wrapFetchElement = <T>(_element: T): T => {
   const element = _element as N;
   element
+    .onConstructed((element) => ({
+      cancelRequest: () => ({
+        returns: element.responsePromise?.cancel?.() || false,
+      }),
+    }))
     .onPropChanged("eventsSubmit", ({ eventsSubmit }, { oldValue }) => ({
       ...(oldValue?.length
         ? {
@@ -40,14 +45,19 @@ export const wrapFetchElement = <T>(_element: T): T => {
         // Currently, if a new request is made before the previous one is resolved, the new one will be ignored
         isLoading &&
         action &&
-        fetchArgs &&
-        !responsePromise && {
-          responsePromise: fetch(action, {
-            ...fetchArgs,
-            ...(fetchArgs.body && { body: JSON.stringify(fetchArgs.body) }),
-          }),
-        }
+        fetchArgs && [
+          responsePromise ? { cancelRequest: [] } : {},
+          {
+            responsePromise: superFetch(action, {
+              ...fetchArgs,
+              ...(fetchArgs.body && { body: JSON.stringify(fetchArgs.body) }),
+            }),
+          },
+        ]
     )
+    .onDisconnected(() => ({
+      cancelRequest: [],
+    }))
     .onPropSet("responsePromise", async ({ responsePromise }) => {
       try {
         const response = await (responsePromise as Promise<Response>);

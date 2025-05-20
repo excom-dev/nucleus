@@ -11,12 +11,22 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         replaceNonTemplateChildren(element, children);
         return children?.length ? { emit: ["quark-render"] } : {};
       },
+      cancelRequest: () => ({
+        returns: element.templatePromise?.cancel?.() || false,
+      }),
+    }))
+    .onDisconnected(() => ({
+      cancelRequest: [],
     }))
     .onPropSet("isLoading", async (element) => {
-      const { templateRef } = element;
+      const { templateRef, routeHref, children } = element;
       return {
         templatePromise: resolveTemplate(
-          templateRef || ":scope > template",
+          templateRef
+            ? templateRef
+            : children?.[0]?.localName === "template"
+            ? ":scope > template"
+            : routeHref,
           templateRef ? undefined : element
         ),
       };
@@ -38,7 +48,7 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         };
       } catch (e: any) {
         console.error(e);
-        if (e?.message === "CANCELLED") {
+        if (e?.name === "AbortError") {
           return {
             isError: false,
             isLoading: false,

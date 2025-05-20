@@ -1,5 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
+import { replaceNonTemplateChildren, getChildren } from "../../common";
 
 type TDataThElement = typeof DataTh.Element;
 
@@ -71,8 +72,9 @@ export const DataTable = Nucleus({
       activeDataTh
     );
     // Problem right now is that because data-table isn't a native <table> element, the dome doesn't render a <tbody> element.
-    if (dataTbody?.children?.length && type) {
-      const trs = [...dataTbody.children];
+    const children = getChildren(dataTbody).otherChildren;
+    if (children?.length && type) {
+      const trs = [...children];
       const sortFn = SORTER_MAP[sortBy][type];
       // If needed, consider not resorting the elements, but just using css `order` property
       const resortedTrs = trs.sort((a, b) => {
@@ -91,12 +93,10 @@ export const DataTable = Nucleus({
       };
     }
   })
-  .onEventDefault("data-table-render", ({ detail }) => ({
-    dataTbody: {
-      replaceChildren: detail,
-    },
-  }))
-  .onEvent("data-table-filter", ({ detail }) => ({
+  .onEventDefault("data-table-render", ({ target, detail }) => {
+    replaceNonTemplateChildren(target.dataTbody, detail);
+  })
+  .onEventDefault("data-table-filter", ({ detail }) => ({
     filterValue: detail.value || null,
     isFilterCaseSensitive: detail.value ? detail.caseSensitive : null,
   }))

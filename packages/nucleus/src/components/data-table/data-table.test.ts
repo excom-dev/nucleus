@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 describe("data-table", () => {
@@ -37,6 +38,9 @@ describe("data-table", () => {
     const johnTr = dataTrs[0];
     const janeTr = dataTrs[1];
     expect(ths[0].sortBy).toBe("desc");
+    await waitForEvent(table, "data-table-render");
+    expect(dataTbody.firstElementChild).toBe(johnTr);
+    expect(dataTbody.lastElementChild).toBe(janeTr);
     // Sort by name asc, by clicking the header
     ths[0].dispatchEvent(
       new CustomEvent("click", {
@@ -44,6 +48,7 @@ describe("data-table", () => {
       })
     );
     expect(ths[0].sortBy).toBe("asc");
+    await waitForEvent(table, "data-table-render");
     expect(dataTbody.firstElementChild).toBe(janeTr);
     expect(dataTbody.lastElementChild).toBe(johnTr);
 
@@ -54,6 +59,7 @@ describe("data-table", () => {
       })
     );
     expect(ths[1].sortBy).toBe("asc");
+    await waitForEvent(table, "data-table-render");
     expect(dataTbody.firstElementChild).toBe(janeTr);
     expect(dataTbody.lastElementChild).toBe(johnTr);
 
@@ -64,6 +70,7 @@ describe("data-table", () => {
       })
     );
     expect(ths[1].sortBy).toBe("desc");
+    await waitForEvent(table, "data-table-render");
     expect(dataTbody.firstElementChild).toBe(johnTr);
     expect(dataTbody.lastElementChild).toBe(janeTr);
 
@@ -74,6 +81,7 @@ describe("data-table", () => {
       })
     );
     expect(ths[2].sortBy).toBe("asc");
+    await waitForEvent(table, "data-table-render");
     expect(dataTbody.firstElementChild).toBe(janeTr);
     expect(dataTbody.lastElementChild).toBe(johnTr);
     // sort by birthday desc
@@ -83,6 +91,7 @@ describe("data-table", () => {
       })
     );
     expect(ths[2].sortBy).toBe("desc");
+    await waitForEvent(table, "data-table-render");
     expect(dataTbody.firstElementChild).toBe(johnTr);
     expect(dataTbody.lastElementChild).toBe(janeTr);
   });
@@ -133,11 +142,13 @@ describe("data-table", () => {
 
     input.value = "Jane";
     checkbox.checked = true;
-    input.dispatchEvent(
-      new CustomEvent("input", {
-        bubbles: true,
-      })
-    );
+    await waitForEvent(dataTable, "data-table-filter", () => {
+      input.dispatchEvent(
+        new CustomEvent("input", {
+          bubbles: true,
+        })
+      );
+    });
     // @ts-ignore
     expect(johnTr.hidden).toBe(true);
     // @ts-ignore

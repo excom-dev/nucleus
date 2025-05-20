@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
+import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 const mockResponse = {
@@ -43,9 +44,8 @@ describe("provider-geolocation", () => {
     expect(providerGeolocation.geoPromise).not.toBe(undefined);
     expect(providerGeolocation.isRequesting).toBe(true);
 
-    await providerGeolocation.geoPromise;
-    // wait 1 ms
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await waitForEvent(providerGeolocation, "provider-geolocation-success");
+
     expect(providerGeolocation.isRequesting).toBe(false);
     expect(providerGeolocation.isSuccess).toBe(true);
     expect(providerGeolocation.isError).toBe(false);

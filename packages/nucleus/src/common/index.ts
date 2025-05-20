@@ -36,16 +36,25 @@ export const getChildren = (element: Element) => {
 // if none are provided, it will remove all children
 // if a <template> is the first existing child, it will not
 // be removed or replaced
+// TODO optimize this function. Very heavy.
 export const replaceNonTemplateChildren = (
   element: Element,
   newChildren: Node[] = []
 ) => {
-  const { otherChildren } = getChildren(element);
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
+      // have to call getChildren every iteration since the order is
+      // being actively rearranged
+      const { otherChildren } = getChildren(element);
       const oldChild = otherChildren[index];
       if (oldChild) {
         if (oldChild !== newChild) {
+          if (
+            newChild.parentElement === element &&
+            newChild instanceof HTMLElement
+          ) {
+            newChild.replaceWith(document.createElement("div"));
+          }
           oldChild.replaceWith(newChild);
         }
         // if new child is same as old child, do nothing
@@ -53,6 +62,7 @@ export const replaceNonTemplateChildren = (
         element.appendChild(newChild);
       }
     });
+    const { otherChildren } = getChildren(element);
     if (newChildren.length < otherChildren.length) {
       // remove remaining old children
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
@@ -60,6 +70,7 @@ export const replaceNonTemplateChildren = (
       });
     }
   } else {
+    const { otherChildren } = getChildren(element);
     otherChildren.forEach((oldChild) => {
       oldChild.remove();
     });
@@ -67,7 +78,7 @@ export const replaceNonTemplateChildren = (
 };
 
 const fetchResource = async (url: string) => {
-  const res = await fetch(url);
+  const res = await superFetch(url);
   const text = await res.text();
   return text;
 };
@@ -91,6 +102,9 @@ export const resolveResource = async (resourceId: string) => {
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(resourceId)) {
     if (!RESOURCES[resourceId]) {
       RESOURCES[resourceId] = fetchResource(resourceId);
+      RESOURCES[resourceId].catch(() => {
+        delete RESOURCES[resourceId];
+      });
     }
     return RESOURCES[resourceId];
   } else {
@@ -214,7 +228,7 @@ export const resolveModuleReference = async (ref: string) =>
   await import(pathJoin([window.location.origin, ref]));
 
 export const resolveSrcReference = async (ref: string) =>
-  await (await fetch(ref)).text();
+  await (await superFetch(ref)).text();
 
 let injectedStyles = false;
 
@@ -359,3 +373,27 @@ export const wait = (ms: number = 0) =>
       resolve(true);
     }, ms);
   });
+
+export type CancellablePromise<T> = T & {
+  cancel: () => boolean;
+  isCancelled: boolean;
+};
+export function superFetch(url: string, init: RequestInit = {}) {
+  const abortController = new AbortController();
+  const _resPromise = fetch(url, { ...init, signal: abortController.signal });
+  const resPromise = _resPromise as any as CancellablePromise<
+    typeof _resPromise
+  >;
+  // TODO monkeypatching bad
+  resPromise.isCancelled = false;
+  resPromise.cancel = () => {
+    if (abortController.signal.aborted) {
+      return false;
+    } else {
+      abortController.abort();
+      resPromise.isCancelled = true;
+      return true;
+    }
+  };
+  return resPromise;
+}

@@ -2,12 +2,20 @@ import { Nucleus } from "../../nucleus";
 
 let promise;
 
-function makeRequest({ refresh, mockCoords }: { refresh?: boolean, mockCoords?: string[] } = {}) {
+function makeRequest({
+  refresh,
+  mockCoords,
+}: { refresh?: boolean; mockCoords?: string[] } = {}) {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {
         if (mockCoords?.length === 2) {
-          resolve({ coords: { longitude: Number(mockCoords[0]), latitude: Number(mockCoords[1]) } });
+          resolve({
+            coords: {
+              longitude: Number(mockCoords[0]),
+              latitude: Number(mockCoords[1]),
+            },
+          });
         } else {
           navigator.geolocation.getCurrentPosition((location) => {
             resolve(location);
@@ -46,24 +54,43 @@ export const ProviderGeolocation = Nucleus({
     isRequesting: true,
   }))
   .onEvent("provider-geolocation-request", ({ currentTarget }) => ({
-    geoPromise: makeRequest({ refresh: true, mockCoords: currentTarget.mockCoords }),
+    geoPromise: makeRequest({
+      refresh: true,
+      mockCoords: currentTarget.mockCoords,
+    }),
     isRequesting: true,
   }))
   .onPropSet("geoPromise", async ({ geoPromise }) => {
     try {
       const geoData = await geoPromise;
       return {
-        data: geoData,
-        isRequesting: false,
-        isSuccess: true,
-        isError: false,
+        emit: [
+          "provider-geolocation-success",
+          {
+            detail: geoData,
+          },
+        ],
       };
     } catch (error) {
       return {
-        data: error,
-        isRequesting: false,
-        isSuccess: false,
-        isError: true,
+        emit: [
+          "provider-geolocation-error",
+          {
+            detail: error,
+          },
+        ],
       };
     }
-  });
+  })
+  .onEventDefault("provider-geolocation-success", ({ detail }) => ({
+    data: detail,
+    isRequesting: false,
+    isSuccess: true,
+    isError: false,
+  }))
+  .onEventDefault("provider-geolocation-error", ({ detail }) => ({
+    data: detail,
+    isRequesting: false,
+    isSuccess: false,
+    isError: true,
+  }));

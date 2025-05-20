@@ -26,7 +26,7 @@ describe("action-sheet", () => {
     expect(actionSheet.isOpen).to.be.false;
     actionSheet.dispatchEvent(new CustomEvent("action-sheet-open"));
     expect(actionSheet.isOpen).to.be.true;
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 100));
     expect(actionSheet.isOpen).to.be.false;
   });
 

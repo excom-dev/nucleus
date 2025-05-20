@@ -13,6 +13,7 @@ export const ProviderFetch = wrapFetchElement(
       fetchRedirect: "string",
       fetchCredentials: "string",
       eventsSubmit: "tokens",
+      cancelRequest: "effector",
 
       // exposed state
       isSuccess: "boolean",
