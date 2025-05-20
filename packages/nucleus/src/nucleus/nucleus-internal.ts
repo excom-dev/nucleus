@@ -343,12 +343,19 @@ export default class NucleusInternal {
     name: string,
     propConfig: PropConfig = this.subClass.getPropConfig({ prop: name })
   ) {
-    if (propConfig.attr) {
-      const attrName = propConfig.attr;
+    // this is a half-perf optimization
+    // if the attr is in observedAttributes, we store
+    // it in props object (in attributeChangedCallback)
+    // and can therefore pull the value directly from there
+    // If it's not, we parse it from the attribute
+    // TODO determine if it's faster to have all attrs notify
+    // and read them all from props
+    if (this.props.hasOwnProperty(name) || !propConfig.attr) {
+      return this.props[name];
+    } else {
+      const attrName = propConfig.attr as string;
       const attr = this.element.getAttribute(attrName);
       return attrToProp(attr, propConfig.type);
-    } else {
-      return this.props[name];
     }
   }
   setProp(
