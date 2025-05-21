@@ -28,9 +28,10 @@ const CONFIG = {
     pinRotationAlignment: "string",
     pinPitchAlignment: "string",
     pinOccludedOpacity: "number",
-    panEvents: "tokens",
+    focusEvents: "tokens",
     panBoundaries: "tokens",
     panToMarker: "effector",
+    handleMarkerClick: "effector",
   },
 } as const;
 type TMapboxgl = typeof mapboxgl;
@@ -80,15 +81,15 @@ MapboxViewMarker.onConstructed((el) => ({
           emit: ["mapbox-view-reactive"],
         },
       },
-      { emit: ["mapbox-view-marker-click"] },
       {
-        broadcast: [
-          "mapbox-view-marker-selected",
-          { detail: { selectedElement: el } },
-        ],
+        emit: ["mapbox-view-marker-focus"],
       },
     ];
   },
+  handleMarkerClick: () => [
+    { panToMarker: [] },
+    { emit: ["mapbox-view-marker-interacted"] },
+  ],
 }))
   .onConnected((el) => {
     const mapElement = selectRef(
@@ -153,16 +154,15 @@ MapboxViewMarker.onConstructed((el) => ({
     }
   )
   .onPropChanged(
-    ["markerElement", "panEvents"],
-    ({ markerElement, panToMarker, panEvents }, { name, oldVal }) => {
+    ["markerElement", "focusEvents"],
+    ({ markerElement, handleMarkerClick, focusEvents }, { name, oldValue }) => {
       if (markerElement) {
         return {
           markerElement: {
             toggleListeners: [
-              ["click", panToMarker, !panEvents.length],
-              ...panEvents.map((k) => [k, panToMarker, true]),
-              ...(name === "panEvents"
-                ? oldVal.map((k) => [k, panToMarker, false])
+              ...focusEvents.map((k) => [k, handleMarkerClick, true]),
+              ...(name === "focusEvents"
+                ? oldValue.map((k) => [k, handleMarkerClick, false])
                 : []),
             ],
           },
@@ -170,16 +170,21 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   )
-  .onEvent("click", () => {
+  .onEvent("mapbox-view-marker-focus-trigger", (e) => {
+    e.stopPropagation();
     return {
       panToMarker: [],
     };
   })
-  .onBroadcast("mapbox-view-marker-selected", (element, e) => {
-    const { selectedElement } = e.detail;
-    if (selectedElement === element) {
-      element.markerElement?.classList.add("is-active");
-    } else {
-      element.markerElement?.classList.remove("is-active");
-    }
+  .onEventDefault("mapbox-view-marker-focus", (e) => {
+    e.target.markerElement?.classList.add("is-active");
+  })
+  .onEvent("mapbox-view-marker-blur-trigger", (e) => {
+    e.stopPropagation();
+    return {
+      emit: ["mapbox-view-marker-blur"],
+    };
+  })
+  .onEventDefault("mapbox-view-marker-blur", (e) => {
+    e.target.markerElement?.classList.remove("is-active");
   });

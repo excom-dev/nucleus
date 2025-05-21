@@ -86,7 +86,7 @@ const fetchResource = async (url: string) => {
 export const selectRef = (scope: Element | Document, _ref: string) => {
   const ref = _ref.trim();
   if (ref === ":previous" && !(scope instanceof Document)) {
-    // TODO determine better long-term solution here, and remove this non-standard ::previous hack.
+    // TODO determine better long-term solution here, and remove this non-standard :previous hack.
     // selecting previous elements using standard CSS selectors doesn't appear compatible with either
     // .querySelector or .closest, since these methods limit the selection scope to either up or down,
     // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
@@ -96,6 +96,10 @@ export const selectRef = (scope: Element | Document, _ref: string) => {
   return (
     ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
   ).querySelector(ref);
+};
+export const selectRef2 = (scope: Element | Document, _ref: string) => {
+  const ref = _ref.trim();
+  return scope.querySelector(ref);
 };
 
 export const resolveResource = async (resourceId: string) => {

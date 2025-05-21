@@ -49,7 +49,8 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
     "isOpen",
     (el) =>
       el.singletonName?.length && {
-        broadcast: ["action-sheet-open", { detail: el }],
+        emit: ["action-sheet-opened"],
+        broadcast: ["action-sheet-opened", { detail: el }],
       }
   )
   .onPropUnset("isOpen", ({ timeoutId }) => {
@@ -57,10 +58,11 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       clearTimeout(timeoutId);
     }
     return {
+      emit: ["action-sheet-closed"],
       timeoutId: null,
     };
   })
-  .onBroadcast("action-sheet-open", (element, { detail }) => {
+  .onBroadcast("action-sheet-opened", (element, { detail }) => {
     if (
       element !== detail &&
       element.singletonName &&

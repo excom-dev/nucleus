@@ -1,5 +1,5 @@
 import { Nucleus } from "../../nucleus";
-import { selectRef } from "../../common";
+import { selectRef2 } from "../../common";
 
 export const EventTrigger = Nucleus({
   tag: "event-trigger",
@@ -16,6 +16,7 @@ export const EventTrigger = Nucleus({
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from event-trigger
     targetRef: "string",
+    selectorScope: "string",
     preventDefault: "boolean",
     stopPropagation: "boolean",
     vibrateMs: "number",
@@ -33,7 +34,12 @@ EventTrigger.onConstructed((element) => ({
           cancelable: !element.notCancelable,
           composed: !element.notComposed,
           target: (element.targetRef
-            ? selectRef(element, element.targetRef)
+            ? selectRef2(
+                element.selectorScope
+                  ? element.closest(element.selectorScope)
+                  : (element.getRootNode() as Document),
+                element.targetRef
+              )
             : element) as HTMLElement,
         },
       ],
