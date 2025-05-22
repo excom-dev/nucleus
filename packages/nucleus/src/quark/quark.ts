@@ -74,7 +74,7 @@ export default class Quark {
     this.id = quarkIdTotal;
     quarkIdTotal++;
     this.host = getQuarkHost(sheetElement.parentElement);
-    const min = getQuarkMin(src)
+    const min = getQuarkMin(src);
     const hash = stringToHash(min);
     // TODO remove q-id hack when @scope is implemented
     const _src = `*:has(>[q-id="${hash}"]){${min}}`;
@@ -164,13 +164,41 @@ export default class Quark {
     this.isRegistered = false;
   }
 
-  watchSubject(
-    selector: string,
+  watchForParentProvision(
+    providerSelector: string,
+    childSelector: string,
     cb: (el: HTMLElement, options: QuarkOptions) => void
   ) {
     const callback = (e: CustomEvent) => {
       const el = e.target as HTMLElement;
-      if (el.matches(selector)) {
+      /* 
+        IMPORTANT: this only works because the quark-sheet sets a unique q-id attribute, which forces this
+        selector to look in the right scope. If q-id is removed in the future in favor of @scope, then
+        this check will also need to check if this.host.contains(el) || el.contains(this.host)
+        Scenario to test:
+        <provider-fetch>
+          <ul q-loop>
+            <li>
+              <quark-sheet q-id="1"></quark-sheet>
+            </li>
+            <li>
+              <quark-sheet q-id="2"></quark-sheet>
+              This watchForParentProvision will match the first `li` if q-id does not exist.
+            </li>
+          </ul>
+        </provider-fetch>
+      */
+      // check if element contains or directly matches child
+      if (
+        el.matches(providerSelector) &&
+        // if provider element contains or is the host element,
+        // then it will contain the child
+        (el.contains(this.host) ||
+          el === this.host ||
+          // if provider element is a child of the host,
+          // ensure it contains the child
+          (this.host.contains(el) && el.querySelector(childSelector)))
+      ) {
         cb(el, this.options);
       }
     };

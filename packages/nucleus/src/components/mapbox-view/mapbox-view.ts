@@ -47,10 +47,11 @@ const CONFIG = {
     isDragging: "boolean",
     clickholdMs: "number",
     emitClickhold: "effector",
-    mousedownCb: "effector",
-    mouseupCb: "effector",
-    dragstartCb: "effector",
-    dragendCb: "effector",
+    holdMousedownCb: "effector",
+    holdMouseupCb: "effector",
+    holdDragstartCb: "effector",
+    holdDragendCb: "effector",
+    mapClickedCb: "effector",
     droppedPin: "object",
   },
 } as const;
@@ -127,27 +128,30 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 };
 
 MapboxView.onConstructed((el) => ({
-  mousedownCb: (e: MapTouchEvent) => {
+  holdMousedownCb: (e: MapTouchEvent) => {
     return (
       !el.isDragging && {
         timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
       }
     );
   },
-  mouseupCb: () => {
+  holdMouseupCb: () => {
     clearTimeout(el.timerId);
   },
-  dragstartCb: () => {
+  holdDragstartCb: () => {
     clearTimeout(el.timerId);
     return {
       isDragging: true,
     };
   },
-  dragendCb: () => {
+  holdDragendCb: () => {
     return {
       isDragging: false,
     };
   },
+  mapClickedCb: (e: MapTouchEvent) => ({
+    broadcast: ["mapbox-view-clicked", { detail: e }],
+  }),
   emitClickhold: (lngLat) => {
     return {
       emit: [
@@ -198,8 +202,9 @@ MapboxView.onConstructed((el) => ({
       };
     }
   })
-  .onPropSet("mapInstance", ({ mapInstance, loadedCallback }) => {
+  .onPropSet("mapInstance", ({ mapInstance, loadedCallback, mapClickedCb }) => {
     mapInstance.on("load", () => loadedCallback());
+    queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
   })
   .onPropSet(
     "centerCoords",
@@ -267,21 +272,21 @@ MapboxView.onConstructed((el) => ({
     ({
       clickholdMs,
       mapInstance,
-      mousedownCb,
-      mouseupCb,
-      dragstartCb,
-      dragendCb,
+      holdMousedownCb,
+      holdMouseupCb,
+      holdDragstartCb,
+      holdDragendCb,
     }) => {
       if (mapInstance) {
-        mapInstance.off("mousedown", mousedownCb);
-        mapInstance.off("mouseup", mouseupCb);
-        mapInstance.off("dragstart", dragstartCb);
-        mapInstance.off("dragend", dragendCb);
+        mapInstance.off("mousedown", holdMousedownCb);
+        mapInstance.off("mouseup", holdMouseupCb);
+        mapInstance.off("dragstart", holdDragstartCb);
+        mapInstance.off("dragend", holdDragendCb);
         if (clickholdMs) {
-          mapInstance.on("mousedown", mousedownCb);
-          mapInstance.on("mouseup", mouseupCb);
-          mapInstance.on("dragstart", dragstartCb);
-          mapInstance.on("dragend", dragendCb);
+          mapInstance.on("mousedown", holdMousedownCb);
+          mapInstance.on("mouseup", holdMouseupCb);
+          mapInstance.on("dragstart", holdDragstartCb);
+          mapInstance.on("dragend", holdDragendCb);
         }
       }
     }

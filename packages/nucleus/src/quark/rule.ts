@@ -8,11 +8,7 @@ import {
 } from "./lexer";
 import { schedulePaint } from "./paint";
 import { FIELD_RESOLVERS } from "./resolvers";
-import type {
-  LexedBlocks,
-  MutationMap,
-  QuarkOptions,
-} from "./types";
+import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
 import type Quark from "./quark";
 import { Variable, Attribute, Listener } from "./properties";
 
@@ -49,11 +45,8 @@ export default class Rule {
     parentSelector?: string;
   }) {
     const _selector = selector.trim();
-    const endSelectorLines = splitCssSelectorOnCommas(_selector)
-    this.selector = buildSelectorLine(
-      endSelectorLines[0],
-      parentSelector
-    );
+    const endSelectorLines = splitCssSelectorOnCommas(_selector);
+    this.selector = buildSelectorLine(endSelectorLines[0], parentSelector);
     endSelectorLines.slice(1).forEach((sel) => {
       new Rule({ quarkInstance, selector: sel, block, parent, parentSelector });
     });
@@ -154,7 +147,7 @@ export default class Rule {
     const finalSelector = this.path.slice(-1)[0];
     const pathAncestors: Array<HTMLElement[] | undefined> = [];
     const newAncestors: Array<HTMLElement> = [];
-    if (this.id === 7) {
+    if (this.id === 19) {
       console.log(
         "Quark: run: START:",
         options.runId,
@@ -170,7 +163,7 @@ export default class Rule {
         this.numberOfRuns++;
         elementsToMutate.add(element);
         addedSelf = true;
-        if (this.id === 7) {
+        if (this.id === 19) {
           if (attr)
             console.log(
               "    Quark: run: ATTR:",
@@ -202,7 +195,7 @@ export default class Rule {
         newAncestors.push(element);
         ranSelector = true;
         // debug
-        if (this.id === 7) {
+        if (this.id === 19) {
           console.log(
             `    Quark: run: ${attr || "TREE:"}`,
             [element],
@@ -224,7 +217,7 @@ export default class Rule {
         }
         ranSelector = true;
         // debug
-        if (this.id === 7) {
+        if (this.id === 19) {
           console.log(
             "    Quark: run: PATH:",
             [element],
@@ -269,21 +262,19 @@ export default class Rule {
               // if matching children were added
               queueNewChildrenMutation();
             } else {
-              if (attr === "VARIABLE") {
-                const pathIndex = this.elementIsInPath(element, "*");
-                if (pathIndex >= 0) {
-                  queuePathChildrenMutation(pathIndex, attr);
-                }
-              } else if (
+              if (
                 !addedSelf &&
                 element.matches(this.selector) &&
-                finalSelector.includes(attr)
+                (attr !== "VARIABLE" ? finalSelector.includes(attr) : true)
               ) {
                 // check if attr-changed-element directly matches the selector. also captures host changes
                 // do not run rule if changed attr is not in finalSelector... this is a perf optimization that may be too aggressive, TBD
                 mutateSelf(attr);
               } else if (!ranSelector) {
-                const pathIndex = this.elementIsInPath(element, attr);
+                const pathIndex = this.elementIsInPath(
+                  element,
+                  attr === "VARIABLE" ? "*" : attr
+                );
                 if (pathIndex >= 0) {
                   // if any attr-changed-element is in selector path
                   // do not run rule if changed attr is not in path... this is a perf optimization that may be too aggressive, TBD
@@ -310,7 +301,7 @@ export default class Rule {
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
         matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
-        if (this.id === 7) {
+        if (this.id === 19) {
           console.log(
             "    Quark: run: SELECTOR:",
             [ancestor],
@@ -330,7 +321,7 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (this.id === 7) {
+    if (this.id === 19) {
       console.log(
         "Quark: run: END:",
         options.runId,
@@ -363,19 +354,20 @@ export default class Rule {
   }
   runProps(element: HTMLElement, options: QuarkOptions) {
     const fp = options.propertiesToRun;
+    const isFirstRun = !Object.keys(element?._q_?.instances || {}).length;
     this.variables.forEach((v) => {
       if (!fp || fp.includes(v)) {
-        v.run(element, options);
+        v.run(element, options, { isFirstRun });
       }
     });
     this.listeners.forEach((l) => {
       if (!fp || fp.includes(l)) {
-        l.run(element, options);
+        l.run(element, options, { isFirstRun });
       }
     });
     this.attributes.forEach((a) => {
       if (!fp || fp.includes(a)) {
-        a.run(element, options);
+        a.run(element, options, { isFirstRun });
       }
     });
   }

@@ -32,6 +32,7 @@ const CONFIG = {
     panBoundaries: "tokens",
     panToMarker: "effector",
     handleMarkerClick: "effector",
+    blurOnMapClick: "boolean",
   },
 } as const;
 type TMapboxgl = typeof mapboxgl;
@@ -86,10 +87,12 @@ MapboxViewMarker.onConstructed((el) => ({
       },
     ];
   },
-  handleMarkerClick: () => [
-    { panToMarker: [] },
-    { emit: ["mapbox-view-marker-interacted"] },
-  ],
+  handleMarkerClick: (e: Event) => {
+    if (el.blurOnMapClick) {
+      e.stopPropagation();
+    }
+    return [{ panToMarker: [] }, { emit: ["mapbox-view-marker-interacted"] }];
+  },
 }))
   .onConnected((el) => {
     const mapElement = selectRef(
@@ -187,4 +190,11 @@ MapboxViewMarker.onConstructed((el) => ({
   })
   .onEventDefault("mapbox-view-marker-blur", (e) => {
     e.target.markerElement?.classList.remove("is-active");
+  })
+  .onBroadcast("mapbox-view-clicked", (el) => {
+    if (el.blurOnMapClick) {
+      return {
+        emit: ["mapbox-view-marker-blur"],
+      };
+    }
   });

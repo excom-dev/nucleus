@@ -29,6 +29,10 @@ export interface QuarkOptions {
   isAsyncRun?: boolean;
 }
 
+export interface PropertyOptions {
+  isFirstRun?: boolean;
+}
+
 export interface QuarkArgs {
   host: HTMLElement;
   sheet: string;
