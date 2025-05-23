@@ -22,6 +22,12 @@ export const DEFAULT_OPTIONS = {
   autoRegister: true,
 };
 
+const EVENT_TO_TRIGGER_MAP = {
+  "quark-render": "childList",
+  "quark-render-self": "NEW_SELF",
+  "quark-provision": "DATA",
+};
+
 let quarkIdTotal = 0;
 export default class Quark {
   id: number;
@@ -40,11 +46,14 @@ export default class Quark {
     this.run(this.ELEMENTS_TO_MATCH);
     this.ELEMENTS_TO_MATCH.clear();
   });
-  childrenChangedListener = (e: CustomEvent) => {
-    this.queueRunRules({
-      element: e.target as HTMLElement,
-      attribute: "childList",
-    });
+  recognizedEventsHandler = (e: CustomEvent) => {
+    const triggerName = EVENT_TO_TRIGGER_MAP[e.type];
+    if (triggerName) {
+      this.queueRunRules({
+        element: e.target as HTMLElement,
+        attribute: triggerName,
+      });
+    }
   };
   queueRunRules = ({
     element,
@@ -138,7 +147,7 @@ export default class Quark {
           this.host,
           this.allAttrs,
           this.queueRunRules,
-          this.childrenChangedListener
+          this.recognizedEventsHandler
         );
         console.log("Quark: initQuark", this.allAttrs);
       }
@@ -154,11 +163,11 @@ export default class Quark {
     if (qi > -1) {
       ALL_QUARKS.splice(qi, 1);
     }
-    unobserve(this.host, this.observer, this.childrenChangedListener);
+    unobserve(this.host, this.observer, this.recognizedEventsHandler);
     this.observer = null;
     const root = this.host.getRootNode();
     this.provisionListeners.forEach((cb) => {
-      root.removeEventListener("nucleus-provision", cb);
+      root.removeEventListener("quark-provision", cb);
     });
     this.provisionListeners = [];
     this.isRegistered = false;
@@ -166,7 +175,7 @@ export default class Quark {
 
   watchForParentProvision(
     providerSelector: string,
-    childSelector: string,
+    ruleSelector: string,
     cb: (el: HTMLElement, options: QuarkOptions) => void
   ) {
     const callback = (e: CustomEvent) => {
@@ -179,10 +188,18 @@ export default class Quark {
         <provider-fetch>
           <ul q-loop>
             <li>
-              <quark-sheet q-id="1"></quark-sheet>
+              <quark-sheet q-id="1">
+                li {
+                  $results: data("provider-fetch")
+                }
+              </quark-sheet>
             </li>
             <li>
-              <quark-sheet q-id="2"></quark-sheet>
+              <quark-sheet q-id="2">
+                li {
+                    $results: data("provider-fetch")
+                }
+              </quark-sheet>
               This watchForParentProvision will match the first `li` if q-id does not exist.
             </li>
           </ul>
@@ -193,16 +210,17 @@ export default class Quark {
         el.matches(providerSelector) &&
         // if provider element contains or is the host element,
         // then it will contain the child
-        (el.contains(this.host) ||
-          el === this.host ||
+        (el === this.host ||
+          el.contains(this.host) ||
           // if provider element is a child of the host,
-          // ensure it contains the child
-          (this.host.contains(el) && el.querySelector(childSelector)))
+          // ensure it matches or contains the rule selector
+          (this.host.contains(el) &&
+            (el.matches(ruleSelector) || el.querySelector(ruleSelector))))
       ) {
         cb(el, this.options);
       }
     };
-    this.host.getRootNode().addEventListener("nucleus-provision", callback);
+    this.host.getRootNode().addEventListener("quark-provision", callback);
     this.provisionListeners.push(callback);
   }
 

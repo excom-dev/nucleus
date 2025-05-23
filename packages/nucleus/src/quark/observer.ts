@@ -19,6 +19,7 @@ export const observe = (
 ) => {
   if (TREE_LISTENER === "EVENT") {
     host.addEventListener("quark-render", eventListener);
+    host.addEventListener("quark-render-self", eventListener);
   }
   const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
     LOGGER.info("dom mutated", mutationRecords);
@@ -83,6 +84,7 @@ export const unobserve = (
   eventListener: EventListener
 ) => {
   host.removeEventListener("quark-render", eventListener);
+  host.removeEventListener("quark-render-self", eventListener);
   observer.disconnect();
 };
 

@@ -225,7 +225,7 @@ export const Nucleus = <
 
   // default prop behavior
   NucleusInternal.onPropSet("data", () => ({
-    emit: ["nucleus-provision"],
+    emit: ["quark-provision"],
   }));
 
   return NucleusInternal as unknown as typeof NucleusType;

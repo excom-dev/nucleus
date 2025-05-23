@@ -40,7 +40,7 @@ export class Property {
         extractDataString(this.value) || this.parent.selector,
         this.parent.selector,
         (el, options) => {
-          this.parent.quarkInstance.runAll({
+          this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
             properties: [this as unknown as Variable | Attribute | Listener],
             isAsyncRun: true,
@@ -97,7 +97,11 @@ export class Variable extends Property {
   // unsubscribe(cb) {
   //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
   // }
-  _run(element: TQuarkElement, options: QuarkOptions, propOpts: PropertyOptions = {}) {
+  _run(
+    element: TQuarkElement,
+    options: QuarkOptions,
+    propOpts: PropertyOptions = {}
+  ) {
     const result = this.setVar(element, options);
 
     // check if self is a watcher variable that just resolved and if there are any subscriptions
@@ -108,7 +112,11 @@ export class Variable extends Property {
     // mustwatch is only for src variable. not second level. bad check here
     // should isAsyncRun be passed to all subscribers? because it is...
     // Do not trigger subscribers if it's a first run on an element, because all subscribing vars will be run sync.
-    if (result !== null && this.subscriptions.length > 0 && !propOpts?.isFirstRun) {
+    if (
+      result !== null &&
+      this.subscriptions.length > 0 &&
+      !propOpts?.isFirstRun
+    ) {
       // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
       // only the properties that are subscribed to this variable
       this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
@@ -157,7 +165,11 @@ export class Variable extends Property {
 }
 
 export class Attribute extends Property {
-  _run(element: TQuarkElement, options: QuarkOptions, propOpts: PropertyOptions = {}): void {
+  _run(
+    element: TQuarkElement,
+    options: QuarkOptions,
+    propOpts: PropertyOptions = {}
+  ): void {
     schedulePaint(() => {
       resolveField({
         element,
@@ -185,7 +197,11 @@ export class Attribute extends Property {
 }
 
 export class Listener extends Property {
-  _run(element: TQuarkElement, options: QuarkOptions, propOpts: PropertyOptions = {}): void {
+  _run(
+    element: TQuarkElement,
+    options: QuarkOptions,
+    propOpts: PropertyOptions = {}
+  ): void {
     schedulePaint(() => {
       resolveField({
         element,

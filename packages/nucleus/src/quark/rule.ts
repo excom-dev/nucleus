@@ -147,7 +147,7 @@ export default class Rule {
     const finalSelector = this.path.slice(-1)[0];
     const pathAncestors: Array<HTMLElement[] | undefined> = [];
     const newAncestors: Array<HTMLElement> = [];
-    if (this.id === 19) {
+    if (this.id === 17) {
       console.log(
         "Quark: run: START:",
         options.runId,
@@ -163,7 +163,7 @@ export default class Rule {
         this.numberOfRuns++;
         elementsToMutate.add(element);
         addedSelf = true;
-        if (this.id === 19) {
+        if (this.id === 17) {
           if (attr)
             console.log(
               "    Quark: run: ATTR:",
@@ -195,7 +195,7 @@ export default class Rule {
         newAncestors.push(element);
         ranSelector = true;
         // debug
-        if (this.id === 19) {
+        if (this.id === 17) {
           console.log(
             `    Quark: run: ${attr || "TREE:"}`,
             [element],
@@ -217,7 +217,7 @@ export default class Rule {
         }
         ranSelector = true;
         // debug
-        if (this.id === 19) {
+        if (this.id === 17) {
           console.log(
             "    Quark: run: PATH:",
             [element],
@@ -238,6 +238,8 @@ export default class Rule {
             // sort RUN_ALL first, then childList, then everything else
             if (a === "RUN_ALL") return -1;
             if (b === "RUN_ALL") return 1;
+            if (a === "NEW_SELF") return -1;
+            if (b === "NEW_SELF") return 1;
             if (a === "childList") return -1;
             if (b === "childList") return 1;
             return 0;
@@ -251,21 +253,43 @@ export default class Rule {
                 element.matches(this.selector)
               ) {
                 // on init, if host matches selector
-                mutateSelf();
+                mutateSelf(attr);
               }
               queueNewChildrenMutation(attr);
-            } else if (
-              attr === "childList" &&
-              !ranSelector &&
-              host.contains(element)
-            ) {
-              // if matching children were added
-              queueNewChildrenMutation();
+            } else if (attr === "NEW_SELF") {
+              if (element.matches(this.selector)) {
+                // if self added children
+                if (!addedSelf) {
+                  // if self added children
+                  mutateSelf(attr);
+                }
+                if (!ranSelector) {
+                  queueNewChildrenMutation(attr);
+                }
+              }
+            } else if (attr === "childList") {
+              if (!ranSelector && host.contains(element)) {
+                // if matching children were added
+                queueNewChildrenMutation(attr);
+              }
+            } else if (attr === "DATA") {
+              const matchesSelf = element.matches(this.selector);
+              if (!addedSelf && matchesSelf) {
+                // if data provisioning happened on the matching element(s)
+                // run the properties (which includes the variable/attribute that depends on the data)
+                mutateSelf(attr);
+              }
+              if (!ranSelector && !matchesSelf) {
+                // if data provisioning happened on a parent of the matching element(s)
+                // select all matching children and run the properties
+                queueNewChildrenMutation(attr);
+              }
             } else {
+              const isAttribute = !["VARIABLE"].includes(attr);
               if (
                 !addedSelf &&
                 element.matches(this.selector) &&
-                (attr !== "VARIABLE" ? finalSelector.includes(attr) : true)
+                (isAttribute ? finalSelector.includes(attr) : true)
               ) {
                 // check if attr-changed-element directly matches the selector. also captures host changes
                 // do not run rule if changed attr is not in finalSelector... this is a perf optimization that may be too aggressive, TBD
@@ -273,7 +297,7 @@ export default class Rule {
               } else if (!ranSelector) {
                 const pathIndex = this.elementIsInPath(
                   element,
-                  attr === "VARIABLE" ? "*" : attr
+                  isAttribute ? attr : "*"
                 );
                 if (pathIndex >= 0) {
                   // if any attr-changed-element is in selector path
@@ -301,7 +325,7 @@ export default class Rule {
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
         matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
-        if (this.id === 19) {
+        if (this.id === 17) {
           console.log(
             "    Quark: run: SELECTOR:",
             [ancestor],
@@ -321,7 +345,7 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (this.id === 19) {
+    if (this.id === 17) {
       console.log(
         "Quark: run: END:",
         options.runId,

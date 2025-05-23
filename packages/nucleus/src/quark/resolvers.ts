@@ -241,7 +241,7 @@ export const VALUE_RESOLVERS = {
             // else if not all items changed, emit render event on each changed item
             newElements.forEach((el) => {
               el.dispatchEvent(
-                new CustomEvent("quark-render", {
+                new CustomEvent("quark-render-self", {
                   bubbles: true,
                 })
               );
@@ -268,6 +268,11 @@ export const VALUE_RESOLVERS = {
         });
         if (isPrimitive(typeof result)) {
           element.innerHTML = result;
+          element.dispatchEvent(
+            new CustomEvent("quark-render", {
+              bubbles: true,
+            })
+          );
         }
       } else {
         const result = await VALUE_RESOLVERS.default({
