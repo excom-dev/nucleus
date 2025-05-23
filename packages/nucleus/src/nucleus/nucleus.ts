@@ -16,7 +16,7 @@ import type {
   CommonElementListenerSignatures,
   ChildPartialState,
   BaseNative,
-  DefaultProps
+  DefaultProps,
 } from "./nucleus-types";
 
 interface DefaultCustomTypes {}
@@ -40,7 +40,8 @@ export const Nucleus = <
         : never;
     },
     keyof CtrCustomTypes
-  > & DefaultProps &
+  > &
+    DefaultProps &
     CtrCustomTypes;
   type PropsWithoutEffectors = {
     [K in keyof Props as Props[K] extends Effector
@@ -60,9 +61,14 @@ export const Nucleus = <
   // Elements
   type MirrorElement = PickMirrorTag<Conf>;
   type AllProps = PropsWithoutEffectors & {
-    mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
+    mirror?: BaseState<
+      MirrorElement extends HTMLElement ? MirrorElement : never
+    >;
   };
-  type _CustomElement = NucleusElement & AllProps;
+  type _CustomElement = NucleusElement &
+    PropsWithoutEffectors & {
+      mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
+    };
   type CustomElement = _CustomElement & EffectorProps;
 
   // Attempting to improve type perf with BaseNative & BaseState<AllProps>
@@ -80,7 +86,7 @@ export const Nucleus = <
 
   type ConstructorLifecycleCb = (
     element: CustomElement
-  ) => GuaranteedField<RS, keyof EffectorProps>;
+  ) => RS & Partial<EffectorProps>;
   type LifecycleCb = (element: CustomElement) => RS;
   type PropSetCb = (element: CustomElement, changeData: PropChangedData) => RS;
   type PropUnsetCb = (
@@ -219,7 +225,7 @@ export const Nucleus = <
 
   // default prop behavior
   NucleusInternal.onPropSet("data", () => ({
-    emit: ["nucleus-provision", { bubbles: true }],
+    emit: ["quark-provision"],
   }));
 
   return NucleusInternal as unknown as typeof NucleusType;

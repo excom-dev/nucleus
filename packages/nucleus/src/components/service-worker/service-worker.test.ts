@@ -35,7 +35,7 @@ describe("service-worker", () => {
     expect(sw.isSupported).to.be.false;
     expect(sw.isReady).to.be.false;
     document.body.appendChild(sw);
-    await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 0));
     expect(sw.didOnConnected).to.be.true;
     expect(sw.isSupported).to.be.true;
     expect(sw.isReady).to.be.true;

@@ -36,16 +36,26 @@ export default class Quark {
   provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
+  HANDLER_MAP = {
+    "quark-render": (e) =>
+      this.queueRunRules({
+        element: e.target as HTMLElement,
+        attribute: "NEW_CHILDREN",
+      }),
+    "quark-render-self": (e) =>
+      this.queueRunRules({
+        element: e.target as HTMLElement,
+        attribute: "NEW_SELF",
+      }),
+    "quark-provision": (e) =>
+      this.provisionListeners.forEach((cb) => {
+        cb(e);
+      }),
+  };
   runRules = debounce(20, () => {
     this.run(this.ELEMENTS_TO_MATCH);
     this.ELEMENTS_TO_MATCH.clear();
   });
-  childrenChangedListener = (e: CustomEvent) => {
-    this.queueRunRules({
-      element: e.target as HTMLElement,
-      attribute: "childList",
-    });
-  };
   queueRunRules = ({
     element,
     attribute,
@@ -74,7 +84,7 @@ export default class Quark {
     this.id = quarkIdTotal;
     quarkIdTotal++;
     this.host = getQuarkHost(sheetElement.parentElement);
-    const min = getQuarkMin(src)
+    const min = getQuarkMin(src);
     const hash = stringToHash(min);
     // TODO remove q-id hack when @scope is implemented
     const _src = `*:has(>[q-id="${hash}"]){${min}}`;
@@ -138,7 +148,7 @@ export default class Quark {
           this.host,
           this.allAttrs,
           this.queueRunRules,
-          this.childrenChangedListener
+          this.HANDLER_MAP
         );
         console.log("Quark: initQuark", this.allAttrs);
       }
@@ -154,28 +164,59 @@ export default class Quark {
     if (qi > -1) {
       ALL_QUARKS.splice(qi, 1);
     }
-    unobserve(this.host, this.observer, this.childrenChangedListener);
+    unobserve(this.host, this.observer, this.HANDLER_MAP);
     this.observer = null;
     const root = this.host.getRootNode();
-    this.provisionListeners.forEach((cb) => {
-      root.removeEventListener("nucleus-provision", cb);
-    });
     this.provisionListeners = [];
     this.isRegistered = false;
   }
 
-  watchSubject(
-    selector: string,
+  watchForParentProvision(
+    providerSelector: string,
+    ruleSelector: string,
     cb: (el: HTMLElement, options: QuarkOptions) => void
   ) {
-    const callback = (e: CustomEvent) => {
+    this.provisionListeners.push((e: CustomEvent) => {
       const el = e.target as HTMLElement;
-      if (el.matches(selector)) {
+      /* 
+        IMPORTANT: Child check (this.host.contains(el) || el.contains(this.host)) is necessary to prevent
+        selecting just the first element in the DOM that matches the selector.
+        Scenario:
+        <provider-fetch>
+          <ul q-loop>
+            <li>
+              <quark-sheet q-id="1">
+                li {
+                  $results: data("provider-fetch")
+                }
+              </quark-sheet>
+            </li>
+            <li>
+              <quark-sheet q-id="2">
+                li {
+                    $results: data("provider-fetch")
+                }
+              </quark-sheet>
+              This watchForParentProvision will match the first `li` if child check is not done.
+            </li>
+          </ul>
+        </provider-fetch>
+      */
+      // check if element contains or directly matches child
+      if (
+        el.matches(providerSelector) &&
+        // if provider element contains or is the host element,
+        // then it will contain the child
+        (el === this.host ||
+          el.contains(this.host) ||
+          // if provider element is a child of the host,
+          // ensure it matches or contains the rule selector
+          (this.host.contains(el) &&
+            (el.matches(ruleSelector) || el.querySelector(ruleSelector))))
+      ) {
         cb(el, this.options);
       }
-    };
-    this.host.getRootNode().addEventListener("nucleus-provision", callback);
-    this.provisionListeners.push(callback);
+    });
   }
 
   private reduceAttrs = () => {

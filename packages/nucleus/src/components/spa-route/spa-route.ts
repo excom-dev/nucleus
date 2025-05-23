@@ -1,11 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import { router } from "./router";
-import {
-  wrapTemplateElement,
-  Transition,
-  getChildren,
-  replaceNonTemplateChildren,
-} from "../../common";
+import { wrapTemplateElement, Transition, getChildren } from "../../common";
 import { debounce } from "throttle-debounce";
 import { stripTrailingSlash } from "./utils";
 
@@ -37,6 +32,8 @@ export const SpaRoute = wrapTemplateElement(
       templatePromise: "object",
       router: "object",
       transitionManager: "object",
+      renderChildren: "effector",
+      cancelRequest: "effector",
     },
   })
 )
@@ -50,23 +47,19 @@ export const SpaRoute = wrapTemplateElement(
           : null,
         wentBack: match ? back : false,
         emit: !element.isDisabled &&
-          match && [back ? "navigated-back" : "navigated-forward"],
+          match && [back ? "spa-route-back" : "spa-route-forward"],
       };
     },
   }))
   .onPropSet(
     "routeHref",
-    ({ routeHref, routeChanged, templateRef, preserveSlash, children }) => {
+    ({ routeHref, routeChanged, preserveSlash }) => {
       router.on(
         preserveSlash ? routeHref : stripTrailingSlash(routeHref),
         routeChanged!
       );
       // force listener to run. This is necessary for routes that are registered asynchronously
       runRoutes();
-      return (
-        !templateRef &&
-        children?.[0]?.localName !== "template" && { templateRef: routeHref }
-      );
     }
   )
   .onPropUnset("routeHref", ({ routeChanged }, { oldValue }) => {
@@ -105,10 +98,7 @@ export const SpaRoute = wrapTemplateElement(
           const transition = await Transition.queue(
             "render",
             () => {
-              replaceNonTemplateChildren(currentTarget, detail);
-              currentTarget.dispatchEvent(
-                new CustomEvent("quark-render", { bubbles: true })
-              );
+              currentTarget.renderChildren(detail);
             },
             { skipTransition: currentTarget.noTransition }
           );
@@ -154,12 +144,16 @@ function activeCb({ isLoading }) {
 function inactiveCb(el) {
   const children = getChildren(el).otherChildren;
   if (children?.length) {
-    Transition.queue("unrender", () => {
-      replaceNonTemplateChildren(el, []);
-    });
+    Transition.queue(
+      "unrender",
+      () => {
+        el.renderChildren([]);
+      },
+      { skipTransition: el.noTransition }
+    );
   }
   if (el.templatePromise) {
-    el.templatePromise.reject("CANCELLED");
+    el.cancelRequest();
   } else {
     return {
       isSuccess: false,

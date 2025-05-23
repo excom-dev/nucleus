@@ -5,6 +5,7 @@ import {
   tc,
   camelToDash,
   isNullish,
+  wait,
 } from "../common";
 import { CommonElement } from "./common-element";
 import {
@@ -137,9 +138,7 @@ export const removePropCallback = (
   });
 };
 
-export const invokeLifecycleHandlers = async <
-  CustomElement extends NucleusElement
->({
+export const invokeLifecycleHandlers = <CustomElement extends NucleusElement>({
   element,
   handlers,
   args,
@@ -150,22 +149,45 @@ export const invokeLifecycleHandlers = async <
   args: unknown[];
   validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
 }) => {
+  const returnValues = [];
+  let isMutationArray = false;
   for (const fn of handlers) {
     const result = fn.apply(element, args);
-    const stateMutation =
-      result?.constructor.name === "Promise" ? await result : result;
-    const mutations = Array.isArray(stateMutation)
-      ? stateMutation
-      : [stateMutation];
-    for (const _mutation of mutations) {
-      const mutation =
-        _mutation instanceof Promise ? await _mutation : _mutation;
-      if (mutation && typeof mutation === "object") {
-        if (!validator || validator.call(element, mutation, args)) {
-          processStateMutation(element, mutation);
+    const exec = (stateMutation) => {
+      const isArray = Array.isArray(stateMutation);
+      isMutationArray = isArray;
+      const mutations = isArray ? stateMutation : [stateMutation];
+      for (const _mutation of mutations) {
+        const execMutation = (mutation) => {
+          if (mutation && typeof mutation === "object") {
+            if (!validator || validator.call(element, mutation, args)) {
+              const returnValue = processStateMutation(element, mutation);
+              if (returnValue !== undefined) {
+                returnValues.push(returnValue);
+              }
+            }
+          }
+        };
+        if (_mutation instanceof Promise) {
+          _mutation.then((res) => execMutation(res));
+        } else {
+          execMutation(_mutation);
         }
       }
+    };
+
+    if (result instanceof Promise) {
+      result.then((res) => exec(res));
+    } else {
+      exec(result);
     }
+  }
+  if (handlers.length === 1) {
+    return isMutationArray
+      ? returnValues.length > 0
+        ? returnValues
+        : undefined
+      : returnValues[0];
   }
 };
 
@@ -179,11 +201,13 @@ export function effector<
   functionToWrap: T,
   {
     captureSrc = false,
+    processAfterSyncHandlers = false,
     elArg = false,
     preValidator = null,
     postValidator = null,
   }: {
     captureSrc?: boolean;
+    processAfterSyncHandlers?: boolean;
     elArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
@@ -194,14 +218,21 @@ export function effector<
     postValidator: null,
   }
 ): (...args: Parameters<T>) => void {
-  const wrapper = async function (...args: Parameters<T>) {
-    if (!preValidator || preValidator.call(el, args)) {
-      invokeLifecycleHandlers({
-        element: el,
-        handlers: [functionToWrap],
-        args: elArg ? [el, ...args] : args,
-        validator: postValidator,
-      });
+  const wrapper = function (...args: Parameters<T>) {
+    const exec = () => {
+      if (!preValidator || preValidator.call(el, args)) {
+        return invokeLifecycleHandlers({
+          element: el,
+          handlers: [functionToWrap],
+          args: elArg ? [el, ...args] : args,
+          validator: postValidator,
+        });
+      }
+    };
+    if (processAfterSyncHandlers) {
+      return wait(0).then(() => exec());
+    } else {
+      return exec();
     }
   };
   // TODO also set src reference for named, non-effector functions?... and compare in common element?
@@ -220,7 +251,8 @@ export const processStateMutation = <El extends NucleusElement>(
   element: El,
   props: Record<string, any>,
   _parent?: El
-): void => {
+): void | unknown => {
+  let returnValue;
   if (isPojo(props)) {
     Object.entries(props).forEach(([key, value]) => {
       if (typeof key !== "string") {
@@ -275,6 +307,8 @@ export const processStateMutation = <El extends NucleusElement>(
             CommonElement[key].apply(element, value);
           }
         }
+      } else if (key === "returns" && !_parent) {
+        returnValue = value;
       } else {
         if (!(key in element)) {
           throw new NucleusError(
@@ -351,6 +385,9 @@ export const processStateMutation = <El extends NucleusElement>(
         }
       }
     });
+  }
+  if (returnValue !== undefined) {
+    return returnValue;
   }
 };
 

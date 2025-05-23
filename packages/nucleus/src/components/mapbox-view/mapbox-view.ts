@@ -1,5 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import mapboxgl, { CameraOptions, AnimationOptions } from "mapbox-gl";
+import type { MapTouchEvent } from "mapbox-gl";
 import css from "mapbox-gl/dist/mapbox-gl.css?inline";
 import {
   deleteUndefined,
@@ -46,10 +47,11 @@ const CONFIG = {
     isDragging: "boolean",
     clickholdMs: "number",
     emitClickhold: "effector",
-    mousedownCb: "effector",
-    mouseupCb: "effector",
-    dragstartCb: "effector",
-    dragendCb: "effector",
+    holdMousedownCb: "effector",
+    holdMouseupCb: "effector",
+    holdDragstartCb: "effector",
+    holdDragendCb: "effector",
+    mapClickedCb: "effector",
     droppedPin: "object",
   },
 } as const;
@@ -63,7 +65,9 @@ export const MapboxView = Nucleus<
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
 
-const centerCameraOpts = (el: PartialProps): CameraOptions => {
+const centerCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): CameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
     center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
@@ -72,8 +76,11 @@ const centerCameraOpts = (el: PartialProps): CameraOptions => {
     bearing: el.centerBearing || 0, // bearing in degrees
   });
 };
-const activeCameraOpts = (el: PartialProps): CameraOptions => {
-  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) || parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
+const activeCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): CameraOptions => {
+  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
+    parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
     center: coords,
     zoom: el.activeZoom ?? undefined,
@@ -81,7 +88,7 @@ const activeCameraOpts = (el: PartialProps): CameraOptions => {
     bearing: el.activeBearing ?? undefined,
   });
 };
-const shouldAnimate = (el: PartialProps): boolean => {
+const shouldAnimate = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   return !!(
     typeof el.camAnimation === "string" ||
     el.camAnimationDuration ||
@@ -89,7 +96,9 @@ const shouldAnimate = (el: PartialProps): boolean => {
     el.camAnimationEssential
   );
 };
-const animateCameraOpts = (el: PartialProps): AnimationOptions => {
+const animateCameraOpts = (
+  el: PartialProps | HTMLMapboxViewElement
+): AnimationOptions => {
   return deleteUndefined({
     // even if cam-animate="", will animate default
     animate: shouldAnimate(el),
@@ -101,7 +110,7 @@ const animateCameraOpts = (el: PartialProps): AnimationOptions => {
     essential: el.camAnimationEssential || undefined,
   });
 };
-const checkMapMoved = (el: PartialProps): boolean => {
+const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   if (!el.mapInstance) return false;
   const opts = centerCameraOpts(el);
   const camCoords = el.mapInstance?.getCenter();
@@ -119,34 +128,36 @@ const checkMapMoved = (el: PartialProps): boolean => {
 };
 
 MapboxView.onConstructed((el) => ({
-  mousedownCb: (e) => {
+  holdMousedownCb: (e: MapTouchEvent) => {
     return (
       !el.isDragging && {
         timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
       }
     );
   },
-  mouseupCb: () => {
+  holdMouseupCb: () => {
     clearTimeout(el.timerId);
   },
-  dragstartCb: () => {
+  holdDragstartCb: () => {
     clearTimeout(el.timerId);
     return {
       isDragging: true,
     };
   },
-  dragendCb: () => {
+  holdDragendCb: () => {
     return {
       isDragging: false,
     };
   },
+  mapClickedCb: (e: MapTouchEvent) => ({
+    broadcast: ["mapbox-view-clicked", { detail: e }],
+  }),
   emitClickhold: (lngLat) => {
     return {
       emit: [
         "mapbox-view-clickhold",
         {
           detail: lngLat,
-          bubbles: true,
         },
       ],
     };
@@ -191,8 +202,9 @@ MapboxView.onConstructed((el) => ({
       };
     }
   })
-  .onPropSet("mapInstance", ({ mapInstance, loadedCallback }) => {
+  .onPropSet("mapInstance", ({ mapInstance, loadedCallback, mapClickedCb }) => {
     mapInstance.on("load", () => loadedCallback());
+    queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
   })
   .onPropSet(
     "centerCoords",
@@ -260,21 +272,21 @@ MapboxView.onConstructed((el) => ({
     ({
       clickholdMs,
       mapInstance,
-      mousedownCb,
-      mouseupCb,
-      dragstartCb,
-      dragendCb,
+      holdMousedownCb,
+      holdMouseupCb,
+      holdDragstartCb,
+      holdDragendCb,
     }) => {
       if (mapInstance) {
-        mapInstance.off("mousedown", mousedownCb);
-        mapInstance.off("mouseup", mouseupCb);
-        mapInstance.off("dragstart", dragstartCb);
-        mapInstance.off("dragend", dragendCb);
+        mapInstance.off("mousedown", holdMousedownCb);
+        mapInstance.off("mouseup", holdMouseupCb);
+        mapInstance.off("dragstart", holdDragstartCb);
+        mapInstance.off("dragend", holdDragendCb);
         if (clickholdMs) {
-          mapInstance.on("mousedown", mousedownCb);
-          mapInstance.on("mouseup", mouseupCb);
-          mapInstance.on("dragstart", dragstartCb);
-          mapInstance.on("dragend", dragendCb);
+          mapInstance.on("mousedown", holdMousedownCb);
+          mapInstance.on("mouseup", holdMouseupCb);
+          mapInstance.on("dragstart", holdDragstartCb);
+          mapInstance.on("dragend", holdDragendCb);
         }
       }
     }

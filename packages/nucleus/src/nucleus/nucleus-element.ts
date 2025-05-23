@@ -61,6 +61,7 @@ export default class NucleusElement extends HTMLElement {
     const parsedNewVal = attrToProp(newVal, propType);
     const propName = propConfig.prop;
     if (parsedOldVal !== parsedNewVal) {
+      this._n_.props[propName] = parsedNewVal;
       this._n_.mirrorProp(propName);
       this._n_.oncePropChanged(
         propName,

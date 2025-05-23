@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { waitForEvent } from "../../common/test-utils";
 import "./define";
 import { formToJson } from "./utils";
 
@@ -169,8 +170,9 @@ describe("super-form", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
 
-    form.dispatchEvent(new Event("submit", { bubbles: true }));
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(superForm, "super-form-submit", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }))
+    });
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
@@ -181,13 +183,14 @@ describe("super-form", () => {
         method: "PUT",
         credentials: "include",
         headers: {
+          "Accept": "application/json",
           "Content-Type": "application/json",
         },
       })
     );
     // @ts-ignore
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(expect.objectContaining(formJson));
-    await new Promise((r) => setTimeout(r, 4));
+    await waitForEvent(superForm, "super-form-success");
     expect(superForm.isLoading).toBe(false);
     expect(superForm.isSuccess).toBe(true);
     expect(superForm.isError).toBe(false);

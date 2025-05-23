@@ -37,7 +37,7 @@ describe("content-carousel", () => {
     `;
     const carousel = document.querySelector("content-carousel");
     const firstSlide = carousel.activeSlide;
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 100));
     const secondSlide = carousel.activeSlide;
     expect(firstSlide?.localName).to.equal("content-carousel-slide");
     expect(secondSlide?.localName).to.equal("content-carousel-slide");
@@ -74,7 +74,7 @@ describe("content-carousel", () => {
     const carousel = document.querySelector("content-carousel");
     const firstSlide = carousel.activeSlide;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 100));
     const secondSlide = carousel.activeSlide;
     expect(secondSlide).not.to.equal(firstSlide);
     expect(carousel.autoPlayStopped).to.be.true;

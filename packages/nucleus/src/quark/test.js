@@ -1,16 +1,16 @@
 const { parse } = require("scss-parser");
 
 const quark = `
-geolocation-provider[is-success] {
+provider-geolocation[is-success] {
   $currentCoords: data(&).coords;
-  $currentUserId: data("data-fetcher[action*='checksession'][success]").body.user_id;
+  $currentUserId: data("provider-fetch[action*='checksession'][success]").body.user_id;
   mapbox-view-marker#current-location {
     pin-coords: $currentCoords.longitude + " " + $currentCoords.latitude;
   }
   mapbox-view {
     center-coords: $currentCoords.longitude + " " + $currentCoords.latitude;
   }
-  data-fetcher[action="/api/v1/users/"][success] {
+  provider-fetch[action="/api/v1/users/"][success] {
     $users: data(&).body;
     #user-list {
       content: iterate($users);
@@ -18,7 +18,7 @@ geolocation-provider[is-success] {
         pin-coords: item.coordinate.lng + " " + item.coordinate.lat;
       }
     }
-    data-fetcher[action*="species"][success] {
+    provider-fetch[action*="species"][success] {
       $species: data(&).body;
       action-sheet#sighting-create[is-open] form {
         input[name="reporter_id"] {
@@ -54,7 +54,7 @@ geolocation-provider[is-success] {
         }
       }
 
-      data-fetcher[action*="sightings"][success] {
+      provider-fetch[action*="sightings"][success] {
         $sightings: data(&).body;
         #sighting-list {
           content: iterate(sortSightings($sightings, $currentCoords));
@@ -169,7 +169,7 @@ geolocation-provider[is-success] {
       }
     }
 
-    data-fetcher[action*="comments"][success] {
+    provider-fetch[action*="comments"][success] {
       $comments: data(&).body;
       ul {
         content: iterate($comments);
@@ -191,7 +191,7 @@ geolocation-provider[is-success] {
   on-click: stopPropagation;
 }
 
-data-fetcher {
+provider-fetch {
   &:not([error]) #right-panel .error-message {
     content: "";
   }

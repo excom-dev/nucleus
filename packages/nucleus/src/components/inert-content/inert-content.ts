@@ -1,5 +1,5 @@
 import { Nucleus } from "../../nucleus";
-import { resolveTemplate } from "../../common";
+import { resolveTemplateContent } from "../../common";
 
 export const InertContent = Nucleus({
   tag: "inert-content",
@@ -46,14 +46,14 @@ export const InertContent = Nucleus({
   .onPropSet("active", async (element) => {
     // TODO add config to fetch template from URL rather than just inline
     const { templateRef } = element;
-    const content = await resolveTemplate(
+    const content = await resolveTemplateContent(
       templateRef || ":scope > template",
       templateRef ? undefined : element
     );
     if (content) {
       return {
         appendChild: [content],
-        emit: ["quark-render", { bubbles: true }],
+        emit: ["quark-render"],
       };
     }
   })

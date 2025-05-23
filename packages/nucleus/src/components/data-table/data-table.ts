@@ -1,5 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import type { DataTh } from "./data-th";
+import { replaceNonTemplateChildren, getChildren } from "../../common";
 
 type TDataThElement = typeof DataTh.Element;
 
@@ -71,8 +72,9 @@ export const DataTable = Nucleus({
       activeDataTh
     );
     // Problem right now is that because data-table isn't a native <table> element, the dome doesn't render a <tbody> element.
-    if (dataTbody?.children?.length && type) {
-      const trs = [...dataTbody.children];
+    const children = getChildren(dataTbody).otherChildren;
+    if (children?.length && type) {
+      const trs = [...children];
       const sortFn = SORTER_MAP[sortBy][type];
       // If needed, consider not resorting the elements, but just using css `order` property
       const resortedTrs = trs.sort((a, b) => {
@@ -86,19 +88,15 @@ export const DataTable = Nucleus({
           {
             detail: resortedTrs,
             bubbles: false,
-            composed: true,
-            cancelable: true,
           },
         ],
       };
     }
   })
-  .onEventDefault("data-table-render", ({ detail }) => ({
-    dataTbody: {
-      replaceChildren: detail,
-    },
-  }))
-  .onEvent("data-table-filter", ({ detail }) => ({
+  .onEventDefault("data-table-render", ({ target, detail }) => {
+    replaceNonTemplateChildren(target.dataTbody, detail);
+  })
+  .onEventDefault("data-table-filter", ({ detail }) => ({
     filterValue: detail.value || null,
     isFilterCaseSensitive: detail.value ? detail.caseSensitive : null,
   }))
@@ -110,7 +108,9 @@ export const DataTable = Nucleus({
     const csv = [];
     for (let i = 0; i < rows.length; i++) {
       const row = [],
-        cols = rows[i].querySelectorAll("data-td, data-th");
+        cols = rows[i].querySelectorAll(
+          "data-td, data-th"
+        ) as NodeListOf<HTMLElement> | null;
       for (let j = 0; j < cols.length; j++) {
         // Clean innertext to remove multiple spaces and jumpline (break csv)
         let data = cols[j].innerText

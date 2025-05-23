@@ -2,6 +2,9 @@
   "name": "nucleus",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": "22.5.1"
+  },
   "scripts": {
     "dev": "npx vite --host",
     "build": "npx vite build",
@@ -13,7 +16,7 @@
   "dependencies": {
     "@types/dom-view-transitions": "^1.0.5",
     "@vitejs/plugin-react": "^4.3.1",
-    "happy-dom": "^15.7.4",
+    "happy-dom": "^17.4.7",
     "input-format": "^0.3.10",
     "mapbox-gl": "^3.9.2",
     "object-hash": "^3.0.0",

@@ -36,13 +36,25 @@ export const getChildren = (element: Element) => {
 // if none are provided, it will remove all children
 // if a <template> is the first existing child, it will not
 // be removed or replaced
-export const replaceNonTemplateChildren = (element: Element, newChildren: Node[] = []) => {
-  const { otherChildren } = getChildren(element);
+// TODO optimize this function. Very heavy.
+export const replaceNonTemplateChildren = (
+  element: Element,
+  newChildren: Node[] = []
+) => {
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
+      // have to call getChildren every iteration since the order is
+      // being actively rearranged
+      const { otherChildren } = getChildren(element);
       const oldChild = otherChildren[index];
       if (oldChild) {
         if (oldChild !== newChild) {
+          if (
+            newChild.parentElement === element &&
+            newChild instanceof HTMLElement
+          ) {
+            newChild.replaceWith(document.createElement("div"));
+          }
           oldChild.replaceWith(newChild);
         }
         // if new child is same as old child, do nothing
@@ -50,6 +62,7 @@ export const replaceNonTemplateChildren = (element: Element, newChildren: Node[]
         element.appendChild(newChild);
       }
     });
+    const { otherChildren } = getChildren(element);
     if (newChildren.length < otherChildren.length) {
       // remove remaining old children
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
@@ -57,6 +70,7 @@ export const replaceNonTemplateChildren = (element: Element, newChildren: Node[]
       });
     }
   } else {
+    const { otherChildren } = getChildren(element);
     otherChildren.forEach((oldChild) => {
       oldChild.remove();
     });
@@ -64,7 +78,7 @@ export const replaceNonTemplateChildren = (element: Element, newChildren: Node[]
 };
 
 const fetchResource = async (url: string) => {
-  const res = await fetch(url);
+  const res = await superFetch(url);
   const text = await res.text();
   return text;
 };
@@ -72,7 +86,7 @@ const fetchResource = async (url: string) => {
 export const selectRef = (scope: Element | Document, _ref: string) => {
   const ref = _ref.trim();
   if (ref === ":previous" && !(scope instanceof Document)) {
-    // TODO determine better long-term solution here, and remove this non-standard ::previous hack.
+    // TODO determine better long-term solution here, and remove this non-standard :previous hack.
     // selecting previous elements using standard CSS selectors doesn't appear compatible with either
     // .querySelector or .closest, since these methods limit the selection scope to either up or down,
     // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
@@ -83,11 +97,18 @@ export const selectRef = (scope: Element | Document, _ref: string) => {
     ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
   ).querySelector(ref);
 };
+export const selectRef2 = (scope: Element | Document, _ref: string) => {
+  const ref = _ref.trim();
+  return scope.querySelector(ref);
+};
 
 export const resolveResource = async (resourceId: string) => {
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(resourceId)) {
     if (!RESOURCES[resourceId]) {
       RESOURCES[resourceId] = fetchResource(resourceId);
+      RESOURCES[resourceId].catch(() => {
+        delete RESOURCES[resourceId];
+      });
     }
     return RESOURCES[resourceId];
   } else {
@@ -106,8 +127,9 @@ const buildContent = (
   options: { cloneNode: boolean }
 ) => {
   const _content = options.cloneNode ? content.cloneNode(true) : content;
+  const numberOfChildren = _content?.children?.length;
   // @ts-ignore
-  return _content?.childNodes?.length > 1 ? wrapContent(_content) : _content;
+  return numberOfChildren === 1 ? _content.children[0] : wrapContent(_content);
 };
 
 const fetchTemplate = async (templateRef: string) => {
@@ -124,7 +146,7 @@ const selectTemplate = (templateRef: string, scope: Element) => {
   );
 };
 
-export const resolveTemplate = async (
+export const resolveTemplateContent = async (
   templateRef: string,
   scope: Node | Document = document,
   options: { cloneNode: boolean } = { cloneNode: true }
@@ -141,7 +163,7 @@ export const resolveTemplate = async (
     // else select from DOM
     const _scope = scope as Element;
     if (!_scope.querySelector) {
-      throw new Error("resolveTemplate requires a scope with querySelector");
+      throw new Error("resolveTemplateContent requires a scope with querySelector");
     }
     templateContent = selectTemplate(templateRef, _scope);
   }
@@ -211,7 +233,7 @@ export const resolveModuleReference = async (ref: string) =>
   await import(pathJoin([window.location.origin, ref]));
 
 export const resolveSrcReference = async (ref: string) =>
-  await (await fetch(ref)).text();
+  await (await superFetch(ref)).text();
 
 let injectedStyles = false;
 
@@ -234,7 +256,6 @@ export const incrementNumberOfPaints = (
           --q-hue: calc((1 - ((var(--q-num-paints) - 1) / (var(--q-max-paints) - 1))) * 240);
           --q-color: hsl(var(--q-hue), 100%, 50%);
           display: block;
-          box-sizing: border-box;
           /* apply filter */
           /* inset blurred box shadow */
           /* box-shadow: inset 0 0 0 3px hsl(var(--hue), 100%, 50%) !important; */
@@ -350,3 +371,34 @@ export const objToAttrs = (
   });
   return props;
 };
+
+export const wait = (ms: number = 0) =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true);
+    }, ms);
+  });
+
+export type CancellablePromise<T> = T & {
+  cancel: () => boolean;
+  isCancelled: boolean;
+};
+export function superFetch(url: string, init: RequestInit = {}) {
+  const abortController = new AbortController();
+  const _resPromise = fetch(url, { ...init, signal: abortController.signal });
+  const resPromise = _resPromise as any as CancellablePromise<
+    typeof _resPromise
+  >;
+  // TODO monkeypatching bad
+  resPromise.isCancelled = false;
+  resPromise.cancel = () => {
+    if (abortController.signal.aborted) {
+      return false;
+    } else {
+      abortController.abort();
+      resPromise.isCancelled = true;
+      return true;
+    }
+  };
+  return resPromise;
+}

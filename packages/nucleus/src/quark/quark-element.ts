@@ -22,7 +22,7 @@ export interface TQuarkElement extends HTMLElement {
   };
 }
 
-const initQuarkNamespace = (element: HTMLElement, quarkHash?: string) => {
+export const initQuarkNamespace = (element: HTMLElement, quarkHash?: string) => {
   if (!element._q_) {
     element._q_ = {
       loop: {},
@@ -96,22 +96,42 @@ export const QuarkElement = {
     if (element) {
       const instance = QuarkElement.getInstance(element, quarkHash);
       if (value === undefined) {
-        return undefined;
+        // null will "define" the variable
+        instance.vars[varName] = null;
+        return null;
       }
-      const existingHash = instance.vars[varName]?.[0];
-      const newHash = hashObject(value);
-      if (existingHash === newHash) {
-        return undefined;
+      const isNewPrimitive = ["string", "number", "boolean"].includes(
+        typeof value
+      ) || value === null;
+      // This will skip hashing for primitives,
+      // which can be compared directly
+      if (isNewPrimitive) {
+        if (instance.vars[varName] !== value) {
+          instance.vars[varName] = value;
+          return value;
+        } else {
+          return null;
+        }
       } else {
-        instance.vars[varName] = [newHash, value];
-        return value;
+        const existingHash = instance.vars[varName]?.[0];
+        const newHash = hashObject(value);
+        if (existingHash === newHash) {
+          return null;
+        } else {
+          instance.vars[varName] = [newHash, value];
+          return value;
+        }
       }
+    } else {
+      return null
     }
   },
   getVar(element, quarkHash, varName) {
     if (element) {
       const instance = QuarkElement.getInstance(element, quarkHash);
-      return instance.vars[varName]?.[1];
+      return Array.isArray(instance.vars[varName])
+        ? instance.vars[varName]?.[1]
+        : instance.vars[varName];
     }
   },
 

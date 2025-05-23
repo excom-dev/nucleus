@@ -12,7 +12,6 @@ event-trigger:not(.unstyled) {
   text-align: center;
   align-items: flex-start;
   cursor: pointer;
-  box-sizing: border-box;
   margin: 0em;
   padding: 1px 6px;
   border-width: 2px;

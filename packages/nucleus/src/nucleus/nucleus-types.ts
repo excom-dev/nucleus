@@ -55,8 +55,8 @@ export type SetEventListenerEntry<Fn = EventListener> = [
   AddEventListenerOptions?
 ];
 
-export type NCustomEventInit<CE> = CustomEventInit & {
-  target?: CE;
+export type NCustomEventInit<CE = HTMLElement> = CustomEventInit & {
+  target?: CE | HTMLElement;
 };
 
 export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
@@ -97,9 +97,7 @@ export interface TCommonElementListeners<El, RS> {
     // specific seems to be unnecessary
     ...args: [string, Function]
   ): void;
-  removeBroadcastListener(
-    ...args: [string, Function]
-  ): void;
+  removeBroadcastListener(...args: [string, Function]): void;
   addListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
@@ -218,8 +216,12 @@ export type XOR<
   | SkipUnknown<J, Without<A & B & C & D & E & F & G & H & I & K, J> & J>
   | SkipUnknown<K, Without<A & B & C & D & E & F & G & H & I & J, K> & K>;
 
+export type MetaProps = Partial<{
+  returns?: unknown;
+}>;
+
 // BaseState
-export type BaseState<El> = CommonElementOtherSignatures<El> & {
+export type BaseState<El> = CommonElementOtherSignatures<El> & MetaProps & {
   // short circuit if the property is never
   [Key in keyof El as El[Key] extends never | HTMLElement
     ? never
@@ -238,9 +240,10 @@ export type ChildPartialState<CE, BottomOfState = never> = {
     : never]?: CE[Key] extends HTMLElement
     ? XOR<
         StateWrapper<
-          BaseState<CE[Key]> & (BottomOfState extends never
-            ? {}
-            : CommonElementListenerSignatures<CE[Key], BottomOfState>)
+          BaseState<CE[Key]> &
+            (BottomOfState extends never
+              ? {}
+              : CommonElementListenerSignatures<CE[Key], BottomOfState>)
         >,
         CE[Key]
       >
@@ -337,8 +340,8 @@ export type Obj = Record<string, any>;
 
 export type DefaultProps = {
   didOnConnected: boolean;
-}
-export type DefaultPropName = "didOnConnected"
+};
+export type DefaultPropName = "didOnConnected";
 export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;

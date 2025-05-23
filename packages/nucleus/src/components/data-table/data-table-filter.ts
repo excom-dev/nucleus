@@ -8,25 +8,21 @@ export const DataTableFilter = Nucleus({
     value: "string",
     caseSensitive: "boolean",
   },
-})
+});
 // Disassociated lifecycles from element, because it
 // unexplainably throws a circular type reference error
 // This is caused by the .onPropChanged("targetRef") hook
-DataTableFilter
-  .onEvent("input", ({ currentTarget }) => ({
-    value:
-      (
-        currentTarget.querySelector(
-          'input:not([type="checkbox"])'
-        ) as HTMLInputElement
-      )?.value ?? "",
-    caseSensitive:
-      (
-        currentTarget.querySelector(
-          'input[type="checkbox"]'
-        ) as HTMLInputElement
-      )?.checked ?? false,
-  }))
+DataTableFilter.onEvent("input", ({ currentTarget }) => ({
+  value:
+    (
+      currentTarget.querySelector(
+        'input:not([type="checkbox"])'
+      ) as HTMLInputElement
+    )?.value ?? "",
+  caseSensitive:
+    (currentTarget.querySelector('input[type="checkbox"]') as HTMLInputElement)
+      ?.checked ?? false,
+}))
   .onPropChanged("targetRef", ({ targetRef }) => ({
     dataTable: targetRef
       ? (document.querySelector(targetRef) as HTMLElement)
@@ -43,8 +39,6 @@ DataTableFilter
             caseSensitive: caseSensitive,
           },
           bubbles: false,
-          composed: true,
-          cancelable: true,
         },
       ],
     },
@@ -64,9 +58,7 @@ DataTableFilter
 //                 value: value,
 //                 caseSensitive: caseSensitive,
 //               },
-//               bubbles: false,
-//               composed: true,
-//               cancelable: true,
+//               bubbles: false
 //             },
 //           ],
 //         };

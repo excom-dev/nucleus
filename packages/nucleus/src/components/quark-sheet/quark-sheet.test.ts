@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
 
-describe("pop-over", () => {
+describe("quark-sheet", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
@@ -40,7 +40,7 @@ describe("pop-over", () => {
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
     await new Promise((r) => setTimeout(r, 1));
-    expect(fetchSpy).toHaveBeenCalledWith("/public/my-sheet");
+    expect(fetchSpy).toHaveBeenCalledWith("/public/my-sheet", expect.any(Object));
     expect(qi.unregister).toHaveBeenCalled();
     // restore spy
     fetchSpy.mockRestore();
