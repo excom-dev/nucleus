@@ -127,8 +127,9 @@ const buildContent = (
   options: { cloneNode: boolean }
 ) => {
   const _content = options.cloneNode ? content.cloneNode(true) : content;
+  const numberOfChildren = _content?.children?.length;
   // @ts-ignore
-  return _content?.childNodes?.length > 1 ? wrapContent(_content) : _content;
+  return numberOfChildren === 1 ? _content.children[0] : wrapContent(_content);
 };
 
 const fetchTemplate = async (templateRef: string) => {
@@ -145,7 +146,7 @@ const selectTemplate = (templateRef: string, scope: Element) => {
   );
 };
 
-export const resolveTemplate = async (
+export const resolveTemplateContent = async (
   templateRef: string,
   scope: Node | Document = document,
   options: { cloneNode: boolean } = { cloneNode: true }
@@ -162,7 +163,7 @@ export const resolveTemplate = async (
     // else select from DOM
     const _scope = scope as Element;
     if (!_scope.querySelector) {
-      throw new Error("resolveTemplate requires a scope with querySelector");
+      throw new Error("resolveTemplateContent requires a scope with querySelector");
     }
     templateContent = selectTemplate(templateRef, _scope);
   }

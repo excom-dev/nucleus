@@ -1,4 +1,4 @@
-import { resolveTemplate } from "./index";
+import { resolveTemplateContent } from "./index";
 import type { Nucleus } from "../nucleus";
 import { replaceNonTemplateChildren } from "./index";
 type N = ReturnType<typeof Nucleus>;
@@ -21,7 +21,7 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
     .onPropSet("isLoading", async (element) => {
       const { templateRef, routeHref, children } = element;
       return {
-        templatePromise: resolveTemplate(
+        templatePromise: resolveTemplateContent(
           templateRef
             ? templateRef
             : children?.[0]?.localName === "template"

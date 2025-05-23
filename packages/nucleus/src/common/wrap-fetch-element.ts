@@ -7,17 +7,19 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
   const tagName = nElementClass.config.tag;
   nElementClass
     .onConstructed((element) => ({
-      cancelRequest: () => ({
-        // these properties are the necessary ones for every
-        // use case of cancelling a request. Cannot put other
-        // state props like `isSuccess` in here, since those
-        // depend on the use case. E.g. cancelling a req
-        // when making a new one should not see `isLoading`
-        // turned off, but disconnecting the element should.
-        returns: element.fetchPromise?.cancel?.() || false,
-        emit: [`${tagName}-cancelled`],
-        fetchPromise: null,
-      }),
+      cancelRequest: () => [
+        {
+          // these properties are the necessary ones for every
+          // use case of cancelling a request. Cannot put other
+          // state props like `isSuccess` in here, since those
+          // depend on the use case. E.g. cancelling a req
+          // when making a new one should not see `isLoading`
+          // turned off, but disconnecting the element should.
+          returns: element.fetchPromise?.cancel?.() || false,
+          fetchPromise: null,
+        },
+        { emit: [`${tagName}-cancelled`] },
+      ],
     }))
     .onEventDefault(
       `${tagName}-submit`,
@@ -62,17 +64,19 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
             ? await response.json()
             : await response.text(),
         };
-        if (response.status >= 400) {
-          throw new Error("Reponse error code: " + response.status);
+        if (responseData.status >= 400) {
+          throw new Error("Reponse error code: " + responseData.status);
         }
-        return {
-          emit: [`${tagName}-success`, { detail: response }],
-          isLoading: false,
-          isSuccess: true,
-          isError: false,
-          data: responseData,
-          fetchPromise: null,
-        };
+        return [
+          {
+            isLoading: false,
+            isSuccess: true,
+            isError: false,
+            data: responseData,
+            fetchPromise: null,
+          },
+          { emit: [`${tagName}-success`, { detail: responseData }] },
+        ];
       } catch (error) {
         if (error?.name !== "AbortError") {
           // if error response exists, set that as error data
@@ -81,14 +85,16 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
             detail: { message: error.message, stack: error.stack },
           };
           console.error(`Element error: ${tagName} - `, error);
-          return {
-            emit: [`${tagName}-error`, errorDetail],
-            isLoading: false,
-            isSuccess: false,
-            isError: true,
-            data: errorDetail,
-            fetchPromise: null,
-          };
+          return [
+            {
+              isLoading: false,
+              isSuccess: false,
+              isError: true,
+              data: errorDetail,
+              fetchPromise: null,
+            },
+            { emit: [`${tagName}-error`, errorDetail] },
+          ];
         }
       }
     });

@@ -10,7 +10,7 @@ import { resolveVariable } from "./variables";
 import hashObject from "object-hash";
 import {
   isPrimitive,
-  resolveTemplate,
+  resolveTemplateContent,
   LOGGER,
   incrementNumberOfPaints,
   appendToAttribute,
@@ -133,8 +133,7 @@ const resolveExpression = ({
 };
 
 const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
-  const newChild = (templateHtml.cloneNode(true) as HTMLElement)
-    ?.children?.[0] as TQuarkElement;
+  const newChild = (templateHtml.cloneNode(true) as HTMLElement) as TQuarkElement;
   QuarkElement.setLoopIndex(newChild, index);
   QuarkElement.setLoopItem(newChild, obj);
   QuarkElement.setLoopHash(newChild, newHash);
@@ -187,7 +186,7 @@ export const VALUE_RESOLVERS = {
       const [_, variable] = matched;
       // TODO fix template ref functionality
       const templateRef = null;
-      const templateHtml = await resolveTemplate(
+      const templateHtml = await resolveTemplateContent(
         templateRef || ":scope > template",
         templateRef ? undefined : element,
         // this needs cloning, otherwise it will be removed from the DOM
