@@ -4,23 +4,15 @@ import { LOGGER } from "../common";
 
 type CB = (arg: { element: HTMLElement; attribute: string }) => any;
 
-type L = "MUTATION_OBSERVER" | "EVENT";
-const TREE_LISTENER: L = "EVENT";
-
-const hasElementNodes = (nodes?: NodeList): boolean =>
-  (nodes?.length ?? 0) > 0 &&
-  Array.from(nodes!).some((node) => node.constructor.name !== "Text");
-
 export const observe = (
   host: HTMLElement,
   attributeFilter: string[],
   cb: CB,
-  eventListener: EventListener
+  handlerMap: Record<string, EventListener>,
 ) => {
-  if (TREE_LISTENER === "EVENT") {
-    host.addEventListener("quark-render", eventListener);
-    host.addEventListener("quark-render-self", eventListener);
-  }
+  Object.entries(handlerMap).forEach(([event, handler]) => {
+    host.getRootNode().addEventListener(event, handler);
+  });
   const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
     LOGGER.info("dom mutated", mutationRecords);
     const validRecords = mutationRecords.filter((record) => {
@@ -41,26 +33,6 @@ export const observe = (
         //   }
         // });
         // }
-      } else if (type === "childList") {
-        if (
-          hasElementNodes(record.addedNodes) ||
-          hasElementNodes(record.removedNodes)
-        ) {
-          // const isTracked = trackerHas(target, "html");
-          // if (isTracked) {
-          //   trackMutation(target, "html", "remove");
-          // } else {
-          cb({ element: target as HTMLElement, attribute: "childList" });
-          // OBSERVER_CBS.forEach(({ root, callback }) => {
-          //   if (root.contains(target)) {
-          //     if (!callbacksToRun.includes(callback)) {
-          //       callbacksToRun.push(callback);
-          //     }
-          validRecord = true;
-          //   }
-          // });
-          // }
-        }
       }
       if (validRecord) {
         return record;
@@ -68,7 +40,7 @@ export const observe = (
     });
   });
   observer.observe(host, {
-    childList: TREE_LISTENER === "MUTATION_OBSERVER",
+    childList: false,
     subtree: true,
     attributes: true,
     attributeFilter,
@@ -81,10 +53,11 @@ export const observe = (
 export const unobserve = (
   host: HTMLElement,
   observer: MutationObserver,
-  eventListener: EventListener
+  handlerMap: Record<string, EventListener>,
 ) => {
-  host.removeEventListener("quark-render", eventListener);
-  host.removeEventListener("quark-render-self", eventListener);
+  Object.entries(handlerMap).forEach(([event, handler]) => {
+    host.getRootNode().removeEventListener(event, handler);
+  });
   observer.disconnect();
 };
 

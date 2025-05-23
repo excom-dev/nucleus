@@ -240,8 +240,8 @@ export default class Rule {
             if (b === "RUN_ALL") return 1;
             if (a === "NEW_SELF") return -1;
             if (b === "NEW_SELF") return 1;
-            if (a === "childList") return -1;
-            if (b === "childList") return 1;
+            if (a === "NEW_CHILDREN") return -1;
+            if (b === "NEW_CHILDREN") return 1;
             return 0;
           })
           // .find will short-circuit the loop once it finds all possible matches
@@ -267,7 +267,7 @@ export default class Rule {
                   queueNewChildrenMutation(attr);
                 }
               }
-            } else if (attr === "childList") {
+            } else if (attr === "NEW_CHILDREN") {
               if (!ranSelector && host.contains(element)) {
                 // if matching children were added
                 queueNewChildrenMutation(attr);
