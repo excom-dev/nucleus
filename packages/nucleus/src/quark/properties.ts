@@ -40,6 +40,7 @@ export class Property {
         extractDataString(this.value) || this.parent.selector,
         this.parent.selector,
         (el, options) => {
+          console.log("Quark: provision watcher found", this, el, options);
           this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
             properties: [this as unknown as Variable | Attribute | Listener],

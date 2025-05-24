@@ -147,69 +147,19 @@ export default class Rule {
     const finalSelector = this.path.slice(-1)[0];
     const pathAncestors: Array<HTMLElement[] | undefined> = [];
     const newAncestors: Array<HTMLElement> = [];
-    if (this.id === 17) {
-      console.log(
-        "Quark: run: START:",
-        options.runId,
-        mapOfSetsToFlatEntries(mutationMap),
-        [[this.selector]],
-        [this.variables, this.attributes, this.listeners]
-      );
-    }
     mutationMap?.forEach((attrs, element) => {
       let ranSelector = false;
       let addedSelf = false;
-      const mutateSelf = (attr?: string) => {
+      const mutateSelf = () => {
         this.numberOfRuns++;
         elementsToMutate.add(element);
         addedSelf = true;
-        if (this.id === 17) {
-          if (attr)
-            console.log(
-              "    Quark: run: ATTR:",
-              [element],
-              "- attr changed -",
-              attr,
-              "\n\n              " +
-                options?.runId +
-                " | #" +
-                this.id +
-                " | " +
-                this.numberOfRuns
-            );
-          else
-            console.log(
-              "    Quark: run: SELF:",
-              [host],
-              "- self added children -",
-              "\n\n              " +
-                options?.runId +
-                " | #" +
-                this.id +
-                " | " +
-                this.numberOfRuns
-            );
-        }
       };
-      const queueNewChildrenMutation = (attr?: string) => {
+      const queueNewChildrenMutation = () => {
         newAncestors.push(element);
         ranSelector = true;
-        // debug
-        if (this.id === 17) {
-          console.log(
-            `    Quark: run: ${attr || "TREE:"}`,
-            [element],
-            `- queue new children selector -`,
-            "\n\n              " +
-              options?.runId +
-              " | #" +
-              this.id +
-              " | " +
-              this.numberOfRuns
-          );
-        }
       };
-      const queuePathChildrenMutation = (pathIndex?: number, attr?: string) => {
+      const queuePathChildrenMutation = (pathIndex?: number) => {
         if (pathAncestors[pathIndex]) {
           pathAncestors[pathIndex].push(element);
         } else {
@@ -217,20 +167,6 @@ export default class Rule {
         }
         ranSelector = true;
         // debug
-        if (this.id === 17) {
-          console.log(
-            "    Quark: run: PATH:",
-            [element],
-            `- ${"path changed from attr"} -`,
-            attr,
-            "\n\n              " +
-              options?.runId +
-              " | #" +
-              this.id +
-              " | " +
-              this.numberOfRuns
-          );
-        }
       };
       if (!ranSelector || !addedSelf) {
         [...attrs]
@@ -253,36 +189,36 @@ export default class Rule {
                 element.matches(this.selector)
               ) {
                 // on init, if host matches selector
-                mutateSelf(attr);
+                mutateSelf();
               }
-              queueNewChildrenMutation(attr);
+              queueNewChildrenMutation();
             } else if (attr === "NEW_SELF") {
               if (element.matches(this.selector)) {
                 // if self added children
                 if (!addedSelf) {
                   // if self added children
-                  mutateSelf(attr);
+                  mutateSelf();
                 }
                 if (!ranSelector) {
-                  queueNewChildrenMutation(attr);
+                  queueNewChildrenMutation();
                 }
               }
             } else if (attr === "NEW_CHILDREN") {
               if (!ranSelector && host.contains(element)) {
                 // if matching children were added
-                queueNewChildrenMutation(attr);
+                queueNewChildrenMutation();
               }
             } else if (attr === "DATA") {
               const matchesSelf = element.matches(this.selector);
               if (!addedSelf && matchesSelf) {
                 // if data provisioning happened on the matching element(s)
                 // run the properties (which includes the variable/attribute that depends on the data)
-                mutateSelf(attr);
+                mutateSelf();
               }
               if (!ranSelector && !matchesSelf) {
                 // if data provisioning happened on a parent of the matching element(s)
                 // select all matching children and run the properties
-                queueNewChildrenMutation(attr);
+                queueNewChildrenMutation();
               }
             } else {
               const isAttribute = !["VARIABLE"].includes(attr);
@@ -293,7 +229,7 @@ export default class Rule {
               ) {
                 // check if attr-changed-element directly matches the selector. also captures host changes
                 // do not run rule if changed attr is not in finalSelector... this is a perf optimization that may be too aggressive, TBD
-                mutateSelf(attr);
+                mutateSelf();
               } else if (!ranSelector) {
                 const pathIndex = this.elementIsInPath(
                   element,
@@ -302,7 +238,7 @@ export default class Rule {
                 if (pathIndex >= 0) {
                   // if any attr-changed-element is in selector path
                   // do not run rule if changed attr is not in path... this is a perf optimization that may be too aggressive, TBD
-                  queuePathChildrenMutation(pathIndex, attr);
+                  queuePathChildrenMutation(pathIndex);
                 }
               }
             }
@@ -325,19 +261,6 @@ export default class Rule {
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
         matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
-        if (this.id === 17) {
-          console.log(
-            "    Quark: run: SELECTOR:",
-            [ancestor],
-            [...matchedEls],
-            "\n\n              " +
-              options?.runId +
-              " | #" +
-              this.id +
-              " | " +
-              this.numberOfRuns
-          );
-        }
         this.numberOfRuns++;
       }
     });
@@ -345,19 +268,18 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (this.id === 17) {
+    if (this.id === 19) {
       console.log(
         "Quark: run: END:",
         options.runId,
         Array.from(elementsToMutate),
-        elementsToMutate.size
+        options
       );
     }
   }
   // * is wildcard. Bypasses attribute check. Only checks element.
   elementIsInPath(element: HTMLElement, attr: string): number {
     // iterate over this.paths
-    // console.log("Quark: Lexer: elementIsInPath", this.selector, element);
     let path = this.path?.slice(0, -1);
     if (path.length) {
       // TODO: backwards or forwards loop more efficient in most cases?
@@ -369,7 +291,6 @@ export default class Rule {
           tc(() => element.matches(_path)) &&
           (attr === "*" || lastSelector.includes(attr))
         ) {
-          // console.log("Quark: Lexer: elementIsInPath", true);
           return pathIndex;
         }
       }

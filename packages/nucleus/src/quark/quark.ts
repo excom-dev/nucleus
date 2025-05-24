@@ -47,10 +47,12 @@ export default class Quark {
         element: e.target as HTMLElement,
         attribute: "NEW_SELF",
       }),
-    "quark-provision": (e) =>
-      this.provisionListeners.forEach((cb) => {
+    "quark-provision": (e) => {
+      console.log("Quark: provision event", e.target, [e]);
+      return this.provisionListeners.forEach((cb) => {
         cb(e);
-      }),
+      });
+    },
   };
   runRules = debounce(20, () => {
     this.run(this.ELEMENTS_TO_MATCH);
@@ -111,6 +113,13 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
+      console.log(
+        "Quark: run:",
+        options.runId,
+        mutationMap,
+        options,
+        this
+      );
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||
@@ -166,7 +175,6 @@ export default class Quark {
     }
     unobserve(this.host, this.observer, this.HANDLER_MAP);
     this.observer = null;
-    const root = this.host.getRootNode();
     this.provisionListeners = [];
     this.isRegistered = false;
   }
