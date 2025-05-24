@@ -10,10 +10,10 @@ const pathval = (obj: any, path: string) => {
 
 const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
   const newChild = templateHtml.cloneNode(true) as HTMLElement as TQuarkElement;
-  const quarkInternal = getQuarkInternal(newChild);
-  quarkInternal.setLoopIndex(index);
-  quarkInternal.setLoopItem(obj);
-  quarkInternal.setLoopHash(newHash);
+  const elementInternal = getQuarkInternal(newChild);
+  elementInternal.setLoopIndex(index);
+  elementInternal.setLoopItem(obj);
+  elementInternal.setLoopHash(newHash);
   return newChild;
 };
 

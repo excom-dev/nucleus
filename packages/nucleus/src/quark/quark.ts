@@ -92,8 +92,8 @@ export default class Quark {
     sheetElement.setAttribute("q-id", hash);
     this.src = _src;
     this.hash = hash;
-    const quarkInternal = getQuarkInternal(this.host);
-    quarkInternal.addModules(this.hash, modules);
+    const elementInternal = getQuarkInternal(this.host);
+    elementInternal.addModules(this.hash, modules);
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,

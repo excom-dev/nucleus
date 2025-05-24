@@ -57,9 +57,9 @@ export class Property {
   }
 
   run(element: HTMLElement, options: QuarkOptions): void {
-    const quarkInternal = getQuarkInternal(element);
+    const elementInternal = getQuarkInternal(element);
     const isResolvedAsync = this.dependsOnAsync || this.mustWatch;
-    const propertyIsNew = !quarkInternal.propertyHasBeenSet(
+    const propertyIsNew = !elementInternal.propertyHasBeenSet(
       this.parent.quarkInstance.hash,
       this instanceof Variable
         ? "variable"
@@ -106,7 +106,7 @@ export class Variable extends Property {
     }
   }
   setVar(element: TQuarkElement, options: QuarkOptions) {
-    const quarkInternal = getQuarkInternal(element);
+    const elementInternal = getQuarkInternal(element);
     const varResult = resolveField({
       element,
       key: this.key,
@@ -126,7 +126,7 @@ export class Variable extends Property {
       },
       hash: this.parent.quarkInstance.hash,
     });
-    return quarkInternal.setVar(
+    return elementInternal.setVar(
       this.parent.quarkInstance.hash,
       this.key,
       varResult

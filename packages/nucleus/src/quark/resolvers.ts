@@ -104,26 +104,29 @@ export const resolveField = (args: ContextField) => {
 
 export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
-    const result = await resolveExpression(args);
+    let result = resolveExpression(args);
     if (result) {
       if (typeof result === "string") {
         args.element.textContent = result;
+      } else {
+        result = await result;
         // iterate() and dangerousHtml() will return type
         // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
-      } else if (Array.isArray(result) || result?.type === "children") {
-        const nodeArray = Array.isArray(result) ? result : result.value;
-        if (nodeArray?.length) {
-          replaceNonTemplateChildren(args.element, nodeArray);
+        if (Array.isArray(result) || result?.type === "children") {
+          const nodeArray = Array.isArray(result) ? result : result.value;
+          if (nodeArray?.length) {
+            replaceNonTemplateChildren(args.element, nodeArray);
+            result.renderCb();
+          } else {
+            const existingChildren = getChildren(args.element).otherChildren;
+            existingChildren.forEach((el) => {
+              el.remove();
+            });
+          }
+        } else if (result?.type === "dangerous") {
+          args.element.innerHTML = result.value as string;
           result.renderCb();
-        } else {
-          const existingChildren = getChildren(args.element).otherChildren;
-          existingChildren.forEach((el) => {
-            el.remove();
-          });
         }
-      } else if (result?.type === "dangerous") {
-        args.element.innerHTML = result.value as string;
-        result.renderCb();
       }
     }
     heatmapDebug(args);
@@ -135,40 +138,40 @@ export const FIELD_RESOLVERS = {
     return result;
   },
   dataset: (args: ContextField) => {
-    const quarkInternal = getQuarkInternal(args.element);
+    const elementInternal = getQuarkInternal(args.element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "data-",
     });
     Object.entries(result).forEach(([k, val]) => {
-      quarkInternal.setAttr(args.hash, k, val);
+      elementInternal.setAttr(args.hash, k, val);
     });
     heatmapDebug(args);
     return result;
   },
   ariaset: (args: ContextField) => {
-    const quarkInternal = getQuarkInternal(args.element);
+    const elementInternal = getQuarkInternal(args.element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "aria-",
     });
     Object.entries(result).forEach(([k, val]) => {
-      quarkInternal.setAttr(args.hash, k, val);
+      elementInternal.setAttr(args.hash, k, val);
     });
     heatmapDebug(args);
     return result;
   },
   listener: (args: ContextField) => {
     const { element, hash, key, value, options } = args;
-    const quarkInternal = getQuarkInternal(element);
+    const elementInternal = getQuarkInternal(element);
     const eventType = key.replace("on-", "");
-    const result = quarkInternal.setListener(hash, eventType, value, options);
+    const result = elementInternal.setListener(hash, eventType, value, options);
     heatmapDebug(args);
     return result;
   },
   class: (args: ContextField) => {
-    const quarkInternal = getQuarkInternal(args.element);
+    const elementInternal = getQuarkInternal(args.element);
     const result = resolveExpression(args);
     if (typeof result === "string") {
-      quarkInternal.setAttr(args.hash, args.key, result);
+      elementInternal.setAttr(args.hash, args.key, result);
     } else if (Array.isArray(result)) {
       args.element.className = result.join(" ");
     } else if (isPojo(result)) {
@@ -180,9 +183,9 @@ export const FIELD_RESOLVERS = {
     return result;
   },
   attribute: (args: ContextField) => {
-    const quarkInternal = getQuarkInternal(args.element);
+    const elementInternal = getQuarkInternal(args.element);
     const result = resolveExpression(args);
-    quarkInternal.setAttr(args.hash, args.key, result);
+    elementInternal.setAttr(args.hash, args.key, result);
     heatmapDebug(args);
     return result;
   },
