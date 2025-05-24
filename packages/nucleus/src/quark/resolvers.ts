@@ -145,7 +145,20 @@ export const VALUE_RESOLVERS = {
       prefix: key === "dataset" ? "data-" : key === "ariaset" ? "aria-" : "",
     });
   },
-  async htmlOrDefault(args: ContextField) {
+  async htmlOrDefault(args: ContextField): Promise<
+    | {
+        type: "children";
+        value: Node[];
+        renderCb?: () => void;
+      }
+    | {
+        type: "dangerous";
+        value: string;
+        renderCb?: () => void;
+      }
+    | string
+    | undefined
+  > {
     const { element, hash, key, value, options } = args;
     const iterateMatch = Array.from(
       value.matchAll(new RegExp(REGEXES.ITERATE(), "g"))
@@ -172,55 +185,58 @@ export const VALUE_RESOLVERS = {
         if (result.length) {
           console.log("QUARK: ITERATE:", variable);
           const newElements = [];
-          replaceNonTemplateChildren(
-            element,
-            result.map((obj, index) => {
-              const existingChild = existingChildren[index];
-              const existingInternal = getQuarkInternal(existingChild as HTMLElement);
-              const newHash = hashObject(obj);
-              const createNewChild = () =>
-                buildNewChild(templateHtml, index, obj, newHash);
-              if (existingChild) {
-                if (
-                  newHash !==
-                  existingInternal.getLoopHash()
-                ) {
-                  const newChild = createNewChild();
-                  newElements.push(newChild);
-                  return newChild;
-                } else {
-                  return existingChild;
-                }
-                // else do nothing, since object is the same
-              } else {
+          const returnChildren = result.map((obj, index) => {
+            const existingChild = existingChildren[index];
+            const existingInternal = getQuarkInternal(
+              existingChild as HTMLElement
+            );
+            const newHash = hashObject(obj);
+            const createNewChild = () =>
+              buildNewChild(templateHtml, index, obj, newHash);
+            if (existingChild) {
+              if (newHash !== existingInternal.getLoopHash()) {
                 const newChild = createNewChild();
                 newElements.push(newChild);
                 return newChild;
+              } else {
+                return existingChild;
               }
-            })
-          );
-          if (result.length === newElements.length) {
-            // if all items changed, emit render event on parent
-            element.dispatchEvent(
-              new CustomEvent("quark-render", {
-                bubbles: true,
-              })
-            );
-          } else {
-            // else if not all items changed, emit render event on each changed item
-            newElements.forEach((el) => {
-              el.dispatchEvent(
-                new CustomEvent("quark-render-self", {
-                  bubbles: true,
-                })
-              );
-            });
-          }
+              // else do nothing, since object is the same
+            } else {
+              const newChild = createNewChild();
+              newElements.push(newChild);
+              return newChild;
+            }
+          });
+          return {
+            type: "children",
+            value: returnChildren as Node[],
+            renderCb: () => {
+              if (result.length === newElements.length) {
+                // if all items changed, emit render event on parent
+                element.dispatchEvent(
+                  new CustomEvent("quark-render", {
+                    bubbles: true,
+                  })
+                );
+              } else {
+                // else if not all items changed, emit render event on each changed item
+                newElements.forEach((el) => {
+                  el.dispatchEvent(
+                    new CustomEvent("quark-render-self", {
+                      bubbles: true,
+                    })
+                  );
+                });
+              }
+            },
+          };
         } else {
           // remove all children except template
-          existingChildren.forEach((el) => {
-            el.remove();
-          });
+          return {
+            type: "children",
+            value: [],
+          };
         }
       }
     } else {
@@ -236,12 +252,19 @@ export const VALUE_RESOLVERS = {
           value: variable,
         });
         if (isPrimitive(typeof result)) {
-          element.innerHTML = result;
-          element.dispatchEvent(
-            new CustomEvent("quark-render", {
-              bubbles: true,
-            })
-          );
+          return {
+            type: "dangerous",
+            value: result as string,
+            renderCb: () => {
+              if (result.length) {
+                element.dispatchEvent(
+                  new CustomEvent("quark-render", {
+                    bubbles: true,
+                  })
+                );
+              }
+            },
+          };
         }
       } else {
         const result = await VALUE_RESOLVERS.default(args);
@@ -268,6 +291,24 @@ export const resolveField = (args: ContextField) => {
 export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
     const result = await VALUE_RESOLVERS.htmlOrDefault(args);
+    if (result) {
+      if (typeof result === "string") {
+        args.element.textContent = result;
+      } else if (result.type === "children") {
+        if (result.value?.length) {
+          replaceNonTemplateChildren(args.element, result.value);
+          result.renderCb();
+        } else {
+          const existingChildren = getChildren(args.element).otherChildren;
+          existingChildren.forEach((el) => {
+            el.remove();
+          });
+        }
+      } else if (result.type === "dangerous") {
+        args.element.innerHTML = result.value as string;
+        result.renderCb();
+      }
+    }
     heatmapDebug(args);
     return result;
   },
@@ -298,12 +339,7 @@ export const FIELD_RESOLVERS = {
     const { element, hash, key, value, options } = args;
     const quarkInternal = getQuarkInternal(element);
     const eventType = key.replace("on-", "");
-    const result = quarkInternal.setListener(
-      hash,
-      eventType,
-      value,
-      options
-    );
+    const result = quarkInternal.setListener(hash, eventType, value, options);
     heatmapDebug(args);
     return result;
   },
@@ -337,13 +373,7 @@ const DEBUG = {
   // }
 };
 
-function heatmapDebug({
-  element,
-  hash,
-  key,
-  value,
-  options,
-}: ContextField) {
+function heatmapDebug({ element, hash, key, value, options }: ContextField) {
   if (DEBUG?.heatmap) {
     if (DEBUG.heatmap.report === "SELF") {
       incrementNumberOfPaints(element);
