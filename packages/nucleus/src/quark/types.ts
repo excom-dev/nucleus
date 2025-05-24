@@ -1,5 +1,6 @@
 import type { Variable, Attribute, Listener } from "./properties";
 import type Rule from "./rule";
+import type { TQuarkElement } from "./quark-element";
 export type UtilFn = (e: any) => any;
 
 export type Block = Record<string, string | null>;
@@ -41,21 +42,14 @@ export interface QuarkArgs {
 
 export interface ContextSheet {
   host?: HTMLElement;
-  plain: string;
   hash: string;
   options: QuarkOptions;
 }
 
-export interface ContextFieldValue extends ContextSheet {
+export interface ContextField extends ContextSheet {
   element: TQuarkElement;
   key: string;
   value: string | null;
 }
-
-export interface ContextField extends ContextFieldValue {
-  newVal: string;
-}
-
-export interface ContextValue extends ContextField {}
 
 export type MutationMap = Map<HTMLElement, Set<string>>;

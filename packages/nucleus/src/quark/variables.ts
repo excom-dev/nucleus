@@ -1,6 +1,6 @@
 import type { QuarkOptions } from "./types";
 import type Rule from "./rule";
-import { QuarkElement } from "./quark-element";
+import { getQuarkInternal } from "./quark-internal";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -37,8 +37,8 @@ export const resolveVariable = ({
   variable: string | string[];
   options: QuarkOptions;
 }) => {
-  const { dfault, ...others } = QuarkElement.getModules(
-    options.rule?.quarkInstance.host,
+  const hostInternal = getQuarkInternal(options.rule?.quarkInstance.host);
+  const { dfault, ...others } = hostInternal.getModules(
     options.rule?.quarkInstance.hash
   );
   const customVars = {
@@ -49,8 +49,18 @@ export const resolveVariable = ({
     none: () => null,
     find: () => (arr: Record<string, any>[], pv: string, value: any) =>
       arr.find((a) => pathval(a, pv) === value),
-    item: () => QuarkElement.getLoopItem(element.closest("[q-loop] > *")),
-    index: () => QuarkElement.getLoopIndex(element.closest("[q-loop] > *")),
+    item: () => {
+      const itemEl = element.closest("[q-loop] > *");
+      if (itemEl) {
+        return getQuarkInternal(itemEl as HTMLElement).getLoopItem();
+      }
+    },
+    index: () => {
+      const itemEl = element.closest("[q-loop] > *");
+      if (itemEl) {
+        return getQuarkInternal(itemEl as HTMLElement).getLoopIndex();
+      }
+    },
     preventDefault: () => (e: Event) => e.preventDefault(),
     stopPropagation: () => (e: Event) => e.stopPropagation(),
     dangerousHtml: () => (x: string) => x,

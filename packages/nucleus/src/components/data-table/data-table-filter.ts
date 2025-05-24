@@ -9,8 +9,8 @@ export const DataTableFilter = Nucleus({
     caseSensitive: "boolean",
   },
 });
-// Disassociated lifecycles from element, because it
-// unexplainably throws a circular type reference error
+// Disassociated lifecycles from element, because
+// it throws a circular type reference error
 // This is caused by the .onPropChanged("targetRef") hook
 DataTableFilter.onEvent("input", ({ currentTarget }) => ({
   value:

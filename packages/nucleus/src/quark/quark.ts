@@ -5,7 +5,7 @@ import { observe, unobserve } from "./observer";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
-import { QuarkElement } from "./quark-element";
+import { getQuarkInternal } from "./quark-internal";
 
 export const ALL_QUARKS: Quark[] = [];
 window.ALL_QUARKS = ALL_QUARKS;
@@ -30,7 +30,6 @@ export default class Quark {
   src: string;
   hash: string;
   options: QuarkOptions;
-  ruleIdTotal: number = 0;
   isRegistered: boolean = false;
   observer: MutationObserver | null = null;
   provisionListeners: ((e: CustomEvent) => void)[] = [];
@@ -93,7 +92,8 @@ export default class Quark {
     sheetElement.setAttribute("q-id", hash);
     this.src = _src;
     this.hash = hash;
-    QuarkElement.addModules(this.host, this.hash, modules);
+    const quarkInternal = getQuarkInternal(this.host);
+    quarkInternal.addModules(this.hash, modules);
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,
@@ -113,13 +113,7 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
-      console.log(
-        "Quark: run:",
-        options.runId,
-        mutationMap,
-        options,
-        this
-      );
+    console.log("Quark: run:", options.runId, mutationMap, options, this);
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||

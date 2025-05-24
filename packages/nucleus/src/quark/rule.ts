@@ -18,6 +18,8 @@ import { Variable, Attribute, Listener } from "./properties";
 //   })
 // }, 3000)
 
+let quarkRuleIdCounter = 0;
+
 export default class Rule {
   // for debugging
   id: number;
@@ -101,8 +103,8 @@ export default class Rule {
       this.listeners.length > 0;
     if (hasProperties) {
       quarkInstance.rules.push(this);
-      this.id = quarkInstance.ruleIdTotal;
-      quarkInstance.ruleIdTotal++;
+      this.id = quarkRuleIdCounter;
+      quarkRuleIdCounter++;
     }
     childRulesToCreate.forEach(
       (args) =>
