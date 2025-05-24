@@ -1,6 +1,7 @@
 import hashObject from "object-hash";
 import type { UtilFn, QuarkOptions } from "./types";
 import { resolveVariable } from "./variables";
+import { isNullish } from "../common";
 
 export interface TQuarkElement extends HTMLElement {
   _q_: {
@@ -13,6 +14,7 @@ export interface TQuarkElement extends HTMLElement {
       [hash: string]: {
         modules: Record<string, any>;
         vars: Record<string, [string, any]>;
+        attributes: Record<string, boolean>;
         listeners: Record<string, Set<UtilFn>>;
         item: any;
         index: any;
@@ -22,7 +24,10 @@ export interface TQuarkElement extends HTMLElement {
   };
 }
 
-export const initQuarkNamespace = (element: HTMLElement, quarkHash?: string) => {
+export const initQuarkNamespace = (
+  element: HTMLElement,
+  quarkHash?: string
+) => {
   if (!element._q_) {
     element._q_ = {
       loop: {},
@@ -36,6 +41,7 @@ export const initQuarkNamespace = (element: HTMLElement, quarkHash?: string) => 
       },
       vars: {},
       listeners: {},
+      attributes: {},
     };
   }
 };
@@ -100,9 +106,9 @@ export const QuarkElement = {
         instance.vars[varName] = null;
         return null;
       }
-      const isNewPrimitive = ["string", "number", "boolean"].includes(
-        typeof value
-      ) || value === null;
+      const isNewPrimitive =
+        ["string", "number", "boolean"].includes(typeof value) ||
+        value === null;
       // This will skip hashing for primitives,
       // which can be compared directly
       if (isNewPrimitive) {
@@ -123,7 +129,7 @@ export const QuarkElement = {
         }
       }
     } else {
-      return null
+      return null;
     }
   },
   getVar(element, quarkHash, varName) {
@@ -132,6 +138,36 @@ export const QuarkElement = {
       return Array.isArray(instance.vars[varName])
         ? instance.vars[varName]?.[1]
         : instance.vars[varName];
+    }
+  },
+  propertyHasBeenSet(
+    element: HTMLElement,
+    quarkHash: string,
+    type: "variable" | "listener" | "attribute",
+    key: string,
+    value?: string
+  ) {
+    const instance = QuarkElement.getInstance(element, quarkHash);
+    if (type === "variable") {
+      if (element) {
+        return instance.vars[key] !== undefined;
+      } else {
+        return false;
+      }
+    } else if (type === "listener") {
+      if (element) {
+        return !!instance.listeners[key]; // ?.has?.(value);
+      } else {
+        return false;
+      }
+    } else if (type === "attribute") {
+      return !!instance.listeners[key];
+      // if (element) {
+      //   const instance = QuarkElement.getInstance(element, quarkHash);
+      //   return !!instance.listeners[key];
+      // } else {
+      //   return false;
+      // }
     }
   },
 
@@ -148,6 +184,26 @@ export const QuarkElement = {
         ...instance.modules,
         ...modules,
       };
+    }
+  },
+  setAttr(
+    element: HTMLElement,
+    quarkHash: string,
+    name: string,
+    value: string | null | undefined | unknown | boolean
+  ) {
+    const instance = QuarkElement.getInstance(element, quarkHash);
+    const _val = typeof value === "boolean" ? (value ? "" : null) : value;
+    const shouldRemove = isNullish(_val);
+    const oldVal = element.getAttribute(name);
+    // condition might be overkill since this is being done in caller setProp
+    if (_val !== oldVal) {
+      // console.log("setting attr", el, name, value, shouldRemove);
+      element[shouldRemove ? "removeAttribute" : "setAttribute"](
+        name,
+        _val as string
+      );
+      instance.attributes[name] = true;
     }
   },
   getModule(element, quarkHash, moduleName = "dfault") {

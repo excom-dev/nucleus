@@ -1,9 +1,6 @@
-import pathval from "pathval";
-import { setListener } from "./listeners";
 import type {
   ContextField,
   ContextValue,
-  TQuarkElement,
   QuarkOptions,
 } from "./types";
 import { resolveVariable } from "./variables";
@@ -15,30 +12,14 @@ import {
   incrementNumberOfPaints,
   appendToAttribute,
   objToAttrs,
-  isNullish,
   isPojo,
   getChildren,
   replaceNonTemplateChildren,
 } from "../common";
 import { extractVarNames } from "./lexer";
-import { QuarkElement } from "./quark-element";
+import { QuarkElement, TQuarkElement } from "./quark-element";
 // import { DiffDOM } from "diff-dom";
 // const dd = new DiffDOM();
-
-const setAttr = (
-  el: HTMLElement,
-  name: string,
-  value: string | null | undefined | unknown | boolean
-) => {
-  const _val = typeof value === "boolean" ? (value ? "" : null) : value;
-  const shouldRemove = isNullish(_val);
-  const oldVal = el.getAttribute(name);
-  // condition might be overkill since this is being done in caller setProp
-  if (_val !== oldVal) {
-    // console.log("setting attr", el, name, value, shouldRemove);
-    el[shouldRemove ? "removeAttribute" : "setAttribute"](name, _val as string);
-  }
-};
 
 const REGEXES = {
   VARIABLE() {
@@ -345,7 +326,7 @@ export const FIELD_RESOLVERS = {
       options,
     });
     Object.entries(result).forEach(([k, val]) => {
-      setAttr(element, k, val);
+      QuarkElement.setAttr(element, hash, k, val);
     });
     heatmapDebug(args);
     return result;
@@ -362,7 +343,7 @@ export const FIELD_RESOLVERS = {
       options,
     });
     Object.entries(result).forEach(([k, val]) => {
-      setAttr(element, k, val);
+      QuarkElement.setAttr(element, hash, k, val);
     });
     heatmapDebug(args);
     return result;
@@ -392,7 +373,7 @@ export const FIELD_RESOLVERS = {
       options,
     });
     if (typeof result === "string") {
-      setAttr(element, key, result);
+      QuarkElement.setAttr(element, hash, key, result);
     } else if (Array.isArray(result)) {
       element.className = result.join(" ");
     } else if (isPojo(result)) {
@@ -414,7 +395,7 @@ export const FIELD_RESOLVERS = {
       newVal: value,
       options,
     });
-    setAttr(element, key, result);
+    QuarkElement.setAttr(element, hash, key, result);
     heatmapDebug(args);
     return result;
   },

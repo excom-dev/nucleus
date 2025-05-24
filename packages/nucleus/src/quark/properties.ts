@@ -73,20 +73,27 @@ export class Property {
   //   }
   // }
   // subclasses override this method
-  run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+  run(element: HTMLElement, options: QuarkOptions): void {
     const isResolvedAsync = this.dependsOnAsync || this.mustWatch;
+    const propertyIsNew = !QuarkElement.propertyHasBeenSet(
+      element,
+      this.parent.quarkInstance.hash,
+      this instanceof Variable
+        ? "variable"
+        : this instanceof Attribute
+        ? "attribute"
+        : "listener",
+      this.key,
+      this.value
+    );
     const shouldRun =
-      propOpts?.isFirstRun ||
+      propertyIsNew ||
       (options.isAsyncRun ? isResolvedAsync : !isResolvedAsync);
     if (shouldRun) {
-      this._run(element, options, propOpts);
+      this._run(element, options);
     }
   }
-  _run(_: TQuarkElement, __: QuarkOptions, ___: PropertyOptions = {}): void {}
+  _run(_: HTMLElement, __: QuarkOptions, ___: PropertyOptions = {}): void {}
 }
 
 export class Variable extends Property {
@@ -123,6 +130,7 @@ export class Variable extends Property {
       this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
         ...options,
         properties: this.subscriptions,
+        isAsyncRun: true,
         // triggerAllChildRules: true,
       });
     }
@@ -166,11 +174,7 @@ export class Variable extends Property {
 }
 
 export class Attribute extends Property {
-  _run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+  _run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,
@@ -198,11 +202,7 @@ export class Attribute extends Property {
 }
 
 export class Listener extends Property {
-  _run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+  _run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,

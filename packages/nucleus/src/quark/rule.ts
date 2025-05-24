@@ -268,12 +268,13 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (this.id === 19) {
+    if (elementsToMutate.size > 0) {
       console.log(
-        "Quark: run: END:",
+        "Quark: run: FOUND ELEMENTS:",
         options.runId,
         Array.from(elementsToMutate),
-        options
+        options,
+        [this]
       );
     }
   }
@@ -299,20 +300,19 @@ export default class Rule {
   }
   runProps(element: HTMLElement, options: QuarkOptions) {
     const fp = options.propertiesToRun;
-    const isFirstRun = !Object.keys(element?._q_?.instances || {}).length;
     this.variables.forEach((v) => {
       if (!fp || fp.includes(v)) {
-        v.run(element, options, { isFirstRun });
+        v.run(element, options);
       }
     });
     this.listeners.forEach((l) => {
       if (!fp || fp.includes(l)) {
-        l.run(element, options, { isFirstRun });
+        l.run(element, options);
       }
     });
     this.attributes.forEach((a) => {
       if (!fp || fp.includes(a)) {
-        a.run(element, options, { isFirstRun });
+        a.run(element, options);
       }
     });
   }
@@ -324,14 +324,4 @@ export default class Rule {
           return options.properties.includes(prop);
         });
   }
-}
-
-function mapOfSetsToFlatEntries(
-  map: Map<HTMLElement, Set<string>>
-): Array<HTMLElement | string> {
-  return Array.from(map)
-    .map(([element, attrs]) => {
-      return [element, Array.from(attrs).map((attr) => `[${attr}]`)];
-    })
-    .flat(2);
 }
