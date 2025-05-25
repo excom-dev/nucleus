@@ -80,7 +80,7 @@ export default class Rule {
                 parent: this,
               })
             );
-          } else if (key.startsWith("on-")) {
+          } else if (key.startsWith("on-") || key.startsWith("off-")) {
             this.listeners.push(
               new Listener({
                 key,
