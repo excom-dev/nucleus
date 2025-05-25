@@ -1,10 +1,10 @@
 export type * from "./types";
-import { schedulePaint } from "./paint";
-import { resolveField } from "./resolvers";
-import type { QuarkOptions, PropertyOptions } from "./types";
-import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { extractVarNames, parseExpression } from "./lexer";
+import { schedulePaint } from "./paint";
+import { getQuarkInternal, TQuarkElement } from "./quark-internal";
+import { resolveField } from "./resolvers";
 import type Rule from "./rule";
+import type { PropertyOptions, QuarkOptions } from "./types";
 
 export class Property {
   key: string;
@@ -192,6 +192,7 @@ function recursivelyFindVarDef(rule, varName) {
 }
 
 // TODO remove
+// @ts-ignore
 Variable.prototype.cbHack = function (el) {
   try {
     const parentInternal = getQuarkInternal(el?.closest(this.parent.selector));
@@ -207,11 +208,15 @@ Variable.prototype.cbHack = function (el) {
 };
 
 // TODO clean up everything below here when refactored
+// @ts-ignore
 window.logMessages = {};
 function trackLog(msg: string) {
+  // @ts-ignore
   if (!window.logMessages[msg]) {
+    // @ts-ignore
     window.logMessages[msg] = 1;
   } else {
+    // @ts-ignore
     window.logMessages[msg]++;
   }
 }

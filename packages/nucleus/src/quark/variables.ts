@@ -1,8 +1,8 @@
-import { getChildren, resolveTemplateContent, isPrimitive } from "../common";
+import hashObject from "object-hash";
+import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { QuarkOptions } from "./types";
-import hashObject from "object-hash";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -30,6 +30,7 @@ const traverseParentRulesForVariable = (
       ({ key }) => key === variableName
     );
     if (foundVariable) {
+      // @ts-ignore
       return foundVariable.cbHack?.(element);
     }
     if (rule.parent) {
@@ -74,6 +75,7 @@ export const resolveVariable = ({
     },
     preventDefault: () => (e: Event) => e.preventDefault(),
     stopPropagation: () => (e: Event) => e.stopPropagation(),
+    // @ts-ignore
     data: () => (selector: string) => element.closest(selector)?.data,
     // debugging
     log:

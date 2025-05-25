@@ -1,19 +1,14 @@
-import type { ContextField, QuarkOptions } from "./types";
-import { resolveVariable } from "./variables";
-import hashObject from "object-hash";
 import {
-  isPrimitive,
-  resolveTemplateContent,
-  LOGGER,
-  incrementNumberOfPaints,
   appendToAttribute,
-  objToAttrs,
+  incrementNumberOfPaints,
   isPojo,
-  getChildren,
+  objToAttrs,
   replaceNonTemplateChildren,
 } from "../common";
 import { extractVarNames } from "./lexer";
-import { getQuarkInternal, TQuarkElement } from "./quark-internal";
+import { getQuarkInternal } from "./quark-internal";
+import type { ContextField } from "./types";
+import { resolveVariable } from "./variables";
 
 // token map
 // const T = {
@@ -204,7 +199,9 @@ const DEBUG = {
 };
 
 function heatmapDebug({ element, hash, key, value, options }: ContextField) {
+  // @ts-ignore
   if (DEBUG?.heatmap) {
+    // @ts-ignore
     if (DEBUG.heatmap.report === "SELF") {
       incrementNumberOfPaints(element);
     }

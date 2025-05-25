@@ -2,13 +2,15 @@ export type * from "./types";
 import { debounce } from "throttle-debounce";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
+import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
-import { getQuarkInternal } from "./quark-internal";
 
 export const ALL_QUARKS: Quark[] = [];
+// @ts-ignore
 window.ALL_QUARKS = ALL_QUARKS;
+// @ts-ignore
 window.FIND_RULES = (selector: string) => {
   return ALL_QUARKS.flatMap((q) =>
     q.rules.filter((r) =>
@@ -46,12 +48,10 @@ export default class Quark {
         element: e.target as HTMLElement,
         attribute: "NEW_SELF",
       }),
-    "quark-provision": (e) => {
-      console.log("Quark: provision event", e.target, [e]);
-      return this.provisionListeners.forEach((cb) => {
+    "quark-provision": (e) =>
+      this.provisionListeners.forEach((cb) => {
         cb(e);
-      });
-    },
+      }),
   };
   runRules = debounce(20, () => {
     this.run(this.ELEMENTS_TO_MATCH);
@@ -153,7 +153,6 @@ export default class Quark {
           this.queueRunRules,
           this.HANDLER_MAP
         );
-        console.log("Quark: initQuark", this.allAttrs);
       }
       this.isRegistered = true;
     } else {

@@ -1,7 +1,6 @@
 import hashObject from "object-hash";
-import type { UtilFn } from "./types";
-import { resolveVariable } from "./variables";
 import { isNullish } from "../common";
+import type { UtilFn } from "./types";
 
 export interface TQuarkElement extends HTMLElement {
   _q_: typeof QuarkInternal;
@@ -11,9 +10,11 @@ export const getQuarkInternal = (
   element?: HTMLElement
 ): InstanceType<typeof QuarkInternal> => {
   if (element) {
+    // @ts-ignore
     if (!element._q_) {
       new QuarkInternal(element);
     }
+    // @ts-ignore
     return element._q_;
   }
 };
@@ -35,6 +36,7 @@ export class QuarkInternal {
   } = {};
   constructor(element: HTMLElement) {
     this.element = element;
+    // @ts-ignore
     element._q_ = this;
   }
   getLoopItem() {
@@ -154,9 +156,7 @@ export class QuarkInternal {
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
     const shouldRemove = isNullish(_val);
     const oldVal = this.element.getAttribute(name);
-    // condition might be overkill since this is being done in caller setProp
     if (_val !== oldVal) {
-      // console.log("setting attr", el, name, value, shouldRemove);
       this.element[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
         _val as string
@@ -179,9 +179,9 @@ export class QuarkInternal {
       instance.listeners[eventType] = [];
     }
     // TODO: global tracker to clean up listeners on Quark.unregister()
-    // above: const GLOBAL_TRACKER = new Map<string, Map<HTMLElement, Set<UtilFn>>>()
+    // above: const GLOBAL_TRACKER = new WeakMap<string, WeakMap<HTMLElement, Set<UtilFn>>>()
     // if (!GLOBAL_TRACKER.has(hash)) {
-    //   GLOBAL_TRACKER.set(hash, new Map());
+    //   GLOBAL_TRACKER.set(hash, new WeakMap());
     // }
     // const set = element.__quark_listeners__[hash][eventType];
     // if (!GLOBAL_TRACKER.get(hash)?.has(set)) {
