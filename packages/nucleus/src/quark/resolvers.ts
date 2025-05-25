@@ -92,7 +92,7 @@ export const resolveField = (args: ContextField) => {
   let key: string;
   if (args.key.startsWith("$")) {
     key = "variable";
-  } else if (args.key.startsWith("on-")) {
+  } else if (args.key.startsWith("on-") || args.key.startsWith("off-")) {
     key = "listener";
   } else if (args.key in FIELD_RESOLVERS) {
     key = args.key;
@@ -114,14 +114,9 @@ export const FIELD_RESOLVERS = {
         // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
         if (Array.isArray(result) || result?.type === "children") {
           const nodeArray = Array.isArray(result) ? result : result.value;
-          if (nodeArray?.length) {
-            replaceNonTemplateChildren(args.element, nodeArray);
-            result.renderCb();
-          } else {
-            const existingChildren = getChildren(args.element).otherChildren;
-            existingChildren.forEach((el) => {
-              el.remove();
-            });
+          replaceNonTemplateChildren(args.element, nodeArray);
+          if (nodeArray.length) {
+            result?.renderCb?.();
           }
         } else if (result?.type === "dangerous") {
           args.element.innerHTML = result.value as string;
@@ -160,12 +155,23 @@ export const FIELD_RESOLVERS = {
     return result;
   },
   listener: (args: ContextField) => {
-    const { element, hash, key, value, options } = args;
+    const { element, hash, key, value } = args;
     const elementInternal = getQuarkInternal(element);
-    const eventType = key.replace("on-", "");
-    const result = elementInternal.setListener(hash, eventType, value, options);
+    const resultFns = value
+      // TODO: remove when proper parser is implemented
+      .split(",")
+      .map((expressionString) =>
+        resolveExpression({ ...args, value: expressionString.trim() })
+      );
+    if (key.startsWith("on-")) {
+      const eventType = key.replace("on-", "");
+      elementInternal.setOrderedListeners(hash, eventType, resultFns);
+    } else if (key.startsWith("off-")) {
+      const eventType = key.replace("off-", "");
+      elementInternal.removeListeners(hash, eventType, resultFns);
+    }
     heatmapDebug(args);
-    return result;
+    return resultFns;
   },
   class: (args: ContextField) => {
     const elementInternal = getQuarkInternal(args.element);

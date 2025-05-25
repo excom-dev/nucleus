@@ -30,7 +30,7 @@ export class QuarkInternal {
       modules: Record<string, any>;
       vars: Record<string, [string, any]>;
       attributes: Record<string, boolean>;
-      listeners: Record<string, Set<UtilFn>>;
+      listeners: Record<string, Array<UtilFn | undefined>>;
     };
   } = {};
   constructor(element: HTMLElement) {
@@ -173,10 +173,10 @@ export class QuarkInternal {
     return instance.modules;
   }
 
-  getListenerSet(quarkHash, eventType) {
+  getListeners(quarkHash, eventType) {
     const instance = this.getInstance(quarkHash);
     if (!instance.listeners[eventType]) {
-      instance.listeners[eventType] = new Set();
+      instance.listeners[eventType] = [];
     }
     // TODO: global tracker to clean up listeners on Quark.unregister()
     // above: const GLOBAL_TRACKER = new Map<string, Map<HTMLElement, Set<UtilFn>>>()
@@ -189,52 +189,63 @@ export class QuarkInternal {
     // }
     return instance.listeners[eventType];
   }
-  removeListener(quarkHash, eventType, fn) {
-    const set = this.getListenerSet(quarkHash, eventType);
-    set.delete(fn);
-    this.element.removeEventListener(eventType, fn);
+  setListeners(quarkHash, eventType, value) {
+    const instance = this.getInstance(quarkHash);
+    instance.listeners[eventType] = value;
   }
 
-  addListener(quarkHash, eventType, fn) {
-    const set = this.getListenerSet(quarkHash, eventType);
-    set.add(fn);
-    this.element.addEventListener(eventType, fn);
-  }
-
-  // TODO: do we need to periodically check if elments are still
-  // in the DOM and if not, call this to prevent memory leaks?
   removeAllListeners(quarkHash, eventType) {
-    const set = this.getListenerSet(quarkHash, eventType);
-    Array.from(set).forEach((fn) =>
-      this.removeListener(quarkHash, eventType, fn)
-    );
+    const listenerArray = this.getListeners(quarkHash, eventType);
+    this.removeListeners(quarkHash, eventType, listenerArray);
+    this.setListeners(quarkHash, eventType, []);
   }
 
-  addAllListeners(quarkHash, eventType, fnList, options) {
-    const set = this.getListenerSet(quarkHash, eventType);
-    fnList.split(",").forEach((_fn) => {
-      const fnName = _fn.trim();
-      const shouldRemove = fnName.startsWith("-");
-      const name = fnName.replace(/[-]/g, "");
-      const fn = resolveVariable({
-        element: this.element,
-        variable: name,
-        options,
-      });
-      if (set.has(fn) && shouldRemove) {
-        this.removeListener(quarkHash, eventType, fn);
-      } else if (fn && !set.has(fn) && !shouldRemove) {
-        this.addListener(quarkHash, eventType, fn);
+  removeListeners(quarkHash, eventType, fnList: EventListener[]) {
+    const listenerArray = this.getListeners(quarkHash, eventType);
+    fnList.forEach((fn) => {
+      if (fn) {
+        this.element.removeEventListener(eventType, fn);
+        listenerArray[listenerArray.indexOf(fn)] = undefined;
       }
     });
   }
 
-  setListener(quarkHash, eventType, fnList, options) {
-    if (fnList === null) {
+  setOrderedListeners(quarkHash, eventType, fnList) {
+    let listenerArray = this.getListeners(quarkHash, eventType);
+    if (fnList.length !== listenerArray.length) {
       // remove all listeners
       this.removeAllListeners(quarkHash, eventType);
+    }
+    // need to get the listener array again since removeAllListeners sets new array
+    listenerArray = this.getListeners(quarkHash, eventType);
+    if (listenerArray.length === 0) {
+      fnList.forEach((fn) => {
+        if (fn) {
+          this.element.addEventListener(eventType, fn);
+        }
+        listenerArray.push(fn);
+      });
     } else {
-      this.addAllListeners(quarkHash, eventType, fnList, options);
+      fnList.forEach((fn, index) => {
+        if (fn) {
+          const existingListener = listenerArray[index];
+          const isSameListener = fn === existingListener;
+          if (!isSameListener) {
+            // if the function is different, remove the old listener and add the new one
+            if (existingListener) {
+              this.element.removeEventListener(eventType, existingListener);
+            }
+            if (fn) {
+              this.element.addEventListener(eventType, fn);
+            }
+            listenerArray[index] = fn;
+          }
+        } else {
+          // if the function is undefined, remove the listener
+          this.element.removeEventListener(eventType, listenerArray[index]);
+          listenerArray[index] = undefined;
+        }
+      });
     }
   }
 }
