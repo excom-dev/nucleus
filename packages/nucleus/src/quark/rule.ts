@@ -268,15 +268,15 @@ export default class Rule {
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    if (elementsToMutate.size > 0) {
-      console.log(
-        "Quark: run: FOUND ELEMENTS:",
-        options.runId,
-        Array.from(elementsToMutate),
-        options,
-        [this]
-      );
-    }
+    // if (elementsToMutate.size > 0) {
+    //   console.log(
+    //     "Quark: run: FOUND ELEMENTS:",
+    //     options.runId,
+    //     Array.from(elementsToMutate),
+    //     options,
+    //     [this]
+    //   );
+    // }
   }
   // * is wildcard. Bypasses attribute check. Only checks element.
   elementIsInPath(element: HTMLElement, attr: string): number {

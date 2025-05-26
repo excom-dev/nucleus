@@ -114,7 +114,7 @@ export default class Quark {
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
     const runId = generateID();
-    console.log("Quark: run:", options.runId, mutationMap, options, this);
+    console.log("Quark: run:", runId, mutationMap, options, this);
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||
