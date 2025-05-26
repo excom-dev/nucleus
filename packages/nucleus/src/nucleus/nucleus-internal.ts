@@ -502,22 +502,26 @@ export default class NucleusInternal {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements
     CommonElement.internal_reconnectEventListeners.apply(this.element, []);
+    CommonElement.internal_reconnectBroadcastListeners.apply(this.element, []);
     // @ts-ignore
     Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_reconnectEventListeners.apply(el, []);
+        CommonElement.internal_reconnectBroadcastListeners.apply(el, []);
       });
   }
   disconnectListeners() {
     // Disconnect all listeners to prevent memory leaks
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this.element, []);
+    CommonElement.internal_disconnectBroadcastListeners.apply(this.element, []);
     // @ts-ignore
     Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_disconnectEventListeners.apply(el, []);
+        CommonElement.internal_disconnectBroadcastListeners.apply(el, []);
       });
   }
   initPromise(name: string) {

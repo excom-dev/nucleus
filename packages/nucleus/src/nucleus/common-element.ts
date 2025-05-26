@@ -244,6 +244,11 @@ export const CommonElement = {
       );
     }
   },
+  internal_disconnectBroadcastListeners(opts = {}) {
+    CommonElement.internal_disconnectEventListeners.apply(this, [
+      { ...opts, _broadcast: true },
+    ]);
+  },
 
   internal_reconnectEventListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
@@ -263,6 +268,11 @@ export const CommonElement = {
       );
       element._n_.disconnectedBroadcastListeners = [];
     }
+  },
+  internal_reconnectBroadcastListeners(opts = {}) {
+    CommonElement.internal_reconnectEventListeners.apply(this, [
+      { ...opts, _broadcast: true },
+    ]);
   },
 
   emit(type, eventInitObj = {}, opts = { _broadcast: false }) {
