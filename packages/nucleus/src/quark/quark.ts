@@ -113,6 +113,7 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
+    const runId = generateID();
     console.log("Quark: run:", options.runId, mutationMap, options, this);
     this.rules?.forEach((rule) => {
       if (
@@ -122,7 +123,7 @@ export default class Quark {
         rule.run(mutationMap, {
           host: this.host,
           options: {
-            runId: generateID(),
+            runId,
             ...this.options,
             ...options,
           },

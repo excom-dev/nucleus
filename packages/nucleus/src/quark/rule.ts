@@ -6,11 +6,9 @@ import {
   splitCssSelectorOnCommas,
   squeezeExceptStrings,
 } from "./lexer";
-import { schedulePaint } from "./paint";
-import { FIELD_RESOLVERS } from "./resolvers";
-import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
+import { Attribute, Listener, Variable } from "./properties";
 import type Quark from "./quark";
-import { Variable, Attribute, Listener } from "./properties";
+import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
 
 // setInterval(() => {
 //   Object.entries(logMessages).forEach(([msg, count]) => {
