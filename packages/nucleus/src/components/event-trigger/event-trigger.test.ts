@@ -47,13 +47,15 @@ describe("event-trigger", () => {
     eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(4);
 
-    // target :previous
+    // target previous
     const pTag = document.querySelector("p");
     document.body.removeEventListener("test-event", cb);
     pTag.addEventListener("test-event", cb);
-    eventTrigger.targetRef = ":previous";
+    eventTrigger.targetRef = "p";
+    eventTrigger.selectorScope = "body";
     eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(5);
+    eventTrigger.selectorScope = null;
 
     // target span
     const spanTag = document.querySelector("span");
