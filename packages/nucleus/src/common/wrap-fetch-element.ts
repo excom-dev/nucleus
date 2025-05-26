@@ -81,8 +81,9 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
         if (error?.name !== "AbortError") {
           // if error response exists, set that as error data
           // if not, it's a programmatic error, and set as that
-          const errorDetail = responseData || {
-            detail: { message: error.message, stack: error.stack },
+          const errorData = responseData || {
+            message: error.message,
+            stack: error.stack,
           };
           console.error(`Element error: ${tagName} - `, error);
           return [
@@ -90,10 +91,10 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
               isLoading: false,
               isSuccess: false,
               isError: true,
-              data: errorDetail,
+              data: errorData,
               fetchPromise: null,
             },
-            { emit: [`${tagName}-error`, errorDetail] },
+            { emit: [`${tagName}-error`, { detail: errorData }] },
           ];
         }
       }
