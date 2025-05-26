@@ -1,11 +1,10 @@
 export type * from "./types";
-import { schedulePaint } from "./paint";
-import { resolveField } from "./resolvers";
-import type { QuarkOptions, PropertyOptions } from "./types";
-import { QuarkElement, TQuarkElement } from "./quark-element";
-
 import { extractVarNames, parseExpression } from "./lexer";
+import { schedulePaint } from "./paint";
+import { getQuarkInternal, TQuarkElement } from "./quark-internal";
+import { resolveField } from "./resolvers";
 import type Rule from "./rule";
+import type { PropertyOptions, QuarkOptions } from "./types";
 
 export class Property {
   key: string;
@@ -29,10 +28,8 @@ export class Property {
     ];
     // cases:
     // 1. data("foo")
-    // 2. $myAsyncVar
-    // 3. data("foo") + $myAsyncVar
+    // 2. data("foo") + $myAsyncVar
     this.mustWatch = this.value.includes(`data(`);
-    // this.isAsync = this.mustWatch || this.dependsOnWatcher;
     if (this.mustWatch) {
       // sets variable here
       this.parent.quarkInstance.watchForParentProvision(
@@ -40,6 +37,7 @@ export class Property {
         extractDataString(this.value) || this.parent.selector,
         this.parent.selector,
         (el, options) => {
+          console.log("Quark: provision watcher found", this, el, options);
           this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
             properties: [this as unknown as Variable | Attribute | Listener],
@@ -57,77 +55,58 @@ export class Property {
       });
     }
   }
-  // protected execOrQueue(cb) {
-  //   if (!this.isAsync) {
-  //     cb();
-  //   } else {
-  //     console.log("NOT READY!", this);
-  // this.referencedVars.forEach((varDef) => {
-  //   varDef.subscribe(() => {
-  //     if (this.canBeSync()) {
-  // cb();
-  //     }
-  //   });
-  // });
-  //   }
-  // }
-  // subclasses override this method
-  run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+
+  run(element: HTMLElement, options: QuarkOptions): void {
+    const elementInternal = getQuarkInternal(element);
     const isResolvedAsync = this.dependsOnAsync || this.mustWatch;
+    const propertyIsNew = !elementInternal.propertyHasBeenSet(
+      this.parent.quarkInstance.hash,
+      this instanceof Variable
+        ? "variable"
+        : this instanceof Attribute
+        ? "attribute"
+        : "listener",
+      this.key,
+      this.value
+    );
     const shouldRun =
-      propOpts?.isFirstRun ||
+      propertyIsNew ||
       (options.isAsyncRun ? isResolvedAsync : !isResolvedAsync);
     if (shouldRun) {
-      this._run(element, options, propOpts);
+      this._run(element, options);
     }
   }
-  _run(_: TQuarkElement, __: QuarkOptions, ___: PropertyOptions = {}): void {}
+  _run(_: HTMLElement, __: QuarkOptions, ___: PropertyOptions = {}): void {}
 }
 
 export class Variable extends Property {
   subscriptions: Array<Variable | Attribute | Listener> = [];
-  // isResolved: boolean = false;
   subscribe(prop: Variable | Attribute | Listener) {
     this.subscriptions.push(prop);
   }
   // unsubscribe(cb) {
   //   this.subscriptions = this.subscriptions.filter((sub) => sub !== cb);
   // }
-  _run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ) {
+  _run(element: TQuarkElement, options: QuarkOptions) {
     const result = this.setVar(element, options);
-
-    // check if self is a watcher variable that just resolved and if there are any subscriptions
-
-    // Problems?
-    //
-    // problems below:
-    // mustwatch is only for src variable. not second level. bad check here
-    // should isAsyncRun be passed to all subscribers? because it is...
-    // Do not trigger subscribers if it's a first run on an element, because all subscribing vars will be run sync.
-    if (
-      result !== null &&
-      this.subscriptions.length > 0 &&
-      !propOpts?.isFirstRun
-    ) {
-      // variable isAsyncRun, set on element, re-run rule and all child rules, while filtering
-      // only the properties that are subscribed to this variable
+    this.notifySubscribers(element, result, options);
+  }
+  notifySubscribers(element: HTMLElement, result: any, options: QuarkOptions) {
+    // check if self is an async variable that just resolved and if there are any subscriptions
+    if (result !== null && this.subscriptions.length > 0) {
+      // should isAsyncRun be passed to all subscribers? because it is...
+      // Does not trigger subscribers if it's a first run on an element, because result will always be
+      // null on first run, because the variable is not set yet
       this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
         ...options,
+        // only the properties that are subscribed to this variable
         properties: this.subscriptions,
-        // triggerAllChildRules: true,
+        isAsyncRun: true,
       });
     }
   }
   setVar(element: TQuarkElement, options: QuarkOptions) {
-    // this is wrong because it tracks as singleton
+    const elementInternal = getQuarkInternal(element);
     const varResult = resolveField({
       element,
       key: this.key,
@@ -145,31 +124,18 @@ export class Variable extends Property {
         },
         rule: this.parent,
       },
-      newVal: this.value,
-      plain: null,
       hash: this.parent.quarkInstance.hash,
     });
-    return QuarkElement.setVar(
-      element,
+    return elementInternal.setVar(
       this.parent.quarkInstance.hash,
       this.key,
       varResult
     );
   }
-  // dependencyResolved(scope, options) {
-  // if (this.allDependenciesResolved()) {
-  // }
-  // console.log("xyz", varDef.key, scope, options);
-  // this.run(element);
-  // }
 }
 
 export class Attribute extends Property {
-  _run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+  _run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,
@@ -188,8 +154,6 @@ export class Attribute extends Property {
           },
           rule: this.parent,
         },
-        newVal: undefined,
-        plain: undefined,
         hash: this.parent.quarkInstance.hash,
       });
     });
@@ -197,11 +161,7 @@ export class Attribute extends Property {
 }
 
 export class Listener extends Property {
-  _run(
-    element: TQuarkElement,
-    options: QuarkOptions,
-    propOpts: PropertyOptions = {}
-  ): void {
+  _run(element: TQuarkElement, options: QuarkOptions): void {
     schedulePaint(() => {
       resolveField({
         element,
@@ -220,8 +180,6 @@ export class Listener extends Property {
           },
           rule: this.parent,
         },
-        newVal: undefined,
-        plain: undefined,
         hash: this.parent.quarkInstance.hash,
       });
     });
@@ -234,10 +192,11 @@ function recursivelyFindVarDef(rule, varName) {
 }
 
 // TODO remove
+// @ts-ignore
 Variable.prototype.cbHack = function (el) {
   try {
-    const result = QuarkElement.getVar(
-      el?.closest(this.parent.selector),
+    const parentInternal = getQuarkInternal(el?.closest(this.parent.selector));
+    const result = parentInternal.getVar(
       this.parent.quarkInstance.hash,
       this.key
     );
@@ -249,11 +208,15 @@ Variable.prototype.cbHack = function (el) {
 };
 
 // TODO clean up everything below here when refactored
+// @ts-ignore
 window.logMessages = {};
 function trackLog(msg: string) {
+  // @ts-ignore
   if (!window.logMessages[msg]) {
+    // @ts-ignore
     window.logMessages[msg] = 1;
   } else {
+    // @ts-ignore
     window.logMessages[msg]++;
   }
 }

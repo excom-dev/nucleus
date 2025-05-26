@@ -2,13 +2,15 @@ export type * from "./types";
 import { debounce } from "throttle-debounce";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
+import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
-import { QuarkElement } from "./quark-element";
 
 export const ALL_QUARKS: Quark[] = [];
+// @ts-ignore
 window.ALL_QUARKS = ALL_QUARKS;
+// @ts-ignore
 window.FIND_RULES = (selector: string) => {
   return ALL_QUARKS.flatMap((q) =>
     q.rules.filter((r) =>
@@ -30,7 +32,6 @@ export default class Quark {
   src: string;
   hash: string;
   options: QuarkOptions;
-  ruleIdTotal: number = 0;
   isRegistered: boolean = false;
   observer: MutationObserver | null = null;
   provisionListeners: ((e: CustomEvent) => void)[] = [];
@@ -91,7 +92,8 @@ export default class Quark {
     sheetElement.setAttribute("q-id", hash);
     this.src = _src;
     this.hash = hash;
-    QuarkElement.addModules(this.host, this.hash, modules);
+    const elementInternal = getQuarkInternal(this.host);
+    elementInternal.addModules(this.hash, modules);
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,
@@ -111,6 +113,8 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
+    const runId = generateID();
+    console.log("Quark: run:", runId, mutationMap, options, this);
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||
@@ -119,7 +123,7 @@ export default class Quark {
         rule.run(mutationMap, {
           host: this.host,
           options: {
-            runId: generateID(),
+            runId,
             ...this.options,
             ...options,
           },
@@ -150,7 +154,6 @@ export default class Quark {
           this.queueRunRules,
           this.HANDLER_MAP
         );
-        console.log("Quark: initQuark", this.allAttrs);
       }
       this.isRegistered = true;
     } else {
@@ -166,7 +169,6 @@ export default class Quark {
     }
     unobserve(this.host, this.observer, this.HANDLER_MAP);
     this.observer = null;
-    const root = this.host.getRootNode();
     this.provisionListeners = [];
     this.isRegistered = false;
   }

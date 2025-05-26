@@ -6,6 +6,7 @@ export const InertContent = Nucleus({
   props: {
     templateRef: "string",
     active: "boolean",
+    idleLoad: "boolean",
     lazyLoad: "boolean",
     lazyUnload: "boolean",
     observer: "object",
@@ -34,17 +35,17 @@ export const InertContent = Nucleus({
       }
     }
   )
-  // TODO: is this a real use case for protecting against memory leaks? Or am i committing the root of all evil?
-  // .onPropSet("observer", ({ observer }) => {
-  //   if (observer) {
-  //     observer?.disconnect();
-  //     return {
-  //       observer: null,
-  //     };
-  //   }
-  // })
+  .onPropSet("idleLoad", (el) => {
+    requestIdleCallback(() => {
+      // this double-checks that `idleLoad` was not removed in the meantime
+      // Would use cancelIdleCallback, but it is not supported in Safari
+      if (el.idleLoad) {
+        el.active = true;
+      }
+    });
+  })
   .onPropSet("active", async (element) => {
-    // TODO add config to fetch template from URL rather than just inline
+    // TODO add prop to config if template should be loaded prior to render (eager or idle)
     const { templateRef } = element;
     const content = await resolveTemplateContent(
       templateRef || ":scope > template",
@@ -57,10 +58,18 @@ export const InertContent = Nucleus({
       };
     }
   })
-  // in theory, the opposite lifecycle logic should also exist: .onPropUnset("active", if !lazyLoad) destroy observer
-  // but this doesn't seem like a real use case
+  // kill listener if there's no need for it anymore
   .onPropSet("active", ({ lazyUnload, observer }) => {
     if (observer && !lazyUnload) {
+      observer.disconnect();
+      return {
+        observer: null,
+      };
+    }
+  })
+  // kill listener if there's no need for it anymore
+  .onPropUnset("active", ({ lazyLoad, observer }) => {
+    if (observer && !lazyLoad) {
       observer.disconnect();
       return {
         observer: null,
@@ -75,7 +84,6 @@ export const InertContent = Nucleus({
       }));
     }
   })
-
   // destroy intersection observer
   .onDisconnected(({ observer }) => {
     if (observer) {
@@ -94,7 +102,6 @@ export const InertContent = Nucleus({
       };
     }
   });
-
 // this function watches an element and triggers a callback when it enters the viewport
 function watchElementWithIntersectionObserver(
   element: HTMLElement,
