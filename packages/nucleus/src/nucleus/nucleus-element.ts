@@ -13,7 +13,6 @@ export default class NucleusElement extends HTMLElement {
       this.constructor as unknown as typeof NucleusElement
     ).NucleusInternal;
     this._n_ = new NucleusInternal(this);
-    this._n_.defineMirror();
     this._n_.defineProps();
     this._n_.onceConstructed();
   }
@@ -40,7 +39,7 @@ export default class NucleusElement extends HTMLElement {
     if (this.didOnConnected) {
       this._n_.reconnectListeners();
     } else {
-      this._n_.setDefaultMirror();
+      this._n_.setConfiguredRoot();
     }
     this._n_.onceConnected();
     // Should didOnConnected be set after flushEventQueue called?
@@ -62,7 +61,6 @@ export default class NucleusElement extends HTMLElement {
     const propName = propConfig.prop;
     if (parsedOldVal !== parsedNewVal) {
       this._n_.props[propName] = parsedNewVal;
-      this._n_.mirrorProp(propName);
       this._n_.oncePropChanged(
         propName,
         parsedOldVal,

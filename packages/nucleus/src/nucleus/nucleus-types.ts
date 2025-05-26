@@ -14,9 +14,9 @@ export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
   : HTMLElement;
 
-export type PickMirrorTag<Conf extends Config> =
-  Conf["mirror"] extends ConfigMirror
-    ? PickGlobalElement<Conf["mirror"]["tag"]>
+export type PickRootTag<Conf extends Config> =
+  Conf["root"] extends ConfigRoot
+    ? PickGlobalElement<Conf["root"]["tag"]>
     : never;
 
 export type GuaranteedFields<T> = {
@@ -164,7 +164,6 @@ type NativeElementFnSignatures<El> = {
 };
 
 export type NucleusProperty = {
-  // root?: Partial<CE>;
   style?: Partial<CSSStyleDeclaration>;
 };
 
@@ -346,13 +345,11 @@ export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export type PropsConfig = Record<string, PropConstructor | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
 
-export type ConfigMirror = {
+export type ConfigRoot = {
   tag: keyof HTMLElementTagNameMap;
   shadow?: ShadowRootMode;
-  create?: boolean;
   defaultSlots?: boolean;
   // TODO make this typecheck props e.g. keyof Config["props"]
-  props?: string[];
 };
 
 export interface Config {
@@ -360,7 +357,7 @@ export interface Config {
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: PropsConfig;
-  mirror?: ConfigMirror;
+  root?: ConfigRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 export interface BuiltConfig {
@@ -368,7 +365,7 @@ export interface BuiltConfig {
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: BuiltPropsConfig;
-  mirror?: ConfigMirror;
+  root?: ConfigRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 

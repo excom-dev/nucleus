@@ -161,8 +161,6 @@ describe("super-form", () => {
   });
   it("super-form", async () => {
     const superForm = document.createElement("super-form");
-    superForm.setAttribute("action", "/api/submit");
-    superForm.setAttribute("method", "PUT");
     superForm.innerHTML = formHtml;
     const form = superForm.querySelector("form");
     document.body.appendChild(superForm);
@@ -178,7 +176,7 @@ describe("super-form", () => {
     expect(superForm.isError).toBe(false);
     expect(superForm.data).toEqual(undefined);
     expect(fetchSpy).toHaveBeenCalledWith(
-      "/api/submit",
+      "http://localhost:3000/api/submit",
       expect.objectContaining({
         method: "PUT",
         credentials: "include",

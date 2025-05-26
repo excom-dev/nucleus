@@ -53,7 +53,7 @@ export default class NucleusInternal {
   disconnectedEventListeners: EventListenerArgs[] = [];
   props: Obj = {};
   promises: PromiseMap = {};
-  mirror?: any;
+  root?: any;
 
   constructor(element: NucleusElementType) {
     this.element = element;
@@ -287,8 +287,7 @@ export default class NucleusInternal {
       .filter((propConfig) => {
         return propConfig.notify && propConfig.attr;
       })
-      .map((propConfig) => propConfig.attr as string)
-      .concat((this.config.mirror?.props ?? []).map((p) => camelToDash(p)));
+      .map((propConfig) => camelToDash(propConfig.attr as string));
   }
   getAttrs() {
     const propsConfig: PropConfig[] = this.subClass.getPropsConfig();
@@ -387,7 +386,6 @@ export default class NucleusInternal {
             this.props[name] = value;
           }
           if (propConfig.notify) {
-            this.mirrorProp(name);
             this.oncePropChanged?.(name, oldVal, value, propConfig);
           }
         }
@@ -505,7 +503,7 @@ export default class NucleusInternal {
     // Also reconnects listeners for linked, built-in elements
     CommonElement.internal_reconnectEventListeners.apply(this.element, []);
     // @ts-ignore
-    [...Object.values(this.props), this.element.mirror]
+    Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_reconnectEventListeners.apply(el, []);
@@ -516,7 +514,7 @@ export default class NucleusInternal {
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this.element, []);
     // @ts-ignore
-    [...Object.values(this.props), this.element.mirror]
+    Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_disconnectEventListeners.apply(el, []);
@@ -542,74 +540,18 @@ export default class NucleusInternal {
     this.promises[name].reject(reason);
   }
 
-  private getChild(tagName: string) {
-    const root = this.element.shadowRoot || this.element;
-    return (
-      [...root.children].find((c) => c?.localName === tagName) ||
-      root.querySelector(tagName)
-    );
-  }
-  defineMirror() {
-    const mirrorConfig = this.subClass.config?.mirror;
-    if (mirrorConfig) {
-      this.initPromise("mirror");
-      Object.defineProperty(this.element, "mirror", {
-        get: () => {
-          if (this.mirror) {
-            return this.mirror;
-          } else {
-            const selectedMirror = this.getChild(mirrorConfig.tag);
-            if (selectedMirror) {
-              this.mirror = selectedMirror;
-            }
-            return selectedMirror || null;
-          }
-        },
-        set: (val) => {
-          if (val) {
-            if (!(val instanceof Element)) {
-              throw new NucleusError(
-                `Cannot set mirror to ${val} - must be an element or nullish.`
-              );
-            }
-            if (val !== this.mirror) {
-              const root = this.element.shadowRoot || this.element;
-              if (this.mirror) {
-                this.mirror.replaceWith(val);
-              } else if (!root.contains(val)) {
-                root.prepend(val);
-              }
-              this.mirror = val;
-              if (mirrorConfig.props?.length) {
-                this.mirrorProps();
-              }
-              this.resolvePromise("mirror", val);
-            }
-          } else {
-            if (this.mirror) {
-              this.mirror.remove();
-              this.mirror = null;
-            }
-            this.initPromise("mirror");
-          }
-        },
-        configurable: true,
-      });
-    }
-  }
-  setDefaultMirror() {
-    const mirrorConfig = this.subClass.config?.mirror;
-    if (mirrorConfig) {
-      const root = mirrorConfig.shadow
+  setConfiguredRoot() {
+    const rootConfig = this.subClass.config?.root;
+    if (rootConfig) {
+      const root = rootConfig.shadow
         ? this.element.attachShadow({
-            mode: mirrorConfig.shadow,
+            mode: rootConfig.shadow,
           })
         : this.element;
-      let defaultMirrorElement;
-      if (mirrorConfig.create) {
-        defaultMirrorElement = createElement(
-          mirrorConfig.tag,
-          mirrorConfig.shadow
+      let defaultRootElement;
+        defaultRootElement = createElement(
+          rootConfig.tag,
+          rootConfig.shadow
             ? {
                 style: "display: contents;",
               }
@@ -617,8 +559,8 @@ export default class NucleusInternal {
         );
         root.append(
           ...[
-            defaultMirrorElement,
-            mirrorConfig.defaultSlots &&
+            defaultRootElement,
+            rootConfig.defaultSlots &&
               createElement("slot", {
                 name: "nucleus-adopt",
                 onslotchange: (e) => {
@@ -638,52 +580,10 @@ export default class NucleusInternal {
               }),
           ].filter(Boolean)
         );
-      } else {
-        defaultMirrorElement = this.getChild(mirrorConfig.tag);
-      }
-      if (defaultMirrorElement) {
+      if (defaultRootElement) {
         // @ts-ignore
-        this.element.mirror = defaultMirrorElement;
+        this.element.root = defaultRootElement;
       }
-    }
-  }
-  mirrorProp(name: string) {
-    if (
-      // mirror is defined by subclass
-      // @ts-ignore
-      this.element.mirror &&
-      this.subClass.config.mirror?.props.includes(name) &&
-      this.element[name] !== null
-    ) {
-      // @ts-ignore
-      if (this.element.mirror) {
-        // @ts-ignore
-        this.element.mirror[name] = this.element[name];
-      } else {
-        this.promises.mirror.promise?.then(() => {
-          // @ts-ignore
-          this.element.mirror[name] = this.element[name];
-        });
-      }
-    }
-  }
-  mirrorProps() {
-    // TODO this logic should technically be put behind a promise like above,
-    // but it may not be functionally necessary since `mirrorProps` is guaranteed
-    // to be called after mirror is set
-    // @ts-ignore
-    if (this.element.mirror && this.subClass.config.mirror?.props?.length > 0) {
-      Object.assign(
-        // @ts-ignore
-        this.element.mirror,
-        ...this.subClass.config.mirror?.props.map((p) =>
-          this.element[p as keyof BuiltConfig["props"]] !== null
-            ? {
-                [p]: this.element[p as keyof BuiltConfig["props"]],
-              }
-            : {}
-        )
-      );
     }
   }
 }

@@ -354,9 +354,9 @@ export const processStateMutation = <El extends NucleusElement>(
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           // if deep merge
           Object.assign(element[key], value);
-        } else if (key === "mirror" || propType === "element") {
+        } else if (key === "root" || propType === "element") {
           // recurse if element
-          const promiseKey = key === "mirror" ? "mirror" : "element_" + key;
+          const promiseKey = key === "root" ? "root" : "element_" + key;
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
@@ -469,24 +469,22 @@ export const buildPropConfig = (
   }
 };
 
-export const buildMirrorConfig = (
-  mirrorConfig?: Config["mirror"]
-): BuiltConfig["mirror"] | undefined => {
-  if (mirrorConfig) {
-    const isShadow = ["open", "closed"].includes(mirrorConfig.shadow);
+export const buildRootConfig = (
+  rootConfig?: Config["root"]
+): BuiltConfig["root"] | undefined => {
+  if (rootConfig) {
+    const isShadow = ["open", "closed"].includes(rootConfig.shadow);
     return {
-      tag: mirrorConfig.tag || "div",
-      props: mirrorConfig.props || [],
-      shadow: isShadow ? mirrorConfig.shadow : undefined,
-      create: mirrorConfig.create ?? isShadow,
-      defaultSlots: mirrorConfig.defaultSlots ?? isShadow,
+      tag: rootConfig.tag || "div",
+      shadow: isShadow ? rootConfig.shadow : undefined,
+      defaultSlots: rootConfig.defaultSlots ?? isShadow,
     };
   }
 };
 
 export const buildConfig = (config: Config): BuiltConfig => ({
   ...config,
-  mirror: buildMirrorConfig(config.mirror),
+  root: buildRootConfig(config.root),
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
       acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName]);

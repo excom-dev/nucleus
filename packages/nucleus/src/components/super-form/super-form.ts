@@ -1,18 +1,11 @@
 import { Nucleus } from "../../nucleus";
 import { wrapFetchElement, deepMerge } from "../../common";
-import { formToJson } from "./utils";
+import { formToJson, jsonToQueryParams } from "./utils";
 
 export const SuperForm = wrapFetchElement(
   Nucleus({
     tag: "super-form",
     props: {
-      // user-controlled (reflect to native form)
-      action: "string",
-      method: "string",
-      enctype: "string",
-      target: "string",
-      autocomplete: "string",
-      novalidate: "boolean",
       // user-controlled (custom)
       fetchCacheControl: "string",
       fetchRedirect: "string",
@@ -27,19 +20,12 @@ export const SuperForm = wrapFetchElement(
 
       // internal state
       fetchPromise: "object",
-    },
-    mirror: {
-      tag: "form",
-      props: [
-        "action",
-        "method",
-        "enctype",
-        "target",
-        "autocomplete",
-        "novalidate",
-      ],
+      formElement: "element",
     },
   })
+    .onConnected((el) => ({
+      formElement: el.querySelector("form"),
+    }))
     .onEvent("submit", (e) => {
       e.preventDefault();
       return {
@@ -49,16 +35,21 @@ export const SuperForm = wrapFetchElement(
     .onEvent("super-form-trigger", (e) => {
       e.stopPropagation();
       const { currentTarget, detail = {} } = e;
-      const json = formToJson(currentTarget.mirror);
+      const form = currentTarget.formElement as HTMLFormElement;
+      const json = formToJson(form);
+      const method = (form.method || "get").toUpperCase();
+      const url = detail?.[0] || form.action;
+      const hasBody = method !== "GET";
       return {
         emit: [
           "super-form-submit",
           {
             detail: [
-              detail?.[0] || currentTarget.action,
+              // TODO need to merge query params if there are existing ones
+              hasBody ? url : `${url}?${jsonToQueryParams(json)}`,
               deepMerge(
                 {
-                  method: currentTarget.method ?? "POST",
+                  method,
                   headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
@@ -74,7 +65,7 @@ export const SuperForm = wrapFetchElement(
                   ...(currentTarget.fetchCredentials
                     ? { credentials: currentTarget.fetchCredentials }
                     : { credentials: "include" }),
-                  body: json,
+                  ...(hasBody ? { body: json } : {}),
                 },
                 detail?.[1] || {}
               ),
@@ -84,4 +75,3 @@ export const SuperForm = wrapFetchElement(
       };
     })
 );
-

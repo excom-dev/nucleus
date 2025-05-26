@@ -4,7 +4,7 @@ import type {
   Config,
   GuaranteedField,
   NullField,
-  PickMirrorTag,
+  PickRootTag,
   PropConfig,
   PropConstructor,
   PropTypeMap,
@@ -59,15 +59,15 @@ export const Nucleus = <
   type PropEnum = keyof PropsWithoutEffectors;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
-  type MirrorElement = PickMirrorTag<Conf>;
+  type RootElement = PickRootTag<Conf>;
   type AllProps = PropsWithoutEffectors & {
-    mirror?: BaseState<
-      MirrorElement extends HTMLElement ? MirrorElement : never
+    root?: BaseState<
+      RootElement extends HTMLElement ? RootElement : never
     >;
   };
   type _CustomElement = NucleusElement &
     PropsWithoutEffectors & {
-      mirror: MirrorElement extends HTMLElement ? MirrorElement : never;
+      root: RootElement extends HTMLElement ? RootElement : never;
     };
   type CustomElement = _CustomElement & EffectorProps;
 
@@ -116,7 +116,7 @@ export const Nucleus = <
     static Element: CustomElement;
     // For debugging
     static ReturnState: RS;
-    static MirrorElement: MirrorElement;
+    static RootElement: RootElement;
     static Props: AllProps;
     static PropEnum: PropEnum;
     static TopLevelListeners: TopLevelListeners;
