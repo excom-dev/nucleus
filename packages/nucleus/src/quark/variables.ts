@@ -78,20 +78,14 @@ export const resolveVariable = ({
     // @ts-ignore
     data: () => (selector: string) => element.closest(selector)?.data,
     // debugging
-    log:
-      () =>
-      (...args) =>
-        console.log(...args),
-    error:
-      () =>
-      (...args) =>
-        console.error(...args),
-    debug:
-      () =>
-      (...args) => {
-        args;
-        debugger;
-      },
+    log: () => (value) => {
+      console.log("QUARK LOG: ", value);
+      return value;
+    },
+    debug: () => (value) => {
+      debugger;
+      return value;
+    },
     dangerousHtml: () => (result: string) => {
       if (isPrimitive(typeof result)) {
         return {

@@ -101,22 +101,31 @@ export const FIELD_RESOLVERS = {
   content: async (args: ContextField) => {
     let result = resolveExpression(args);
     if (result) {
-      if (typeof result === "string") {
-        args.element.textContent = result;
-      } else {
-        result = await result;
-        // iterate() and dangerousHtml() will return type
-        // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
-        if (Array.isArray(result) || result?.type === "children") {
-          const nodeArray = Array.isArray(result) ? result : result.value;
-          replaceNonTemplateChildren(args.element, nodeArray);
-          if (nodeArray.length) {
-            result?.renderCb?.();
+      if (typeof result === "object") {
+        try {
+          result = await result;
+          // iterate() and dangerousHtml() will return type
+          // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
+          if (Array.isArray(result) || result?.type === "children") {
+            const nodeArray = Array.isArray(result) ? result : result.value;
+            replaceNonTemplateChildren(args.element, nodeArray);
+            if (nodeArray.length) {
+              result?.renderCb?.();
+            }
+          } else if (result?.type === "dangerous") {
+            args.element.innerHTML = result.value as string;
+            result.renderCb();
           }
-        } else if (result?.type === "dangerous") {
-          args.element.innerHTML = result.value as string;
-          result.renderCb();
+        } catch (error) {
+          console.error(
+            "Quark: could not resolve content field",
+            args.element,
+            args.value,
+            [error]
+          );
         }
+      } else {
+        args.element.textContent = result + "";
       }
     }
     heatmapDebug(args);
