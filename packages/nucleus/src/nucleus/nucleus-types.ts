@@ -14,10 +14,9 @@ export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
   : HTMLElement;
 
-export type PickRootTag<Conf extends Config> =
-  Conf["root"] extends ConfigRoot
-    ? PickGlobalElement<Conf["root"]["tag"]>
-    : never;
+export type PickRootTag<Conf extends Config> = Conf["root"] extends ConfigRoot
+  ? PickGlobalElement<Conf["root"]["tag"]>
+  : never;
 
 export type GuaranteedFields<T> = {
   [P in keyof T]: NonNullable<T[P]>;
@@ -146,22 +145,29 @@ interface TCommonElementOther<El> {
 export interface TCommonElement<El, RS>
   extends TCommonElementListeners<El, RS>,
     TCommonElementOther<El> {}
-export type CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
+
+type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
   [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
     TCommonElementListeners<El, RS>[Key]
   >;
 }>;
-export type CommonElementOtherSignatures<El = unknown> = Partial<{
+export interface CommonElementListenerSignatures<El = unknown, RS = {}>
+  extends _CommonElementListenerSignatures<El, RS> {}
+
+type _CommonElementOtherSignatures<El = unknown> = Partial<{
   [Key in keyof TCommonElementOther<El>]?: Parameters<
     TCommonElementOther<El>[Key]
   >;
 }>;
+export interface CommonElementOtherSignatures<El = unknown>
+  extends _CommonElementOtherSignatures<El> {}
 
 type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends Fn ? Key : never]: El[Key] extends Fn
     ? Parameters<El[Key]>
     : never;
 };
+// export interface NativeElementFnSignatures<El = unknown> extends _NativeElementFnSignatures<El> {}
 
 export type NucleusProperty = {
   style?: Partial<CSSStyleDeclaration>;
@@ -220,18 +226,19 @@ export type MetaProps = Partial<{
 }>;
 
 // BaseState
-export type BaseState<El> = CommonElementOtherSignatures<El> & MetaProps & {
-  // short circuit if the property is never
-  [Key in keyof El as El[Key] extends never | HTMLElement
-    ? never
-    : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
-    ? NucleusProperty[Key]
-    : // if the property is a function on the element itself
-    Key extends keyof NativeElementFnSignatures<El>
-    ? NativeElementFnSignatures<El>[Key]
-    : // all other properties, pull from the element itself
-      El[Key];
-};
+export type BaseState<El> = CommonElementOtherSignatures<El> &
+  MetaProps & {
+    // short circuit if the property is never
+    [Key in keyof El as El[Key] extends never | HTMLElement
+      ? never
+      : Key]?: Key extends keyof NucleusProperty // if native key is handled specially by `processStateMutation()`
+      ? NucleusProperty[Key]
+      : // if the property is a function on the element itself
+      Key extends keyof NativeElementFnSignatures<El>
+      ? NativeElementFnSignatures<El>[Key]
+      : // all other properties, pull from the element itself
+        El[Key];
+  };
 
 export type ChildPartialState<CE, BottomOfState = never> = {
   [Key in keyof CE as CE[Key] extends HTMLElement

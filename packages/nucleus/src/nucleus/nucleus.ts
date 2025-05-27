@@ -133,6 +133,7 @@ export const Nucleus = <
     // fn: T extends _LifecycleCb ? T : _LifecycleCb
     // fn: _LifecycleCb extends infer U ? U : _LifecycleCb
     // fn: any extends infer U ? U extends _LifecycleCb ? U : _LifecycleCb : _LifecycleCb
+
     static onConnected: (fn: LifecycleCb) => typeof NucleusType;
     static offConnected: (fn: LifecycleCb) => typeof NucleusType;
     static onAdopted: (fn: LifecycleCb) => typeof NucleusType;

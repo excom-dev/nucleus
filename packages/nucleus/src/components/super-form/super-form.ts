@@ -2,30 +2,31 @@ import { Nucleus } from "../../nucleus";
 import { wrapFetchElement, deepMerge } from "../../common";
 import { formToJson, jsonToQueryParams } from "./utils";
 
-export const SuperForm = wrapFetchElement(
-  Nucleus({
-    tag: "super-form",
-    props: {
-      // user-controlled (custom)
-      fetchCacheControl: "string",
-      fetchRedirect: "string",
-      fetchCredentials: "string",
-      cancelRequest: "effector",
+export const SuperForm = Nucleus({
+  tag: "super-form",
+  props: {
+    // user-controlled (custom)
+    fetchCacheControl: "string",
+    fetchRedirect: "string",
+    fetchCredentials: "string",
+    cancelRequest: "effector",
 
-      // exposed state
-      isLoading: "boolean",
-      isSuccess: "boolean",
-      isError: "boolean",
-      data: "object",
+    // exposed state
+    isLoading: "boolean",
+    isSuccess: "boolean",
+    isError: "boolean",
+    data: "object",
 
-      // internal state
-      fetchPromise: "object",
-      formElement: "element",
-    },
-  })
-    .onConnected((el) => ({
-      formElement: el.querySelector("form"),
-    }))
+    // internal state
+    fetchPromise: "object",
+    formElement: "element",
+  },
+});
+
+wrapFetchElement(
+  SuperForm.onConnected((el) => ({
+    formElement: el.querySelector("form"),
+  }))
     .onEvent("submit", (e) => {
       e.preventDefault();
       return {

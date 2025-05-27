@@ -5,7 +5,8 @@ ServiceWorker.define();
 export { ServiceWorker };
 
 declare global {
-  type HTMLServiceWorkerElement = typeof ServiceWorker.Element;
+  type TServiceWorkerElement = typeof ServiceWorker.Element;
+  interface HTMLServiceWorkerElement extends TServiceWorkerElement {}
   interface Window {
     HTMLServiceWorkerElement: HTMLServiceWorkerElement;
   }

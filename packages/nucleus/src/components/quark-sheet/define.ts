@@ -6,7 +6,8 @@ export { QuarkSheet };
 
 
 declare global {
-  type HTMLQuarkSheetElement = typeof QuarkSheet.Element;
+  type TQuarkSheetElement = typeof QuarkSheet.Element;
+  interface HTMLQuarkSheetElement extends TQuarkSheetElement {}
   interface Window {
     HTMLQuarkSheetElement: HTMLQuarkSheetElement;
   }

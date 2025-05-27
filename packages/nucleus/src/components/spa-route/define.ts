@@ -7,8 +7,10 @@ SpaA.define();
 export { SpaRoute, SpaA };
 
 declare global {
-  type HTMLSpaRouteElement = typeof SpaRoute.Element;
-  type HTMLSpaAElement = typeof SpaA.Element;
+  type TSpaRouteElement = typeof SpaRoute.Element;
+  type TSpaAElement = typeof SpaA.Element;
+  interface HTMLSpaRouteElement extends TSpaRouteElement {}
+  interface HTMLSpaAElement extends TSpaAElement {}
   interface Window {
     HTMLSpaRouteElement: HTMLSpaRouteElement;
     HTMLSpaAElement: HTMLSpaAElement;

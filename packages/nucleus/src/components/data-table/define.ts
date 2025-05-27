@@ -9,9 +9,12 @@ DataTableFilter.define();
 export { DataTable, DataTh, DataTableFilter };
 
 declare global {
-  type HTMLDataTableElement = typeof DataTable.Element;
-  type HTMLDataThElement = typeof DataTh.Element;
-  type HTMLDataTableFilterElement = typeof DataTableFilter.Element;
+  type TDataTableElement = typeof DataTable.Element;
+  type TDataThElement = typeof DataTh.Element;
+  type TDataTableFilterElement = typeof DataTableFilter.Element;
+  interface HTMLDataTableElement extends TDataTableElement {}
+  interface HTMLDataThElement extends TDataThElement {}
+  interface HTMLDataTableFilterElement extends TDataTableFilterElement {}
   interface Window {
     HTMLDataTableElement: HTMLDataTableElement;
     HTMLDataThElement: HTMLDataThElement;
