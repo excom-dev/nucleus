@@ -59,7 +59,8 @@ wrapFetchElement(
                     }),
                   },
                   ...(["follow", "error", "manual"].includes(
-                    currentTarget.fetchRedirect
+                    // required to make TS happy... <eyeroll>
+                    currentTarget.fetchRedirect as string
                   ) && {
                     redirect: currentTarget.fetchRedirect,
                   }),

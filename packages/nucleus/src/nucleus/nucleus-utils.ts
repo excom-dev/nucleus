@@ -23,7 +23,7 @@ import type {
   BuiltConfig,
   Effector,
   PropConfig,
-  PropConstructor,
+  PropTypeKey,
   ReturnState,
   DefaultPropName,
 } from "./nucleus-types";
@@ -31,7 +31,7 @@ import type {
 export const capitalize = (t: string = ""): string =>
   t.charAt(0).toUpperCase() + t.slice(1);
 
-export const attrToProp = (value: string | null, type: PropConstructor) => {
+export const attrToProp = (value: string | null, type: PropTypeKey) => {
   switch (type) {
     case "boolean":
       if (value === null) return false;
@@ -55,7 +55,7 @@ export const attrToProp = (value: string | null, type: PropConstructor) => {
   }
 };
 
-export const propToAttr = (value: unknown, type: PropConstructor) => {
+export const propToAttr = (value: unknown, type: PropTypeKey) => {
   switch (type) {
     case "boolean":
       return value || typeof value === "string" ? "" : null;
@@ -80,7 +80,7 @@ export const setAttrFromProp = (
   element: HTMLElement,
   name: string,
   propValue: unknown,
-  type: PropConstructor
+  type: PropTypeKey
 ) => {
   const attrValue = propToAttr(propValue, type);
   const shouldRemove = isNullish(attrValue);
@@ -193,7 +193,7 @@ export const invokeLifecycleHandlers = <CustomElement extends NucleusElement>({
 
 export function effector<
   El extends NucleusElement,
-  T extends Effector<ReturnState<El>>,
+  T extends Effector<unknown[], ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
   PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
 >(
@@ -203,8 +203,8 @@ export function effector<
     captureSrc = false,
     processAfterSyncHandlers = false,
     elArg = false,
-    preValidator = null,
-    postValidator = null,
+    preValidator = undefined,
+    postValidator = undefined,
   }: {
     captureSrc?: boolean;
     processAfterSyncHandlers?: boolean;
@@ -214,8 +214,8 @@ export function effector<
   } = {
     captureSrc: false,
     elArg: false,
-    preValidator: null,
-    postValidator: null,
+    preValidator: undefined,
+    postValidator: undefined,
   }
 ): (...args: Parameters<T>) => void {
   const wrapper = function (...args: Parameters<T>) {
@@ -433,7 +433,7 @@ const determineAttrName = (
 
 export const buildPropConfig = (
   name: string,
-  conf: PropConstructor | PropConfig
+  conf: PropTypeKey | PropConfig
 ): PropConfig => {
   if (PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);

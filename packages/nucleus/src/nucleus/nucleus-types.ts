@@ -8,7 +8,9 @@ export interface PropChangedData {
   newValue: any;
 }
 
-type Fn = (...args: any) => any;
+export type AnyFunction<Args extends any[] = any[], R = any> = (...args: Args) => R;
+
+export type Obj<U = {}> = Record<symbol, any> & U;
 
 export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
@@ -25,10 +27,16 @@ export type GuaranteedFields<T> = {
 export type GuaranteedField<T, K extends keyof T> = T &
   GuaranteedFields<Pick<T, K>>;
 
+export type GuaranteedFieldHelper<T, K> = K extends string
+  ? K extends keyof T
+    ? GuaranteedField<T, K>
+    : never
+  : never;
+
 export type NullFields<T> = {
   [P in keyof T]: null;
 };
-export type NullField<T, K extends keyof T> = T & GuaranteedFields<Pick<T, K>>;
+export type NullField<T, K extends keyof T> = T & NullFields<Pick<T, K>>;
 
 export type NEvent<
   CT = unknown,
@@ -74,7 +82,7 @@ export type ListenerArgs<
 > = [
   EventName,
   // TODO type as EventListener | Effector
-  Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+  Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
   AddEventListenerOptions?
 ];
 
@@ -83,12 +91,12 @@ export interface TCommonElementListeners<El, RS> {
     // TODO use NEvent instead of EventListener args
     name: EventName,
     // TODO type as EventListener | Effector
-    listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
     opts?: AddEventListenerOptions
   ): void;
   addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
-    listener: Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
     opts?: AddEventListenerOptions
   ): void;
   removeListener(
@@ -101,14 +109,14 @@ export interface TCommonElementListeners<El, RS> {
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
-      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
       AddEventListenerOptions?
     ][]
   ): void;
   addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
       AddEventListenerOptions?
     ][]
   ): void;
@@ -118,7 +126,7 @@ export interface TCommonElementListeners<El, RS> {
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
-      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
       boolean,
       AddEventListenerOptions?
     ][]
@@ -126,7 +134,7 @@ export interface TCommonElementListeners<El, RS> {
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      Effector<RS, [NEvent<El, unknown, PickGlobalEvent<EventName>>]>,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
       boolean,
       AddEventListenerOptions?
     ][]
@@ -163,9 +171,9 @@ export interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
 
 type NativeElementFnSignatures<El> = {
-  [Key in keyof El as El[Key] extends Fn ? Key : never]: El[Key] extends Fn
-    ? Parameters<El[Key]>
-    : never;
+  [Key in keyof El as El[Key] extends AnyFunction
+    ? Key
+    : never]: El[Key] extends AnyFunction ? Parameters<El[Key]> : never;
 };
 // export interface NativeElementFnSignatures<El = unknown> extends _NativeElementFnSignatures<El> {}
 
@@ -221,9 +229,9 @@ export type XOR<
   | SkipUnknown<J, Without<A & B & C & D & E & F & G & H & I & K, J> & J>
   | SkipUnknown<K, Without<A & B & C & D & E & F & G & H & I & J, K> & K>;
 
-export type MetaProps = Partial<{
+export interface MetaProps {
   returns?: unknown;
-}>;
+}
 
 // BaseState
 export type BaseState<El> = CommonElementOtherSignatures<El> &
@@ -240,24 +248,21 @@ export type BaseState<El> = CommonElementOtherSignatures<El> &
         El[Key];
   };
 
-export type ChildPartialState<CE, BottomOfState = never> = {
-  [Key in keyof CE as CE[Key] extends HTMLElement
+export type ChildPartialState<CE, BottomOfState = never, C = GuaranteedFields<CE>> = {
+  [Key in keyof C as C[Key] extends HTMLElement
     ? Key
-    : never]?: CE[Key] extends HTMLElement
-    ? XOR<
-        StateWrapper<
-          BaseState<CE[Key]> &
-            (BottomOfState extends never
-              ? {}
-              : CommonElementListenerSignatures<CE[Key], BottomOfState>)
-        >,
-        CE[Key]
-      >
-    : never;
+    : never]?: (C[Key] extends HTMLElement
+    ? BaseState<C[Key]> &
+        (BottomOfState extends never
+          ? {}
+          : CommonElementListenerSignatures<C[Key]>)
+    : never) | C[Key] | null
 };
 
+export type BaseNative = BaseState<HTMLElement>;
+
 // WRAPPERS
-export type NonStateTypes<S> =
+export type StateWrapper<S> =
   | S
   | undefined
   | false
@@ -265,12 +270,6 @@ export type NonStateTypes<S> =
   | void
   | string
   | number;
-export type StateWrapper<RS = {}, Wrapped = NonStateTypes<RS>> =
-  | Wrapped
-  | Array<Wrapped>
-  | Array<Promise<Wrapped>>
-  | Promise<Wrapped>
-  | Promise<Array<Wrapped>>;
 
 export type ReturnState<
   CustomElement extends NucleusElement,
@@ -285,25 +284,29 @@ export type ReturnState<
   >
 > = RS;
 
-export type BaseNative = BaseState<HTMLElement>;
+export type DiffStates<AttemptedState, ExpectedState> =
+  // TODO
+  ExpectedState;
 
-// interface CustomFunction2<Args extends any[] = any[], R = any> {
-//   _effector: boolean;
-//   _effectorSrc: string;
-//   (...args: Args): R;
-// }
+export type DetermineReturnType<AttemptedState, ExpectedState> =
+  // AttemptedState is the state the developer is returning from their function
+  // ExpectedState is the state the CustomElement expects to receive, based on its config, lifecycle, etc
+  AttemptedState extends Promise<infer Value>
+    ? Promise<DiffStates<Value, ExpectedState>>
+    : AttemptedState extends Array<Obj>
+    ? Array<DiffStates<AttemptedState[number], ExpectedState>>
+    : AttemptedState extends Obj
+    ? DiffStates<AttemptedState, ExpectedState>
+    : never;
 
-// export interface CustomFunction<Args = any, R = any> extends Function {
-//   _effector: boolean;
-//   _effectorSrc: string;
-//   apply(this: Function, thisArg: any, argArray?: Args): R;
-//   call(this: Function, thisArg: any, ...argArray: Args[]): R;
-//   bind(this: Function, thisArg: any, ...argArray: Args[]): R;
-// }
-
-export type Effector<RS = {}, Args extends Array<any> = any[]> = (
-  ...args: Args
-) => RS;
+export type Effector<
+  Args extends any[] = any[],
+  ExpectedState = {},
+  T extends AnyFunction = AnyFunction
+  // magical
+> = T extends (...args: any) => infer X
+  ? (...args: Args) => DetermineReturnType<X, ExpectedState>
+  : never;
 
 // NucleusElement Core
 export interface PropTypeMap {
@@ -314,7 +317,7 @@ export interface PropTypeMap {
   array: any[] | null;
   object: Record<string, any> | null;
   element: HTMLElement | null;
-  effector: Effector | null;
+  effector: Effector;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
@@ -323,10 +326,10 @@ export interface PropTypeMap {
    */
 }
 
-export type PropConstructor = keyof PropTypeMap;
+export type PropTypeKey = keyof PropTypeMap;
 
 export interface PropConfig {
-  type: PropConstructor;
+  type: PropTypeKey;
   notify?: boolean;
   attr?: false | string;
   prop?: string;
@@ -334,7 +337,7 @@ export interface PropConfig {
   defaultValue?: any;
 }
 export interface BuiltPropConfig {
-  type: PropConstructor;
+  type: PropTypeKey;
   notify: boolean;
   attr: false | string;
   prop: string;
@@ -342,14 +345,12 @@ export interface BuiltPropConfig {
   defaultValue?: any;
 }
 
-export type Obj = Record<string, any>;
-
 export type DefaultProps = {
   didOnConnected: boolean;
 };
 export type DefaultPropName = "didOnConnected";
 export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
-export type PropsConfig = Record<string, PropConstructor | PropConfig>;
+export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
 
 export type ConfigRoot = {

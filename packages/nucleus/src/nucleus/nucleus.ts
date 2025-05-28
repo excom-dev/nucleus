@@ -6,7 +6,7 @@ import type {
   NullField,
   PickRootTag,
   PropConfig,
-  PropConstructor,
+  PropTypeKey,
   PropTypeMap,
   Effector,
   NEvent,
@@ -17,12 +17,13 @@ import type {
   ChildPartialState,
   BaseNative,
   DefaultProps,
+  AnyFunction,
 } from "./nucleus-types";
 
 interface DefaultCustomTypes {}
 
 export const Nucleus = <
-  CtrCustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
+  CustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
   CtrConfig extends Config = Config
 >(
   config: CtrConfig
@@ -33,50 +34,48 @@ export const Nucleus = <
   type P = Conf["props"];
   type Props = Omit<
     {
-      [Name in keyof P]: P[Name] extends PropConstructor
+      [Name in keyof P]: P[Name] extends PropTypeKey
         ? PropTypeMap[P[Name]]
         : P[Name] extends PropConfig
         ? PropTypeMap[P[Name]["type"]]
         : never;
     },
-    keyof CtrCustomTypes
+    keyof CustomTypes
   > &
     DefaultProps &
-    CtrCustomTypes;
-  type PropsWithoutEffectors = {
-    [K in keyof Props as Props[K] extends Effector
+    CustomTypes;
+  type _PropsWithoutEffectors = {
+    [K in keyof Props as Props[K] extends AnyFunction
       ? never
-      : K]?: Props[K] extends Effector ? never : Props[K];
+      : K]: Props[K] extends AnyFunction ? never : Props[K];
   };
   type EffectorProps = {
-    [K in keyof Props as Props[K] extends Effector
+    [K in keyof Props as Props[K] extends AnyFunction
       ? K
-      : never]?: Props[K] extends Effector
+      : never]: Props[K] extends AnyFunction
       ? // include _CustomElement
-        Effector<RS, [...unknown[]]>
+        Effector<unknown[], RS>
       : never;
   };
-  type PropEnum = keyof PropsWithoutEffectors;
+  type PropEnum = keyof _PropsWithoutEffectors;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
   type RootElement = PickRootTag<Conf>;
-  type AllProps = PropsWithoutEffectors & {
-    root?: BaseState<
-      RootElement extends HTMLElement ? RootElement : never
-    >;
+  type PropsWithoutEffectors = _PropsWithoutEffectors & {
+    root: BaseState<RootElement extends HTMLElement ? RootElement : never>;
   };
   type _CustomElement = NucleusElement &
-    PropsWithoutEffectors & {
+    _PropsWithoutEffectors & {
       root: RootElement extends HTMLElement ? RootElement : never;
     };
   type CustomElement = _CustomElement & EffectorProps;
 
-  // Attempting to improve type perf with BaseNative & BaseState<AllProps>
+  // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
   // instead of BaseState<CustomElement>
-  type _BaseState = BaseNative & BaseState<AllProps>;
-  type _BottomOfState = StateWrapper<_BaseState & ChildPartialState<AllProps>>;
+  type _BaseState = BaseNative & BaseState<PropsWithoutEffectors>;
+  type _BottomOfState = StateWrapper<_BaseState & ChildPartialState<PropsWithoutEffectors>>;
   type _StateWithoutListeners = _BaseState &
-    ChildPartialState<AllProps, _BottomOfState>;
+    ChildPartialState<PropsWithoutEffectors, _BottomOfState>;
   type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
   type TopLevelListeners = CommonElementListenerSignatures<
     _CustomElement,
@@ -84,32 +83,54 @@ export const Nucleus = <
   >;
   type RS = StateWrapper<_StateWithoutListeners & TopLevelListeners>;
 
-  type ConstructorLifecycleCb = (
-    element: CustomElement
-  ) => RS & Partial<EffectorProps>;
-  type LifecycleCb = (element: CustomElement) => RS;
-  type PropSetCb = (element: CustomElement, changeData: PropChangedData) => RS;
-  type PropUnsetCb = (
-    element: CustomElement,
-    changeData: PropChangedData
-  ) => RS;
-  type PropChangedCb = (
-    element: CustomElement,
-    changeData: PropChangedData
-  ) => RS;
-  type BroadcastEventEffector = Effector<
-    RSWithoutListeners,
-    [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
-  >;
-  type CurrentTargetEventEffector = Effector<
-    RSWithoutListeners,
-    [NEvent<CustomElement, unknown, CustomEvent>]
-  >;
-  type TargetEventEffector = Effector<
-    RSWithoutListeners,
-    [NEvent<unknown, CustomElement, CustomEvent>]
-  >;
-
+  type NLifecycleReturn = typeof NucleusType;
+  type OnConstructed = (
+    fn: Effector<[CustomElement], RS & Partial<EffectorProps>>
+  ) => NLifecycleReturn;
+  type OnLifecycle = (fn: Effector<[CustomElement], RS>) => NLifecycleReturn;
+  type OffLifecycle = AnyFunction<any[], NLifecycleReturn>;
+  type OffProp = (
+    names: OneOrManyPropEnums,
+    fn: AnyFunction
+  ) => NLifecycleReturn;
+  // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
+  type OnPropSet = <Name extends OneOrManyPropEnums>(
+    names: Name,
+    fn: Effector<
+      [
+        Name extends PropEnum
+          ? GuaranteedField<CustomElement, Name>
+          : CustomElement,
+        PropChangedData
+      ],
+      RS
+    >
+  ) => NLifecycleReturn;
+  type OnPropUnset = <Name extends OneOrManyPropEnums>(
+    names: Name,
+    fn: Effector<
+      [
+        Name extends PropEnum
+          ? // TODO overriding this field to null doesn't work.
+            NullField<CustomElement, Name>
+          : CustomElement,
+        PropChangedData
+      ],
+      RS
+    >
+  ) => NLifecycleReturn;
+  type OnPropChanged = (
+    names: OneOrManyPropEnums,
+    fn: Effector<[CustomElement, PropChangedData], RS>
+  ) => NLifecycleReturn;
+  type OnListener<Args extends any[]> = (
+    names: string | string[],
+    fn: Effector<Args, RSWithoutListeners>
+  ) => NLifecycleReturn;
+  type OffListener = (
+    names: string | string[],
+    fn: AnyFunction
+  ) => NLifecycleReturn;
   // export types
   abstract class NucleusType {
     // TS Export
@@ -117,89 +138,38 @@ export const Nucleus = <
     // For debugging
     static ReturnState: RS;
     static RootElement: RootElement;
-    static Props: AllProps;
+    static Props: PropsWithoutEffectors;
     static PropEnum: PropEnum;
-    static TopLevelListeners: TopLevelListeners;
-    static CurrentTargetEventEffector: CurrentTargetEventEffector;
-    static TargetEventEffector: TargetEventEffector;
     // Actual properties
-    static config: Config;
-    static extend: <CT extends DefaultCustomTypes, A extends Config>(
+    static config: Conf;
+    static CustomTypes: CustomTypes;
+    static extend: <CT extends DefaultCustomTypes = CustomTypes, A extends Config = Conf>(
       conf: A
     ) => ReturnType<typeof Nucleus<CT, A>>;
-    static onConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
-    static offConstructed: (fn: ConstructorLifecycleCb) => typeof NucleusType;
-    // attempts to infer the type of the callback. none work
-    // fn: T extends _LifecycleCb ? T : _LifecycleCb
-    // fn: _LifecycleCb extends infer U ? U : _LifecycleCb
-    // fn: any extends infer U ? U extends _LifecycleCb ? U : _LifecycleCb : _LifecycleCb
-
-    static onConnected: (fn: LifecycleCb) => typeof NucleusType;
-    static offConnected: (fn: LifecycleCb) => typeof NucleusType;
-    static onAdopted: (fn: LifecycleCb) => typeof NucleusType;
-    static offAdopted: (fn: LifecycleCb) => typeof NucleusType;
-    // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
-    static onPropSet: <Name extends OneOrManyPropEnums>(
-      names: Name,
-      fn: (
-        element: Name extends PropEnum
-          ? GuaranteedField<CustomElement, Name>
-          : CustomElement,
-        changeData: PropChangedData
-      ) => RS
-    ) => typeof NucleusType;
-    static offPropSet: (
-      names: OneOrManyPropEnums,
-      fn: PropSetCb
-    ) => typeof NucleusType;
-    static onPropUnset: <Name extends OneOrManyPropEnums>(
-      names: Name,
-      fn: (
-        element: Name extends PropEnum
-          ? // TODO overriding this field to null doesn't work.
-            NullField<CustomElement, Name>
-          : CustomElement,
-        changeData: PropChangedData
-      ) => RS
-    ) => typeof NucleusType;
-    static offPropUnset: (
-      names: OneOrManyPropEnums,
-      fn: PropUnsetCb
-    ) => typeof NucleusType;
-    static onPropChanged: (
-      names: OneOrManyPropEnums,
-      fn: PropChangedCb
-    ) => typeof NucleusType;
-    static offPropChanged: (
-      names: OneOrManyPropEnums,
-      fn: PropChangedCb
-    ) => typeof NucleusType;
-    static onDisconnected: (fn: LifecycleCb) => typeof NucleusType;
-    static offDisconnected: (fn: LifecycleCb) => typeof NucleusType;
-    static onBroadcast: (
-      names: string | string[],
-      fn: BroadcastEventEffector
-    ) => typeof NucleusType;
-    static offBroadcast: (
-      names: string | string[],
-      fn: CurrentTargetEventEffector
-    ) => typeof NucleusType;
-    static onEvent: (
-      names: string | string[],
-      fn: CurrentTargetEventEffector
-    ) => typeof NucleusType;
-    static offEvent: (
-      names: string | string[],
-      fn: CurrentTargetEventEffector
-    ) => typeof NucleusType;
-    static onEventDefault: (
-      names: string | string[],
-      fn: TargetEventEffector
-    ) => typeof NucleusType;
-    static offEventDefault: (
-      names: string | string[],
-      fn: TargetEventEffector
-    ) => typeof NucleusType;
+    static onConstructed: OnConstructed;
+    static offConstructed: OffLifecycle;
+    static onConnected: OnLifecycle;
+    static offConnected: OffLifecycle;
+    static onAdopted: OnLifecycle;
+    static offAdopted: OffLifecycle;
+    static onPropSet: OnPropSet;
+    static offPropSet: OffProp;
+    static onPropUnset: OnPropUnset;
+    static offPropUnset: OffProp;
+    static onPropChanged: OnPropChanged;
+    static offPropChanged: OffProp;
+    static onDisconnected: OnLifecycle;
+    static offDisconnected: OffLifecycle;
+    static onBroadcast: OnListener<
+      [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
+    >;
+    static offBroadcast: OffListener;
+    static onEvent: OnListener<[NEvent<CustomElement, unknown, CustomEvent>]>;
+    static offEvent: OffListener;
+    static onEventDefault: OnListener<
+      [NEvent<unknown, CustomElement, CustomEvent>]
+    >;
+    static offEventDefault: OffListener;
     static getPropsConfig: () => PropConfig[];
     static getPropConfig: (name: string) => PropConfig;
     static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
@@ -229,7 +199,7 @@ export const Nucleus = <
     emit: ["quark-provision"],
   }));
 
-  return NucleusInternal as unknown as typeof NucleusType;
+  return NucleusInternal as unknown as NLifecycleReturn;
 };
 
 if (import.meta.env.DEV) {

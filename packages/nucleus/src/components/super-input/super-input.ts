@@ -20,8 +20,7 @@ const formatValue = (
   return formatInput(parseInput(value, -1, parser).value, selection, formatter)
     .text;
 };
-
-export const SuperInput = Nucleus({
+const CONFIG = {
   tag: "super-input",
   props: {
     hasValue: "boolean",
@@ -32,7 +31,9 @@ export const SuperInput = Nucleus({
     invalidMessage: "string",
     inputElement: "element",
   },
-})
+} as const;
+
+export const SuperInput = Nucleus<{inputElement: HTMLInputElement}, typeof CONFIG>(CONFIG)
   .onConnected((el) => ({
     inputElement: el.querySelector("input"),
   }))
@@ -45,7 +46,6 @@ export const SuperInput = Nucleus({
   .onPropChanged(
     "format",
     ({ inputElement, format }, { oldValue }) =>
-      // @ts-ignore
       inputElement?.value && {
         inputElement: {
           value: formatValue(inputElement.value, -1, format || "", oldValue),
