@@ -45,17 +45,13 @@ export const Nucleus = <
     DefaultProps &
     CustomTypes;
   type _PropsWithoutEffectors = {
-    [K in keyof Props as Props[K] extends AnyFunction
-      ? never
-      : K]: Props[K] extends AnyFunction ? never : Props[K];
+    [K in keyof Props as Props[K] extends AnyFunction ? never : K]: Props[K];
   };
   type EffectorProps = {
-    [K in keyof Props as Props[K] extends AnyFunction
-      ? K
-      : never]: Props[K] extends AnyFunction
-      ? // include _CustomElement
-        Effector<unknown[], RS>
-      : never;
+    [K in keyof Props as Props[K] extends AnyFunction ? K : never]: Effector<
+      unknown[],
+      RS
+    >;
   };
   type PropEnum = keyof _PropsWithoutEffectors;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
@@ -73,7 +69,9 @@ export const Nucleus = <
   // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
   // instead of BaseState<CustomElement>
   type _BaseState = BaseNative & BaseState<PropsWithoutEffectors>;
-  type _BottomOfState = StateWrapper<_BaseState & ChildPartialState<PropsWithoutEffectors>>;
+  type _BottomOfState = StateWrapper<
+    _BaseState & ChildPartialState<PropsWithoutEffectors>
+  >;
   type _StateWithoutListeners = _BaseState &
     ChildPartialState<PropsWithoutEffectors, _BottomOfState>;
   type RSWithoutListeners = StateWrapper<_StateWithoutListeners>;
@@ -143,7 +141,10 @@ export const Nucleus = <
     // Actual properties
     static config: Conf;
     static CustomTypes: CustomTypes;
-    static extend: <CT extends DefaultCustomTypes = CustomTypes, A extends Config = Conf>(
+    static extend: <
+      CT extends DefaultCustomTypes = CustomTypes,
+      A extends Config = Conf
+    >(
       conf: A
     ) => ReturnType<typeof Nucleus<CT, A>>;
     static onConstructed: OnConstructed;
