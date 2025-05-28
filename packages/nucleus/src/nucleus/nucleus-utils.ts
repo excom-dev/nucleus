@@ -76,6 +76,21 @@ export const propToAttr = (value: unknown, type: PropTypeKey) => {
   }
 };
 
+export const propIsTruthy = (value: unknown, type: PropTypeKey): boolean => {
+  switch (type) {
+    case "boolean":
+      return !!value;
+    case "number":
+      return !isNullish(value);
+    case "string":
+      return !isNullish(value) && value !== "";
+    case "tokens":
+      return Array.isArray(value);
+    default:
+      return !isNullish(value);
+  }
+};
+
 export const setAttrFromProp = (
   element: HTMLElement,
   name: string,
@@ -200,19 +215,16 @@ export function effector<
   el: El,
   functionToWrap: T,
   {
-    captureSrc = false,
     processAfterSyncHandlers = false,
     elArg = false,
     preValidator = undefined,
     postValidator = undefined,
   }: {
-    captureSrc?: boolean;
     processAfterSyncHandlers?: boolean;
     elArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
   } = {
-    captureSrc: false,
     elArg: false,
     preValidator: undefined,
     postValidator: undefined,
@@ -235,11 +247,6 @@ export function effector<
       return exec();
     }
   };
-  // TODO also set src reference for named, non-effector functions?... and compare in common element?
-  if (captureSrc) {
-    wrapper._effectorSrcString = functionToWrap.toString();
-    wrapper._effectorSrc = functionToWrap;
-  }
   wrapper._effector = true;
   return wrapper;
 }
@@ -341,19 +348,17 @@ export const processStateMutation = <El extends NucleusElement>(
               `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`
             );
           }
-        } else if (key === "style") {
-          if (isPojo(value)) {
-            Object.entries(value).forEach(([k, v]) =>
-              (element[key] as CSSStyleDeclaration).setProperty(k, v.toString())
-            );
-          } else {
-            throw new NucleusError(
-              `Cannot set property \`style\` on ${element.localName} - value must be an object.`
-            );
-          }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
-          // if deep merge
-          Object.assign(element[key], value);
+          try {
+            Object.assign(element[key], value);
+          } catch (e) {
+            throw new NucleusError(
+              `Cannot set property \`${key}\` on ${element.localName} ${
+                isPojo(value) ? "" : "- value must be an object."
+              }`
+            );
+            // if deep merge
+          }
         } else if (key === "root" || propType === "element") {
           // recurse if element
           const promiseKey = key === "root" ? "root" : "element_" + key;

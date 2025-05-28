@@ -1,7 +1,6 @@
 import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
 import type { EventListenerArgs } from "./nucleus-types";
-import { effector } from "./nucleus-utils";
 
 type MockCommonElement = {
   // mocking _n_ for native elements
@@ -40,39 +39,15 @@ const initNamespace = (element: MockCommonElement) => {
   }
 };
 
-const findExistingListener = (
-  listenerArray,
-  type,
-  fn,
-  { compareAgainstSrc } = { compareAgainstSrc: false }
-) => {
-  let isSameInstance = false;
-  const foundIndex = listenerArray.findIndex(([t, f]) => {
-    isSameInstance = f === fn;
-    return (
-      t === type &&
-      (isSameInstance ||
-      // @ts-ignore
-      (fn._effectorSrcString
-        ? fn._effectorSrcString === f._effectorSrcString
-        : false) ||
-      // This check is to see if raw function passed in matches an effector's source
-      compareAgainstSrc
-        ? fn === f._effectorSrc
-        : false)
-    );
-  });
-  return {
-    foundIndex,
-    isSameInstance,
-  };
+const findExistingListenerIndex = (listenerArray, type, fn) => {
+  return listenerArray.findIndex(([t, f]) => t === type && f === fn);
 };
 
 export const BROADCAST_CHANNEL = new EventTarget();
 
 export const CommonElement = {
   // Custom methods
-  addListener(type, _fn, _opts = {}) {
+  addListener(type, fn, _opts = {}) {
     const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
@@ -80,32 +55,16 @@ export const CommonElement = {
     // @ts-ignore
     const { _parent, _broadcast, ...opts } = _opts;
     // @ts-ignore
-    // @ts-ignore
-    const fn = _fn._effector
-      ? _fn
-      : // opts._parent is for binding top-level element for returned effector object
-        effector(_parent ?? element, _fn, { captureSrc: true });
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
-    const { foundIndex, isSameInstance } = findExistingListener(
-      listenerArray,
-      type,
-      fn
-    );
+    const foundIndex = findExistingListenerIndex(listenerArray, type, fn);
     const host = _broadcast ? BROADCAST_CHANNEL : element;
     if (foundIndex < 0) {
       // if listener doesn't exist, add it
       host.addEventListener.apply(host, [type, fn, opts]);
       // @ts-ignore
       listenerArray.push([type, fn, opts]);
-    } else if (!isSameInstance) {
-      // replace listener if newer function with identical src is applied
-      const previousListener = listenerArray[foundIndex];
-      host.removeEventListener.apply(host, previousListener);
-      host.addEventListener.apply(host, [type, fn, opts]);
-      // @ts-ignore
-      listenerArray[foundIndex] = [type, fn, opts];
     }
     // do nothing if same instance of listener already exists
   },
@@ -122,31 +81,30 @@ export const CommonElement = {
     const element = this as unknown as MockCommonElement;
     initNamespace(element);
 
-    const { _broadcast, ...opts } = _opts;
+    const { _broadcast } = _opts;
 
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
-    const { foundIndex } = findExistingListener(listenerArray, type, fn, {
-      compareAgainstSrc: true,
-    });
-    const listenerArgsToRemove = listenerArray[foundIndex] || [type, fn, opts];
-
-    if (!_broadcast) {
-      element.removeEventListener.apply(element, listenerArgsToRemove);
-      element._n_.eventListeners = element._n_.eventListeners.filter(
-        ([t, f]) =>
-          !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
-      );
-    } else {
-      BROADCAST_CHANNEL.removeEventListener.apply(
-        BROADCAST_CHANNEL,
-        listenerArgsToRemove
-      );
-      element._n_.broadcastListeners = element._n_.broadcastListeners.filter(
-        ([t, f]) =>
-          !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
-      );
+    const foundIndex = findExistingListenerIndex(listenerArray, type, fn);
+    if (foundIndex > -1) {
+      const listenerArgsToRemove = listenerArray[foundIndex];
+      if (!_broadcast) {
+        element.removeEventListener.apply(element, listenerArgsToRemove);
+        element._n_.eventListeners = element._n_.eventListeners.filter(
+          ([t, f]) =>
+            !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
+        );
+      } else {
+        BROADCAST_CHANNEL.removeEventListener.apply(
+          BROADCAST_CHANNEL,
+          listenerArgsToRemove
+        );
+        element._n_.broadcastListeners = element._n_.broadcastListeners.filter(
+          ([t, f]) =>
+            !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
+        );
+      }
     }
   },
 

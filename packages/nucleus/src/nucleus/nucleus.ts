@@ -196,7 +196,7 @@ export const Nucleus = <
 
   // default prop behavior
   NucleusInternal.onPropSet("data", () => ({
-    emit: ["quark-provision"],
+    emit: ["nucleus-provision"],
   }));
 
   return NucleusInternal as unknown as NLifecycleReturn;

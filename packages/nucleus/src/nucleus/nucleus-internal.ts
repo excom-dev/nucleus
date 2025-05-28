@@ -25,6 +25,7 @@ import {
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
+  propIsTruthy,
 } from "./nucleus-utils";
 
 export default class NucleusInternal {
@@ -62,96 +63,110 @@ export default class NucleusInternal {
 
   // Lifecycle methods
   onceConstructed() {
+    this.defineProps();
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
       args: [this.element],
     });
   }
-  onceConnected() {
-    Object.entries(this.subClass.onBroadcastCallbacks).forEach(
-      ([channelName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addBroadcastListener.apply(this.element, [
-            channelName,
-            effector(this.element, fn as any, {
-              captureSrc: true,
-              elArg: true,
-            }),
-          ]);
-        });
-      }
-    );
-    Object.entries(this.subClass.onEventCallbacks).forEach(
-      ([eventName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addListener.apply(this.element, [
-            eventName,
-            effector(this.element, fn as any, { captureSrc: true }),
-          ]);
-        });
-      }
-    );
-    Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
-      ([eventName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addListener.apply(this.element, [
-            eventName,
-            effector(this.element, fn, {
-              captureSrc: true,
-              processAfterSyncHandlers: true,
-              preValidator: ([e]) =>
-                // @ts-ignore
-                this.element === e.target && !e.defaultPrevented,
-              postValidator: (mutation, [e]) => {
-                // @ts-ignore
-                const propName = e.type;
-                // @ts-ignore
-                if (propName === mutation?.emit?.[0]) {
-                  throw new NucleusError(
-                    `Cannot emit event in its own onEventDefault handler.`
-                  );
-                }
-                return true;
-              },
-            }),
-          ]);
-        });
-      }
-    );
+  connectedCallback() {
+    // If reconnecting
+    if (this.element.didOnConnected) {
+      this.reconnectListeners();
+    } else {
+      this.setConfiguredRoot();
+      Object.entries(this.subClass.onBroadcastCallbacks).forEach(
+        ([channelName, handlers]) => {
+          // @ts-ignore
+          handlers.forEach((fn) => {
+            CommonElement.addBroadcastListener.apply(this.element, [
+              channelName,
+              effector(this.element, fn as any, {
+                elArg: true,
+              }),
+            ]);
+          });
+        }
+      );
+      Object.entries(this.subClass.onEventCallbacks).forEach(
+        ([eventName, handlers]) => {
+          // @ts-ignore
+          handlers.forEach((fn) => {
+            CommonElement.addListener.apply(this.element, [
+              eventName,
+              effector(this.element, fn as any),
+            ]);
+          });
+        }
+      );
+      Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
+        ([eventName, handlers]) => {
+          // @ts-ignore
+          handlers.forEach((fn) => {
+            CommonElement.addListener.apply(this.element, [
+              eventName,
+              effector(this.element, fn, {
+                processAfterSyncHandlers: true,
+                preValidator: ([e]) =>
+                  // @ts-ignore
+                  this.element === e.target && !e.defaultPrevented,
+                postValidator: (mutation, [e]) => {
+                  // @ts-ignore
+                  const propName = e.type;
+                  // @ts-ignore
+                  if (propName === mutation?.emit?.[0]) {
+                    throw new NucleusError(
+                      `Cannot emit event in its own onEventDefault handler.`
+                    );
+                  }
+                  return true;
+                },
+              }),
+            ]);
+          });
+        }
+      );
+    }
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConnectedCallbacks,
       args: [this.element],
     });
+
+    // Should didOnConnected be set after flushEventQueue called?
+    this.element.didOnConnected = true;
+    this.flushEventQueue();
   }
-  onceAdopted() {
+  adoptedCallback() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onAdoptedCallbacks,
       args: [this.element],
     });
   }
-  oncePropChanged(
+  attributeChangedCallback(
     name: string,
-    oldValue: unknown,
-    newValue: unknown,
-    propConfig: PropConfig
+    oldValue: string | null,
+    newValue: string | null
   ) {
-    const changeData = { name, oldValue, newValue };
-    this.triggerOnPropChangeds(changeData, propConfig);
-    this.triggerOnPropSets(changeData, propConfig);
-    this.triggerOnPropUnsets(changeData, propConfig);
+    const propConfig = this.subClass.getPropConfig({ attr: name });
+    const propType = propConfig.type;
+    const parsedOldVal = attrToProp(oldValue, propType);
+    const parsedNewVal = attrToProp(newValue, propType);
+    const propName = propConfig.prop;
+    if (parsedOldVal !== parsedNewVal) {
+      this.props[propName] = parsedNewVal;
+      this.triggerPropCbs(propName, parsedOldVal, parsedNewVal, propConfig);
+    }
   }
-  onceDisconnected() {
+  disconnectedCallback() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onDisconnectedCallbacks,
       args: [this.element],
     });
+    this.disconnectListeners();
   }
 
   /* Exposed methods for developers */
@@ -386,7 +401,7 @@ export default class NucleusInternal {
             this.props[name] = value;
           }
           if (propConfig.notify) {
-            this.oncePropChanged?.(name, oldVal, value, propConfig);
+            this.triggerPropCbs?.(name, oldVal, value, propConfig);
           }
         }
       }
@@ -409,6 +424,17 @@ export default class NucleusInternal {
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
+  }
+  private triggerPropCbs(
+    name: string,
+    oldValue: unknown,
+    newValue: unknown,
+    propConfig: PropConfig
+  ) {
+    const changeData = { name, oldValue, newValue };
+    this.triggerOnPropChangeds(changeData, propConfig);
+    this.triggerOnPropSets(changeData, propConfig);
+    this.triggerOnPropUnsets(changeData, propConfig);
   }
   private triggerOnPropChangeds(
     changeData: PropChangedData,
@@ -439,7 +465,7 @@ export default class NucleusInternal {
     changeData: PropChangedData,
     propConfig: PropConfig
   ) {
-    if (!!changeData.newValue) {
+    if (propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
         element: this.element,
@@ -467,7 +493,7 @@ export default class NucleusInternal {
     changeData: PropChangedData,
     propConfig: PropConfig
   ) {
-    if (!changeData.newValue) {
+    if (!propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
         element: this.element,
@@ -553,37 +579,37 @@ export default class NucleusInternal {
           })
         : this.element;
       let defaultRootElement;
-        defaultRootElement = createElement(
-          rootConfig.tag,
-          rootConfig.shadow
-            ? {
-                style: "display: contents;",
-              }
-            : {}
-        );
-        root.append(
-          ...[
-            defaultRootElement,
-            rootConfig.defaultSlots &&
-              createElement("slot", {
-                name: "nucleus-adopt",
-                onslotchange: (e) => {
-                  const slot = e.target as HTMLSlotElement;
-                  const shadowDom = slot.getRootNode() as ShadowRoot;
-                  const templateElements = slot.assignedElements();
-                  while (slot.nextElementSibling) {
-                    slot.nextElementSibling.remove();
+      defaultRootElement = createElement(
+        rootConfig.tag,
+        rootConfig.shadow
+          ? {
+              style: "display: contents;",
+            }
+          : {}
+      );
+      root.append(
+        ...[
+          defaultRootElement,
+          rootConfig.defaultSlots &&
+            createElement("slot", {
+              name: "nucleus-adopt",
+              onslotchange: (e) => {
+                const slot = e.target as HTMLSlotElement;
+                const shadowDom = slot.getRootNode() as ShadowRoot;
+                const templateElements = slot.assignedElements();
+                while (slot.nextElementSibling) {
+                  slot.nextElementSibling.remove();
+                }
+                templateElements.forEach((templateElement) => {
+                  if (templateElement instanceof HTMLTemplateElement) {
+                    const content = templateElement.content.cloneNode(true);
+                    shadowDom.append(content);
                   }
-                  templateElements.forEach((templateElement) => {
-                    if (templateElement instanceof HTMLTemplateElement) {
-                      const content = templateElement.content.cloneNode(true);
-                      shadowDom.append(content);
-                    }
-                  });
-                },
-              }),
-          ].filter(Boolean)
-        );
+                });
+              },
+            }),
+        ].filter(Boolean)
+      );
       if (defaultRootElement) {
         // @ts-ignore
         this.element.root = defaultRootElement;

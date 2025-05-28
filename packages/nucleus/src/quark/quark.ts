@@ -48,7 +48,7 @@ export default class Quark {
         element: e.target as HTMLElement,
         attribute: "NEW_SELF",
       }),
-    "quark-provision": (e) =>
+    "nucleus-provision": (e) =>
       this.provisionListeners.forEach((cb) => {
         cb(e);
       }),
