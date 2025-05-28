@@ -5,6 +5,7 @@ import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { resolveField } from "./resolvers";
 import type Rule from "./rule";
 import type { PropertyOptions, QuarkOptions } from "./types";
+import { LOGGER } from "../common";
 
 export class Property {
   key: string;
@@ -37,7 +38,7 @@ export class Property {
         extractDataString(this.value) || this.parent.selector,
         this.parent.selector,
         (el, options) => {
-          console.log("Quark: provision watcher found", this, el, options);
+          LOGGER.info("Quark: provision watcher found", this, el, options);
           this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
             properties: [this as unknown as Variable | Attribute | Listener],

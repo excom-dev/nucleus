@@ -57,7 +57,6 @@ export const trackListeners = (
     .spyOn(element, "addEventListener")
     .mockImplementation((type, cb, opts) => {
       viNamespace.allListeners.push([type, cb, opts]);
-      console.log("TRACK: ADD LISTENER", type, element.localName);
       nativeAdd.call(element, type, cb, opts);
     });
   const spyRemove = vi
@@ -69,7 +68,6 @@ export const trackListeners = (
         ),
         1
       );
-      console.log("TRACK: REMOVE LISTENER", type, element.localName);
       nativeRemove.call(element, type, cb, opts);
     });
   viNamespace.addEventListener = spyAdd;

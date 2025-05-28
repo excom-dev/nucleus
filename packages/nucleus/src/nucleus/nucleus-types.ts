@@ -8,7 +8,9 @@ export interface PropChangedData {
   newValue: any;
 }
 
-export type AnyFunction<Args extends any[] = any[], R = any> = (...args: Args) => R;
+export type AnyFunction<Args extends any[] = any[], R = any> = (
+  ...args: Args
+) => R;
 
 export type Obj<U = {}> = Record<symbol, any> & U;
 
@@ -150,34 +152,33 @@ interface TCommonElementOther<El> {
   broadcast(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
   broadcasts(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
 }
-export interface TCommonElement<El, RS>
-  extends TCommonElementListeners<El, RS>,
-    TCommonElementOther<El> {}
 
 type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
-  [Key in keyof TCommonElementListeners<El, RS>]: Parameters<
-    TCommonElementListeners<El, RS>[Key]
+  [Key in keyof TCommonElementListeners<El, RS>]: AllowFalsyState<
+    Parameters<TCommonElementListeners<El, RS>[Key]>
   >;
 }>;
 export interface CommonElementListenerSignatures<El = unknown, RS = {}>
   extends _CommonElementListenerSignatures<El, RS> {}
 
 type _CommonElementOtherSignatures<El = unknown> = Partial<{
-  [Key in keyof TCommonElementOther<El>]?: Parameters<
-    TCommonElementOther<El>[Key]
+  [Key in keyof TCommonElementOther<El>]?: AllowFalsyState<
+    Parameters<TCommonElementOther<El>[Key]>
   >;
 }>;
-export interface CommonElementOtherSignatures<El = unknown>
+interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
 
 type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key
-    : never]: El[Key] extends AnyFunction ? Parameters<El[Key]> : never;
+    : never]: El[Key] extends AnyFunction
+    ? AllowFalsyState<Parameters<El[Key]>>
+    : never;
 };
 // export interface NativeElementFnSignatures<El = unknown> extends _NativeElementFnSignatures<El> {}
 
-export type NucleusProperty = {
+type NucleusProperty = {
   style?: Partial<CSSStyleDeclaration>;
 };
 
@@ -248,21 +249,26 @@ export type BaseState<El> = CommonElementOtherSignatures<El> &
         El[Key];
   };
 
-export type ChildPartialState<CE, BottomOfState = never, C = GuaranteedFields<CE>> = {
-  [Key in keyof C as C[Key] extends HTMLElement
-    ? Key
-    : never]?: (C[Key] extends HTMLElement
-    ? BaseState<C[Key]> &
-        (BottomOfState extends never
-          ? {}
-          : CommonElementListenerSignatures<C[Key]>)
-    : never) | C[Key] | null
+export type ChildPartialState<
+  CE,
+  BottomOfState = never,
+  C = GuaranteedFields<CE>
+> = {
+  [Key in keyof C as C[Key] extends HTMLElement ? Key : never]?:
+    | (C[Key] extends HTMLElement
+        ? BaseState<C[Key]> &
+            (BottomOfState extends never
+              ? {}
+              : CommonElementListenerSignatures<C[Key]>)
+        : never)
+    | C[Key]
+    | null;
 };
 
 export type BaseNative = BaseState<HTMLElement>;
 
 // WRAPPERS
-export type StateWrapper<S> =
+export type AllowFalsyState<S> =
   | S
   | undefined
   | false
@@ -275,10 +281,10 @@ export type ReturnState<
   CustomElement extends NucleusElement,
   _BaseState = BaseState<CustomElement>,
   _ChildPartialState = ChildPartialState<CustomElement>,
-  _BottomOfState = StateWrapper<_BaseState & _ChildPartialState>,
+  _BottomOfState = AllowFalsyState<_BaseState & _ChildPartialState>,
   _StateWithoutListeners = _BaseState &
     ChildPartialState<CustomElement, _BottomOfState>,
-  RS = StateWrapper<
+  RS = AllowFalsyState<
     _StateWithoutListeners &
       CommonElementListenerSignatures<CustomElement, _BottomOfState>
   >

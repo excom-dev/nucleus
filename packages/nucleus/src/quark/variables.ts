@@ -1,5 +1,5 @@
 import hashObject from "object-hash";
-import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
+import { getChildren, isPrimitive, LOGGER, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { QuarkOptions } from "./types";
@@ -79,7 +79,7 @@ export const resolveVariable = ({
     data: () => (selector: string) => element.closest(selector)?.data,
     // debugging
     log: () => (value) => {
-      console.log("QUARK LOG: ", value);
+      LOGGER.debug("QUARK LOG: ", value);
       return value;
     },
     debug: () => (value) => {
@@ -116,7 +116,7 @@ export const resolveVariable = ({
         element.setAttribute("q-loop", "");
         const existingChildren = getChildren(element).otherChildren;
         if (result.length) {
-          console.log("QUARK: ITERATE:", result);
+          LOGGER.info("QUARK: ITERATE:", result);
           const newElements = [];
           const returnChildren = result.map((obj, index) => {
             const existingChild = existingChildren[index];

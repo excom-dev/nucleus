@@ -107,7 +107,6 @@ function handleBeforeInput(e: any): any {
   const val = target.value + (e.data || "");
   if (currentTarget.format && val && val.length > target.value.length) {
     e.preventDefault();
-    console.log(e);
     return {
       inputElement: {
         value: formatValue(val, e.selectionEnd, currentTarget.format),
