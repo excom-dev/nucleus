@@ -42,7 +42,7 @@ data-tr:not(.unstyled) {
     border-color: inherit;
 }
 
-data-tr:not(.unstyled)[hidden] {
+data-tr:not(.unstyled).hidden {
     display: none;
 }
 

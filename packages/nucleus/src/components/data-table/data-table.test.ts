@@ -150,8 +150,8 @@ describe("data-table", () => {
       );
     });
     // @ts-ignore
-    expect(johnTr.hidden).toBe(true);
+    expect(johnTr.classList.contains("hidden")).toBe(true);
     // @ts-ignore
-    expect(janeTr.hidden).toBe(false);
+    expect(janeTr.classList.contains("hidden")).toBe(false);
   });
 });

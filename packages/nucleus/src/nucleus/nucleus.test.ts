@@ -405,7 +405,7 @@ describe("Nucleus", () => {
 
     // modifies child element
     lifecycleCallbacks.onPropSet[1].mockImplementation(() => {
-      return [{ pTag: { hidden: true } }, { pTag: { emit: ["p-modified"] } }];
+      return [{ pTag: { autofocus: true } }, { pTag: { emit: ["p-modified"] } }];
     });
     await waitForEvent(
       testElement.pTag,
@@ -415,7 +415,7 @@ describe("Nucleus", () => {
       },
       0
     );
-    expect(testElement.pTag!.hidden).toBe(true);
+    expect(testElement.pTag!.autofocus).toBe(true);
 
     // adds style as object
     lifecycleCallbacks.onPropSet[1].mockImplementation(() => ({
