@@ -1,43 +1,6 @@
 import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
-import type { EventListenerArgs } from "./nucleus-types";
-
-type MockCommonElement = {
-  // mocking _n_ for native elements
-  _n_: {
-    customEventQueue: CustomEvent[];
-    eventListeners: EventListenerArgs[];
-    disconnectedEventListeners: EventListenerArgs[];
-    broadcastListeners: EventListenerArgs[];
-    disconnectedBroadcastListeners: EventListenerArgs[];
-  };
-  didOnConnected?: boolean;
-  parentNode?: any;
-  addEventListener: HTMLElement["addEventListener"];
-  removeEventListener: HTMLElement["removeEventListener"];
-  dispatchEvent: HTMLElement["dispatchEvent"];
-};
-
-const initNamespace = (element: MockCommonElement) => {
-  if (!element._n_) {
-    element._n_ = {
-      customEventQueue: [],
-      eventListeners: [],
-      disconnectedEventListeners: [],
-      disconnectedBroadcastListeners: [],
-      broadcastListeners: [],
-    };
-  }
-  if (!element._n_.eventListeners) {
-    element._n_.eventListeners = [];
-  }
-  if (!element._n_.broadcastListeners) {
-    element._n_.broadcastListeners = [];
-  }
-  if (!element._n_?.customEventQueue) {
-    element._n_.customEventQueue = [];
-  }
-};
+import { getNamespace, MockCommonElement } from "./get-namespace";
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
@@ -49,7 +12,7 @@ export const CommonElement = {
   // Custom methods
   addListener(type, fn, _opts = {}) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
 
     // TODO clean up this inconsistent _parent args mess
     // @ts-ignore
@@ -79,7 +42,7 @@ export const CommonElement = {
 
   removeListener(type, fn, _opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
 
     const { _broadcast } = _opts;
 
@@ -166,7 +129,7 @@ export const CommonElement = {
 
   removeAllListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
     if (!opts?._broadcast) {
       element._n_.eventListeners?.forEach((params) =>
         CommonElement.removeListener.apply(element, params)
@@ -184,7 +147,7 @@ export const CommonElement = {
 
   internal_disconnectEventListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners?.forEach((params) =>
@@ -210,7 +173,7 @@ export const CommonElement = {
 
   internal_reconnectEventListeners(opts = { _broadcast: false }) {
     const element = this as unknown as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners?.forEach((params) =>
         CommonElement.addListener.apply(element, params)
@@ -240,7 +203,7 @@ export const CommonElement = {
     // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
     const element = (target || this) as MockCommonElement;
-    initNamespace(element);
+    getNamespace(element);
 
     const event = new CustomEvent(type, {
       bubbles: true,

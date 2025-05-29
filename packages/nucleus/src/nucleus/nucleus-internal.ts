@@ -11,6 +11,7 @@ import type {
   PromiseMap,
   PropChangedData,
   PropConfig,
+  BuiltPropConfig,
 } from "./nucleus-types";
 import {
   attrToProp,
@@ -55,6 +56,7 @@ export default class NucleusInternal {
   props: Obj = {};
   promises: PromiseMap = {};
   root?: any;
+  debug: { state: Obj[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
     this.element = element;
@@ -151,13 +153,15 @@ export default class NucleusInternal {
     newValue: string | null
   ) {
     const propConfig = this.subClass.getPropConfig({ attr: name });
-    const propType = propConfig.type;
-    const parsedOldVal = attrToProp(oldValue, propType);
-    const parsedNewVal = attrToProp(newValue, propType);
-    const propName = propConfig.prop;
-    if (parsedOldVal !== parsedNewVal) {
-      this.props[propName] = parsedNewVal;
-      this.triggerPropCbs(propName, parsedOldVal, parsedNewVal, propConfig);
+    if (propConfig) {
+      const propType = propConfig.type;
+      const parsedOldVal = attrToProp(oldValue, propType);
+      const parsedNewVal = attrToProp(newValue, propType);
+      const propName = propConfig.prop;
+      if (parsedOldVal !== parsedNewVal) {
+        this.props[propName] = parsedNewVal;
+        this.triggerPropCbs(propName, parsedOldVal, parsedNewVal, propConfig);
+      }
     }
   }
   disconnectedCallback() {
@@ -321,9 +325,9 @@ export default class NucleusInternal {
   setAttr(
     name: string,
     value: string | null | undefined | unknown,
-    type = this.subClass.getPropConfig({ attr: name }).type
+    type = this.subClass.getPropConfig({ attr: name })?.type
   ) {
-    setAttrFromProp(this.element, name, value, type);
+    if (type) setAttrFromProp(this.element, name, value, type);
   }
   defineProps() {
     if (this.subClass.config.props) {
@@ -355,21 +359,25 @@ export default class NucleusInternal {
   }
   getProp(
     name: string,
-    propConfig: PropConfig = this.subClass.getPropConfig({ prop: name })
+    propConfig = this.subClass.getPropConfig({
+      prop: name,
+    })
   ) {
-    // this is a half-perf optimization
-    // if the attr is in observedAttributes, we store
-    // it in props object (in attributeChangedCallback)
-    // and can therefore pull the value directly from there
-    // If it's not, we parse it from the attribute
-    // TODO determine if it's faster to have all attrs notify
-    // and read them all from props
-    if (this.props.hasOwnProperty(name) || !propConfig.attr) {
-      return this.props[name];
-    } else {
-      const attrName = propConfig.attr as string;
-      const attr = this.element.getAttribute(attrName);
-      return attrToProp(attr, propConfig.type);
+    if (propConfig) {
+      // this is a half-perf optimization
+      // if the attr is in observedAttributes, we store
+      // it in props object (in attributeChangedCallback)
+      // and can therefore pull the value directly from there
+      // If it's not, we parse it from the attribute
+      // TODO determine if it's faster to have all attrs notify
+      // and read them all from props
+      if (this.props.hasOwnProperty(name) || !propConfig.attr) {
+        return this.props[name];
+      } else {
+        const attrName = propConfig.attr as string;
+        const attr = this.element.getAttribute(attrName);
+        return attrToProp(attr, propConfig.type);
+      }
     }
   }
   setProp(
@@ -377,31 +385,34 @@ export default class NucleusInternal {
     value: unknown,
     propConfig = this.subClass.getPropConfig({ prop: name })
   ) {
-    const attrName = propConfig.attr;
-    const oldVal = this.getProp(name, propConfig);
-    if (value !== oldVal) {
-      if (attrName) {
-        this.setAttr(attrName, value, propConfig.type);
-      } else {
-        const oldVal = this.props[name] === undefined ? null : this.props[name];
-        if (oldVal !== value) {
-          if (propConfig.type === "element") {
-            if (value !== null) {
-              this.resolvePromise("element_" + name, value);
-              this.props[name] = value;
+    if (propConfig) {
+      const attrName = propConfig.attr;
+      const oldVal = this.getProp(name, propConfig);
+      if (value !== oldVal) {
+        if (attrName) {
+          this.setAttr(attrName, value, propConfig.type);
+        } else {
+          const oldVal =
+            this.props[name] === undefined ? null : this.props[name];
+          if (oldVal !== value) {
+            if (propConfig.type === "element") {
+              if (value !== null) {
+                this.resolvePromise("element_" + name, value);
+                this.props[name] = value;
+              } else {
+                // if removing reference to element, delete promise and re-init
+                delete this.promises["element_" + name];
+                this.initPromise("element_" + name);
+                this.props[name] = value;
+              }
+            } else if (propConfig.type === "effector") {
+              this.props[name] = effector(this.element, value as () => void);
             } else {
-              // if removing reference to element, delete promise and re-init
-              delete this.promises["element_" + name];
-              this.initPromise("element_" + name);
               this.props[name] = value;
             }
-          } else if (propConfig.type === "effector") {
-            this.props[name] = effector(this.element, value as () => void);
-          } else {
-            this.props[name] = value;
-          }
-          if (propConfig.notify) {
-            this.triggerPropCbs?.(name, oldVal, value, propConfig);
+            if (propConfig.notify) {
+              this.triggerPropCbs?.(name, oldVal, value, propConfig);
+            }
           }
         }
       }
@@ -558,6 +569,7 @@ export default class NucleusInternal {
           reject,
         };
       });
+      // @ts-ignore
       this.promises[name].promise = promise;
     }
   }

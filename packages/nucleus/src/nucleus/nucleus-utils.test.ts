@@ -2,6 +2,7 @@
 
 import { describe, it, expect } from "vitest";
 import * as utils from "./nucleus-utils";
+import { waitForValue } from "../common/test-utils";
 
 describe("nucleus-utils", () => {
   it("capitalize", () => {
@@ -88,11 +89,108 @@ describe("nucleus-utils", () => {
     expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
   });
 
-  // TODO effector, processStateMutation
+  // TODO processStateMutation
 
   it("cloneCbStruct", () => {
     const mockStruct = { a: [() => {}] };
     const result = utils.cloneCbStruct(mockStruct);
     expect(result).to.deep.equal(mockStruct);
+  });
+
+  it("execFns", async () => {
+    let returnedResults = [];
+    const push = (value) => {
+      returnedResults.push(value);
+      return value;
+    };
+    const asyncFns = await utils.execFns(
+      [
+        () => push(1),
+        () => push(2),
+        waitForValue(3).then((v) => push(v)),
+        () => push(4),
+        waitForValue(5).then((v) => push(v)),
+      ],
+      { sequential: true }
+    );
+    expect(asyncFns).to.deep.equal([1, 2, 3, 4, 5]);
+    expect(returnedResults).to.deep.equal([1, 2, 3, 4, 5]);
+
+    returnedResults = [];
+    const syncFns = utils.execFns(
+      [() => push(1), () => push(2), () => push(3)],
+      { sequential: true }
+    );
+    expect(syncFns).to.deep.equal([1, 2, 3]);
+    expect(returnedResults).to.deep.equal([1, 2, 3]);
+
+    returnedResults = [];
+    const syncFnsRunAsync = utils.execFns([
+      () => push(1),
+      () => push(2),
+      () => push(3),
+    ]);
+    expect(syncFnsRunAsync).to.deep.equal([1, 2, 3]);
+    expect(returnedResults).to.deep.equal([1, 2, 3]);
+  });
+
+  it("effector", async () => {
+    const div = document.createElement("div");
+    const mutateDiv = utils.effector(div, (param) => ({
+      textContent: "Hello World",
+      style: { color: "red" },
+      returns: "YES",
+      title: param,
+    }));
+    expect(mutateDiv("NEW_TITLE")).to.equal("YES");
+    expect(div.textContent).to.equal("Hello World");
+    expect(div.style.color).to.equal("red");
+    expect(div.title).to.equal("NEW_TITLE");
+
+    const mutateDivAsync = utils.effector(div, () => [
+      waitForValue({ autofocus: true }),
+      {
+        textContent: "Hello!",
+        style: { color: "blue" },
+        returns: "PERHAPS",
+      },
+      waitForValue({
+        id: "my-id",
+      }),
+      { id: "other-id" },
+      waitForValue({
+        title: "my-title",
+      }),
+    ]);
+    expect(await mutateDivAsync()).to.equal("PERHAPS");
+    expect(div.autofocus).to.be.true;
+    expect(div.textContent).to.equal("Hello!");
+    expect(div.style.color).to.equal("blue");
+    expect(div.id).to.equal("other-id");
+    expect(div.title).to.equal("my-title");
+    const mutateDivDoubleAsync = utils.effector(div, () =>
+      waitForValue([
+        {
+          textContent: "World!",
+          style: { color: "green" },
+          returns: "NO",
+        },
+        waitForValue({ autofocus: false }),
+        waitForValue({
+          title: "z-title",
+        }),
+        { id: "y-id" },
+        waitForValue({
+          id: "x-id",
+        }),
+      ])
+    );
+
+    expect(await mutateDivDoubleAsync()).to.equal("NO");
+    expect(div.autofocus).to.be.false;
+    expect(div.textContent).to.equal("World!");
+    expect(div.style.color).to.equal("green");
+    expect(div.id).to.equal("x-id");
+    expect(div.title).to.equal("z-title");
   });
 });

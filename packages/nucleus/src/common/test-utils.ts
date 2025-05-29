@@ -1,5 +1,12 @@
 import { vi } from "vitest";
 
+export const waitForValue = (val) =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(val);
+    }, 0);
+  });
+
 export const waitForEvent = (target, eventName, eventTriggerFn?, timeout?) => {
   let resolve, reject, didFire;
   const listener = (event) => {
@@ -41,9 +48,7 @@ const getViNamespace = (element) => {
   return element._vi_;
 };
 
-export const trackListeners = (
-  element
-)=> {
+export const trackListeners = (element) => {
   const nativeAdd = element.addEventListener;
   const nativeRemove = element.removeEventListener;
   const viNamespace = getViNamespace(element);
@@ -76,7 +81,7 @@ export const trackListeners = (
 
 export const getTrackListeners = (element) => {
   const viNamespace = getViNamespace(element);
-  return [...viNamespace.allListeners || []];
+  return [...(viNamespace.allListeners || [])];
 };
 
 export const clearTrackListeners = (element) => {

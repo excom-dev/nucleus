@@ -14,14 +14,8 @@ import {
   trackListeners,
   waitForEvent,
   getTrackListeners,
+  waitForValue,
 } from "../common/test-utils";
-
-const waitForValue = (val) =>
-  new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(val);
-    }, 0);
-  });
 
 const changeState = (element) => ({
   myString: "foo",
@@ -85,7 +79,17 @@ const lifecycleCallbacks = {
   onPropChanged: ["incrementingNum", vi.fn()] as const,
   onPropSet: ["incrementingNum", vi.fn()] as const,
   onPropUnset: ["incrementingNum", vi.fn()] as const,
-  onBroadcast: ["test-broadcast", vi.fn()] as const,
+  onBroadcast: [
+    "test-broadcast",
+    vi.fn().mockImplementation((element, event) => {
+      expect(event.type).toBe("test-broadcast");
+      expect(event.detail.broadcastMessage).toEqual("foo");
+      return [
+        element === event.detail.emittingElement && { myNumber: 8000 },
+        { myString: "broadcasted" },
+      ];
+    }),
+  ],
   onEvent: ["test-element-event", vi.fn()] as const,
   onEventDefault: ["test-element-event-other", vi.fn()] as const,
 };
@@ -563,22 +567,28 @@ describe("Nucleus", () => {
     expect(testElement.myObject).toEqual(preDisconnectProps.myObject);
     expect(testElement.myArray).toEqual(preDisconnectProps.myArray);
     expect(testElement.pTag).toBe(preDisconnectProps.pTag);
-    expect(testElement.incrementingNum).toBe(preDisconnectProps.incrementingNum);
+    expect(testElement.incrementingNum).toBe(
+      preDisconnectProps.incrementingNum
+    );
     expect(testElement.data).toEqual(preDisconnectProps.data);
 
-    //   // broadcasts and receives broadcast
-    // lifecycleCallbacks.onBroadcast[1].mockImplementation((element, event) => {
-    //   expect(event.name).toBe("test-broadcast");
-    //   expect(event.data).toEqual({ myString: "broadcasted" });
-    //   return { myString: "broadcasted" };
-    // });
-    // lifecycleCallbacks.onPropSet[1].mockImplementation(async () => ({
-    //   broadcast: ["test-broadcast"],
-    // }));
-    // testElement.incrementingNum++;
-    // await new Promise((resolve) => setTimeout(resolve, 1));
-    // expect(testElement.myString).toBe("bar");
-    // expect(testElement.myNumber).toBe(3000);
+    const testElement2 = document.createElement("test-element");
+    document.body.appendChild(testElement2);
+    // broadcasts and receives broadcast
+    lifecycleCallbacks.onPropSet[1].mockImplementation(async (element) => ({
+      broadcast: [
+        "test-broadcast",
+        { detail: { broadcastMessage: "foo", emittingElement: element } },
+      ],
+    }));
+    testElement.incrementingNum++;
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(2);
+    expect(testElement.myString).toBe("broadcasted");
+    expect(testElement.myNumber).toBe(8000);
+    expect(testElement2.myString).toBe("broadcasted");
+    expect(testElement2.myNumber).toBe(null);
+
 
     clearTrackListeners(testElement);
   });

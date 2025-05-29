@@ -201,17 +201,9 @@ export const FIELD_RESOLVERS = {
   },
 };
 
-const DEBUG = {
-  // heatmap: {
-  // report: "SELF"
-  // }
-};
-
 function heatmapDebug({ element, hash, key, value, options }: ContextField) {
-  // @ts-ignore
-  if (DEBUG?.heatmap) {
-    // @ts-ignore
-    if (DEBUG.heatmap.report === "SELF") {
+  if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
+    if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
       incrementNumberOfPaints(element);
     }
     appendToAttribute(element, "q-debug", `${key}=${value};`);
