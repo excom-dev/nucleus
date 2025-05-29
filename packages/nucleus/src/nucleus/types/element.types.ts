@@ -171,7 +171,6 @@ export type ConfigRenderRoot = {
   tag: keyof HTMLElementTagNameMap;
   shadow?: ShadowRootMode;
   defaultSlots?: boolean;
-  // TODO make this typecheck props e.g. keyof Config["props"]
 };
 
 export interface Config {

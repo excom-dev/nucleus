@@ -18,7 +18,7 @@ type _CommonElementOtherSignatures<El = unknown> = Partial<{
 interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
 
-// TODO would be nice to have this as an interface too, for simpler type debugging
+// TODO would be nice to figure out how this can be an interface too, for simpler type debugging
 type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key

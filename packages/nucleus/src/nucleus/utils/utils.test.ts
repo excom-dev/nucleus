@@ -84,8 +84,6 @@ describe("utils", () => {
     expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
   });
 
-  // TODO processStateMutation
-
   it("cloneCbStruct", () => {
     const mockStruct = { a: [() => {}] };
     const result = utils.cloneCbStruct(mockStruct);

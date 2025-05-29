@@ -58,11 +58,15 @@ export const Nucleus = <
   // Elements
   type RenderRootElement = PickRenderRootTag<Conf>;
   type PropsWithoutEffectors = _PropsWithoutEffectors & {
-    renderRoot: BaseState<RenderRootElement extends HTMLElement ? RenderRootElement : never>;
+    renderRoot: BaseState<
+      RenderRootElement extends HTMLElement ? RenderRootElement : never
+    >;
   };
   type _CustomElement = NucleusElement &
     _PropsWithoutEffectors & {
-      renderRoot: RenderRootElement extends HTMLElement ? RenderRootElement : never;
+      renderRoot: RenderRootElement extends HTMLElement
+        ? RenderRootElement
+        : never;
     };
   type CustomElement = _CustomElement & EffectorProps;
 
@@ -108,10 +112,7 @@ export const Nucleus = <
     names: Name,
     fn: Effector<
       [
-        Name extends PropEnum
-          ? // TODO overriding this field to null doesn't work.
-            NullField<CustomElement, Name>
-          : CustomElement,
+        Name extends PropEnum ? NullField<CustomElement, Name> : CustomElement,
         PropChangedData
       ],
       RS

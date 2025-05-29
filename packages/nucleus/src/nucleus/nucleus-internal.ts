@@ -334,7 +334,6 @@ export default class NucleusInternal {
           set: (val) => {
             this.setProp(propName, val, propConfig);
           },
-          // TODO should end-users be able to override getters/setters?
           configurable: true,
         });
         if (!isNullish(propConfig.defaultValue)) {
