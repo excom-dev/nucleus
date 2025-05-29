@@ -18,8 +18,8 @@ export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
   : HTMLElement;
 
-export type PickRootTag<Conf extends Config> = Conf["root"] extends ConfigRoot
-  ? PickGlobalElement<Conf["root"]["tag"]>
+export type PickRootTag<Conf extends Config> = Conf["renderRoot"] extends ConfigRoot
+  ? PickGlobalElement<Conf["renderRoot"]["tag"]>
   : never;
 
 export type GuaranteedFields<T> = {
@@ -354,7 +354,7 @@ export interface BuiltPropConfig {
 export type DefaultProps = {
   didOnConnected: boolean;
 };
-export type DefaultPropName = "didOnConnected";
+export type DefaultPropName = "didOnConnected" | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
@@ -371,7 +371,7 @@ export interface Config {
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: PropsConfig;
-  root?: ConfigRoot;
+  renderRoot?: ConfigRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 export interface BuiltConfig {
@@ -379,7 +379,7 @@ export interface BuiltConfig {
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: BuiltPropsConfig;
-  root?: ConfigRoot;
+  renderRoot?: ConfigRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 

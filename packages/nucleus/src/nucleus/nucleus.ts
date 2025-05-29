@@ -58,11 +58,11 @@ export const Nucleus = <
   // Elements
   type RootElement = PickRootTag<Conf>;
   type PropsWithoutEffectors = _PropsWithoutEffectors & {
-    root: BaseState<RootElement extends HTMLElement ? RootElement : never>;
+    renderRoot: BaseState<RootElement extends HTMLElement ? RootElement : never>;
   };
   type _CustomElement = NucleusElement &
     _PropsWithoutEffectors & {
-      root: RootElement extends HTMLElement ? RootElement : never;
+      renderRoot: RootElement extends HTMLElement ? RootElement : never;
     };
   type CustomElement = _CustomElement & EffectorProps;
 

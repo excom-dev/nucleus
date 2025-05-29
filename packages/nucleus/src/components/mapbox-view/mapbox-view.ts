@@ -13,7 +13,7 @@ import type { MapInstance, TMapboxgl } from "./types";
 
 const CONFIG = {
   tag: "mapbox-view",
-  root: {
+  renderRoot: {
     tag: "div",
     shadow: "open",
   },
@@ -174,7 +174,7 @@ MapboxView.onConstructed((el) => ({
     const style = createElement("style", { textContent: css });
     const div = createElement("div", { style: "height: 100%; width: 100%;" });
     return {
-      root: {
+      renderRoot: {
         append: [style, div],
       },
       containerElement: div,

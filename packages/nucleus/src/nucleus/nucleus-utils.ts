@@ -420,9 +420,9 @@ export const processStateMutation = <El extends NucleusElement>(
             );
             // if deep merge
           }
-        } else if (key === "root" || propType === "element") {
+        } else if (key === "renderRoot" || propType === "element") {
           // recurse if element
-          const promiseKey = key === "root" ? "root" : "element_" + key;
+          const promiseKey = key === "renderRoot" ? "renderRoot" : "element_" + key;
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
@@ -536,8 +536,8 @@ export const buildPropConfig = (
 };
 
 export const buildRootConfig = (
-  rootConfig?: Config["root"]
-): BuiltConfig["root"] | undefined => {
+  rootConfig?: Config["renderRoot"]
+): BuiltConfig["renderRoot"] | undefined => {
   if (rootConfig) {
     const isShadow = ["open", "closed"].includes(rootConfig.shadow as string);
     return {
@@ -550,7 +550,7 @@ export const buildRootConfig = (
 
 export const buildConfig = (config: Config): BuiltConfig => ({
   ...config,
-  root: buildRootConfig(config.root),
+  renderRoot: buildRootConfig(config.renderRoot),
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
       acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName]);

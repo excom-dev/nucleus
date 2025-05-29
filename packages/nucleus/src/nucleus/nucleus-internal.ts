@@ -54,7 +54,6 @@ export default class NucleusInternal {
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   promises: PromiseMap = {};
-  root?: any;
   debug: { state: { trace: string; state: Obj }[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
@@ -574,9 +573,9 @@ export default class NucleusInternal {
   }
 
   setConfiguredRoot() {
-    const rootConfig = this.subClass.config?.root;
+    const rootConfig = this.subClass.config?.renderRoot;
     if (rootConfig) {
-      const root = rootConfig.shadow
+      const renderRoot = rootConfig.shadow
         ? this.element.attachShadow({
             mode: rootConfig.shadow,
           })
@@ -590,7 +589,7 @@ export default class NucleusInternal {
             }
           : {}
       );
-      root.append(
+      renderRoot.append(
         ...[
           defaultRootElement,
           rootConfig.defaultSlots &&
@@ -614,7 +613,7 @@ export default class NucleusInternal {
         ].filter(Boolean)
       );
       if (defaultRootElement) {
-        this.element.root = defaultRootElement;
+        this.element.renderRoot = defaultRootElement;
       }
     }
   }
