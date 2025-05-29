@@ -1,6 +1,6 @@
+import { getNamespace } from "./get-namespace";
 import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
-import { getNamespace, MockCommonElement } from "./get-namespace";
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
@@ -9,15 +9,11 @@ const findExistingListenerIndex = (listenerArray, type, fn) => {
 export const BROADCAST_CHANNEL = new EventTarget();
 
 export const CommonElement = {
-  // Custom methods
   addListener(type, fn, _opts = {}) {
-    const element = this as unknown as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(this);
 
-    // TODO clean up this inconsistent _parent args mess
-    // @ts-ignore
+    // @ts-ignore - TODO clean up this inconsistent _parent args approach
     const { _parent, _broadcast, ...opts } = _opts;
-    // @ts-ignore
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
@@ -26,7 +22,6 @@ export const CommonElement = {
     if (foundIndex < 0) {
       // if listener doesn't exist, add it
       host.addEventListener.apply(host, [type, fn, opts]);
-      // @ts-ignore
       listenerArray.push([type, fn, opts]);
     }
     // do nothing if same instance of listener already exists
@@ -41,8 +36,7 @@ export const CommonElement = {
   },
 
   removeListener(type, fn, _opts = { _broadcast: false }) {
-    const element = this as unknown as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(this);
 
     const { _broadcast } = _opts;
 
@@ -128,8 +122,7 @@ export const CommonElement = {
   },
 
   removeAllListeners(opts = { _broadcast: false }) {
-    const element = this as unknown as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(this);
     if (!opts?._broadcast) {
       element._n_.eventListeners?.forEach((params) =>
         CommonElement.removeListener.apply(element, params)
@@ -146,8 +139,7 @@ export const CommonElement = {
   },
 
   internal_disconnectEventListeners(opts = { _broadcast: false }) {
-    const element = this as unknown as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(this);
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners?.forEach((params) =>
@@ -172,8 +164,7 @@ export const CommonElement = {
   },
 
   internal_reconnectEventListeners(opts = { _broadcast: false }) {
-    const element = this as unknown as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(this);
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners?.forEach((params) =>
         CommonElement.addListener.apply(element, params)
@@ -202,8 +193,7 @@ export const CommonElement = {
     }
     // @ts-ignore
     const { target, ...eventInit } = eventInitObj;
-    const element = (target || this) as MockCommonElement;
-    getNamespace(element);
+    const { element } = getNamespace(target || this);
 
     const event = new CustomEvent(type, {
       bubbles: true,
@@ -225,7 +215,7 @@ export const CommonElement = {
   },
 
   emits(...eventConfigs) {
-    const element = this as unknown as MockCommonElement;
+    const { element } = getNamespace(this);
     return eventConfigs.map((conf) => CommonElement.emit.apply(element, conf));
   },
 
@@ -238,7 +228,7 @@ export const CommonElement = {
   },
 
   broadcasts(...eventConfigs) {
-    const element = this as unknown as MockCommonElement;
+    const { element } = getNamespace(this);
     return eventConfigs.map((conf) =>
       CommonElement.broadcast.apply(element, conf)
     );

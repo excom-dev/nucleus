@@ -27,6 +27,8 @@ import type {
   ReturnState,
   DefaultPropName,
   AnyFunction,
+  Obj,
+  AllowFalsyState,
 } from "./nucleus-types";
 
 export const capitalize = (t: string = ""): string =>
@@ -142,9 +144,9 @@ export const splicePropCallback = (arr, fn) => {
 };
 
 export const removePropCallback = (
-  obj: Record<string, any>,
+  obj: Obj,
   _name: string | string[],
-  fn: any
+  fn: AnyFunction
 ) => {
   const names = Array.isArray(_name) ? _name : [_name];
   names.forEach((name) => {
@@ -163,7 +165,7 @@ const unwrapValue = (valOrPromise, cb) => {
 const waitSequentially = async (
   fns: Array<AnyFunction | Promise<any>>
 ): Promise<Array<unknown>> => {
-  const results = [];
+  const results: Array<AnyFunction | Promise<any>> = [];
   for (const fn of fns) {
     if (fn instanceof Promise) {
       results.push(await fn);
@@ -183,7 +185,7 @@ export const execFns = (
 ): Array<unknown> | Promise<Array<unknown>> => {
   const isSync = fns.every((fn) => !(fn instanceof Promise));
   if (isSync) {
-    return fns.map((fn) => fn());
+    return fns.map((fn) => (fn instanceof Function ? fn() : undefined));
   } else if (opts?.sequential) {
     return waitSequentially(fns);
   } else {
@@ -312,17 +314,16 @@ export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
 
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
-  props: Record<string, any>,
+  _props: AllowFalsyState<Obj>,
   _parent?: El
 ): void | unknown => {
   let returnValue;
-  if (isPojo(props)) {
+  if (isPojo(_props)) {
+    const props = _props as Obj;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
       if (typeof element?.getAttribute("n-debug-state") === "string") {
-        // @ts-ignore
         const internal = getNamespace(element);
-        const trace = new Error().stack?.split("\n").slice(2).join("\n");
-        // @ts-ignore
+        const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
         internal.debug.state.push({ trace, state: { ...props } });
       }
     }
@@ -483,10 +484,10 @@ const determineAttrName = (
     const isPrim = isPrimitive(confStr);
     attrVal = isPrim ? camelToDash(name) : false;
   } else {
-    if (confObj.attr === false || typeof confObj.attr === "string") {
+    if (confObj?.attr === false || typeof confObj?.attr === "string") {
       return confObj.attr;
     } else {
-      const isPrim = isPrimitive(confObj.type);
+      const isPrim = isPrimitive(confObj?.type);
       attrVal = isPrim ? camelToDash(name) : false;
     }
   }
@@ -538,7 +539,7 @@ export const buildRootConfig = (
   rootConfig?: Config["root"]
 ): BuiltConfig["root"] | undefined => {
   if (rootConfig) {
-    const isShadow = ["open", "closed"].includes(rootConfig.shadow);
+    const isShadow = ["open", "closed"].includes(rootConfig.shadow as string);
     return {
       tag: rootConfig.tag || "div",
       shadow: isShadow ? rootConfig.shadow : undefined,

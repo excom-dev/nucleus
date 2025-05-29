@@ -4,14 +4,14 @@ import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  Config,
+  AnyFunction,
   BuiltConfig,
+  Config,
   EventListenerArgs,
   Obj,
   PromiseMap,
   PropChangedData,
   PropConfig,
-  BuiltPropConfig,
 } from "./nucleus-types";
 import {
   attrToProp,
@@ -22,28 +22,25 @@ import {
   invokeLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
+  propIsTruthy,
   pushPropCallback,
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
-  propIsTruthy,
 } from "./nucleus-utils";
 
 export default class NucleusInternal {
   static config: BuiltConfig;
-  // these static props are set by subclass.
-  // declarations below simply to make TS happy.
-  // TODO add typing
-  static onConnectedCallbacks: any[];
-  static onConstructedCallbacks: any[];
-  static onAdoptedCallbacks: any[];
-  static onPropSetCallbacks: any;
-  static onPropUnsetCallbacks: any;
-  static onPropChangedCallbacks: any;
-  static onDisconnectedCallbacks: any[];
-  static onBroadcastCallbacks: any;
-  static onEventCallbacks: any;
-  static onEventDefaultCallbacks: any;
+  static onConnectedCallbacks: AnyFunction[];
+  static onConstructedCallbacks: AnyFunction[];
+  static onAdoptedCallbacks: AnyFunction[];
+  static onPropSetCallbacks: { [key: string]: AnyFunction[] };
+  static onPropUnsetCallbacks: { [key: string]: AnyFunction[] };
+  static onPropChangedCallbacks: { [key: string]: AnyFunction[] };
+  static onDisconnectedCallbacks: AnyFunction[];
+  static onBroadcastCallbacks: { [key: string]: AnyFunction[] };
+  static onEventCallbacks: { [key: string]: AnyFunction[] };
+  static onEventDefaultCallbacks: { [key: string]: AnyFunction[] };
 
   static NucleusElement: typeof NucleusElementType;
 
@@ -53,10 +50,12 @@ export default class NucleusInternal {
   customEventQueue: CustomEvent[] = [];
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
+  broadcastListeners: EventListenerArgs[] = [];
+  disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   promises: PromiseMap = {};
   root?: any;
-  debug: { state: Obj[] } = { state: [] };
+  debug: { state: { trace: string; state: Obj }[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
     this.element = element;
@@ -80,7 +79,6 @@ export default class NucleusInternal {
       this.setConfiguredRoot();
       Object.entries(this.subClass.onBroadcastCallbacks).forEach(
         ([channelName, handlers]) => {
-          // @ts-ignore
           handlers.forEach((fn) => {
             CommonElement.addBroadcastListener.apply(this.element, [
               channelName,
@@ -93,7 +91,6 @@ export default class NucleusInternal {
       );
       Object.entries(this.subClass.onEventCallbacks).forEach(
         ([eventName, handlers]) => {
-          // @ts-ignore
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this.element, [
               eventName,
@@ -104,19 +101,15 @@ export default class NucleusInternal {
       );
       Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
         ([eventName, handlers]) => {
-          // @ts-ignore
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this.element, [
               eventName,
               effector(this.element, fn, {
                 processAfterSyncHandlers: true,
-                preValidator: ([e]) =>
-                  // @ts-ignore
+                preValidator: ([e]: [Event]) =>
                   this.element === e.target && !e.defaultPrevented,
-                postValidator: (mutation, [e]) => {
-                  // @ts-ignore
+                postValidator: (mutation, [e]: [Event]) => {
                   const propName = e.type;
-                  // @ts-ignore
                   if (propName === mutation?.emit?.[0]) {
                     throw new NucleusError(
                       `Cannot emit event in its own onEventDefault handler.`
@@ -540,7 +533,6 @@ export default class NucleusInternal {
     // Also reconnects listeners for linked, built-in elements
     CommonElement.internal_reconnectEventListeners.apply(this.element, []);
     CommonElement.internal_reconnectBroadcastListeners.apply(this.element, []);
-    // @ts-ignore
     Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
@@ -553,7 +545,6 @@ export default class NucleusInternal {
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this.element, []);
     CommonElement.internal_disconnectBroadcastListeners.apply(this.element, []);
-    // @ts-ignore
     Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
@@ -569,7 +560,7 @@ export default class NucleusInternal {
           reject,
         };
       });
-      // @ts-ignore
+      // @ts-ignore it exists.
       this.promises[name].promise = promise;
     }
   }
@@ -623,7 +614,6 @@ export default class NucleusInternal {
         ].filter(Boolean)
       );
       if (defaultRootElement) {
-        // @ts-ignore
         this.element.root = defaultRootElement;
       }
     }

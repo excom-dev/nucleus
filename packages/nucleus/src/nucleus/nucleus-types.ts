@@ -12,7 +12,7 @@ export type AnyFunction<Args extends any[] = any[], R = any> = (
   ...args: Args
 ) => R;
 
-export type Obj<U = {}> = Record<symbol, any> & U;
+export type Obj<U = {}> = Record<string, any> & U;
 
 export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]

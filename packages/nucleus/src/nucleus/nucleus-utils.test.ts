@@ -98,7 +98,7 @@ describe("nucleus-utils", () => {
   });
 
   it("execFns", async () => {
-    let returnedResults = [];
+    let returnedResults: number[] = [];
     const push = (value) => {
       returnedResults.push(value);
       return value;
@@ -136,6 +136,7 @@ describe("nucleus-utils", () => {
 
   it("effector", async () => {
     const div = document.createElement("div");
+    // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDiv = utils.effector(div, (param) => ({
       textContent: "Hello World",
       style: { color: "red" },
@@ -147,6 +148,7 @@ describe("nucleus-utils", () => {
     expect(div.style.color).to.equal("red");
     expect(div.title).to.equal("NEW_TITLE");
 
+    // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDivAsync = utils.effector(div, () => [
       waitForValue({ autofocus: true }),
       {
@@ -168,6 +170,7 @@ describe("nucleus-utils", () => {
     expect(div.style.color).to.equal("blue");
     expect(div.id).to.equal("other-id");
     expect(div.title).to.equal("my-title");
+    // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDivDoubleAsync = utils.effector(div, () =>
       waitForValue([
         {

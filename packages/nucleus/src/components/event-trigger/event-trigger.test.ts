@@ -21,7 +21,7 @@ describe("event-trigger", () => {
         </event-trigger>
         <span></span>
     `;
-    const eventTrigger = document.querySelector("event-trigger");
+    const eventTrigger = document.querySelector("event-trigger")!;
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     })
@@ -48,7 +48,7 @@ describe("event-trigger", () => {
     expect(cb).toHaveBeenCalledTimes(4);
 
     // target previous
-    const pTag = document.querySelector("p");
+    const pTag = document.querySelector("p")!;
     document.body.removeEventListener("test-event", cb);
     pTag.addEventListener("test-event", cb);
     eventTrigger.targetRef = "p";
@@ -58,7 +58,7 @@ describe("event-trigger", () => {
     eventTrigger.selectorScope = null;
 
     // target span
-    const spanTag = document.querySelector("span");
+    const spanTag = document.querySelector("span")!;
     spanTag.addEventListener("test-event", cb);
     eventTrigger.targetRef = "span";
     eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
@@ -98,9 +98,9 @@ describe("event-trigger", () => {
     eventTrigger.triggerOn = ["foo-event"];
     eventTrigger.keycodeFilter = [];
     eventTrigger.selectorFilter = ["section", "aside"];
-    const section = eventTrigger.querySelector("section");
-    const aside = eventTrigger.querySelector("aside");
-    const div = eventTrigger.querySelector("div");
+    const section = eventTrigger.querySelector("section")!;
+    const aside = eventTrigger.querySelector("aside")!;
+    const div = eventTrigger.querySelector("div")!;
     section.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(10);
     aside.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
