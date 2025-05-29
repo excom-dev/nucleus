@@ -204,6 +204,6 @@ export const Nucleus = <
 };
 
 if (import.meta.env.DEV) {
-  // @ts-ignore
+  // @ts-ignore TODO remove eventually
   window.Nucleus = Nucleus;
 }

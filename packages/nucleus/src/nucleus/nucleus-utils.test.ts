@@ -68,10 +68,9 @@ describe("nucleus-utils", () => {
   });
 
   it("pushPropCallback", () => {
-    const mockEl = {};
+    const mockEl = {onEventDefaultCallbacks: []};
     const mockFn = () => {};
     utils.pushPropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
-    // @ts-ignore
     expect(mockEl.onEventDefaultCallbacks).to.deep.equal([mockFn]);
   });
 
@@ -148,7 +147,7 @@ describe("nucleus-utils", () => {
     expect(div.style.color).to.equal("red");
     expect(div.title).to.equal("NEW_TITLE");
 
-    // @ts-ignore - TODO - change effector type to take any element, because it does...
+    // @ts-ignore ^
     const mutateDivAsync = utils.effector(div, () => [
       waitForValue({ autofocus: true }),
       {
@@ -170,7 +169,7 @@ describe("nucleus-utils", () => {
     expect(div.style.color).to.equal("blue");
     expect(div.id).to.equal("other-id");
     expect(div.title).to.equal("my-title");
-    // @ts-ignore - TODO - change effector type to take any element, because it does...
+    // @ts-ignore ^
     const mutateDivDoubleAsync = utils.effector(div, () =>
       waitForValue([
         {

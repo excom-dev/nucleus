@@ -1,6 +1,8 @@
 import { getNamespace } from "./get-namespace";
 import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
+import type { EmitArgs } from "./nucleus-types";
+type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
@@ -187,11 +189,15 @@ export const CommonElement = {
     ]);
   },
 
-  emit(type, eventInitObj = {}, opts = { _broadcast: false }) {
+  emit(
+    type: EArgs[0],
+    eventInitObj: EArgs[1] = {},
+    opts = { _broadcast: false }
+  ) {
     if (!type) {
       throw new NucleusError("Event type is required");
     }
-    // @ts-ignore
+
     const { target, ...eventInit } = eventInitObj;
     const { element } = getNamespace(target || this);
 

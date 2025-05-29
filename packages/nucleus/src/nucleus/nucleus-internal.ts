@@ -12,6 +12,8 @@ import type {
   PromiseMap,
   PropChangedData,
   PropConfig,
+  LifecyleCallbacks,
+  KeyedLifecyleCallbacks,
 } from "./nucleus-types";
 import {
   attrToProp,
@@ -31,16 +33,16 @@ import {
 
 export default class NucleusInternal {
   static config: BuiltConfig;
-  static onConnectedCallbacks: AnyFunction[];
-  static onConstructedCallbacks: AnyFunction[];
-  static onAdoptedCallbacks: AnyFunction[];
-  static onPropSetCallbacks: { [key: string]: AnyFunction[] };
-  static onPropUnsetCallbacks: { [key: string]: AnyFunction[] };
-  static onPropChangedCallbacks: { [key: string]: AnyFunction[] };
-  static onDisconnectedCallbacks: AnyFunction[];
-  static onBroadcastCallbacks: { [key: string]: AnyFunction[] };
-  static onEventCallbacks: { [key: string]: AnyFunction[] };
-  static onEventDefaultCallbacks: { [key: string]: AnyFunction[] };
+  static onConnectedCallbacks: LifecyleCallbacks;
+  static onConstructedCallbacks: LifecyleCallbacks;
+  static onAdoptedCallbacks: LifecyleCallbacks;
+  static onPropSetCallbacks: KeyedLifecyleCallbacks;
+  static onPropUnsetCallbacks: KeyedLifecyleCallbacks;
+  static onPropChangedCallbacks: KeyedLifecyleCallbacks;
+  static onDisconnectedCallbacks: LifecyleCallbacks;
+  static onBroadcastCallbacks: KeyedLifecyleCallbacks;
+  static onEventCallbacks: KeyedLifecyleCallbacks;
+  static onEventDefaultCallbacks: KeyedLifecyleCallbacks;
 
   static NucleusElement: typeof NucleusElementType;
 
@@ -81,7 +83,7 @@ export default class NucleusInternal {
           handlers.forEach((fn) => {
             CommonElement.addBroadcastListener.apply(this.element, [
               channelName,
-              effector(this.element, fn as any, {
+              effector(this.element, fn, {
                 elArg: true,
               }),
             ]);
@@ -93,7 +95,7 @@ export default class NucleusInternal {
           handlers.forEach((fn) => {
             CommonElement.addListener.apply(this.element, [
               eventName,
-              effector(this.element, fn as any),
+              effector(this.element, fn),
             ]);
           });
         }

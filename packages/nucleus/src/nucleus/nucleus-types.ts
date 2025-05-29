@@ -1,7 +1,5 @@
 import type NucleusElement from "./nucleus-element";
 
-// export type NucleusElement = NucleusInternalConstructor["Element"];
-
 export interface PropChangedData {
   name: string;
   oldValue: any;
@@ -18,9 +16,10 @@ export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
   : HTMLElement;
 
-export type PickRootTag<Conf extends Config> = Conf["renderRoot"] extends ConfigRoot
-  ? PickGlobalElement<Conf["renderRoot"]["tag"]>
-  : never;
+export type PickRootTag<Conf extends Config> =
+  Conf["renderRoot"] extends ConfigRoot
+    ? PickGlobalElement<Conf["renderRoot"]["tag"]>
+    : never;
 
 export type GuaranteedFields<T> = {
   [P in keyof T]: NonNullable<T[P]>;
@@ -68,7 +67,7 @@ export type NCustomEventInit<CE = HTMLElement> = CustomEventInit & {
   target?: CE | HTMLElement;
 };
 
-export type EmitArgs<CE> = [string, NCustomEventInit<CE>?, EventListener?];
+export type EmitArgs<CE> = [string, NCustomEventInit<CE>?];
 
 export type GlobalEventMap = GlobalEventHandlersEventMap &
   WindowEventHandlersEventMap &
@@ -321,7 +320,7 @@ export interface PropTypeMap {
   boolean: boolean;
   tokens: string[];
   array: any[] | null;
-  object: Record<string, any> | null;
+  object: Obj | null;
   element: HTMLElement | null;
   effector: Effector;
   /* TODO
@@ -339,7 +338,6 @@ export interface PropConfig {
   notify?: boolean;
   attr?: false | string;
   prop?: string;
-  // TODO: need to type this
   defaultValue?: any;
 }
 export interface BuiltPropConfig {
@@ -347,7 +345,6 @@ export interface BuiltPropConfig {
   notify: boolean;
   attr: false | string;
   prop: string;
-  // TODO: need to type this
   defaultValue?: any;
 }
 
@@ -389,3 +386,8 @@ export interface PromiseObj {
   reject: (reason?: any) => void;
 }
 export type PromiseMap = Record<string, PromiseObj>;
+
+export type LifecyleCallbacks = AnyFunction[];
+export interface KeyedLifecyleCallbacks {
+  [key: string]: AnyFunction[];
+}

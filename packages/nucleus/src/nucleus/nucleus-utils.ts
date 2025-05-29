@@ -29,6 +29,7 @@ import type {
   AnyFunction,
   Obj,
   AllowFalsyState,
+  KeyedLifecyleCallbacks,
 } from "./nucleus-types";
 
 export const capitalize = (t: string = ""): string =>
@@ -116,14 +117,14 @@ export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
 export const getLifecycleHandlers = (
-  obj: Record<string, any>,
+  obj: KeyedLifecyleCallbacks,
   name: string
 ) => {
   return obj[name] ?? [];
 };
 
-export const pushPropCallback = <T>(
-  obj: Record<string, any>,
+export const pushPropCallback = <T extends AnyFunction>(
+  obj: KeyedLifecyleCallbacks,
   _name: string | string[],
   fn: T
 ) => {
