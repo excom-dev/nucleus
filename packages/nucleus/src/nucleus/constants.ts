@@ -1,4 +1,4 @@
-import type { DefaultPropsConfig } from "./nucleus-types";
+import type { DefaultPropsConfig } from "./types";
 
 export const PROPS_TO_DEEP_MERGE = ["style"];
 

@@ -1,0 +1,204 @@
+import { Effector } from "./state.types";
+import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
+import type NucleusElement from "../nucleus-element";
+import type NucleusInternal from "../nucleus-internal";
+
+export interface NativeNElement extends HTMLElement {
+  // mocking _n_ for non-nucleus elements
+  _n_: {
+    element: NativeNElement;
+    debug: NucleusInternal["debug"];
+    customEventQueue: NucleusInternal["customEventQueue"];
+    eventListeners: NucleusInternal["eventListeners"];
+    disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
+    broadcastListeners: NucleusInternal["broadcastListeners"];
+    disconnectedBroadcastListeners: NucleusInternal["disconnectedBroadcastListeners"];
+  };
+  didOnConnected?: NucleusElement["didOnConnected"];
+}
+
+export type NEvent<
+  CT = unknown,
+  T = unknown,
+  E extends Event = CustomEvent
+> = Omit<E, "currentTarget" | "target"> & {
+  currentTarget: CT;
+  target: T;
+};
+
+export type EventListenerArgs<Fn = EventListener> = [
+  string,
+  // TODO type as EventListener | Effector
+  Fn,
+  AddEventListenerOptions?
+];
+
+export type NCustomEventInit<CE = HTMLElement> = CustomEventInit & {
+  target?: CE | HTMLElement;
+};
+
+export type EmitArgs<CE> = [string, NCustomEventInit<CE>?];
+
+export type GlobalEventMap = GlobalEventHandlersEventMap &
+  WindowEventHandlersEventMap &
+  ElementEventMap;
+
+export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
+  ? GlobalEventMap[EventName]
+  : CustomEvent;
+
+export interface TCommonElementListeners<El, RS> {
+  addListener<EventName extends keyof GlobalEventMap | string>(
+    // TODO use NEvent instead of EventListener args
+    name: EventName,
+    // TODO type as EventListener | Effector
+    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+    opts?: AddEventListenerOptions
+  ): void;
+  addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
+    name: EventName,
+    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+    opts?: AddEventListenerOptions
+  ): void;
+  removeListener(
+    // Just passing Function here, since declaring anything more
+    // specific seems to be unnecessary
+    ...args: [string, Function]
+  ): void;
+  removeBroadcastListener(...args: [string, Function]): void;
+  addListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      AddEventListenerOptions?
+    ][]
+  ): void;
+  addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      AddEventListenerOptions?
+    ][]
+  ): void;
+  removeListeners(...args: [string, Function][]): void;
+  removeBroadcastListeners(...args: [string, Function][]): void;
+  toggleListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      // TODO type as EventListener | Effector
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      boolean,
+      AddEventListenerOptions?
+    ][]
+  ): void;
+  toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
+    ...args: [
+      EventName,
+      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      boolean,
+      AddEventListenerOptions?
+    ][]
+  ): void;
+}
+
+export interface TCommonElementOther<El> {
+  removeAllListeners(): void;
+  removeAllBroadcastListeners(): void;
+  internal_disconnectEventListeners(): void;
+  internal_reconnectEventListeners(): void;
+  emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
+  emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
+  broadcast(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
+  broadcasts(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
+}
+
+export interface PropChangedData {
+  name: string;
+  oldValue: any;
+  newValue: any;
+}
+
+export type PickRenderRootTag<Conf extends Config> =
+  Conf["renderRoot"] extends ConfigRenderRoot
+    ? PickGlobalElement<Conf["renderRoot"]["tag"]>
+    : never;
+
+// NucleusElement Core
+export interface PropTypeMap {
+  string: string | null;
+  number: number | null;
+  boolean: boolean;
+  tokens: string[];
+  array: any[] | null;
+  object: Obj | null;
+  element: HTMLElement | null;
+  effector: Effector;
+  /* TODO
+   * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
+   * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
+   * add a `state` type (or config inside PropConfig like { as: "attr" | "state"})
+   * that will toggle an elements state inside its `internals` (e.g. super-input:state(invalid))
+   */
+}
+
+export type PropTypeKey = keyof PropTypeMap;
+
+export interface PropConfig {
+  type: PropTypeKey;
+  notify?: boolean;
+  attr?: false | string;
+  prop?: string;
+  defaultValue?: any;
+}
+export interface BuiltPropConfig {
+  type: PropTypeKey;
+  notify: boolean;
+  attr: false | string;
+  prop: string;
+  defaultValue?: any;
+}
+
+export type DefaultProps = {
+  didOnConnected: boolean;
+};
+export type DefaultPropName = "didOnConnected" | "renderRoot";
+export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
+export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
+export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
+
+export type ConfigRenderRoot = {
+  tag: keyof HTMLElementTagNameMap;
+  shadow?: ShadowRootMode;
+  defaultSlots?: boolean;
+  // TODO make this typecheck props e.g. keyof Config["props"]
+};
+
+export interface Config {
+  tag: string;
+  reflectDefaultProps?: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  props: PropsConfig;
+  renderRoot?: ConfigRenderRoot;
+  definitionOpts?: ElementDefinitionOptions;
+}
+export interface BuiltConfig {
+  tag: string;
+  reflectDefaultProps?: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  props: BuiltPropsConfig;
+  renderRoot?: ConfigRenderRoot;
+  definitionOpts?: ElementDefinitionOptions;
+}
+
+export interface PromiseObj {
+  promise?: Promise<any>;
+  resolve: (value: unknown) => void;
+  reject: (reason?: any) => void;
+}
+export type PromiseMap = Record<string, PromiseObj>;
+
+export type LifecyleCallbacks = AnyFunction[];
+export interface KeyedLifecyleCallbacks {
+  [key: string]: AnyFunction[];
+}

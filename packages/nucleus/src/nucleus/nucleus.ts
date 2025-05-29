@@ -4,7 +4,7 @@ import type {
   Config,
   GuaranteedField,
   NullField,
-  PickRootTag,
+  PickRenderRootTag,
   PropConfig,
   PropTypeKey,
   PropTypeMap,
@@ -18,7 +18,7 @@ import type {
   BaseNative,
   DefaultProps,
   AnyFunction,
-} from "./nucleus-types";
+} from "./types";
 
 interface DefaultCustomTypes {}
 
@@ -56,13 +56,13 @@ export const Nucleus = <
   type PropEnum = keyof _PropsWithoutEffectors;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   // Elements
-  type RootElement = PickRootTag<Conf>;
+  type RenderRootElement = PickRenderRootTag<Conf>;
   type PropsWithoutEffectors = _PropsWithoutEffectors & {
-    renderRoot: BaseState<RootElement extends HTMLElement ? RootElement : never>;
+    renderRoot: BaseState<RenderRootElement extends HTMLElement ? RenderRootElement : never>;
   };
   type _CustomElement = NucleusElement &
     _PropsWithoutEffectors & {
-      renderRoot: RootElement extends HTMLElement ? RootElement : never;
+      renderRoot: RenderRootElement extends HTMLElement ? RenderRootElement : never;
     };
   type CustomElement = _CustomElement & EffectorProps;
 
@@ -135,7 +135,7 @@ export const Nucleus = <
     static Element: CustomElement;
     // For debugging
     static ReturnState: RS;
-    static RootElement: RootElement;
+    static RenderRootElement: RenderRootElement;
     static Props: PropsWithoutEffectors;
     static PropEnum: PropEnum;
     // Actual properties

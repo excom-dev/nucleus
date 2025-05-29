@@ -1,7 +1,7 @@
-import { getNamespace } from "./get-namespace";
+import { getNamespace } from "./utils";
 import { NucleusError } from "./nucleus-error";
 import NucleusInternal from "./nucleus-internal";
-import type { EmitArgs } from "./nucleus-types";
+import type { EmitArgs } from "./types";
 type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {

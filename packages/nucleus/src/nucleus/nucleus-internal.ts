@@ -4,17 +4,16 @@ import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  AnyFunction,
   BuiltConfig,
   Config,
   EventListenerArgs,
+  KeyedLifecyleCallbacks,
+  LifecyleCallbacks,
   Obj,
   PromiseMap,
   PropChangedData,
   PropConfig,
-  LifecyleCallbacks,
-  KeyedLifecyleCallbacks,
-} from "./nucleus-types";
+} from "./types";
 import {
   attrToProp,
   buildConfig,
@@ -29,7 +28,7 @@ import {
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
-} from "./nucleus-utils";
+} from "./utils";
 
 export default class NucleusInternal {
   static config: BuiltConfig;
@@ -77,7 +76,7 @@ export default class NucleusInternal {
     if (this.element.didOnConnected) {
       this.reconnectListeners();
     } else {
-      this.setConfiguredRoot();
+      this.setConfiguredRenderRoot();
       Object.entries(this.subClass.onBroadcastCallbacks).forEach(
         ([channelName, handlers]) => {
           handlers.forEach((fn) => {
@@ -574,7 +573,7 @@ export default class NucleusInternal {
     this.promises[name].reject(reason);
   }
 
-  setConfiguredRoot() {
+  setConfiguredRenderRoot() {
     const rootConfig = this.subClass.config?.renderRoot;
     if (rootConfig) {
       const renderRoot = rootConfig.shadow
@@ -582,8 +581,8 @@ export default class NucleusInternal {
             mode: rootConfig.shadow,
           })
         : this.element;
-      let defaultRootElement;
-      defaultRootElement = createElement(
+      let defaultRenderRootElement;
+      defaultRenderRootElement = createElement(
         rootConfig.tag,
         rootConfig.shadow
           ? {
@@ -593,7 +592,7 @@ export default class NucleusInternal {
       );
       renderRoot.append(
         ...[
-          defaultRootElement,
+          defaultRenderRootElement,
           rootConfig.defaultSlots &&
             createElement("slot", {
               name: "nucleus-adopt",
@@ -614,8 +613,8 @@ export default class NucleusInternal {
             }),
         ].filter(Boolean)
       );
-      if (defaultRootElement) {
-        this.element.renderRoot = defaultRootElement;
+      if (defaultRenderRootElement) {
+        this.element.renderRoot = defaultRenderRootElement;
       }
     }
   }

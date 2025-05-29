@@ -1,23 +1,15 @@
 // @vitest-environment happy-dom
-import {
-  describe,
-  it,
-  expect,
-  beforeAll,
-  afterAll,
-  vi,
-  afterEach,
-} from "vitest";
-import { Nucleus } from "./nucleus";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import {
   clearTrackListeners,
+  getTrackListeners,
   trackListeners,
   waitForEvent,
-  getTrackListeners,
   waitForValue,
 } from "../common/test-utils";
+import { Nucleus } from "./nucleus";
 
-const changeState = (element) => ({
+const changeState = () => ({
   myString: "foo",
   myNumber: 42,
   myBoolean: true,
@@ -27,7 +19,7 @@ const changeState = (element) => ({
   pTag: document.createElement("p"),
 });
 
-const resetState = (element) => ({
+const resetState = () => ({
   myString: null,
   myNumber: null,
   myBoolean: false,
@@ -244,7 +236,7 @@ describe("Nucleus", () => {
     lifecycleCallbacks.onConnected[0].mockImplementation((element) => {
       expect(element.localName).toBe("test-element");
       expect(testElement.incrementingNum).toBe(null);
-      return changeState(element);
+      return changeState();
     });
     document.body.appendChild(testElement);
     expect(testElement.myString).toBe("foo");
@@ -264,14 +256,12 @@ describe("Nucleus", () => {
     expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(0);
 
     // reset state, check changeData
-    lifecycleCallbacks.onPropSet[1].mockImplementation(
-      (element, changeData) => {
-        expect(changeData.name).toEqual("incrementingNum");
-        expect(changeData.newValue).toEqual(0);
-        expect(changeData.oldValue).toEqual(null);
-        return resetState(element);
-      }
-    );
+    lifecycleCallbacks.onPropSet[1].mockImplementation((_, changeData) => {
+      expect(changeData.name).toEqual("incrementingNum");
+      expect(changeData.newValue).toEqual(0);
+      expect(changeData.oldValue).toEqual(null);
+      return resetState();
+    });
     testElement.incrementingNum = 0;
     expect(testElement.myString).toBe(null);
     expect(testElement.myNumber).toBe(null);
@@ -556,7 +546,7 @@ describe("Nucleus", () => {
     expect(getTrackListeners(testElement)).toEqual([]); // all listeners should be removed
 
     // should keep state and re-attach listeners on reconnected element
-    lifecycleCallbacks.onConnected[0].mockImplementation((element) => {});
+    lifecycleCallbacks.onConnected[0].mockImplementation(() => {});
     document.body.appendChild(testElement);
     expect(lifecycleCallbacks.onConnected[0]).toHaveBeenCalledTimes(2);
     expect(getTrackListeners(testElement)).toEqual(preDisconnectListeners);
@@ -588,7 +578,6 @@ describe("Nucleus", () => {
     expect(testElement.myNumber).toBe(8000);
     expect(testElement2.myString).toBe("broadcasted");
     expect(testElement2.myNumber).toBe(null);
-
 
     clearTrackListeners(testElement);
   });

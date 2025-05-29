@@ -1,14 +1,10 @@
 // @vitest-environment happy-dom
 
 import { describe, it, expect } from "vitest";
-import * as utils from "./nucleus-utils";
-import { waitForValue } from "../common/test-utils";
+import * as utils from ".";
+import { waitForValue } from "../../common/test-utils";
 
-describe("nucleus-utils", () => {
-  it("capitalize", () => {
-    expect(utils.capitalize("hello")).to.equal("Hello");
-    expect(utils.capitalize("")).to.equal("");
-  });
+describe("utils", () => {
 
   it("attrToProp", () => {
     expect(utils.attrToProp("", "boolean")).to.be.true;
