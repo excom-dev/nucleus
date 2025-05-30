@@ -47,45 +47,45 @@ content-carousel:not(.unstyled) {
     }
     /* Initial state. No animation. */
     &:not([last-move]) content-carousel-slide {
-      &[active] {
+      &[is-active] {
         /* show active slide */
         transform: translateX(0);
         opacity: 1;
         z-index: 2;
       }
-      &:not([active]) {
+      &:not([is-active]) {
         /* hide inactive slides */
         opacity: 0;
         z-index: 1;
       }
     }
     &[last-move="next"] content-carousel-slide {
-      &[active] {
+      &[is-active] {
         /* Activated slide: slide from the right to center */
         animation-name: right-to-center;
         opacity: 1;
         z-index: 2;
       }
-      &:not([active]):has(+ &[active]),
-      &:first-of-type[active] ~ &:last-of-type {
+      &:not([is-active]):has(+ &[is-active]),
+      &:first-of-type[is-active] ~ &:last-of-type {
         /* Deactivated slide: slide from center to left. Applies to the slide to the left
-           of the [active] slide or the last slide if the first slide is [active] */
+           of the [is-active] slide or the last slide if the first slide is [is-active] */
         animation-name: center-to-left;
         opacity: 1;
         z-index: 1;
       }
     }
     &[last-move="back"] content-carousel-slide {
-      &[active] {
+      &[is-active] {
         /* Activated slide: slide from the left to center */
         animation-name: left-to-center;
         opacity: 1;
         z-index: 2;
       }
-      &[active] + &:not([active]),
-      &:first-of-type:not([active]):has(~ &:last-of-type[active]) {
+      &[is-active] + &:not([is-active]),
+      &:first-of-type:not([is-active]):has(~ &:last-of-type[is-active]) {
         /* Deactivated slide: slide from center to right. Applies to the slide to the right
-           of the [active] slide or the first slide if the last slide is [active] */
+           of the [is-active] slide or the first slide if the last slide is [is-active] */
         animation-name: center-to-right;
         opacity: 1;
         z-index: 1;
@@ -100,11 +100,11 @@ content-carousel:not(.unstyled) {
       z-index: 1;
       transition: opacity ease-in-out;
       transition-duration: var(--content-carousel-slide-animation-duration);
-      &[active] {
+      &[is-active] {
         opacity: 1;
         z-index: 2;
       }
-      &:not([active]) {
+      &:not([is-active]) {
         opacity: 0;
         z-index: 1;
       }

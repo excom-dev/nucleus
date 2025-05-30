@@ -6,12 +6,12 @@ describe("content-carousel-slide", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
-  it("has active boolean", () => {
+  it("has isActive boolean", () => {
     document.body.innerHTML = `<content-carousel-slide></content-carousel-slide>`;
-    const slide = document.querySelector("content-carousel-slide");
-    expect(slide.active).to.be.false;
-    slide.setAttribute("active", "");
-    expect(slide.active).to.be.true;
+    const slide = document.querySelector("content-carousel-slide")!;
+    expect(slide.isActive).to.be.false;
+    slide.setAttribute("is-active", "");
+    expect(slide.isActive).to.be.true;
   });
 });
 
@@ -23,7 +23,7 @@ describe("content-carousel", () => {
         <content-carousel-slide></content-carousel-slide>
       </content-carousel>
     `;
-    const carousel = document.querySelector("content-carousel");
+    const carousel = document.querySelector("content-carousel")!;
     const firstSlide = carousel.querySelector("content-carousel-slide");
     expect(carousel.activeSlide).to.equal(firstSlide);
   });
@@ -35,7 +35,7 @@ describe("content-carousel", () => {
         <content-carousel-slide></content-carousel-slide>
       </content-carousel>
     `;
-    const carousel = document.querySelector("content-carousel");
+    const carousel = document.querySelector("content-carousel")!;
     const firstSlide = carousel.activeSlide;
     await new Promise((r) => setTimeout(r, 100));
     const secondSlide = carousel.activeSlide;
@@ -48,20 +48,20 @@ describe("content-carousel", () => {
     document.body.innerHTML = `
       <content-carousel>
         <content-carousel-slide></content-carousel-slide>
-        <content-carousel-slide active></content-carousel-slide>
+        <content-carousel-slide is-active></content-carousel-slide>
         <content-carousel-slide></content-carousel-slide>
       </content-carousel>
     `;
-    const carousel = document.querySelector("content-carousel");
-    const secondSlide = carousel.activeSlide;
+    const carousel = document.querySelector("content-carousel")!;
+    const secondSlide = carousel.activeSlide!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
-    expect(secondSlide.active).to.be.false;
+    expect(secondSlide.isActive).to.be.false;
     expect(carousel.activeSlide).not.to.equal(secondSlide);
     expect(
-      (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).active
+      (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).isActive
     ).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
-    expect(secondSlide.active).to.be.true;
+    expect(secondSlide.isActive).to.be.true;
   });
 
   it("stops auto-play on manual navigation", async () => {
@@ -71,7 +71,7 @@ describe("content-carousel", () => {
         <content-carousel-slide></content-carousel-slide>
       </content-carousel>
     `;
-    const carousel = document.querySelector("content-carousel");
+    const carousel = document.querySelector("content-carousel")!;
     const firstSlide = carousel.activeSlide;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
     await new Promise((r) => setTimeout(r, 100));
