@@ -8,7 +8,7 @@ describe("action-sheet", () => {
   });
   it("opens, closes, toggles from events", async () => {
     document.body.innerHTML = `<action-sheet></action-sheet>`;
-    const actionSheet = document.querySelector("action-sheet");
+    const actionSheet = document.querySelector("action-sheet")!;
     expect(actionSheet.isOpen).to.be.false;
     actionSheet.dispatchEvent(new CustomEvent("action-sheet-open"));
     expect(actionSheet.isOpen).to.be.true;
@@ -22,7 +22,7 @@ describe("action-sheet", () => {
 
   it("disappears after a set time", async () => {
     document.body.innerHTML = `<action-sheet disappear-after="0.1"></action-sheet>`;
-    const actionSheet = document.querySelector("action-sheet");
+    const actionSheet = document.querySelector("action-sheet")!;
     expect(actionSheet.isOpen).to.be.false;
     actionSheet.dispatchEvent(new CustomEvent("action-sheet-open"));
     expect(actionSheet.isOpen).to.be.true;
@@ -35,8 +35,8 @@ describe("action-sheet", () => {
       <action-sheet singleton-name="foo"></action-sheet>
       <action-sheet singleton-name="foo"></action-sheet>
     `;
-    const actionSheet1 = document.querySelector("action-sheet");
-    const actionSheet2 = document.querySelectorAll("action-sheet")[1];
+    const actionSheet1 = document.querySelector("action-sheet:first-of-type") as HTMLActionSheetElement;
+    const actionSheet2 = document.querySelector("action-sheet:last-of-type") as HTMLActionSheetElement;
     expect(actionSheet1.isOpen).to.be.false;
     expect(actionSheet2.isOpen).to.be.false;
     actionSheet1.dispatchEvent(new CustomEvent("action-sheet-open"));

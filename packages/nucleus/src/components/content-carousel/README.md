@@ -5,7 +5,7 @@
     <content-carousel-slide>
         <img alt="slide 1" src="/imgs/0">
     </content-carousel-slide>
-    <content-carousel-slide active>
+    <content-carousel-slide is-active>
         <img alt="slide 3" src="/imgs/1">
     </content-carousel-slide>
     <content-carousel-slide>

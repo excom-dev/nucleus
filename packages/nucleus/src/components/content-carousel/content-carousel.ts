@@ -33,7 +33,7 @@ export const ContentCarousel = Nucleus<
     // or a lifecycle handler
     Object.defineProperty(element, "activeSlide", {
       get: () =>
-        (element.querySelector("content-carousel-slide[active]") ||
+        (element.querySelector("content-carousel-slide[is-active]") ||
           element.querySelector(
             "content-carousel-slide"
           )) as HTMLContentCarouselSlideElement,
@@ -57,10 +57,12 @@ export const ContentCarousel = Nucleus<
     }
   )
   .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
-    clearInterval(autoPlayInterval);
-    return {
-      autoPlayInterval: null,
-    };
+    if (typeof autoPlayInterval === "number") {
+      clearInterval(autoPlayInterval);
+      return {
+        autoPlayInterval: null,
+      };
+    }
   })
   .onEvent(
     [
@@ -77,15 +79,23 @@ export const ContentCarousel = Nucleus<
         currentSlide as HTMLContentCarouselSlideElement,
         isBack
       );
-      nextSlide?.setAttribute?.("active", "");
-      currentSlide?.removeAttribute("active");
-      return {
-        lastMove: isBack ? "back" : "next",
-        // manual navigation of carousel stops auto-play
-        ...(isClick && e.currentTarget.autoPlay
-          ? { autoPlayStopped: true }
-          : {}),
-      };
+      nextSlide?.setAttribute?.("is-active", "");
+      currentSlide?.removeAttribute("is-active");
+      return [
+        {
+          lastMove: isBack ? "back" : "next",
+          // manual navigation of carousel stops auto-play
+          ...(isClick && e.currentTarget.autoPlay
+            ? { autoPlayStopped: true }
+            : {}),
+        },
+        {
+          emit: [
+            "content-carousel-slide-changed",
+            { detail: { activeSlide: nextSlide, previousSlide: currentSlide } },
+          ],
+        },
+      ];
     }
   );
 
