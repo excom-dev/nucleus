@@ -20,14 +20,16 @@ export const observe = (
       }
     });
   });
-  observer.observe(host, {
-    childList: false,
-    subtree: true,
-    attributes: true,
-    attributeFilter,
-    attributeOldValue: false,
-    characterData: false,
-  });
+  if (attributeFilter.length > 0) {
+    observer.observe(host, {
+      childList: false,
+      subtree: true,
+      attributes: true,
+      attributeFilter,
+      attributeOldValue: false,
+      characterData: false,
+    });
+  }
   return observer;
 };
 

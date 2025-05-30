@@ -38,7 +38,10 @@ wrapFetchElement(
       const { currentTarget, detail = {} } = e;
       const form = currentTarget.formElement as HTMLFormElement;
       const json = formToJson(form);
-      const method = (form.method || "get").toUpperCase();
+      // TODO: apparently forms don't support anything but GET and POST methods
+      // so temporarily changing this to pull attribute instead of prop, which will
+      // always be "get" or "post" if unrecognized
+      const method = (form.getAttribute('method') || "get").toUpperCase();
       const url = detail?.[0] || form.action;
       const hasBody = method !== "GET";
       return {
