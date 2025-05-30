@@ -5,7 +5,6 @@ import * as utils from ".";
 import { waitForValue } from "../../common/test-utils";
 
 describe("utils", () => {
-
   it("attrToProp", () => {
     expect(utils.attrToProp("", "boolean")).to.be.true;
     expect(utils.attrToProp(null, "boolean")).to.be.false;
@@ -64,7 +63,7 @@ describe("utils", () => {
   });
 
   it("pushPropCallback", () => {
-    const mockEl = {onEventDefaultCallbacks: []};
+    const mockEl = { onEventDefaultCallbacks: [] };
     const mockFn = () => {};
     utils.pushPropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
     expect(mockEl.onEventDefaultCallbacks).to.deep.equal([mockFn]);
@@ -188,5 +187,35 @@ describe("utils", () => {
     expect(div.style.color).to.equal("green");
     expect(div.id).to.equal("x-id");
     expect(div.title).to.equal("z-title");
+  });
+
+  it("determineAttrNameFromProp", () => {
+    expect(utils.determineAttrNameFromProp("myProp", "string", null)).to.equal(
+      "my-prop"
+    );
+    expect(
+      utils.determineAttrNameFromProp("myPropAbc", null, { type: "string" })
+    ).to.equal("my-prop-abc");
+    expect(
+      utils.determineAttrNameFromProp("byBOOL", null, {
+        type: "boolean",
+        attr: "my-bool",
+      })
+    ).to.equal("my-bool");
+    expect(
+      utils.determineAttrNameFromProp("myProp", null, {
+        type: "boolean",
+        attr: false,
+      })
+    ).to.be.false;
+    expect(() =>
+      utils.determineAttrNameFromProp("onClick", null, { type: "string" })
+    ).to.throw();
+    expect(() =>
+      utils.determineAttrNameFromProp("nAbc", null, { type: "string" })
+    ).to.throw();
+    expect(() =>
+      utils.determineAttrNameFromProp("style", null, { type: "string" })
+    ).to.throw();
   });
 });

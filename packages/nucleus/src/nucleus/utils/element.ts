@@ -163,7 +163,7 @@ export const cloneCbStruct = <
   }
 };
 
-const determineAttrName = (
+export const determineAttrNameFromProp = (
   name: string,
   confStr: string | null,
   confObj: PropConfig | null
@@ -180,8 +180,10 @@ const determineAttrName = (
       attrVal = isPrim ? camelToDash(name) : false;
     }
   }
-  if (PROTECTED_ATTR_NAMES.includes(attrVal)) {
-    throw new NucleusError(`Cannot use protected attribute: "${attrVal}"`);
+  if (
+    PROTECTED_ATTR_NAMES.some((protectedName) => protectedName.test(attrVal))
+  ) {
+    throw new NucleusError(`Cannot use protected attribute: "${attrVal?.toString()}"`);
   }
   return attrVal;
 };
@@ -205,7 +207,7 @@ export const buildPropConfig = (
     return {
       type: conf,
       prop: name,
-      attr: determineAttrName(name, conf, null),
+      attr: determineAttrNameFromProp(name, conf, null),
       notify: conf !== "effector",
       defaultValue: undefined,
     };
@@ -213,7 +215,7 @@ export const buildPropConfig = (
     return {
       type: conf.type,
       prop: name,
-      attr: determineAttrName(name, null, conf),
+      attr: determineAttrNameFromProp(name, null, conf),
       notify: conf.notify ?? conf.type !== "effector",
       defaultValue: conf.defaultValue ?? undefined,
     };
