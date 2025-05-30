@@ -6,6 +6,7 @@ import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
+import { LOGGER } from "../common";
 
 export const ALL_QUARKS: Quark[] = [];
 // @ts-ignore
@@ -48,7 +49,7 @@ export default class Quark {
         element: e.target as HTMLElement,
         attribute: "NEW_SELF",
       }),
-    "quark-provision": (e) =>
+    "nucleus-provision": (e) =>
       this.provisionListeners.forEach((cb) => {
         cb(e);
       }),
@@ -114,7 +115,7 @@ export default class Quark {
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
     const runId = generateID();
-    console.log("Quark: run:", runId, mutationMap, options, this);
+    LOGGER.info("Quark: run:", runId, mutationMap, options, this);
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||

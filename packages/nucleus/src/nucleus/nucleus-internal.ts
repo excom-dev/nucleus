@@ -4,14 +4,16 @@ import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
-  Config,
   BuiltConfig,
+  Config,
   EventListenerArgs,
+  KeyedLifecyleCallbacks,
+  LifecyleCallbacks,
   Obj,
   PromiseMap,
   PropChangedData,
   PropConfig,
-} from "./nucleus-types";
+} from "./types";
 import {
   attrToProp,
   buildConfig,
@@ -21,27 +23,25 @@ import {
   invokeLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
+  propIsTruthy,
   pushPropCallback,
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
-} from "./nucleus-utils";
+} from "./utils";
 
 export default class NucleusInternal {
   static config: BuiltConfig;
-  // these static props are set by subclass.
-  // declarations below simply to make TS happy.
-  // TODO add typing
-  static onConnectedCallbacks: any[];
-  static onConstructedCallbacks: any[];
-  static onAdoptedCallbacks: any[];
-  static onPropSetCallbacks: any;
-  static onPropUnsetCallbacks: any;
-  static onPropChangedCallbacks: any;
-  static onDisconnectedCallbacks: any[];
-  static onBroadcastCallbacks: any;
-  static onEventCallbacks: any;
-  static onEventDefaultCallbacks: any;
+  static onConnectedCallbacks: LifecyleCallbacks;
+  static onConstructedCallbacks: LifecyleCallbacks;
+  static onAdoptedCallbacks: LifecyleCallbacks;
+  static onPropSetCallbacks: KeyedLifecyleCallbacks;
+  static onPropUnsetCallbacks: KeyedLifecyleCallbacks;
+  static onPropChangedCallbacks: KeyedLifecyleCallbacks;
+  static onDisconnectedCallbacks: LifecyleCallbacks;
+  static onBroadcastCallbacks: KeyedLifecyleCallbacks;
+  static onEventCallbacks: KeyedLifecyleCallbacks;
+  static onEventDefaultCallbacks: KeyedLifecyleCallbacks;
 
   static NucleusElement: typeof NucleusElementType;
 
@@ -51,9 +51,11 @@ export default class NucleusInternal {
   customEventQueue: CustomEvent[] = [];
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
+  broadcastListeners: EventListenerArgs[] = [];
+  disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   promises: PromiseMap = {};
-  mirror?: any;
+  debug: { state: { trace: string; state: Obj }[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
     this.element = element;
@@ -62,96 +64,106 @@ export default class NucleusInternal {
 
   // Lifecycle methods
   onceConstructed() {
+    this.defineProps();
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
       args: [this.element],
     });
   }
-  onceConnected() {
-    Object.entries(this.subClass.onBroadcastCallbacks).forEach(
-      ([channelName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addBroadcastListener.apply(this.element, [
-            channelName,
-            effector(this.element, fn as any, {
-              captureSrc: true,
-              elArg: true,
-            }),
-          ]);
-        });
-      }
-    );
-    Object.entries(this.subClass.onEventCallbacks).forEach(
-      ([eventName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addListener.apply(this.element, [
-            eventName,
-            effector(this.element, fn as any, { captureSrc: true }),
-          ]);
-        });
-      }
-    );
-    Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
-      ([eventName, handlers]) => {
-        // @ts-ignore
-        handlers.forEach((fn) => {
-          CommonElement.addListener.apply(this.element, [
-            eventName,
-            effector(this.element, fn, {
-              captureSrc: true,
-              processAfterSyncHandlers: true,
-              preValidator: ([e]) =>
-                // @ts-ignore
-                this.element === e.target && !e.defaultPrevented,
-              postValidator: (mutation, [e]) => {
-                // @ts-ignore
-                const propName = e.type;
-                // @ts-ignore
-                if (propName === mutation?.emit?.[0]) {
-                  throw new NucleusError(
-                    `Cannot emit event in its own onEventDefault handler.`
-                  );
-                }
-                return true;
-              },
-            }),
-          ]);
-        });
-      }
-    );
+  connectedCallback() {
+    // If reconnecting
+    if (this.element.didOnConnected) {
+      this.reconnectListeners();
+    } else {
+      this.setConfiguredRenderRoot();
+      Object.entries(this.subClass.onBroadcastCallbacks).forEach(
+        ([channelName, handlers]) => {
+          handlers.forEach((fn) => {
+            CommonElement.addBroadcastListener.apply(this.element, [
+              channelName,
+              effector(this.element, fn, {
+                elArg: true,
+              }),
+            ]);
+          });
+        }
+      );
+      Object.entries(this.subClass.onEventCallbacks).forEach(
+        ([eventName, handlers]) => {
+          handlers.forEach((fn) => {
+            CommonElement.addListener.apply(this.element, [
+              eventName,
+              effector(this.element, fn),
+            ]);
+          });
+        }
+      );
+      Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
+        ([eventName, handlers]) => {
+          handlers.forEach((fn) => {
+            CommonElement.addListener.apply(this.element, [
+              eventName,
+              effector(this.element, fn, {
+                processAfterSyncHandlers: true,
+                preValidator: ([e]: [Event]) =>
+                  this.element === e.target && !e.defaultPrevented,
+                postValidator: (mutation, [e]: [Event]) => {
+                  const propName = e.type;
+                  if (propName === mutation?.emit?.[0]) {
+                    throw new NucleusError(
+                      `Cannot emit event in its own onEventDefault handler.`
+                    );
+                  }
+                  return true;
+                },
+              }),
+            ]);
+          });
+        }
+      );
+    }
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConnectedCallbacks,
       args: [this.element],
     });
+
+    // Should didOnConnected be set after flushEventQueue called?
+    this.element.didOnConnected = true;
+    this.flushEventQueue();
   }
-  onceAdopted() {
+  adoptedCallback() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onAdoptedCallbacks,
       args: [this.element],
     });
   }
-  oncePropChanged(
+  attributeChangedCallback(
     name: string,
-    oldValue: unknown,
-    newValue: unknown,
-    propConfig: PropConfig
+    oldValue: string | null,
+    newValue: string | null
   ) {
-    const changeData = { name, oldValue, newValue };
-    this.triggerOnPropChangeds(changeData, propConfig);
-    this.triggerOnPropSets(changeData, propConfig);
-    this.triggerOnPropUnsets(changeData, propConfig);
+    const propConfig = this.subClass.getPropConfig({ attr: name });
+    if (propConfig) {
+      const propType = propConfig.type;
+      const parsedOldVal = attrToProp(oldValue, propType);
+      const parsedNewVal = attrToProp(newValue, propType);
+      const propName = propConfig.prop;
+      if (parsedOldVal !== parsedNewVal) {
+        this.props[propName] = parsedNewVal;
+        this.triggerPropCbs(propName, parsedOldVal, parsedNewVal, propConfig);
+      }
+    }
   }
-  onceDisconnected() {
+  disconnectedCallback() {
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onDisconnectedCallbacks,
       args: [this.element],
     });
+    this.disconnectListeners();
   }
 
   /* Exposed methods for developers */
@@ -287,8 +299,7 @@ export default class NucleusInternal {
       .filter((propConfig) => {
         return propConfig.notify && propConfig.attr;
       })
-      .map((propConfig) => propConfig.attr as string)
-      .concat((this.config.mirror?.props ?? []).map((p) => camelToDash(p)));
+      .map((propConfig) => camelToDash(propConfig.attr as string));
   }
   getAttrs() {
     const propsConfig: PropConfig[] = this.subClass.getPropsConfig();
@@ -307,9 +318,9 @@ export default class NucleusInternal {
   setAttr(
     name: string,
     value: string | null | undefined | unknown,
-    type = this.subClass.getPropConfig({ attr: name }).type
+    type = this.subClass.getPropConfig({ attr: name })?.type
   ) {
-    setAttrFromProp(this.element, name, value, type);
+    if (type) setAttrFromProp(this.element, name, value, type);
   }
   defineProps() {
     if (this.subClass.config.props) {
@@ -323,7 +334,6 @@ export default class NucleusInternal {
           set: (val) => {
             this.setProp(propName, val, propConfig);
           },
-          // TODO should end-users be able to override getters/setters?
           configurable: true,
         });
         if (!isNullish(propConfig.defaultValue)) {
@@ -341,21 +351,25 @@ export default class NucleusInternal {
   }
   getProp(
     name: string,
-    propConfig: PropConfig = this.subClass.getPropConfig({ prop: name })
+    propConfig = this.subClass.getPropConfig({
+      prop: name,
+    })
   ) {
-    // this is a half-perf optimization
-    // if the attr is in observedAttributes, we store
-    // it in props object (in attributeChangedCallback)
-    // and can therefore pull the value directly from there
-    // If it's not, we parse it from the attribute
-    // TODO determine if it's faster to have all attrs notify
-    // and read them all from props
-    if (this.props.hasOwnProperty(name) || !propConfig.attr) {
-      return this.props[name];
-    } else {
-      const attrName = propConfig.attr as string;
-      const attr = this.element.getAttribute(attrName);
-      return attrToProp(attr, propConfig.type);
+    if (propConfig) {
+      // this is a half-perf optimization
+      // if the attr is in observedAttributes, we store
+      // it in props object (in attributeChangedCallback)
+      // and can therefore pull the value directly from there
+      // If it's not, we parse it from the attribute
+      // TODO determine if it's faster to have all attrs notify
+      // and read them all from props
+      if (this.props.hasOwnProperty(name) || !propConfig.attr) {
+        return this.props[name];
+      } else {
+        const attrName = propConfig.attr as string;
+        const attr = this.element.getAttribute(attrName);
+        return attrToProp(attr, propConfig.type);
+      }
     }
   }
   setProp(
@@ -363,32 +377,34 @@ export default class NucleusInternal {
     value: unknown,
     propConfig = this.subClass.getPropConfig({ prop: name })
   ) {
-    const attrName = propConfig.attr;
-    const oldVal = this.getProp(name, propConfig);
-    if (value !== oldVal) {
-      if (attrName) {
-        this.setAttr(attrName, value, propConfig.type);
-      } else {
-        const oldVal = this.props[name] === undefined ? null : this.props[name];
-        if (oldVal !== value) {
-          if (propConfig.type === "element") {
-            if (value !== null) {
-              this.resolvePromise("element_" + name, value);
-              this.props[name] = value;
+    if (propConfig) {
+      const attrName = propConfig.attr;
+      const oldVal = this.getProp(name, propConfig);
+      if (value !== oldVal) {
+        if (attrName) {
+          this.setAttr(attrName, value, propConfig.type);
+        } else {
+          const oldVal =
+            this.props[name] === undefined ? null : this.props[name];
+          if (oldVal !== value) {
+            if (propConfig.type === "element") {
+              if (value !== null) {
+                this.resolvePromise("element_" + name, value);
+                this.props[name] = value;
+              } else {
+                // if removing reference to element, delete promise and re-init
+                delete this.promises["element_" + name];
+                this.initPromise("element_" + name);
+                this.props[name] = value;
+              }
+            } else if (propConfig.type === "effector") {
+              this.props[name] = effector(this.element, value as () => void);
             } else {
-              // if removing reference to element, delete promise and re-init
-              delete this.promises["element_" + name];
-              this.initPromise("element_" + name);
               this.props[name] = value;
             }
-          } else if (propConfig.type === "effector") {
-            this.props[name] = effector(this.element, value as () => void);
-          } else {
-            this.props[name] = value;
-          }
-          if (propConfig.notify) {
-            this.mirrorProp(name);
-            this.oncePropChanged?.(name, oldVal, value, propConfig);
+            if (propConfig.notify) {
+              this.triggerPropCbs?.(name, oldVal, value, propConfig);
+            }
           }
         }
       }
@@ -411,6 +427,17 @@ export default class NucleusInternal {
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
+  }
+  private triggerPropCbs(
+    name: string,
+    oldValue: unknown,
+    newValue: unknown,
+    propConfig: PropConfig
+  ) {
+    const changeData = { name, oldValue, newValue };
+    this.triggerOnPropChangeds(changeData, propConfig);
+    this.triggerOnPropSets(changeData, propConfig);
+    this.triggerOnPropUnsets(changeData, propConfig);
   }
   private triggerOnPropChangeds(
     changeData: PropChangedData,
@@ -441,7 +468,7 @@ export default class NucleusInternal {
     changeData: PropChangedData,
     propConfig: PropConfig
   ) {
-    if (!!changeData.newValue) {
+    if (propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
         element: this.element,
@@ -469,7 +496,7 @@ export default class NucleusInternal {
     changeData: PropChangedData,
     propConfig: PropConfig
   ) {
-    if (!changeData.newValue) {
+    if (!propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
       invokeLifecycleHandlers({
         element: this.element,
@@ -504,22 +531,24 @@ export default class NucleusInternal {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements
     CommonElement.internal_reconnectEventListeners.apply(this.element, []);
-    // @ts-ignore
-    [...Object.values(this.props), this.element.mirror]
+    CommonElement.internal_reconnectBroadcastListeners.apply(this.element, []);
+    Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_reconnectEventListeners.apply(el, []);
+        CommonElement.internal_reconnectBroadcastListeners.apply(el, []);
       });
   }
   disconnectListeners() {
     // Disconnect all listeners to prevent memory leaks
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this.element, []);
-    // @ts-ignore
-    [...Object.values(this.props), this.element.mirror]
+    CommonElement.internal_disconnectBroadcastListeners.apply(this.element, []);
+    Object.values(this.props)
       .filter(isBuiltInElement)
       .forEach((el) => {
         CommonElement.internal_disconnectEventListeners.apply(el, []);
+        CommonElement.internal_disconnectBroadcastListeners.apply(el, []);
       });
   }
   initPromise(name: string) {
@@ -530,6 +559,7 @@ export default class NucleusInternal {
           reject,
         };
       });
+      // @ts-ignore it exists.
       this.promises[name].promise = promise;
     }
   }
@@ -542,148 +572,49 @@ export default class NucleusInternal {
     this.promises[name].reject(reason);
   }
 
-  private getChild(tagName: string) {
-    const root = this.element.shadowRoot || this.element;
-    return (
-      [...root.children].find((c) => c?.localName === tagName) ||
-      root.querySelector(tagName)
-    );
-  }
-  defineMirror() {
-    const mirrorConfig = this.subClass.config?.mirror;
-    if (mirrorConfig) {
-      this.initPromise("mirror");
-      Object.defineProperty(this.element, "mirror", {
-        get: () => {
-          if (this.mirror) {
-            return this.mirror;
-          } else {
-            const selectedMirror = this.getChild(mirrorConfig.tag);
-            if (selectedMirror) {
-              this.mirror = selectedMirror;
-            }
-            return selectedMirror || null;
-          }
-        },
-        set: (val) => {
-          if (val) {
-            if (!(val instanceof Element)) {
-              throw new NucleusError(
-                `Cannot set mirror to ${val} - must be an element or nullish.`
-              );
-            }
-            if (val !== this.mirror) {
-              const root = this.element.shadowRoot || this.element;
-              if (this.mirror) {
-                this.mirror.replaceWith(val);
-              } else if (!root.contains(val)) {
-                root.prepend(val);
-              }
-              this.mirror = val;
-              if (mirrorConfig.props?.length) {
-                this.mirrorProps();
-              }
-              this.resolvePromise("mirror", val);
-            }
-          } else {
-            if (this.mirror) {
-              this.mirror.remove();
-              this.mirror = null;
-            }
-            this.initPromise("mirror");
-          }
-        },
-        configurable: true,
-      });
-    }
-  }
-  setDefaultMirror() {
-    const mirrorConfig = this.subClass.config?.mirror;
-    if (mirrorConfig) {
-      const root = mirrorConfig.shadow
+  setConfiguredRenderRoot() {
+    const rootConfig = this.subClass.config?.renderRoot;
+    if (rootConfig) {
+      const renderRoot = rootConfig.shadow
         ? this.element.attachShadow({
-            mode: mirrorConfig.shadow,
+            mode: rootConfig.shadow,
           })
         : this.element;
-      let defaultMirrorElement;
-      if (mirrorConfig.create) {
-        defaultMirrorElement = createElement(
-          mirrorConfig.tag,
-          mirrorConfig.shadow
-            ? {
-                style: "display: contents;",
-              }
-            : {}
-        );
-        root.append(
-          ...[
-            defaultMirrorElement,
-            mirrorConfig.defaultSlots &&
-              createElement("slot", {
-                name: "nucleus-adopt",
-                onslotchange: (e) => {
-                  const slot = e.target as HTMLSlotElement;
-                  const shadowDom = slot.getRootNode() as ShadowRoot;
-                  const templateElements = slot.assignedElements();
-                  while (slot.nextElementSibling) {
-                    slot.nextElementSibling.remove();
-                  }
-                  templateElements.forEach((templateElement) => {
-                    if (templateElement instanceof HTMLTemplateElement) {
-                      const content = templateElement.content.cloneNode(true);
-                      shadowDom.append(content);
-                    }
-                  });
-                },
-              }),
-          ].filter(Boolean)
-        );
-      } else {
-        defaultMirrorElement = this.getChild(mirrorConfig.tag);
-      }
-      if (defaultMirrorElement) {
-        // @ts-ignore
-        this.element.mirror = defaultMirrorElement;
-      }
-    }
-  }
-  mirrorProp(name: string) {
-    if (
-      // mirror is defined by subclass
-      // @ts-ignore
-      this.element.mirror &&
-      this.subClass.config.mirror?.props.includes(name) &&
-      this.element[name] !== null
-    ) {
-      // @ts-ignore
-      if (this.element.mirror) {
-        // @ts-ignore
-        this.element.mirror[name] = this.element[name];
-      } else {
-        this.promises.mirror.promise?.then(() => {
-          // @ts-ignore
-          this.element.mirror[name] = this.element[name];
-        });
-      }
-    }
-  }
-  mirrorProps() {
-    // TODO this logic should technically be put behind a promise like above,
-    // but it may not be functionally necessary since `mirrorProps` is guaranteed
-    // to be called after mirror is set
-    // @ts-ignore
-    if (this.element.mirror && this.subClass.config.mirror?.props?.length > 0) {
-      Object.assign(
-        // @ts-ignore
-        this.element.mirror,
-        ...this.subClass.config.mirror?.props.map((p) =>
-          this.element[p as keyof BuiltConfig["props"]] !== null
-            ? {
-                [p]: this.element[p as keyof BuiltConfig["props"]],
-              }
-            : {}
-        )
+      let defaultRenderRootElement;
+      defaultRenderRootElement = createElement(
+        rootConfig.tag,
+        rootConfig.shadow
+          ? {
+              style: "display: contents;",
+            }
+          : {}
       );
+      renderRoot.append(
+        ...[
+          defaultRenderRootElement,
+          rootConfig.defaultSlots &&
+            createElement("slot", {
+              name: "nucleus-adopt",
+              onslotchange: (e) => {
+                const slot = e.target as HTMLSlotElement;
+                const shadowDom = slot.getRootNode() as ShadowRoot;
+                const templateElements = slot.assignedElements();
+                while (slot.nextElementSibling) {
+                  slot.nextElementSibling.remove();
+                }
+                templateElements.forEach((templateElement) => {
+                  if (templateElement instanceof HTMLTemplateElement) {
+                    const content = templateElement.content.cloneNode(true);
+                    shadowDom.append(content);
+                  }
+                });
+              },
+            }),
+        ].filter(Boolean)
+      );
+      if (defaultRenderRootElement) {
+        this.element.renderRoot = defaultRenderRootElement;
+      }
     }
   }
 }

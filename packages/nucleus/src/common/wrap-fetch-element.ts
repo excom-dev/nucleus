@@ -99,5 +99,5 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
         }
       }
     });
-  return nElementClass;
+  return nElementClass as T;
 };

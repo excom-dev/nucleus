@@ -5,7 +5,8 @@ DialogAnchor.define();
 export { DialogAnchor };
 
 declare global {
-  type HTMLDialogAnchorElement = typeof DialogAnchor.Element;
+  type TDialogAnchorElement = typeof DialogAnchor.Element;
+  interface HTMLDialogAnchorElement extends TDialogAnchorElement {}
   interface Window {
     HTMLDialogAnchorElement: HTMLDialogAnchorElement;
   }

@@ -9,9 +9,12 @@ ContentTabHeader.define();
 export { ContentTabs, ContentTabBody, ContentTabHeader };
 
 declare global {
-  type HTMLContentTabsElement = typeof ContentTabs.Element;
-  type HTMLContentTabBodyElement = typeof ContentTabBody.Element;
-  type HTMLContentTabHeaderElement = typeof ContentTabHeader.Element;
+  type TContentTabsElement = typeof ContentTabs.Element;
+  type TContentTabBodyElement = typeof ContentTabBody.Element;
+  type TContentTabHeaderElement = typeof ContentTabHeader.Element;
+  interface HTMLContentTabsElement extends TContentTabsElement {}
+  interface HTMLContentTabBodyElement extends TContentTabBodyElement {}
+  interface HTMLContentTabHeaderElement extends TContentTabHeaderElement {}
   interface Window {
     HTMLContentTabsElement: HTMLContentTabsElement;
     HTMLContentTabBodyElement: HTMLContentTabBodyElement;

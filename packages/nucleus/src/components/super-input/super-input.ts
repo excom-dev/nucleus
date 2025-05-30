@@ -20,34 +20,7 @@ const formatValue = (
   return formatInput(parseInput(value, -1, parser).value, selection, formatter)
     .text;
 };
-
-const INPUT_PROPS = {
-  type: "string",
-  placeholder: "string",
-  name: "string",
-  disabled: "boolean",
-  required: "boolean",
-  autofocus: "boolean",
-  autocomplete: "string",
-  min: "number",
-  max: "number",
-  step: "number",
-  pattern: "string",
-  size: "number",
-  spellcheck: "boolean",
-  autocapitalize: "string",
-  multiple: "boolean",
-  accept: "string",
-  files: "string",
-  form: "string",
-  height: "number",
-  width: "number",
-  alt: "string",
-  src: "string",
-  align: "string",
-} as const;
-
-export const SuperInput = Nucleus({
+const CONFIG = {
   tag: "super-input",
   props: {
     hasValue: "boolean",
@@ -56,13 +29,50 @@ export const SuperInput = Nucleus({
     // e.g. xx-xx-xxxx or xx/xx/xxxx
     format: "string",
     invalidMessage: "string",
-    ...INPUT_PROPS,
+    inputElement: "element",
+
+    setCurrentValue: "effector",
+    handleBeforeInput: "effector",
+    handleInvalid: "effector",
+    handleValid: "effector",
   },
-  mirror: {
-    tag: "input",
-    props: Object.keys(INPUT_PROPS),
-  },
-})
+} as const;
+
+export const SuperInput = Nucleus<
+  { inputElement: HTMLInputElement },
+  typeof CONFIG
+>(CONFIG)
+  .onConstructed((element) => ({
+    setCurrentValue: ({ target }) => ({
+      currentValue: target.value,
+    }),
+    handleBeforeInput: (e: InputEvent) => {
+      const target = e.target as HTMLInputElement;
+      const val = target.value + (e.data || "");
+      if (element.format && val && val.length > target.value.length) {
+        e.preventDefault();
+        return {
+          inputElement: {
+            value: formatValue(val, e.selectionEnd, element.format),
+          },
+        };
+      }
+    },
+    handleInvalid: () =>
+      element.invalidMessage && {
+        inputElement: {
+          setCustomValidity: [element.invalidMessage],
+        },
+      },
+    handleValid: () => ({
+      inputElement: {
+        setCustomValidity: [""],
+      },
+    }),
+  }))
+  .onConnected((el) => ({
+    inputElement: el.querySelector("input"),
+  }))
   .onEvent("keyup", (e) => {
     return {
       hasValue: !!(e.target as HTMLInputElement)?.value,
@@ -71,88 +81,63 @@ export const SuperInput = Nucleus({
   // in the uncommon scenario where an input needs to be reformatted programatically
   .onPropChanged(
     "format",
-    ({ mirror, format }, { oldValue }) =>
-      // @ts-ignore
-      mirror?.value && {
-        mirror: {
-          value: formatValue(mirror.value, -1, format || "", oldValue),
+    ({ inputElement, format }, { oldValue }) =>
+      inputElement?.value && {
+        inputElement: {
+          value: formatValue(inputElement.value, -1, format || "", oldValue),
         },
       }
   )
   // formatting
-  .onPropChanged("format", ({ format }) => ({
+  .onPropChanged("format", ({ format, handleBeforeInput }) => ({
     toggleListeners: [["beforeinput", handleBeforeInput, !!format]],
   }))
 
-  .onPropChanged("reflectsValue", ({ reflectsValue, mirror }) => ({
-    currentValue: reflectsValue ? mirror.value : null,
-    mirror: {
-      toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
-    },
-  }))
-  .onPropChanged("invalidMessage", ({ invalidMessage }) => ({
-    mirror: {
-      toggleListeners: [
-        ["invalid", handleInvalid, !!invalidMessage],
-        ["keydown", handleValid, !!invalidMessage],
-      ],
-    },
-  }))
+  .onPropChanged(
+    ["reflectsValue", "inputElement"],
+    ({ reflectsValue, inputElement, setCurrentValue }) =>
+      !!inputElement && {
+        currentValue: reflectsValue ? inputElement.value : null,
+        inputElement: {
+          toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
+        },
+      }
+  )
+  .onPropChanged(
+    ["invalidMessage", "inputElement"],
+    ({ invalidMessage, inputElement, handleInvalid, handleValid }) =>
+      !!inputElement && {
+        inputElement: {
+          toggleListeners: [
+            ["invalid", handleInvalid, !!invalidMessage],
+            ["keydown", handleValid, !!invalidMessage],
+          ],
+        },
+      }
+  )
   .onEvent("super-input-increment", (e) => {
-    const input = e.currentTarget.mirror;
+    const input = e.currentTarget.inputElement;
     e.stopPropagation();
-    return {
-      mirror: {
-        value: (
-          Number(input.value || 0) + Number(input.step || 1)
-        ).toString(),
-      },
-    };
+    return (
+      !!input && {
+        inputElement: {
+          value: (
+            Number(input.value || 0) + Number(input.step || 1)
+          ).toString(),
+        },
+      }
+    );
   })
   .onEvent("super-input-decrement", (e) => {
-    const input = e.currentTarget.mirror;
+    const input = e.currentTarget.inputElement;
     e.stopPropagation();
-    return {
-      mirror: {
-        value: (
-          Number(input.value || 0) - Number(input.step || 1)
-        ).toString(),
-      },
-    };
+    return (
+      !!input && {
+        inputElement: {
+          value: (
+            Number(input.value || 0) - Number(input.step || 1)
+          ).toString(),
+        },
+      }
+    );
   });
-
-function setCurrentValue({ target }: any): any {
-  return { currentValue: target.value };
-}
-
-function handleBeforeInput(e: any): any {
-  const { currentTarget, target } = e;
-  const val = target.value + (e.data || "");
-  if (currentTarget.format && val && val.length > target.value.length) {
-    e.preventDefault();
-    console.log(e);
-    return {
-      mirror: {
-        value: formatValue(val, e.selectionEnd, currentTarget.format),
-      },
-    };
-  }
-}
-
-function handleInvalid({ target }: any): any {
-  const ce = target.closest("super-input") as any;
-  return (
-    ce.invalidMessage && {
-      mirror: {
-        setCustomValidity: [ce.invalidMessage],
-      },
-    }
-  );
-}
-function handleValid(): any {
-  return {
-    mirror: {
-      setCustomValidity: [""],
-    },
-  };
-}

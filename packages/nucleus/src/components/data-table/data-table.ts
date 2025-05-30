@@ -144,16 +144,18 @@ export const DataTable = Nucleus({
       ...element.querySelectorAll("data-tbody > data-tr"),
     ] as HTMLElement[];
     if (filterValue) {
-      trs.forEach(
-        (tr) =>
-          (tr.hidden = !(isFilterCaseSensitive
+      trs.forEach((tr) =>
+        tr.classList.toggle(
+          "hidden",
+          !(isFilterCaseSensitive
             ? tr.innerText.replace(/\t/g, " ").includes(filterValue)
             : tr.innerText
                 .toLowerCase()
                 .replace(/\t/g, " ")
-                .includes(filterValue.toLowerCase())))
+                .includes(filterValue.toLowerCase()))
+        )
       );
     } else {
-      trs.forEach((tr) => (tr.hidden = false));
+      trs.forEach((tr) => tr.classList.remove("hidden"));
     }
   });

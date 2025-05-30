@@ -18,7 +18,6 @@ const CONFIG = {
 
 export const ContentCarousel = Nucleus<
   {
-    autoPlayInterval: number | null;
     activeSlide: HTMLContentCarouselSlideElement | null;
   },
   typeof CONFIG

@@ -5,7 +5,8 @@ EventTrigger.define();
 export { EventTrigger };
 
 declare global {
-  type HTMLEventTriggerElement = typeof EventTrigger.Element;
+  type TEventTriggerElement = typeof EventTrigger.Element;
+  interface HTMLEventTriggerElement extends TEventTriggerElement {}
   interface Window {
     HTMLEventTriggerElement: HTMLEventTriggerElement;
   }

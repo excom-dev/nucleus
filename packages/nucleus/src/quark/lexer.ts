@@ -85,7 +85,7 @@ export function splitCssSelectorOnCommas(selector: string): string[] {
   return selectors;
 }
 
-const ATTRIBUTE_BLACKLIST = ["style", "q-debug", "q-loop", "q-id"];
+const ATTRIBUTE_BLACKLIST_REGEXES = [/^q-/, /^n-/, /^on-/, /^off-/, /^style$/, /^class$/, /^id$/];
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
 export function parseCssSelector(selector: string): {
@@ -107,7 +107,7 @@ export function parseCssSelector(selector: string): {
       depth--;
       current?.match?.(/\[[\w-]*/g)?.forEach?.((attr) => {
         const a = attr.substring(1);
-        if (!ATTRIBUTE_BLACKLIST.includes(a)) {
+        if (!ATTRIBUTE_BLACKLIST_REGEXES.some((regex) => regex.test(a))) {
           attrs.add(a);
         }
       });

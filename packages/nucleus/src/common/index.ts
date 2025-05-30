@@ -184,16 +184,16 @@ export const headersToEntries = (headers: Headers) => {
 export const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL;
 export const LOGGER = {
   info: (...args) => {
-    if (LOG_LEVEL >= 4) console.log("NUCLEUS INFO: ", ...args);
+    if (LOG_LEVEL >= 4) console.log("LOGGER INFO: ", ...args);
   },
   debug: (...args) => {
-    if (LOG_LEVEL >= 3) console.log("NUCLEUS DEBUG: ", ...args);
+    if (LOG_LEVEL >= 3) console.log("LOGGER DEBUG: ", ...args);
   },
   warn: (...args) => {
-    if (LOG_LEVEL >= 2) console.warn("NUCLEUS WARNING: ", ...args);
+    if (LOG_LEVEL >= 2) console.warn("LOGGER WARNING: ", ...args);
   },
   error: (...args) => {
-    if (LOG_LEVEL >= 1) console.error("NUCLEUS ERROR: ", ...args);
+    if (LOG_LEVEL >= 1) console.error("LOGGER ERROR: ", ...args);
   },
 };
 

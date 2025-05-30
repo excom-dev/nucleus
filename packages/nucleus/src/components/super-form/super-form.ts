@@ -1,45 +1,32 @@
 import { Nucleus } from "../../nucleus";
 import { wrapFetchElement, deepMerge } from "../../common";
-import { formToJson } from "./utils";
+import { formToJson, jsonToQueryParams } from "./utils";
 
-export const SuperForm = wrapFetchElement(
-  Nucleus({
-    tag: "super-form",
-    props: {
-      // user-controlled (reflect to native form)
-      action: "string",
-      method: "string",
-      enctype: "string",
-      target: "string",
-      autocomplete: "string",
-      novalidate: "boolean",
-      // user-controlled (custom)
-      fetchCacheControl: "string",
-      fetchRedirect: "string",
-      fetchCredentials: "string",
-      cancelRequest: "effector",
+export const SuperForm = Nucleus({
+  tag: "super-form",
+  props: {
+    // user-controlled (custom)
+    fetchCacheControl: "string",
+    fetchRedirect: "string",
+    fetchCredentials: "string",
+    cancelRequest: "effector",
 
-      // exposed state
-      isLoading: "boolean",
-      isSuccess: "boolean",
-      isError: "boolean",
-      data: "object",
+    // exposed state
+    isLoading: "boolean",
+    isSuccess: "boolean",
+    isError: "boolean",
+    data: "object",
 
-      // internal state
-      fetchPromise: "object",
-    },
-    mirror: {
-      tag: "form",
-      props: [
-        "action",
-        "method",
-        "enctype",
-        "target",
-        "autocomplete",
-        "novalidate",
-      ],
-    },
-  })
+    // internal state
+    fetchPromise: "object",
+    formElement: "element",
+  },
+});
+
+wrapFetchElement(
+  SuperForm.onConnected((el) => ({
+    formElement: el.querySelector("form"),
+  }))
     .onEvent("submit", (e) => {
       e.preventDefault();
       return {
@@ -49,16 +36,24 @@ export const SuperForm = wrapFetchElement(
     .onEvent("super-form-trigger", (e) => {
       e.stopPropagation();
       const { currentTarget, detail = {} } = e;
-      const json = formToJson(currentTarget.mirror);
+      const form = currentTarget.formElement as HTMLFormElement;
+      const json = formToJson(form);
+      // TODO: apparently forms don't support anything but GET and POST methods
+      // so temporarily changing this to pull attribute instead of prop, which will
+      // always be "get" or "post" if unrecognized
+      const method = (form.getAttribute('method') || "get").toUpperCase();
+      const url = detail?.[0] || form.action;
+      const hasBody = method !== "GET";
       return {
         emit: [
           "super-form-submit",
           {
             detail: [
-              detail?.[0] || currentTarget.action,
+              // TODO need to merge query params if there are existing ones
+              hasBody ? url : `${url}?${jsonToQueryParams(json)}`,
               deepMerge(
                 {
-                  method: currentTarget.method ?? "POST",
+                  method,
                   headers: {
                     Accept: "application/json",
                     "Content-Type": "application/json",
@@ -67,14 +62,15 @@ export const SuperForm = wrapFetchElement(
                     }),
                   },
                   ...(["follow", "error", "manual"].includes(
-                    currentTarget.fetchRedirect
+                    // required to make TS happy... <eyeroll>
+                    currentTarget.fetchRedirect as string
                   ) && {
                     redirect: currentTarget.fetchRedirect,
                   }),
                   ...(currentTarget.fetchCredentials
                     ? { credentials: currentTarget.fetchCredentials }
                     : { credentials: "include" }),
-                  body: json,
+                  ...(hasBody ? { body: json } : {}),
                 },
                 detail?.[1] || {}
               ),
@@ -84,4 +80,3 @@ export const SuperForm = wrapFetchElement(
       };
     })
 );
-
