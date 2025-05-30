@@ -57,10 +57,12 @@ export const ContentCarousel = Nucleus<
     }
   )
   .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
-    clearInterval(autoPlayInterval);
-    return {
-      autoPlayInterval: null,
-    };
+    if (typeof autoPlayInterval === "number") {
+      clearInterval(autoPlayInterval);
+      return {
+        autoPlayInterval: null,
+      };
+    }
   })
   .onEvent(
     [
@@ -79,13 +81,21 @@ export const ContentCarousel = Nucleus<
       );
       nextSlide?.setAttribute?.("is-active", "");
       currentSlide?.removeAttribute("is-active");
-      return {
-        lastMove: isBack ? "back" : "next",
-        // manual navigation of carousel stops auto-play
-        ...(isClick && e.currentTarget.autoPlay
-          ? { autoPlayStopped: true }
-          : {}),
-      };
+      return [
+        {
+          lastMove: isBack ? "back" : "next",
+          // manual navigation of carousel stops auto-play
+          ...(isClick && e.currentTarget.autoPlay
+            ? { autoPlayStopped: true }
+            : {}),
+        },
+        {
+          emit: [
+            "content-carousel-slide-changed",
+            { detail: { activeSlide: nextSlide, previousSlide: currentSlide } },
+          ],
+        },
+      ];
     }
   );
 

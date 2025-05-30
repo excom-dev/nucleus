@@ -7,7 +7,7 @@ export const EventTrigger = Nucleus({
     triggerEmits: "tokens",
     // used by subclasses
     triggerOn: "tokens",
-    noBubbles: "boolean",
+    notBubbles: "boolean",
     notCancelable: "boolean",
     notComposed: "boolean",
     selectorFilter: "tokens",
@@ -30,7 +30,7 @@ EventTrigger.onConstructed((element) => ({
       emit: [
         eventName,
         {
-          bubbles: !element.noBubbles,
+          bubbles: !element.notBubbles,
           cancelable: !element.notCancelable,
           composed: !element.notComposed,
           target: (element.targetRef
