@@ -129,7 +129,7 @@ function elementIsVisible(element: HTMLElement) {
 
 function createObserver(element) {
   return watchElementWithIntersectionObserver(element, visibilityCb, {
-    renderRoot: element.observerRoot
+    root: element.observerRoot
       ? document.querySelector(element.observerRoot)
       : undefined,
     rootMargin: element.observerRootMargin ?? undefined,

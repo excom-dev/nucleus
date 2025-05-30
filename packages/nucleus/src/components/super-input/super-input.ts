@@ -30,10 +30,46 @@ const CONFIG = {
     format: "string",
     invalidMessage: "string",
     inputElement: "element",
+
+    setCurrentValue: "effector",
+    handleBeforeInput: "effector",
+    handleInvalid: "effector",
+    handleValid: "effector",
   },
 } as const;
 
-export const SuperInput = Nucleus<{inputElement: HTMLInputElement}, typeof CONFIG>(CONFIG)
+export const SuperInput = Nucleus<
+  { inputElement: HTMLInputElement },
+  typeof CONFIG
+>(CONFIG)
+  .onConstructed((element) => ({
+    setCurrentValue: ({ target }) => ({
+      currentValue: target.value,
+    }),
+    handleBeforeInput: (e: InputEvent) => {
+      const target = e.target as HTMLInputElement;
+      const val = target.value + (e.data || "");
+      if (element.format && val && val.length > target.value.length) {
+        e.preventDefault();
+        return {
+          inputElement: {
+            value: formatValue(val, e.selectionEnd, element.format),
+          },
+        };
+      }
+    },
+    handleInvalid: () =>
+      element.invalidMessage && {
+        inputElement: {
+          setCustomValidity: [element.invalidMessage],
+        },
+      },
+    handleValid: () => ({
+      inputElement: {
+        setCustomValidity: [""],
+      },
+    }),
+  }))
   .onConnected((el) => ({
     inputElement: el.querySelector("input"),
   }))
@@ -53,13 +89,13 @@ export const SuperInput = Nucleus<{inputElement: HTMLInputElement}, typeof CONFI
       }
   )
   // formatting
-  .onPropChanged("format", ({ format }) => ({
+  .onPropChanged("format", ({ format, handleBeforeInput }) => ({
     toggleListeners: [["beforeinput", handleBeforeInput, !!format]],
   }))
 
   .onPropChanged(
     ["reflectsValue", "inputElement"],
-    ({ reflectsValue, inputElement }) =>
+    ({ reflectsValue, inputElement, setCurrentValue }) =>
       !!inputElement && {
         currentValue: reflectsValue ? inputElement.value : null,
         inputElement: {
@@ -69,7 +105,7 @@ export const SuperInput = Nucleus<{inputElement: HTMLInputElement}, typeof CONFI
   )
   .onPropChanged(
     ["invalidMessage", "inputElement"],
-    ({ invalidMessage, inputElement }) =>
+    ({ invalidMessage, inputElement, handleInvalid, handleValid }) =>
       !!inputElement && {
         inputElement: {
           toggleListeners: [
@@ -82,53 +118,26 @@ export const SuperInput = Nucleus<{inputElement: HTMLInputElement}, typeof CONFI
   .onEvent("super-input-increment", (e) => {
     const input = e.currentTarget.inputElement;
     e.stopPropagation();
-    return !!input && {
-      inputElement: {
-        value: (Number(input.value || 0) + Number(input.step || 1)).toString(),
-      },
-    };
+    return (
+      !!input && {
+        inputElement: {
+          value: (
+            Number(input.value || 0) + Number(input.step || 1)
+          ).toString(),
+        },
+      }
+    );
   })
   .onEvent("super-input-decrement", (e) => {
     const input = e.currentTarget.inputElement;
     e.stopPropagation();
-    return !!input && {
-      inputElement: {
-        value: (Number(input.value || 0) - Number(input.step || 1)).toString(),
-      },
-    };
+    return (
+      !!input && {
+        inputElement: {
+          value: (
+            Number(input.value || 0) - Number(input.step || 1)
+          ).toString(),
+        },
+      }
+    );
   });
-
-function setCurrentValue({ target }: any): any {
-  return { currentValue: target.value };
-}
-
-function handleBeforeInput(e: any): any {
-  const { currentTarget, target } = e;
-  const val = target.value + (e.data || "");
-  if (currentTarget.format && val && val.length > target.value.length) {
-    e.preventDefault();
-    return {
-      inputElement: {
-        value: formatValue(val, e.selectionEnd, currentTarget.format),
-      },
-    };
-  }
-}
-
-function handleInvalid({ target }: any): any {
-  const ce = target.closest("super-input") as any;
-  return (
-    ce.invalidMessage && {
-      inputElement: {
-        setCustomValidity: [ce.invalidMessage],
-      },
-    }
-  );
-}
-function handleValid(): any {
-  return {
-    inputElement: {
-      setCustomValidity: [""],
-    },
-  };
-}
