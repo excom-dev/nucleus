@@ -25,7 +25,7 @@ export const EventTrigger = Nucleus({
   },
 });
 EventTrigger.onConstructed((element) => ({
-  triggerCallback: () =>
+  triggerCallback: (e: Event) =>
     element.triggerEmits?.map((eventName) => ({
       emit: [
         eventName,
@@ -33,6 +33,10 @@ EventTrigger.onConstructed((element) => ({
           bubbles: !element.notBubbles,
           cancelable: !element.notCancelable,
           composed: !element.notComposed,
+          detail: {
+            srcEvent: e,
+            eventTriggerElement: element,
+          },
           target: (element.targetRef
             ? selectRef2(
                 element.selectorScope
@@ -66,7 +70,7 @@ EventTrigger.onConstructed((element) => ({
         }
 
         return {
-          triggerCallback: [],
+          triggerCallback: [e],
         };
       }
     },

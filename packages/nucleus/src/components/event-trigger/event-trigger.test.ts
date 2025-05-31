@@ -67,10 +67,10 @@ describe("event-trigger", () => {
     // turn off bubbling
     spanTag.removeEventListener("test-event", cb);
     document.body.addEventListener("test-event", cb);
-    eventTrigger.noBubbles = true;
+    eventTrigger.notBubbles = true;
     eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(6);
-    eventTrigger.noBubbles = false;
+    eventTrigger.notBubbles = false;
 
     // turn off cancelable
     eventTrigger.notCancelable = true;

@@ -34,8 +34,19 @@ export const DataTable = Nucleus({
     isFilterCaseSensitive: "boolean",
     activeDataTh: "element",
     dataTbody: "element",
+    inputEventHandler: "effector",
   },
 })
+  .onConstructed((element) => ({
+    inputEventHandler: (e: InputEvent) => [
+      e.target?.name === "data-table-filter-text" && {
+        filterValue: e.target.value || null,
+      },
+      e.target?.name === "data-table-filter-casing" && {
+        isFilterCaseSensitive: e.target?.checked ?? null,
+      },
+    ],
+  }))
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
     const activeDataTh = element.querySelector(
@@ -65,7 +76,9 @@ export const DataTable = Nucleus({
     // be connected yet when this sorting logic is run on table.onConnected()
     const sortBy = (activeDataTh.getAttribute("sort-by") ||
       "desc") as Directions;
-    const type = activeDataTh.getAttribute("type") as SortableTypes;
+    const columnType = activeDataTh.getAttribute(
+      "column-type"
+    ) as SortableTypes;
     // If it's valid to have nested data tables, then selector will need to change
     // to "> data-thead > data-th"
     const sortedIndex = [...activeDataTh.parentElement!.children].indexOf(
@@ -73,9 +86,9 @@ export const DataTable = Nucleus({
     );
     // Problem right now is that because data-table isn't a native <table> element, the dome doesn't render a <tbody> element.
     const children = getChildren(dataTbody).otherChildren;
-    if (children?.length && type) {
+    if (children?.length && columnType) {
       const trs = [...children];
-      const sortFn = SORTER_MAP[sortBy][type];
+      const sortFn = SORTER_MAP[sortBy][columnType];
       // If needed, consider not resorting the elements, but just using css `order` property
       const resortedTrs = trs.sort((a, b) => {
         const aVal = a?.children?.[sortedIndex]?.textContent?.trim() ?? "";
@@ -96,10 +109,6 @@ export const DataTable = Nucleus({
   .onEventDefault("data-table-render", ({ target, detail }) => {
     replaceNonTemplateChildren(target.dataTbody, detail);
   })
-  .onEventDefault("data-table-filter", ({ detail }) => ({
-    filterValue: detail.value || null,
-    isFilterCaseSensitive: detail.value ? detail.caseSensitive : null,
-  }))
   .onEvent("data-table-export", ({ currentTarget }) => {
     const separator = ",";
     // Select rows from table_id
@@ -138,6 +147,15 @@ export const DataTable = Nucleus({
     link.click();
     document.body.removeChild(link);
   })
+  // Filtering
+  .onEvent("input", (e) => ({
+    inputEventHandler: [e],
+  }))
+  // TODO determine if there is a better way of "portalling" events so this handler - which has a soft dependency on event-trigger (detail.srcEvent) - can be removed.
+  // Would be nice to just have th onEvent('input') handler and mock the event from Nucleus
+  .onEvent("data-table-filter", (e) => ({
+    inputEventHandler: [e.detail?.srcEvent],
+  }))
   .onPropChanged(["filterValue", "isFilterCaseSensitive"], (element) => {
     const { filterValue, isFilterCaseSensitive } = element;
     const trs = [

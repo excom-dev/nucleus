@@ -83,23 +83,38 @@ const fetchResource = async (url: string) => {
   return text;
 };
 
-export const selectRef = (scope: Element | Document, _ref: string) => {
-  const ref = _ref.trim();
-  if (ref === ":previous" && !(scope instanceof Document)) {
-    // TODO determine better long-term solution here, and remove this non-standard :previous hack.
-    // selecting previous elements using standard CSS selectors doesn't appear compatible with either
-    // .querySelector or .closest, since these methods limit the selection scope to either up or down,
-    // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
-    // :has(+ :scope)
-    return scope.previousElementSibling;
+export const selectRef = (scope?: Element | Document | null, _ref?: string | null) => {
+  if (scope && _ref) {
+    const ref = _ref.trim();
+    if (ref === ":previous" && !(scope instanceof Document)) {
+      // TODO determine better long-term solution here, and remove this non-standard :previous hack.
+      // selecting previous elements using standard CSS selectors doesn't appear compatible with either
+      // .querySelector or .closest, since these methods limit the selection scope to either up or down,
+      // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
+      // :has(+ :scope)
+      return scope.previousElementSibling;
+    }
+    return (
+      ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
+    ).querySelector(ref);
+  } else {
+    throw new Error(
+      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
+    );
   }
-  return (
-    ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
-  ).querySelector(ref);
 };
-export const selectRef2 = (scope: Element | Document, _ref: string) => {
-  const ref = _ref.trim();
-  return scope.querySelector(ref);
+export const selectRef2 = (
+  scope?: Element | Document | null,
+  _ref?: string
+) => {
+  if (scope && _ref) {
+    const ref = _ref.trim();
+    return scope.querySelector(ref);
+  } else {
+    throw new Error(
+      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
+    );
+  }
 };
 
 export const resolveResource = async (resourceId: string) => {
@@ -163,7 +178,9 @@ export const resolveTemplateContent = async (
     // else select from DOM
     const _scope = scope as Element;
     if (!_scope.querySelector) {
-      throw new Error("resolveTemplateContent requires a scope with querySelector");
+      throw new Error(
+        "resolveTemplateContent requires a scope with querySelector"
+      );
     }
     templateContent = selectTemplate(templateRef, _scope);
   }

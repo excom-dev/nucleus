@@ -57,8 +57,8 @@ export const ContentCarousel = Nucleus<
     }
   )
   .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
-    if (typeof autoPlayInterval === "number") {
-      clearInterval(autoPlayInterval);
+    if (autoPlayInterval || autoPlayInterval === 0) {
+      clearInterval(autoPlayInterval as number);
       return {
         autoPlayInterval: null,
       };
