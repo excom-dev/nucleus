@@ -414,6 +414,33 @@ export default class NucleusInternal {
   // Nucleus use only
   static setup(config: Config, NucleusElement: typeof NucleusElementType) {
     this.config = buildConfig(config);
+    if (import.meta.env.DEV) {
+      const getNonDashedAttrs = Object.values(this.config.props)
+        .map((p) => p.attr)
+        .filter((attr) => attr && !attr.includes("-"));
+      const getDataAndAriaAttrs = Object.values(this.config.props)
+        .map((p) => p.attr)
+        .filter(
+          (attr) =>
+            attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
+        );
+      if (getNonDashedAttrs.length > 0)
+        console.warn(
+          `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
+            this.config.tag
+          }\` has configured these non-dashed attributes: ${getNonDashedAttrs
+            .map((f) => `[${f}]`)
+            .join(", ")}.`
+        );
+      if (getDataAndAriaAttrs.length > 0)
+        console.warn(
+          `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
+            this.config.tag
+          }\` has configured these attributes: ${getDataAndAriaAttrs
+            .map((f) => `[${f}]`)
+            .join(", ")}.`
+        );
+    }
     this.onConnectedCallbacks = [];
     this.onConstructedCallbacks = [];
     this.onAdoptedCallbacks = [];
