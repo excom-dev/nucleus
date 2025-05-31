@@ -1,18 +1,18 @@
 import { Nucleus } from "../../nucleus";
-import { wrapFetchElement, deepMerge } from "../../common";
+import { wrapFetchElement, deepMerge, bindAttributesToString } from "../../common";
 
 export const ProviderFetch = wrapFetchElement(
   Nucleus({
     tag: "provider-fetch",
     props: {
       // user-controlled
-      action: "string",
-      method: "string",
-      isPaused: "boolean",
+      apiUrl: "string",
+      apiMethod: "string",
       fetchCacheControl: "string",
       fetchRedirect: "string",
       fetchCredentials: "string",
       cancelRequest: "effector",
+      isPaused: "boolean",
 
       // exposed state
       isLoading: "boolean",
@@ -25,9 +25,9 @@ export const ProviderFetch = wrapFetchElement(
     },
   })
     .onPropChanged(
-      ["action", "isPaused"],
-      ({ action, isPaused }) =>
-        action &&
+      ["apiUrl", "isPaused"],
+      ({ apiUrl, isPaused }) =>
+        apiUrl &&
         !isPaused && {
           emit: ["provider-fetch-trigger"],
         }
@@ -45,10 +45,10 @@ export const ProviderFetch = wrapFetchElement(
           "provider-fetch-submit",
           {
             detail: [
-              detail?.[0] || currentTarget.action,
+              bindAttributesToString(detail?.[0] || currentTarget.apiUrl, "param", currentTarget.attributes),
               deepMerge(
                 {
-                  method: currentTarget.method ?? "GET",
+                  method: (currentTarget.apiMethod ?? "GET").toUpperCase(),
                   headers: {
                     Accept: "application/json",
                     ...(currentTarget.fetchCacheControl && {
@@ -56,7 +56,7 @@ export const ProviderFetch = wrapFetchElement(
                     }),
                   },
                   ...(["follow", "error", "manual"].includes(
-                    currentTarget.fetchRedirect
+                    currentTarget.fetchRedirect as string
                   ) && {
                     redirect: currentTarget.fetchRedirect,
                   }),

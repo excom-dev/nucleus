@@ -83,7 +83,10 @@ const fetchResource = async (url: string) => {
   return text;
 };
 
-export const selectRef = (scope?: Element | Document | null, _ref?: string | null) => {
+export const selectRef = (
+  scope?: Element | Document | null,
+  _ref?: string | null
+) => {
   if (scope && _ref) {
     const ref = _ref.trim();
     if (ref === ":previous" && !(scope instanceof Document)) {
@@ -338,12 +341,25 @@ export const tc = (t: () => any): any => {
   }
 };
 
-export const createElement = (
-  tagName: string,
-  properties: Record<string, any> = {}
-) => {
+export const createElement = (tagName, props = {}, children = []) => {
   const element = document.createElement(tagName);
-  return Object.assign(element, properties);
+  Object.entries(props).forEach(([key, value]) => {
+    if (key === "attributes") {
+      Object.entries(value || {}).forEach(([attrName, attrValue]) => {
+        element.setAttribute(attrName, attrValue);
+      });
+    } else {
+      element[key] = value;
+    }
+  });
+  children.forEach((child) => {
+    if (typeof child === "string") {
+      element.appendChild(document.createTextNode(child));
+    } else {
+      element.appendChild(child);
+    }
+  });
+  return element;
 };
 
 type Obj = Record<string, any>;
@@ -419,3 +435,61 @@ export function superFetch(url: string, init: RequestInit = {}) {
   };
   return resPromise;
 }
+
+export function jsonToSearchParams(json) {
+  const params = new URLSearchParams();
+  Object.entries(json).forEach(([key, value]) => {
+    if ([undefined, null].includes(value as undefined)) {
+      params.append(key, "");
+    } else if (typeof value === "object") {
+      // I don't believe this NEEDS to be encoded at this point
+      params.append(key, JSON.stringify(value));
+    } else {
+      params.append(key, String(value));
+    }
+  });
+  return params;
+}
+
+export function mergeSearchParams(
+  baseParams: URLSearchParams,
+  newParams: URLSearchParams
+) {
+  const merged = new URLSearchParams(baseParams);
+  for (const [key, value] of newParams.entries()) {
+    if (merged.has(key)) {
+      merged.set(key, value);
+    } else {
+      merged.append(key, value);
+    }
+  }
+  return merged;
+}
+
+export function mergeSearchParamsIntoUrl(
+  url: string,
+  newParams: URLSearchParams
+): string {
+  const urlObj = new URL(url, window.location.origin);
+  const mergedParams = mergeSearchParams(urlObj.searchParams, newParams);
+  urlObj.search = mergedParams.toString();
+  return urlObj.toString();
+}
+
+// e.g. "/users/:id" -> "/users/123"
+export const bindAttributesToString = (
+  str: string,
+  attrNamespace: string,
+  attributes: NamedNodeMap,
+  options: { preserveMissing?: boolean } = { preserveMissing: false }
+) => {
+  return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
+    const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
+      p1
+    )}`;
+    return (
+      attributes.getNamedItem(attrName)?.value ||
+      (options.preserveMissing ? `:${p1}` : "")
+    );
+  });
+};

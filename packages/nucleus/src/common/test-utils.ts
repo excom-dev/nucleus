@@ -94,17 +94,3 @@ export const clearTrackListeners = (element) => {
   }
 };
 
-export const createElement = (tagName, props = {}, children = []) => {
-  const element = document.createElement(tagName);
-  Object.entries(props).forEach(([key, value]) => {
-    element[key] = value;
-  });
-  children.forEach((child) => {
-    if (typeof child === "string") {
-      element.appendChild(document.createTextNode(child));
-    } else {
-      element.appendChild(child);
-    }
-  });
-  return element;
-};

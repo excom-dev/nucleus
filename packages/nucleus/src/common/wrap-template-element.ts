@@ -19,14 +19,14 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
       cancelRequest: [],
     }))
     .onPropSet("isLoading", async (element) => {
-      const { templateRef, routeHref, children } = element;
+      const { templateRef, routeHref, activeUrl, children } = element;
       return {
         templatePromise: resolveTemplateContent(
           templateRef
             ? templateRef
             : children?.[0]?.localName === "template"
             ? ":scope > template"
-            : routeHref,
+            : activeUrl || routeHref,
           templateRef ? undefined : element
         ),
       };

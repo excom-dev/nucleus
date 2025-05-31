@@ -1,3 +1,4 @@
+import { bindAttributesToString } from "../../common";
 import { EventTrigger } from "../event-trigger";
 import { router } from "./router";
 import { stripTrailingSlash, urlMatchesHref } from "./utils";
@@ -30,16 +31,27 @@ SpaA
     triggerCallback: () => {
       if (element.goBack) {
         router.popState();
-      } else {
+      } else if (element.routeHref) {
+        const href = bindAttributesToString(
+          element.routeHref,
+          "param",
+          element.attributes
+        );
         router.pushState(
-          element.preserveSlash
-            ? element.routeHref
-            : stripTrailingSlash(element.routeHref)
+          element.preserveSlash ? href : stripTrailingSlash(href)
         );
       }
     },
     routeChanged: () => ({
-      isActive: urlMatchesHref(location.href, element.routeHref!),
+      isActive: urlMatchesHref(
+        location.href,
+        bindAttributesToString(
+          element.routeHref!,
+          "param",
+          element.attributes,
+          { preserveMissing: true }
+        )
+      ),
     }),
   }))
   .onConnected(({ routeHref, routeChanged }) => {

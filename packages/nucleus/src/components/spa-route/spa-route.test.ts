@@ -31,7 +31,7 @@ const fetchStubs = {
           bodyUsed: false,
           redirected: false,
           type: "basic",
-          url: "/b",
+          url: "/b/123",
           text: () => Promise.resolve("<span></span>"),
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
@@ -55,7 +55,7 @@ const fetchStubs = {
           bodyUsed: false,
           redirected: false,
           type: "basic",
-          url: "/b",
+          url: "/b/123",
           text: () => Promise.resolve(""),
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
@@ -76,10 +76,10 @@ describe("spa-route / spa-a", () => {
     document.body.innerHTML = `
         <div>
             <spa-route route-href="/a" template-ref="#rt"></spa-route>
-            <spa-route route-href="/b"></spa-route>
+            <spa-route route-href="/b/:foo"></spa-route>
         </div>
         <spa-a route-href="/a"></spa-a>
-        <spa-a route-href="/b"></spa-a>
+        <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
         <template id="rt"><p></p></template>
         <spa-a go-back></spa-a>
     `;
@@ -132,7 +132,7 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteB.isLoading).toBe(true);
     expect(spaRouteB.isSuccess).toBe(false);
     expect(spaRouteB.isError).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledWith("/b", expect.any(Object));
+    expect(fetchSpy).toHaveBeenCalledWith("/b/123", expect.any(Object));
     // check that transition manager was called with "render"
     await waitForEvent(spaRouteB, "quark-render");
     expect(Transition.queue?.mock?.calls?.[0]?.[0]).toBe("unrender");
@@ -140,7 +140,7 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteB.isLoading).toBe(false);
     expect(spaRouteB.isSuccess).toBe(true);
     expect(spaRouteB.isError).toBe(false);
-    expect(spaRouteB.activeUrl).toBe("/b");
+    expect(spaRouteB.activeUrl).toBe("/b/123");
     expect(spaRouteA.isSuccess).toBe(false);
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(false);

@@ -37,15 +37,18 @@ export const DataTable = Nucleus({
     inputEventHandler: "effector",
   },
 })
-  .onConstructed((element) => ({
-    inputEventHandler: (e: InputEvent) => [
-      e.target?.name === "data-table-filter-text" && {
-        filterValue: e.target.value || null,
-      },
-      e.target?.name === "data-table-filter-casing" && {
-        isFilterCaseSensitive: e.target?.checked ?? null,
-      },
-    ],
+  .onConstructed(() => ({
+    inputEventHandler: (e: InputEvent) => {
+      const target = e.target as HTMLInputElement | null;
+      return [
+        target?.name === "data-table-filter-text" && {
+          filterValue: target.value || null,
+        },
+        target?.name === "data-table-filter-casing" && {
+          isFilterCaseSensitive: target?.checked ?? null,
+        },
+      ];
+    },
   }))
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
