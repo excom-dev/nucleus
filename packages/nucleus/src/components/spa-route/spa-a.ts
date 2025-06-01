@@ -1,7 +1,7 @@
 import { bindAttributesToString } from "../../common";
 import { EventTrigger } from "../event-trigger";
 import { router } from "./router";
-import { stripTrailingSlash, urlMatchesHref } from "./utils";
+import { urlMatchesHref } from "./utils";
 
 export const SpaA = EventTrigger.extend({
   tag: "spa-a",
@@ -10,7 +10,7 @@ export const SpaA = EventTrigger.extend({
     isActive: "boolean",
     routeChanged: "effector",
     goBack: "boolean",
-    preserveSlash: "boolean",
+    matchNested: "boolean",
     // event trigger props
     triggerOn: "tokens",
     selectorFilter: "tokens",
@@ -37,9 +37,7 @@ SpaA
           "param",
           element.attributes
         );
-        router.pushState(
-          element.preserveSlash ? href : stripTrailingSlash(href)
-        );
+        router.pushState(href);
       }
     },
     routeChanged: () => ({
@@ -54,9 +52,9 @@ SpaA
       ),
     }),
   }))
-  .onConnected(({ routeHref, routeChanged }) => {
+  .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {
-      router.on(routeHref, routeChanged);
+      router.on(routeHref, routeChanged, { matchNested });
     }
   })
   .onDisconnected(({ routeHref, routeChanged }) => {

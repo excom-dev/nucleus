@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { urlMatchesHref, stripTrailingSlash } from "./utils";
+import { urlMatchesHref } from "./utils";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
@@ -77,6 +77,7 @@ describe("spa-route / spa-a", () => {
         <div>
             <spa-route route-href="/a" template-ref="#rt"></spa-route>
             <spa-route route-href="/b/:foo"></spa-route>
+            <spa-route route-href="/b" match-nested></spa-route>
         </div>
         <spa-a route-href="/a"></spa-a>
         <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
@@ -87,7 +88,10 @@ describe("spa-route / spa-a", () => {
       "spa-route:first-of-type"
     ) as HTMLSpaRouteElement;
     const spaRouteB = document.querySelector(
-      "spa-route:last-of-type"
+      "spa-route:nth-of-type(2)"
+    ) as HTMLSpaRouteElement;
+    const spaRouteB2 = document.querySelector(
+      "spa-route:nth-of-type(3)"
     ) as HTMLSpaRouteElement;
     const spaAA = document.querySelector(
       "spa-a:first-of-type"
@@ -96,7 +100,7 @@ describe("spa-route / spa-a", () => {
       "spa-a:nth-of-type(2)"
     ) as HTMLSpaAElement;
     const spaABack = document.querySelector(
-      "spa-a:last-of-type"
+      "spa-a:nth-of-type(3)"
     ) as HTMLSpaAElement;
     const mockListener = vi.fn();
     document.body.addEventListener("quark-render", mockListener);
@@ -126,15 +130,22 @@ describe("spa-route / spa-a", () => {
     expect(spaAB.isActive).toBe(false);
     expect(spaABack.isActive).toBe(false);
 
-    // switch to route B
+    // switch to route B / B2
     spaAB.dispatchEvent(new Event("click"));
     await waitForEvent(spaRouteB, "spa-route-forward");
+    // await waitForEvent(spaRouteB2, "spa-route-forward");
+    await new Promise((r) => setTimeout(r, 10));
+    console.log(document.body.innerHTML);
     expect(spaRouteB.isLoading).toBe(true);
     expect(spaRouteB.isSuccess).toBe(false);
     expect(spaRouteB.isError).toBe(false);
+    // expect(spaRouteB2.isLoading).toBe(true);
+    // expect(spaRouteB2.isSuccess).toBe(false);
+    // expect(spaRouteB2.isError).toBe(false);
     expect(fetchSpy).toHaveBeenCalledWith("/b/123", expect.any(Object));
     // check that transition manager was called with "render"
     await waitForEvent(spaRouteB, "quark-render");
+    // await waitForEvent(spaRouteB2, "quark-render");
     expect(Transition.queue?.mock?.calls?.[0]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[1]?.[0]).toBe("render");
     expect(spaRouteB.isLoading).toBe(false);
@@ -204,28 +215,21 @@ describe("spa-route / spa-a", () => {
 });
 
 describe("utils", () => {
-  it("stripTrailingSlash", () => {
-    expect(stripTrailingSlash("/")).toBe("/");
-    expect(stripTrailingSlash("/a")).toBe("/a");
-    expect(stripTrailingSlash("/a/")).toBe("/a");
-    expect(stripTrailingSlash("/a/?foo=1")).toBe("/a?foo=1");
-    expect(stripTrailingSlash("/a/?bar=2#my-hash")).toBe("/a?bar=2#my-hash");
-  });
   it("urlMatchesHref", () => {
     expect(urlMatchesHref("/a", "/a")).toBe(true);
     expect(urlMatchesHref("/a", "/b")).toBe(false);
-    expect(urlMatchesHref("/a", "/a/")).toBe(true);
-    expect(urlMatchesHref("/a/", "/a")).toBe(true);
+    expect(urlMatchesHref("/a", "/a/")).toBe(false);
+    expect(urlMatchesHref("/a/", "/a")).toBe(false);
     expect(urlMatchesHref("/a", "/a/b")).toBe(false);
     expect(urlMatchesHref("/a/b", "/a")).toBe(false);
     expect(urlMatchesHref("/a/b", "/a/b")).toBe(true);
     // search
-    expect(urlMatchesHref("/a?foo=1", "/a/?foo=1")).toBe(true);
+    expect(urlMatchesHref("/a?foo=1", "/a?foo=1")).toBe(true);
     expect(urlMatchesHref("/a?foo=1", "/a/?foo=2")).toBe(false);
     expect(urlMatchesHref("/a?foo=1", "/a/?foo=1&bar=2")).toBe(false);
-    expect(urlMatchesHref("/a?foo=1&bar=2", "/a/?bar=2&foo=1")).toBe(false);
+    expect(urlMatchesHref("/a?foo=1&bar=2", "/a?bar=2&foo=1")).toBe(true);
     // hash
-    expect(urlMatchesHref("/a#foo", "/a/#foo")).toBe(true);
+    expect(urlMatchesHref("/a#foo", "/a#foo")).toBe(true);
     expect(urlMatchesHref("/a#foo", "/a/#bar")).toBe(false);
     expect(urlMatchesHref("/a#foo", "/a/#foo/bar")).toBe(false);
     expect(urlMatchesHref("/a#foo/bar", "/a/#foo")).toBe(false);

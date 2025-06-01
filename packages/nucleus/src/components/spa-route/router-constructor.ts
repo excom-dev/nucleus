@@ -1,5 +1,5 @@
 // Forked from https://raw.githubusercontent.com/BusinessDuck/html5-history-router/master/src/router.ts
-import { LOGGER } from "../../common"
+import { LOGGER } from "../../common";
 const log = (message: string) => {
   LOGGER.error(
     `%c[Router]%c ${message}`,
@@ -27,6 +27,10 @@ export type RouteHandler<T extends RouterState = RouterState> = (
   applied?: boolean
 ) => void;
 
+export type RouteOpts = {
+  matchNested?: boolean;
+};
+
 export interface StateParams {
   pathname: string;
   search?: string;
@@ -43,8 +47,11 @@ export interface StateMeta {
  * Router
  */
 export class Router {
-  protected routes: Array<{ route: string | RegExp; handler: RouteHandler }> =
-    [];
+  protected routes: Array<{
+    route: string | RegExp;
+    handler: RouteHandler;
+    opts: RouteOpts;
+  }> = [];
   protected options: RouterOptions;
   private alwaysFunc: RouteHandler;
   private _resolving: ReturnType<ResolveHandler> | null;
@@ -188,7 +195,7 @@ export class Router {
   /**
    * Attach route with handler
    */
-  public on(route: string | RegExp, handler: RouteHandler) {
+  public on(route: string | RegExp, handler: RouteHandler, opts = {}) {
     if (
       route &&
       handler &&
@@ -197,6 +204,7 @@ export class Router {
       this.routes.push({
         route,
         handler,
+        opts,
       });
     }
 
@@ -221,6 +229,9 @@ export class Router {
     this.routes.push({
       route: "/",
       handler,
+      opts: {
+        matchNested: true,
+      },
     });
 
     return this;
@@ -238,7 +249,8 @@ export class Router {
   /**
    * Parse route by regexp or route mask
    */
-  private _getRouteParser(route: string | RegExp) {
+  _matchRoute(pathname, routeObj) {
+    const { route, opts } = routeObj;
     const paramNames: string[] = [];
     let regexp: RegExp;
 
@@ -251,13 +263,17 @@ export class Router {
           return "([^/]+)";
         })
         .replace(/\*/g, "(?:.*)");
-
-      regexp = new RegExp(`^${expression}(?:/$|$)`);
+      const endOfPath = opts.matchNested ? "" : "(?:/$|$)";
+      regexp = new RegExp(`^${expression}${endOfPath}`);
     }
-
+    const match = pathname.match(regexp);
     return {
-      paramNames,
-      regexp,
+      match,
+      params: match
+        ? match?.length > 0
+          ? this._collectRouteParams(match, paramNames)
+          : []
+        : null,
     };
   }
 
@@ -347,34 +363,41 @@ export class Router {
     { pathname, search, hash, state }: StateParams,
     { applied = false, back = false }: StateMeta
   ) {
-    for (let i = 0; i < this.routes.length; i++) {
-      const parser = this._getRouteParser(this.routes[i].route);
-      const match = pathname.match(parser.regexp);
-      if (
-        match?.[0] &&
-        pathname?.length > 1 &&
-        pathname?.endsWith?.("/") &&
-        typeof this.routes[i].route === "string" &&
-        // @ts-ignore
-        !this.routes[i].route?.endsWith?.("/")
-      ) {
-        // remove trailing slash from current url
-        return history.replaceState(
-          history.state,
-          document.title,
-          pathname.slice(0, pathname.length - 1) + search + hash
-        );
-      }
-
-      const params = this._collectRouteParams(match, parser.paramNames);
-      this.routes[i].handler.call(null, {
-        path: pathname,
-        state,
-        params,
-        applied,
-        match,
-        back,
+    const shouldStripSlash =
+      pathname !== "/" &&
+      pathname?.endsWith?.("/") &&
+      // if no trailing-slash routes exactly match current path
+      !this.routes.find((routeObj) => {
+        const { match } = this._matchRoute(pathname, routeObj);
+        return (
+          match?.[0] &&
+          typeof routeObj.route === "string" &&
+          // @ts-ignore
+          !routeObj.route?.endsWith?.("/")
+        )
       });
+    if (shouldStripSlash) {
+      // remove trailing slash from current url
+      history.replaceState(
+        history.state,
+        document.title,
+        pathname.slice(0, pathname.length - 1) + search + hash
+      );
+    } else {
+      this.routes.forEach((routeObj) => {
+        const { match, params } = this._matchRoute(pathname, routeObj);
+        console.log("MATCHES?", routeObj.route, pathname, !!match, params, routeObj.opts);
+        routeObj.handler.call(null, {
+          path: pathname,
+          state,
+          params,
+          applied,
+          match,
+          back,
+        });
+      });
+      // need to call transition render after all routes are handled...
+      // need to provide params on spa-router element
     }
   }
 

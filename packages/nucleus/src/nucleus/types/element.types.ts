@@ -161,8 +161,10 @@ export interface BuiltPropConfig {
 
 export type DefaultProps = {
   didOnConnected: boolean;
+  didOnAdopted: boolean;
+  didOnDisconnected: boolean;
 };
-export type DefaultPropName = "didOnConnected" | "renderRoot";
+export type DefaultPropName = "didOnConnected" | "didOnAdopted" | "didOnDisconnected" | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
 export type BuiltPropsConfig = Record<string, BuiltPropConfig>;

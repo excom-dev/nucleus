@@ -2,7 +2,6 @@ import { Nucleus } from "../../nucleus";
 import { router } from "./router";
 import { wrapTemplateElement, Transition, getChildren } from "../../common";
 import { debounce } from "throttle-debounce";
-import { stripTrailingSlash } from "./utils";
 
 Transition.init();
 
@@ -22,7 +21,7 @@ export const SpaRoute = wrapTemplateElement(
       isError: "boolean",
       routeHref: "string",
       activeUrl: "string",
-      preserveSlash: "boolean",
+      matchNested: "boolean",
       noTransition: "boolean",
       scrollBehavior: "string",
       resetBackScroll: "boolean",
@@ -51,20 +50,49 @@ export const SpaRoute = wrapTemplateElement(
       };
     },
   }))
-  .onPropSet(
-    "routeHref",
-    ({ routeHref, routeChanged, preserveSlash }) => {
-      router.on(
-        preserveSlash ? routeHref : stripTrailingSlash(routeHref),
-        routeChanged!
-      );
+  .onConnected(({ routeHref, routeChanged, matchNested }) => {
+    if (routeHref) {
+      router.on(routeHref, routeChanged!, { matchNested });
       // force listener to run. This is necessary for routes that are registered asynchronously
       runRoutes();
     }
-  )
-  .onPropUnset("routeHref", ({ routeChanged }, { oldValue }) => {
-    router.off(oldValue, routeChanged);
   })
+  .onPropChanged(
+    ["routeHref", "didOnConnected"],
+    (
+      { routeChanged, matchNested, didOnConnected },
+      { name, oldValue, newValue }
+    ) => {
+      // if routeHref is set after element is connected, re-register the route
+      if (didOnConnected && name === "routeHref") {
+        if (oldValue) {
+          router.off(oldValue, routeChanged);
+        }
+        if (newValue) {
+          router.on(newValue, routeChanged!, { matchNested });
+        }
+        runRoutes();
+      }
+    }
+  )
+  .onPropChanged(
+    ["matchNested", "didOnConnected"],
+    (
+      { routeHref, routeChanged, matchNested, didOnConnected },
+      { name, oldValue, newValue }
+    ) => {
+      // if matchNested is set after element is connected, re-register the route
+      if (didOnConnected && routeHref && name === "matchNested") {
+        if (oldValue) {
+          router.off(routeHref, routeChanged);
+        }
+        if (newValue) {
+          router.on(routeHref, routeChanged!, { matchNested });
+        }
+        runRoutes();
+      }
+    }
+  )
   .onPropUnset("isDisabled", (element) => {
     // if isDisabled is removed, the activeUrl logic should be run
     const { activeUrl, isLoading } = element;

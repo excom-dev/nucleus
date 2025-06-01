@@ -139,6 +139,7 @@ export default class NucleusInternal {
       handlers: this.subClass.onAdoptedCallbacks,
       args: [this.element],
     });
+    this.element.didOnAdopted = true;
   }
   attributeChangedCallback(
     name: string,
@@ -164,6 +165,7 @@ export default class NucleusInternal {
       args: [this.element],
     });
     this.disconnectListeners();
+    this.element.didOnDisconnected = true;
   }
 
   /* Exposed methods for developers */
