@@ -58,7 +58,9 @@ SpaA
     }
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
-    router.off(routeHref, routeChanged);
+    if (routeHref) {
+      router.off(routeHref, routeChanged);
+    }
   })
   .onPropChanged("routeHref", ({ routeHref, routeChanged }, { oldValue }) => {
     if (oldValue) {

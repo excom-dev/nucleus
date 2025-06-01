@@ -75,9 +75,9 @@ describe("spa-route / spa-a", () => {
   it("changes routes", async () => {
     document.body.innerHTML = `
         <div>
-            <spa-route route-href="/a" template-ref="#rt"></spa-route>
-            <spa-route route-href="/b/:foo"></spa-route>
-            <spa-route route-href="/b" match-nested></spa-route>
+            <spa-route no-transition route-href="/a" template-ref="#rt"></spa-route>
+            <spa-route no-transition route-href="/b/:foo"></spa-route>
+            <spa-route no-transition route-href="/b" match-nested></spa-route>
         </div>
         <spa-a route-href="/a"></spa-a>
         <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
@@ -134,7 +134,6 @@ describe("spa-route / spa-a", () => {
     spaAB.dispatchEvent(new Event("click"));
     await waitForEvent(spaRouteB, "spa-route-forward");
     // await waitForEvent(spaRouteB2, "spa-route-forward");
-    await new Promise((r) => setTimeout(r, 10));
     console.log(document.body.innerHTML);
     expect(spaRouteB.isLoading).toBe(true);
     expect(spaRouteB.isSuccess).toBe(false);
