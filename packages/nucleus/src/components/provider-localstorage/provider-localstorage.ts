@@ -8,11 +8,10 @@ export const ProviderLocalstorage = Nucleus({
     isSuccess: "boolean",
     isError: "boolean",
   },
-}).onPropSet(["keyName", "didOnConnected"], ({ keyName, didOnConnected }) => {
+}).onPropSet("keyName", ({ keyName }) => {
   try {
     return (
-      keyName &&
-      didOnConnected && {
+      keyName && {
         data: JSON.parse(localStorage.getItem(keyName)),
         isSuccess: true,
         isError: false,

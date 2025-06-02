@@ -185,7 +185,9 @@ export const Nucleus = <
     static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
     static define: typeof NInternal.define;
     static getPropsConfig: () => Array<OptsPropConfig | BuiltPropConfig>;
-    static getPropConfig: (name: string) => OptsPropConfig | BuiltPropConfig | undefined;
+    static getPropConfig: (
+      name: string
+    ) => OptsPropConfig | BuiltPropConfig | undefined;
     setAttr: typeof NucleusInternal.prototype.setAttr;
     getProp: typeof NucleusInternal.prototype.getProp;
     setProp: typeof NucleusInternal.prototype.setProp;
@@ -197,9 +199,11 @@ export const Nucleus = <
   NucleusInternal.setup(config, NucleusElement);
 
   // default prop behavior
-  NucleusInternal.onPropSet("data", () => ({
-    emit: ["nucleus-provision"],
-  }));
+  if ("data" in NucleusInternal.config.props) {
+    NucleusInternal.onPropSet("data", () => ({
+      emit: ["nucleus-provision"],
+    }));
+  }
 
   return NucleusInternal as unknown as NLifecycleReturn;
 };

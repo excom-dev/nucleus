@@ -66,6 +66,12 @@ export default class NucleusInternal {
   onceConstructed() {
     this.syncQueues.initQueue("isConnected");
     this.defineProps();
+    // TODO: there doesn't seem to be a legitimate use case to return
+    // a promise from the .onConstructed() handlers. If one is returned,
+    // but subsequent handlers depend on effectors they will not be
+    // getting synchronously, the element will break. It's too heavy-handed
+    // at runtime to check for promise returned from handlers here, so
+    // better just to type-check it.
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
