@@ -1,4 +1,5 @@
 import { camelToDash, createElement, isNullish } from "../common";
+import { SyncQueues } from "../common/sync-queue";
 import { CommonElement } from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
@@ -10,9 +11,8 @@ import type {
   KeyedLifecyleCallbacks,
   LifecyleCallbacks,
   Obj,
-  PromiseMap,
   PropChangedData,
-  PropConfig,
+  BuiltPropConfig,
 } from "./types";
 import {
   attrToProp,
@@ -54,7 +54,7 @@ export default class NucleusInternal {
   broadcastListeners: EventListenerArgs[] = [];
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
-  promises: PromiseMap = {};
+  syncQueues = new SyncQueues();
   debug: { state: { trace: string; state: Obj }[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
@@ -64,6 +64,7 @@ export default class NucleusInternal {
 
   // Lifecycle methods
   onceConstructed() {
+    this.syncQueues.initQueue("onConnectedFinished");
     this.defineProps();
     invokeLifecycleHandlers({
       element: this.element,
@@ -131,6 +132,10 @@ export default class NucleusInternal {
 
     // Should didOnConnected be set after flushEventQueue called?
     this.element.didOnConnected = true;
+    // this queue is not in full lockstep with didOnConnected,
+    // because it is reset in onDisconnected, whereas didOnConnected
+    // is always true after the first connection.
+    this.syncQueues.resolveQueue("onConnectedFinished", true);
     this.flushEventQueue();
   }
   adoptedCallback() {
@@ -166,6 +171,7 @@ export default class NucleusInternal {
     });
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
+    this.syncQueues.resetQueue("onConnectedFinished");
   }
 
   /* Exposed methods for developers */
@@ -303,20 +309,6 @@ export default class NucleusInternal {
       })
       .map((propConfig) => camelToDash(propConfig.attr as string));
   }
-  getAttrs() {
-    const propsConfig: PropConfig[] = this.subClass.getPropsConfig();
-    return propsConfig
-      .filter((p) => p.attr)
-      .map((p) => {
-        const attrName = p.attr as string;
-        return this.element.hasAttribute(attrName)
-          ? {
-              [attrName]: this.element.getAttribute(attrName),
-            }
-          : {};
-      })
-      .reduce((acc, val) => ({ ...acc, ...val }), {});
-  }
   setAttr(
     name: string,
     value: string | null | undefined | unknown,
@@ -346,7 +338,7 @@ export default class NucleusInternal {
           });
         }
         if (propConfig.type === "element") {
-          this.initPromise("element_" + propName);
+          this.syncQueues.initQueue("element_" + propName);
         }
       });
     }
@@ -391,12 +383,11 @@ export default class NucleusInternal {
           if (oldVal !== value) {
             if (propConfig.type === "element") {
               if (value !== null) {
-                this.resolvePromise("element_" + name, value);
+                this.syncQueues.resolveQueue("element_" + name, value);
                 this.props[name] = value;
               } else {
-                // if removing reference to element, delete promise and re-init
-                delete this.promises["element_" + name];
-                this.initPromise("element_" + name);
+                // if removing reference to element, reset queue
+                this.syncQueues.resetQueue("element_" + name);
                 this.props[name] = value;
               }
             } else if (propConfig.type === "effector") {
@@ -461,16 +452,27 @@ export default class NucleusInternal {
     name: string,
     oldValue: unknown,
     newValue: unknown,
-    propConfig: PropConfig
+    propConfig: BuiltPropConfig
   ) {
-    const changeData = { name, oldValue, newValue };
-    this.triggerOnPropChangeds(changeData, propConfig);
-    this.triggerOnPropSets(changeData, propConfig);
-    this.triggerOnPropUnsets(changeData, propConfig);
+    const exec = () => {
+      const changeData = { name, oldValue, newValue };
+      this.triggerOnPropChangeds(changeData, propConfig);
+      this.triggerOnPropSets(changeData, propConfig);
+      this.triggerOnPropUnsets(changeData, propConfig);
+    };
+    // if prop is configured with eagerHandlers, trigger prop handlers
+    // immediately after construction, prior to element connection.
+    // If not, check if element is connected and run sync. If not,
+    // queue handlers to run after connection (and .onConnected()).
+    if (propConfig.eagerHandlers) {
+      exec();
+    } else {
+      this.syncQueues.enqueueCallback("onConnectedFinished", exec);
+    }
   }
   private triggerOnPropChangeds(
     changeData: PropChangedData,
-    propConfig: PropConfig
+    propConfig: BuiltPropConfig
   ) {
     const propName = changeData.name;
     invokeLifecycleHandlers({
@@ -495,7 +497,7 @@ export default class NucleusInternal {
   }
   private triggerOnPropSets(
     changeData: PropChangedData,
-    propConfig: PropConfig
+    propConfig: BuiltPropConfig
   ) {
     if (propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
@@ -523,7 +525,7 @@ export default class NucleusInternal {
   }
   private triggerOnPropUnsets(
     changeData: PropChangedData,
-    propConfig: PropConfig
+    propConfig: BuiltPropConfig
   ) {
     if (!propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
@@ -579,26 +581,6 @@ export default class NucleusInternal {
         CommonElement.internal_disconnectEventListeners.apply(el, []);
         CommonElement.internal_disconnectBroadcastListeners.apply(el, []);
       });
-  }
-  initPromise(name: string) {
-    if (!this.promises[name]) {
-      const promise = new Promise((resolve, reject) => {
-        this.promises[name] = {
-          resolve,
-          reject,
-        };
-      });
-      // @ts-ignore it exists.
-      this.promises[name].promise = promise;
-    }
-  }
-  resolvePromise(name: string, value: unknown) {
-    this.promises[name].resolve(value);
-  }
-  // TODO unused right now
-  rejectPromise(name: string, reason: unknown) {
-    // so far, this method is not used
-    this.promises[name].reject(reason);
   }
 
   setConfiguredRenderRoot() {

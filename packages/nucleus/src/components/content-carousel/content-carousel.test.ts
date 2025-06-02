@@ -44,7 +44,7 @@ describe("content-carousel", () => {
     expect(secondSlide).not.to.equal(firstSlide);
   });
 
-  it("navigates", () => {
+  it("navigates", async () => {
     document.body.innerHTML = `
       <content-carousel>
         <content-carousel-slide></content-carousel-slide>

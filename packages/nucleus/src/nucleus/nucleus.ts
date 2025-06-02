@@ -5,7 +5,7 @@ import type {
   GuaranteedField,
   NullField,
   PickRenderRootTag,
-  PropConfig,
+  OptsPropConfig,
   PropTypeKey,
   PropTypeMap,
   Effector,
@@ -18,6 +18,7 @@ import type {
   BaseNative,
   DefaultProps,
   AnyFunction,
+  BuiltPropConfig,
 } from "./types";
 
 interface DefaultCustomTypes {}
@@ -36,7 +37,7 @@ export const Nucleus = <
     {
       [Name in keyof P]: P[Name] extends PropTypeKey
         ? PropTypeMap[P[Name]]
-        : P[Name] extends PropConfig
+        : P[Name] extends OptsPropConfig
         ? PropTypeMap[P[Name]["type"]]
         : never;
     },
@@ -172,8 +173,6 @@ export const Nucleus = <
       [NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static getPropsConfig: () => PropConfig[];
-    static getPropConfig: (name: string) => PropConfig;
     static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
     static onConstructedCallbacks: typeof NucleusInternal.onConstructedCallbacks;
     static onAdoptedCallbacks: typeof NucleusInternal.onAdoptedCallbacks;
@@ -185,7 +184,8 @@ export const Nucleus = <
     static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
     static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
     static define: typeof NInternal.define;
-    getAttrs: typeof NucleusInternal.prototype.getAttrs;
+    static getPropsConfig: () => Array<OptsPropConfig | BuiltPropConfig>;
+    static getPropConfig: (name: string) => OptsPropConfig | BuiltPropConfig | undefined;
     setAttr: typeof NucleusInternal.prototype.setAttr;
     getProp: typeof NucleusInternal.prototype.getProp;
     setProp: typeof NucleusInternal.prototype.setProp;

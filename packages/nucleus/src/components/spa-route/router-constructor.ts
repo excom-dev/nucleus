@@ -386,7 +386,6 @@ export class Router {
     } else {
       this.routes.forEach((routeObj) => {
         const { match, params } = this._matchRoute(pathname, routeObj);
-        console.log("MATCHES?", routeObj.route, pathname, !!match, params, routeObj.opts);
         routeObj.handler.call(null, {
           path: pathname,
           state,

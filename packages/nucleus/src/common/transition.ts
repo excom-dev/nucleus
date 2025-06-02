@@ -3,7 +3,7 @@ const prefersReducedMotion = window.matchMedia?.(`(prefers-reduced-motion: reduc
 
 function transitionHelper({
   skipTransition = false,
-  classNames = "",
+  classNames,
   updateDOM,
 }) {
   if (skipTransition || prefersReducedMotion || !document.startViewTransition) {
@@ -45,7 +45,7 @@ export const Transition = {
   resolve: null,
   reject: null,
   promise: null,
-  resetPromise() {
+  resetQueue() {
     this.resolve = null;
     this.reject = null;
     this.promise = new Promise((resolve, reject) => {
@@ -78,7 +78,7 @@ export const Transition = {
         this.reject(e);
       } finally {
         this.resetSteps();
-        this.resetPromise();
+        this.resetQueue();
       }
     }
     return promise;
@@ -86,7 +86,7 @@ export const Transition = {
   // init
   init() {
     this.firstLoad = true;
-    this.resetPromise();
+    this.resetQueue();
     this.resetSteps();
   },
 };

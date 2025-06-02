@@ -10,11 +10,11 @@ import type {
   BaseState,
   Effector,
   Obj,
-  PropConfig,
+  BuiltPropConfig,
   ReturnState,
 } from "../types";
 
-const unwrapValue = (valOrPromise, cb) => {
+export const unwrapValue = (valOrPromise, cb) => {
   if (valOrPromise instanceof Promise) {
     return valOrPromise.then((a) => cb(a));
   } else {
@@ -168,7 +168,7 @@ export function effector<
   return wrapper;
 }
 
-export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
+export const isChildPartialState = (val: unknown, propConfig: BuiltPropConfig) =>
   propConfig.type === "element" && isPojo(val);
 
 export const processStateMutation = <El extends NucleusElement>(
@@ -286,7 +286,7 @@ export const processStateMutation = <El extends NucleusElement>(
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
-            element._n_?.resolvePromise(promiseKey, value);
+            element._n_?.syncQueues?.resolveQueue(promiseKey, value);
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
@@ -295,8 +295,8 @@ export const processStateMutation = <El extends NucleusElement>(
             } else {
               // if element doesn't exist yet, queue state mutation
               // against it once promise is resolved
-              element._n_?.promises[promiseKey].promise?.then((el) => {
-                processStateMutation(el, value, element);
+              element._n_?.syncQueues.enqueueCallback(promiseKey, (el) => {
+                processStateMutation(el as NucleusElement, value, element);
               });
             }
           } else if (value === null) {

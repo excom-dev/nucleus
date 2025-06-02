@@ -18,7 +18,8 @@ import type {
   DefaultPropName,
   KeyedLifecyleCallbacks,
   Obj,
-  PropConfig,
+  OptsPropConfig,
+  BuiltPropConfig,
   PropTypeKey,
   NativeNElement,
 } from "../types";
@@ -166,7 +167,7 @@ export const cloneCbStruct = <
 export const determineAttrNameFromProp = (
   name: string,
   confStr: string | null,
-  confObj: PropConfig | null
+  confObj: OptsPropConfig | null
 ): false | string => {
   let attrVal;
   if (confStr) {
@@ -190,8 +191,8 @@ export const determineAttrNameFromProp = (
 
 export const buildPropConfig = (
   name: string,
-  conf: PropTypeKey | PropConfig
-): PropConfig => {
+  conf: PropTypeKey | OptsPropConfig
+): BuiltPropConfig => {
   if (PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
   }
@@ -209,6 +210,7 @@ export const buildPropConfig = (
       prop: name,
       attr: determineAttrNameFromProp(name, conf, null),
       notify: conf !== "effector",
+      eagerHandlers: false,
       defaultValue: undefined,
     };
   } else if (isPojo(conf)) {
@@ -217,6 +219,7 @@ export const buildPropConfig = (
       prop: name,
       attr: determineAttrNameFromProp(name, null, conf),
       notify: conf.notify ?? conf.type !== "effector",
+      eagerHandlers: conf.eagerHandlers ?? false,
       defaultValue: conf.defaultValue ?? undefined,
     };
   } else {

@@ -341,7 +341,7 @@ export const tc = (t: () => any): any => {
   }
 };
 
-export const createElement = (tagName, props = {}, children = []) => {
+export const createElement = (tagName, props = {}, children: HTMLElement[] = []) => {
   const element = document.createElement(tagName);
   Object.entries(props).forEach(([key, value]) => {
     if (key === "attributes") {

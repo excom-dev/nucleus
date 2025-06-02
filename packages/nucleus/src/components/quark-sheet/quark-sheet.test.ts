@@ -19,6 +19,7 @@ describe("quark-sheet", () => {
     main.appendChild(span);
     document.body.appendChild(quarkSheet);
     document.body.appendChild(main);
+
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);
     expect(quarkSheet.quarkInstance).toBeDefined();

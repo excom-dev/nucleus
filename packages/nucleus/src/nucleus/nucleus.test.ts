@@ -5,9 +5,11 @@ import {
   getTrackListeners,
   trackListeners,
   waitForEvent,
+  waitForNucleusQueue,
   waitForValue,
 } from "../common/test-utils";
 import { Nucleus } from "./nucleus";
+import { createElement } from "../common";
 
 const changeState = () => ({
   myString: "foo",
@@ -33,7 +35,10 @@ const TestElement = Nucleus({
   tag: "test-element",
   props: {
     myString: "string",
-    myNumber: "number",
+    myNumber: {
+      type: "number",
+      eagerHandlers: true,
+    },
     myBoolean: "boolean",
     myTokens: "tokens",
     myObject: "object",
@@ -188,13 +193,22 @@ describe("Nucleus: test-element", () => {
     expect(onPropUnsetCallbacks.myTokens[0]).toHaveBeenCalledTimes(0);
   });
 
-  it("calls correct element prop callbacks", async () => {
-    const p = document.createElement("p");
-    const testElement = document.createElement("test-element");
-    testElement.appendChild(p);
-    document.body.appendChild(testElement);
+  it("calls correct element prop callbacks and queues element mutations if not resolved yet", async () => {
+    lifecycleCallbacks.onConstructed[0].mockImplementation(() => ({
+      pTag: {
+        autofocus: true,
+      },
+    }));
+    const p = createElement("p");
+    const testElement = createElement("test-element", {}, [p]);
     const { onPropChangedCallbacks, onPropSetCallbacks, onPropUnsetCallbacks } =
       testElement._n_.subClass;
+
+    expect(testElement.pTag).toBe(undefined);
+    await waitForNucleusQueue(testElement, "element_pTag", () => {
+      document.body.appendChild(testElement);
+    });
+    expect(testElement.pTag.autofocus).toBe(true);
 
     // test setting
     expect(onPropChangedCallbacks.pTag[0]).toHaveBeenCalledTimes(1);
@@ -226,8 +240,8 @@ describe("Nucleus", () => {
     expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(0);
     expect(lifecycleCallbacks.onEvent[1]).toHaveBeenCalledTimes(0);
     expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(0);
-    const testElement = document.createElement("test-element");
 
+    const testElement = document.createElement("test-element");
     trackListeners(testElement);
 
     expect(lifecycleCallbacks.onConstructed[0]).toHaveBeenCalledTimes(1);
@@ -238,7 +252,23 @@ describe("Nucleus", () => {
       expect(testElement.incrementingNum).toBe(null);
       return changeState();
     });
+
+    // check eager vs default handlers
+    // myString handler should not have fired before connection
+    testElement.myString = "asdf";
+    expect(
+      testElement._n_.subClass.onPropChangedCallbacks.myString[0]
+    ).toHaveBeenCalledTimes(0);
+    // myNumber handler should have fired before connection
+    testElement.myNumber = 42;
+    expect(
+      testElement._n_.subClass.onPropChangedCallbacks.myNumber[0]
+    ).toHaveBeenCalledTimes(1);
+
+    // connect element
     document.body.appendChild(testElement);
+
+    // onConnected is fully synchronous, so we can check the state immediately
     expect(testElement.myString).toBe("foo");
     expect(testElement.myNumber).toBe(42);
     expect(testElement.myBoolean).toBe(true);
@@ -405,7 +435,10 @@ describe("Nucleus", () => {
 
     // modifies child element
     lifecycleCallbacks.onPropSet[1].mockImplementation(() => {
-      return [{ pTag: { autofocus: true } }, { pTag: { emit: ["p-modified"] } }];
+      return [
+        { pTag: { autofocus: true } },
+        { pTag: { emit: ["p-modified"] } },
+      ];
     });
     await waitForEvent(
       testElement.pTag,

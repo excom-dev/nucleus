@@ -137,18 +137,19 @@ export interface PropTypeMap {
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
-   * add a `state` type (or config inside PropConfig like { as: "attr" | "state"})
+   * add a `state` type (or config inside OptsPropConfig like { as: "attr" | "state"})
    * that will toggle an elements state inside its `internals` (e.g. super-input:state(invalid))
    */
 }
 
 export type PropTypeKey = keyof PropTypeMap;
 
-export interface PropConfig {
+export interface OptsPropConfig {
   type: PropTypeKey;
   notify?: boolean;
   attr?: false | string;
   prop?: string;
+  eagerHandlers?: boolean;
   defaultValue?: any;
 }
 export interface BuiltPropConfig {
@@ -156,6 +157,7 @@ export interface BuiltPropConfig {
   notify: boolean;
   attr: false | string;
   prop: string;
+  eagerHandlers: boolean;
   defaultValue?: any;
 }
 
@@ -164,10 +166,12 @@ export type DefaultProps = {
   didOnAdopted: boolean;
   didOnDisconnected: boolean;
 };
-export type DefaultPropName = "didOnConnected" | "didOnAdopted" | "didOnDisconnected" | "renderRoot";
-export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
-export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
-export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
+export type DefaultPropName =
+  | "didOnConnected"
+  | "didOnAdopted"
+  | "didOnDisconnected"
+  | "renderRoot";
+export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
 
 export type ConfigRenderRoot = {
   tag: keyof HTMLElementTagNameMap;
@@ -179,7 +183,7 @@ export interface Config {
   tag: string;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
-  props: PropsConfig;
+  props: Record<string, PropTypeKey | OptsPropConfig>;
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
@@ -187,17 +191,10 @@ export interface BuiltConfig {
   tag: string;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
-  props: BuiltPropsConfig;
+  props: Record<string, BuiltPropConfig>;
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
-
-export interface PromiseObj {
-  promise?: Promise<any>;
-  resolve: (value: unknown) => void;
-  reject: (reason?: any) => void;
-}
-export type PromiseMap = Record<string, PromiseObj>;
 
 export type LifecyleCallbacks = AnyFunction[];
 export interface KeyedLifecyleCallbacks {
