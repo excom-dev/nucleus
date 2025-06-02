@@ -2,7 +2,7 @@ import { LOGGER } from "../common";
 
 type CB = (arg: { element: HTMLElement; attribute: string }) => any;
 
-let attrTriggers = 0;
+window.attrTriggers = [];
 
 export const observe = (
   host: HTMLElement,
@@ -18,7 +18,7 @@ export const observe = (
     mutationRecords.forEach((record) => {
       const { type, attributeName, target } = record;
       if (type === "attributes") {
-        attrTriggers++;
+        attrTriggers.push({[attributeName]: target});
         cb({ element: target as HTMLElement, attribute: attributeName });
       }
     });
@@ -48,5 +48,5 @@ export const unobserve = (
 };
 
 setInterval(() => {
-  LOGGER.info(`MutationObserver attribute triggers: ${attrTriggers}`);
+  LOGGER.info(`MutationObserver attribute triggers: ${attrTriggers.length}`);
 }, 2000);

@@ -3,7 +3,7 @@ const prefersReducedMotion = window.matchMedia?.(`(prefers-reduced-motion: reduc
 
 function transitionHelper({
   skipTransition = false,
-  classNames,
+  classNames = "",
   updateDOM,
 }) {
   if (skipTransition || prefersReducedMotion || !document.startViewTransition) {

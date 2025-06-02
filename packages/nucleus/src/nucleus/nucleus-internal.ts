@@ -64,15 +64,33 @@ export default class NucleusInternal {
 
   // Lifecycle methods
   onceConstructed() {
-    this.syncQueues.initQueue("onConnectedFinished");
+    this.syncQueues.initQueue("isConnected");
     this.defineProps();
     invokeLifecycleHandlers({
       element: this.element,
       handlers: this.subClass.onConstructedCallbacks,
       args: [this.element],
     });
+    if (this.element.isConnected) {
+      /* 
+        There are two Scenarios of construction/connection:
+         1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
+            This condition will be met.
+         2. Element is constructed with createElement(), then immediately synchronously connected
+            This condition will not be met.
+         In the Scenario 1, we can resolve the isConnected queue immediately (e.g. this block).
+         In the Scenario 2, we need to wait for the connectedCallback below to resolve it.
+         It <em>CAN</em> be done only in connectedCallback, but since the resolution of this queue
+         will result in many elements setting attributes on themselves, there would be a performance
+         hit with attribute mutation observers (like Quark) in Scenario 2...
+         MOs will only be triggered in Scenario 2 if this queue is only resolved in connectedCallback.
+         MOs will not be triggered at all in Scenario 1, regardless of where this is resolved synchronously.
+      */
+      this.syncQueues.resolveQueue("isConnected", true);
+    }
   }
   connectedCallback() {
+    this.syncQueues.resolveQueue("isConnected", true)
     // If reconnecting
     if (this.element.didOnConnected) {
       this.reconnectListeners();
@@ -132,10 +150,6 @@ export default class NucleusInternal {
 
     // Should didOnConnected be set after flushEventQueue called?
     this.element.didOnConnected = true;
-    // this queue is not in full lockstep with didOnConnected,
-    // because it is reset in onDisconnected, whereas didOnConnected
-    // is always true after the first connection.
-    this.syncQueues.resolveQueue("onConnectedFinished", true);
     this.flushEventQueue();
   }
   adoptedCallback() {
@@ -171,7 +185,7 @@ export default class NucleusInternal {
     });
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
-    this.syncQueues.resetQueue("onConnectedFinished");
+    this.syncQueues.resetQueue("isConnected");
   }
 
   /* Exposed methods for developers */
@@ -464,10 +478,10 @@ export default class NucleusInternal {
     // immediately after construction, prior to element connection.
     // If not, check if element is connected and run sync. If not,
     // queue handlers to run after connection (and .onConnected()).
-    if (propConfig.eagerHandlers) {
+    if (this.element.isConnected || propConfig.eagerHandlers) {
       exec();
     } else {
-      this.syncQueues.enqueueCallback("onConnectedFinished", exec);
+      this.syncQueues.enqueueCallback("isConnected", exec);
     }
   }
   private triggerOnPropChangeds(
