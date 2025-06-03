@@ -201,7 +201,7 @@ export const headersToEntries = (headers: Headers) => {
   return entries;
 };
 
-export const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL;
+export const LOG_LEVEL = Number(import.meta.env.VITE_LOG_LEVEL);
 export const LOGGER = {
   info: (...args) => {
     if (LOG_LEVEL >= 4) console.log("LOGGER INFO: ", ...args);

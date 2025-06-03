@@ -205,7 +205,7 @@ describe("Nucleus: test-element", () => {
       testElement._n_.subClass;
 
     expect(testElement.pTag).toBe(undefined);
-    await waitForNucleusQueue(testElement, "element_pTag", () => {
+    await waitForNucleusQueue(testElement, "pTag", () => {
       document.body.appendChild(testElement);
     });
     expect(testElement.pTag.autofocus).toBe(true);

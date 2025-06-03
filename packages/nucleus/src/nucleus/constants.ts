@@ -1,23 +1,6 @@
+import { camelToDash } from "../common";
+import CommonElement from "./common-element";
 import type { DefaultPropsConfig } from "./types";
-
-export const PROPS_TO_DEEP_MERGE = ["style"];
-
-export const PROTECTED_PROP_NAMES = [
-  "NucleusInternal",
-  "_n_",
-  "_q_",
-  "returns",
-];
-export const PROTECTED_ATTR_NAMES = [
-  /^q-/,
-  /^n-/,
-  /^on-/,
-  /^off-/,
-  /^style$/,
-  /^class$/,
-  /^id$/,
-  /^did-on-connected$/,
-];
 
 export const DEFAULT_PROPS: DefaultPropsConfig = {
   didOnConnected: {
@@ -41,3 +24,56 @@ export const DEFAULT_PROPS: DefaultPropsConfig = {
     attr: false,
   },
 };
+
+export const PROTECTED_PROP_NAMES = [
+  // NucleusIntern static properties
+  "config",
+  "onConnectedCallbacks",
+  "onConstructedCallbacks",
+  "onAdoptedCallbacks",
+  "onPropSetCallbacks",
+  "onPropUnsetCallbacks",
+  "onPropChangedCallbacks",
+  "onPromiseResolvedCallbacks",
+  "onPromiseRejectedCallbacks",
+  "onDisconnectedCallbacks",
+  "onBroadcastCallbacks",
+  "onEventCallbacks",
+  "onEventDefaultCallbacks",
+  "NucleusElement",
+  // NucleusElement instance properties
+  "element",
+  "subClass",
+  "eventListeners",
+  "disconnectedEventListeners",
+  "broadcastListeners",
+  "disconnectedBroadcastListeners",
+  "props",
+  "syncQueues",
+  "debug",
+  // CommonElement static properties
+  ...Object.keys(CommonElement),
+  // Element static properties
+  "observedAttributes",
+  "NucleusInternal",
+  // Element instance properties
+  "_n_",
+  "_q_",
+  "connectedCallback",
+  "adoptedCallback",
+  "disconnectedCallback",
+  "attributeChangedCallback",
+  ...Object.keys(DEFAULT_PROPS),
+  // Other
+  "returns",
+];
+
+export const PROTECTED_ATTR_NAMES = [
+  /^q-/,
+  /^n-/,
+  /^on-/,
+  /^off-/,
+  ...PROTECTED_PROP_NAMES.map((p) => new RegExp(`^${camelToDash(p)}$`)),
+];
+
+export const PROPS_TO_DEEP_MERGE = ["style"];

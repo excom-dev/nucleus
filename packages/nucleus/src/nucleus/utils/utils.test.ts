@@ -214,8 +214,5 @@ describe("utils", () => {
     expect(() =>
       utils.determineAttrNameFromProp("nAbc", null, { type: "string" })
     ).to.throw();
-    expect(() =>
-      utils.determineAttrNameFromProp("style", null, { type: "string" })
-    ).to.throw();
   });
 });

@@ -161,6 +161,10 @@ export const Nucleus = <
     static offPropUnset: OffProp;
     static onPropChanged: OnPropChanged;
     static offPropChanged: OffProp;
+    static onPromiseResolved: OnPropSet;
+    static offPromiseResolved: OffProp;
+    static onPromiseRejected: OnPropSet;
+    static offPromiseRejected: OffProp;
     static onDisconnected: OnLifecycle;
     static offDisconnected: OffLifecycle;
     static onBroadcast: OnListener<
@@ -179,6 +183,8 @@ export const Nucleus = <
     static onPropSetCallbacks: typeof NucleusInternal.onPropSetCallbacks;
     static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
     static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
+    static onPromiseResolvedCallbacks: typeof NucleusInternal.onPromiseResolvedCallbacks;
+    static onPromiseRejectedCallbacks: typeof NucleusInternal.onPromiseRejectedCallbacks;
     static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
     static onBroadcastCallbacks: typeof NucleusInternal.onBroadcastCallbacks;
     static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;

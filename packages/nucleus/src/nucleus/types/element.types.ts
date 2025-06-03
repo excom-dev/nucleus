@@ -8,7 +8,6 @@ export interface NativeNElement extends HTMLElement {
   _n_: {
     element: NativeNElement;
     debug: NucleusInternal["debug"];
-    customEventQueue: NucleusInternal["customEventQueue"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
     broadcastListeners: NucleusInternal["broadcastListeners"];
@@ -132,6 +131,7 @@ export interface PropTypeMap {
   tokens: string[];
   array: any[] | null;
   object: Obj | null;
+  promise: Promise<unknown> | null;
   element: HTMLElement | null;
   effector: Effector;
   /* TODO

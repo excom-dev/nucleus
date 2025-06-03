@@ -22,6 +22,10 @@ export class SyncQueues {
       };
     }
   }
+  isQueueResolved(queueName: string) {
+    this.initQueue(queueName);
+    return this.queues[queueName].queueState === "resolved";
+  }
   resetQueue(queueName: string) {
     this.initQueue(queueName, true);
   }

@@ -1,16 +1,39 @@
-import { getNamespace } from "./utils";
-import { NucleusError } from "./nucleus-error";
+import type { EmitArgs, NativeNElement } from "./types";
+import type NucleusElement from "./nucleus-element";
 import NucleusInternal from "./nucleus-internal";
-import type { EmitArgs } from "./types";
+import { LOGGER } from "../common";
 type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
 };
 
+export const getNamespace = (
+  _element: NativeNElement | HTMLElement | NucleusElement
+): NativeNElement["_n_"] => {
+  const element = _element as NativeNElement;
+  if (!element._n_) {
+    element._n_ = {
+      element: element,
+      debug: { state: [] },
+      eventListeners: [],
+      disconnectedEventListeners: [],
+      disconnectedBroadcastListeners: [],
+      broadcastListeners: [],
+    };
+  }
+  if (!element._n_.eventListeners) {
+    element._n_.eventListeners = [];
+  }
+  if (!element._n_.broadcastListeners) {
+    element._n_.broadcastListeners = [];
+  }
+  return element._n_;
+};
+
 export const BROADCAST_CHANNEL = new EventTarget();
 
-export const CommonElement = {
+const CommonElement = {
   addListener(type, fn, _opts = {}) {
     const { element } = getNamespace(this);
 
@@ -194,12 +217,14 @@ export const CommonElement = {
     eventInitObj: EArgs[1] = {},
     opts = { _broadcast: false }
   ) {
-    if (!type) {
-      throw new NucleusError("Event type is required");
-    }
-
     const { target, ...eventInit } = eventInitObj;
-    const { element } = getNamespace(target || this);
+    const el = target || this;
+    if (!type || !el) {
+      throw new Error(
+        `CommonElement.emit: Event target and type are required.`
+      );
+    }
+    const { element } = getNamespace(el);
 
     const event = new CustomEvent(type, {
       bubbles: true,
@@ -207,15 +232,16 @@ export const CommonElement = {
       composed: true,
       ...eventInit,
     });
-    // if not nucleus element or is connected nucleus element, emit
-    if (
-      opts._broadcast ||
-      ((!(element._n_ instanceof NucleusInternal) || element.didOnConnected) &&
-        element.parentNode)
-    ) {
+    if (element.isConnected) {
       (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
     } else {
-      element._n_?.customEventQueue.push(event);
+      LOGGER.warn(
+        `CommonElement.emit: Element is not connected: "${
+          element.localName
+        }". Tried to dispatch ${
+          opts._broadcast ? "broadcast" : "event"
+        } "${type}". This means your element is likely incorrectly emitting events either before connection (possibly eager prop handlers or firing event in .onConstructed()) or after disconnection (possibly due to a lack of cleanup code in .onDisconnected()). Failure to fix this issue may lead to memory leaks or unexpected behavior.`
+      );
     }
     return event;
   },
@@ -240,3 +266,5 @@ export const CommonElement = {
     );
   },
 };
+
+export default CommonElement;

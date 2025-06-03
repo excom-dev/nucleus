@@ -22,14 +22,13 @@ export const QuarkSheet = Nucleus({
   },
 })
   .onConnected(
-    ({ defaultModule, srcUrl, textContent }) =>
-      textContent && !defaultModule && !srcUrl && { isInline: true }
+    ({ srcUrl, textContent }) =>
+      textContent && !srcUrl && { isInline: true }
   )
   .onPropSet(
-    ["srcUrl", "didOnConnected"],
-    ({ srcUrl, didOnConnected }) =>
-      srcUrl &&
-      didOnConnected && {
+    ["srcUrl"],
+    ({ srcUrl }) =>
+      srcUrl && {
         isLoading: true,
         isInline: false,
         isSuccess: false,

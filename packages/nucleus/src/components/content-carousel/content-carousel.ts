@@ -56,6 +56,12 @@ export const ContentCarousel = Nucleus<
       };
     }
   )
+  .onDisconnected(
+    ({ autoPlay }) =>
+      autoPlay && {
+        autoPlayStopped: true,
+      }
+  )
   .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
     if (autoPlayInterval || autoPlayInterval === 0) {
       clearInterval(autoPlayInterval as number);

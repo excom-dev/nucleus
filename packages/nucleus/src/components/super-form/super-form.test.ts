@@ -261,7 +261,6 @@ describe("super-form", () => {
     expect(calledUrl.pathname).toBe("/api/users/123");
     expect(calledUrl.searchParams.get("test")).toBe("abc");
     expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
-    expect(JSON.parse(calledUrl.searchParams.get("languages") as string)).toEqual(["english", "spanish"]);
-    console.log(calledUrl.searchParams.toString());
+    expect(JSON.parse(calledUrl.searchParams.get("languages") as string)).toEqual(["english", "spanish"]);;
   });
 });

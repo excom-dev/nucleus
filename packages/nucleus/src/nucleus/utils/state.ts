@@ -1,6 +1,5 @@
 import { isPojo, tc, wait } from "../../common";
-import { CommonElement } from "../common-element";
-import { getNamespace } from "../utils";
+import CommonElement, { getNamespace } from "../common-element";
 import { PROPS_TO_DEEP_MERGE } from "../constants";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
@@ -8,9 +7,9 @@ import type {
   AllowFalsyState,
   AnyFunction,
   BaseState,
+  BuiltPropConfig,
   Effector,
   Obj,
-  BuiltPropConfig,
   ReturnState,
 } from "../types";
 
@@ -64,17 +63,15 @@ export const invokeLifecycleHandlers = <CustomElement extends NucleusElement>({
   validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
 }) => {
   const processStateObject = (state) => {
-    if (state && typeof state === "object") {
-      // if passed validator, check if it returns true
-      if (!validator || validator.call(element, state, args)) {
-        const returnValue = processStateMutation(element, state);
-        // return a "meta" object, instructing nucleus what to do with
-        // the result of each state mutation
-        return {
-          value: returnValue,
-          returnsKeyExists: "returns" in state,
-        };
-      }
+    // if passed validator, check if it returns true
+    if (state && (!validator || validator.call(element, state, args))) {
+      const returnValue = processStateMutation(element, state);
+      // return a "meta" object, instructing nucleus what to do with
+      // the result of each state mutation
+      return {
+        value: returnValue,
+        returnsKeyExists: "returns" in state,
+      };
     }
   };
   const processHandlerReturn = (handlerReturn) =>
@@ -168,8 +165,10 @@ export function effector<
   return wrapper;
 }
 
-export const isChildPartialState = (val: unknown, propConfig: BuiltPropConfig) =>
-  propConfig.type === "element" && isPojo(val);
+export const isChildPartialState = (
+  val: unknown,
+  propConfig: BuiltPropConfig
+) => propConfig.type === "element" && isPojo(val);
 
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
@@ -281,12 +280,10 @@ export const processStateMutation = <El extends NucleusElement>(
           }
         } else if (key === "renderRoot" || propType === "element") {
           // recurse if element
-          const promiseKey =
-            key === "renderRoot" ? "renderRoot" : "element_" + key;
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
-            element._n_?.syncQueues?.resolveQueue(promiseKey, value);
+            element._n_?.syncQueues?.resolveQueue(key, value);
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
@@ -295,7 +292,7 @@ export const processStateMutation = <El extends NucleusElement>(
             } else {
               // if element doesn't exist yet, queue state mutation
               // against it once promise is resolved
-              element._n_?.syncQueues.enqueueCallback(promiseKey, (el) => {
+              element._n_?.syncQueues.enqueueCallback(key, (el) => {
                 processStateMutation(el as NucleusElement, value, element);
               });
             }

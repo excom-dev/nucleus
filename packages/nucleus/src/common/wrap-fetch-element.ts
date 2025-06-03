@@ -18,14 +18,15 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
           returns: element.fetchPromise?.cancel?.() || false,
           fetchPromise: null,
         },
-        { emit: [`${tagName}-cancelled`] },
       ],
     }))
     .onEventDefault(
       `${tagName}-submit`,
       ({ target, detail }) =>
         detail.length === 2 && [
-          target.fetchPromise ? { cancelRequest: [] } : {},
+          target.fetchPromise
+            ? { cancelRequest: [], emit: [`${tagName}-cancelled`] }
+            : {},
           {
             fetchPromise: superFetch(detail[0], {
               ...detail[1],

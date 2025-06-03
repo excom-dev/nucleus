@@ -1,18 +1,18 @@
 import { camelToDash, createElement, isNullish } from "../common";
 import { SyncQueues } from "../common/sync-queue";
-import { CommonElement } from "./common-element";
+import CommonElement from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   BuiltConfig,
+  BuiltPropConfig,
   Config,
   EventListenerArgs,
   KeyedLifecyleCallbacks,
   LifecyleCallbacks,
   Obj,
   PropChangedData,
-  BuiltPropConfig,
 } from "./types";
 import {
   attrToProp,
@@ -28,6 +28,8 @@ import {
   removePropCallback,
   setAttrFromProp,
   splicePropCallback,
+  warnDataAndAriaAttrs,
+  warnNonDashedAttrs,
 } from "./utils";
 
 export default class NucleusInternal {
@@ -38,6 +40,8 @@ export default class NucleusInternal {
   static onPropSetCallbacks: KeyedLifecyleCallbacks;
   static onPropUnsetCallbacks: KeyedLifecyleCallbacks;
   static onPropChangedCallbacks: KeyedLifecyleCallbacks;
+  static onPromiseResolvedCallbacks: KeyedLifecyleCallbacks;
+  static onPromiseRejectedCallbacks: KeyedLifecyleCallbacks;
   static onDisconnectedCallbacks: LifecyleCallbacks;
   static onBroadcastCallbacks: KeyedLifecyleCallbacks;
   static onEventCallbacks: KeyedLifecyleCallbacks;
@@ -48,7 +52,6 @@ export default class NucleusInternal {
   element: NucleusElementType;
   subClass: typeof NucleusInternal;
 
-  customEventQueue: CustomEvent[] = [];
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
   broadcastListeners: EventListenerArgs[] = [];
@@ -64,7 +67,6 @@ export default class NucleusInternal {
 
   // Lifecycle methods
   onceConstructed() {
-    this.syncQueues.initQueue("isConnected");
     this.defineProps();
     // TODO: there doesn't seem to be a legitimate use case to return
     // a promise from the .onConstructed() handlers. If one is returned,
@@ -92,71 +94,74 @@ export default class NucleusInternal {
          MOs will only be triggered in Scenario 2 if this queue is only resolved in connectedCallback.
          MOs will not be triggered at all in Scenario 1, regardless of where this is resolved synchronously.
       */
-      this.syncQueues.resolveQueue("isConnected", true);
+      this.connectedCallback();
     }
   }
-  connectedCallback() {
-    this.syncQueues.resolveQueue("isConnected", true)
-    // If reconnecting
-    if (this.element.didOnConnected) {
-      this.reconnectListeners();
-    } else {
-      this.setConfiguredRenderRoot();
-      Object.entries(this.subClass.onBroadcastCallbacks).forEach(
-        ([channelName, handlers]) => {
-          handlers.forEach((fn) => {
-            CommonElement.addBroadcastListener.apply(this.element, [
-              channelName,
-              effector(this.element, fn, {
-                elArg: true,
-              }),
-            ]);
-          });
-        }
-      );
-      Object.entries(this.subClass.onEventCallbacks).forEach(
-        ([eventName, handlers]) => {
-          handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this.element, [
-              eventName,
-              effector(this.element, fn),
-            ]);
-          });
-        }
-      );
-      Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
-        ([eventName, handlers]) => {
-          handlers.forEach((fn) => {
-            CommonElement.addListener.apply(this.element, [
-              eventName,
-              effector(this.element, fn, {
-                processAfterSyncHandlers: true,
-                preValidator: ([e]: [Event]) =>
-                  this.element === e.target && !e.defaultPrevented,
-                postValidator: (mutation, [e]: [Event]) => {
-                  const propName = e.type;
-                  if (propName === mutation?.emit?.[0]) {
-                    throw new NucleusError(
-                      `Cannot emit event in its own onEventDefault handler.`
-                    );
-                  }
-                  return true;
-                },
-              }),
-            ]);
-          });
-        }
-      );
-    }
-    invokeLifecycleHandlers({
-      element: this.element,
-      handlers: this.subClass.onConnectedCallbacks,
-      args: [this.element],
-    });
 
-    // Should didOnConnected be set after flushEventQueue called?
-    this.element.didOnConnected = true;
-    this.flushEventQueue();
+  connectedCallback() {
+    if (!this.syncQueues.isQueueResolved("connectedCallback")) {
+      // If reconnecting
+      if (this.element.didOnConnected) {
+        this.reconnectListeners();
+      } else {
+        this.setConfiguredRenderRoot();
+        Object.entries(this.subClass.onBroadcastCallbacks).forEach(
+          ([channelName, handlers]) => {
+            handlers.forEach((fn) => {
+              CommonElement.addBroadcastListener.apply(this.element, [
+                channelName,
+                effector(this.element, fn, {
+                  elArg: true,
+                }),
+              ]);
+            });
+          }
+        );
+        Object.entries(this.subClass.onEventCallbacks).forEach(
+          ([eventName, handlers]) => {
+            handlers.forEach((fn) => {
+              CommonElement.addListener.apply(this.element, [
+                eventName,
+                effector(this.element, fn),
+              ]);
+            });
+          }
+        );
+        Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
+          ([eventName, handlers]) => {
+            handlers.forEach((fn) => {
+              CommonElement.addListener.apply(this.element, [
+                eventName,
+                effector(this.element, fn, {
+                  processAfterSyncHandlers: true,
+                  preValidator: ([e]: [Event]) =>
+                    this.element === e.target && !e.defaultPrevented,
+                  postValidator: (mutation, [e]: [Event]) => {
+                    const propName = e.type;
+                    if (propName === mutation?.emit?.[0]) {
+                      throw new NucleusError(
+                        `Cannot emit event in its own onEventDefault handler.`
+                      );
+                    }
+                    return true;
+                  },
+                }),
+              ]);
+            });
+          }
+        );
+      }
+      invokeLifecycleHandlers({
+        element: this.element,
+        handlers: this.subClass.onConnectedCallbacks,
+        args: [this.element],
+      });
+      this.element.didOnConnected = true;
+      // Be aware that this queue is not in lockstep with didOnConnected, since
+      // didOnConnected will stay true even if the element is disconnected
+      // By contrast, this queue will be reset in disconnectedCallback.
+      this.syncQueues.resolveQueue("connectedCallback", true);
+    }
   }
   adoptedCallback() {
     invokeLifecycleHandlers({
@@ -191,7 +196,7 @@ export default class NucleusInternal {
     });
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
-    this.syncQueues.resetQueue("isConnected");
+    this.syncQueues.resetQueue("connectedCallback");
   }
 
   /* Exposed methods for developers */
@@ -216,6 +221,12 @@ export default class NucleusInternal {
       onPropSetCallbacks: cloneCbStruct(this.onPropSetCallbacks),
       onPropUnsetCallbacks: cloneCbStruct(this.onPropUnsetCallbacks),
       onPropChangedCallbacks: cloneCbStruct(this.onPropChangedCallbacks),
+      onPromiseResolvedCallbacks: cloneCbStruct(
+        this.onPromiseResolvedCallbacks
+      ),
+      onPromiseRejectedCallbacks: cloneCbStruct(
+        this.onPromiseRejectedCallbacks
+      ),
       onDisconnectedCallbacks: cloneCbStruct(this.onDisconnectedCallbacks),
       onBroadcastCallbacks: cloneCbStruct(this.onBroadcastCallbacks),
       onEventCallbacks: cloneCbStruct(this.onEventCallbacks),
@@ -271,6 +282,22 @@ export default class NucleusInternal {
     removePropCallback(this.onPropChangedCallbacks, names as string, fn);
     return this;
   }
+  static onPromiseResolved(names, fn) {
+    pushPropCallback(this.onPromiseResolvedCallbacks, names as string, fn);
+    return this;
+  }
+  static offPromiseResolved(names, fn) {
+    removePropCallback(this.onPromiseResolvedCallbacks, names as string, fn);
+    return this;
+  }
+  static onPromiseRejected(names, fn) {
+    pushPropCallback(this.onPromiseRejectedCallbacks, names as string, fn);
+    return this;
+  }
+  static offPromiseRejected(names, fn) {
+    removePropCallback(this.onPromiseRejectedCallbacks, names as string, fn);
+    return this;
+  }
   static onDisconnected(fn) {
     this.onDisconnectedCallbacks.push(fn);
     return this;
@@ -316,6 +343,8 @@ export default class NucleusInternal {
       ...Object.keys(this.onPropSetCallbacks),
       ...Object.keys(this.onPropUnsetCallbacks),
       ...Object.keys(this.onPropChangedCallbacks),
+      ...Object.keys(this.onPromiseResolvedCallbacks),
+      ...Object.keys(this.onPromiseRejectedCallbacks),
     ];
     Object.values(this.config.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
@@ -358,7 +387,7 @@ export default class NucleusInternal {
           });
         }
         if (propConfig.type === "element") {
-          this.syncQueues.initQueue("element_" + propName);
+          this.syncQueues.initQueue(propName);
         }
       });
     }
@@ -403,11 +432,11 @@ export default class NucleusInternal {
           if (oldVal !== value) {
             if (propConfig.type === "element") {
               if (value !== null) {
-                this.syncQueues.resolveQueue("element_" + name, value);
+                this.syncQueues.resolveQueue(name, value);
                 this.props[name] = value;
               } else {
                 // if removing reference to element, reset queue
-                this.syncQueues.resetQueue("element_" + name);
+                this.syncQueues.resetQueue(name);
                 this.props[name] = value;
               }
             } else if (propConfig.type === "effector") {
@@ -428,31 +457,8 @@ export default class NucleusInternal {
   static setup(config: Config, NucleusElement: typeof NucleusElementType) {
     this.config = buildConfig(config);
     if (import.meta.env.DEV) {
-      const getNonDashedAttrs = Object.values(this.config.props)
-        .map((p) => p.attr)
-        .filter((attr) => attr && !attr.includes("-"));
-      const getDataAndAriaAttrs = Object.values(this.config.props)
-        .map((p) => p.attr)
-        .filter(
-          (attr) =>
-            attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
-        );
-      if (getNonDashedAttrs.length > 0)
-        console.warn(
-          `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
-            this.config.tag
-          }\` has configured these non-dashed attributes: ${getNonDashedAttrs
-            .map((f) => `[${f}]`)
-            .join(", ")}.`
-        );
-      if (getDataAndAriaAttrs.length > 0)
-        console.warn(
-          `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
-            this.config.tag
-          }\` has configured these attributes: ${getDataAndAriaAttrs
-            .map((f) => `[${f}]`)
-            .join(", ")}.`
-        );
+      warnNonDashedAttrs(this);
+      warnDataAndAriaAttrs(this);
     }
     this.onConnectedCallbacks = [];
     this.onConstructedCallbacks = [];
@@ -460,6 +466,8 @@ export default class NucleusInternal {
     this.onPropSetCallbacks = {};
     this.onPropUnsetCallbacks = {};
     this.onPropChangedCallbacks = {};
+    this.onPromiseResolvedCallbacks = {};
+    this.onPromiseRejectedCallbacks = {};
     this.onDisconnectedCallbacks = [];
     this.onBroadcastCallbacks = {};
     this.onEventCallbacks = {};
@@ -480,14 +488,16 @@ export default class NucleusInternal {
       this.triggerOnPropSets(changeData, propConfig);
       this.triggerOnPropUnsets(changeData, propConfig);
     };
-    // if prop is configured with eagerHandlers, trigger prop handlers
-    // immediately after construction, prior to element connection.
-    // If not, check if element is connected and run sync. If not,
-    // queue handlers to run after connection (and .onConnected()).
-    if (this.element.isConnected || propConfig.eagerHandlers) {
+    /*
+      If prop is configured with eagerHandlers, trigger prop handlers
+      immediately after construction, prior to element connection.
+      If not, check if element is connected and run sync. If not,
+      queue handlers to run after connection (and .onConnected()).
+    */
+    if (propConfig.eagerHandlers) {
       exec();
     } else {
-      this.syncQueues.enqueueCallback("isConnected", exec);
+      this.syncQueues.enqueueCallback("connectedCallback", exec);
     }
   }
   private triggerOnPropChangeds(
@@ -572,12 +582,6 @@ export default class NucleusInternal {
     }
   }
 
-  flushEventQueue() {
-    if (this.customEventQueue.length > 0) {
-      this.customEventQueue.forEach((e) => this.element.dispatchEvent(e));
-      this.customEventQueue = [];
-    }
-  }
   reconnectListeners() {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements
