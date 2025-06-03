@@ -189,6 +189,14 @@ export const determineAttrNameFromProp = (
       `Cannot use protected attribute: "${attrVal?.toString()}"`
     );
   }
+  if (import.meta.env.DEV) {
+    const dummyElement = document.createElement("div");
+    if (name in dummyElement) {
+      LOGGER.warn(
+        `Overriding existing attribute "${name}". Hope you know what you're doing!`
+      );
+    }
+  }
   return attrVal;
 };
 
@@ -200,7 +208,7 @@ export const buildPropConfig = (
   if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
   }
-  if (!isDefault && import.meta.env.DEV) {
+  if (import.meta.env.DEV) {
     const dummyElement = document.createElement("div");
     if (name in dummyElement) {
       LOGGER.warn(

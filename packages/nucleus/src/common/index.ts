@@ -341,7 +341,11 @@ export const tc = (t: () => any): any => {
   }
 };
 
-export const createElement = (tagName, props = {}, children: HTMLElement[] = []) => {
+export const createElement = (
+  tagName,
+  props = {},
+  children: HTMLElement[] = []
+) => {
   const element = document.createElement(tagName);
   Object.entries(props).forEach(([key, value]) => {
     if (key === "attributes") {
@@ -416,6 +420,30 @@ export type CancellablePromise<T> = T & {
   cancel: () => boolean;
   isCancelled: boolean;
 };
+// const makePromiseCancellable = <T>(
+//   promise: Promise<T>
+// ): CancellablePromise<T> => {
+//   let isCancelled = false;
+//   const wrappedPromise = new Promise<T>((resolve, reject) => {
+//     promise
+//       .then((value) => {
+//         if (!isCancelled) {
+//           resolve(value);
+//         }
+//       })
+//       .catch((error) => {
+//         if (!isCancelled) {
+//           reject(error);
+//         }
+//       });
+//   });
+//   wrappedPromise.cancel = () => {
+//     isCancelled = true;
+//     return isCancelled;
+//   };
+//   wrappedPromise.isCancelled = isCancelled; // Initial state
+//   return wrappedPromise as CancellablePromise<T>;
+// };
 export function superFetch(url: string, init: RequestInit = {}) {
   const abortController = new AbortController();
   const _resPromise = fetch(url, { ...init, signal: abortController.signal });
