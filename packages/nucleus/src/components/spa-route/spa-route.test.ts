@@ -204,12 +204,12 @@ describe("spa-route / spa-a", () => {
     expect(spaAB.isActive).toBe(true);
     expect(spaABack.isActive).toBe(false);
 
-    // test cancellation
-    // vi.spyOn(spaRouteB, "cancelRequest");
+    // test aborting
+    // vi.spyOn(spaRouteB, "abortRequest");
     // spaAA.dispatchEvent(new Event("click"));
     // spaAB.dispatchEvent(new Event("click"));
     // spaAA.dispatchEvent(new Event("click"));
-    // expect(spaRouteB.cancelRequest).toHaveBeenCalled();
+    // expect(spaRouteB.abortRequest).toHaveBeenCalled();
   });
 });
 

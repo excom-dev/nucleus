@@ -7,15 +7,15 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
   const tagName = nElementClass.config.tag;
   nElementClass
     .onConstructed((element) => ({
-      cancelRequest: () => [
+      abortRequest: () => [
         {
           // these properties are the necessary ones for every
-          // use case of cancelling a request. Cannot put other
+          // use case of abortling a request. Cannot put other
           // state props like `isSuccess` in here, since those
-          // depend on the use case. E.g. cancelling a req
+          // depend on the use case. E.g. abortling a req
           // when making a new one should not see `isLoading`
           // turned off, but disconnecting the element should.
-          returns: element.fetchPromise?.cancel?.() || false,
+          returns: element.fetchPromise?.abort?.() || false,
           fetchPromise: null,
         },
       ],
@@ -25,7 +25,7 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
       ({ target, detail }) =>
         detail.length === 2 && [
           target.fetchPromise
-            ? { cancelRequest: [], emit: [`${tagName}-cancelled`] }
+            ? { abortRequest: [], emit: [`${tagName}-aborted`] }
             : {},
           {
             fetchPromise: superFetch(detail[0], {
@@ -41,7 +41,7 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
         ]
     )
     .onDisconnected(() => ({
-      cancelRequest: [],
+      abortRequest: [],
       isLoading: false,
       isSuccess: false,
       isError: false,

@@ -11,12 +11,13 @@ export const wrapTemplateElement = <T>(_elementClass: T): T => {
         replaceNonTemplateChildren(element, children);
         return children?.length ? { emit: ["quark-render"] } : {};
       },
-      cancelRequest: () => ({
-        returns: element.templatePromise?.cancel?.() || false,
+      abortRequest: () => ({
+        returns: element.templatePromise?.abort?.() || false,
+        templatePromise: null,
       }),
     }))
     .onDisconnected(() => ({
-      cancelRequest: [],
+      abortRequest: [],
     }))
     .onPropSet("isLoading", async (element) => {
       const { templateRef, routeHref, activeUrl, children } = element;

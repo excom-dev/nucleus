@@ -15,7 +15,7 @@ export const ProviderFetch = wrapFetchElement(
       fetchCacheControl: "string",
       fetchRedirect: "string",
       fetchCredentials: "string",
-      cancelRequest: "effector",
+      abortRequest: "effector",
       isPaused: "boolean",
 
       // exposed state

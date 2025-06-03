@@ -32,7 +32,7 @@ export const SpaRoute = wrapTemplateElement(
       router: "object",
       transitionManager: "object",
       renderChildren: "effector",
-      cancelRequest: "effector",
+      abortRequest: "effector",
     },
   })
 )
@@ -181,7 +181,9 @@ function inactiveCb(el) {
     );
   }
   if (el.templatePromise) {
-    el.cancelRequest();
+    return {
+      abortRequest: [],
+    };
   } else {
     return {
       isSuccess: false,

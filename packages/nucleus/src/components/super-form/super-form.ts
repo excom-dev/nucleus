@@ -15,7 +15,7 @@ export const SuperForm = Nucleus({
     fetchCacheControl: "string",
     fetchRedirect: "string",
     fetchCredentials: "string",
-    cancelRequest: "effector",
+    abortRequest: "effector",
 
     // exposed state
     isLoading: "boolean",
