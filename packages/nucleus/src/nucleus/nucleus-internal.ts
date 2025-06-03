@@ -399,14 +399,17 @@ export default class NucleusInternal {
     })
   ) {
     if (propConfig) {
-      // this is a half-perf optimization
-      // if the attr is in observedAttributes, we store
-      // it in props object (in attributeChangedCallback)
-      // and can therefore pull the value directly from there
-      // If it's not, we parse it from the attribute
-      // TODO determine if it's faster to have all attrs notify
-      // and read them all from props
       if (this.props.hasOwnProperty(name) || !propConfig.attr) {
+        /*
+          This first condidtion is used by all props and some attrs.
+          In the case of attrs, this is a half-perf optimization.
+          If the attr is in observedAttributes, we store
+          it in props object (in attributeChangedCallback)
+          and can therefore pull the value directly from there
+          If it's not, we call getAttribute() and parse it.
+          TODO determine if it's faster to have all attrs notify
+          and read them all from props
+        */
         return this.props[name];
       } else {
         const attrName = propConfig.attr as string;
