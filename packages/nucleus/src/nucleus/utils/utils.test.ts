@@ -54,19 +54,19 @@ describe("utils", () => {
     expect(utils.isBuiltInElement(el2)).to.be.false;
   });
   it("getLifecycleHandlers", () => {
-    const mockEl = { onEventDefaultCallbacks: [() => {}] };
+    const mockEl = { eventDefaultCallbacks: [() => {}] };
     const result = utils.getLifecycleHandlers(
       mockEl,
-      "onEventDefaultCallbacks"
+      "eventDefaultCallbacks"
     );
-    expect(result).to.equal(mockEl.onEventDefaultCallbacks);
+    expect(result).to.equal(mockEl.eventDefaultCallbacks);
   });
 
   // it("pushPropCallback", () => {
-  //   const mockEl = { onEventDefaultCallbacks: [] };
+  //   const mockEl = { eventDefaultCallbacks: [] };
   //   const mockFn = () => {};
-  //   utils.pushPropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
-  //   expect(mockEl.onEventDefaultCallbacks).to.deep.equal([mockFn]);
+  //   utils.pushPropCallback(mockEl, "eventDefaultCallbacks", mockFn);
+  //   expect(mockEl.eventDefaultCallbacks).to.deep.equal([mockFn]);
   // });
 
   // it("splicePropCallback", () => {
@@ -78,9 +78,9 @@ describe("utils", () => {
 
   // it("removePropCallback", () => {
   //   const mockFn = () => {};
-  //   const mockEl = { onEventDefaultCallbacks: [mockFn] };
-  //   utils.removePropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
-  //   expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
+  //   const mockEl = { eventDefaultCallbacks: [mockFn] };
+  //   utils.removePropCallback(mockEl, "eventDefaultCallbacks", mockFn);
+  //   expect(mockEl.eventDefaultCallbacks).to.deep.equal([]);
   // });
 
   it("cloneCbStruct", () => {

@@ -177,18 +177,18 @@ export const Nucleus = <
       [NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
-    static onConstructedCallbacks: typeof NucleusInternal.onConstructedCallbacks;
-    static onAdoptedCallbacks: typeof NucleusInternal.onAdoptedCallbacks;
-    static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
-    static onPropSetCallbacks: typeof NucleusInternal.onPropSetCallbacks;
-    static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
-    static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
-    static onPromiseResolvedCallbacks: typeof NucleusInternal.onPromiseResolvedCallbacks;
-    static onPromiseRejectedCallbacks: typeof NucleusInternal.onPromiseRejectedCallbacks;
-    static onBroadcastCallbacks: typeof NucleusInternal.onBroadcastCallbacks;
-    static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
-    static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
+    static connectedCallbacks: typeof NucleusInternal.connectedCallbacks;
+    static constructedCallbacks: typeof NucleusInternal.constructedCallbacks;
+    static adoptedCallbacks: typeof NucleusInternal.adoptedCallbacks;
+    static disconnectedCallbacks: typeof NucleusInternal.disconnectedCallbacks;
+    static propSetCallbacks: typeof NucleusInternal.propSetCallbacks;
+    static propUnsetCallbacks: typeof NucleusInternal.propUnsetCallbacks;
+    static propChangedCallbacks: typeof NucleusInternal.propChangedCallbacks;
+    static promiseResolvedCallbacks: typeof NucleusInternal.promiseResolvedCallbacks;
+    static promiseRejectedCallbacks: typeof NucleusInternal.promiseRejectedCallbacks;
+    static broadcastCallbacks: typeof NucleusInternal.broadcastCallbacks;
+    static eventCallbacks: typeof NucleusInternal.eventCallbacks;
+    static eventDefaultCallbacks: typeof NucleusInternal.eventDefaultCallbacks;
     static define: typeof NInternal.define;
     static getPropsConfig: () => Array<OptsPropConfig | BuiltPropConfig>;
     static getPropConfig: (

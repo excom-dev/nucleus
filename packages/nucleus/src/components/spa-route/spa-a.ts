@@ -24,7 +24,7 @@ export const SpaA = EventTrigger.extend({
     triggerCallback: "effector",
   },
 });
-SpaA.offConstructed(EventTrigger.onConstructedCallbacks[0]);
+SpaA.offConstructed(EventTrigger.constructedCallbacks[0]);
 SpaA
   // @ts-ignore
   .onConstructed((element) => ({

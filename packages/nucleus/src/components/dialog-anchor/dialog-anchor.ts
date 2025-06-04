@@ -18,7 +18,7 @@ export const DialogAnchor = EventTrigger.extend({
     triggerCallback: "effector",
   },
 });
-DialogAnchor.offConstructed(EventTrigger.onConstructedCallbacks[0]);
+DialogAnchor.offConstructed(EventTrigger.constructedCallbacks[0]);
 // @ts-ignore
 DialogAnchor.onConstructed((element) => ({
   triggerCallback: () => {
