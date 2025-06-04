@@ -119,19 +119,19 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myString = "foo";
-    expect(onPropChangedCallbacks.myString[0]).toHaveBeenCalledTimes(1);
-    expect(onPropSetCallbacks.myString[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myString[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.myString = "";
-    expect(onPropChangedCallbacks.myString[0]).toHaveBeenCalledTimes(2);
-    expect(onPropSetCallbacks.myString[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myString[0]).toHaveBeenCalledTimes(1);
+    expect(onPropChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
     // test unsetting
     testElement.myString = null;
-    expect(onPropChangedCallbacks.myString[0]).toHaveBeenCalledTimes(3);
-    expect(onPropSetCallbacks.myString[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myString[0]).toHaveBeenCalledTimes(2);
+    expect(onPropChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(3);
+    expect(onPropSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(2);
   });
 
   it("calls correct boolean prop callbacks", async () => {
@@ -142,14 +142,14 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myBoolean = true;
-    expect(onPropChangedCallbacks.myBoolean[0]).toHaveBeenCalledTimes(1);
-    expect(onPropSetCallbacks.myBoolean[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myBoolean[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.myBoolean = false;
-    expect(onPropChangedCallbacks.myBoolean[0]).toHaveBeenCalledTimes(2);
-    expect(onPropSetCallbacks.myBoolean[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myBoolean[0]).toHaveBeenCalledTimes(1);
+    expect(onPropChangedCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
   });
 
   it("calls correct number prop callbacks", async () => {
@@ -160,19 +160,19 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myNumber = 1;
-    expect(onPropChangedCallbacks.myNumber[0]).toHaveBeenCalledTimes(1);
-    expect(onPropSetCallbacks.myNumber[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myNumber[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // with other truthy value
     testElement.myNumber = 0;
-    expect(onPropChangedCallbacks.myNumber[0]).toHaveBeenCalledTimes(2);
-    expect(onPropSetCallbacks.myNumber[0]).toHaveBeenCalledTimes(2);
-    expect(onPropUnsetCallbacks.myNumber[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // test unsetting
     testElement.myNumber = null;
-    expect(onPropChangedCallbacks.myNumber[0]).toHaveBeenCalledTimes(3);
-    expect(onPropSetCallbacks.myNumber[0]).toHaveBeenCalledTimes(2);
-    expect(onPropUnsetCallbacks.myNumber[0]).toHaveBeenCalledTimes(1);
+    expect(onPropChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(3);
+    expect(onPropSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
   });
 
   it("calls correct tokens prop callbacks", async () => {
@@ -183,14 +183,14 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myTokens = ["foo", "bar"];
-    expect(onPropChangedCallbacks.myTokens[0]).toHaveBeenCalledTimes(1);
-    expect(onPropSetCallbacks.myTokens[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.myTokens[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // test empty
     testElement.myTokens = [];
-    expect(onPropChangedCallbacks.myTokens[0]).toHaveBeenCalledTimes(2);
-    expect(onPropSetCallbacks.myTokens[0]).toHaveBeenCalledTimes(2);
-    expect(onPropUnsetCallbacks.myTokens[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(0);
   });
 
   it("calls correct element prop callbacks and queues element mutations if not resolved yet", async () => {
@@ -211,14 +211,14 @@ describe("Nucleus: test-element", () => {
     expect(testElement.pTag.autofocus).toBe(true);
 
     // test setting
-    expect(onPropChangedCallbacks.pTag[0]).toHaveBeenCalledTimes(1);
-    expect(onPropSetCallbacks.pTag[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.pTag[0]).toHaveBeenCalledTimes(0);
+    expect(onPropChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.pTag = null;
-    expect(onPropChangedCallbacks.pTag[0]).toHaveBeenCalledTimes(2);
-    expect(onPropSetCallbacks.pTag[0]).toHaveBeenCalledTimes(1);
-    expect(onPropUnsetCallbacks.pTag[0]).toHaveBeenCalledTimes(1);
+    expect(onPropChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(onPropSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(onPropUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
   });
 
   afterAll(() => {
@@ -257,12 +257,12 @@ describe("Nucleus", () => {
     // myString handler should not have fired before connection
     testElement.myString = "asdf";
     expect(
-      testElement._n_.subClass.onPropChangedCallbacks.myString[0]
+      testElement._n_.subClass.onPropChangedCallbacks.myString[0]._effectorSrc
     ).toHaveBeenCalledTimes(0);
     // myNumber handler should have fired before connection
     testElement.myNumber = 42;
     expect(
-      testElement._n_.subClass.onPropChangedCallbacks.myNumber[0]
+      testElement._n_.subClass.onPropChangedCallbacks.myNumber[0]._effectorSrc
     ).toHaveBeenCalledTimes(1);
 
     // connect element

@@ -77,7 +77,7 @@ export default class NucleusInternal {
     // at runtime to check for promise returned from handlers here, so
     // better just to type-check it.
     this.subClass.onConstructedCallbacks.forEach((handler) => {
-      effector(handler).call(this.element);
+      handler.call(this.element);
     });
     if (this.element.isConnected) {
       /* 
@@ -109,53 +109,37 @@ export default class NucleusInternal {
           this.setConfiguredRenderRoot();
           Object.entries(this.subClass.onBroadcastCallbacks).forEach(
             ([channelName, handlers]) => {
-              handlers.forEach((fn) => {
+              handlers.forEach((handler) => {
                 CommonElement.addBroadcastListener.apply(this.element, [
                   channelName,
-                  effector(fn).bind(this.element),
+                  handler.bind(this.element),
                 ]);
               });
             }
           );
           Object.entries(this.subClass.onEventCallbacks).forEach(
             ([eventName, handlers]) => {
-              handlers.forEach((fn) => {
+              handlers.forEach((handler) => {
                 CommonElement.addListener.apply(this.element, [
                   eventName,
-                  effector(fn, {
-                    omitElementArg: true,
-                  }).bind(this.element),
+                  handler.bind(this.element),
                 ]);
               });
             }
           );
           Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
             ([eventName, handlers]) => {
-              handlers.forEach((fn) => {
+              handlers.forEach((handler) => {
                 CommonElement.addListener.apply(this.element, [
                   eventName,
-                  effector(fn, {
-                    omitElementArg: true,
-                    processAfterSyncHandlers: true,
-                    preValidator: ([e]: [Event]) =>
-                      this.element === e.target && !e.defaultPrevented,
-                    postValidator: (mutation, [e]: [Event]) => {
-                      const propName = e.type;
-                      if (propName === mutation?.emit?.[0]) {
-                        throw new NucleusError(
-                          `Cannot emit event in its own onEventDefault handler.`
-                        );
-                      }
-                      return true;
-                    },
-                  }).bind(this.element),
+                  handler.bind(this.element),
                 ]);
               });
             }
           );
         }
         this.subClass.onConnectedCallbacks.forEach((handler) =>
-          effector(handler).call(this.element)
+          handler.call(this.element)
         );
         this.element.didOnConnected = true;
         // Be aware that this queue is not in lockstep with didOnConnected, since
@@ -166,7 +150,7 @@ export default class NucleusInternal {
   }
   adoptedCallback() {
     this.subClass.onAdoptedCallbacks.forEach((handler) =>
-      effector(handler).call(this.element)
+      handler.call(this.element)
     );
     this.element.didOnAdopted = true;
   }
@@ -189,7 +173,7 @@ export default class NucleusInternal {
   }
   disconnectedCallback() {
     this.subClass.onDisconnectedCallbacks.forEach((handler) =>
-      effector(handler).call(this.element)
+      handler.call(this.element)
     );
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
@@ -238,16 +222,6 @@ export default class NucleusInternal {
     }
     return this;
   }
-  static rNested(
-    obj: KeyedLifecyleCallbacks,
-    _propNames: string | string[],
-    fn: AnyFunction
-  ) {
-    (Array.isArray(_propNames) ? _propNames : [_propNames]).forEach((name) =>
-      this.registerLifecycle(obj, name, fn)
-    );
-    return this;
-  }
   static unregisterLifecycle(obj, name, fn) {
     if (!obj[name]) obj[name] = [];
     const arr = obj[name];
@@ -255,87 +229,207 @@ export default class NucleusInternal {
     obj[name] = arr.filter((cb) => cb !== fn && cb._effectorSrc !== fn);
     return this;
   }
-  static uNested(
-    obj: KeyedLifecyleCallbacks,
-    _name: string | string[],
-    fn: AnyFunction
-  ) {
-    (Array.isArray(_name) ? _name : [_name]).forEach((name) =>
-      this.unregisterLifecycle(obj, name, fn)
-    );
+  static eachVal(_propNames: string | string[], fn: AnyFunction) {
+    (Array.isArray(_propNames) ? _propNames : [_propNames]).forEach(fn);
     return this;
   }
   static onConstructed(fn) {
-    return this.registerLifecycle(this, "onConstructedCallbacks", fn);
+    return this.registerLifecycle(this, "onConstructedCallbacks", effector(fn));
   }
   static offConstructed(fn) {
     return this.unregisterLifecycle(this, "onConstructedCallbacks", fn);
   }
   static onConnected(fn) {
-    return this.registerLifecycle(this, "onConnectedCallbacks", fn);
+    return this.registerLifecycle(this, "onConnectedCallbacks", effector(fn));
   }
   static offConnected(fn) {
     return this.unregisterLifecycle(this, "onConnectedCallbacks", fn);
   }
   static onAdopted(fn) {
-    return this.registerLifecycle(this, "onAdoptedCallbacks", fn);
+    return this.registerLifecycle(this, "onAdoptedCallbacks", effector(fn));
   }
   static offAdopted(fn) {
     return this.unregisterLifecycle(this, "onAdoptedCallbacks", fn);
   }
   static onDisconnected(fn) {
-    return this.registerLifecycle(this, "onDisconnectedCallbacks", fn);
+    return this.registerLifecycle(
+      this,
+      "onDisconnectedCallbacks",
+      effector(fn)
+    );
   }
   static offDisconnected(fn) {
     return this.unregisterLifecycle(this, "onDisconnectedCallbacks", fn);
   }
   static onPropSet(names, fn) {
-    return this.rNested(this.onPropSetCallbacks, names, fn);
+    return this.eachVal(names, (name) => {
+      const propConfig = this.getPropConfig({ prop: name });
+      this.registerLifecycle(
+        this.onPropSetCallbacks,
+        name,
+        effector(fn, {
+          preValidator: ([_, changeData]: [any, PropChangedData]) =>
+            propIsTruthy(changeData.newValue, propConfig!.type),
+          postValidator: (_, mutation) => {
+            // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
+            if (
+              mutation[name] &&
+              !isChildPartialState(mutation[name], propConfig!)
+            ) {
+              throw new NucleusError(
+                `Cannot set prop ${name} in its own onPropSet handler.`
+              );
+            }
+            return true;
+          },
+        })
+      );
+    });
   }
   static offPropSet(names, fn) {
-    return this.uNested(this.onPropSetCallbacks, names, fn);
+    return this.eachVal(names, (propName) =>
+      this.unregisterLifecycle(this.onPropSetCallbacks, propName, fn)
+    );
   }
   static onPropUnset(names, fn) {
-    return this.rNested(this.onPropUnsetCallbacks, names, fn);
+    return this.eachVal(names, (name) => {
+      const propConfig = this.getPropConfig({ prop: name });
+      this.registerLifecycle(
+        this.onPropUnsetCallbacks,
+        name,
+        effector(fn, {
+          preValidator: ([_, changeData]: [any, PropChangedData]) =>
+            !propIsTruthy(changeData.newValue, propConfig!.type),
+          postValidator: (_, mutation) => {
+            if (
+              name in mutation &&
+              !mutation[name] &&
+              !isChildPartialState(mutation[name], propConfig!)
+            ) {
+              throw new NucleusError(
+                `Cannot unset prop ${name} in its own onPropUnset handler.`
+              );
+            }
+            return true;
+          },
+        })
+      );
+    });
   }
   static offPropUnset(names, fn) {
-    return this.uNested(this.onPropUnsetCallbacks, names, fn);
+    return this.eachVal(names, (propName) =>
+      this.unregisterLifecycle(this.onPropUnsetCallbacks, propName, fn)
+    );
   }
   static onPropChanged(names, fn) {
-    return this.rNested(this.onPropChangedCallbacks, names, fn);
+    return this.eachVal(names, (name) => {
+      const propConfig = this.getPropConfig({ prop: name });
+      this.registerLifecycle(
+        this.onPropChangedCallbacks,
+        name,
+        effector(fn, {
+          postValidator: (_, mutation) => {
+            if (
+              name in mutation &&
+              !isChildPartialState(mutation[name], propConfig!)
+            ) {
+              throw new NucleusError(
+                `Cannot change prop ${name} in its own onPropChanged handler.`
+              );
+            }
+            return true;
+          },
+        })
+      );
+    });
   }
   static offPropChanged(names, fn) {
-    return this.uNested(this.onPropChangedCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onPropChangedCallbacks, name, fn)
+    );
   }
   static onPromiseResolved(names, fn) {
-    return this.rNested(this.onPromiseResolvedCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(
+        this.onPromiseResolvedCallbacks,
+        name,
+        effector(fn)
+      )
+    );
   }
   static offPromiseResolved(names, fn) {
-    return this.uNested(this.onPromiseResolvedCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onPromiseResolvedCallbacks, name, fn)
+    );
   }
   static onPromiseRejected(names, fn) {
-    return this.rNested(this.onPromiseRejectedCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(
+        this.onPromiseRejectedCallbacks,
+        name,
+        effector(fn)
+      )
+    );
   }
   static offPromiseRejected(names, fn) {
-    return this.uNested(this.onPromiseRejectedCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onPromiseRejectedCallbacks, name, fn)
+    );
   }
   static onBroadcast(names, fn) {
-    return this.rNested(this.onBroadcastCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(this.onBroadcastCallbacks, name, effector(fn))
+    );
   }
   static offBroadcast(names, fn) {
-    return this.uNested(this.onBroadcastCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onBroadcastCallbacks, name, fn)
+    );
   }
   static onEvent(names, fn) {
-    return this.rNested(this.onEventCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(
+        this.onEventCallbacks,
+        name,
+        effector(fn, {
+          omitElementArg: true,
+        })
+      )
+    );
   }
   static offEvent(names, fn) {
-    return this.uNested(this.onEventCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onEventCallbacks, name, fn)
+    );
   }
   static onEventDefault(names, fn) {
-    return this.rNested(this.onEventDefaultCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(
+        this.onEventDefaultCallbacks,
+        name,
+        effector(fn, {
+          omitElementArg: true,
+          processAfterSyncHandlers: true,
+          preValidator: ([element, e]) =>
+            element === (e as Event).target && !(e as Event).defaultPrevented,
+          postValidator: ([_, e], mutation) => {
+            if ((e as Event).type === mutation?.emit?.[0]) {
+              throw new NucleusError(
+                `Cannot emit event "${
+                  (e as Event).type
+                }" in its own onEventDefault handler.`
+              );
+            }
+            return true;
+          },
+        })
+      )
+    );
   }
   static offEventDefault(names, fn) {
-    return this.uNested(this.onEventDefaultCallbacks, names, fn);
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.onEventDefaultCallbacks, name, fn)
+    );
   }
   static getPropsConfig() {
     return Object.values(this.config.props);
@@ -500,9 +594,20 @@ export default class NucleusInternal {
   ) {
     const _triggerHandlers = () => {
       const changeData = { name, oldValue, newValue };
-      this.triggerOnPropChangeds(changeData, propConfig);
-      this.triggerOnPropSets(changeData, propConfig);
-      this.triggerOnPropUnsets(changeData, propConfig);
+      [
+        ...getLifecycleHandlers(
+          this.subClass.onPropChangedCallbacks,
+          changeData.name
+        ),
+        ...getLifecycleHandlers(
+          this.subClass.onPropUnsetCallbacks,
+          changeData.name
+        ),
+        ...getLifecycleHandlers(
+          this.subClass.onPropSetCallbacks,
+          changeData.name
+        ),
+      ].forEach((handler) => handler.call(this.element, changeData));
     };
     /*
       If prop is configured with eagerHandlers, trigger prop handlers
@@ -520,85 +625,6 @@ export default class NucleusInternal {
       });
     }
   }
-  private triggerOnPropChangeds(
-    changeData: PropChangedData,
-    propConfig: BuiltPropConfig
-  ) {
-    const propName = changeData.name;
-    getLifecycleHandlers(
-      this.subClass.onPropChangedCallbacks,
-      changeData.name
-    ).forEach((handler) =>
-      effector(handler, {
-        postValidator: (mutation) => {
-          if (
-            propName in mutation &&
-            !isChildPartialState(mutation[propName], propConfig)
-          ) {
-            throw new NucleusError(
-              `Cannot change prop ${propName} in its own onPropChanged handler.`
-            );
-          }
-          return true;
-        },
-      }).call(this.element, changeData)
-    );
-  }
-  private triggerOnPropSets(
-    changeData: PropChangedData,
-    propConfig: BuiltPropConfig
-  ) {
-    if (propIsTruthy(changeData.newValue, propConfig.type)) {
-      const propName = changeData.name;
-      getLifecycleHandlers(
-        this.subClass.onPropSetCallbacks,
-        changeData.name
-      ).forEach((handler) =>
-        effector(handler, {
-          postValidator: (mutation) => {
-            // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
-            if (
-              mutation[propName] &&
-              !isChildPartialState(mutation[propName], propConfig)
-            ) {
-              throw new NucleusError(
-                `Cannot set prop ${propName} in its own onPropSet handler.`
-              );
-            }
-            return true;
-          },
-        }).call(this.element, changeData)
-      );
-    }
-  }
-  private triggerOnPropUnsets(
-    changeData: PropChangedData,
-    propConfig: BuiltPropConfig
-  ) {
-    if (!propIsTruthy(changeData.newValue, propConfig.type)) {
-      const propName = changeData.name;
-      getLifecycleHandlers(
-        this.subClass.onPropUnsetCallbacks,
-        changeData.name
-      ).forEach((handler) =>
-        effector(handler, {
-          postValidator: (mutation) => {
-            if (
-              propName in mutation &&
-              !mutation[propName] &&
-              !isChildPartialState(mutation[propName], propConfig)
-            ) {
-              throw new NucleusError(
-                `Cannot unset prop ${propName} in its own onPropUnset handler.`
-              );
-            }
-            return true;
-          },
-        }).call(this.element, changeData)
-      );
-    }
-  }
-
   reconnectListeners() {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements

@@ -69,7 +69,7 @@ export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
+  PostV extends (args: Parameters<T>, s: BaseState<El>) => boolean
 >(
   functionToWrap: T,
   {
@@ -89,13 +89,14 @@ export function effector<
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
     const el: El = this;
     const execEffector = () => {
-      const _args = omitElementArg ? args : [el, ...args];
-      if (!preValidator || preValidator.call(el, _args)) {
+      const fullArgs = [el, ...args];
+      const _args = omitElementArg ? args : fullArgs;
+      if (!preValidator || preValidator.call(el, fullArgs)) {
         const processStateObject = (state) => {
           // if passed validator, check if it returns true
           if (
             state &&
-            (!postValidator || postValidator.call(el, state, _args))
+            (!postValidator || postValidator.call(el, fullArgs, state))
           ) {
             const returnValue = processStateMutation(el, state);
             // return a "meta" object, instructing nucleus what to do with
