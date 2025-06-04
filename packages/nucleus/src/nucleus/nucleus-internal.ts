@@ -203,12 +203,8 @@ export default class NucleusInternal {
       propSetCallbacks: cloneCbStruct(this.propSetCallbacks),
       propUnsetCallbacks: cloneCbStruct(this.propUnsetCallbacks),
       propChangedCallbacks: cloneCbStruct(this.propChangedCallbacks),
-      promiseResolvedCallbacks: cloneCbStruct(
-        this.promiseResolvedCallbacks
-      ),
-      promiseRejectedCallbacks: cloneCbStruct(
-        this.promiseRejectedCallbacks
-      ),
+      promiseResolvedCallbacks: cloneCbStruct(this.promiseResolvedCallbacks),
+      promiseRejectedCallbacks: cloneCbStruct(this.promiseRejectedCallbacks),
       broadcastCallbacks: cloneCbStruct(this.broadcastCallbacks),
       eventCallbacks: cloneCbStruct(this.eventCallbacks),
       eventDefaultCallbacks: cloneCbStruct(this.eventDefaultCallbacks),
@@ -252,11 +248,7 @@ export default class NucleusInternal {
     return this.unregisterLifecycle(this, "adoptedCallbacks", fn);
   }
   static onDisconnected(fn) {
-    return this.registerLifecycle(
-      this,
-      "disconnectedCallbacks",
-      effector(fn)
-    );
+    return this.registerLifecycle(this, "disconnectedCallbacks", effector(fn));
   }
   static offDisconnected(fn) {
     return this.unregisterLifecycle(this, "disconnectedCallbacks", fn);
@@ -350,11 +342,7 @@ export default class NucleusInternal {
   }
   static onPromiseResolved(names, fn) {
     return this.eachVal(names, (name) =>
-      this.registerLifecycle(
-        this.promiseResolvedCallbacks,
-        name,
-        effector(fn)
-      )
+      this.registerLifecycle(this.promiseResolvedCallbacks, name, effector(fn))
     );
   }
   static offPromiseResolved(names, fn) {
@@ -364,11 +352,7 @@ export default class NucleusInternal {
   }
   static onPromiseRejected(names, fn) {
     return this.eachVal(names, (name) =>
-      this.registerLifecycle(
-        this.promiseRejectedCallbacks,
-        name,
-        effector(fn)
-      )
+      this.registerLifecycle(this.promiseRejectedCallbacks, name, effector(fn))
     );
   }
   static offPromiseRejected(names, fn) {
