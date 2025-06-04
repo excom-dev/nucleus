@@ -45,7 +45,7 @@ export const Transition = {
   resolve: null,
   reject: null,
   promise: null,
-  resetQueue() {
+  queueReset() {
     this.resolve = null;
     this.reject = null;
     this.promise = new Promise((resolve, reject) => {
@@ -78,7 +78,7 @@ export const Transition = {
         this.reject(e);
       } finally {
         this.resetSteps();
-        this.resetQueue();
+        this.queueReset();
       }
     }
     return promise;
@@ -86,7 +86,7 @@ export const Transition = {
   // init
   init() {
     this.firstLoad = true;
-    this.resetQueue();
+    this.queueReset();
     this.resetSteps();
   },
 };

@@ -1,10 +1,16 @@
-import { camelToDash, createElement, isNullish } from "../common";
-import { SyncQueues } from "../common/sync-queue";
+import {
+  camelToDash,
+  createElement,
+  isNullish,
+  wrapPromiseAsCancellable,
+} from "../common";
+import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
+  AnyFunction,
   BuiltConfig,
   BuiltPropConfig,
   Config,
@@ -20,7 +26,6 @@ import {
   cloneCbStruct,
   effector,
   getLifecycleHandlers,
-  invokeLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
   propIsTruthy,
@@ -57,7 +62,7 @@ export default class NucleusInternal {
   broadcastListeners: EventListenerArgs[] = [];
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
-  syncQueues = new SyncQueues();
+  queueManager = new QueueManager();
   debug: { state: { trace: string; state: Obj }[] } = { state: [] };
 
   constructor(element: NucleusElementType) {
@@ -74,10 +79,10 @@ export default class NucleusInternal {
     // getting synchronously, the element will break. It's too heavy-handed
     // at runtime to check for promise returned from handlers here, so
     // better just to type-check it.
-    invokeLifecycleHandlers({
-      element: this.element,
-      handlers: this.subClass.onConstructedCallbacks,
-      args: [this.element],
+    this.subClass.onConstructedCallbacks.forEach((handler) => {
+      effector(this.element, handler, {
+        elArg: true,
+      })();
     });
     if (this.element.isConnected) {
       /* 
@@ -99,76 +104,78 @@ export default class NucleusInternal {
   }
 
   connectedCallback() {
-    if (!this.syncQueues.isQueueResolved("connectedCallback")) {
-      // If reconnecting
-      if (this.element.didOnConnected) {
-        this.reconnectListeners();
-      } else {
-        this.setConfiguredRenderRoot();
-        Object.entries(this.subClass.onBroadcastCallbacks).forEach(
-          ([channelName, handlers]) => {
-            handlers.forEach((fn) => {
-              CommonElement.addBroadcastListener.apply(this.element, [
-                channelName,
-                effector(this.element, fn, {
-                  elArg: true,
-                }),
-              ]);
-            });
-          }
+    this.queueManager
+      .getQueue("connectedCallback")
+      .onPending(() => {
+        // If reconnecting
+        if (this.element.didOnConnected) {
+          this.reconnectListeners();
+        } else {
+          this.setConfiguredRenderRoot();
+          Object.entries(this.subClass.onBroadcastCallbacks).forEach(
+            ([channelName, handlers]) => {
+              handlers.forEach((fn) => {
+                CommonElement.addBroadcastListener.apply(this.element, [
+                  channelName,
+                  effector(this.element, fn, {
+                    elArg: true,
+                  }),
+                ]);
+              });
+            }
+          );
+          Object.entries(this.subClass.onEventCallbacks).forEach(
+            ([eventName, handlers]) => {
+              handlers.forEach((fn) => {
+                CommonElement.addListener.apply(this.element, [
+                  eventName,
+                  effector(this.element, fn),
+                ]);
+              });
+            }
+          );
+          Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
+            ([eventName, handlers]) => {
+              handlers.forEach((fn) => {
+                CommonElement.addListener.apply(this.element, [
+                  eventName,
+                  effector(this.element, fn, {
+                    processAfterSyncHandlers: true,
+                    preValidator: ([e]: [Event]) =>
+                      this.element === e.target && !e.defaultPrevented,
+                    postValidator: (mutation, [e]: [Event]) => {
+                      const propName = e.type;
+                      if (propName === mutation?.emit?.[0]) {
+                        throw new NucleusError(
+                          `Cannot emit event in its own onEventDefault handler.`
+                        );
+                      }
+                      return true;
+                    },
+                  }),
+                ]);
+              });
+            }
+          );
+        }
+        this.subClass.onConnectedCallbacks.forEach((handler) =>
+          effector(this.element, handler, {
+            elArg: true,
+          })()
         );
-        Object.entries(this.subClass.onEventCallbacks).forEach(
-          ([eventName, handlers]) => {
-            handlers.forEach((fn) => {
-              CommonElement.addListener.apply(this.element, [
-                eventName,
-                effector(this.element, fn),
-              ]);
-            });
-          }
-        );
-        Object.entries(this.subClass.onEventDefaultCallbacks).forEach(
-          ([eventName, handlers]) => {
-            handlers.forEach((fn) => {
-              CommonElement.addListener.apply(this.element, [
-                eventName,
-                effector(this.element, fn, {
-                  processAfterSyncHandlers: true,
-                  preValidator: ([e]: [Event]) =>
-                    this.element === e.target && !e.defaultPrevented,
-                  postValidator: (mutation, [e]: [Event]) => {
-                    const propName = e.type;
-                    if (propName === mutation?.emit?.[0]) {
-                      throw new NucleusError(
-                        `Cannot emit event in its own onEventDefault handler.`
-                      );
-                    }
-                    return true;
-                  },
-                }),
-              ]);
-            });
-          }
-        );
-      }
-      invokeLifecycleHandlers({
-        element: this.element,
-        handlers: this.subClass.onConnectedCallbacks,
-        args: [this.element],
-      });
-      this.element.didOnConnected = true;
-      // Be aware that this queue is not in lockstep with didOnConnected, since
-      // didOnConnected will stay true even if the element is disconnected
-      // By contrast, this queue will be reset in disconnectedCallback.
-      this.syncQueues.resolveQueue("connectedCallback", true);
-    }
+        this.element.didOnConnected = true;
+        // Be aware that this queue is not in lockstep with didOnConnected, since
+        // didOnConnected will stay true even if the element is disconnected
+        // By contrast, this queue will be reset in disconnectedCallback.
+      })
+      .resolve(true);
   }
   adoptedCallback() {
-    invokeLifecycleHandlers({
-      element: this.element,
-      handlers: this.subClass.onAdoptedCallbacks,
-      args: [this.element],
-    });
+    this.subClass.onAdoptedCallbacks.forEach((handler) =>
+      effector(this.element, handler, {
+        elArg: true,
+      })()
+    );
     this.element.didOnAdopted = true;
   }
   attributeChangedCallback(
@@ -189,14 +196,14 @@ export default class NucleusInternal {
     }
   }
   disconnectedCallback() {
-    invokeLifecycleHandlers({
-      element: this.element,
-      handlers: this.subClass.onDisconnectedCallbacks,
-      args: [this.element],
-    });
+    this.subClass.onDisconnectedCallbacks.forEach((handler) =>
+      effector(this.element, handler, {
+        elArg: true,
+      })()
+    );
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
-    this.syncQueues.resetQueue("connectedCallback");
+    this.queueManager.deleteQueue("connectedCallback");
   }
 
   /* Exposed methods for developers */
@@ -387,7 +394,7 @@ export default class NucleusInternal {
           });
         }
         if (propConfig.type === "element") {
-          this.syncQueues.initQueue(propName);
+          this.queueManager.createQueue(propName);
         }
       });
     }
@@ -434,16 +441,20 @@ export default class NucleusInternal {
             this.props[name] === undefined ? null : this.props[name];
           if (oldVal !== value) {
             if (propConfig.type === "element") {
-              if (value !== null) {
-                this.syncQueues.resolveQueue(name, value);
+              if (value === null) {
                 this.props[name] = value;
+                // if removing reference to element, hard reset the queue
+                this.queueManager.createQueue(name);
               } else {
-                // if removing reference to element, reset queue
-                this.syncQueues.resetQueue(name);
                 this.props[name] = value;
+                this.queueManager.getQueue(name).resolve(value);
               }
+            } else if (propConfig.type === "promise") {
+              this.props[name] = wrapPromiseAsCancellable(
+                value as Promise<unknown>
+              );
             } else if (propConfig.type === "effector") {
-              this.props[name] = effector(this.element, value as () => void);
+              this.props[name] = effector(this.element, value as AnyFunction);
             } else {
               this.props[name] = value;
             }
@@ -485,7 +496,7 @@ export default class NucleusInternal {
     newValue: unknown,
     propConfig: BuiltPropConfig
   ) {
-    const exec = () => {
+    const _triggerHandlers = () => {
       const changeData = { name, oldValue, newValue };
       this.triggerOnPropChangeds(changeData, propConfig);
       this.triggerOnPropSets(changeData, propConfig);
@@ -498,9 +509,13 @@ export default class NucleusInternal {
       queue handlers to run after connection (and .onConnected()).
     */
     if (propConfig.eagerHandlers) {
-      exec();
+      _triggerHandlers();
     } else {
-      this.syncQueues.enqueueCallback("connectedCallback", exec);
+      const queue = this.queueManager.getQueue("connectedCallback");
+      queue.onResolved(() => {
+        _triggerHandlers();
+        queue.offResolved(_triggerHandlers);
+      });
     }
   }
   private triggerOnPropChangeds(
@@ -508,25 +523,25 @@ export default class NucleusInternal {
     propConfig: BuiltPropConfig
   ) {
     const propName = changeData.name;
-    invokeLifecycleHandlers({
-      element: this.element,
-      handlers: getLifecycleHandlers(
-        this.subClass.onPropChangedCallbacks,
-        changeData.name
-      ),
-      args: [this.element, changeData],
-      validator: (mutation) => {
-        if (
-          propName in mutation &&
-          !isChildPartialState(mutation[propName], propConfig)
-        ) {
-          throw new NucleusError(
-            `Cannot change prop ${propName} in its own onPropChanged handler.`
-          );
-        }
-        return true;
-      },
-    });
+    getLifecycleHandlers(
+      this.subClass.onPropChangedCallbacks,
+      changeData.name
+    ).forEach((handler) =>
+      effector(this.element, handler, {
+        elArg: true,
+        postValidator: (mutation) => {
+          if (
+            propName in mutation &&
+            !isChildPartialState(mutation[propName], propConfig)
+          ) {
+            throw new NucleusError(
+              `Cannot change prop ${propName} in its own onPropChanged handler.`
+            );
+          }
+          return true;
+        },
+      })(changeData)
+    );
   }
   private triggerOnPropSets(
     changeData: PropChangedData,
@@ -534,26 +549,26 @@ export default class NucleusInternal {
   ) {
     if (propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
-      invokeLifecycleHandlers({
-        element: this.element,
-        handlers: getLifecycleHandlers(
-          this.subClass.onPropSetCallbacks,
-          changeData.name
-        ),
-        args: [this.element, changeData],
-        validator: (mutation) => {
-          // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
-          if (
-            mutation[propName] &&
-            !isChildPartialState(mutation[propName], propConfig)
-          ) {
-            throw new NucleusError(
-              `Cannot set prop ${propName} in its own onPropSet handler.`
-            );
-          }
-          return true;
-        },
-      });
+      getLifecycleHandlers(
+        this.subClass.onPropSetCallbacks,
+        changeData.name
+      ).forEach((handler) =>
+        effector(this.element, handler, {
+          elArg: true,
+          postValidator: (mutation) => {
+            // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
+            if (
+              mutation[propName] &&
+              !isChildPartialState(mutation[propName], propConfig)
+            ) {
+              throw new NucleusError(
+                `Cannot set prop ${propName} in its own onPropSet handler.`
+              );
+            }
+            return true;
+          },
+        })(changeData)
+      );
     }
   }
   private triggerOnPropUnsets(
@@ -562,26 +577,26 @@ export default class NucleusInternal {
   ) {
     if (!propIsTruthy(changeData.newValue, propConfig.type)) {
       const propName = changeData.name;
-      invokeLifecycleHandlers({
-        element: this.element,
-        handlers: getLifecycleHandlers(
-          this.subClass.onPropUnsetCallbacks,
-          changeData.name
-        ),
-        args: [this.element, changeData],
-        validator: (mutation) => {
-          if (
-            propName in mutation &&
-            !mutation[propName] &&
-            !isChildPartialState(mutation[propName], propConfig)
-          ) {
-            throw new NucleusError(
-              `Cannot unset prop ${propName} in its own onPropUnset handler.`
-            );
-          }
-          return true;
-        },
-      });
+      getLifecycleHandlers(
+        this.subClass.onPropUnsetCallbacks,
+        changeData.name
+      ).forEach((handler) =>
+        effector(this.element, handler, {
+          elArg: true,
+          postValidator: (mutation) => {
+            if (
+              propName in mutation &&
+              !mutation[propName] &&
+              !isChildPartialState(mutation[propName], propConfig)
+            ) {
+              throw new NucleusError(
+                `Cannot unset prop ${propName} in its own onPropUnset handler.`
+              );
+            }
+            return true;
+          },
+        })(changeData)
+      );
     }
   }
 

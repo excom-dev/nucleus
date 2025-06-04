@@ -131,7 +131,7 @@ export interface PropTypeMap {
   tokens: string[];
   array: any[] | null;
   object: Obj | null;
-  promise: Promise<unknown> | null;
+  promise: Promise<any> | null;
   element: HTMLElement | null;
   effector: Effector;
   /* TODO

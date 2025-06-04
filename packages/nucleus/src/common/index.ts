@@ -416,48 +416,53 @@ export const wait = (ms: number = 0) =>
     }, ms);
   });
 
-export type CancellablePromise<T> = T & {
+export interface CancellablePromise<V> extends Promise<V> {
   cancel: () => boolean;
   isCancelled: boolean;
+}
+export const wrapPromiseAsCancellable = <T extends Promise<any>>(
+  promise: T
+) => {
+  type ReturnValue = Awaited<T>;
+  let isCancelled = false;
+  const wrappedPromise = new Promise((resolve, reject) => {
+    promise
+      .then((value) => {
+        if (!isCancelled) {
+          resolve(value);
+        }
+      })
+      .catch((error) => {
+        if (!isCancelled) {
+          reject(error);
+        }
+      });
+  }) as CancellablePromise<ReturnValue>;
+  wrappedPromise.cancel = () => {
+    isCancelled = true;
+    return isCancelled;
+  };
+  wrappedPromise.isCancelled = isCancelled; // Initial state
+  return wrappedPromise;
 };
-// const makePromiseCancellable = <T>(
-//   promise: Promise<T>
-// ): CancellablePromise<T> => {
-//   let isCancelled = false;
-//   const wrappedPromise = new Promise<T>((resolve, reject) => {
-//     promise
-//       .then((value) => {
-//         if (!isCancelled) {
-//           resolve(value);
-//         }
-//       })
-//       .catch((error) => {
-//         if (!isCancelled) {
-//           reject(error);
-//         }
-//       });
-//   });
-//   wrappedPromise.cancel = () => {
-//     isCancelled = true;
-//     return isCancelled;
-//   };
-//   wrappedPromise.isCancelled = isCancelled; // Initial state
-//   return wrappedPromise as CancellablePromise<T>;
-// };
+export interface AbortableFetchPromise<V> extends Promise<V> {
+  abort: () => boolean;
+  isAborted: boolean;
+}
 export function superFetch(url: string, init: RequestInit = {}) {
   const abortController = new AbortController();
   const _resPromise = fetch(url, { ...init, signal: abortController.signal });
-  const resPromise = _resPromise as any as CancellablePromise<
+  const resPromise = _resPromise as any as AbortableFetchPromise<
     typeof _resPromise
   >;
   // TODO monkeypatching bad
-  resPromise.isCancelled = false;
-  resPromise.cancel = () => {
+  resPromise.isAborted = false;
+  resPromise.abort = () => {
     if (abortController.signal.aborted) {
       return false;
     } else {
       abortController.abort();
-      resPromise.isCancelled = true;
+      resPromise.isAborted = true;
       return true;
     }
   };

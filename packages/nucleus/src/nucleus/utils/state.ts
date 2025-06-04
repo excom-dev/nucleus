@@ -20,6 +20,7 @@ export const unwrapValue = (valOrPromise, cb) => {
     return cb(valOrPromise);
   }
 };
+
 const waitSequentially = async (
   fns: Array<AnyFunction | Promise<any>>
 ): Promise<Array<unknown>> => {
@@ -37,65 +38,31 @@ const waitSequentially = async (
   }
   return results;
 };
+
 export const execFns = (
-  fns: Array<AnyFunction | Promise<any>>,
-  opts?: { sequential: boolean }
+  fns: Array<AnyFunction | Promise<any>>
 ): Array<unknown> | Promise<Array<unknown>> => {
   const isSync = fns.every((fn) => !(fn instanceof Promise));
   if (isSync) {
     return fns.map((fn) => (fn instanceof Function ? fn() : undefined));
-  } else if (opts?.sequential) {
-    return waitSequentially(fns);
   } else {
-    return Promise.all(fns.map((fn) => (fn instanceof Promise ? fn : fn())));
+    return waitSequentially(fns);
   }
 };
 
-export const invokeLifecycleHandlers = <CustomElement extends NucleusElement>({
-  element,
-  handlers,
-  args,
-  validator,
-}: {
-  element: CustomElement;
-  handlers: Function[];
-  args: unknown[];
-  validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
-}) => {
-  const processStateObject = (state) => {
-    // if passed validator, check if it returns true
-    if (state && (!validator || validator.call(element, state, args))) {
-      const returnValue = processStateMutation(element, state);
-      // return a "meta" object, instructing nucleus what to do with
-      // the result of each state mutation
-      return {
-        value: returnValue,
-        returnsKeyExists: "returns" in state,
-      };
-    }
-  };
-  const processHandlerReturn = (handlerReturn) =>
-    unwrapValue(
-      execFns(
-        (Array.isArray(handlerReturn) ? handlerReturn : [handlerReturn]).map(
-          (state) => (state instanceof Promise ? state : () => state)
-        ),
-        // returned state objects within a single handler are executed sequentially
-        { sequential: true }
-      ),
-      (r) => r.map(processStateObject)
+const proccessEffectorReturn = (_returnArray) => {
+  // if one `returns` key exists, return its value
+  // if multiple `returns` keys exist, return an array of their values
+  const returnArray = _returnArray?.filter((r) => r?.value !== undefined);
+  if (returnArray?.length > 0) {
+    const numberOfReturnKeys = returnArray.reduce(
+      (acc, { returnsKeyExists }) => acc + (returnsKeyExists ? 1 : 0),
+      0
     );
-
-  return unwrapValue(
-    execFns(
-      handlers.map((handler) => {
-        const r = handler.apply(element, args);
-        return r instanceof Promise ? r : () => r;
-      })
-    ),
-    // multiple handlers are executed in parallel
-    (r) => r.map(processHandlerReturn)
-  );
+    return numberOfReturnKeys > 1
+      ? returnArray.map((r) => r.value)
+      : returnArray[0]?.value;
+  }
 };
 
 export function effector<
@@ -107,61 +74,60 @@ export function effector<
   el: El,
   functionToWrap: T,
   {
-    processAfterSyncHandlers = false,
-    elArg = false,
-    preValidator = undefined,
-    postValidator = undefined,
+    processAfterSyncHandlers,
+    elArg,
+    preValidator,
+    postValidator,
   }: {
     processAfterSyncHandlers?: boolean;
     elArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
-  } = {
-    processAfterSyncHandlers: false,
-    elArg: false,
-    preValidator: undefined,
-    postValidator: undefined,
-  }
+  } = {}
 ) {
   const wrapper = function (
     ...args: Parameters<T>
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
-    const exec = () => {
-      if (!preValidator || preValidator.call(el, args)) {
-        return invokeLifecycleHandlers({
-          element: el,
-          handlers: [functionToWrap],
-          args: elArg ? [el, ...args] : args,
-          validator: postValidator,
-        });
+    const execEffector = () => {
+      const _args = elArg ? [el, ...args] : args;
+      if (!preValidator || preValidator.call(el, _args)) {
+        const processStateObject = (state) => {
+          // if passed validator, check if it returns true
+          if (
+            state &&
+            (!postValidator || postValidator.call(el, state, _args))
+          ) {
+            const returnValue = processStateMutation(el, state);
+            // return a "meta" object, instructing nucleus what to do with
+            // the result of each state mutation
+            return {
+              value: returnValue,
+              returnsKeyExists: "returns" in state,
+            };
+          }
+        };
+
+        return unwrapValue(functionToWrap.apply(el, _args), (handlerReturn) =>
+          unwrapValue(
+            execFns(
+              (Array.isArray(handlerReturn)
+                ? handlerReturn
+                : [handlerReturn]
+              ).map((state) => (state instanceof Promise ? state : () => state))
+            ),
+            (r) => r.map(processStateObject)
+          )
+        );
       } else {
-        return [[]];
+        return [];
       }
     };
 
     return unwrapValue(processAfterSyncHandlers ? wait(0) : undefined, () =>
-      unwrapValue(exec(), (r) =>
-        // we only pass one handler to invokeLifecycleHandlers, so there will only be one item in result array
-        unwrapValue(r[0], (multipleHandlerResults) => {
-          // if one `returns` key exists, return its value
-          // if multiple `returns` keys exist, return an array of their values
-          const handlerResults = multipleHandlerResults?.filter(
-            (r) => r?.value !== undefined
-          );
-          if (handlerResults?.length > 0) {
-            const numberOfReturnKeys = handlerResults.reduce(
-              (acc, { returnsKeyExists }) => acc + (returnsKeyExists ? 1 : 0),
-              0
-            );
-            return numberOfReturnKeys > 1
-              ? handlerResults.map((r) => r.value)
-              : handlerResults[0]?.value;
-          }
-        })
-      )
+      unwrapValue(execEffector(), proccessEffectorReturn)
     );
   };
-  wrapper._effector = true;
+  wrapper._effectorSrc = functionToWrap;
   return wrapper;
 }
 
@@ -283,7 +249,6 @@ export const processStateMutation = <El extends NucleusElement>(
           if (value?.nodeName) {
             // if the element is being set
             element[key] = value;
-            element._n_?.syncQueues?.resolveQueue(key, value);
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
@@ -292,9 +257,13 @@ export const processStateMutation = <El extends NucleusElement>(
             } else {
               // if element doesn't exist yet, queue state mutation
               // against it once promise is resolved
-              element._n_?.syncQueues.enqueueCallback(key, (el) => {
+              const queue = element._n_?.queueManager.getQueue(key);
+              const cb = (el) => {
                 processStateMutation(el as NucleusElement, value, element);
-              });
+                // run this callback only once
+                queue.offResolved(cb);
+              };
+              queue.onResolved(cb);
             }
           } else if (value === null) {
             element[key] = null;

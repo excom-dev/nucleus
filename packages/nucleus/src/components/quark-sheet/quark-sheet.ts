@@ -6,13 +6,15 @@ export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
     srcUrl: "string",
-    defaultModule: "string",
-    fetchedDefaultModule: "object",
-    fetchedSrc: {
+    srcPromise: "promise",
+    srcText: {
       type: "string",
       // is far too lengthy to be an attr
       attr: false,
     },
+    defaultModule: "string",
+    modulePromise: "promise",
+    moduleObject: "object",
     quarkArgs: "object",
     quarkInstance: "object",
     isInline: "boolean",
@@ -22,8 +24,7 @@ export const QuarkSheet = Nucleus({
   },
 })
   .onConnected(
-    ({ srcUrl, textContent }) =>
-      textContent && !srcUrl && { isInline: true }
+    ({ srcUrl, textContent }) => textContent && !srcUrl && { isInline: true }
   )
   .onPropSet(
     ["srcUrl"],
@@ -36,33 +37,33 @@ export const QuarkSheet = Nucleus({
       }
   )
   .onPropSet("isLoading", async ({ srcUrl }) => ({
-    fetchedSrc: await resolveSrcReference(srcUrl),
+    srcPromise: resolveSrcReference(srcUrl),
+  }))
+  // .onPropSet("srcPromise", async ({ srcPromise }) => [{
+  //   cancelPromise: [srcPromise],
+  // }])
+  .onPropSet("srcPromise", async ({ srcPromise }) => ({
+    srcText: await srcPromise as string,
   }))
   .onPropSet("defaultModule", async ({ defaultModule }) => ({
-    fetchedDefaultModule: {
+    moduleObject: {
       ...(await resolveModuleReference(defaultModule)),
     },
   }))
   .onPropSet(
-    [
-      "srcUrl",
-      "fetchedSrc",
-      "defaultModule",
-      "fetchedDefaultModule",
-      "isInline",
-    ],
+    ["srcUrl", "srcText", "defaultModule", "moduleObject", "isInline"],
     (ce) => {
       const {
         srcUrl,
-        fetchedSrc,
+        srcText,
         textContent,
         defaultModule,
-        fetchedDefaultModule,
+        moduleObject,
         isSuccess,
         isInline,
       } = ce;
-      const sheetText = !isInline && srcUrl ? fetchedSrc : textContent;
-      const mod = defaultModule ? fetchedDefaultModule : {};
+      const sheetText = !isInline && srcUrl ? srcText : textContent;
+      const mod = defaultModule ? moduleObject : {};
 
       if (ce.parentElement && sheetText && mod && !isSuccess) {
         return {

@@ -49,7 +49,7 @@ export const PROTECTED_PROP_NAMES = [
   "broadcastListeners",
   "disconnectedBroadcastListeners",
   "props",
-  "syncQueues",
+  "queueManager",
   "debug",
   // CommonElement static properties
   ...Object.keys(CommonElement),

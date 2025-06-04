@@ -27,10 +27,6 @@ type NativeElementFnSignatures<El> = {
     : never;
 };
 
-type NucleusProperties = {
-  style?: Partial<CSSStyleDeclaration>;
-};
-
 interface MetaProps {
   returns?: unknown;
 }
@@ -41,10 +37,7 @@ export type BaseState<El> = CommonElementOtherSignatures<El> &
     // short circuit if the property is never
     [Key in keyof El as El[Key] extends never | HTMLElement
       ? never
-      : Key]?: Key extends keyof NucleusProperties // if native key is handled specially by `processStateMutation()`
-      ? NucleusProperties[Key]
-      : // if the property is a function on the element itself
-      Key extends keyof NativeElementFnSignatures<El>
+      : Key]?: Key extends keyof NativeElementFnSignatures<El> // if the property is a function on the element itself
       ? NativeElementFnSignatures<El>[Key]
       : // all other properties, pull from the element itself
         El[Key];

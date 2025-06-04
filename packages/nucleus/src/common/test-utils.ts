@@ -78,7 +78,7 @@ export const waitForNucleusQueue = (
     rejectionTimeout: 1000,
     rejectionMessage: `Waiting for nucleus promise "${queueName}" on element \`${target.localName}\` timed out after 1s`,
     setterFn: (listener) =>
-      target._n_.syncQueues.enqueueCallback(queueName, val => listener(val)),
+      target._n_.queueManager.getQueue(queueName).onResolved(val => listener(val)),
     cleanupSuccessCb: () => {},
     cleanupErrorCb: () => {},
   });
