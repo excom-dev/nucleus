@@ -78,6 +78,7 @@ export function effector<
       const fullArgs = [el, ..._args];
       const args = omitElementArg ? _args : fullArgs;
       if (!preValidator || preValidator.call(el, fullArgs)) {
+        // if postValidator exists, ensure it returns true
         return unwrapValue(functionToWrap.apply(el, args), (handlerReturn) =>
           unwrapValue(
             execFns(
@@ -89,11 +90,11 @@ export function effector<
             (r) => {
               const returnArray = r
                 .map((state) => {
-                  // if validator exists, check if it returns true
                   if (
                     state &&
                     (!postValidator || postValidator.call(el, fullArgs, state))
                   ) {
+                    // if postValidator exists, ensure it returns true
                     const returnValue = processStateMutation(el, state);
                     // return a "meta" object, instructing nucleus what to do with
                     // the result of each state mutation
