@@ -179,7 +179,7 @@ describe("super-form", () => {
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
-    expect(superForm.data).toEqual(undefined);
+    expect(superForm.data).toEqual(null);
     expect(fetchSpy).toHaveBeenCalledWith(
       "http://localhost:3000/api/submit",
       expect.objectContaining({
@@ -227,7 +227,7 @@ describe("super-form", () => {
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
-    expect(superForm.data).toEqual(undefined);
+    expect(superForm.data).toEqual(null);
     // @ts-ignore
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-error");

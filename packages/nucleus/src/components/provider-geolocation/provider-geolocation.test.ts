@@ -38,10 +38,10 @@ describe("provider-geolocation", () => {
     expect(providerGeolocation.isRequesting).toBe(false);
     expect(providerGeolocation.isSuccess).toBe(false);
     expect(providerGeolocation.isError).toBe(false);
-    expect(providerGeolocation.data).toBeUndefined();
-    expect(providerGeolocation.geoPromise).toBeUndefined();
+    expect(providerGeolocation.data).toBe(null);
+    expect(providerGeolocation.geoPromise).toBe(null);
     providerGeolocation.isPaused = false;
-    expect(providerGeolocation.geoPromise).not.toBe(undefined);
+    expect(providerGeolocation.geoPromise).not.toBe(null);
     expect(providerGeolocation.isRequesting).toBe(true);
 
     await waitForEvent(providerGeolocation, "provider-geolocation-success");

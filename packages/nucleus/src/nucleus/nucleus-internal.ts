@@ -1,9 +1,4 @@
-import {
-  camelToDash,
-  createElement,
-  isNullish,
-  wrapPromiseAsCancellable,
-} from "../common";
+import { camelToDash, createElement, isNullish } from "../common";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
 import { Nucleus } from "./nucleus";
@@ -68,7 +63,7 @@ export default class NucleusInternal {
   }
 
   // Lifecycle methods
-  onceConstructed() {
+  constructedCallback() {
     this.defineProps();
     // TODO: there doesn't seem to be a legitimate use case to return
     // a promise from the .onConstructed() handlers. If one is returned,
@@ -117,26 +112,17 @@ export default class NucleusInternal {
               });
             }
           );
-          Object.entries(this.subClass.eventCallbacks).forEach(
-            ([eventName, handlers]) => {
-              handlers.forEach((handler) => {
-                CommonElement.addListener.apply(this.element, [
-                  eventName,
-                  handler.bind(this.element),
-                ]);
-              });
-            }
-          );
-          Object.entries(this.subClass.eventDefaultCallbacks).forEach(
-            ([eventName, handlers]) => {
-              handlers.forEach((handler) => {
-                CommonElement.addListener.apply(this.element, [
-                  eventName,
-                  handler.bind(this.element),
-                ]);
-              });
-            }
-          );
+          [
+            ...Object.entries(this.subClass.eventCallbacks),
+            ...Object.entries(this.subClass.eventDefaultCallbacks),
+          ].forEach(([eventName, handlers]) => {
+            handlers.forEach((handler) => {
+              CommonElement.addListener.apply(this.element, [
+                eventName,
+                handler,
+              ]);
+            });
+          });
         }
         this.subClass.connectedCallbacks.forEach((handler) =>
           handler.call(this.element)
@@ -443,13 +429,6 @@ export default class NucleusInternal {
       })
       .map((propConfig) => camelToDash(propConfig.attr as string));
   }
-  setAttr(
-    name: string,
-    value: string | null | undefined | unknown,
-    type = this.subClass.getPropConfig({ attr: name })?.type
-  ) {
-    if (type) setAttrFromProp(this.element, name, value, type);
-  }
   defineProps() {
     if (this.subClass.config.props) {
       Object.keys(this.subClass.config.props).forEach((propName) => {
@@ -495,11 +474,11 @@ export default class NucleusInternal {
           TODO determine if it's faster to have all attrs notify
           and read them all from props
         */
-        return this.props[name];
+        return this.props[name] ?? null;
       } else {
         const attrName = propConfig.attr as string;
         const attr = this.element.getAttribute(attrName);
-        return attrToProp(attr, propConfig.type);
+        return attrToProp(attr, propConfig.type) ?? null;
       }
     }
   }
@@ -513,34 +492,28 @@ export default class NucleusInternal {
       const oldVal = this.getProp(name, propConfig);
       if (value !== oldVal) {
         if (attrName) {
-          this.setAttr(attrName, value, propConfig.type);
-        } else {
-          const oldVal =
-            this.props[name] === undefined ? null : this.props[name];
-          if (oldVal !== value) {
-            if (propConfig.type === "element") {
-              if (value === null) {
-                this.props[name] = value;
-                // if removing reference to element, hard reset the queue
-                this.queueManager.createQueue(name);
-              } else {
-                this.props[name] = value;
-                this.queueManager.getQueue(name).resolve(value);
-              }
-            } else if (propConfig.type === "promise") {
-              this.props[name] = wrapPromiseAsCancellable(
-                value as Promise<unknown>
-              );
-            } else if (propConfig.type === "effector") {
-              this.props[name] = effector(value as AnyFunction, {
-                omitElementArg: true,
-              }).bind(this.element);
+          setAttrFromProp(this.element, attrName, value, propConfig.type);
+        } else if (oldVal !== value) {
+          if (["element", "promise"].includes(propConfig.type)) {
+            if (oldVal) {
+              // if replacing/deleting element or promise, cancel old queue
+              this.queueManager.deleteQueue(name);
+            }
+            this.props[name] = value;
+            if (value === null) {
+              this.queueManager.createQueue(name);
             } else {
-              this.props[name] = value;
+              this.queueManager.getQueue(name).resolve(value);
             }
-            if (propConfig.notify) {
-              this.triggerPropCbs?.(name, oldVal, value, propConfig);
-            }
+          } else if (propConfig.type === "effector") {
+            this.props[name] = effector(value as AnyFunction, {
+              omitElementArg: true,
+            }).bind(this.element);
+          } else {
+            this.props[name] = value;
+          }
+          if (propConfig.notify) {
+            this.triggerPropCbs?.(name, oldVal, value, propConfig);
           }
         }
       }

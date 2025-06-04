@@ -50,21 +50,6 @@ export const execFns = (
   }
 };
 
-const proccessEffectorReturn = (_returnArray) => {
-  // if one `returns` key exists, return its value
-  // if multiple `returns` keys exist, return an array of their values
-  const returnArray = _returnArray?.filter((r) => r?.value !== undefined);
-  if (returnArray?.length > 0) {
-    const numberOfReturnKeys = returnArray.reduce(
-      (acc, { returnsKeyExists }) => acc + (returnsKeyExists ? 1 : 0),
-      0
-    );
-    return numberOfReturnKeys > 1
-      ? returnArray.map((r) => r.value)
-      : returnArray[0]?.value;
-  }
-};
-
 export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
@@ -85,30 +70,15 @@ export function effector<
   } = {}
 ) {
   const wrapper = function (
-    ...args: Parameters<T>
+    ..._args: Parameters<T>
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
     const el: El = this;
-    const execEffector = () => {
-      const fullArgs = [el, ...args];
-      const _args = omitElementArg ? args : fullArgs;
-      if (!preValidator || preValidator.call(el, fullArgs)) {
-        const processStateObject = (state) => {
-          // if passed validator, check if it returns true
-          if (
-            state &&
-            (!postValidator || postValidator.call(el, fullArgs, state))
-          ) {
-            const returnValue = processStateMutation(el, state);
-            // return a "meta" object, instructing nucleus what to do with
-            // the result of each state mutation
-            return {
-              value: returnValue,
-              returnsKeyExists: "returns" in state,
-            };
-          }
-        };
 
-        return unwrapValue(functionToWrap.apply(el, _args), (handlerReturn) =>
+    return unwrapValue(processAfterSyncHandlers ? wait(0) : undefined, () => {
+      const fullArgs = [el, ..._args];
+      const args = omitElementArg ? _args : fullArgs;
+      if (!preValidator || preValidator.call(el, fullArgs)) {
+        return unwrapValue(functionToWrap.apply(el, args), (handlerReturn) =>
           unwrapValue(
             execFns(
               (Array.isArray(handlerReturn)
@@ -116,17 +86,34 @@ export function effector<
                 : [handlerReturn]
               ).map((state) => (state instanceof Promise ? state : () => state))
             ),
-            (r) => r.map(processStateObject)
+            (r) => {
+              const returnArray = r
+                .map((state) => {
+                  // if validator exists, check if it returns true
+                  if (
+                    state &&
+                    (!postValidator || postValidator.call(el, fullArgs, state))
+                  ) {
+                    const returnValue = processStateMutation(el, state);
+                    // return a "meta" object, instructing nucleus what to do with
+                    // the result of each state mutation
+                    return {
+                      value: returnValue,
+                      returnsKeyExists: "returns" in state,
+                    };
+                  }
+                })
+                .filter((r) => r?.returnsKeyExists)
+                .reduce((acc, { value }) => [...acc, value], []);
+              // will return undefined for 0, the value for 1, and an array for 2 or more
+              return returnArray.length < 2 ? returnArray[0] : returnArray;
+            }
           )
         );
       } else {
-        return [];
+        return undefined;
       }
-    };
-
-    return unwrapValue(processAfterSyncHandlers ? wait(0) : undefined, () =>
-      unwrapValue(execEffector(), proccessEffectorReturn)
-    );
+    });
   };
   wrapper._effectorSrc = functionToWrap;
   return wrapper;
@@ -231,7 +218,11 @@ export const processStateMutation = <El extends NucleusElement>(
             element[key](...value);
           } else {
             throw new NucleusError(
-              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array. Received: ${JSON.stringify(value)}`
+              `Cannot call function \`${key}\` on ${
+                element.localName
+              } - arguments must be an array. Received: ${JSON.stringify(
+                value
+              )}`
             );
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {

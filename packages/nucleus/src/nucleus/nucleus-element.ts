@@ -14,7 +14,7 @@ export default class NucleusElement extends HTMLElement {
       this.constructor as unknown as typeof NucleusElement
     ).NucleusInternal;
     this._n_ = new NucleusInternal(this);
-    this._n_.onceConstructed();
+    this._n_.constructedCallback();
   }
 
   /* Native lifecycle callbacks */

@@ -204,7 +204,7 @@ describe("Nucleus: test-element", () => {
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
       testElement._n_.subClass;
 
-    expect(testElement.pTag).toBe(undefined);
+    expect(testElement.pTag).toBe(null);
     await waitForNucleusQueue(testElement, "pTag", () => {
       document.body.appendChild(testElement);
     });

@@ -420,31 +420,6 @@ export interface CancellablePromise<V> extends Promise<V> {
   cancel: () => boolean;
   isCancelled: boolean;
 }
-export const wrapPromiseAsCancellable = <T extends Promise<any>>(
-  promise: T
-) => {
-  type ReturnValue = Awaited<T>;
-  let isCancelled = false;
-  const wrappedPromise = new Promise((resolve, reject) => {
-    promise
-      .then((value) => {
-        if (!isCancelled) {
-          resolve(value);
-        }
-      })
-      .catch((error) => {
-        if (!isCancelled) {
-          reject(error);
-        }
-      });
-  }) as CancellablePromise<ReturnValue>;
-  wrappedPromise.cancel = () => {
-    isCancelled = true;
-    return isCancelled;
-  };
-  wrappedPromise.isCancelled = isCancelled; // Initial state
-  return wrappedPromise;
-};
 export interface AbortableFetchPromise<V> extends Promise<V> {
   abort: () => boolean;
   isAborted: boolean;

@@ -194,7 +194,6 @@ export const Nucleus = <
     static getPropConfig: (
       name: string
     ) => OptsPropConfig | BuiltPropConfig | undefined;
-    setAttr: typeof NucleusInternal.prototype.setAttr;
     getProp: typeof NucleusInternal.prototype.getProp;
     setProp: typeof NucleusInternal.prototype.setProp;
   }

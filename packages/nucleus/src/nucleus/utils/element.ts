@@ -13,13 +13,11 @@ import {
 import { NucleusError } from "../nucleus-error";
 import type NucleusInternal from "../nucleus-internal";
 import type {
-  AnyFunction,
   BuiltConfig,
   BuiltPropConfig,
   Config,
   DefaultPropName,
   KeyedLifecyleCallbacks,
-  Obj,
   OptsPropConfig,
   PropTypeKey,
 } from "../types";
