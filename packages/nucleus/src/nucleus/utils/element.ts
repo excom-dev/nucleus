@@ -112,40 +112,6 @@ export const getLifecycleHandlers = (
   return obj[name] ?? [];
 };
 
-export const pushPropCallback = <T extends AnyFunction>(
-  obj: KeyedLifecyleCallbacks,
-  _name: string | string[],
-  fn: T
-) => {
-  const names = Array.isArray(_name) ? _name : [_name];
-  names.forEach((name) => {
-    if (!obj[name]) {
-      obj[name] = [];
-    }
-    obj[name].push(fn);
-  });
-};
-
-export const splicePropCallback = (arr, fn) => {
-  const index = arr.indexOf(fn);
-  if (index !== -1) {
-    arr.splice(index, 1);
-  }
-};
-
-export const removePropCallback = (
-  obj: Obj,
-  _name: string | string[],
-  fn: AnyFunction
-) => {
-  const names = Array.isArray(_name) ? _name : [_name];
-  names.forEach((name) => {
-    if (obj[name]) {
-      splicePropCallback(obj[name], fn);
-    }
-  });
-};
-
 export const cloneCbStruct = <
   T extends Function[],
   R extends Record<string, Function[]>

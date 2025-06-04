@@ -71,16 +71,15 @@ export function effector<
   PreV extends (args: Parameters<T>) => boolean,
   PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
 >(
-  el: El,
   functionToWrap: T,
   {
     processAfterSyncHandlers,
-    elArg,
+    omitElementArg,
     preValidator,
     postValidator,
   }: {
     processAfterSyncHandlers?: boolean;
-    elArg?: boolean;
+    omitElementArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
   } = {}
@@ -88,8 +87,9 @@ export function effector<
   const wrapper = function (
     ...args: Parameters<T>
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
+    const el: El = this;
     const execEffector = () => {
-      const _args = elArg ? [el, ...args] : args;
+      const _args = omitElementArg ? args : [el, ...args];
       if (!preValidator || preValidator.call(el, _args)) {
         const processStateObject = (state) => {
           // if passed validator, check if it returns true
@@ -230,7 +230,7 @@ export const processStateMutation = <El extends NucleusElement>(
             element[key](...value);
           } else {
             throw new NucleusError(
-              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`
+              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array. Received: ${JSON.stringify(value)}`
             );
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {

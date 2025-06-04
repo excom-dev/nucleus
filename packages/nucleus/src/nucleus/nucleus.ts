@@ -155,6 +155,8 @@ export const Nucleus = <
     static offConnected: OffLifecycle;
     static onAdopted: OnLifecycle;
     static offAdopted: OffLifecycle;
+    static onDisconnected: OnLifecycle;
+    static offDisconnected: OffLifecycle;
     static onPropSet: OnPropSet;
     static offPropSet: OffProp;
     static onPropUnset: OnPropUnset;
@@ -165,8 +167,6 @@ export const Nucleus = <
     static offPromiseResolved: OffProp;
     static onPromiseRejected: OnPropSet;
     static offPromiseRejected: OffProp;
-    static onDisconnected: OnLifecycle;
-    static offDisconnected: OffLifecycle;
     static onBroadcast: OnListener<
       [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
     >;
@@ -180,12 +180,12 @@ export const Nucleus = <
     static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
     static onConstructedCallbacks: typeof NucleusInternal.onConstructedCallbacks;
     static onAdoptedCallbacks: typeof NucleusInternal.onAdoptedCallbacks;
+    static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
     static onPropSetCallbacks: typeof NucleusInternal.onPropSetCallbacks;
     static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
     static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
     static onPromiseResolvedCallbacks: typeof NucleusInternal.onPromiseResolvedCallbacks;
     static onPromiseRejectedCallbacks: typeof NucleusInternal.onPromiseRejectedCallbacks;
-    static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
     static onBroadcastCallbacks: typeof NucleusInternal.onBroadcastCallbacks;
     static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
     static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
