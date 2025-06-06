@@ -132,11 +132,13 @@ export const processStateMutation = <El extends NucleusElement>(
         add: [],
         fire: [],
       },
-      elements: [],
+      props: {
+        elements: [],
+        other: [],
+        data: () => {},
+      },
       childStates: [],
       functions: [],
-      props: [],
-      data: () => {},
     };
     Object.entries(props).forEach(([key, value]) => {
       const isArray = Array.isArray(value);
@@ -189,7 +191,7 @@ export const processStateMutation = <El extends NucleusElement>(
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            instructions.props.push(() => Object.assign(element[key], value));
+            instructions.props.other.push(() => Object.assign(element[key], value));
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -202,9 +204,9 @@ export const processStateMutation = <El extends NucleusElement>(
           // recurse if element
           if (value?.nodeName) {
             // if the element is being set
-            instructions.elements.push(() => (element[key] = value));
+            instructions.props.elements.push(() => (element[key] = value));
           } else if (value === null) {
-            instructions.elements.push(() => (element[key] = null));
+            instructions.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
@@ -231,9 +233,9 @@ export const processStateMutation = <El extends NucleusElement>(
             );
           }
         } else if (key === "data") {
-          instructions.data = () => (element[key] = value);
+          instructions.props.data = () => (element[key] = value);
         } else {
-          instructions.props.push(() => (element[key] = value));
+          instructions.props.other.push(() => (element[key] = value));
         }
       }
     });
@@ -244,15 +246,16 @@ export const processStateMutation = <El extends NucleusElement>(
     instructions.events.remove.forEach((fn) => fn());
     instructions.events.add.forEach((fn) => fn());
     // elements should come before childStates
-    instructions.elements.forEach((fn) => fn());
+    instructions.props.elements.forEach((fn) => fn());
     instructions.childStates.forEach((fn) => fn());
-    // functions should likely come after elements
-    // not opinionated yet about functions vs props
+    instructions.props.other.forEach((fn) => fn());
+    // functions should likely come after elements and props
+    // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
+    // may want access to updated elements or props
     instructions.functions.forEach((fn) => fn());
-    instructions.props.forEach((fn) => fn());
     // data should come after props, since provision event will
     // be fired and listeners may expect updated props
-    instructions.data();
+    instructions.props.data();
     // fire events last, indicating that everything is done
     instructions.events.fire.forEach((fn) => fn());
   }
