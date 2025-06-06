@@ -191,7 +191,9 @@ export const processStateMutation = <El extends NucleusElement>(
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            instructions.props.other.push(() => Object.assign(element[key], value));
+            instructions.props.other.push(() =>
+              Object.assign(element[key], value)
+            );
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -209,24 +211,16 @@ export const processStateMutation = <El extends NucleusElement>(
             instructions.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
-            if (element[key]?.nodeName) {
-              // if element exists
-              instructions.childStates.push(() =>
-                processStateMutation(element[key], value, element)
-              );
-            } else {
-              // if element doesn't exist yet, queue state mutation
-              // against it once promise is resolved
-              instructions.childStates.push(() => {
-                const queue = element._n_?.queueManager.getQueue(key);
-                const cb = (el) => {
-                  processStateMutation(el as NucleusElement, value, element);
-                  // run this callback only once
-                  queue.offResolved(cb);
-                };
-                queue.onResolved(cb);
-              });
-            }
+            // regardless if el exists, queue state mutation
+            instructions.childStates.push(() => {
+              const queue = element._n_?.queueManager.getQueue(key);
+              const cb = (el) => {
+                processStateMutation(el as NucleusElement, value, element);
+                // run this callback only once
+                queue.offResolved(cb);
+              };
+              queue.onResolved(cb);
+            });
           } else {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} - value must be an element or an object.`
@@ -239,7 +233,7 @@ export const processStateMutation = <El extends NucleusElement>(
         }
       }
     });
-    
+
     // This is the sequence in which the state instructions will be applied
     instructions.returns();
     // remove should come before add
