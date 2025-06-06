@@ -3,14 +3,14 @@ type QueueState = "pending" | "cancelled" | "resolved" | "rejected";
 type Fn = (...args: any[]) => any;
 
 export class Queue {
-  name: QueueName;
+  name?: QueueName;
   initValue: unknown;
   value: unknown;
   state: QueueState;
   callbacks: { [key in QueueState]: Array<Fn> };
 
-  constructor({ name }: { name: QueueName }) {
-    this.name = name;
+  constructor(opts?: { name: QueueName }) {
+    this.name = opts?.name;
     this.callbacks = {
       pending: [],
       cancelled: [],

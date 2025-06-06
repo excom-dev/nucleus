@@ -89,41 +89,6 @@ describe("utils", () => {
     expect(result).to.deep.equal(mockStruct);
   });
 
-  it("execFns", async () => {
-    let returnedResults: number[] = [];
-    const push = (value) => {
-      returnedResults.push(value);
-      return value;
-    };
-    const asyncFns = await utils.execFns(
-      [
-        () => push(1),
-        () => push(2),
-        waitForValue(3).then((v) => push(v)),
-        () => push(4),
-        waitForValue(5).then((v) => push(v)),
-      ]
-    );
-    expect(asyncFns).to.deep.equal([1, 2, 3, 4, 5]);
-    expect(returnedResults).to.deep.equal([1, 2, 3, 4, 5]);
-
-    returnedResults = [];
-    const syncFns = utils.execFns(
-      [() => push(1), () => push(2), () => push(3)]
-    );
-    expect(syncFns).to.deep.equal([1, 2, 3]);
-    expect(returnedResults).to.deep.equal([1, 2, 3]);
-
-    returnedResults = [];
-    const syncFnsRunAsync = utils.execFns([
-      () => push(1),
-      () => push(2),
-      () => push(3),
-    ]);
-    expect(syncFnsRunAsync).to.deep.equal([1, 2, 3]);
-    expect(returnedResults).to.deep.equal([1, 2, 3]);
-  });
-
   it("effector", async () => {
     const div = document.createElement("div");
     // @ts-ignore - TODO - change effector type to take any element, because it does...

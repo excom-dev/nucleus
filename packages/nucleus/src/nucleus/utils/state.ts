@@ -5,7 +5,6 @@ import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
   AllowFalsyState,
-  AnyFunction,
   BaseState,
   BuiltPropConfig,
   Effector,
@@ -13,7 +12,7 @@ import type {
   ReturnState,
 } from "../types";
 
-export const unwrapValue = (valOrPromise, cb) => {
+export const execWhenReady = (valOrPromise, cb) => {
   if (valOrPromise instanceof Promise) {
     return valOrPromise.then((a) => cb(a));
   } else {
@@ -21,32 +20,16 @@ export const unwrapValue = (valOrPromise, cb) => {
   }
 };
 
-const waitSequentially = async (
-  fns: Array<AnyFunction | Promise<any>>
-): Promise<Array<unknown>> => {
-  const results: Array<AnyFunction | Promise<any>> = [];
-  for (const fn of fns) {
-    if (fn instanceof Promise) {
-      results.push(await fn);
-    } else if (typeof fn === "function") {
-      results.push(fn());
-    } else {
-      throw new NucleusError(
-        `Invalid function or promise in execInOrder: ${fn}`
-      );
-    }
-  }
-  return results;
-};
-
-export const execFns = (
-  fns: Array<AnyFunction | Promise<any>>
+const toArray = (val) => (Array.isArray(val) ? val : [val]);
+export const parallelize = (
+  _values: unknown | Array<unknown | Promise<unknown>>
 ): Array<unknown> | Promise<Array<unknown>> => {
-  const isSync = fns.every((fn) => !(fn instanceof Promise));
+  const values = toArray(_values);
+  const isSync = values.every((val) => !(val instanceof Promise));
   if (isSync) {
-    return fns.map((fn) => (fn instanceof Function ? fn() : undefined));
+    return values;
   } else {
-    return waitSequentially(fns);
+    return Promise.all(values);
   }
 };
 
@@ -74,42 +57,37 @@ export function effector<
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
     const el: El = this;
 
-    return unwrapValue(processAfterSyncHandlers ? wait(0) : undefined, () => {
+    return execWhenReady(processAfterSyncHandlers ? wait(0) : undefined, () => {
       const fullArgs = [el, ..._args];
       const args = omitElementArg ? _args : fullArgs;
       if (!preValidator || preValidator.call(el, fullArgs)) {
-        // if postValidator exists, ensure it returns true
-        return unwrapValue(functionToWrap.apply(el, args), (handlerReturn) =>
-          unwrapValue(
-            execFns(
-              (Array.isArray(handlerReturn)
-                ? handlerReturn
-                : [handlerReturn]
-              ).map((state) => (state instanceof Promise ? state : () => state))
-            ),
-            (r) => {
-              const returnArray = r
-                .map((state) => {
-                  if (
-                    state &&
-                    (!postValidator || postValidator.call(el, fullArgs, state))
-                  ) {
-                    // if postValidator exists, ensure it returns true
-                    const returnValue = processStateMutation(el, state);
-                    // return a "meta" object, instructing nucleus what to do with
-                    // the result of each state mutation
-                    return {
-                      value: returnValue,
-                      returnsKeyExists: "returns" in state,
-                    };
-                  }
-                })
-                .filter((r) => r?.returnsKeyExists)
-                .reduce((acc, { value }) => [...acc, value], []);
-              // will return undefined for 0, the value for 1, and an array for 2 or more
-              return returnArray.length < 2 ? returnArray[0] : returnArray;
-            }
-          )
+        // if preValidator exists, ensure it returns true
+        return execWhenReady(functionToWrap.apply(el, args), (fnReturnValue) =>
+          execWhenReady(parallelize(fnReturnValue), (possibleState) => {
+            const returnedValues = possibleState
+              .map((possibleState) => {
+                if (
+                  possibleState &&
+                  (!postValidator ||
+                    postValidator.call(el, fullArgs, possibleState))
+                ) {
+                  // if postValidator exists, ensure it returns true
+                  const returnValue = processStateMutation(el, possibleState);
+                  // return a "meta" object, instructing nucleus what to do with
+                  // the result of each state mutation
+                  return {
+                    value: returnValue,
+                    returnsKeyExists: "returns" in possibleState,
+                  };
+                }
+              })
+              .filter((r) => r?.returnsKeyExists)
+              .reduce((acc, { value }) => [...acc, value], []);
+            // will return undefined for 0, the value for 1, and an array for 2 or more
+            return returnedValues.length < 2
+              ? returnedValues[0]
+              : returnedValues;
+          })
         );
       } else {
         return undefined;
@@ -271,7 +249,5 @@ export const processStateMutation = <El extends NucleusElement>(
       }
     });
   }
-  if (returnValue !== undefined) {
-    return returnValue;
-  }
+  return returnValue;
 };
