@@ -1,10 +1,10 @@
 import { isPojo, tc, wait } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
-import { PROPS_TO_DEEP_MERGE } from "../constants";
+import { FALSY_STATE, PROPS_TO_DEEP_MERGE } from "../constants";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
-  AllowFalsyState,
+  AllowedFalsyState,
   BaseState,
   BuiltPropConfig,
   Effector,
@@ -98,14 +98,21 @@ export function effector<
   return wrapper;
 }
 
+const throwCallError = (element, fnName, value) => {
+  throw new NucleusError(
+    `Cannot call function \`${fnName}\` on ${
+      element.localName
+    } - arguments must be an array. Received: ${JSON.stringify(value)}`
+  );
+};
+
 export const isChildPartialState = (
   val: unknown,
   propConfig: BuiltPropConfig
 ) => propConfig.type === "element" && isPojo(val);
-
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
-  _props: AllowFalsyState<Obj>,
+  _props: AllowedFalsyState | Obj,
   _parent?: El
 ): void | unknown => {
   let returnValue;
@@ -118,61 +125,43 @@ export const processStateMutation = <El extends NucleusElement>(
         internal.debug.state.push({ trace, state: { ...props } });
       }
     }
+    const instructions: any = {
+      returns: () => {},
+      events: {
+        remove: [],
+        add: [],
+        fire: [],
+      },
+      elements: [],
+      childStates: [],
+      functions: [],
+      props: [],
+      data: () => {},
+    };
     Object.entries(props).forEach(([key, value]) => {
+      const isArray = Array.isArray(value);
       if (typeof key !== "string") {
         throw new NucleusError(
           `Cannot set property \`${key}\` on ${element.localName} - key must be a string.`
         );
       }
-      if (typeof CommonElement[key] === "function") {
-        if (Array.isArray(value)) {
-          if (
-            [
-              "addListener",
-              "addBroadcastListener",
-              "removeListener",
-              "removeBroadcastListener",
-            ].includes(key)
-          ) {
-            CommonElement[key].apply(element, [
-              value[0],
-              value[1],
-              { ...(value[2] || {}), _parent },
-            ]);
-          } else if (
-            [
-              "addListeners",
-              "addBroadcastListeners",
-              "removeListeners",
-              "removeBroadcastListeners",
-            ].includes(key)
-          ) {
-            CommonElement[key].apply(
-              element,
-              value.map(([type, fn, opts]) => [
-                type,
-                fn,
-                { ...(opts || {}), _parent },
-              ])
-            );
-          } else if (
-            ["toggleListeners", "toggleBroadcastListeners"].includes(key)
-          ) {
-            CommonElement[key].apply(
-              element,
-              value.map(([type, fn, toggle, opts]) => [
-                type,
-                fn,
-                toggle,
-                { ...(opts || {}), _parent },
-              ])
-            );
-          } else {
-            CommonElement[key].apply(element, value);
+      if (key === "returns" && !_parent) {
+        instructions.returns = () => (returnValue = value);
+      } else if (typeof CommonElement[key] === "function") {
+        if (!FALSY_STATE.includes(value)) {
+          if (!isArray) {
+            throwCallError(element, key, value);
           }
+          const mutationKey =
+            key.startsWith("emit") || key.startsWith("broadcast")
+              ? "fire"
+              : key.startsWith("remove")
+              ? "remove"
+              : "add";
+          instructions.events[mutationKey].push(() =>
+            CommonElement[key].apply(element, value)
+          );
         }
-      } else if (key === "returns" && !_parent) {
-        returnValue = value;
       } else {
         // BUG: unfortunately, happy-dom does not define property keys on elements, so this check breaks
         // tests. Added `!import.meta.env.TEST` check to avoid throwing error in tests, but it means
@@ -186,27 +175,21 @@ export const processStateMutation = <El extends NucleusElement>(
           () => element?._n_?.subClass?.getPropConfig?.({ prop: key })?.type
         );
         if (
-          key.startsWith("on") &&
-          (typeof value === "function" || value === null)
+          typeof element[key] === "function" &&
+          [undefined, "effector"].includes(propType)
         ) {
-          // if listener property, e.g. element.onclick = () => {}
-          element[key] = value;
-        } else if (typeof element[key] === "function") {
-          // if function call
-          if (Array.isArray(value)) {
-            element[key](...value);
-          } else {
-            throw new NucleusError(
-              `Cannot call function \`${key}\` on ${
-                element.localName
-              } - arguments must be an array. Received: ${JSON.stringify(
-                value
-              )}`
-            );
+          // This propType check is necessary. In the future, additions to the native element APIs may cause
+          // conflicts with already-existing custom element property names, so this should favor the custom
+          // element property over the native one in a conflict.
+          if (!FALSY_STATE.includes(value)) {
+            if (!isArray) {
+              throwCallError(element, key, value);
+            }
+            instructions.functions.push(() => element[key](...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            Object.assign(element[key], value);
+            instructions.props.push(() => Object.assign(element[key], value));
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -219,35 +202,59 @@ export const processStateMutation = <El extends NucleusElement>(
           // recurse if element
           if (value?.nodeName) {
             // if the element is being set
-            element[key] = value;
+            instructions.elements.push(() => (element[key] = value));
+          } else if (value === null) {
+            instructions.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             if (element[key]?.nodeName) {
               // if element exists
-              processStateMutation(element[key], value, element);
+              instructions.childStates.push(() =>
+                processStateMutation(element[key], value, element)
+              );
             } else {
               // if element doesn't exist yet, queue state mutation
               // against it once promise is resolved
-              const queue = element._n_?.queueManager.getQueue(key);
-              const cb = (el) => {
-                processStateMutation(el as NucleusElement, value, element);
-                // run this callback only once
-                queue.offResolved(cb);
-              };
-              queue.onResolved(cb);
+              instructions.childStates.push(() => {
+                const queue = element._n_?.queueManager.getQueue(key);
+                const cb = (el) => {
+                  processStateMutation(el as NucleusElement, value, element);
+                  // run this callback only once
+                  queue.offResolved(cb);
+                };
+                queue.onResolved(cb);
+              });
             }
-          } else if (value === null) {
-            element[key] = null;
           } else {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} - value must be an element or an object.`
             );
           }
+        } else if (key === "data") {
+          instructions.data = () => (element[key] = value);
         } else {
-          element[key] = value;
+          instructions.props.push(() => (element[key] = value));
         }
       }
     });
+    
+    // This is the sequence in which the state instructions will be applied
+    instructions.returns();
+    // remove should come before add
+    instructions.events.remove.forEach((fn) => fn());
+    instructions.events.add.forEach((fn) => fn());
+    // elements should come before childStates
+    instructions.elements.forEach((fn) => fn());
+    instructions.childStates.forEach((fn) => fn());
+    // functions should likely come after elements
+    // not opinionated yet about functions vs props
+    instructions.functions.forEach((fn) => fn());
+    instructions.props.forEach((fn) => fn());
+    // data should come after props, since provision event will
+    // be fired and listeners may expect updated props
+    instructions.data();
+    // fire events last, indicating that everything is done
+    instructions.events.fire.forEach((fn) => fn());
   }
   return returnValue;
 };

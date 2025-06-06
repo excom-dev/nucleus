@@ -11,7 +11,7 @@ import type {
   Effector,
   NEvent,
   PropChangedData,
-  AllowFalsyState,
+  AllowedFalsyState,
   BaseState,
   CommonElementListenerSignatures,
   ChildPartialState,
@@ -74,17 +74,17 @@ export const Nucleus = <
   // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
   // instead of BaseState<CustomElement>
   type _BaseState = BaseNative & BaseState<PropsWithoutEffectors>;
-  type _BottomOfState = AllowFalsyState<
-    _BaseState & ChildPartialState<PropsWithoutEffectors>
-  >;
+  type _BottomOfState =
+    | AllowedFalsyState
+    | (_BaseState & ChildPartialState<PropsWithoutEffectors>);
   type _StateWithoutListeners = _BaseState &
     ChildPartialState<PropsWithoutEffectors, _BottomOfState>;
-  type RSWithoutListeners = AllowFalsyState<_StateWithoutListeners>;
+  type RSWithoutListeners = AllowedFalsyState | _StateWithoutListeners;
   type TopLevelListeners = CommonElementListenerSignatures<
     _CustomElement,
     _BottomOfState
   >;
-  type RS = AllowFalsyState<_StateWithoutListeners & TopLevelListeners>;
+  type RS = AllowedFalsyState | (_StateWithoutListeners & TopLevelListeners);
 
   type NLifecycleReturn = typeof NucleusType;
   type OnConstructed = (

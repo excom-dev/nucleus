@@ -1,19 +1,20 @@
 import type NucleusElement from "../nucleus-element";
 import { TCommonElementListeners, TCommonElementOther } from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
+import type { TFALSY_STATE } from "../constants";
 
 type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
-  [Key in keyof TCommonElementListeners<El, RS>]: AllowFalsyState<
-    Parameters<TCommonElementListeners<El, RS>[Key]>
-  >;
+  [Key in keyof TCommonElementListeners<El, RS>]:
+    | AllowedFalsyState
+    | Parameters<TCommonElementListeners<El, RS>[Key]>;
 }>;
 export interface CommonElementListenerSignatures<El = unknown, RS = {}>
   extends _CommonElementListenerSignatures<El, RS> {}
 
 type _CommonElementOtherSignatures<El = unknown> = Partial<{
-  [Key in keyof TCommonElementOther<El>]?: AllowFalsyState<
-    Parameters<TCommonElementOther<El>[Key]>
-  >;
+  [Key in keyof TCommonElementOther<El>]?:
+    | AllowedFalsyState
+    | Parameters<TCommonElementOther<El>[Key]>;
 }>;
 interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
@@ -23,7 +24,7 @@ type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key
     : never]: El[Key] extends AnyFunction
-    ? AllowFalsyState<Parameters<El[Key]>>
+    ? AllowedFalsyState | Parameters<El[Key]>
     : never;
 };
 
@@ -61,27 +62,19 @@ export type ChildPartialState<
 
 export type BaseNative = BaseState<HTMLElement>;
 
-// WRAPPERS
-export type AllowFalsyState<S> =
-  | S
-  | undefined
-  | false
-  | null
-  | void
-  | string
-  | number;
+export type AllowedFalsyState = TFALSY_STATE;
 
 export type ReturnState<
   CustomElement extends NucleusElement,
   _BaseState = BaseState<CustomElement>,
   _ChildPartialState = ChildPartialState<CustomElement>,
-  _BottomOfState = AllowFalsyState<_BaseState & _ChildPartialState>,
+  _BottomOfState = AllowedFalsyState | (_BaseState & _ChildPartialState),
   _StateWithoutListeners = _BaseState &
     ChildPartialState<CustomElement, _BottomOfState>,
-  RS = AllowFalsyState<
-    _StateWithoutListeners &
-      CommonElementListenerSignatures<CustomElement, _BottomOfState>
-  >
+  RS =
+    | AllowedFalsyState
+    | (_StateWithoutListeners &
+        CommonElementListenerSignatures<CustomElement, _BottomOfState>)
 > = RS;
 
 type DiffStates<AttemptedState, ExpectedState> =

@@ -2,6 +2,9 @@ import { camelToDash } from "../common";
 import CommonElement from "./common-element";
 import type { DefaultPropsConfig } from "./types";
 
+export const FALSY_STATE = [undefined, null, false, "", 0];
+export type TFALSY_STATE = void | undefined | null | false | "" | 0;
+
 export const DEFAULT_PROPS: DefaultPropsConfig = {
   didOnConnected: {
     type: "boolean",

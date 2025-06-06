@@ -38,7 +38,7 @@ const CommonElement = {
     const { element } = getNamespace(this);
 
     // @ts-ignore - TODO clean up this inconsistent _parent args approach
-    const { _parent, _broadcast, ...opts } = _opts;
+    const { _broadcast, ...opts } = _opts;
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
