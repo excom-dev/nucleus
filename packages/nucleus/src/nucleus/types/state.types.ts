@@ -1,11 +1,11 @@
 import type NucleusElement from "../nucleus-element";
 import { TCommonElementListeners, TCommonElementOther } from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
-import type { TFALSY_STATE } from "../constants";
+import type { TIGNORED_STATE_VALUES } from "../constants";
 
 type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
   [Key in keyof TCommonElementListeners<El, RS>]:
-    | AllowedFalsyState
+    | IgnoredStateValues
     | Parameters<TCommonElementListeners<El, RS>[Key]>;
 }>;
 export interface CommonElementListenerSignatures<El = unknown, RS = {}>
@@ -13,7 +13,7 @@ export interface CommonElementListenerSignatures<El = unknown, RS = {}>
 
 type _CommonElementOtherSignatures<El = unknown> = Partial<{
   [Key in keyof TCommonElementOther<El>]?:
-    | AllowedFalsyState
+    | IgnoredStateValues
     | Parameters<TCommonElementOther<El>[Key]>;
 }>;
 interface CommonElementOtherSignatures<El = unknown>
@@ -24,7 +24,7 @@ type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key
     : never]: El[Key] extends AnyFunction
-    ? AllowedFalsyState | Parameters<El[Key]>
+    ? IgnoredStateValues | Parameters<El[Key]>
     : never;
 };
 
@@ -62,17 +62,17 @@ export type ChildPartialState<
 
 export type BaseNative = BaseState<HTMLElement>;
 
-export type AllowedFalsyState = TFALSY_STATE;
+export type IgnoredStateValues = TIGNORED_STATE_VALUES;
 
 export type ReturnState<
   CustomElement extends NucleusElement,
   _BaseState = BaseState<CustomElement>,
   _ChildPartialState = ChildPartialState<CustomElement>,
-  _BottomOfState = AllowedFalsyState | (_BaseState & _ChildPartialState),
+  _BottomOfState = IgnoredStateValues | (_BaseState & _ChildPartialState),
   _StateWithoutListeners = _BaseState &
     ChildPartialState<CustomElement, _BottomOfState>,
   RS =
-    | AllowedFalsyState
+    | IgnoredStateValues
     | (_StateWithoutListeners &
         CommonElementListenerSignatures<CustomElement, _BottomOfState>)
 > = RS;

@@ -1,10 +1,10 @@
-import { isPojo, tc, wait } from "../../common";
+import { isPojo, LOGGER, tc, wait } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
-import { FALSY_STATE, PROPS_TO_DEEP_MERGE } from "../constants";
+import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
-  AllowedFalsyState,
+  IgnoredStateValues,
   BaseState,
   BuiltPropConfig,
   Effector,
@@ -52,6 +52,13 @@ export function effector<
     postValidator?: PostV;
   } = {}
 ) {
+  // @ts-ignore
+  if (functionToWrap?._effectorSrc) {
+    LOGGER.warn(
+      `Function \`${functionToWrap.name}\` is already an effector.`
+    );
+    return functionToWrap as unknown as typeof wrapper;
+  }
   const wrapper = function (
     ..._args: Parameters<T>
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
@@ -112,7 +119,7 @@ export const isChildPartialState = (
 ) => propConfig.type === "element" && isPojo(val);
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
-  _props: AllowedFalsyState | Obj,
+  _props: IgnoredStateValues | Obj,
   _parent?: El
 ): void | unknown => {
   let returnValue;
@@ -150,7 +157,7 @@ export const processStateMutation = <El extends NucleusElement>(
       if (key === "returns" && !_parent) {
         instructions.returns = () => (returnValue = value);
       } else if (typeof CommonElement[key] === "function") {
-        if (!FALSY_STATE.includes(value)) {
+        if (!IGNORED_FUNC_VALUES.includes(value)) {
           if (!isArray) {
             throwCallError(element, key, value);
           }
@@ -183,7 +190,7 @@ export const processStateMutation = <El extends NucleusElement>(
           // This propType check is necessary. In the future, additions to the native element APIs may cause
           // conflicts with already-existing custom element property names, so this should favor the custom
           // element property over the native one in a conflict.
-          if (!FALSY_STATE.includes(value)) {
+          if (!IGNORED_FUNC_VALUES.includes(value)) {
             if (!isArray) {
               throwCallError(element, key, value);
             }

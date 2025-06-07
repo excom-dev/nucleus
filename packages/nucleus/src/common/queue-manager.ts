@@ -92,9 +92,9 @@ export class Queue {
 }
 // Unlike promises, this queue system will to resolve callbacks synchronously
 // either immediately on enqueue (if queue is already resolved) or immediately
-// after the queue is resolved, without pushing the callbacks to the back of
-// the event loop as a promise would.
-// Unlike promises, this queue system also implements a "cancel" paradigm.
+// after the queue is resolved, without pushing the callbacks to a microtask
+// like promises do.
+// This queue system also implements a "cancel" functionality.
 export class QueueManager {
   queues: Record<QueueName, Queue> = {};
   createQueue(queueName: QueueName, initValue?: unknown) {

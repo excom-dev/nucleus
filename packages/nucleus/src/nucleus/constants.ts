@@ -2,8 +2,14 @@ import { camelToDash } from "../common";
 import CommonElement from "./common-element";
 import type { DefaultPropsConfig } from "./types";
 
-export const FALSY_STATE = [undefined, null, false, "", 0];
-export type TFALSY_STATE = void | undefined | null | false | "" | 0;
+const ALWAYS_IGNORE = [undefined, NaN, 0n];
+export const IGNORED_STR_VALUES = [false, 0, ...ALWAYS_IGNORE];
+export const IGNORED_NUM_VALUES = [false, "", ...ALWAYS_IGNORE];
+export const IGNORED_BOOL_VALUES = [0, "", ...ALWAYS_IGNORE];
+export const IGNORED_PROP_VALUES = [0, false, "", ...ALWAYS_IGNORE];
+export const IGNORED_FUNC_VALUES = [null, ...IGNORED_PROP_VALUES];
+export const IGNORED_STATE_VALUES = [null, ...IGNORED_PROP_VALUES];
+export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
 
 export const DEFAULT_PROPS: DefaultPropsConfig = {
   didOnConnected: {
