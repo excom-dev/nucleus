@@ -8,6 +8,7 @@ export default class NucleusElement extends HTMLElement {
   didOnAdopted: boolean;
   didOnDisconnected: boolean;
   renderRoot?: HTMLElement;
+
   constructor() {
     super();
     const NucleusInternal = (

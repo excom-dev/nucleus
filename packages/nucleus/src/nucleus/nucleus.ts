@@ -190,12 +190,9 @@ export const Nucleus = <
     static eventCallbacks: typeof NucleusInternal.eventCallbacks;
     static eventDefaultCallbacks: typeof NucleusInternal.eventDefaultCallbacks;
     static define: typeof NInternal.define;
-    static getPropsConfig: () => Array<OptsPropConfig | BuiltPropConfig>;
     static getPropConfig: (
       name: string
     ) => OptsPropConfig | BuiltPropConfig | undefined;
-    getProp: typeof NucleusInternal.prototype.getProp;
-    setProp: typeof NucleusInternal.prototype.setProp;
   }
 
   // Nucleus init
