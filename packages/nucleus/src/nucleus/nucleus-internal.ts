@@ -40,6 +40,7 @@ export default class NucleusInternal {
   static propChangedCallbacks: KeyedLifecyleCallbacks;
   static promiseResolvedCallbacks: KeyedLifecyleCallbacks;
   static promiseRejectedCallbacks: KeyedLifecyleCallbacks;
+  static promiseCancelledCallbacks: KeyedLifecyleCallbacks;
   static broadcastCallbacks: KeyedLifecyleCallbacks;
   static eventCallbacks: KeyedLifecyleCallbacks;
   static eventDefaultCallbacks: KeyedLifecyleCallbacks;
@@ -82,6 +83,7 @@ export default class NucleusInternal {
       propChangedCallbacks: cloneCbStruct(this.propChangedCallbacks),
       promiseResolvedCallbacks: cloneCbStruct(this.promiseResolvedCallbacks),
       promiseRejectedCallbacks: cloneCbStruct(this.promiseRejectedCallbacks),
+      promiseCancelledCallbacks: cloneCbStruct(this.promiseCancelledCallbacks),
       broadcastCallbacks: cloneCbStruct(this.broadcastCallbacks),
       eventCallbacks: cloneCbStruct(this.eventCallbacks),
       eventDefaultCallbacks: cloneCbStruct(this.eventDefaultCallbacks),
@@ -218,6 +220,16 @@ export default class NucleusInternal {
       this.unregisterLifecycle(this.promiseRejectedCallbacks, name, fn)
     );
   }
+  static onPromiseCancelled(names, fn) {
+    return this.eachVal(names, (name) =>
+      this.registerLifecycle(this.promiseCancelledCallbacks, name, effector(fn))
+    );
+  }
+  static offPromiseCancelled(names, fn) {
+    return this.eachVal(names, (name) =>
+      this.unregisterLifecycle(this.promiseCancelledCallbacks, name, fn)
+    );
+  }
   static onBroadcast(names, fn) {
     return this.eachVal(names, (name) =>
       this.registerLifecycle(this.broadcastCallbacks, name, effector(fn))
@@ -297,6 +309,7 @@ export default class NucleusInternal {
     this.propChangedCallbacks = {};
     this.promiseResolvedCallbacks = {};
     this.promiseRejectedCallbacks = {};
+    this.promiseCancelledCallbacks = {};
     this.broadcastCallbacks = {};
     this.eventCallbacks = {};
     this.eventDefaultCallbacks = {};
@@ -332,6 +345,7 @@ export default class NucleusInternal {
       ...Object.keys(this.propChangedCallbacks),
       ...Object.keys(this.promiseResolvedCallbacks),
       ...Object.keys(this.promiseRejectedCallbacks),
+      ...Object.keys(this.promiseCancelledCallbacks),
     ];
     Object.values(this.config.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
@@ -454,7 +468,7 @@ export default class NucleusInternal {
           // set default value but do not trigger prop callbacks
           this.setProp(propName, propConfig.defaultValue, true, propConfig);
         }
-        if (propConfig.type === "element") {
+        if (["element", "promise"].includes(propConfig.type)) {
           this.queueManager.createQueue(propName);
         }
       });
@@ -508,7 +522,9 @@ export default class NucleusInternal {
             if (value === null) {
               this.queueManager.createQueue(name);
             } else {
-              this.queueManager.getQueue(name).resolve(value);
+              this.queueManager
+                .getQueue(name)
+                .resolve({ name, newValue: value, oldValue: oldVal });
             }
           } else if (propConfig.type === "effector") {
             this.props[name] = effector(value as AnyFunction, {
@@ -645,11 +661,9 @@ export default class NucleusInternal {
     if (propConfig.eagerHandlers) {
       _triggerHandlers();
     } else {
-      const queue = this.queueManager.getQueue("connectedCallback");
-      queue.onResolved(() => {
-        _triggerHandlers();
-        queue.offResolved(_triggerHandlers);
-      });
+      this.queueManager
+        .getQueue("connectedCallback")
+        .onceResolved(_triggerHandlers);
     }
   }
 }

@@ -3,7 +3,7 @@ export * from "./wrap-template-element";
 export * from "./transition";
 
 export const isNullish = (value: unknown): boolean =>
-  [null, undefined].includes(value);
+  [null, undefined].includes(value as any);
 
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
@@ -14,6 +14,8 @@ export const dashToCamel = (str: string): string =>
 
 export const camelToDash = (str: string): string =>
   str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+
+export const toArray = (val) => (Array.isArray(val) ? val : [val]);
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};

@@ -1,5 +1,6 @@
 import { camelToDash } from "../common";
 import CommonElement from "./common-element";
+import { InstructionMethods } from "./instruction-methods";
 import type { DefaultPropsConfig } from "./types";
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
@@ -45,6 +46,7 @@ export const PROTECTED_PROP_NAMES = [
   "propChangedCallbacks",
   "promiseResolvedCallbacks",
   "promiseRejectedCallbacks",
+  "promiseCancelledCallbacks",
   "disconnectedCallbacks",
   "broadcastCallbacks",
   "eventCallbacks",
@@ -60,7 +62,9 @@ export const PROTECTED_PROP_NAMES = [
   "props",
   "queueManager",
   "debug",
-  // CommonElement static properties
+  // InstructionMethods properties
+  ...Object.keys(InstructionMethods),
+  // CommonElement properties
   ...Object.keys(CommonElement),
   // Element static properties
   "observedAttributes",

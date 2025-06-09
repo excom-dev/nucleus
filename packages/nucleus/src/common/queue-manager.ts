@@ -1,3 +1,5 @@
+import { toArray } from "./index";
+
 type QueueName = string;
 type QueueState = "pending" | "cancelled" | "resolved" | "rejected";
 type Fn = (...args: any[]) => any;
@@ -25,6 +27,9 @@ export class Queue {
   offPending(cb: Fn | Fn[]) {
     return this._off("pending", cb);
   }
+  oncePending(cb: Fn | Fn[]) {
+    return this._once("pending", cb);
+  }
   init(initValue: unknown = this.initValue) {
     this.initValue = initValue;
     return this._changeState("pending", initValue);
@@ -35,6 +40,9 @@ export class Queue {
   offCancelled(cb: Fn | Fn[]) {
     return this._off("cancelled", cb);
   }
+  onceCancelled(cb: Fn | Fn[]) {
+    return this._once("cancelled", cb);
+  }
   cancel(value?: unknown) {
     return this._changeState("cancelled", value);
   }
@@ -44,8 +52,18 @@ export class Queue {
   offResolved(cb: Fn | Fn[]) {
     return this._off("resolved", cb);
   }
+  onceResolved(cb: Fn | Fn[]) {
+    return this._once("resolved", cb);
+  }
   resolve(value: unknown) {
-    return this._changeState("resolved", value);
+    if (value instanceof Promise) {
+      value
+        .then((value) => this._changeState("resolved", value))
+        .catch((error) => this._changeState("rejected", error));
+      return this;
+    } else {
+      return this._changeState("resolved", value);
+    }
   }
   onRejected(cb: Fn | Fn[]) {
     return this._on("rejected", cb);
@@ -53,11 +71,14 @@ export class Queue {
   offRejected(cb: Fn | Fn[]) {
     return this._off("rejected", cb);
   }
+  onceRejected(cb: Fn | Fn[]) {
+    return this._once("rejected", cb);
+  }
   reject(value: unknown) {
     return this._changeState("rejected", value);
   }
   private _on(stateName: QueueState, _cbs: Fn | Fn[]) {
-    const callbacks = Array.isArray(_cbs) ? _cbs : [_cbs];
+    const callbacks = toArray(_cbs);
     callbacks.forEach((cb) => {
       if (!this.callbacks[stateName].includes(cb)) {
         this.callbacks[stateName].push(cb);
@@ -69,11 +90,19 @@ export class Queue {
     return this;
   }
   private _off(stateName: QueueState, _cbs: Fn | Fn[]) {
-    const callbacks = Array.isArray(_cbs) ? _cbs : [_cbs];
+    const callbacks = toArray(_cbs);
     this.callbacks[stateName] = this.callbacks[stateName].filter(
       (cb) => !callbacks.includes(cb)
     );
     return this;
+  }
+  private _once(stateName: QueueState, _cbs: Fn | Fn[]) {
+    const callbacks = toArray(_cbs);
+    const onceCb = (...args: any[]) => {
+      callbacks.forEach((cb) => cb(...args));
+      this._off(stateName, onceCb);
+    };
+    return this._on(stateName, onceCb);
   }
   private _changeState(stateName: QueueState, value?: unknown) {
     if (

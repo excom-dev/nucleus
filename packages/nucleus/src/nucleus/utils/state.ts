@@ -1,6 +1,7 @@
-import { isPojo, LOGGER, tc, wait } from "../../common";
+import { isPojo, LOGGER, tc, wait, toArray } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
+import { InstructionMethods } from "../instruction-methods";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
@@ -20,7 +21,6 @@ export const execWhenReady = (valOrPromise, cb) => {
   }
 };
 
-const toArray = (val) => (Array.isArray(val) ? val : [val]);
 export const parallelize = (
   _values: unknown | Array<unknown | Promise<unknown>>
 ): Array<unknown> | Promise<Array<unknown>> => {
@@ -54,9 +54,7 @@ export function effector<
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
-    LOGGER.warn(
-      `Function \`${functionToWrap.name}\` is already an effector.`
-    );
+    LOGGER.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
     return functionToWrap as unknown as typeof wrapper;
   }
   const wrapper = function (
@@ -139,6 +137,7 @@ export const processStateMutation = <El extends NucleusElement>(
         add: [],
         fire: [],
       },
+      instructionMethods: [],
       props: {
         elements: [],
         other: [],
@@ -169,6 +168,15 @@ export const processStateMutation = <El extends NucleusElement>(
               : "add";
           instructions.events[mutationKey].push(() =>
             CommonElement[key].apply(element, value)
+          );
+        }
+      } else if (typeof InstructionMethods[key] === "function") {
+        if (!IGNORED_FUNC_VALUES.includes(value)) {
+          if (!isArray) {
+            throwCallError(element, key, value);
+          }
+          instructions.instructionMethods.push(() =>
+            InstructionMethods[key].apply(element, value)
           );
         }
       } else {
@@ -220,13 +228,16 @@ export const processStateMutation = <El extends NucleusElement>(
             // if the element is being updated with pojo
             // regardless if el exists, queue state mutation
             instructions.childStates.push(() => {
-              const queue = element._n_?.queueManager.getQueue(key);
-              const cb = (el) => {
-                processStateMutation(el as NucleusElement, value, element);
-                // run this callback only once
-                queue.offResolved(cb);
-              };
-              queue.onResolved(cb);
+              element._n_?.queueManager
+                .getQueue(key)
+                .onceResolved(({ newValue }) => {
+                  // `onceResolved` will run this callback only once, then remove from queue
+                  processStateMutation(
+                    newValue as NucleusElement,
+                    value,
+                    element
+                  );
+                });
             });
           } else {
             throw new NucleusError(

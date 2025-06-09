@@ -186,6 +186,7 @@ export const Nucleus = <
     static propChangedCallbacks: typeof NucleusInternal.propChangedCallbacks;
     static promiseResolvedCallbacks: typeof NucleusInternal.promiseResolvedCallbacks;
     static promiseRejectedCallbacks: typeof NucleusInternal.promiseRejectedCallbacks;
+    static promiseCancelledCallbacks: typeof NucleusInternal.promiseCancelledCallbacks;
     static broadcastCallbacks: typeof NucleusInternal.broadcastCallbacks;
     static eventCallbacks: typeof NucleusInternal.eventCallbacks;
     static eventDefaultCallbacks: typeof NucleusInternal.eventDefaultCallbacks;

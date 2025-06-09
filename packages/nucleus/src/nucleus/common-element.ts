@@ -1,7 +1,6 @@
-import type { EmitArgs, NativeNElement } from "./types";
-import type NucleusElement from "./nucleus-element";
-import NucleusInternal from "./nucleus-internal";
 import { LOGGER } from "../common";
+import type NucleusElement from "./nucleus-element";
+import type { EmitArgs, NativeNElement } from "./types";
 type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {

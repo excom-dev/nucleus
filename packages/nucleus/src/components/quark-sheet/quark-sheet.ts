@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
 import { resolveSrcReference, resolveModuleReference } from "../../common";
@@ -36,14 +37,23 @@ export const QuarkSheet = Nucleus({
         isError: false,
       }
   )
-  .onPropSet("isLoading", async ({ srcUrl }) => ({
+  .onPropSet("srcUrl", async ({ srcUrl, srcPromise }) => ({
     srcPromise: resolveSrcReference(srcUrl),
   }))
-  // .onPropSet("srcPromise", async ({ srcPromise }) => [{
-  //   cancelPromise: [srcPromise],
-  // }])
+  .onPropUnset(["srcPromise", "modulePromise"], (_, { name }) => ({
+    cancelPromise: [name],
+  }))
+  .onPromiseResolved("srcPromise", () => ({
+    isError: false,
+  }))
+  .onPromiseRejected("srcPromise", () => ({
+    isError: true,
+  }))
+  .onPromiseCancelled("srcPromise", () => ({
+    isError: true,
+  }))
   .onPropSet("srcPromise", async ({ srcPromise }) => ({
-    srcText: await srcPromise as string,
+    srcText: (await srcPromise) as string,
   }))
   .onPropSet("defaultModule", async ({ defaultModule }) => ({
     moduleObject: {
