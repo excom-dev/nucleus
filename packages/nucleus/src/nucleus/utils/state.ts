@@ -228,16 +228,14 @@ export const processStateMutation = <El extends NucleusElement>(
             // if the element is being updated with pojo
             // regardless if el exists, queue state mutation
             instructions.childStates.push(() => {
-              element._n_?.queueManager
-                .getQueue(key)
-                .onceResolved(({ newValue }) => {
-                  // `onceResolved` will run this callback only once, then remove from queue
-                  processStateMutation(
-                    newValue as NucleusElement,
-                    value,
-                    element
-                  );
-                });
+              element._n_?.queueManager.getQueue(key).onceResolved((queueState) => {
+                // `onceResolved` will run this callback only once, then remove from queue
+                processStateMutation(
+                  queueState.value as NucleusElement,
+                  value,
+                  element
+                );
+              });
             });
           } else {
             throw new NucleusError(

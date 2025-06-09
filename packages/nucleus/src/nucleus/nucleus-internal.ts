@@ -415,7 +415,7 @@ export default class NucleusInternal {
         // didOnConnected will stay true even if the element is disconnected
         // By contrast, this queue will be reset in disconnectedCallback.
       })
-      .resolve(true);
+      .resolve();
   }
   adoptedCallback() {
     this.subClass.adoptedCallbacks.forEach((handler) =>
@@ -522,9 +522,7 @@ export default class NucleusInternal {
             if (value === null) {
               this.queueManager.createQueue(name);
             } else {
-              this.queueManager
-                .getQueue(name)
-                .resolve({ name, newValue: value, oldValue: oldVal });
+              this.queueManager.getQueue(name).settle(value);
             }
           } else if (propConfig.type === "effector") {
             this.props[name] = effector(value as AnyFunction, {

@@ -60,16 +60,16 @@ export const SpaRoute = wrapTemplateElement(
   .onPropChanged(
     ["routeHref", "didOnConnected"],
     (
-      { routeChanged, matchNested, didOnConnected },
-      { name, oldValue, newValue }
+      { routeChanged, matchNested, didOnConnected, routeHref },
+      { name, oldValue }
     ) => {
       // if routeHref is set after element is connected, re-register the route
       if (didOnConnected && name === "routeHref") {
         if (oldValue) {
           router.off(oldValue, routeChanged);
         }
-        if (newValue) {
-          router.on(newValue, routeChanged!, { matchNested });
+        if (routeHref) {
+          router.on(routeHref, routeChanged!, { matchNested });
         }
         runRoutes();
       }
@@ -79,14 +79,14 @@ export const SpaRoute = wrapTemplateElement(
     ["matchNested", "didOnConnected"],
     (
       { routeHref, routeChanged, matchNested, didOnConnected },
-      { name, oldValue, newValue }
+      { name, oldValue }
     ) => {
       // if matchNested is set after element is connected, re-register the route
       if (didOnConnected && routeHref && name === "matchNested") {
         if (oldValue) {
           router.off(routeHref, routeChanged);
         }
-        if (newValue) {
+        if (matchNested) {
           router.on(routeHref, routeChanged!, { matchNested });
         }
         runRoutes();

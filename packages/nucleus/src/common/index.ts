@@ -15,7 +15,8 @@ export const dashToCamel = (str: string): string =>
 export const camelToDash = (str: string): string =>
   str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 
-export const toArray = (val) => (Array.isArray(val) ? val : [val]);
+export const toArray = <T>(val: T) =>
+  (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};

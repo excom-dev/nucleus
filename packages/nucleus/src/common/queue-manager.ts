@@ -1,120 +1,150 @@
 import { toArray } from "./index";
 
 type QueueName = string;
-type QueueState = "pending" | "cancelled" | "resolved" | "rejected";
-type Fn = (...args: any[]) => any;
+type QueueStatus = "pending" | "cancelled" | "resolved" | "rejected";
+type State = { status: QueueStatus; value?: any };
+type Config = {
+  name?: QueueName;
+  initialValue?: any;
+  forgetOldValue?: boolean;
+};
+type QueueCallback = (
+  state: State,
+  previousState: State | undefined,
+  config: Config
+) => any;
+type QueueCbArg = QueueCallback | QueueCallback[];
 
 export class Queue {
-  name?: QueueName;
-  initValue: unknown;
-  value: unknown;
-  state: QueueState;
-  callbacks: { [key in QueueState]: Array<Fn> };
+  config: Config;
+  previousState: State;
+  state: State;
+  callbacks: {
+    [key in QueueStatus]: Array<QueueCallback>;
+  };
 
-  constructor(opts?: { name: QueueName }) {
-    this.name = opts?.name;
+  constructor(opts?: Config) {
     this.callbacks = {
       pending: [],
       cancelled: [],
       resolved: [],
       rejected: [],
     };
+    this.reset(opts);
   }
 
-  onPending(cb: Fn | Fn[]) {
+  onPending(cb: QueueCbArg) {
     return this._on("pending", cb);
   }
-  offPending(cb: Fn | Fn[]) {
+  offPending(cb: QueueCbArg) {
     return this._off("pending", cb);
   }
-  oncePending(cb: Fn | Fn[]) {
+  oncePending(cb: QueueCbArg) {
     return this._once("pending", cb);
   }
-  init(initValue: unknown = this.initValue) {
-    this.initValue = initValue;
-    return this._changeState("pending", initValue);
+  reset(opts: Config = this.config) {
+    this.config = {
+      name: opts?.name,
+      initialValue: opts?.initialValue,
+      forgetOldValue: opts?.forgetOldValue ?? false,
+    };
+    return this._changeState({ status: "pending", value: opts?.initialValue });
   }
-  onCancelled(cb: Fn | Fn[]) {
-    return this._on("cancelled", cb);
-  }
-  offCancelled(cb: Fn | Fn[]) {
-    return this._off("cancelled", cb);
-  }
-  onceCancelled(cb: Fn | Fn[]) {
-    return this._once("cancelled", cb);
-  }
-  cancel(value?: unknown) {
-    return this._changeState("cancelled", value);
-  }
-  onResolved(cb: Fn | Fn[]) {
+  onResolved(cb: QueueCbArg) {
     return this._on("resolved", cb);
   }
-  offResolved(cb: Fn | Fn[]) {
+  offResolved(cb: QueueCbArg) {
     return this._off("resolved", cb);
   }
-  onceResolved(cb: Fn | Fn[]) {
+  onceResolved(cb: QueueCbArg) {
     return this._once("resolved", cb);
   }
-  resolve(value: unknown) {
-    if (value instanceof Promise) {
-      value
-        .then((value) => this._changeState("resolved", value))
-        .catch((error) => this._changeState("rejected", error));
-      return this;
-    } else {
-      return this._changeState("resolved", value);
-    }
+  resolve(value?: any) {
+    return this._changeState({ status: "resolved", value });
   }
-  onRejected(cb: Fn | Fn[]) {
+  onRejected(cb: QueueCbArg) {
     return this._on("rejected", cb);
   }
-  offRejected(cb: Fn | Fn[]) {
+  offRejected(cb: QueueCbArg) {
     return this._off("rejected", cb);
   }
-  onceRejected(cb: Fn | Fn[]) {
+  onceRejected(cb: QueueCbArg) {
     return this._once("rejected", cb);
   }
-  reject(value: unknown) {
-    return this._changeState("rejected", value);
+  reject(value?: any) {
+    return this._changeState({ status: "rejected", value });
   }
-  private _on(stateName: QueueState, _cbs: Fn | Fn[]) {
+  onCancelled(cb: QueueCbArg) {
+    return this._on("cancelled", cb);
+  }
+  offCancelled(cb: QueueCbArg) {
+    return this._off("cancelled", cb);
+  }
+  onceCancelled(cb: QueueCbArg) {
+    return this._once("cancelled", cb);
+  }
+  cancel(value?: any) {
+    return this._changeState({ status: "cancelled", value });
+  }
+  settle(value?: any) {
+    if (value instanceof Promise) {
+      value
+        .then((value) => this._changeState({ status: "resolved", value }))
+        .catch((value) => this._changeState({ status: "rejected", value }));
+      return this;
+    } else {
+      return this._changeState({ status: "resolved", value });
+    }
+  }
+  private _on(status: QueueStatus, _cbs: QueueCbArg) {
     const callbacks = toArray(_cbs);
     callbacks.forEach((cb) => {
-      if (!this.callbacks[stateName].includes(cb)) {
-        this.callbacks[stateName].push(cb);
+      if (!this.callbacks[status].includes(cb)) {
+        this.callbacks[status].push(cb);
       }
-      if (this.state === stateName) {
-        cb(this.value);
+      if (this.state.status === status) {
+        cb(this.state, this.previousState, this.config);
       }
     });
     return this;
   }
-  private _off(stateName: QueueState, _cbs: Fn | Fn[]) {
+  private _off(status: QueueStatus, _cbs: QueueCbArg) {
     const callbacks = toArray(_cbs);
-    this.callbacks[stateName] = this.callbacks[stateName].filter(
+    this.callbacks[status] = this.callbacks[status].filter(
       (cb) => !callbacks.includes(cb)
     );
     return this;
   }
-  private _once(stateName: QueueState, _cbs: Fn | Fn[]) {
+  private _once(status: QueueStatus, _cbs: QueueCbArg) {
     const callbacks = toArray(_cbs);
-    const onceCb = (...args: any[]) => {
-      callbacks.forEach((cb) => cb(...args));
-      this._off(stateName, onceCb);
+    const onceCb = () => {
+      callbacks.forEach((cb) =>
+        cb(this.state, this.previousState, this.config)
+      );
+      this._off(status, onceCb);
     };
-    return this._on(stateName, onceCb);
+    return this._on(status, onceCb);
   }
-  private _changeState(stateName: QueueState, value?: unknown) {
-    if (
-      stateName === "pending"
-        ? this.state !== "pending"
-        : this.state === "pending"
-    ) {
-      this.value = value;
-      this.state = stateName;
+  private _changeState({
+    status,
+    value,
+  }: {
+    status: QueueStatus;
+    value?: any;
+  }) {
+    if (status === "pending" || this.state.status === "pending") {
+      if (!this.config?.forgetOldValue) {
+        this.previousState = { ...this.state };
+      }
+      this.state = {
+        value,
+        status,
+      };
       // This cloning is to prevent strange behavior if the callback
       // calls `.offResolved` or similar inside itself.
-      [...this.callbacks[stateName]].forEach((cb) => cb(value));
+      [...this.callbacks[status]].forEach((cb) =>
+        cb(this.state, this.previousState, this.config)
+      );
     }
     return this;
   }
@@ -126,11 +156,11 @@ export class Queue {
 // This queue system also implements a "cancel" functionality.
 export class QueueManager {
   queues: Record<QueueName, Queue> = {};
-  createQueue(queueName: QueueName, initValue?: unknown) {
+  createQueue(queueName: QueueName, initialConf: Config = {}) {
     if (this.queues[queueName]) {
       this.queues[queueName].cancel();
     }
-    this.queues[queueName] = new Queue({ name: queueName }).init(initValue);
+    this.queues[queueName] = new Queue({ name: queueName, ...initialConf });
     return this.queues[queueName];
   }
   deleteQueue(queueName: QueueName) {
@@ -142,7 +172,7 @@ export class QueueManager {
       return false;
     }
   }
-  getQueue(queueName: QueueName, initValue?: unknown) {
-    return this.queues[queueName] || this.createQueue(queueName, initValue);
+  getQueue(queueName: QueueName, initialConf?: Config) {
+    return this.queues[queueName] || this.createQueue(queueName, initialConf);
   }
 }
