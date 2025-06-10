@@ -71,6 +71,16 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isError).toBe(false);
     expect(qi2.unregister).toHaveBeenCalled();
 
+    // should fail if bad url
+    quarkSheet.defaultModule = "/my-module-bad";
+    expect(quarkSheet.isLoading).toBe(true);
+    expect(quarkSheet.isSuccess).toBe(false);
+    expect(quarkSheet.isError).toBe(false);
+    await new Promise((r) => setTimeout(r, 1));
+    expect(quarkSheet.isLoading).toBe(false);
+    expect(quarkSheet.isSuccess).toBe(false);
+    expect(quarkSheet.isError).toBe(true);
+
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
