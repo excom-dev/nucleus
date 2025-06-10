@@ -1,6 +1,6 @@
 ```html
 
-<inert-content active lazy-load>
+<inert-content is-active lazy-load>
     <template>
         <provider-fetch url="/posts"></provider-fetch>
         <span></span>

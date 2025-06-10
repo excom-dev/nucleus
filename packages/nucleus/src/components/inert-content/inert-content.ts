@@ -5,7 +5,7 @@ export const InertContent = Nucleus({
   tag: "inert-content",
   props: {
     templateRef: "string",
-    active: "boolean",
+    isActive: "boolean",
     idleLoad: "boolean",
     lazyLoad: "boolean",
     lazyUnload: "boolean",
@@ -40,11 +40,11 @@ export const InertContent = Nucleus({
       // this double-checks that `idleLoad` was not removed in the meantime
       // Would use cancelIdleCallback, but it is not supported in Safari
       if (el.idleLoad) {
-        el.active = true;
+        el.isActive = true;
       }
     });
   })
-  .onPropSet("active", async (element) => {
+  .onPropSet("isActive", async (element) => {
     // TODO add prop to config if template should be loaded prior to render (eager or idle)
     const { templateRef } = element;
     const content = await resolveTemplateContent(
@@ -59,7 +59,7 @@ export const InertContent = Nucleus({
     }
   })
   // kill listener if there's no need for it anymore
-  .onPropSet("active", ({ lazyUnload, observer }) => {
+  .onPropSet("isActive", ({ lazyUnload, observer }) => {
     if (observer && !lazyUnload) {
       observer.disconnect();
       return {
@@ -68,7 +68,7 @@ export const InertContent = Nucleus({
     }
   })
   // kill listener if there's no need for it anymore
-  .onPropUnset("active", ({ lazyLoad, observer }) => {
+  .onPropUnset("isActive", ({ lazyLoad, observer }) => {
     if (observer && !lazyLoad) {
       observer.disconnect();
       return {
@@ -76,7 +76,7 @@ export const InertContent = Nucleus({
       };
     }
   })
-  .onPropUnset("active", (element) => {
+  .onPropUnset("isActive", (element) => {
     const content = element.querySelectorAll(":scope > :not(template)");
     if (content?.length) {
       return [...content].map((node) => ({
@@ -144,12 +144,12 @@ function visibilityCb(element, entry) {
   // TODO this results in infinite loop when element is partly on screen and lazy unload and load are true
   // console.log(entry);
   const isVisible = elementIsVisible(element);
-  if (isVisible && entry.isIntersecting && !element.active && element.lazyLoad)
-    element.active = true;
+  if (isVisible && entry.isIntersecting && !element.isActive && element.lazyLoad)
+    element.isActive = true;
   else if (
     (!isVisible || !entry.isIntersecting) &&
-    element.active &&
+    element.isActive &&
     element.lazyUnload
   )
-    element.active = false;
+    element.isActive = false;
 }

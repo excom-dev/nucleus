@@ -202,10 +202,10 @@ provider-fetch {
 
 // TODO remove when lazy-loading fixed
 action-sheet[is-open] > inert-content {
-  active: "";
+  is-active: "";
 }
 action-sheet:not([is-open]) > inert-content {
-  active: none;
+  is-active: none;
 }
 
 
