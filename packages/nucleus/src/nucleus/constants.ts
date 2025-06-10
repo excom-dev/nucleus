@@ -2,6 +2,7 @@ import { camelToDash } from "../common";
 import CommonElement from "./common-element";
 import { InstructionMethods } from "./instruction-methods";
 import type { DefaultPropsConfig } from "./types";
+import { LIFECYCLE_HANDLER_NAMES } from "./nucleus-internal"
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
 export const IGNORED_STR_VALUES = [false, 0, ...ALWAYS_IGNORE];

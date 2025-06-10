@@ -1,109 +1,100 @@
 // @ts-nocheck
 import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
-import { resolveSrcReference, resolveModuleReference } from "../../common";
+import { resolveSrcReference, resolveModuleReference, LOGGER } from "../../common";
 
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
+    // sheet
     srcUrl: "string",
     srcPromise: "promise",
     srcText: {
       type: "string",
-      // is far too lengthy to be an attr
+      // is too lengthy to be an attr
       attr: false,
     },
+    // module
     defaultModule: "string",
     modulePromise: "promise",
     moduleObject: "object",
-    quarkArgs: "object",
+    // quark reference
     quarkInstance: "object",
-    isInline: "boolean",
+    // state attributes
     isLoading: "boolean",
     isSuccess: "boolean",
     isError: "boolean",
   },
 })
+  /* If no src url, check for inline quark text */
   .onConnected(
-    ({ srcUrl, textContent }) => textContent && !srcUrl && { isInline: true }
+    ({ srcUrl, textContent }) =>
+      !srcUrl && textContent?.trim() && { srcText: textContent }
   )
-  .onPropSet(
-    ["srcUrl"],
-    ({ srcUrl }) =>
-      srcUrl && {
-        isLoading: true,
-        isInline: false,
-        isSuccess: false,
-        isError: false,
-      }
-  )
-  .onPropSet("srcUrl", async ({ srcUrl, srcPromise }) => ({
+  /* If src url, start fetch */
+  .onPropSet("srcUrl", ({ srcUrl }) => ({
     srcPromise: resolveSrcReference(srcUrl),
   }))
-  .onPropUnset(["srcPromise", "modulePromise"], (_, { name }) => ({
-    cancelPromise: [name],
+  /* When srcPromise resolved, remove srcPromise property and set srcText */
+  .onPromiseResolved("srcPromise", (_, { newValue }) => [
+    // this must executed in this sequence (hence the array), since srcPromise
+    // needs to be deleted before running .onPropSet("srcText") handler, due
+    // to that handler's logic. Same with .onPromiseResolved("modulePromise") below
+    { srcPromise: null },
+    { srcText: newValue },
+  ])
+  /* If defaultModule is set, start fetch */
+  .onPropSet("defaultModule", ({ defaultModule }) => ({
+    modulePromise: resolveModuleReference(defaultModule),
   }))
-  .onPromiseResolved("srcPromise", () => ({
+  /* When modulePromise resolved, remove modulePromise property and set moduleObject */
+  .onPromiseResolved("modulePromise", (_, { newValue }) => [
+    { modulePromise: null },
+    { moduleObject: newValue },
+  ])
+  /* If any promise is set, change states to loading */
+  .onPropSet(["srcPromise", "modulePromise"], (_, c) => ({
+    isLoading: true,
+    isSuccess: false,
     isError: false,
   }))
-  .onPromiseRejected("srcPromise", () => ({
-    isError: true,
-  }))
-  .onPromiseCancelled("srcPromise", () => ({
-    isError: true,
-  }))
-  .onPropSet("srcPromise", async ({ srcPromise }) => ({
-    srcText: (await srcPromise) as string,
-  }))
-  .onPropSet("defaultModule", async ({ defaultModule }) => ({
-    moduleObject: {
-      ...(await resolveModuleReference(defaultModule)),
-    },
-  }))
-  .onPropSet(
-    ["srcUrl", "srcText", "defaultModule", "moduleObject", "isInline"],
-    (ce) => {
-      const {
-        srcUrl,
-        srcText,
-        textContent,
-        defaultModule,
-        moduleObject,
-        isSuccess,
-        isInline,
-      } = ce;
-      const sheetText = !isInline && srcUrl ? srcText : textContent;
-      const mod = defaultModule ? moduleObject : {};
-
-      if (ce.parentElement && sheetText && mod && !isSuccess) {
+  /* If either promise fails, change states to error */
+  .onPromiseRejected(["srcPromise", "modulePromise"], (_, { newValue }) => {
+    LOGGER.error(`quark-sheet error:`, newValue);
+    return {
+      isLoading: false,
+      isSuccess: false,
+      isError: true,
+    };
+  })
+  /* When srcText or moduleObject is set, re-register quark sheet */
+  .onPropSet(["srcText", "moduleObject"], (element) => {
+    const { srcText, srcPromise, moduleObject, modulePromise, quarkInstance } =
+      element;
+    // If we're not actively waiting for a promise to resolve
+    if (!srcPromise && !modulePromise) {
+      try {
+        quarkInstance?.unregister();
         return {
-          isSuccess: false,
+          quarkInstance: new Quark({
+            sheetElement: element,
+            src: srcText,
+            modules: { dfault: moduleObject },
+          }),
+          isLoading: false,
+          isSuccess: true,
           isError: false,
-          quarkArgs: {
-            sheetElement: ce,
-            src: sheetText,
-            modules: { dfault: mod },
-          },
         };
+      } catch (e: any) {
+        LOGGER.error(`quark-sheet error:`, e);
+        return { isLoading: false, isSuccess: false, isError: true };
       }
-    }
-  )
-  .onPropSet("quarkArgs", ({ quarkArgs, quarkInstance }) => {
-    const args = quarkArgs as ConstructorParameters<typeof Quark>;
-    try {
-      if (quarkInstance) {
-        quarkInstance.unregister();
-      }
-      return {
-        quarkInstance: new Quark(args),
-        isLoading: false,
-        isSuccess: true,
-      };
-    } catch (e: any) {
-      console.error(e);
-      return { isLoading: false, isSuccess: false, isError: true };
     }
   })
+  /* When element is disconnected, clean up quark */
   .onDisconnected(({ quarkInstance }) => {
     quarkInstance?.unregister();
+    return {
+      quarkInstance: null,
+    };
   });

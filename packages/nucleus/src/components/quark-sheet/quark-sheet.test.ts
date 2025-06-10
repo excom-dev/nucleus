@@ -12,7 +12,7 @@ describe("quark-sheet", () => {
         main[data-test="abc"] span {
             data-test: "def";
         }
-    `
+    `;
     quarkSheet.textContent = quarkText;
     const main = document.createElement("main");
     const span = document.createElement("span");
@@ -20,30 +20,58 @@ describe("quark-sheet", () => {
     document.body.appendChild(quarkSheet);
     document.body.appendChild(main);
 
+    expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);
     expect(quarkSheet.quarkInstance).toBeDefined();
-    expect(quarkSheet.quarkArgs).toEqual({
-      sheetElement: quarkSheet,
-      src: quarkText,
-      modules: { dfault: {} },
-    });
-
+    console.log("---------------------------------------->>>>>>.")
     // change args and fetch
     const qi = quarkSheet.quarkInstance;
     vi.spyOn(qi, "unregister");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
-      .mockImplementation((() => ({text: () => quarkText})) as any);
+      // extra rule needed. otherwise quarkText will be the same, thus not triggering
+      // onProp callbacks
+      .mockImplementation((() => ({
+        text: () => quarkText + " extra-rule {autofocus: '';}",
+      })) as any);
     quarkSheet.textContent = "";
     quarkSheet.srcUrl = "/public/my-sheet";
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
     await new Promise((r) => setTimeout(r, 1));
-    expect(fetchSpy).toHaveBeenCalledWith("/public/my-sheet", expect.any(Object));
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/public/my-sheet",
+      expect.any(Object)
+    );
+    expect(quarkSheet.isLoading).toBe(false);
+    expect(quarkSheet.isSuccess).toBe(true);
+    expect(quarkSheet.isError).toBe(false);
     expect(qi.unregister).toHaveBeenCalled();
-    // restore spy
-    fetchSpy.mockRestore();
+    // will re-register if modules are fetched
+    vi.stubGlobal("location", {
+      origin: "/"
+    })
+    vi.mock("/my-module", () => ({
+      default: vi.fn(),
+      namedExport: vi.fn(),
+    }));
+    const qi2 = quarkSheet.quarkInstance;
+    vi.spyOn(qi2, "unregister");
+    expect(qi).not.toBe(qi2);
+
+    quarkSheet.defaultModule = "/my-module";
+    expect(quarkSheet.isLoading).toBe(true);
+    expect(quarkSheet.isSuccess).toBe(false);
+    expect(quarkSheet.isError).toBe(false);
+    await new Promise((r) => setTimeout(r, 1));
+    expect(quarkSheet.isLoading).toBe(false);
+    expect(quarkSheet.isSuccess).toBe(true);
+    expect(quarkSheet.isError).toBe(false);
+    expect(qi2.unregister).toHaveBeenCalled();
+
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 });

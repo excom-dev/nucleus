@@ -115,6 +115,7 @@ export const isChildPartialState = (
   val: unknown,
   propConfig: BuiltPropConfig
 ) => propConfig.type === "element" && isPojo(val);
+
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
   _props: IgnoredStateValues | Obj,
@@ -123,6 +124,7 @@ export const processStateMutation = <El extends NucleusElement>(
   let returnValue;
   if (isPojo(_props)) {
     const props = _props as Obj;
+    const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
       if (typeof element?.getAttribute("n-debug-state") === "string") {
         const internal = getNamespace(element);
@@ -189,7 +191,8 @@ export const processStateMutation = <El extends NucleusElement>(
           );
         }
         const propType = tc(
-          () => element?._n_?.subClass?.getPropConfig?.({ prop: key })?.type
+          () =>
+            nInternalInstance?.subClass?.getPropConfig?.({ prop: key })?.type
         );
         if (
           typeof element[key] === "function" &&
@@ -228,14 +231,16 @@ export const processStateMutation = <El extends NucleusElement>(
             // if the element is being updated with pojo
             // regardless if el exists, queue state mutation
             instructions.childStates.push(() => {
-              element._n_?.queueManager.getQueue(key).onceResolved((queueState) => {
-                // `onceResolved` will run this callback only once, then remove from queue
-                processStateMutation(
-                  queueState.value as NucleusElement,
-                  value,
-                  element
-                );
-              });
+              nInternalInstance?.queueManager
+                .getQueue(key)
+                .onceResolved((queueState) => {
+                  // `onceResolved` will run this callback only once, then remove from queue
+                  processStateMutation(
+                    queueState.value as NucleusElement,
+                    value,
+                    element
+                  );
+                });
             });
           } else {
             throw new NucleusError(
@@ -250,24 +255,27 @@ export const processStateMutation = <El extends NucleusElement>(
       }
     });
 
-    // This is the sequence in which the state instructions will be applied
-    instructions.returns();
-    // remove should come before add
-    instructions.events.remove.forEach((fn) => fn());
-    instructions.events.add.forEach((fn) => fn());
-    // elements should come before childStates
-    instructions.props.elements.forEach((fn) => fn());
-    instructions.childStates.forEach((fn) => fn());
-    instructions.props.other.forEach((fn) => fn());
-    // functions should likely come after elements and props
-    // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
-    // may want access to updated elements or props
-    instructions.functions.forEach((fn) => fn());
-    // data should come after props, since provision event will
-    // be fired and listeners may expect updated props
-    instructions.props.data();
-    // fire events last, indicating that everything is done
-    instructions.events.fire.forEach((fn) => fn());
+    const runInstructions = () => {
+      instructions.returns();
+      // remove should come before add
+      instructions.events.remove.forEach((fn) => fn());
+      instructions.events.add.forEach((fn) => fn());
+      // elements should come before childStates
+      instructions.props.elements.forEach((fn) => fn());
+      instructions.childStates.forEach((fn) => fn());
+      instructions.props.other.forEach((fn) => fn());
+      // functions should likely come after elements and props
+      // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
+      // may want access to updated elements or props
+      instructions.functions.forEach((fn) => fn());
+      // data should come after props, since provision event will
+      // be fired and listeners may expect updated props
+      instructions.props.data();
+      // fire events last, indicating that everything is done
+      instructions.events.fire.forEach((fn) => fn());
+    };
+
+    runInstructions();
   }
   return returnValue;
 };

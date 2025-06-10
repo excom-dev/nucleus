@@ -29,10 +29,26 @@ import {
   warnNonDashedAttrs,
 } from "./utils";
 
+export const LIFECYCLE_HANDLER_TYPES = {
+  constructedCallbacks: [],
+  connectedCallbacks: [],
+  adoptedCallbacks: [],
+  disconnectedCallbacks: [],
+  propSetCallbacks: {},
+  propUnsetCallbacks: {},
+  propChangedCallbacks: {},
+  promiseResolvedCallbacks: {},
+  promiseRejectedCallbacks: {},
+  promiseCancelledCallbacks: {},
+  broadcastCallbacks: {},
+  eventCallbacks: {},
+  eventDefaultCallbacks: {},
+};
+
 export default class NucleusInternal {
   static config: BuiltConfig;
-  static connectedCallbacks: LifecyleCallbacks;
   static constructedCallbacks: LifecyleCallbacks;
+  static connectedCallbacks: LifecyleCallbacks;
   static adoptedCallbacks: LifecyleCallbacks;
   static disconnectedCallbacks: LifecyleCallbacks;
   static propSetCallbacks: KeyedLifecyleCallbacks;
@@ -73,21 +89,13 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    return Object.assign(Nucleus(conf), {
-      constructedCallbacks: cloneCbStruct(this.constructedCallbacks),
-      connectedCallbacks: cloneCbStruct(this.connectedCallbacks),
-      adoptedCallbacks: cloneCbStruct(this.adoptedCallbacks),
-      disconnectedCallbacks: cloneCbStruct(this.disconnectedCallbacks),
-      propSetCallbacks: cloneCbStruct(this.propSetCallbacks),
-      propUnsetCallbacks: cloneCbStruct(this.propUnsetCallbacks),
-      propChangedCallbacks: cloneCbStruct(this.propChangedCallbacks),
-      promiseResolvedCallbacks: cloneCbStruct(this.promiseResolvedCallbacks),
-      promiseRejectedCallbacks: cloneCbStruct(this.promiseRejectedCallbacks),
-      promiseCancelledCallbacks: cloneCbStruct(this.promiseCancelledCallbacks),
-      broadcastCallbacks: cloneCbStruct(this.broadcastCallbacks),
-      eventCallbacks: cloneCbStruct(this.eventCallbacks),
-      eventDefaultCallbacks: cloneCbStruct(this.eventDefaultCallbacks),
-    });
+    return Object.assign(
+      Nucleus(conf),
+      Object.keys(LIFECYCLE_HANDLER_TYPES).reduce((acc, name) => {
+        acc[name] = cloneCbStruct(this[name]);
+        return acc;
+      }, {} as Obj)
+    );
   }
   static onConstructed(fn) {
     return this.registerLifecycle(this, "constructedCallbacks", effector(fn));
@@ -300,19 +308,9 @@ export default class NucleusInternal {
       warnNonDashedAttrs(this);
       warnDataAndAriaAttrs(this);
     }
-    this.connectedCallbacks = [];
-    this.constructedCallbacks = [];
-    this.adoptedCallbacks = [];
-    this.disconnectedCallbacks = [];
-    this.propSetCallbacks = {};
-    this.propUnsetCallbacks = {};
-    this.propChangedCallbacks = {};
-    this.promiseResolvedCallbacks = {};
-    this.promiseRejectedCallbacks = {};
-    this.promiseCancelledCallbacks = {};
-    this.broadcastCallbacks = {};
-    this.eventCallbacks = {};
-    this.eventDefaultCallbacks = {};
+    Object.entries(LIFECYCLE_HANDLER_TYPES).forEach(([name, value]) => {
+      this[name] = Array.isArray(value) ? [...value] : { ...value };
+    });
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
@@ -343,9 +341,6 @@ export default class NucleusInternal {
       ...Object.keys(this.propSetCallbacks),
       ...Object.keys(this.propUnsetCallbacks),
       ...Object.keys(this.propChangedCallbacks),
-      ...Object.keys(this.promiseResolvedCallbacks),
-      ...Object.keys(this.promiseRejectedCallbacks),
-      ...Object.keys(this.promiseCancelledCallbacks),
     ];
     Object.values(this.config.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
@@ -364,6 +359,7 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.subClass = this.constructor as unknown as typeof NucleusInternal;
+    this.initializeQueues();
   }
   constructedCallback() {
     this.defineProps();
@@ -450,6 +446,47 @@ export default class NucleusInternal {
   }
 
   /* --- PRIVATE: INSTANCE HELPERS --- */
+  private initializeQueues() {
+    Object.entries(this.subClass.promiseResolvedCallbacks).forEach(
+      ([name, handlers]) => {
+        this.queueManager.getQueue(name).onResolved((state, previousState) => {
+          handlers.forEach((handler) =>
+            handler.call(this.element, {
+              name: name,
+              newValue: state.value,
+              oldValue: previousState?.value,
+            })
+          );
+        });
+      }
+    );
+    Object.entries(this.subClass.promiseRejectedCallbacks).forEach(
+      ([name, handlers]) => {
+        this.queueManager.getQueue(name).onRejected((state, previousState) => {
+          handlers.forEach((handler) =>
+            handler.call(this.element, {
+              name: name,
+              newValue: state.value,
+              oldValue: previousState?.value,
+            })
+          );
+        });
+      }
+    );
+    Object.entries(this.subClass.promiseCancelledCallbacks).forEach(
+      ([name, handlers]) => {
+        this.queueManager.getQueue(name).onCancelled((state, previousState) => {
+          handlers.forEach((handler) =>
+            handler.call(this.element, {
+              name: name,
+              newValue: state.value,
+              oldValue: previousState?.value,
+            })
+          );
+        });
+      }
+    );
+  }
   private defineProps() {
     if (this.subClass.config.props) {
       Object.keys(this.subClass.config.props).forEach((propName) => {
@@ -468,7 +505,7 @@ export default class NucleusInternal {
           // set default value but do not trigger prop callbacks
           this.setProp(propName, propConfig.defaultValue, true, propConfig);
         }
-        if (["element", "promise"].includes(propConfig.type)) {
+        if (propConfig.type === "element") {
           this.queueManager.createQueue(propName);
         }
       });
@@ -503,7 +540,7 @@ export default class NucleusInternal {
   private setProp(
     name: string,
     value: unknown,
-    intializing = false,
+    initializing = false,
     propConfig = this.subClass.getPropConfig({ prop: name })
   ) {
     if (propConfig) {
@@ -514,15 +551,15 @@ export default class NucleusInternal {
           setAttrFromProp(this.element, attrName, value, propConfig.type);
         } else if (oldVal !== value) {
           if (["element", "promise"].includes(propConfig.type)) {
-            if (oldVal) {
-              // if replacing/deleting element or promise, cancel old queue
-              this.queueManager.deleteQueue(name);
-            }
             this.props[name] = value;
-            if (value === null) {
-              this.queueManager.createQueue(name);
-            } else {
-              this.queueManager.getQueue(name).settle(value);
+
+            const queue = this.queueManager.getQueue(name);
+            if (oldVal || !value) {
+              // if replacing/deleting element or promise, cancel/reset old queue
+              queue.reset();
+            }
+            if (value) {
+              queue.settle(value);
             }
           } else if (propConfig.type === "effector") {
             this.props[name] = effector(value as AnyFunction, {
@@ -531,7 +568,7 @@ export default class NucleusInternal {
           } else {
             this.props[name] = value;
           }
-          if (!intializing) {
+          if (!initializing) {
             this.triggerPropCbs?.(name, oldVal, value, propConfig);
           }
         }
@@ -563,24 +600,26 @@ export default class NucleusInternal {
     // Also reconnects listeners for linked, built-in elements
     CommonElement.internal_reconnectEventListeners.apply(this.element, []);
     CommonElement.internal_reconnectBroadcastListeners.apply(this.element, []);
-    Object.values(this.props)
-      .filter(isBuiltInElement)
-      .forEach((el) => {
-        CommonElement.internal_reconnectEventListeners.apply(el, []);
-        CommonElement.internal_reconnectBroadcastListeners.apply(el, []);
-      });
+    this.getAllRelatedChildElements().forEach((el) => {
+      CommonElement.internal_reconnectEventListeners.apply(el, []);
+      CommonElement.internal_reconnectBroadcastListeners.apply(el, []);
+    });
   }
   private disconnectListeners() {
     // Disconnect all listeners to prevent memory leaks
     // Also disconnects listeners for linked, built-in elements
     CommonElement.internal_disconnectEventListeners.apply(this.element, []);
     CommonElement.internal_disconnectBroadcastListeners.apply(this.element, []);
-    Object.values(this.props)
-      .filter(isBuiltInElement)
-      .forEach((el) => {
-        CommonElement.internal_disconnectEventListeners.apply(el, []);
-        CommonElement.internal_disconnectBroadcastListeners.apply(el, []);
-      });
+    this.getAllRelatedChildElements().forEach((el) => {
+      CommonElement.internal_disconnectEventListeners.apply(el, []);
+      CommonElement.internal_disconnectBroadcastListeners.apply(el, []);
+    });
+  }
+  private getAllRelatedChildElements() {
+    return Object.values(this.subClass.config.props)
+      .filter((p) => p.type === "element")
+      .map((p) => this.getProp(p.prop, p))
+      .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }
   private setConfiguredRenderRoot() {
     const rootConfig = this.subClass.config?.renderRoot;
@@ -633,7 +672,7 @@ export default class NucleusInternal {
     newValue: unknown,
     propConfig: BuiltPropConfig
   ) {
-    const _triggerHandlers = () => {
+    const triggerHandlers = () => {
       const changeData = { name, oldValue, newValue };
       [
         ...getLifecycleHandlers(
@@ -648,7 +687,9 @@ export default class NucleusInternal {
           this.subClass.propSetCallbacks,
           changeData.name
         ),
-      ].forEach((handler) => handler.call(this.element, changeData));
+      ].forEach((handler) => {
+        handler.call(this.element, changeData);
+      });
     };
     /*
       If prop is configured with eagerHandlers, trigger prop handlers
@@ -657,11 +698,11 @@ export default class NucleusInternal {
       queue handlers to run after connection (and .onConnected()).
     */
     if (propConfig.eagerHandlers) {
-      _triggerHandlers();
+      triggerHandlers();
     } else {
       this.queueManager
         .getQueue("connectedCallback")
-        .onceResolved(_triggerHandlers);
+        .onceResolved(triggerHandlers);
     }
   }
 }

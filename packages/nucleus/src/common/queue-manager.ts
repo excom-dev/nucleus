@@ -21,16 +21,23 @@ export class Queue {
   state: State;
   callbacks: {
     [key in QueueStatus]: Array<QueueCallback>;
+  } = {
+    pending: [],
+    cancelled: [],
+    resolved: [],
+    rejected: [],
   };
 
   constructor(opts?: Config) {
-    this.callbacks = {
-      pending: [],
-      cancelled: [],
-      resolved: [],
-      rejected: [],
+    this.init(opts);
+  }
+  private init(opts: Config = {}) {
+    this.config = {
+      name: opts?.name,
+      initialValue: opts?.initialValue,
+      forgetOldValue: opts?.forgetOldValue ?? false,
     };
-    this.reset(opts);
+    return this._changeState({ status: "pending", value: opts?.initialValue });
   }
 
   onPending(cb: QueueCbArg) {
@@ -43,12 +50,9 @@ export class Queue {
     return this._once("pending", cb);
   }
   reset(opts: Config = this.config) {
-    this.config = {
-      name: opts?.name,
-      initialValue: opts?.initialValue,
-      forgetOldValue: opts?.forgetOldValue ?? false,
-    };
-    return this._changeState({ status: "pending", value: opts?.initialValue });
+    this.cancel();
+    this.init(opts);
+    return this;
   }
   onResolved(cb: QueueCbArg) {
     return this._on("resolved", cb);
@@ -86,14 +90,14 @@ export class Queue {
   cancel(value?: any) {
     return this._changeState({ status: "cancelled", value });
   }
-  settle(value?: any) {
-    if (value instanceof Promise) {
-      value
-        .then((value) => this._changeState({ status: "resolved", value }))
-        .catch((value) => this._changeState({ status: "rejected", value }));
+  settle(syncOrAsyncValue?: any) {
+    if (syncOrAsyncValue instanceof Promise) {
+      syncOrAsyncValue
+        .then((v) => this._changeState({ status: "resolved", value: v }))
+        .catch((v) => this._changeState({ status: "rejected", value: v }));
       return this;
     } else {
-      return this._changeState({ status: "resolved", value });
+      return this._changeState({ status: "resolved", value: syncOrAsyncValue });
     }
   }
   private _on(status: QueueStatus, _cbs: QueueCbArg) {
