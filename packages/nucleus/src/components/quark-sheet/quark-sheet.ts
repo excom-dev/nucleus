@@ -1,7 +1,11 @@
 // @ts-nocheck
 import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
-import { resolveSrcReference, resolveModuleReference, LOGGER } from "../../common";
+import {
+  resolveSrcReference,
+  resolveModuleReference,
+  LOGGER,
+} from "../../common";
 
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
@@ -91,6 +95,9 @@ export const QuarkSheet = Nucleus({
       }
     }
   })
+  .onPropSet("isError", () => ({ emit: ["quark-sheet-error"] }))
+  .onPropSet("isSuccess", () => ({ emit: ["quark-sheet-success"] }))
+  .onPropSet("isLoading", () => ({ emit: ["quark-sheet-loading"] }))
   /* When element is disconnected, clean up quark */
   .onDisconnected(({ quarkInstance }) => {
     quarkInstance?.unregister();

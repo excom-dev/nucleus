@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
+import { waitForEvent } from "../../common/test-utils";
 
 describe("quark-sheet", () => {
   afterEach(() => {
@@ -24,9 +25,8 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);
     expect(quarkSheet.quarkInstance).toBeDefined();
-    console.log("---------------------------------------->>>>>>.")
     // change args and fetch
-    const qi = quarkSheet.quarkInstance;
+    const qi = quarkSheet.quarkInstance!;
     vi.spyOn(qi, "unregister");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
@@ -40,7 +40,7 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(quarkSheet, "quark-sheet-success");
     expect(fetchSpy).toHaveBeenCalledWith(
       "/public/my-sheet",
       expect.any(Object)
@@ -57,7 +57,7 @@ describe("quark-sheet", () => {
       default: vi.fn(),
       namedExport: vi.fn(),
     }));
-    const qi2 = quarkSheet.quarkInstance;
+    const qi2 = quarkSheet.quarkInstance!;
     vi.spyOn(qi2, "unregister");
     expect(qi).not.toBe(qi2);
 
@@ -65,7 +65,7 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(quarkSheet, "quark-sheet-success");
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);
@@ -76,7 +76,7 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
-    await new Promise((r) => setTimeout(r, 1));
+    await waitForEvent(quarkSheet, "quark-sheet-error");
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(true);
