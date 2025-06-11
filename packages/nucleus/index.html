@@ -17,7 +17,8 @@
       color: white;
     }
 
-    .page-links spa-a {
+    .page-links spa-a,
+    .page-links-demos spa-a {
       display: block;
 
       &[is-active] {
@@ -35,11 +36,35 @@
       border: 1px solid #444;
     }
   </style>
+  <quark-sheet default-module="src/demo">
+    .page-links-demos {
+      content: iterate(getFileNames());
+      spa-a {
+        route-href: item;
+        content: item;
+      }
+    }
+    main {
+      content: iterate(getFileEntries());
+      spa-route {
+        route-href: "/" + item[0];
+        > template {
+          content: dangerousHtml(item[1]);
+        }
+      }
+    }
+  </quark-sheet>
   Pages:
   <div class="page-links">
     <spa-a route-href="/event-test">Event test</spa-a>
     <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
     <spa-a route-href="/return-values-test">Return values Test</spa-a>
+  </div>
+  Demos:
+  <div class="page-links-demos">
+    <template>
+      <spa-a></spa-a>
+    </template>
   </div>
   <spa-route route-href="/event-test">
     <template>
@@ -103,6 +128,13 @@
       </script>
     </template>
   </spa-route>
+  <main>
+    <template>
+      <spa-route>
+        <template></template>
+      </spa-route>
+    </template>
+  </main>
 
 </body>
 

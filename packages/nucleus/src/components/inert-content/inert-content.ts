@@ -124,7 +124,7 @@ function elementIsVisible(element: HTMLElement) {
   const windowWidth = window.innerWidth || document.documentElement.clientWidth;
   const vertInView = rect.top <= windowHeight && rect.top + rect.height >= 0;
   const horInView = rect.left <= windowWidth && rect.left + rect.width >= 0;
-  return vertInView && horInView;
+  return element.checkVisibility() && vertInView && horInView;
 }
 
 function createObserver(element) {
@@ -133,10 +133,10 @@ function createObserver(element) {
       ? document.querySelector(element.observerRoot)
       : undefined,
     rootMargin: element.observerRootMargin ?? undefined,
-    threshold: element.observerThreshold ?? 1,
+    threshold: element.observerThreshold ?? undefined,
     // intersection observer spec v2, typescript not updated yet
     // @ts-ignore
-    delay: element.observerDelay ?? 100,
+    delay: element.observerDelay ?? 20,
   });
 }
 
@@ -144,7 +144,12 @@ function visibilityCb(element, entry) {
   // TODO this results in infinite loop when element is partly on screen and lazy unload and load are true
   // console.log(entry);
   const isVisible = elementIsVisible(element);
-  if (isVisible && entry.isIntersecting && !element.isActive && element.lazyLoad)
+  if (
+    isVisible &&
+    entry.isIntersecting &&
+    !element.isActive &&
+    element.lazyLoad
+  )
     element.isActive = true;
   else if (
     (!isVisible || !entry.isIntersecting) &&
