@@ -221,7 +221,7 @@ export default class Rule {
                 queueNewChildrenMutation();
               }
             } else {
-              const isAttribute = !["VARIABLE"].includes(attr);
+              const isAttribute = !attr.startsWith("$");
               if (
                 !addedSelf &&
                 element.matches(this.selector) &&

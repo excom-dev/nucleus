@@ -115,7 +115,14 @@ export default class Quark {
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
     const runId = generateID();
-    LOGGER.info("Quark: run:", runId, mutationMap, options, this);
+    LOGGER.info(
+      "Quark: run",
+      ` - sheet id: ${this.id} `,
+      [this],
+      ` - Run id: ${runId} - `,
+      new Map([...mutationMap].map(([key, set]) => [key, [...set].join(",")])),
+      options
+    );
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||

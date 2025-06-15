@@ -1,4 +1,4 @@
-import { RenderContentSuperClass } from "../../common/render-content-super-class";
+import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
 
 export const IncludeContent = RenderContentSuperClass.extend({
   tag: "include-content",

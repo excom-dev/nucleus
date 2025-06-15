@@ -120,7 +120,7 @@ export const resolveVariable = ({
         element.setAttribute("q-loop", "");
         const existingChildren = getChildren(element).otherChildren;
         if (result.length) {
-          LOGGER.info("QUARK: ITERATE:", result);
+          LOGGER.info("Quark: iterate", `- run id: ${options.runId} -`, result, options);
           const newElements = [];
           const returnChildren = result.map((obj, index) => {
             const existingChild = existingChildren[index];

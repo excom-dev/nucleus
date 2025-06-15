@@ -116,6 +116,9 @@ export const FIELD_RESOLVERS = {
             args.element.innerHTML = result.value as string;
             result.renderCb();
           }
+          const elementInternal = getQuarkInternal(args.element);
+          // set content field as true to avoid sync re-renders
+          elementInternal.setAttr(args.hash, "content", true);
         } catch (error) {
           console.error(
             "Quark: could not resolve content field",

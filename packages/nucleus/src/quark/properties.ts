@@ -98,7 +98,7 @@ export class Variable extends Property {
       // should isAsyncRun be passed to all subscribers? because it is...
       // Does not trigger subscribers if it's a first run on an element, because result will always be
       // null on first run, because the variable is not set yet
-      this.parent.quarkInstance.runElement(element, ["VARIABLE"], {
+      this.parent.quarkInstance.runElement(element, [this.key], {
         ...options,
         // only the properties that are subscribed to this variable
         properties: this.subscriptions,

@@ -1,6 +1,6 @@
 import { router } from "./router";
 import { replaceNonTemplateChildren } from "../../common";
-import { RenderContentSuperClass } from "../../common/render-content-super-class";
+import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
 import { debounce } from "throttle-debounce";
 
 // globally debounced

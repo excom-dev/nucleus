@@ -126,7 +126,7 @@ export class QuarkInternal {
     } else if (type === "listener") {
       return !!instance.listeners[key]; // ?.has?.(value);
     } else if (type === "attribute") {
-      return !!instance.listeners[key];
+      return !!instance.attributes[key];
       // if (element) {
       //   const instance = QuarkElement.getInstance(element, quarkHash);
       //   return !!instance.listeners[key];

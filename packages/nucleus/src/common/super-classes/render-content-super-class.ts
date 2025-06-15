@@ -1,6 +1,6 @@
-import { Nucleus } from "../nucleus";
-import { LOGGER, replaceNonTemplateChildren } from "./index";
-import { resolveTemplateContent } from "./index";
+import { Nucleus } from "../../nucleus";
+import { LOGGER, replaceNonTemplateChildren } from "../index";
+import { resolveTemplateContent } from "../index";
 
 export const RenderContentSuperClass = Nucleus({
   tag: "noop-tag",
