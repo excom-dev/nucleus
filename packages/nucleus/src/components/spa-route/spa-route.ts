@@ -22,10 +22,6 @@ export const SpaRoute = RenderContentSuperClass.extend({
     data: "object",
     routeChanged: "effector",
     router: "object",
-    testRef: {
-      type: "string",
-      defaultValue: (...args) => console.log("testRef", ...args),
-    }
   },
 })
   .onConstructed((element) => ({

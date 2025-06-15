@@ -118,7 +118,7 @@ export interface PropChangedData {
   newValue: any;
 }
 
-export type PickRenderRootTag<Conf extends Config> =
+export type PickRenderRootTag<Conf extends OptsConfig> =
   Conf["renderRoot"] extends ConfigRenderRoot
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>
     : never;
@@ -144,13 +144,27 @@ export interface PropTypeMap {
 
 export type PropTypeKey = keyof PropTypeMap;
 
+type DefaultValueGetter<V> = (
+  element: HTMLElement,
+  propConfig: Omit<OptsPropConfig, "defaultValue">
+) => V;
+// type PropConfigDefaultValue = PropTypeMap[PropTypeKey]
+
+type PropConfigDefaultValue = {
+  [key in PropTypeKey]: key extends "effector"
+    ? Effector<unknown[], any>
+    : key extends "boolean"
+    ? null | false
+    : PropTypeMap[key] | DefaultValueGetter<PropTypeMap[key]>;
+}[PropTypeKey];
+
 export interface OptsPropConfig {
   type: PropTypeKey;
   notify?: boolean;
   attr?: false | string;
   prop?: string;
   eagerHandlers?: boolean;
-  defaultValue?: any;
+  defaultValue?: PropConfigDefaultValue;
 }
 export interface BuiltPropConfig {
   type: PropTypeKey;
@@ -158,7 +172,7 @@ export interface BuiltPropConfig {
   attr: false | string;
   prop: string;
   eagerHandlers: boolean;
-  defaultValue?: any;
+  defaultValue: PropConfigDefaultValue;
 }
 
 export type DefaultProps = {
@@ -185,7 +199,7 @@ interface EventsConfig {
   };
 }
 
-export interface Config {
+export interface OptsConfig {
   tag: string;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;

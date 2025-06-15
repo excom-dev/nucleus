@@ -15,7 +15,7 @@ import type NucleusInternal from "../nucleus-internal";
 import type {
   BuiltConfig,
   BuiltPropConfig,
-  Config,
+  OptsConfig,
   DefaultPropName,
   KeyedLifecyleCallbacks,
   OptsPropConfig,
@@ -206,7 +206,7 @@ export const buildPropConfig = (
 };
 
 export const buildRenderRootConfig = (
-  renderRootConfig?: Config["renderRoot"]
+  renderRootConfig?: OptsConfig["renderRoot"]
 ): BuiltConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
     const isShadow = ["open", "closed"].includes(
@@ -220,7 +220,7 @@ export const buildRenderRootConfig = (
   }
 };
 
-export const buildConfig = (config: Config): BuiltConfig => ({
+export const buildConfig = (config: OptsConfig): BuiltConfig => ({
   ...config,
   renderRoot: buildRenderRootConfig(config.renderRoot),
   events: config.events || {},
@@ -274,10 +274,10 @@ export const warnDataAndAriaAttrs = (internal: NucleusInternal["subClass"]) => {
 };
 
 export const stripDefaultsFromConfig = (
-  config: Config | BuiltConfig
-): Config => {
+  config: OptsConfig | BuiltConfig
+): OptsConfig => {
   // TODO: determine better .extend() strategy. This is a temporary solution.
-  const strippedConfig: Config = {
+  const strippedConfig: OptsConfig = {
     ...config,
     props: Object.entries(config.props || {}).reduce((acc, [key, value]) => {
       if (!DEFAULT_PROPS[key]) {

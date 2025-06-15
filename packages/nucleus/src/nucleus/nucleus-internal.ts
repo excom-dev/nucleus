@@ -8,7 +8,7 @@ import type {
   AnyFunction,
   BuiltConfig,
   BuiltPropConfig,
-  Config,
+  OptsConfig,
   EventListenerArgs,
   KeyedLifecyleCallbacks,
   LifecyleCallbacks,
@@ -321,7 +321,7 @@ export default class NucleusInternal {
   }
 
   /* --- PROTECTED: STATIC ELEMENT DEFINITION --- */
-  static setup(config: Config, NucleusElement: typeof NucleusElementType) {
+  static setup(config: OptsConfig, NucleusElement: typeof NucleusElementType) {
     this.config = buildConfig(config);
     if (import.meta.env.DEV) {
       warnNonDashedAttrs(this);

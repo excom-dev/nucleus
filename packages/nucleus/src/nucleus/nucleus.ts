@@ -1,7 +1,7 @@
 import NElement from "./nucleus-element";
 import NInternal from "./nucleus-internal";
 import type {
-  Config,
+  OptsConfig,
   GuaranteedField,
   NullField,
   PickRenderRootTag,
@@ -25,11 +25,11 @@ interface DefaultCustomTypes {}
 
 export const Nucleus = <
   CustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
-  CtrConfig extends Config = Config
+  CtrConfig extends OptsConfig = OptsConfig
 >(
   config: CtrConfig
 ) => {
-  // Config
+  // OptsConfig
   type Conf = typeof config;
   // Props
   type P = Conf["props"];
@@ -145,7 +145,7 @@ export const Nucleus = <
     static CustomTypes: CustomTypes;
     static extend: <
       CT extends DefaultCustomTypes = CustomTypes,
-      A extends Config = Conf
+      A extends OptsConfig = Conf
     >(
       conf: A
     ) => ReturnType<typeof Nucleus<CT, Conf & A>>;
