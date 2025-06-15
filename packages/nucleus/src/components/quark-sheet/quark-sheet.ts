@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
 import {
@@ -73,10 +72,20 @@ export const QuarkSheet = Nucleus({
   })
   /* When srcText or moduleObject is set, re-register quark sheet */
   .onPropSet(["srcText", "moduleObject"], (element) => {
-    const { srcText, srcPromise, moduleObject, modulePromise, quarkInstance } =
-      element;
+    const {
+      srcText,
+      srcPromise,
+      defaultModule,
+      moduleObject,
+      modulePromise,
+      quarkInstance,
+    } = element;
     // If we're not actively waiting for a promise to resolve
-    if (!srcPromise && !modulePromise) {
+    if (
+      srcText &&
+      !srcPromise &&
+      (!defaultModule ? true : moduleObject && !modulePromise)
+    ) {
       try {
         quarkInstance?.unregister();
         return {
