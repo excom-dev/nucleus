@@ -1,0 +1,5 @@
+include-content:not(.ic-inline) {
+  display: block;
+  min-height: 10px;
+  min-width: 10px;
+}

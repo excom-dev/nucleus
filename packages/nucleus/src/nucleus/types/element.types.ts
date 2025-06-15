@@ -179,19 +179,29 @@ export type ConfigRenderRoot = {
   defaultSlots?: boolean;
 };
 
+interface EventsConfig {
+  [eventType: string]: {
+    prefixWithTag?: boolean;
+  };
+}
+
 export interface Config {
   tag: string;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   props: Record<string, PropTypeKey | OptsPropConfig>;
+  events?: EventsConfig;
+  broadcasts?: EventsConfig;
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 export interface BuiltConfig {
   tag: string;
-  reflectDefaultProps?: DefaultPropName[];
+  events: EventsConfig;
   shadow?: ShadowRootMode;
   props: Record<string, BuiltPropConfig>;
+  broadcasts: EventsConfig;
+  reflectDefaultProps?: DefaultPropName[];
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }

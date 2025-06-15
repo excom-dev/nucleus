@@ -18,6 +18,7 @@ export const DialogAnchor = EventTrigger.extend({
     triggerCallback: "effector",
   },
 });
+// TODO this unregistering is unnecessary, since effector is overridden below
 DialogAnchor.offConstructed(EventTrigger.constructedCallbacks[0]);
 // @ts-ignore
 DialogAnchor.onConstructed((element) => ({

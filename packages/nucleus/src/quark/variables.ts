@@ -1,5 +1,10 @@
 import hashObject from "object-hash";
-import { getChildren, isPrimitive, LOGGER, resolveTemplateContent } from "../common";
+import {
+  getChildren,
+  isPrimitive,
+  LOGGER,
+  resolveTemplateContent,
+} from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { QuarkOptions } from "./types";
@@ -94,7 +99,7 @@ export const resolveVariable = ({
           renderCb: () => {
             if (result.length) {
               element.dispatchEvent(
-                new CustomEvent("quark-render", {
+                new CustomEvent("element-rendered-children", {
                   bubbles: true,
                 })
               );
@@ -108,9 +113,8 @@ export const resolveVariable = ({
       const templateRef = null;
       const templateHtml = await resolveTemplateContent(
         templateRef || ":scope > template",
-        templateRef ? undefined : element,
-        // this needs cloning, otherwise it will be removed from the DOM
-        { cloneNode: true }
+        templateRef ? undefined : element
+        // template needs cloning, otherwise it will be removed from the DOM
       );
       if (Array.isArray(result)) {
         element.setAttribute("q-loop", "");
@@ -148,7 +152,7 @@ export const resolveVariable = ({
               if (result.length === newElements.length) {
                 // if all items changed, emit render event on parent
                 element.dispatchEvent(
-                  new CustomEvent("quark-render", {
+                  new CustomEvent("element-rendered-children", {
                     bubbles: true,
                   })
                 );
@@ -156,7 +160,7 @@ export const resolveVariable = ({
                 // else if not all items changed, emit render event on each changed item
                 newElements.forEach((el) => {
                   el.dispatchEvent(
-                    new CustomEvent("quark-render-self", {
+                    new CustomEvent("element-rendered-self", {
                       bubbles: true,
                     })
                   );

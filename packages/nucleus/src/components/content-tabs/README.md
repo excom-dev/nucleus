@@ -12,14 +12,14 @@
         This tab lists a users orders
     </content-tab-body>
     <content-tab-body name="returns">
-        <inert-content lazy-load>
+        <include-content lazy-load>
             <template>
                 <div>
                     <img src="/abc">
                     This tab lists a users returns!
                 </div>
             </template>
-        </inert-content>
+        </include-content>
     </content-tab-body>
 </content-tabs>
 ```

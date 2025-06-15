@@ -1,92 +1,33 @@
-// @ts-ignore
-const prefersReducedMotion = window.matchMedia?.(`(prefers-reduced-motion: reduce)`) === true || window.matchMedia?.(`(prefers-reduced-motion: reduce)`).matches === true;
+type Fn = (...args: any) => any;
 
-function transitionHelper({
-  skipTransition = false,
-  classNames = "",
-  updateDOM,
-}) {
-  if (skipTransition || prefersReducedMotion || !document.startViewTransition) {
-    const updateCallbackDone = Promise.resolve(updateDOM()).then(
-      () => undefined
-    );
-    return {
-      ready: Promise.reject(`View transitions ${skipTransition ? "disabled" : "not supported"}`),
-      domUpdated: updateCallbackDone,
-      updateCallbackDone,
-      finished: updateCallbackDone,
-    };
+export class Transition {
+  resolve?: Fn = undefined;
+  reject?: Fn = undefined;
+  promise?: Promise<any> = undefined;
+  constructor() {
+    this.init();
   }
-
-  const classNamesArray = classNames.split(/\s+/g).filter(Boolean);
-  document.documentElement.classList.add(...classNamesArray);
-
-  const transition = document.startViewTransition(updateDOM);
-  transition.finished.finally(() =>
-    document.documentElement.classList.remove(...classNamesArray)
-  );
-
-  return transition;
-}
-
-export const Transition = {
-  // state
-  firstLoad: true,
-  // steps
-  unrender: null,
-  render: null,
-  renderOpts: {},
-  resetSteps() {
-    this.unrender = null;
-    this.render = null;
-    this.renderOpts = {}
-  },
-  // promise
-  resolve: null,
-  reject: null,
-  promise: null,
-  queueReset() {
-    this.resolve = null;
-    this.reject = null;
+  private init() {
+    this.resolve = undefined;
+    this.reject = undefined;
     this.promise = new Promise((resolve, reject) => {
       this.resolve = resolve;
       this.reject = reject;
     });
-  },
+  }
+  // promise
+  start(cb?: Fn) {
+    const promise = this.promise;
+    document.startViewTransition(() => {
+      cb?.();
+      return promise;
+    });
+    return this;
+  }
   // transition
-  queue(
-    step,
-    callback,
-    opts: { skipTransition?: boolean; classNames?: string } = {}
-  ) {
-    this[step] = callback;
-    if (step === 'render') {
-        this.renderOpts = opts
-    }
-    const { render, unrender, promise } = this;
-    if (render && unrender) {
-      try {
-        const transaction = transitionHelper({
-          updateDOM() {
-            unrender();
-            render();
-          },
-          ...this.renderOpts,
-        });
-        this.resolve(transaction);
-      } catch (e) {
-        this.reject(e);
-      } finally {
-        this.resetSteps();
-        this.queueReset();
-      }
-    }
-    return promise;
-  },
-  // init
-  init() {
-    this.firstLoad = true;
-    this.queueReset();
-    this.resetSteps();
-  },
-};
+  end() {
+    this.resolve();
+    this.init();
+    return this;
+  }
+}

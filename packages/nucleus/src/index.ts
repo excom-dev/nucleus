@@ -10,7 +10,7 @@ import "./components/dialog-anchor/define";
 import "./components/event-trigger/define";
 import "./components/provider-geolocation/define";
 // import "./components/provider-gql/define";
-import "./components/inert-content/define";
+import "./components/include-content/define";
 import "./components/mapbox-view/define";
 import "./components/pop-over/define";
 import "./components/provider-localstorage/define";
@@ -21,5 +21,4 @@ import "./components/super-form/define";
 import "./components/super-img/define";
 import "./components/super-input/define";
 import "./components/supported-apis/define";
-import "./components/template-include/define";
 

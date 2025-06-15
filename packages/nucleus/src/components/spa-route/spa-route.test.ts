@@ -103,7 +103,7 @@ describe("spa-route / spa-a", () => {
       "spa-a:nth-of-type(3)"
     ) as HTMLSpaAElement;
     const mockListener = vi.fn();
-    document.body.addEventListener("quark-render", mockListener);
+    document.body.addEventListener("element-rendered-children", mockListener);
     const Transition = spaRouteA.transitionManager;
     vi.spyOn(Transition, "queue");
     const fetchSpy = vi
@@ -114,7 +114,7 @@ describe("spa-route / spa-a", () => {
     expect(Transition.firstLoad).toBe(true);
     expect(spaRouteA.children.length).toBe(0);
     spaAA.dispatchEvent(new Event("click"));
-    await waitForEvent(spaRouteA, "quark-render");
+    await waitForEvent(spaRouteA, "element-rendered-children");
     // wait 10 ms
     expect(mockListener).toHaveBeenCalled();
     expect(Transition.firstLoad).toBe(false);
@@ -143,8 +143,8 @@ describe("spa-route / spa-a", () => {
     // expect(spaRouteB2.isError).toBe(false);
     expect(fetchSpy).toHaveBeenCalledWith("/b/123", expect.any(Object));
     // check that transition manager was called with "render"
-    await waitForEvent(spaRouteB, "quark-render");
-    // await waitForEvent(spaRouteB2, "quark-render");
+    await waitForEvent(spaRouteB, "element-rendered-children");
+    // await waitForEvent(spaRouteB2, "element-rendered-children");
     expect(Transition.queue?.mock?.calls?.[0]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[1]?.[0]).toBe("render");
     expect(spaRouteB.isLoading).toBe(false);
@@ -161,7 +161,7 @@ describe("spa-route / spa-a", () => {
     spaABack.dispatchEvent(new Event("click"));
     // this line needed to properly simulate back navigation within router
     window.dispatchEvent(new Event("popstate"));
-    await waitForEvent(spaRouteA, "quark-render");
+    await waitForEvent(spaRouteA, "element-rendered-children");
     
     expect(Transition.queue?.mock?.calls?.[2]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[3]?.[0]).toBe("render");
@@ -193,7 +193,7 @@ describe("spa-route / spa-a", () => {
 
     // enable route B
     spaRouteB.isDisabled = false;
-    await waitForEvent(spaRouteB, "quark-render");
+    await waitForEvent(spaRouteB, "element-rendered-children");
     expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe("render");
     expect(Transition.queue?.mock?.calls?.[6]?.[0]).toBe(undefined);
     expect(spaRouteB.isLoading).toBe(false);

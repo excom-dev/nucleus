@@ -1,5 +1,4 @@
 export * from "./wrap-fetch-element";
-export * from "./wrap-template-element";
 export * from "./transition";
 
 export const isNullish = (value: unknown): boolean =>
@@ -44,6 +43,7 @@ export const replaceNonTemplateChildren = (
   element: Element,
   newChildren: Node[] = []
 ) => {
+  let didChangeChildren = false;
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
       // have to call getChildren every iteration since the order is
@@ -59,10 +59,12 @@ export const replaceNonTemplateChildren = (
             newChild.replaceWith(document.createElement("div"));
           }
           oldChild.replaceWith(newChild);
+          didChangeChildren = true;
         }
         // if new child is same as old child, do nothing
       } else {
         element.appendChild(newChild);
+        didChangeChildren = true;
       }
     });
     const { otherChildren } = getChildren(element);
@@ -70,14 +72,18 @@ export const replaceNonTemplateChildren = (
       // remove remaining old children
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
         oldChild.remove();
+        didChangeChildren = true;
       });
     }
   } else {
+    // if no new children, remove all existing children
     const { otherChildren } = getChildren(element);
     otherChildren.forEach((oldChild) => {
       oldChild.remove();
+      didChangeChildren = true;
     });
   }
+  return didChangeChildren;
 };
 
 const fetchResource = async (url: string) => {
@@ -145,9 +151,9 @@ const wrapContent = (content: Node) => {
 
 const buildContent = (
   content: DocumentFragment,
-  options: { cloneNode: boolean }
+  options?: { skipCloning?: boolean }
 ) => {
-  const _content = options.cloneNode ? content.cloneNode(true) : content;
+  const _content = options?.skipCloning ? content : content.cloneNode(true);
   const numberOfChildren = _content?.children?.length;
   // @ts-ignore
   return numberOfChildren === 1 ? _content.children[0] : wrapContent(_content);
@@ -170,16 +176,20 @@ const selectTemplate = (templateRef: string, scope: Element) => {
 export const resolveTemplateContent = async (
   templateRef: string,
   scope: Node | Document = document,
-  options: { cloneNode: boolean } = { cloneNode: true }
+  options?: { skipCloning?: boolean; bypassCache?: boolean }
 ) => {
   let templateContent: DocumentFragment | null;
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
     // if templateRef is a URL
-    if (!TEMPLATES[templateRef]) {
-      // cache promise
-      TEMPLATES[templateRef] = fetchTemplate(templateRef);
+    if (!options?.bypassCache) {
+      if (!TEMPLATES[templateRef]) {
+        // cache promise
+        TEMPLATES[templateRef] = fetchTemplate(templateRef);
+      }
+      templateContent = await TEMPLATES[templateRef];
+    } else {
+      templateContent = await fetchTemplate(templateRef);
     }
-    templateContent = await TEMPLATES[templateRef];
   } else {
     // else select from DOM
     const _scope = scope as Element;

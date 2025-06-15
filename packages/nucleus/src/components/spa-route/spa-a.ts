@@ -24,6 +24,7 @@ export const SpaA = EventTrigger.extend({
     triggerCallback: "effector",
   },
 });
+// TODO this unregistering is unnecessary, since effector is overridden below
 SpaA.offConstructed(EventTrigger.constructedCallbacks[0]);
 SpaA
   // @ts-ignore

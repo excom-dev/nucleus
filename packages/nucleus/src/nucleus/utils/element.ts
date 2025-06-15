@@ -223,6 +223,8 @@ export const buildRenderRootConfig = (
 export const buildConfig = (config: Config): BuiltConfig => ({
   ...config,
   renderRoot: buildRenderRootConfig(config.renderRoot),
+  events: config.events || {},
+  broadcasts: config.broadcasts || {},
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
       acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName], true);
@@ -270,3 +272,19 @@ export const warnDataAndAriaAttrs = (internal: NucleusInternal["subClass"]) => {
     );
   }
 };
+
+export const stripDefaultsFromConfig = (
+  config: Config | BuiltConfig
+): Config => {
+  // TODO: determine better .extend() strategy. This is a temporary solution.
+  const strippedConfig: Config = {
+    ...config,
+    props: Object.entries(config.props || {}).reduce((acc, [key, value]) => {
+      if (!DEFAULT_PROPS[key]) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {}),
+  };
+  return strippedConfig;
+}

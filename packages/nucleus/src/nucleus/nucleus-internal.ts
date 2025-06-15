@@ -25,6 +25,7 @@ import {
   isChildPartialState,
   propIsTruthy,
   setAttrFromProp,
+  stripDefaultsFromConfig,
   warnDataAndAriaAttrs,
   warnNonDashedAttrs,
 } from "./utils";
@@ -81,6 +82,7 @@ export default class NucleusInternal {
   ) {
     if (!customElements.get(tag)) {
       // now that all prop callbacks are registered, mutate prop configs by setting notify
+      this.addDefaultLifecycleCallbacks();
       this.setPropNotifyConfigs();
       this.NucleusElement.observedAttributes = this.getObservedAttrs();
       customElements.define(tag, this.NucleusElement, options);
@@ -89,8 +91,25 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
+    const superClassConfig = stripDefaultsFromConfig(this.config);
+    const newElement = Nucleus({
+      ...superClassConfig,
+      ...conf,
+      events: {
+        ...superClassConfig.events,
+        ...conf.events,
+      },
+      broadcasts: {
+        ...superClassConfig.broadcasts,
+        ...conf.broadcasts,
+      },
+      props: {
+        ...superClassConfig.props,
+        ...conf.props,
+      },
+    });
     return Object.assign(
-      Nucleus(conf),
+      newElement,
       Object.keys(LIFECYCLE_HANDLER_TYPES).reduce((acc, name) => {
         acc[name] = cloneCbStruct(this[name]);
         return acc;
@@ -317,6 +336,13 @@ export default class NucleusInternal {
   }
 
   /* --- PRIVATE: STATIC HELPERS --- */
+  private static addDefaultLifecycleCallbacks() {
+    if ("data" in this.config.props) {
+      this.onPropSet("data", () => ({
+        emit: ["nucleus-provision"],
+      }));
+    }
+  }
   private static registerLifecycle(obj, name, fn) {
     if (!obj[name]) obj[name] = [];
     if (!obj[name].includes(fn)) {

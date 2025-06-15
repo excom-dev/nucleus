@@ -148,7 +148,7 @@ export const Nucleus = <
       A extends Config = Conf
     >(
       conf: A
-    ) => ReturnType<typeof Nucleus<CT, A>>;
+    ) => ReturnType<typeof Nucleus<CT, Conf & A>>;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;
     static onConnected: OnLifecycle;
@@ -167,6 +167,8 @@ export const Nucleus = <
     static offPromiseResolved: OffProp;
     static onPromiseRejected: OnPropSet;
     static offPromiseRejected: OffProp;
+    static onPromiseCancelled: OnPropSet;
+    static offPromiseCancelled: OffProp;
     static onBroadcast: OnListener<
       [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
     >;
@@ -200,13 +202,6 @@ export const Nucleus = <
   class NucleusElement extends NElement {}
   class NucleusInternal extends NInternal {}
   NucleusInternal.setup(config, NucleusElement);
-
-  // default prop behavior
-  if ("data" in NucleusInternal.config.props) {
-    NucleusInternal.onPropSet("data", () => ({
-      emit: ["nucleus-provision"],
-    }));
-  }
 
   return NucleusInternal as unknown as NLifecycleReturn;
 };

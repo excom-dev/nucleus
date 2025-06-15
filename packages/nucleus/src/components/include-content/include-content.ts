@@ -1,0 +1,117 @@
+import { RenderContentSuperClass } from "../../common/render-content-super-class";
+
+export const IncludeContent = RenderContentSuperClass.extend({
+  tag: "include-content",
+  props: {
+    // options
+    idleLoad: "boolean",
+    lazyLoad: "boolean",
+    lazyUnload: "boolean",
+    observerRoot: "string",
+    observerRootMargin: "string",
+    observerThreshold: "number",
+    observerDelay: "number",
+    // internal state
+    observer: "object",
+    determineActive: "effector",
+    createObserver: "effector",
+    disconnectObserver: "effector",
+  },
+})
+  .onConstructed((element) => ({
+    buildRef: () => ({
+      returns: element.templateRef || ":scope > template",
+    }),
+    determineActive: (entry: IntersectionObserverEntry) => {
+      const isVisible = element.checkVisibility();
+      if (
+        isVisible &&
+        entry.isIntersecting &&
+        !element.isActive &&
+        element.lazyLoad
+      )
+        return { isActive: true };
+      else if (
+        (!isVisible || !entry.isIntersecting) &&
+        element.isActive &&
+        element.lazyUnload
+      )
+        return { isActive: false };
+    },
+    createObserver: () => {
+      if (!element.observer) {
+        return {
+          observer: watchElementWithIntersectionObserver(
+            element,
+            element.determineActive,
+            {
+              root: element.observerRoot
+                ? document.querySelector(element.observerRoot)
+                : undefined,
+              rootMargin: element.observerRootMargin ?? undefined,
+              threshold: element.observerThreshold ?? undefined,
+              // intersection observer spec v2, typescript not updated yet
+              // @ts-ignore
+              delay: element.observerDelay ?? 0,
+            }
+          ),
+        };
+      }
+    },
+    disconnectObserver: () => {
+      if (element.observer) {
+        element.observer.disconnect();
+        return {
+          observer: null,
+        };
+      }
+    },
+  }))
+  .onPropSet("idleLoad", (el) => {
+    requestIdleCallback(() => {
+      // this double-checks that `idleLoad` was not removed in the meantime
+      // Would use cancelIdleCallback, but it is not supported in Safari
+      if (el.idleLoad) {
+        el.isActive = true;
+      }
+    });
+  })
+  .onPropSet(["lazyLoad", "lazyUnload"], () => ({ createObserver: [] }))
+  /* kill listener if there's no need for it anymore */
+  .onPropSet(
+    "isActive",
+    ({ lazyUnload }) =>
+      !lazyUnload && {
+        disconnectObserver: [],
+      }
+  )
+  .onPropUnset(
+    "isActive",
+    ({ lazyLoad }) => !lazyLoad && { disconnectObserver: [] }
+  )
+  .onPropUnset(
+    ["lazyLoad", "lazyUnload"],
+    ({ lazyLoad, lazyUnload }) =>
+      !lazyLoad &&
+      !lazyUnload && {
+        disconnectObserver: [],
+      }
+  )
+  .onDisconnected(() => ({ disconnectObserver: [] }))
+  .onConnected(
+    ({ lazyLoad, lazyUnload, didOnDisconnected }) =>
+      // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt
+      didOnDisconnected && (lazyLoad || lazyUnload) && { createObserver: [] }
+  );
+
+function watchElementWithIntersectionObserver(
+  element: HTMLElement,
+  callback: (entry: IntersectionObserverEntry) => void,
+  options: IntersectionObserverInit = {}
+) {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(callback);
+  }, options);
+  observer.observe(element);
+  return observer;
+}

@@ -1,54 +1,66 @@
-import { Nucleus } from "../../nucleus";
 import { router } from "./router";
-import { wrapTemplateElement, Transition, getChildren } from "../../common";
+import { replaceNonTemplateChildren } from "../../common";
+import { RenderContentSuperClass } from "../../common/render-content-super-class";
 import { debounce } from "throttle-debounce";
-
-Transition.init();
 
 // globally debounced
 const runRoutes = debounce(5, () => {
   router.runRoutes();
 });
 
-export const SpaRoute = wrapTemplateElement(
-  Nucleus({
-    tag: "spa-route",
-    props: {
-      templateRef: "string",
-      isDisabled: "boolean",
-      isSuccess: "boolean",
-      isLoading: "boolean",
-      isError: "boolean",
-      routeHref: "string",
-      activeUrl: "string",
-      matchNested: "boolean",
-      noTransition: "boolean",
-      scrollBehavior: "string",
-      resetBackScroll: "boolean",
-      preserveForwardScroll: "boolean",
-      wentBack: "boolean",
-      routeChanged: "effector",
-      templatePromise: "object",
-      router: "object",
-      transitionManager: "object",
-      renderChildren: "effector",
-      abortRequest: "effector",
-    },
-  })
-)
+const getCurrentUrl = () => location.pathname + location.search + location.hash;
+
+export const SpaRoute = RenderContentSuperClass.extend({
+  tag: "spa-route",
+  props: {
+    routeHref: "string",
+    matchNested: "boolean",
+    noTransition: "boolean",
+    scrollBehavior: "string",
+    resetBackScroll: "boolean",
+    preserveForwardScroll: "boolean",
+    wentBack: "boolean",
+    data: "object",
+    routeChanged: "effector",
+    router: "object",
+  },
+})
   .onConstructed((element) => ({
     router,
-    transitionManager: Transition,
-    routeChanged: ({ match, back }: { match: boolean; back: boolean }) => {
+    routeChanged: ({ match, back, path, params, applied, state }) => {
       return {
-        activeUrl: match
-          ? location.pathname + location.search + location.hash
-          : null,
+        isActive: !!match,
         wentBack: match ? back : false,
-        emit: !element.isDisabled &&
-          match && [back ? "spa-route-back" : "spa-route-forward"],
+        emit: match && [back ? "spa-route-back" : "spa-route-forward"],
+        data: !!match
+          ? {
+              // router data
+              match,
+              back,
+              path,
+              params,
+              applied,
+              state,
+              // element options
+              routeHref: element.routeHref,
+              matchNested: element.matchNested,
+              resetBackScroll: element.resetBackScroll,
+              preserveForwardScroll: element.preserveForwardScroll,
+              scrollBehavior: element.scrollBehavior,
+              noTransition: element.noTransition,
+            }
+          : null,
       };
     },
+    buildRef: () => ({
+      returns: element.templateRef
+        ? element.templateRef
+        : element.children?.[0]?.localName === "template"
+        ? ":scope > template"
+        : element.isActive
+        ? getCurrentUrl()
+        : element.routeHref,
+    }),
   }))
   .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {
@@ -93,102 +105,16 @@ export const SpaRoute = wrapTemplateElement(
       }
     }
   )
-  .onPropUnset("isDisabled", (element) => {
-    // if isDisabled is removed, the activeUrl logic should be run
-    const { activeUrl, isLoading } = element;
-    runRoutes();
-    if (activeUrl) {
-      return activeCb({ isLoading });
-    } else {
-      return inactiveCb(element);
-    }
-  })
-  .onPropSet("activeUrl", ({ isLoading, isDisabled }) => {
-    if (!isDisabled) {
-      return activeCb({ isLoading });
-    }
-  })
-  .onPropUnset("activeUrl", (el) => {
-    // second disabled check necessary here so activeUrl cannot trigger unrender via programmatic prop set
-    if (!el.isDisabled) {
-      return inactiveCb(el);
-    }
-  })
-  .onEvent("spa-route-insert", async (e) => {
-    const { currentTarget, detail } = e;
-    if (!currentTarget.isDisabled) {
-      if (Transition.firstLoad) {
-        Transition.firstLoad = false;
-      } else {
-        const children = getChildren(currentTarget).otherChildren;
-        if (!children?.length && detail?.length) {
-          e.preventDefault();
-          const transition = await Transition.queue(
-            "render",
-            () => {
-              currentTarget.renderChildren(detail);
-            },
-            { skipTransition: currentTarget.noTransition }
-          );
-          return {
-            emit: [
-              "spa-route-transition",
-              {
-                detail: {
-                  transition,
-                  router: currentTarget.router,
-                },
-              },
-            ],
-          };
-        }
-      }
-    }
-  })
-  .onPropSet("isSuccess", (el) => {
-    const { wentBack, resetBackScroll, preserveForwardScroll } = el;
+  .onEventDefault("element-rendered-children", (e) => {
+    const { wentBack, resetBackScroll, preserveForwardScroll, scrollBehavior } =
+      e.target;
     if (wentBack && !resetBackScroll) {
       window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
     }
     if (!wentBack && !preserveForwardScroll) {
       window.scrollTo({
         top: 0,
-        behavior: (el.scrollBehavior as ScrollBehavior) || "smooth",
+        behavior: (scrollBehavior as ScrollBehavior) || "smooth",
       });
     }
   });
-
-function activeCb({ isLoading }) {
-  return (
-    !isLoading && {
-      isLoading: true,
-      isSuccess: false,
-      isError: false,
-      templatePromise: null,
-    }
-  );
-}
-
-function inactiveCb(el) {
-  const children = getChildren(el).otherChildren;
-  if (children?.length) {
-    Transition.queue(
-      "unrender",
-      () => {
-        el.renderChildren([]);
-      },
-      { skipTransition: el.noTransition }
-    );
-  }
-  if (el.templatePromise) {
-    return {
-      abortRequest: [],
-    };
-  } else {
-    return {
-      isSuccess: false,
-      isLoading: false,
-      isError: false,
-    };
-  }
-}

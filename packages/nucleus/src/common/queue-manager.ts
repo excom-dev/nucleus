@@ -13,7 +13,7 @@ type QueueCallback = (
   previousState: State | undefined,
   config: Config
 ) => any;
-type QueueCbArg = QueueCallback | QueueCallback[];
+type OneOrManyCbs = QueueCallback | QueueCallback[];
 
 export class Queue {
   config: Config;
@@ -40,52 +40,52 @@ export class Queue {
     return this._changeState({ status: "pending", value: opts?.initialValue });
   }
 
-  onPending(cb: QueueCbArg) {
-    return this._on("pending", cb);
+  onPending(cbs: OneOrManyCbs) {
+    return this._on("pending", cbs);
   }
-  offPending(cb: QueueCbArg) {
-    return this._off("pending", cb);
+  offPending(cbs: OneOrManyCbs) {
+    return this._off("pending", cbs);
   }
-  oncePending(cb: QueueCbArg) {
-    return this._once("pending", cb);
+  oncePending(cbs: OneOrManyCbs) {
+    return this._once("pending", cbs);
   }
   reset(opts: Config = this.config) {
     this.cancel();
     this.init(opts);
     return this;
   }
-  onResolved(cb: QueueCbArg) {
-    return this._on("resolved", cb);
+  onResolved(cbs: OneOrManyCbs) {
+    return this._on("resolved", cbs);
   }
-  offResolved(cb: QueueCbArg) {
-    return this._off("resolved", cb);
+  offResolved(cbs: OneOrManyCbs) {
+    return this._off("resolved", cbs);
   }
-  onceResolved(cb: QueueCbArg) {
-    return this._once("resolved", cb);
+  onceResolved(cbs: OneOrManyCbs) {
+    return this._once("resolved", cbs);
   }
   resolve(value?: any) {
     return this._changeState({ status: "resolved", value });
   }
-  onRejected(cb: QueueCbArg) {
-    return this._on("rejected", cb);
+  onRejected(cbs: OneOrManyCbs) {
+    return this._on("rejected", cbs);
   }
-  offRejected(cb: QueueCbArg) {
-    return this._off("rejected", cb);
+  offRejected(cbs: OneOrManyCbs) {
+    return this._off("rejected", cbs);
   }
-  onceRejected(cb: QueueCbArg) {
-    return this._once("rejected", cb);
+  onceRejected(cbs: OneOrManyCbs) {
+    return this._once("rejected", cbs);
   }
   reject(value?: any) {
     return this._changeState({ status: "rejected", value });
   }
-  onCancelled(cb: QueueCbArg) {
-    return this._on("cancelled", cb);
+  onCancelled(cbs: OneOrManyCbs) {
+    return this._on("cancelled", cbs);
   }
-  offCancelled(cb: QueueCbArg) {
-    return this._off("cancelled", cb);
+  offCancelled(cbs: OneOrManyCbs) {
+    return this._off("cancelled", cbs);
   }
-  onceCancelled(cb: QueueCbArg) {
-    return this._once("cancelled", cb);
+  onceCancelled(cbs: OneOrManyCbs) {
+    return this._once("cancelled", cbs);
   }
   cancel(value?: any) {
     return this._changeState({ status: "cancelled", value });
@@ -100,7 +100,7 @@ export class Queue {
       return this._changeState({ status: "resolved", value: syncOrAsyncValue });
     }
   }
-  private _on(status: QueueStatus, _cbs: QueueCbArg) {
+  private _on(status: QueueStatus, _cbs: OneOrManyCbs) {
     const callbacks = toArray(_cbs);
     callbacks.forEach((cb) => {
       if (!this.callbacks[status].includes(cb)) {
@@ -112,14 +112,14 @@ export class Queue {
     });
     return this;
   }
-  private _off(status: QueueStatus, _cbs: QueueCbArg) {
+  private _off(status: QueueStatus, _cbs: OneOrManyCbs) {
     const callbacks = toArray(_cbs);
     this.callbacks[status] = this.callbacks[status].filter(
       (cb) => !callbacks.includes(cb)
     );
     return this;
   }
-  private _once(status: QueueStatus, _cbs: QueueCbArg) {
+  private _once(status: QueueStatus, _cbs: OneOrManyCbs) {
     const callbacks = toArray(_cbs);
     const onceCb = () => {
       callbacks.forEach((cb) =>

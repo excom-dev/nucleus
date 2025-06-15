@@ -39,12 +39,12 @@ export default class Quark {
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
   HANDLER_MAP = {
-    "quark-render": (e) =>
+    "element-rendered-children": (e) =>
       this.queueRunRules({
         element: e.target as HTMLElement,
         attribute: "NEW_CHILDREN",
       }),
-    "quark-render-self": (e) =>
+    "element-rendered-self": (e) =>
       this.queueRunRules({
         element: e.target as HTMLElement,
         attribute: "NEW_SELF",
