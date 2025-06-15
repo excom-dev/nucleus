@@ -1,4 +1,3 @@
-import { Transition } from "../../common";
 import { Nucleus } from "../../nucleus";
 import { debounce } from "throttle-debounce";
 
@@ -6,7 +5,6 @@ const CONFIG = {
   tag: "spa-manager",
   props: {
     data: "object",
-    transitionManager: "object",
     transitioningElements: "object",
     isTransitioning: "boolean",
     hasRendered: "boolean",
@@ -15,7 +13,6 @@ const CONFIG = {
     attemptTransition: "effector",
     attemptTransitionDebounced: "effector",
     runCallbacks: "effector",
-    fireDidTransition: "effector",
     noTransition: "boolean",
   },
 } as const;
@@ -23,25 +20,16 @@ const CONFIG = {
 export const SpaManager = Nucleus<
   {
     transitioningElements: Set<Node>;
-    transitionManager: InstanceType<typeof Transition>;
   },
   typeof CONFIG
 >(CONFIG)
   .onConstructed((element) => ({
-    transitionManager: new Transition(),
     transitioningElements: new Set(),
     routeCallbacks: [],
     attemptTransition: () => {
       if (element.transitioningElements.size === 0) {
         return {
-          emit: [
-            "spa-manager-will-transition",
-            {
-              detail: {
-                transition: element.transitionManager.promise,
-              },
-            },
-          ],
+          emit: ["spa-manager-will-transition"],
         };
       }
     },
@@ -50,18 +38,25 @@ export const SpaManager = Nucleus<
       1,
       () => element.attemptTransition()
     ),
-    runCallbacks: () => {
-      element.routeCallbacks!.forEach((cb) => cb());
-      setTimeout(() => element.fireDidTransition, 0);
-      return {
+    runCallbacks: (doTransition: boolean) => {
+      const { routeCallbacks } = element;
+      const cbs = () => routeCallbacks!.forEach((cb) => cb());
+      const cleanup = {
         routeCallbacks: [],
-        transitioningElements: new Set(),
+        transitioningElements: new Set() as Set<Node>,
         isTransitioning: false,
       };
+      if (doTransition) {
+        const promise = document.startViewTransition(cbs);
+        return {
+          ...cleanup,
+          emit: ["spa-manager-transition", { detail: { transition: promise } }],
+        };
+      } else {
+        cbs();
+        return cleanup;
+      }
     },
-    fireDidTransition: () => ({
-      emit: ["spa-manager-did-transition"],
-    }),
   }))
   .onEvent("spa-route-will-update", (e) => {
     e.stopPropagation();
@@ -81,7 +76,8 @@ export const SpaManager = Nucleus<
     e.stopPropagation();
     e.preventDefault();
     return {
-      runCallbacks: [],
+      runCallbacks: [false],
+      emit: ["spa-manager-transition-error", { detail: e.detail }],
     };
   })
   .onEvent("spa-route-make-update", (e) => {
@@ -96,9 +92,9 @@ export const SpaManager = Nucleus<
       };
     }
   })
-  .onEventDefault("spa-manager-will-transition", (e) => {
-    e.target.transitionManager.start(e.target.runCallbacks).end();
-  });
+  .onEventDefault("spa-manager-will-transition", () => ({
+    runCallbacks: [true],
+  }));
 
 const prefersReducedMotion =
   // @ts-ignore

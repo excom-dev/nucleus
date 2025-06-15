@@ -1,5 +1,4 @@
 export * from "./wrap-fetch-element";
-export * from "./transition";
 
 export const isNullish = (value: unknown): boolean =>
   [null, undefined].includes(value as any);
