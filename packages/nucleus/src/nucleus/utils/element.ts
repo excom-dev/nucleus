@@ -187,7 +187,7 @@ export const buildPropConfig = (
       attr: determineAttrNameFromProp(name, conf, null, isDefault),
       notify: conf !== "effector",
       eagerHandlers: false,
-      defaultValue: undefined,
+      defaultValue: null,
     };
   } else if (isPojo(conf)) {
     return {
@@ -196,7 +196,7 @@ export const buildPropConfig = (
       attr: determineAttrNameFromProp(name, null, conf, isDefault),
       notify: conf.notify ?? conf.type !== "effector",
       eagerHandlers: conf.eagerHandlers ?? false,
-      defaultValue: conf.defaultValue ?? undefined,
+      defaultValue: conf.defaultValue ?? null,
     };
   } else {
     throw new NucleusError(

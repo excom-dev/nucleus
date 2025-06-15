@@ -1,9 +1,9 @@
+import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
 import { bindAttributesToString } from "../../common";
-import { EventTrigger } from "../event-trigger";
 import { router } from "./router";
 import { urlMatchesHref } from "./utils";
 
-export const SpaA = EventTrigger.extend({
+export const SpaA = ListenerElementSuperClass.extend({
   tag: "spa-a",
   props: {
     routeHref: "string",
@@ -11,23 +11,8 @@ export const SpaA = EventTrigger.extend({
     routeChanged: "effector",
     goBack: "boolean",
     matchNested: "boolean",
-    // event trigger props
-    triggerOn: "tokens",
-    selectorFilter: "tokens",
-    keycodeFilter: "tokens",
-    pathnameFilter: "tokens",
-    targetRef: "string",
-    preventDefault: "boolean",
-    stopPropagation: "boolean",
-    vibrateMs: "number",
-    handleEvent: "effector",
-    triggerCallback: "effector",
   },
-});
-// TODO this unregistering is unnecessary, since effector is overridden below
-SpaA.offConstructed(EventTrigger.constructedCallbacks[0]);
-SpaA
-  // @ts-ignore
+})
   .onConstructed((element) => ({
     triggerCallback: () => {
       if (element.goBack) {

@@ -1,7 +1,6 @@
-import { router } from "./router";
-import { replaceNonTemplateChildren } from "../../common";
-import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
 import { debounce } from "throttle-debounce";
+import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
+import { router } from "./router";
 
 // globally debounced
 const runRoutes = debounce(5, () => {
@@ -23,9 +22,22 @@ export const SpaRoute = RenderContentSuperClass.extend({
     data: "object",
     routeChanged: "effector",
     router: "object",
+    testRef: {
+      type: "string",
+      defaultValue: (...args) => console.log("testRef", ...args),
+    }
   },
 })
   .onConstructed((element) => ({
+    buildRef: () => ({
+      returns: element.templateRef
+        ? element.templateRef
+        : element.children?.[0]?.localName === "template"
+        ? ":scope > template"
+        : element.isActive
+        ? getCurrentUrl()
+        : element.routeHref,
+    }),
     router,
     routeChanged: ({ match, back, path, params, applied, state }) => {
       return {
@@ -52,15 +64,6 @@ export const SpaRoute = RenderContentSuperClass.extend({
           : null,
       };
     },
-    buildRef: () => ({
-      returns: element.templateRef
-        ? element.templateRef
-        : element.children?.[0]?.localName === "template"
-        ? ":scope > template"
-        : element.isActive
-        ? getCurrentUrl()
-        : element.routeHref,
-    }),
   }))
   .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {

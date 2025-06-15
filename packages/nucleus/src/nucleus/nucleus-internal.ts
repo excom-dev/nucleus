@@ -523,14 +523,10 @@ export default class NucleusInternal {
         Object.defineProperty(this.element, propName, {
           get: () => this.getProp(propName, propConfig),
           set: (val) => {
-            this.setProp(propName, val, false, propConfig);
+            this.setProp(propName, val, propConfig);
           },
           configurable: true,
         });
-        if (!isNullish(propConfig.defaultValue)) {
-          // set default value but do not trigger prop callbacks
-          this.setProp(propName, propConfig.defaultValue, true, propConfig);
-        }
         if (propConfig.type === "element") {
           this.queueManager.createQueue(propName);
         }
@@ -544,6 +540,11 @@ export default class NucleusInternal {
     })
   ) {
     if (propConfig) {
+      const getDefaultValue = () =>
+        propConfig.type !== "effector" &&
+        propConfig.defaultValue instanceof Function
+          ? propConfig.defaultValue.call(this.element, this.element, propConfig)
+          : propConfig.defaultValue;
       if (this.props.hasOwnProperty(name) || !propConfig.attr) {
         /*
           This first condidtion is used by all props and some attrs.
@@ -555,18 +556,17 @@ export default class NucleusInternal {
           TODO determine if it's faster to have all attrs notify
           and read them all from props
         */
-        return this.props[name] ?? null;
+        return this.props[name] ?? getDefaultValue();
       } else {
         const attrName = propConfig.attr as string;
         const attr = this.element.getAttribute(attrName);
-        return attrToProp(attr, propConfig.type) ?? null;
+        return attrToProp(attr, propConfig.type) ?? getDefaultValue();
       }
     }
   }
   private setProp(
     name: string,
     value: unknown,
-    initializing = false,
     propConfig = this.subClass.getPropConfig({ prop: name })
   ) {
     if (propConfig) {
@@ -594,9 +594,7 @@ export default class NucleusInternal {
           } else {
             this.props[name] = value;
           }
-          if (!initializing) {
-            this.triggerPropCbs?.(name, oldVal, value, propConfig);
-          }
+          this.triggerPropCbs?.(name, oldVal, value, propConfig);
         }
       }
     }

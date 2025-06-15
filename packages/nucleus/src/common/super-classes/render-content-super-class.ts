@@ -2,6 +2,20 @@ import { Nucleus } from "../../nucleus";
 import { LOGGER, replaceNonTemplateChildren } from "../index";
 import { resolveTemplateContent } from "../index";
 
+/*
+ * RenderContentSuperClass is a Nucleus super class that handles rendering
+ * content based on a template reference and manages the state of loading,
+ * error, and rendering children.
+ *
+ * It provides methods to start rendering, unrendering, and aborting requests,
+ * as well as handling promises for template content.
+ * 
+ * Notes:
+ * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
+ * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
+ * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
+ */
+
 export const RenderContentSuperClass = Nucleus({
   tag: "noop-tag",
   events: {
@@ -19,9 +33,9 @@ export const RenderContentSuperClass = Nucleus({
     // options
     templateRef: "string",
     bypassCache: "boolean",
-    // this option will keep the same DOM nodes in memory from previous renders
+    // this option will keep the same children in memory from previous renders
     persistContent: "boolean",
-    // eager | idle | lazy
+    // eager | idle | lazy - lazy is default. will only fetch when needed.
     preFetch: "string",
     // options and external state
     isActive: "boolean",
@@ -116,9 +130,9 @@ export const RenderContentSuperClass = Nucleus({
           "make-update",
           {
             detail: () =>
-              renderChildren(
-                [persistContent ? templateContent : newValue.cloneNode(true)]
-              ),
+              renderChildren([
+                persistContent ? templateContent : newValue.cloneNode(true),
+              ]),
           },
         ],
       },

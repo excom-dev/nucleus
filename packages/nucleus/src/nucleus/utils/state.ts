@@ -104,10 +104,13 @@ export function effector<
 }
 
 const throwCallError = (element, fnName, value) => {
+  const val = (value?.toString() ? value?.toString() : value?.constructor?.name)
+    ?.replace?.(/\n/g, " ")
+    ?.slice?.(0, 10);
   throw new NucleusError(
     `Cannot call function \`${fnName}\` on ${
       element.localName
-    } - arguments must be an array. Received: ${JSON.stringify(value)}`
+    } - arguments must be an array. Received: ${val ? `\`${val}\`...`: "unknown"}`
   );
 };
 
