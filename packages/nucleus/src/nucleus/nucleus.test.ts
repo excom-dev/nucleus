@@ -10,6 +10,7 @@ import {
 } from "../common/test-utils";
 import { Nucleus } from "./nucleus";
 import { createElement } from "../common";
+import { wait } from "../common/utils";
 
 const changeState = () => ({
   myString: "foo",
@@ -119,19 +120,31 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myString = "foo";
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
     expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
     // with empty value
     testElement.myString = "";
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      2
+    );
     expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
     // test unsetting
     testElement.myString = null;
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(3);
+    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      3
+    );
     expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+      2
+    );
   });
 
   it("calls correct boolean prop callbacks", async () => {
@@ -142,14 +155,22 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myBoolean = true;
-    expect(propChangedCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(
+      propChangedCallbacks.myBoolean[0]._effectorSrc
+    ).toHaveBeenCalledTimes(1);
     expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
     // with empty value
     testElement.myBoolean = false;
-    expect(propChangedCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(
+      propChangedCallbacks.myBoolean[0]._effectorSrc
+    ).toHaveBeenCalledTimes(2);
     expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
   });
 
   it("calls correct number prop callbacks", async () => {
@@ -160,19 +181,31 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myNumber = 1;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
     expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
     // with other truthy value
     testElement.myNumber = 0;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      2
+    );
     expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
     // test unsetting
     testElement.myNumber = null;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(3);
+    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      3
+    );
     expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
   });
 
   it("calls correct tokens prop callbacks", async () => {
@@ -183,14 +216,22 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     testElement.myTokens = ["foo", "bar"];
-    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+      1
+    );
     expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
     // test empty
     testElement.myTokens = [];
-    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+      2
+    );
     expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+      0
+    );
   });
 
   it("calls correct element prop callbacks and queues element mutations if not resolved yet", async () => {
@@ -321,7 +362,7 @@ describe("Nucleus", () => {
       { myString: "789", myNumber: 2000 },
     ]);
     testElement.incrementingNum++;
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await wait();
     expect(testElement.myString).toBe("789");
     expect(testElement.myNumber).toBe(2000);
 
@@ -332,7 +373,7 @@ describe("Nucleus", () => {
       { myString: "789", myNumber: 2000 },
     ]);
     testElement.incrementingNum++;
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await wait();
     expect(testElement.myString).toBe("789");
     expect(testElement.myNumber).toBe(2000);
 
@@ -348,7 +389,7 @@ describe("Nucleus", () => {
         ]
     );
     testElement.incrementingNum++;
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await wait(1);
     expect(testElement.myString).toBe("bar");
     expect(testElement.myNumber).toBe(3000);
 
@@ -608,7 +649,7 @@ describe("Nucleus", () => {
       ],
     }));
     testElement.incrementingNum++;
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await wait(1);
     expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(2);
     expect(testElement.myString).toBe("broadcasted");
     expect(testElement.myNumber).toBe(8000);

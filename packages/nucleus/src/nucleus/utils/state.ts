@@ -54,7 +54,9 @@ export function effector<
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
-    CommonLogger.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
+    CommonLogger.warn(
+      `Function \`${functionToWrap.name}\` is already an effector.`
+    );
     return functionToWrap as unknown as typeof wrapper;
   }
   const wrapper = function (
@@ -110,7 +112,9 @@ const throwCallError = (element, fnName, value) => {
   throw new NucleusError(
     `Cannot call function \`${fnName}\` on ${
       element.localName
-    } - arguments must be an array. Received: ${val ? `\`${val}\`...`: "unknown"}`
+    } - arguments must be an array. Received: ${
+      val ? `\`${val}\`...` : "unknown"
+    }`
   );
 };
 

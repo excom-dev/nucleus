@@ -1,4 +1,4 @@
-import { headersToEntries, superFetch } from "./index";
+import { superFetch } from "./index";
 import type { Nucleus } from "../nucleus";
 type N = ReturnType<typeof Nucleus>;
 
@@ -52,7 +52,8 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
         const response = await (fetchPromise as Promise<Response>);
         responseData = {
           bodyUsed: response.bodyUsed,
-          headers: headersToEntries(response.headers),
+          // @ts-ignore yes it does.
+          headers: response.headers.entries().toArray(),
           ok: response.ok,
           redirected: response.redirected,
           status: response.status,

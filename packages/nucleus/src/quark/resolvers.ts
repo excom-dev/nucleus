@@ -1,10 +1,9 @@
 import {
-  appendToAttribute,
-  incrementNumberOfPaints,
   isPojo,
   objToAttrs,
   replaceNonTemplateChildren,
 } from "../common";
+import { importDev } from "../common/dev";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
@@ -225,10 +224,12 @@ export const FIELD_RESOLVERS = {
 };
 
 function heatmapDebug({ element, hash, key, value, options }: ContextField) {
-  if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
-    if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
-      incrementNumberOfPaints(element);
+  importDev((m) => {
+    if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
+      if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
+        m.incrementNumberOfPaints(element);
+      }
+      m.appendToAttribute(element, "q-debug", `${key}=${value};`);
     }
-    appendToAttribute(element, "q-debug", `${key}=${value};`);
-  }
+  });
 }

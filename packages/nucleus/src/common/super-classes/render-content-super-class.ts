@@ -9,7 +9,7 @@ import { resolveTemplateContent } from "../index";
  *
  * It provides methods to start rendering, unrendering, and aborting requests,
  * as well as handling promises for template content.
- * 
+ *
  * Notes:
  * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
  * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
@@ -44,14 +44,17 @@ export const RenderContentSuperClass = Nucleus({
     didLoad: "boolean",
     isError: "boolean",
     // internal state
-    buildRef: "effector",
     templatePromise: "promise",
     templateContent: "element",
     renderChildren: "effector",
     unrenderChildren: "effector",
+    startLoading: "effector",
+    attemptPreFetch: "effector",
     startRendering: "effector",
     startUnrendering: "effector",
     abortRequest: "effector",
+    // set by the subclass, as to provide necessary differentiation between implementations
+    getRef: "effector",
   },
 })
   .onConstructed((element) => ({
@@ -65,59 +68,79 @@ export const RenderContentSuperClass = Nucleus({
         return { emit: ["element-unrendered-children"] };
       }
     },
-    startRendering: () => {
-      return (
-        !element.templatePromise && [
-          { emit: ["will-update"] },
-          {
-            isLoading: true,
-            didLoad: false,
-            isError: false,
-            templatePromise: resolveTemplateContent(
-              element.buildRef(),
-              element.templateRef ? undefined : element,
-              { bypassCache: element.bypassCache }
-            ),
-          },
-        ]
-      );
-    },
-    startUnrendering: () => {
+    startLoading: () => {
+      const { templateRef, templatePromise, getRef, bypassCache } = element;
       return [
-        {
-          emit: ["will-update"],
-        },
-        {
-          isLoading: false,
-          didLoad: false,
+        !templatePromise && {
+          isLoading: true,
           isError: false,
-        },
-        {
-          emit: ["make-update", { detail: () => element.unrenderChildren([]) }],
+          templatePromise: resolveTemplateContent(
+            getRef(),
+            templateRef ? undefined : element,
+            { bypassCache: bypassCache }
+          ),
         },
       ];
     },
+    attemptPreFetch: () => {
+      const { preFetch, isActive, startLoading } = element;
+      if (["eager", ""].includes(preFetch as string) || isActive)
+        return { startLoading: [] };
+      else if (preFetch === "idle") {
+        requestIdleCallback(() => {
+          // this double-checks that `preFetch` was not changed in the meantime
+          // Would use cancelIdleCallback, but it is not supported in Safari
+          if (preFetch === "idle") {
+            startLoading();
+          }
+        });
+      }
+    },
+    startRendering: () => [{ emit: ["will-update"] }, { startLoading: [] }],
+    startUnrendering: () => [
+      {
+        emits: [
+          // even though these events are emitted synchronously, it's still
+          // necessary to emit them in order, for listening parents to behave
+          // correctly.
+          ["will-update"],
+          ["make-update", { detail: () => element.unrenderChildren([]) }],
+        ],
+      },
+    ],
     abortRequest: () => ({
       returns: element.templatePromise?.abort?.() || false,
-      templatePromise: null,
     }),
   }))
-  .onConnected(({ preFetch, isActive, startRendering }) => {
-    if (["eager", ""].includes(preFetch as string) || isActive)
-      return { startRendering: [] };
-    else if (preFetch === "idle") {
-      requestIdleCallback(() => {
-        // this double-checks that `preFetch` was not removed in the meantime
-        // Would use cancelIdleCallback, but it is not supported in Safari
-        if (preFetch === "idle") {
-          startRendering();
-        }
-      });
-    }
-  })
+  .onConnected(() => ({
+    // Nucleus will invoke this onConnected() callback before connectedCallback() if the element
+    // is constructed and connected in the same tick, such as when element simply exists in HTML.
+    // therefore, this will eagerly load the template as soon as possible if set to preFetch="eager"
+    attemptPreFetch: [],
+  }))
+  .onPropSet("preFetch", () => ({
+    attemptPreFetch: [],
+  }))
+  // if templateRef was already set, but updates, cancel existing request
+  // (will noop if there is no request) and attempt to set a new one
+  .onPropSet(
+    "templateRef",
+    ({ templateRef, isActive }, { oldValue }) =>
+      templateRef &&
+      oldValue && [
+        { cancelPromise: ["templatePromise"] },
+        // if isActive, start loading immediately, otherwise attempt pre-fetch
+        isActive ? { startLoading: [] } : { attemptPreFetch: [] },
+      ]
+  )
+  // if templateRef is removed, cancel existing request (will noop if there is no request)
+  .onPropUnset("templateRef", () => ({ cancelPromise: ["templatePromise"] }))
   .onPromiseResolved(
     "templatePromise",
-    ({ persistContent, templateContent, renderChildren }, { newValue }) => [
+    (
+      { persistContent, templateContent, renderChildren, isActive },
+      { newValue }
+    ) => [
       {
         templatePromise: null,
         templateContent: newValue,
@@ -125,7 +148,7 @@ export const RenderContentSuperClass = Nucleus({
         didLoad: true,
         isError: false,
       },
-      {
+      isActive && {
         emit: [
           "make-update",
           {

@@ -25,7 +25,7 @@ export const SpaRoute = RenderContentSuperClass.extend({
   },
 })
   .onConstructed((element) => ({
-    buildRef: () => ({
+    getRef: () => ({
       returns: element.templateRef
         ? element.templateRef
         : element.children?.[0]?.localName === "template"

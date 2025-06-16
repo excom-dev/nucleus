@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from "vitest";
 import "./define";
+import { wait } from "../../common/utils";
 
 describe("content-carousel-slide", () => {
   afterEach(() => {
@@ -37,7 +38,7 @@ describe("content-carousel", () => {
     `;
     const carousel = document.querySelector("content-carousel")!;
     const firstSlide = carousel.activeSlide;
-    await new Promise((r) => setTimeout(r, 100));
+    await wait(101)
     const secondSlide = carousel.activeSlide;
     expect(firstSlide?.localName).to.equal("content-carousel-slide");
     expect(secondSlide?.localName).to.equal("content-carousel-slide");
@@ -74,7 +75,7 @@ describe("content-carousel", () => {
     const carousel = document.querySelector("content-carousel")!;
     const secondSlide = carousel.querySelector("content-carousel-slide:last-of-type")!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
-    await new Promise((r) => setTimeout(r, 105));
+    await wait(105); // Wait for auto-play to potentially change slide
     expect(carousel.activeSlide).to.equal(secondSlide);
     expect(carousel.autoPlayStopped).to.be.true;
   });

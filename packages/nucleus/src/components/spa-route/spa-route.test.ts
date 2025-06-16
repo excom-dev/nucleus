@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { urlMatchesHref } from "./utils";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
+import { wait } from "../../common/utils";
 
 if (!document.startViewTransition) {
   // @ts-ignore
@@ -179,7 +180,7 @@ describe("spa-route / spa-a", () => {
     // disable route B
     spaRouteB.isDisabled = true;
     spaAB.dispatchEvent(new Event("click"));
-    await new Promise((r) => setTimeout(r, 10));
+    await wait(10)
     expect(Transition.queue?.mock?.calls?.[4]?.[0]).toBe("unrender");
     expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe(undefined);
     expect(spaRouteA.isSuccess).toBe(false);

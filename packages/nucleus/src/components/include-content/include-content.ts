@@ -19,7 +19,7 @@ export const IncludeContent = RenderContentSuperClass.extend({
   },
 })
   .onConstructed((element) => ({
-    buildRef: () => ({
+    getRef: () => ({
       returns: element.templateRef || ":scope > template",
     }),
     determineActive: (entry: IntersectionObserverEntry) => {
