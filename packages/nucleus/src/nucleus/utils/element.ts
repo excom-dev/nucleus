@@ -3,7 +3,7 @@ import {
   isNullish,
   isPojo,
   isPrimitive,
-  LOGGER,
+  CommonLogger,
 } from "../../common";
 import {
   DEFAULT_PROPS,
@@ -156,7 +156,7 @@ export const determineAttrNameFromProp = (
   if (import.meta.env.DEV) {
     const dummyElement = document.createElement("div");
     if (name in dummyElement) {
-      LOGGER.warn(
+      CommonLogger.warn(
         `Overriding existing attribute "${name}". Hope you know what you're doing!`
       );
     }
@@ -175,7 +175,7 @@ export const buildPropConfig = (
   if (import.meta.env.DEV) {
     const dummyElement = document.createElement("div");
     if (name in dummyElement) {
-      LOGGER.warn(
+      CommonLogger.warn(
         `Overriding existing property "${name}". Hope you know what you're doing!`
       );
     }

@@ -1,5 +1,5 @@
 import { Nucleus } from "../../nucleus";
-import { LOGGER, replaceNonTemplateChildren } from "../index";
+import { CommonLogger, replaceNonTemplateChildren } from "../index";
 import { resolveTemplateContent } from "../index";
 
 /*
@@ -139,7 +139,7 @@ export const RenderContentSuperClass = Nucleus({
     ]
   )
   .onPromiseRejected("templatePromise", (_, newValue) => {
-    LOGGER.error("error: ", newValue);
+    CommonLogger.error("error: ", newValue);
     return {
       templatePromise: null,
       isLoading: false,

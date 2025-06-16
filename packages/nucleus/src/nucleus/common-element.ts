@@ -1,4 +1,4 @@
-import { LOGGER } from "../common";
+import { CommonLogger } from "../common";
 import type NucleusElement from "./nucleus-element";
 import type { BuiltConfig, EmitArgs, NativeNElement } from "./types";
 type EArgs = EmitArgs<HTMLElement>;
@@ -252,7 +252,7 @@ const CommonElement = {
     if (element.isConnected) {
       (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
     } else {
-      LOGGER.warn(
+      CommonLogger.warn(
         `CommonElement.emit: Element is not connected: "${
           element.localName
         }". Tried to dispatch ${

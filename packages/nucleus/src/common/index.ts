@@ -252,7 +252,7 @@ export class LogManager {
       );
   }
 }
-export const LOGGER = new LogManager({ namespace: "LOGGER" });
+export const CommonLogger = new LogManager({ namespace: "CommonLogger" });
 
 export const isPojo = (obj: unknown): boolean =>
   !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";

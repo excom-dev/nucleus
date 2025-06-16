@@ -3,7 +3,7 @@ import Quark from "../../quark";
 import {
   resolveSrcReference,
   resolveModuleReference,
-  LOGGER,
+  CommonLogger,
 } from "../../common";
 
 export const QuarkSheet = Nucleus({
@@ -63,7 +63,7 @@ export const QuarkSheet = Nucleus({
   }))
   /* If either promise fails, change states to error */
   .onPromiseRejected(["srcPromise", "modulePromise"], (_, { newValue }) => {
-    LOGGER.error(`quark-sheet error:`, newValue);
+    CommonLogger.error(`quark-sheet error:`, newValue);
     return {
       isLoading: false,
       isSuccess: false,
@@ -99,7 +99,7 @@ export const QuarkSheet = Nucleus({
           isError: false,
         };
       } catch (e: any) {
-        LOGGER.error(`quark-sheet error:`, e);
+        CommonLogger.error(`quark-sheet error:`, e);
         return { isLoading: false, isSuccess: false, isError: true };
       }
     }

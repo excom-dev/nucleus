@@ -1,7 +1,7 @@
 // Forked from https://raw.githubusercontent.com/BusinessDuck/html5-history-router/master/src/router.ts
-import { LOGGER } from "../../common";
+import { CommonLogger } from "../../common";
 const log = (message: string) => {
-  LOGGER.error(
+  CommonLogger.error(
     `%c[Router]%c ${message}`,
     "color: rgb(255, 105, 100);",
     "color: inherit"

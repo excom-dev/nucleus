@@ -21,7 +21,7 @@ import { resolveVariable } from "./variables";
 //     const args = T.arguments(value.find(({ type }) => type === "arguments"));
 //     return {
 //       iterate: (...iterateArgs) => {
-//         LOGGER.info("iterate args", iterateArgs);
+//         CommonLogger.info("iterate args", iterateArgs);
 //       },
 //     }[name](...args);
 //   },

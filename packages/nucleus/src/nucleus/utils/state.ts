@@ -1,4 +1,4 @@
-import { isPojo, LOGGER, tc, wait, toArray } from "../../common";
+import { isPojo, CommonLogger, tc, wait, toArray } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { InstructionMethods } from "../instruction-methods";
@@ -54,7 +54,7 @@ export function effector<
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
-    LOGGER.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
+    CommonLogger.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
     return functionToWrap as unknown as typeof wrapper;
   }
   const wrapper = function (
