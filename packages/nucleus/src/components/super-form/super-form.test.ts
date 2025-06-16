@@ -141,7 +141,6 @@ const formJson = {
   country: "CAN",
   languages: ["english", "spanish"],
   tags: ["smart", "athletic", "kind"],
-  disabledValue: "test",
   address: {
     city: "Anytown",
     state: "CA",

@@ -161,7 +161,6 @@ export default class Rule {
           pathAncestors[pathIndex] = [element];
         }
         ranSelector = true;
-        // debug
       };
       if (!ranSelector || !addedSelf) {
         [...attrs]

@@ -14,17 +14,16 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@types/dom-view-transitions": "^1.0.5",
-    "@vitejs/plugin-react": "^4.3.1",
-    "happy-dom": "^17.4.7",
+    "throttle-debounce": "^5.0.2",
+    "object-hash": "^3.0.0",
     "input-format": "^0.3.10",
     "mapbox-gl": "^3.9.2",
-    "object-hash": "^3.0.0",
-    "pathval": "^2.0.0",
-    "scss-parser": "^1.0.6",
-    "throttle-debounce": "^5.0.2"
+    "pathval": "^2.0.0"
   },
   "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "@types/dom-view-transitions": "^1.0.5",
+    "happy-dom": "^17.4.7",
     "postcss": "^8.5.3",
     "postcss-mixins": "^11.0.3",
     "typescript": "^5.2.2",
