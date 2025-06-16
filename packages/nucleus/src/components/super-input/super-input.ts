@@ -12,11 +12,11 @@ import {
 const formatValue = (
   value: string,
   selection: number,
-  format: string,
+  textFormat: string,
   parseFormat?: string
 ) => {
-  const parser = templateParser(parseFormat ?? format, parseDigit);
-  const formatter = templateFormatter(format);
+  const parser = templateParser(parseFormat ?? textFormat, parseDigit);
+  const formatter = templateFormatter(textFormat);
   return formatInput(parseInput(value, -1, parser).value, selection, formatter)
     .text;
 };
@@ -27,7 +27,7 @@ const CONFIG = {
     currentValue: "string",
     reflectsValue: "boolean",
     // e.g. xx-xx-xxxx or xx/xx/xxxx
-    format: "string",
+    textFormat: "string",
     invalidMessage: "string",
     inputElement: "element",
 
@@ -49,11 +49,11 @@ export const SuperInput = Nucleus<
     handleBeforeInput: (e: InputEvent) => {
       const target = e.target as HTMLInputElement;
       const val = target.value + (e.data || "");
-      if (element.format && val && val.length > target.value.length) {
+      if (element.textFormat && val && val.length > target.value.length) {
         e.preventDefault();
         return {
           inputElement: {
-            value: formatValue(val, e.selectionEnd, element.format),
+            value: formatValue(val, e.selectionEnd, element.textFormat),
           },
         };
       }
@@ -80,17 +80,17 @@ export const SuperInput = Nucleus<
   })
   // in the uncommon scenario where an input needs to be reformatted programatically
   .onPropChanged(
-    "format",
-    ({ inputElement, format }, { oldValue }) =>
+    "textFormat",
+    ({ inputElement, textFormat }, { oldValue }) =>
       inputElement?.value && {
         inputElement: {
-          value: formatValue(inputElement.value, -1, format || "", oldValue),
+          value: formatValue(inputElement.value, -1, textFormat || "", oldValue),
         },
       }
   )
   // formatting
-  .onPropChanged("format", ({ format, handleBeforeInput }) => ({
-    toggleListeners: [["beforeinput", handleBeforeInput, !!format]],
+  .onPropChanged("textFormat", ({ textFormat, handleBeforeInput }) => ({
+    toggleListeners: [["beforeinput", handleBeforeInput, !!textFormat]],
   }))
 
   .onPropChanged(

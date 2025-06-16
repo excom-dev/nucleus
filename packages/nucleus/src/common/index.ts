@@ -1,9 +1,7 @@
 export * from "./wrap-fetch-element";
-export * from "./wrap-template-element";
-export * from "./transition";
 
 export const isNullish = (value: unknown): boolean =>
-  [null, undefined].includes(value);
+  [null, undefined].includes(value as any);
 
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
@@ -14,6 +12,9 @@ export const dashToCamel = (str: string): string =>
 
 export const camelToDash = (str: string): string =>
   str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+
+export const toArray = <T>(val: T) =>
+  (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 const RESOURCES: { [resourceId: string]: Promise<string> } = {};
@@ -41,6 +42,7 @@ export const replaceNonTemplateChildren = (
   element: Element,
   newChildren: Node[] = []
 ) => {
+  let didChangeChildren = false;
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
       // have to call getChildren every iteration since the order is
@@ -56,10 +58,12 @@ export const replaceNonTemplateChildren = (
             newChild.replaceWith(document.createElement("div"));
           }
           oldChild.replaceWith(newChild);
+          didChangeChildren = true;
         }
         // if new child is same as old child, do nothing
       } else {
         element.appendChild(newChild);
+        didChangeChildren = true;
       }
     });
     const { otherChildren } = getChildren(element);
@@ -67,14 +71,18 @@ export const replaceNonTemplateChildren = (
       // remove remaining old children
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
         oldChild.remove();
+        didChangeChildren = true;
       });
     }
   } else {
+    // if no new children, remove all existing children
     const { otherChildren } = getChildren(element);
     otherChildren.forEach((oldChild) => {
       oldChild.remove();
+      didChangeChildren = true;
     });
   }
+  return didChangeChildren;
 };
 
 const fetchResource = async (url: string) => {
@@ -83,23 +91,41 @@ const fetchResource = async (url: string) => {
   return text;
 };
 
-export const selectRef = (scope: Element | Document, _ref: string) => {
-  const ref = _ref.trim();
-  if (ref === ":previous" && !(scope instanceof Document)) {
-    // TODO determine better long-term solution here, and remove this non-standard :previous hack.
-    // selecting previous elements using standard CSS selectors doesn't appear compatible with either
-    // .querySelector or .closest, since these methods limit the selection scope to either up or down,
-    // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
-    // :has(+ :scope)
-    return scope.previousElementSibling;
+export const selectRef = (
+  scope?: Element | Document | null,
+  _ref?: string | null
+) => {
+  if (scope && _ref) {
+    const ref = _ref.trim();
+    if (ref === ":previous" && !(scope instanceof Document)) {
+      // TODO determine better long-term solution here, and remove this non-standard :previous hack.
+      // selecting previous elements using standard CSS selectors doesn't appear compatible with either
+      // .querySelector or .closest, since these methods limit the selection scope to either up or down,
+      // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
+      // :has(+ :scope)
+      return scope.previousElementSibling;
+    }
+    return (
+      ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
+    ).querySelector(ref);
+  } else {
+    throw new Error(
+      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
+    );
   }
-  return (
-    ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
-  ).querySelector(ref);
 };
-export const selectRef2 = (scope: Element | Document, _ref: string) => {
-  const ref = _ref.trim();
-  return scope.querySelector(ref);
+export const selectRef2 = (
+  scope?: Element | Document | null,
+  _ref?: string
+) => {
+  if (scope && _ref) {
+    const ref = _ref.trim();
+    return scope.querySelector(ref);
+  } else {
+    throw new Error(
+      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
+    );
+  }
 };
 
 export const resolveResource = async (resourceId: string) => {
@@ -124,9 +150,9 @@ const wrapContent = (content: Node) => {
 
 const buildContent = (
   content: DocumentFragment,
-  options: { cloneNode: boolean }
+  options?: { skipCloning?: boolean }
 ) => {
-  const _content = options.cloneNode ? content.cloneNode(true) : content;
+  const _content = options?.skipCloning ? content : content.cloneNode(true);
   const numberOfChildren = _content?.children?.length;
   // @ts-ignore
   return numberOfChildren === 1 ? _content.children[0] : wrapContent(_content);
@@ -149,21 +175,27 @@ const selectTemplate = (templateRef: string, scope: Element) => {
 export const resolveTemplateContent = async (
   templateRef: string,
   scope: Node | Document = document,
-  options: { cloneNode: boolean } = { cloneNode: true }
+  options?: { skipCloning?: boolean; bypassCache?: boolean }
 ) => {
   let templateContent: DocumentFragment | null;
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
     // if templateRef is a URL
-    if (!TEMPLATES[templateRef]) {
-      // cache promise
-      TEMPLATES[templateRef] = fetchTemplate(templateRef);
+    if (!options?.bypassCache) {
+      if (!TEMPLATES[templateRef]) {
+        // cache promise
+        TEMPLATES[templateRef] = fetchTemplate(templateRef);
+      }
+      templateContent = await TEMPLATES[templateRef];
+    } else {
+      templateContent = await fetchTemplate(templateRef);
     }
-    templateContent = await TEMPLATES[templateRef];
   } else {
     // else select from DOM
     const _scope = scope as Element;
     if (!_scope.querySelector) {
-      throw new Error("resolveTemplateContent requires a scope with querySelector");
+      throw new Error(
+        "resolveTemplateContent requires a scope with querySelector"
+      );
     }
     templateContent = selectTemplate(templateRef, _scope);
   }
@@ -181,21 +213,46 @@ export const headersToEntries = (headers: Headers) => {
   return entries;
 };
 
-export const LOG_LEVEL = import.meta.env.VITE_LOG_LEVEL;
-export const LOGGER = {
-  info: (...args) => {
-    if (LOG_LEVEL >= 4) console.log("LOGGER INFO: ", ...args);
-  },
-  debug: (...args) => {
-    if (LOG_LEVEL >= 3) console.log("LOGGER DEBUG: ", ...args);
-  },
-  warn: (...args) => {
-    if (LOG_LEVEL >= 2) console.warn("LOGGER WARNING: ", ...args);
-  },
-  error: (...args) => {
-    if (LOG_LEVEL >= 1) console.error("LOGGER ERROR: ", ...args);
-  },
+export type LogManagerOpts = {
+  namespace: string;
+  level?: number;
+  formatArgs?: (args: any[]) => any[];
 };
+export class LogManager {
+  namespace: string;
+  level: number;
+  formatArgs: (args: any[]) => any[];
+  constructor(opts: LogManagerOpts) {
+    this.namespace = opts.namespace;
+    this.level = opts.level ?? Number(import.meta.env.VITE_LOG_LEVEL);
+    this.formatArgs = opts.formatArgs || ((args) => args);
+  }
+  info(...args) {
+    if (this.level >= 4)
+      console.log(
+        ...this.formatArgs([`${this.namespace} info: `, ...args])
+      );
+  }
+  debug(...args) {
+    if (this.level >= 3)
+      console.log(
+        ...this.formatArgs([`${this.namespace} debug: `, ...args])
+      );
+  }
+  warn(...args) {
+    if (this.level >= 2)
+      console.warn(
+        ...this.formatArgs([`${this.namespace} warn: `, ...args])
+      );
+  }
+  error(...args) {
+    if (this.level >= 1)
+      console.error(
+        ...this.formatArgs([`${this.namespace} error: `, ...args])
+      );
+  }
+}
+export const CommonLogger = new LogManager({ namespace: "CommonLogger" });
 
 export const isPojo = (obj: unknown): boolean =>
   !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";
@@ -322,11 +379,28 @@ export const tc = (t: () => any): any => {
 };
 
 export const createElement = (
-  tagName: string,
-  properties: Record<string, any> = {}
+  tagName,
+  props = {},
+  children: HTMLElement[] = []
 ) => {
   const element = document.createElement(tagName);
-  return Object.assign(element, properties);
+  Object.entries(props).forEach(([key, value]) => {
+    if (key === "attributes") {
+      Object.entries(value || {}).forEach(([attrName, attrValue]) => {
+        element.setAttribute(attrName, attrValue);
+      });
+    } else {
+      element[key] = value;
+    }
+  });
+  children.forEach((child) => {
+    if (typeof child === "string") {
+      element.appendChild(document.createTextNode(child));
+    } else {
+      element.appendChild(child);
+    }
+  });
+  return element;
 };
 
 type Obj = Record<string, any>;
@@ -379,26 +453,88 @@ export const wait = (ms: number = 0) =>
     }, ms);
   });
 
-export type CancellablePromise<T> = T & {
+export interface CancellablePromise<V> extends Promise<V> {
   cancel: () => boolean;
   isCancelled: boolean;
-};
+}
+export interface AbortableFetchPromise<V> extends Promise<V> {
+  abort: () => boolean;
+  isAborted: boolean;
+}
 export function superFetch(url: string, init: RequestInit = {}) {
   const abortController = new AbortController();
   const _resPromise = fetch(url, { ...init, signal: abortController.signal });
-  const resPromise = _resPromise as any as CancellablePromise<
+  const resPromise = _resPromise as any as AbortableFetchPromise<
     typeof _resPromise
   >;
   // TODO monkeypatching bad
-  resPromise.isCancelled = false;
-  resPromise.cancel = () => {
+  resPromise.isAborted = false;
+  resPromise.abort = () => {
     if (abortController.signal.aborted) {
       return false;
     } else {
       abortController.abort();
-      resPromise.isCancelled = true;
+      resPromise.isAborted = true;
       return true;
     }
   };
   return resPromise;
 }
+
+export function jsonToSearchParams(json) {
+  const params = new URLSearchParams();
+  Object.entries(json).forEach(([key, value]) => {
+    if ([undefined, null].includes(value as undefined)) {
+      params.append(key, "");
+    } else if (typeof value === "object") {
+      // I don't believe this NEEDS to be encoded at this point
+      params.append(key, JSON.stringify(value));
+    } else {
+      params.append(key, String(value));
+    }
+  });
+  return params;
+}
+
+export function mergeSearchParams(
+  baseParams: URLSearchParams,
+  newParams: URLSearchParams
+) {
+  const merged = new URLSearchParams(baseParams);
+  for (const [key, value] of newParams.entries()) {
+    if (merged.has(key)) {
+      merged.set(key, value);
+    } else {
+      merged.append(key, value);
+    }
+  }
+  return merged;
+}
+
+export function mergeSearchParamsIntoUrl(
+  url: string,
+  newParams: URLSearchParams
+): string {
+  const urlObj = new URL(url, window.location.origin);
+  const mergedParams = mergeSearchParams(urlObj.searchParams, newParams);
+  urlObj.search = mergedParams.toString();
+  return urlObj.toString();
+}
+
+// e.g. "/users/:id" -> "/users/123"
+export const bindAttributesToString = (
+  str: string,
+  attrNamespace: string,
+  attributes: NamedNodeMap,
+  options: { preserveMissing?: boolean } = { preserveMissing: false }
+) => {
+  return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
+    const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
+      p1
+    )}`;
+    return (
+      attributes.getNamedItem(attrName)?.value ||
+      (options.preserveMissing ? `:${p1}` : "")
+    );
+  });
+};

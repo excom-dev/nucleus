@@ -140,16 +140,16 @@ Example of routing done with Quark + location & page element
 
 Templating?
 ```html
-<provider-fetch id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
+<provider-fetch id="list-call" api-method="get" api-url="https://pokeapi.co/api/v2/pokemon?limit=10">
     <div id="pokemons-wrapper"></div>
     <template id="pokemon-item">
-        <provider-fetch method="GET" class="pokemon">
+        <provider-fetch api-method="get" class="pokemon">
             <img />
             <h2></h2>
             <quark-sheet>
                 $parent = select(#list-call)
                 provider-fetch.pokemon {
-                    url: &.data.url;
+                    api-url: &.data.url;
                     $provider-fetch: &;
                     &[success] {
                         h2 {
@@ -209,7 +209,7 @@ provider-fetch.list {
 
 Adding handlers?
 ```html
-<provider-fetch id="list-call" method="GET" url="https://pokeapi.co/api/v2/pokemon?limit=10">
+<provider-fetch id="list-call" api-method="get" api-url="https://pokeapi.co/api/v2/pokemon?limit=10">
     <quark-sheet variables="#my-vars">
         provider-fetch#list-call[success] #pokemons-wrapper {
             on-click: $logAction;

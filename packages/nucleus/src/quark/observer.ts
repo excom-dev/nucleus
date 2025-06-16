@@ -1,5 +1,3 @@
-import { LOGGER } from "../common";
-
 type CB = (arg: { element: HTMLElement; attribute: string }) => any;
 
 export const observe = (
@@ -12,10 +10,9 @@ export const observe = (
     host.getRootNode().addEventListener(event, handler);
   });
   const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
-    LOGGER.info("dom mutated", mutationRecords);
     mutationRecords.forEach((record) => {
       const { type, attributeName, target } = record;
-      if (type === "attributes") {
+      if (type === "attributes" && attributeName) {
         cb({ element: target as HTMLElement, attribute: attributeName });
       }
     });

@@ -3,6 +3,7 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
 import { formToJson } from "./utils";
+import { createElement } from "../../common";
 
 const fetchStubs = {
   success: () => {
@@ -56,7 +57,7 @@ const fetchStubs = {
 };
 
 const formHtml = `
-        <form action="/api/submit" method="PUT">
+        <form action="/api/submit" method="put">
             <!-- Simple primitives -->
             <input type="text" name="name" value="John Doe">
             <input type="email" name="email" value="j@doe.com">
@@ -148,20 +149,24 @@ const formJson = {
     coordinates: [37.7749, -122.4194],
   },
 };
-
-describe("super-form", () => {
-  afterEach(() => {
-    document.body.innerHTML = "";
-  });
-  it("utility: formToJson", async () => {
+describe("utils", () => {
+  it("formToJson: converts form to json correctly", async () => {
     document.body.innerHTML = formHtml;
     const form = document.querySelector("form");
     const json = formToJson(form);
     expect(json).toEqual(formJson);
   });
-  it("super-form", async () => {
-    const superForm = document.createElement("super-form");
-    superForm.innerHTML = formHtml;
+})
+
+describe("super-form", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+  it("sets state attributes and submits properly", async () => {
+    const superForm = createElement("super-form", {
+      innerHTML: formHtml
+    });
     const form = superForm.querySelector("form");
     document.body.appendChild(superForm);
     const fetchSpy = vi
@@ -174,7 +179,7 @@ describe("super-form", () => {
     expect(superForm.isLoading).toBe(true);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(false);
-    expect(superForm.data).toEqual(undefined);
+    expect(superForm.data).toEqual(null);
     expect(fetchSpy).toHaveBeenCalledWith(
       "http://localhost:3000/api/submit",
       expect.objectContaining({
@@ -193,5 +198,69 @@ describe("super-form", () => {
     expect(superForm.isSuccess).toBe(true);
     expect(superForm.isError).toBe(false);
     expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
+  });
+
+  it("handles fetch error", async () => {
+    const superForm = createElement("super-form", {
+      innerHTML: formHtml
+    });
+    const form = superForm.querySelector("form");
+    document.body.appendChild(superForm);
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(fetchStubs.error as any);
+
+    await waitForEvent(superForm, "super-form-submit", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }))
+    });
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "http://localhost:3000/api/submit",
+      expect.objectContaining({
+        method: "PUT",
+        credentials: "include",
+        headers: {
+          "Accept": "application/json",
+          "Content-Type": "application/json",
+        },
+      })
+    );
+    expect(superForm.isLoading).toBe(true);
+    expect(superForm.isSuccess).toBe(false);
+    expect(superForm.isError).toBe(false);
+    expect(superForm.data).toEqual(null);
+    // @ts-ignore
+    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(expect.objectContaining(formJson));
+    await waitForEvent(superForm, "super-form-error");
+    expect(superForm.isLoading).toBe(false);
+    expect(superForm.isSuccess).toBe(false);
+    expect(superForm.isError).toBe(true);
+    expect(superForm.data?.body).toEqual({ message: "something broke" });
+  });
+
+  it("interpolates params from its own attributes and merges them with GET request attributes", async () => {
+    const superForm = createElement("super-form", {
+      innerHTML: formHtml,
+      attributes: {
+        "param-user-id": "123",
+        "param-xyz": "abc",
+      }
+    });
+    const form = superForm.querySelector("form");
+    // will override languages param
+    form.setAttribute("action", "/api/users/:userId?test=:xyz&languages=what");
+    form.setAttribute("method", "get");
+    document.body.appendChild(superForm);
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(fetchStubs.success as any);
+    await waitForEvent(superForm, "super-form-submit", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }));
+    }
+    );
+    const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);
+    expect(calledUrl.pathname).toBe("/api/users/123");
+    expect(calledUrl.searchParams.get("test")).toBe("abc");
+    expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
+    expect(JSON.parse(calledUrl.searchParams.get("languages") as string)).toEqual(["english", "spanish"]);;
   });
 });

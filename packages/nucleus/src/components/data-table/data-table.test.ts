@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
+import { createElement } from "../../common";
 
 describe("data-table", () => {
   afterEach(() => {
@@ -13,9 +14,9 @@ describe("data-table", () => {
     dataTable.innerHTML = `
         <data-thead>
             <data-tr>
-                <data-th sort-by="desc" type="string">Name</data-th>
-                <data-th type="number">Age</data-th>
-                <data-th type="date">Birthday</data-th>
+                <data-th sort-by="desc" column-type="string">Name</data-th>
+                <data-th column-type="number">Age</data-th>
+                <data-th column-type="date">Birthday</data-th>
             </data-tr>
         </data-thead>
         <data-tbody>
@@ -97,14 +98,14 @@ describe("data-table", () => {
   });
 
   it("filters table", async () => {
-    const dataTable = document.createElement("data-table");
     // Can't just set innerHTML on the body, because happy-dom is appending everything...
-    dataTable.innerHTML = `
+    const dataTable = createElement("data-table", {
+      innerHTML: `
         <data-thead>
             <data-tr>
-                <data-th type="string">Name</data-th>
-                <data-th type="number">Age</data-th>
-                <data-th type="date">Birthday</data-th>
+                <data-th column-type="string">Name</data-th>
+                <data-th column-type="number">Age</data-th>
+                <data-th column-type="date">Birthday</data-th>
             </data-tr>
         </data-thead>
         <data-tbody>
@@ -118,40 +119,59 @@ describe("data-table", () => {
                 <data-td>45</data-td>
                 <data-td>1978-10-01</data-td>
             </data-tr>
-        </data-tbody>`;
+        </data-tbody>
+        <input name="data-table-filter-text" type="text" value="Jane">
+        <input name="data-table-filter-casing" type="checkbox" checked>
+        `,
+    });
     document.body.appendChild(dataTable);
-    const filter = document.createElement("data-table-filter");
-    filter.setAttribute("target-ref", "data-table");
-    filter.innerHTML = `
-        Filter:
-        <input type="text">
-        Case sensitive:
-        <input type="checkbox" checked>
-    `;
-    document.body.appendChild(filter);
-    const input = filter.querySelector(
-      "input[type='text']"
-    ) as HTMLInputElement;
-    const checkbox = filter.querySelector(
-      "input[type='checkbox']"
-    ) as HTMLInputElement;
     const dataTbody = dataTable.querySelector("data-tbody")!;
     const dataTrs = dataTbody.querySelectorAll("data-tr");
     const johnTr = dataTrs[0];
     const janeTr = dataTrs[1];
 
-    input.value = "Jane";
-    checkbox.checked = true;
-    await waitForEvent(dataTable, "data-table-filter", () => {
-      input.dispatchEvent(
-        new CustomEvent("input", {
-          bubbles: true,
-        })
-      );
-    });
-    // @ts-ignore
+    const input = dataTable.querySelector("input[type='text']")!;
+    const checkbox = dataTable.querySelector("input[type='checkbox']")!;
+
+    input.dispatchEvent(
+      new CustomEvent("input", {
+        bubbles: true,
+      })
+    );
+    checkbox.dispatchEvent(
+      new CustomEvent("input", {
+        bubbles: true,
+      })
+    );
+
     expect(johnTr.classList.contains("hidden")).toBe(true);
-    // @ts-ignore
     expect(janeTr.classList.contains("hidden")).toBe(false);
+
+    // @ts-ignore
+    input.value = "john";
+    // @ts-ignore
+    checkbox.checked = false;
+
+    // check custom event filtering
+    dataTable.dispatchEvent(
+      new CustomEvent("data-table-filter", {
+        detail: {
+          srcEvent: {
+            target: input,
+          },
+        },
+      })
+    );
+    dataTable.dispatchEvent(
+      new CustomEvent("data-table-filter", {
+        detail: {
+          srcEvent: {
+            target: checkbox,
+          },
+        },
+      })
+    );
+    expect(johnTr.classList.contains("hidden")).toBe(false);
+    expect(janeTr.classList.contains("hidden")).toBe(true);
   });
 });

@@ -25,13 +25,10 @@ export interface QuarkOptions {
   rule?: Rule;
   runId?: string;
   autoRegister?: boolean;
+  isFirstRun?: boolean;
   properties?: Array<Variable | Attribute | Listener>;
   propertiesToRun?: Array<Variable | Attribute | Listener>;
   isAsyncRun?: boolean;
-}
-
-export interface PropertyOptions {
-  isFirstRun?: boolean;
 }
 
 export interface QuarkArgs {

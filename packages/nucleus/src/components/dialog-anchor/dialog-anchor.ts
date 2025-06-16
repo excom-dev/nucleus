@@ -1,26 +1,15 @@
-import { EventTrigger } from "../event-trigger/event-trigger";
+import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
 import { selectRef } from "../../common";
 
-export const DialogAnchor = EventTrigger.extend({
+export const DialogAnchor = ListenerElementSuperClass.extend({
   tag: "dialog-anchor",
   props: {
-    isModal: "boolean",
-    // event trigger props
-    triggerOn: "tokens",
-    selectorFilter: "tokens",
-    keycodeFilter: "tokens",
-    pathnameFilter: "tokens",
+    // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
+    // otherwise, the event will emit from self
     targetRef: "string",
-    preventDefault: "boolean",
-    stopPropagation: "boolean",
-    vibrateMs: "number",
-    handleEvent: "effector",
-    triggerCallback: "effector",
+    isModal: "boolean",
   },
-});
-DialogAnchor.offConstructed(EventTrigger.onConstructedCallbacks[0]);
-// @ts-ignore
-DialogAnchor.onConstructed((element) => ({
+}).onConstructed((element) => ({
   triggerCallback: () => {
     const dialog =
       selectRef(element, element.targetRef || ":previous") ||

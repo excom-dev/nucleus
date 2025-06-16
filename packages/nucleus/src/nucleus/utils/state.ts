@@ -1,184 +1,133 @@
-import { isPojo, tc, wait } from "../../common";
-import { CommonElement } from "../common-element";
-import { getNamespace } from "../utils";
-import { PROPS_TO_DEEP_MERGE } from "../constants";
+import { isPojo, CommonLogger, tc, wait, toArray } from "../../common";
+import CommonElement, { getNamespace } from "../common-element";
+import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
+import { InstructionMethods } from "../instruction-methods";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
-  AllowFalsyState,
-  AnyFunction,
+  IgnoredStateValues,
   BaseState,
+  BuiltPropConfig,
   Effector,
   Obj,
-  PropConfig,
   ReturnState,
 } from "../types";
 
-const unwrapValue = (valOrPromise, cb) => {
+export const execWhenReady = (valOrPromise, cb) => {
   if (valOrPromise instanceof Promise) {
     return valOrPromise.then((a) => cb(a));
   } else {
     return cb(valOrPromise);
   }
 };
-const waitSequentially = async (
-  fns: Array<AnyFunction | Promise<any>>
-): Promise<Array<unknown>> => {
-  const results: Array<AnyFunction | Promise<any>> = [];
-  for (const fn of fns) {
-    if (fn instanceof Promise) {
-      results.push(await fn);
-    } else if (typeof fn === "function") {
-      results.push(fn());
-    } else {
-      throw new NucleusError(
-        `Invalid function or promise in execInOrder: ${fn}`
-      );
-    }
-  }
-  return results;
-};
-export const execFns = (
-  fns: Array<AnyFunction | Promise<any>>,
-  opts?: { sequential: boolean }
+
+export const parallelize = (
+  _values: unknown | Array<unknown | Promise<unknown>>
 ): Array<unknown> | Promise<Array<unknown>> => {
-  const isSync = fns.every((fn) => !(fn instanceof Promise));
+  const values = toArray(_values);
+  const isSync = values.every((val) => !(val instanceof Promise));
   if (isSync) {
-    return fns.map((fn) => (fn instanceof Function ? fn() : undefined));
-  } else if (opts?.sequential) {
-    return waitSequentially(fns);
+    return values;
   } else {
-    return Promise.all(fns.map((fn) => (fn instanceof Promise ? fn : fn())));
+    return Promise.all(values);
   }
-};
-
-export const invokeLifecycleHandlers = <CustomElement extends NucleusElement>({
-  element,
-  handlers,
-  args,
-  validator,
-}: {
-  element: CustomElement;
-  handlers: Function[];
-  args: unknown[];
-  validator?: (mutation: BaseState<CustomElement>, args: unknown[]) => boolean;
-}) => {
-  const processStateObject = (state) => {
-    if (state && typeof state === "object") {
-      // if passed validator, check if it returns true
-      if (!validator || validator.call(element, state, args)) {
-        const returnValue = processStateMutation(element, state);
-        // return a "meta" object, instructing nucleus what to do with
-        // the result of each state mutation
-        return {
-          value: returnValue,
-          returnsKeyExists: "returns" in state,
-        };
-      }
-    }
-  };
-  const processHandlerReturn = (handlerReturn) =>
-    unwrapValue(
-      execFns(
-        (Array.isArray(handlerReturn) ? handlerReturn : [handlerReturn]).map(
-          (state) => (state instanceof Promise ? state : () => state)
-        ),
-        // returned state objects within a single handler are executed sequentially
-        { sequential: true }
-      ),
-      (r) => r.map(processStateObject)
-    );
-
-  return unwrapValue(
-    execFns(
-      handlers.map((handler) => {
-        const r = handler.apply(element, args);
-        return r instanceof Promise ? r : () => r;
-      })
-    ),
-    // multiple handlers are executed in parallel
-    (r) => r.map(processHandlerReturn)
-  );
 };
 
 export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
   PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (s: BaseState<El>, args: Parameters<T>) => boolean
+  PostV extends (args: Parameters<T>, s: BaseState<El>) => boolean
 >(
-  el: El,
   functionToWrap: T,
   {
-    processAfterSyncHandlers = false,
-    elArg = false,
-    preValidator = undefined,
-    postValidator = undefined,
+    processAfterSyncHandlers,
+    omitElementArg,
+    preValidator,
+    postValidator,
   }: {
     processAfterSyncHandlers?: boolean;
-    elArg?: boolean;
+    omitElementArg?: boolean;
     preValidator?: PreV;
     postValidator?: PostV;
-  } = {
-    processAfterSyncHandlers: false,
-    elArg: false,
-    preValidator: undefined,
-    postValidator: undefined,
-  }
+  } = {}
 ) {
+  // @ts-ignore
+  if (functionToWrap?._effectorSrc) {
+    CommonLogger.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
+    return functionToWrap as unknown as typeof wrapper;
+  }
   const wrapper = function (
-    ...args: Parameters<T>
+    ..._args: Parameters<T>
   ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
-    const exec = () => {
-      if (!preValidator || preValidator.call(el, args)) {
-        return invokeLifecycleHandlers({
-          element: el,
-          handlers: [functionToWrap],
-          args: elArg ? [el, ...args] : args,
-          validator: postValidator,
-        });
-      } else {
-        return [[]];
-      }
-    };
+    const el: El = this;
 
-    return unwrapValue(processAfterSyncHandlers ? wait(0) : undefined, () =>
-      unwrapValue(exec(), (r) =>
-        // we only pass one handler to invokeLifecycleHandlers, so there will only be one item in result array
-        unwrapValue(r[0], (multipleHandlerResults) => {
-          // if one `returns` key exists, return its value
-          // if multiple `returns` keys exist, return an array of their values
-          const handlerResults = multipleHandlerResults?.filter(
-            (r) => r?.value !== undefined
-          );
-          if (handlerResults?.length > 0) {
-            const numberOfReturnKeys = handlerResults.reduce(
-              (acc, { returnsKeyExists }) => acc + (returnsKeyExists ? 1 : 0),
-              0
-            );
-            return numberOfReturnKeys > 1
-              ? handlerResults.map((r) => r.value)
-              : handlerResults[0]?.value;
-          }
-        })
-      )
-    );
+    return execWhenReady(processAfterSyncHandlers ? wait(0) : undefined, () => {
+      const fullArgs = [el, ..._args];
+      const args = omitElementArg ? _args : fullArgs;
+      if (!preValidator || preValidator.call(el, fullArgs)) {
+        // if preValidator exists, ensure it returns true
+        return execWhenReady(functionToWrap.apply(el, args), (fnReturnValue) =>
+          execWhenReady(parallelize(fnReturnValue), (possibleState) => {
+            const returnedValues = possibleState
+              .map((possibleState) => {
+                if (
+                  possibleState &&
+                  (!postValidator ||
+                    postValidator.call(el, fullArgs, possibleState))
+                ) {
+                  // if postValidator exists, ensure it returns true
+                  const returnValue = processStateMutation(el, possibleState);
+                  // return a "meta" object, instructing nucleus what to do with
+                  // the result of each state mutation
+                  return {
+                    value: returnValue,
+                    returnsKeyExists: "returns" in possibleState,
+                  };
+                }
+              })
+              .filter((r) => r?.returnsKeyExists)
+              .reduce((acc, { value }) => [...acc, value], []);
+            // will return undefined for 0, the value for 1, and an array for 2 or more
+            return returnedValues.length < 2
+              ? returnedValues[0]
+              : returnedValues;
+          })
+        );
+      } else {
+        return undefined;
+      }
+    });
   };
-  wrapper._effector = true;
+  wrapper._effectorSrc = functionToWrap;
   return wrapper;
 }
 
-export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
-  propConfig.type === "element" && isPojo(val);
+const throwCallError = (element, fnName, value) => {
+  const val = (value?.toString() ? value?.toString() : value?.constructor?.name)
+    ?.replace?.(/\n/g, " ")
+    ?.slice?.(0, 10);
+  throw new NucleusError(
+    `Cannot call function \`${fnName}\` on ${
+      element.localName
+    } - arguments must be an array. Received: ${val ? `\`${val}\`...`: "unknown"}`
+  );
+};
+
+export const isChildPartialState = (
+  val: unknown,
+  propConfig: BuiltPropConfig
+) => propConfig.type === "element" && isPojo(val);
 
 export const processStateMutation = <El extends NucleusElement>(
   element: El,
-  _props: AllowFalsyState<Obj>,
+  _props: IgnoredStateValues | Obj,
   _parent?: El
 ): void | unknown => {
   let returnValue;
   if (isPojo(_props)) {
     const props = _props as Obj;
+    const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
       if (typeof element?.getAttribute("n-debug-state") === "string") {
         const internal = getNamespace(element);
@@ -186,61 +135,55 @@ export const processStateMutation = <El extends NucleusElement>(
         internal.debug.state.push({ trace, state: { ...props } });
       }
     }
+    const instructions: any = {
+      returns: () => {},
+      events: {
+        remove: [],
+        add: [],
+        fire: [],
+      },
+      instructionMethods: [],
+      props: {
+        elements: [],
+        other: [],
+        data: () => {},
+      },
+      childStates: [],
+      functions: [],
+    };
     Object.entries(props).forEach(([key, value]) => {
+      const isArray = Array.isArray(value);
       if (typeof key !== "string") {
         throw new NucleusError(
           `Cannot set property \`${key}\` on ${element.localName} - key must be a string.`
         );
       }
-      if (typeof CommonElement[key] === "function") {
-        if (Array.isArray(value)) {
-          if (
-            [
-              "addListener",
-              "addBroadcastListener",
-              "removeListener",
-              "removeBroadcastListener",
-            ].includes(key)
-          ) {
-            CommonElement[key].apply(element, [
-              value[0],
-              value[1],
-              { ...(value[2] || {}), _parent },
-            ]);
-          } else if (
-            [
-              "addListeners",
-              "addBroadcastListeners",
-              "removeListeners",
-              "removeBroadcastListeners",
-            ].includes(key)
-          ) {
-            CommonElement[key].apply(
-              element,
-              value.map(([type, fn, opts]) => [
-                type,
-                fn,
-                { ...(opts || {}), _parent },
-              ])
-            );
-          } else if (
-            ["toggleListeners", "toggleBroadcastListeners"].includes(key)
-          ) {
-            CommonElement[key].apply(
-              element,
-              value.map(([type, fn, toggle, opts]) => [
-                type,
-                fn,
-                toggle,
-                { ...(opts || {}), _parent },
-              ])
-            );
-          } else {
-            CommonElement[key].apply(element, value);
+      if (key === "returns" && !_parent) {
+        instructions.returns = () => (returnValue = value);
+      } else if (typeof CommonElement[key] === "function") {
+        if (!IGNORED_FUNC_VALUES.includes(value)) {
+          if (!isArray) {
+            throwCallError(element, key, value);
           }
+          const mutationKey =
+            key.startsWith("emit") || key.startsWith("broadcast")
+              ? "fire"
+              : key.startsWith("remove")
+              ? "remove"
+              : "add";
+          instructions.events[mutationKey].push(() =>
+            CommonElement[key].apply(element, value)
+          );
         }
-      } else if (key === "returns" && !_parent) {
-        returnValue = value;
+      } else if (typeof InstructionMethods[key] === "function") {
+        if (!IGNORED_FUNC_VALUES.includes(value)) {
+          if (!isArray) {
+            throwCallError(element, key, value);
+          }
+          instructions.instructionMethods.push(() =>
+            InstructionMethods[key].apply(element, value)
+          );
+        }
       } else {
         // BUG: unfortunately, happy-dom does not define property keys on elements, so this check breaks
         // tests. Added `!import.meta.env.TEST` check to avoid throwing error in tests, but it means
@@ -251,26 +194,27 @@ export const processStateMutation = <El extends NucleusElement>(
           );
         }
         const propType = tc(
-          () => element?._n_?.subClass?.getPropConfig?.({ prop: key })?.type
+          () =>
+            nInternalInstance?.subClass?.getPropConfig?.({ prop: key })?.type
         );
         if (
-          key.startsWith("on") &&
-          (typeof value === "function" || value === null)
+          typeof element[key] === "function" &&
+          [undefined, "effector"].includes(propType)
         ) {
-          // if listener property, e.g. element.onclick = () => {}
-          element[key] = value;
-        } else if (typeof element[key] === "function") {
-          // if function call
-          if (Array.isArray(value)) {
-            element[key](...value);
-          } else {
-            throw new NucleusError(
-              `Cannot call function \`${key}\` on ${element.localName} - arguments must be an array.`
-            );
+          // This propType check is necessary. In the future, additions to the native element APIs may cause
+          // conflicts with already-existing custom element property names, so this should favor the custom
+          // element property over the native one in a conflict.
+          if (!IGNORED_FUNC_VALUES.includes(value)) {
+            if (!isArray) {
+              throwCallError(element, key, value);
+            }
+            instructions.functions.push(() => element[key](...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            Object.assign(element[key], value);
+            instructions.props.other.push(() =>
+              Object.assign(element[key], value)
+            );
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -281,38 +225,60 @@ export const processStateMutation = <El extends NucleusElement>(
           }
         } else if (key === "renderRoot" || propType === "element") {
           // recurse if element
-          const promiseKey =
-            key === "renderRoot" ? "renderRoot" : "element_" + key;
           if (value?.nodeName) {
             // if the element is being set
-            element[key] = value;
-            element._n_?.resolvePromise(promiseKey, value);
+            instructions.props.elements.push(() => (element[key] = value));
+          } else if (value === null) {
+            instructions.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
-            if (element[key]?.nodeName) {
-              // if element exists
-              processStateMutation(element[key], value, element);
-            } else {
-              // if element doesn't exist yet, queue state mutation
-              // against it once promise is resolved
-              element._n_?.promises[promiseKey].promise?.then((el) => {
-                processStateMutation(el, value, element);
-              });
-            }
-          } else if (value === null) {
-            element[key] = null;
+            // regardless if el exists, queue state mutation
+            instructions.childStates.push(() => {
+              nInternalInstance?.queueManager
+                .getQueue(key)
+                .onceResolved((queueState) => {
+                  // `onceResolved` will run this callback only once, then remove from queue
+                  processStateMutation(
+                    queueState.value as NucleusElement,
+                    value,
+                    element
+                  );
+                });
+            });
           } else {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} - value must be an element or an object.`
             );
           }
+        } else if (key === "data") {
+          instructions.props.data = () => (element[key] = value);
         } else {
-          element[key] = value;
+          instructions.props.other.push(() => (element[key] = value));
         }
       }
     });
+
+    const runInstructions = () => {
+      instructions.returns();
+      // remove should come before add
+      instructions.events.remove.forEach((fn) => fn());
+      instructions.events.add.forEach((fn) => fn());
+      // elements should come before childStates
+      instructions.props.elements.forEach((fn) => fn());
+      instructions.childStates.forEach((fn) => fn());
+      instructions.props.other.forEach((fn) => fn());
+      // functions should likely come after elements and props
+      // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
+      // may want access to updated elements or props
+      instructions.functions.forEach((fn) => fn());
+      // data should come after props, since provision event will
+      // be fired and listeners may expect updated props
+      instructions.props.data();
+      // fire events last, indicating that everything is done
+      instructions.events.fire.forEach((fn) => fn());
+    };
+
+    runInstructions();
   }
-  if (returnValue !== undefined) {
-    return returnValue;
-  }
+  return returnValue;
 };

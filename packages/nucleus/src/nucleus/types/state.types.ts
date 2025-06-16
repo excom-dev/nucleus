@@ -1,19 +1,20 @@
 import type NucleusElement from "../nucleus-element";
 import { TCommonElementListeners, TCommonElementOther } from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
+import type { TIGNORED_STATE_VALUES } from "../constants";
 
 type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
-  [Key in keyof TCommonElementListeners<El, RS>]: AllowFalsyState<
-    Parameters<TCommonElementListeners<El, RS>[Key]>
-  >;
+  [Key in keyof TCommonElementListeners<El, RS>]:
+    | IgnoredStateValues
+    | Parameters<TCommonElementListeners<El, RS>[Key]>;
 }>;
 export interface CommonElementListenerSignatures<El = unknown, RS = {}>
   extends _CommonElementListenerSignatures<El, RS> {}
 
 type _CommonElementOtherSignatures<El = unknown> = Partial<{
-  [Key in keyof TCommonElementOther<El>]?: AllowFalsyState<
-    Parameters<TCommonElementOther<El>[Key]>
-  >;
+  [Key in keyof TCommonElementOther<El>]?:
+    | IgnoredStateValues
+    | Parameters<TCommonElementOther<El>[Key]>;
 }>;
 interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
@@ -23,12 +24,8 @@ type NativeElementFnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key
     : never]: El[Key] extends AnyFunction
-    ? AllowFalsyState<Parameters<El[Key]>>
+    ? IgnoredStateValues | Parameters<El[Key]>
     : never;
-};
-
-type NucleusProperties = {
-  style?: Partial<CSSStyleDeclaration>;
 };
 
 interface MetaProps {
@@ -41,10 +38,7 @@ export type BaseState<El> = CommonElementOtherSignatures<El> &
     // short circuit if the property is never
     [Key in keyof El as El[Key] extends never | HTMLElement
       ? never
-      : Key]?: Key extends keyof NucleusProperties // if native key is handled specially by `processStateMutation()`
-      ? NucleusProperties[Key]
-      : // if the property is a function on the element itself
-      Key extends keyof NativeElementFnSignatures<El>
+      : Key]?: Key extends keyof NativeElementFnSignatures<El> // if the property is a function on the element itself
       ? NativeElementFnSignatures<El>[Key]
       : // all other properties, pull from the element itself
         El[Key];
@@ -68,27 +62,19 @@ export type ChildPartialState<
 
 export type BaseNative = BaseState<HTMLElement>;
 
-// WRAPPERS
-export type AllowFalsyState<S> =
-  | S
-  | undefined
-  | false
-  | null
-  | void
-  | string
-  | number;
+export type IgnoredStateValues = TIGNORED_STATE_VALUES;
 
 export type ReturnState<
   CustomElement extends NucleusElement,
   _BaseState = BaseState<CustomElement>,
   _ChildPartialState = ChildPartialState<CustomElement>,
-  _BottomOfState = AllowFalsyState<_BaseState & _ChildPartialState>,
+  _BottomOfState = IgnoredStateValues | (_BaseState & _ChildPartialState),
   _StateWithoutListeners = _BaseState &
     ChildPartialState<CustomElement, _BottomOfState>,
-  RS = AllowFalsyState<
-    _StateWithoutListeners &
-      CommonElementListenerSignatures<CustomElement, _BottomOfState>
-  >
+  RS =
+    | IgnoredStateValues
+    | (_StateWithoutListeners &
+        CommonElementListenerSignatures<CustomElement, _BottomOfState>)
 > = RS;
 
 type DiffStates<AttemptedState, ExpectedState> =

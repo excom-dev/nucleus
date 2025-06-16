@@ -1,6 +1,6 @@
 ```html
-<super-form url="/users-invite" method="POST" submit-event="input" success-naviation="/sign-up-success">
-    <form>
+<super-form submit-event="input" success-naviation="/sign-up-success">
+    <form action="/users-invite" method="post">
         <fieldset name="users">
             <input type="email" name="emailAddress" placeholder="enter your email">
         </fieldset>

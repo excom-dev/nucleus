@@ -1,6 +1,12 @@
 import { Nucleus } from "../../nucleus";
-import { wrapFetchElement, deepMerge } from "../../common";
-import { formToJson, jsonToQueryParams } from "./utils";
+import {
+  wrapFetchElement,
+  deepMerge,
+  bindAttributesToString,
+  jsonToSearchParams,
+  mergeSearchParamsIntoUrl,
+} from "../../common";
+import { formToJson } from "./utils";
 
 export const SuperForm = Nucleus({
   tag: "super-form",
@@ -9,7 +15,7 @@ export const SuperForm = Nucleus({
     fetchCacheControl: "string",
     fetchRedirect: "string",
     fetchCredentials: "string",
-    cancelRequest: "effector",
+    abortRequest: "effector",
 
     // exposed state
     isLoading: "boolean",
@@ -41,16 +47,23 @@ wrapFetchElement(
       // TODO: apparently forms don't support anything but GET and POST methods
       // so temporarily changing this to pull attribute instead of prop, which will
       // always be "get" or "post" if unrecognized
-      const method = (form.getAttribute('method') || "get").toUpperCase();
-      const url = detail?.[0] || form.action;
+      const method = (form.getAttribute("method") || "get").toUpperCase();
+      const _url = bindAttributesToString(
+        detail?.[0] || form.action,
+        "param",
+        currentTarget.attributes
+      );
       const hasBody = method !== "GET";
+      const url = hasBody
+        ? _url
+        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
       return {
         emit: [
           "super-form-submit",
           {
             detail: [
               // TODO need to merge query params if there are existing ones
-              hasBody ? url : `${url}?${jsonToQueryParams(json)}`,
+              url,
               deepMerge(
                 {
                   method,

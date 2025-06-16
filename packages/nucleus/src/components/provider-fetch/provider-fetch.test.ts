@@ -65,7 +65,7 @@ describe("provider-fetch", () => {
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
     await waitForEvent(providerFetch, "provider-fetch-submit", () => {
-      providerFetch.setAttribute("action", "/api/test");
+      providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
@@ -79,7 +79,7 @@ describe("provider-fetch", () => {
     expect(providerFetch.isLoading).toBe(true);
     expect(providerFetch.isSuccess).toBe(false);
     expect(providerFetch.isError).toBe(false);
-    expect(providerFetch.data).toEqual(undefined);
+    expect(providerFetch.data).toEqual(null);
     // wait for fetch to resolve
     await waitForEvent(providerFetch, "provider-fetch-success");
     expect(providerFetch.isLoading).toBe(false);
@@ -100,7 +100,7 @@ describe("provider-fetch", () => {
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
     await waitForEvent(providerFetch, "provider-fetch-submit", () => {
-      providerFetch.setAttribute("action", "/api/test");
+      providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(
       "/api/test",
@@ -114,7 +114,7 @@ describe("provider-fetch", () => {
     expect(providerFetch.isLoading).toBe(true);
     expect(providerFetch.isSuccess).toBe(false);
     expect(providerFetch.isError).toBe(false);
-    expect(providerFetch.data).toEqual(undefined);
+    expect(providerFetch.data).toEqual(null);
     // wait for fetch to resolve
     await waitForEvent(providerFetch, "provider-fetch-error");
     expect(providerFetch.isLoading).toBe(false);

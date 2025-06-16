@@ -1,7 +1,7 @@
 // Forked from https://raw.githubusercontent.com/BusinessDuck/html5-history-router/master/src/router.ts
-import { LOGGER } from "../../common"
+import { CommonLogger } from "../../common";
 const log = (message: string) => {
-  LOGGER.error(
+  CommonLogger.error(
     `%c[Router]%c ${message}`,
     "color: rgb(255, 105, 100);",
     "color: inherit"
@@ -27,6 +27,10 @@ export type RouteHandler<T extends RouterState = RouterState> = (
   applied?: boolean
 ) => void;
 
+export type RouteOpts = {
+  matchNested?: boolean;
+};
+
 export interface StateParams {
   pathname: string;
   search?: string;
@@ -43,8 +47,11 @@ export interface StateMeta {
  * Router
  */
 export class Router {
-  protected routes: Array<{ route: string | RegExp; handler: RouteHandler }> =
-    [];
+  protected routes: Array<{
+    route: string | RegExp;
+    handler: RouteHandler;
+    opts: RouteOpts;
+  }> = [];
   protected options: RouterOptions;
   private alwaysFunc: RouteHandler;
   private _resolving: ReturnType<ResolveHandler> | null;
@@ -93,8 +100,6 @@ export class Router {
    * !NB: Use it after external location or history change
    */
   public applyState() {
-    const { pathname, search, hash } = document.location;
-    this._saveState({ pathname, search, hash, state: history.state });
     return this._onLocationChange({ applied: true });
   }
 
@@ -105,35 +110,11 @@ export class Router {
     url = "/",
     state: T = {} as T
   ) {
-    const { pathname, search, hash } = location;
-    if (!state.reverted) {
-      this._saveState({ pathname, search, hash, state: history.state });
-    }
-    if (history.state?.prevScrollY?.[1]) {
-      history.state.prevScrollY[1] = window.scrollY;
-    }
     if (url !== location.pathname) {
       history.pushState(
         {
           ...state,
-          prevUrl: [history.state?.prevUrl?.[1], pathname + search + hash],
-          prevScrollY: [
-            history.state?.prevScrollY?.[1] ?? 0,
-            window.scrollY ?? 0,
-          ],
-        },
-        document.title,
-        url
-      );
-    } else {
-      history.replaceState(
-        {
-          ...state,
-          prevUrl: [history.state?.prevUrl?.[1], pathname + search + hash],
-          prevScrollY: [
-            history.state?.prevScrollY?.[1] ?? 0,
-            window.scrollY ?? 0,
-          ],
+          previous: buildState(),
         },
         document.title,
         url
@@ -155,28 +136,6 @@ export class Router {
   }
 
   /**
-   * Replace current url to new with state
-   */
-  public replaceState<T extends RouterState = RouterState>(
-    url = "/",
-    state = {} as T
-  ) {
-    history.replaceState(
-      {
-        ...state,
-        prevScrollY: [
-          history.state?.prevScrollY?.[1] ?? 0,
-          window.scrollY ?? 0,
-        ],
-      },
-      document.title,
-      url
-    );
-
-    return this._onLocationChange({ applied: false });
-  }
-
-  /**
    * Resolve route
    */
   public resolve(handler: ResolveHandler = () => Promise.resolve(true)) {
@@ -188,7 +147,7 @@ export class Router {
   /**
    * Attach route with handler
    */
-  public on(route: string | RegExp, handler: RouteHandler) {
+  public on(route: string | RegExp, handler: RouteHandler, opts = {}) {
     if (
       route &&
       handler &&
@@ -197,6 +156,7 @@ export class Router {
       this.routes.push({
         route,
         handler,
+        opts,
       });
     }
 
@@ -221,6 +181,9 @@ export class Router {
     this.routes.push({
       route: "/",
       handler,
+      opts: {
+        matchNested: true,
+      },
     });
 
     return this;
@@ -238,7 +201,8 @@ export class Router {
   /**
    * Parse route by regexp or route mask
    */
-  private _getRouteParser(route: string | RegExp) {
+  _matchRoute(pathname, routeObj) {
+    const { route, opts } = routeObj;
     const paramNames: string[] = [];
     let regexp: RegExp;
 
@@ -251,13 +215,17 @@ export class Router {
           return "([^/]+)";
         })
         .replace(/\*/g, "(?:.*)");
-
-      regexp = new RegExp(`^${expression}(?:/$|$)`);
+      const endOfPath = opts.matchNested ? "(?:/$|$)" : "$";
+      regexp = new RegExp(`^${expression}${endOfPath}`);
     }
-
+    const match = pathname.match(regexp);
     return {
-      paramNames,
-      regexp,
+      match,
+      params: match
+        ? match?.length > 0
+          ? this._collectRouteParams(match, paramNames)
+          : []
+        : null,
     };
   }
 
@@ -334,7 +302,6 @@ export class Router {
     { applied = false, back = false }: StateMeta
   ) {
     this._handleRoutes({ pathname, search, hash, state }, { applied, back });
-    this._saveState({ pathname, search, hash, state });
     this.alwaysFunc(pathname);
 
     return Promise.resolve(true);
@@ -347,34 +314,40 @@ export class Router {
     { pathname, search, hash, state }: StateParams,
     { applied = false, back = false }: StateMeta
   ) {
-    for (let i = 0; i < this.routes.length; i++) {
-      const parser = this._getRouteParser(this.routes[i].route);
-      const match = pathname.match(parser.regexp);
-      if (
-        match?.[0] &&
-        pathname?.length > 1 &&
-        pathname?.endsWith?.("/") &&
-        typeof this.routes[i].route === "string" &&
-        // @ts-ignore
-        !this.routes[i].route?.endsWith?.("/")
-      ) {
-        // remove trailing slash from current url
-        return history.replaceState(
-          history.state,
-          document.title,
-          pathname.slice(0, pathname.length - 1) + search + hash
+    const shouldStripSlash =
+      pathname !== "/" &&
+      pathname?.endsWith?.("/") &&
+      // if no trailing-slash routes exactly match current path
+      !this.routes.find((routeObj) => {
+        const { match } = this._matchRoute(pathname, routeObj);
+        return (
+          match?.[0] &&
+          typeof routeObj.route === "string" &&
+          // @ts-ignore
+          !routeObj.route?.endsWith?.("/")
         );
-      }
-
-      const params = this._collectRouteParams(match, parser.paramNames);
-      this.routes[i].handler.call(null, {
-        path: pathname,
-        state,
-        params,
-        applied,
-        match,
-        back,
       });
+    if (shouldStripSlash) {
+      // remove trailing slash from current url
+      history.replaceState(
+        history.state,
+        document.title,
+        pathname.slice(0, pathname.length - 1) + search + hash
+      );
+    } else {
+      this.routes.forEach((routeObj) => {
+        const { match, params } = this._matchRoute(pathname, routeObj);
+        routeObj.handler.call(null, {
+          path: pathname,
+          state: { ...state, current: buildState({ scrollY: 0, scrollX: 0 }) },
+          params,
+          applied,
+          match,
+          back,
+        });
+      });
+      // need to call transition render after all routes are handled...
+      // need to provide params on spa-router element
     }
   }
 
@@ -397,14 +370,17 @@ export class Router {
       this._subscribed = false;
     }
   }
+}
 
-  /**
-   * Save last handled state of route
-   */
-  private _saveState({ pathname, search, hash, state }: StateParams) {
-    this.prevPath = pathname;
-    this.prevSearch = search;
-    this.prevHash = hash;
-    this.prevState = state;
-  }
+function buildState(merge = {}) {
+  const { pathname, search, hash } = location;
+  return {
+    url: pathname + search + hash,
+    pathname,
+    search,
+    hash,
+    scrollY: window.scrollY ?? 0,
+    scrollX: window.scrollX ?? 0,
+    ...merge,
+  };
 }

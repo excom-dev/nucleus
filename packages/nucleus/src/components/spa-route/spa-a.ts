@@ -1,54 +1,52 @@
-import { EventTrigger } from "../event-trigger";
+import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
+import { bindAttributesToString } from "../../common";
 import { router } from "./router";
-import { stripTrailingSlash, urlMatchesHref } from "./utils";
+import { urlMatchesHref } from "./utils";
 
-export const SpaA = EventTrigger.extend({
+export const SpaA = ListenerElementSuperClass.extend({
   tag: "spa-a",
   props: {
     routeHref: "string",
     isActive: "boolean",
     routeChanged: "effector",
     goBack: "boolean",
-    preserveSlash: "boolean",
-    // event trigger props
-    triggerOn: "tokens",
-    selectorFilter: "tokens",
-    keycodeFilter: "tokens",
-    pathnameFilter: "tokens",
-    targetRef: "string",
-    preventDefault: "boolean",
-    stopPropagation: "boolean",
-    vibrateMs: "number",
-    handleEvent: "effector",
-    triggerCallback: "effector",
+    matchNested: "boolean",
   },
-});
-SpaA.offConstructed(EventTrigger.onConstructedCallbacks[0]);
-SpaA
-  // @ts-ignore
+})
   .onConstructed((element) => ({
     triggerCallback: () => {
       if (element.goBack) {
         router.popState();
-      } else {
-        router.pushState(
-          element.preserveSlash
-            ? element.routeHref
-            : stripTrailingSlash(element.routeHref)
+      } else if (element.routeHref) {
+        const href = bindAttributesToString(
+          element.routeHref,
+          "param",
+          element.attributes
         );
+        router.pushState(href);
       }
     },
     routeChanged: () => ({
-      isActive: urlMatchesHref(location.href, element.routeHref!),
+      isActive: urlMatchesHref(
+        location.href,
+        bindAttributesToString(
+          element.routeHref!,
+          "param",
+          element.attributes,
+          { preserveMissing: true }
+        )
+      ),
     }),
   }))
-  .onConnected(({ routeHref, routeChanged }) => {
+  .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {
-      router.on(routeHref, routeChanged);
+      router.on(routeHref, routeChanged, { matchNested });
     }
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
-    router.off(routeHref, routeChanged);
+    if (routeHref) {
+      router.off(routeHref, routeChanged);
+    }
   })
   .onPropChanged("routeHref", ({ routeHref, routeChanged }, { oldValue }) => {
     if (oldValue) {

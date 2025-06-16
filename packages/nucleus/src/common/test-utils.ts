@@ -7,38 +7,83 @@ export const waitForValue = (val) =>
     }, 0);
   });
 
-export const waitForEvent = (target, eventName, eventTriggerFn?, timeout?) => {
+const _waitFor = ({
+  triggerFn,
+  waitExtra,
+  rejectionTimeout,
+  rejectionMessage,
+  setterFn,
+  cleanupSuccessCb,
+  cleanupErrorCb,
+}) => {
   let resolve, reject, didFire;
-  const listener = (event) => {
+  const listener = (value) => {
     setTimeout(() => {
       if (resolve) {
         didFire = true;
-        resolve(event);
+        resolve(value);
       } else {
-        listener(event);
+        listener(value);
       }
-    }, timeout || 0);
+    }, waitExtra);
   };
-  target.addEventListener(eventName, listener);
+  setterFn?.(listener);
   setTimeout(() => {
     if (!didFire) {
-      reject(
-        `Waiting for event "${eventName}" on element \`${target.localName}\` timed out after 1s`
-      );
+      reject(rejectionMessage);
     }
-  }, 1000);
+  }, rejectionTimeout);
   return new Promise((res, rej) => {
     resolve = res;
     reject = rej;
-    eventTriggerFn?.();
+    triggerFn?.();
   })
     .then(() => {
-      target.removeEventListener(eventName, listener);
+      cleanupSuccessCb(listener);
     })
     .catch((error) => {
-      target.removeEventListener(eventName, listener);
+      cleanupErrorCb(listener);
       throw error;
     });
+};
+
+export const waitForEvent = (
+  target,
+  eventName,
+  eventTriggerFn?,
+  waitExtra?
+) => {
+  return _waitFor({
+    triggerFn: eventTriggerFn,
+    waitExtra: waitExtra ?? 0,
+    rejectionTimeout: 1000,
+    rejectionMessage: `Waiting for event "${eventName}" on element \`${target.localName}\` timed out after 1s`,
+    setterFn: (listener) => target.addEventListener(eventName, listener),
+    cleanupSuccessCb: (listener) =>
+      target.removeEventListener(eventName, listener),
+    cleanupErrorCb: (listener) =>
+      target.removeEventListener(eventName, listener),
+  });
+};
+
+export const waitForNucleusQueue = (
+  target,
+  queueName,
+  resolveTriggerFn?,
+  waitExtra?
+) => {
+  return _waitFor({
+    triggerFn: resolveTriggerFn,
+    waitExtra: waitExtra ?? 0,
+    rejectionTimeout: 1000,
+    rejectionMessage: `Waiting for nucleus promise "${queueName}" on element \`${target.localName}\` timed out after 1s`,
+    setterFn: (listener) =>
+      target._n_.queueManager
+        .getQueue(queueName)
+        .onResolved(({ value }) => listener(value)),
+    cleanupSuccessCb: () => {},
+    cleanupErrorCb: () => {},
+  });
 };
 
 const getViNamespace = (element) => {

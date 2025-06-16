@@ -54,33 +54,12 @@ describe("utils", () => {
     expect(utils.isBuiltInElement(el2)).to.be.false;
   });
   it("getLifecycleHandlers", () => {
-    const mockEl = { onEventDefaultCallbacks: [() => {}] };
+    const mockEl = { eventDefaultCallbacks: [() => {}] };
     const result = utils.getLifecycleHandlers(
       mockEl,
-      "onEventDefaultCallbacks"
+      "eventDefaultCallbacks"
     );
-    expect(result).to.equal(mockEl.onEventDefaultCallbacks);
-  });
-
-  it("pushPropCallback", () => {
-    const mockEl = { onEventDefaultCallbacks: [] };
-    const mockFn = () => {};
-    utils.pushPropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
-    expect(mockEl.onEventDefaultCallbacks).to.deep.equal([mockFn]);
-  });
-
-  it("splicePropCallback", () => {
-    const mockFn = () => {};
-    const mockArr = [mockFn];
-    utils.splicePropCallback(mockArr, mockFn);
-    expect(mockArr).to.deep.equal([]);
-  });
-
-  it("removePropCallback", () => {
-    const mockFn = () => {};
-    const mockEl = { onEventDefaultCallbacks: [mockFn] };
-    utils.removePropCallback(mockEl, "onEventDefaultCallbacks", mockFn);
-    expect(mockEl.onEventDefaultCallbacks).to.deep.equal([]);
+    expect(result).to.equal(mockEl.eventDefaultCallbacks);
   });
 
   it("cloneCbStruct", () => {
@@ -89,73 +68,40 @@ describe("utils", () => {
     expect(result).to.deep.equal(mockStruct);
   });
 
-  it("execFns", async () => {
-    let returnedResults: number[] = [];
-    const push = (value) => {
-      returnedResults.push(value);
-      return value;
-    };
-    const asyncFns = await utils.execFns(
-      [
-        () => push(1),
-        () => push(2),
-        waitForValue(3).then((v) => push(v)),
-        () => push(4),
-        waitForValue(5).then((v) => push(v)),
-      ],
-      { sequential: true }
-    );
-    expect(asyncFns).to.deep.equal([1, 2, 3, 4, 5]);
-    expect(returnedResults).to.deep.equal([1, 2, 3, 4, 5]);
-
-    returnedResults = [];
-    const syncFns = utils.execFns(
-      [() => push(1), () => push(2), () => push(3)],
-      { sequential: true }
-    );
-    expect(syncFns).to.deep.equal([1, 2, 3]);
-    expect(returnedResults).to.deep.equal([1, 2, 3]);
-
-    returnedResults = [];
-    const syncFnsRunAsync = utils.execFns([
-      () => push(1),
-      () => push(2),
-      () => push(3),
-    ]);
-    expect(syncFnsRunAsync).to.deep.equal([1, 2, 3]);
-    expect(returnedResults).to.deep.equal([1, 2, 3]);
-  });
-
   it("effector", async () => {
     const div = document.createElement("div");
     // @ts-ignore - TODO - change effector type to take any element, because it does...
-    const mutateDiv = utils.effector(div, (param) => ({
-      textContent: "Hello World",
-      style: { color: "red" },
-      returns: "YES",
-      title: param,
-    }));
+    const mutateDiv = utils
+      .effector((_, param) => ({
+        textContent: "Hello World",
+        style: { color: "red" },
+        returns: "YES",
+        title: param,
+      }))
+      .bind(div);
     expect(mutateDiv("NEW_TITLE")).to.equal("YES");
     expect(div.textContent).to.equal("Hello World");
     expect(div.style.color).to.equal("red");
     expect(div.title).to.equal("NEW_TITLE");
 
     // @ts-ignore ^
-    const mutateDivAsync = utils.effector(div, () => [
-      waitForValue({ autofocus: true }),
-      {
-        textContent: "Hello!",
-        style: { color: "blue" },
-        returns: "PERHAPS",
-      },
-      waitForValue({
-        id: "my-id",
-      }),
-      { id: "other-id" },
-      waitForValue({
-        title: "my-title",
-      }),
-    ]);
+    const mutateDivAsync = utils
+      .effector(() => [
+        waitForValue({ autofocus: true }),
+        {
+          textContent: "Hello!",
+          style: { color: "blue" },
+          returns: "PERHAPS",
+        },
+        waitForValue({
+          id: "my-id",
+        }),
+        { id: "other-id" },
+        waitForValue({
+          title: "my-title",
+        }),
+      ])
+      .bind(div);
     expect(await mutateDivAsync()).to.equal("PERHAPS");
     expect(div.autofocus).to.be.true;
     expect(div.textContent).to.equal("Hello!");
@@ -163,23 +109,25 @@ describe("utils", () => {
     expect(div.id).to.equal("other-id");
     expect(div.title).to.equal("my-title");
     // @ts-ignore ^
-    const mutateDivDoubleAsync = utils.effector(div, () =>
-      waitForValue([
-        {
-          textContent: "World!",
-          style: { color: "green" },
-          returns: "NO",
-        },
-        waitForValue({ autofocus: false }),
-        waitForValue({
-          title: "z-title",
-        }),
-        { id: "y-id" },
-        waitForValue({
-          id: "x-id",
-        }),
-      ])
-    );
+    const mutateDivDoubleAsync = utils
+      .effector(() =>
+        waitForValue([
+          {
+            textContent: "World!",
+            style: { color: "green" },
+            returns: "NO",
+          },
+          waitForValue({ autofocus: false }),
+          waitForValue({
+            title: "z-title",
+          }),
+          { id: "y-id" },
+          waitForValue({
+            id: "x-id",
+          }),
+        ])
+      )
+      .bind(div);
 
     expect(await mutateDivDoubleAsync()).to.equal("NO");
     expect(div.autofocus).to.be.false;
@@ -213,9 +161,6 @@ describe("utils", () => {
     ).to.throw();
     expect(() =>
       utils.determineAttrNameFromProp("nAbc", null, { type: "string" })
-    ).to.throw();
-    expect(() =>
-      utils.determineAttrNameFromProp("style", null, { type: "string" })
     ).to.throw();
   });
 });

@@ -3,7 +3,7 @@ import {
   isNullish,
   isPojo,
   isPrimitive,
-  LOGGER,
+  CommonLogger,
 } from "../../common";
 import {
   DEFAULT_PROPS,
@@ -11,18 +11,16 @@ import {
   PROTECTED_PROP_NAMES,
 } from "../constants";
 import { NucleusError } from "../nucleus-error";
+import type NucleusInternal from "../nucleus-internal";
 import type {
-  AnyFunction,
   BuiltConfig,
-  Config,
+  BuiltPropConfig,
+  OptsConfig,
   DefaultPropName,
   KeyedLifecyleCallbacks,
-  Obj,
-  PropConfig,
+  OptsPropConfig,
   PropTypeKey,
-  NativeNElement,
 } from "../types";
-import type NucleusElement from "../nucleus-element";
 
 export const attrToProp = (value: string | null, type: PropTypeKey) => {
   switch (type) {
@@ -112,40 +110,6 @@ export const getLifecycleHandlers = (
   return obj[name] ?? [];
 };
 
-export const pushPropCallback = <T extends AnyFunction>(
-  obj: KeyedLifecyleCallbacks,
-  _name: string | string[],
-  fn: T
-) => {
-  const names = Array.isArray(_name) ? _name : [_name];
-  names.forEach((name) => {
-    if (!obj[name]) {
-      obj[name] = [];
-    }
-    obj[name].push(fn);
-  });
-};
-
-export const splicePropCallback = (arr, fn) => {
-  const index = arr.indexOf(fn);
-  if (index !== -1) {
-    arr.splice(index, 1);
-  }
-};
-
-export const removePropCallback = (
-  obj: Obj,
-  _name: string | string[],
-  fn: AnyFunction
-) => {
-  const names = Array.isArray(_name) ? _name : [_name];
-  names.forEach((name) => {
-    if (obj[name]) {
-      splicePropCallback(obj[name], fn);
-    }
-  });
-};
-
 export const cloneCbStruct = <
   T extends Function[],
   R extends Record<string, Function[]>
@@ -166,7 +130,8 @@ export const cloneCbStruct = <
 export const determineAttrNameFromProp = (
   name: string,
   confStr: string | null,
-  confObj: PropConfig | null
+  confObj: OptsPropConfig | null,
+  isDefault: boolean = false
 ): false | string => {
   let attrVal;
   if (confStr) {
@@ -181,24 +146,36 @@ export const determineAttrNameFromProp = (
     }
   }
   if (
+    !isDefault &&
     PROTECTED_ATTR_NAMES.some((protectedName) => protectedName.test(attrVal))
   ) {
-    throw new NucleusError(`Cannot use protected attribute: "${attrVal?.toString()}"`);
+    throw new NucleusError(
+      `Cannot use protected attribute: "${attrVal?.toString()}"`
+    );
+  }
+  if (import.meta.env.DEV) {
+    const dummyElement = document.createElement("div");
+    if (name in dummyElement) {
+      CommonLogger.warn(
+        `Overriding existing attribute "${name}". Hope you know what you're doing!`
+      );
+    }
   }
   return attrVal;
 };
 
 export const buildPropConfig = (
   name: string,
-  conf: PropTypeKey | PropConfig
-): PropConfig => {
-  if (PROTECTED_PROP_NAMES.includes(name)) {
+  conf: PropTypeKey | OptsPropConfig,
+  isDefault: boolean = false
+): BuiltPropConfig => {
+  if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
   }
   if (import.meta.env.DEV) {
     const dummyElement = document.createElement("div");
     if (name in dummyElement) {
-      LOGGER.warn(
+      CommonLogger.warn(
         `Overriding existing property "${name}". Hope you know what you're doing!`
       );
     }
@@ -207,17 +184,19 @@ export const buildPropConfig = (
     return {
       type: conf,
       prop: name,
-      attr: determineAttrNameFromProp(name, conf, null),
+      attr: determineAttrNameFromProp(name, conf, null, isDefault),
       notify: conf !== "effector",
-      defaultValue: undefined,
+      eagerHandlers: false,
+      defaultValue: null,
     };
   } else if (isPojo(conf)) {
     return {
       type: conf.type,
       prop: name,
-      attr: determineAttrNameFromProp(name, null, conf),
+      attr: determineAttrNameFromProp(name, null, conf, isDefault),
       notify: conf.notify ?? conf.type !== "effector",
-      defaultValue: conf.defaultValue ?? undefined,
+      eagerHandlers: conf.eagerHandlers ?? false,
+      defaultValue: conf.defaultValue ?? null,
     };
   } else {
     throw new NucleusError(
@@ -227,7 +206,7 @@ export const buildPropConfig = (
 };
 
 export const buildRenderRootConfig = (
-  renderRootConfig?: Config["renderRoot"]
+  renderRootConfig?: OptsConfig["renderRoot"]
 ): BuiltConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
     const isShadow = ["open", "closed"].includes(
@@ -241,47 +220,71 @@ export const buildRenderRootConfig = (
   }
 };
 
-export const buildConfig = (config: Config): BuiltConfig => ({
+export const buildConfig = (config: OptsConfig): BuiltConfig => ({
   ...config,
   renderRoot: buildRenderRootConfig(config.renderRoot),
+  events: config.events || {},
+  broadcasts: config.broadcasts || {},
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
-      acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName]);
+      acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName], true);
       if (config.reflectDefaultProps?.includes(propName as DefaultPropName)) {
         acc[propName].attr = camelToDash(propName);
       }
       return acc;
     }, {}),
     ...Object.keys(config.props || {}).reduce((acc, propName) => {
-      acc[propName] = buildPropConfig(propName, config.props[propName]);
+      acc[propName] = buildPropConfig(propName, config.props[propName], false);
       return acc;
     }, {}),
   },
 });
 
-export const getNamespace = (
-  _element: NativeNElement | HTMLElement | NucleusElement
-): NativeNElement["_n_"] => {
-  const element = _element as NativeNElement;
-  if (!element._n_) {
-    element._n_ = {
-      element: element,
-      debug: { state: [] },
-      customEventQueue: [],
-      eventListeners: [],
-      disconnectedEventListeners: [],
-      disconnectedBroadcastListeners: [],
-      broadcastListeners: [],
-    };
+export const warnNonDashedAttrs = (internal: NucleusInternal["subClass"]) => {
+  const getNonDashedAttrs = Object.values(internal.config.props)
+    .map((p) => p.attr)
+    .filter((attr) => attr && !attr.includes("-"));
+  if (getNonDashedAttrs.length > 0) {
+    console.warn(
+      `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
+        internal.config.tag
+      }\` has configured these non-dashed attributes: ${getNonDashedAttrs
+        .map((f) => `[${f}]`)
+        .join(", ")}.`
+    );
   }
-  if (!element._n_.eventListeners) {
-    element._n_.eventListeners = [];
-  }
-  if (!element._n_.broadcastListeners) {
-    element._n_.broadcastListeners = [];
-  }
-  if (!element._n_?.customEventQueue) {
-    element._n_.customEventQueue = [];
-  }
-  return element._n_;
 };
+
+export const warnDataAndAriaAttrs = (internal: NucleusInternal["subClass"]) => {
+  const getDataAndAriaAttrs = Object.values(internal.config.props)
+    .map((p) => p.attr)
+    .filter(
+      (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
+    );
+
+  if (getDataAndAriaAttrs.length > 0) {
+    console.warn(
+      `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
+        internal.config.tag
+      }\` has configured these attributes: ${getDataAndAriaAttrs
+        .map((f) => `[${f}]`)
+        .join(", ")}.`
+    );
+  }
+};
+
+export const stripDefaultsFromConfig = (
+  config: OptsConfig | BuiltConfig
+): OptsConfig => {
+  // TODO: determine better .extend() strategy. This is a temporary solution.
+  const strippedConfig: OptsConfig = {
+    ...config,
+    props: Object.entries(config.props || {}).reduce((acc, [key, value]) => {
+      if (!DEFAULT_PROPS[key]) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {}),
+  };
+  return strippedConfig;
+}

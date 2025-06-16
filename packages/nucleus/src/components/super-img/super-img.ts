@@ -3,10 +3,10 @@ const CONFIG = {
   tag: "super-img",
   props: {
     imgSrc: "string",
-    success: "boolean",
-    error: "string",
+    isSuccess: "boolean",
+    isError: "string",
     isLoading: "boolean",
-    fallback: "string",
+    fallbackSrc: "string",
     imgElement: "element",
   },
 } as const;
@@ -25,12 +25,12 @@ SuperImg.onConnected((element) => [
             return {
               imgElement: {
                 src:
-                  element.fallback && currentTarget?.src !== element.fallback
-                    ? element.fallback
+                  element.fallbackSrc && currentTarget?.src !== element.fallbackSrc
+                    ? element.fallbackSrc
                     : currentTarget?.src,
               },
               isLoading: false,
-              error: message,
+              isError: message,
             };
           },
         ],
@@ -38,15 +38,15 @@ SuperImg.onConnected((element) => [
           "load",
           () => ({
             isLoading: false,
-            success: true,
+            isSuccess: true,
           }),
         ],
       ],
     },
   },
 ]).onPropChanged("imgSrc", ({ imgSrc }) => ({
-  success: false,
-  error: null,
+  isSuccess: false,
+  isError: null,
   isLoading: true,
   imgElement: { src: imgSrc || undefined },
 }));
@@ -95,45 +95,45 @@ SuperImg.onConnected((element) => [
 //   xuyz: "foo",
 // }))
 //   .onPropSet("imgSrc", ({ imgSrc }) => ({
-//     success: false,
-//     error: null,
+//     isSuccess: false,
+//     isError: null,
 //     isLoading: true,
 //     imgElement: { src: imgSrc },
 //     x: 1,
 //   }))
 //   .onPropChanged("imgSrc", ({ imgSrc }) => ({
-//     success: false,
-//     error: null,
+//     isSuccess: false,
+//     isError: null,
 //     isLoading: true,
 //     imgElement: { src: imgSrc },
 //   }))
 //   .onPropSet(["imgSrc", "isLoading"], ({ imgSrc }) => ({
-//     success: false,
-//     error: null,
+//     isSuccess: false,
+//     isError: null,
 //     isLoading: true,
 //     imgElement: { src: imgSrc },
 //     addEventListener: "foo",
 //     removeEventListener: ["bar", () => {}],
 //     appendChild: ["x"],
 //   }))
-//   .onPropSet(["imgSrc", "isLoading"], ({ imgSrc, fallback }) => ({
-//     success: false,
-//     error: null,
+//   .onPropSet(["imgSrc", "isLoading"], ({ imgSrc, fallbackSrc }) => ({
+//     isSuccess: false,
+//     isError: null,
 //     isLoading: true,
-//     imgElement: { src: fallback },
+//     imgElement: { src: fallbackSrc },
 //     addEventListener: "foo",
 //     removeEventListener: ["bar", () => {}],
 //     appendChild: ["x"],
 //   }))
-//   .onPropUnset("imgSrc", ({ imgSrc, fallback }) => ({
-//     success: false,
-//     error: null,
+//   .onPropUnset("imgSrc", ({ imgSrc, fallbackSrc }) => ({
+//     isSuccess: false,
+//     isError: null,
 //     isLoading: true,
 //     imgElement: {
 //       src: "h",
 //       inert: true,
 //       hidden: "",
-//       fakeProp: fallback,
+//       fakeProp: fallbackSrc,
 //       removeEventListener: ["bar", () => {}],
 //       toggleListeners: [["foo", () => {}, false]],
 //     },

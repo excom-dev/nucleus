@@ -1,34 +1,35 @@
 import NElement from "./nucleus-element";
 import NInternal from "./nucleus-internal";
 import type {
-  Config,
+  OptsConfig,
   GuaranteedField,
   NullField,
   PickRenderRootTag,
-  PropConfig,
+  OptsPropConfig,
   PropTypeKey,
   PropTypeMap,
   Effector,
   NEvent,
   PropChangedData,
-  AllowFalsyState,
+  IgnoredStateValues,
   BaseState,
   CommonElementListenerSignatures,
   ChildPartialState,
   BaseNative,
   DefaultProps,
   AnyFunction,
+  BuiltPropConfig,
 } from "./types";
 
 interface DefaultCustomTypes {}
 
 export const Nucleus = <
   CustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
-  CtrConfig extends Config = Config
+  CtrConfig extends OptsConfig = OptsConfig
 >(
   config: CtrConfig
 ) => {
-  // Config
+  // OptsConfig
   type Conf = typeof config;
   // Props
   type P = Conf["props"];
@@ -36,7 +37,7 @@ export const Nucleus = <
     {
       [Name in keyof P]: P[Name] extends PropTypeKey
         ? PropTypeMap[P[Name]]
-        : P[Name] extends PropConfig
+        : P[Name] extends OptsPropConfig
         ? PropTypeMap[P[Name]["type"]]
         : never;
     },
@@ -73,17 +74,17 @@ export const Nucleus = <
   // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
   // instead of BaseState<CustomElement>
   type _BaseState = BaseNative & BaseState<PropsWithoutEffectors>;
-  type _BottomOfState = AllowFalsyState<
-    _BaseState & ChildPartialState<PropsWithoutEffectors>
-  >;
+  type _BottomOfState =
+    | IgnoredStateValues
+    | (_BaseState & ChildPartialState<PropsWithoutEffectors>);
   type _StateWithoutListeners = _BaseState &
     ChildPartialState<PropsWithoutEffectors, _BottomOfState>;
-  type RSWithoutListeners = AllowFalsyState<_StateWithoutListeners>;
+  type RSWithoutListeners = IgnoredStateValues | _StateWithoutListeners;
   type TopLevelListeners = CommonElementListenerSignatures<
     _CustomElement,
     _BottomOfState
   >;
-  type RS = AllowFalsyState<_StateWithoutListeners & TopLevelListeners>;
+  type RS = IgnoredStateValues | (_StateWithoutListeners & TopLevelListeners);
 
   type NLifecycleReturn = typeof NucleusType;
   type OnConstructed = (
@@ -144,24 +145,30 @@ export const Nucleus = <
     static CustomTypes: CustomTypes;
     static extend: <
       CT extends DefaultCustomTypes = CustomTypes,
-      A extends Config = Conf
+      A extends OptsConfig = Conf
     >(
       conf: A
-    ) => ReturnType<typeof Nucleus<CT, A>>;
+    ) => ReturnType<typeof Nucleus<CT, Conf & A>>;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;
     static onConnected: OnLifecycle;
     static offConnected: OffLifecycle;
     static onAdopted: OnLifecycle;
     static offAdopted: OffLifecycle;
+    static onDisconnected: OnLifecycle;
+    static offDisconnected: OffLifecycle;
     static onPropSet: OnPropSet;
     static offPropSet: OffProp;
     static onPropUnset: OnPropUnset;
     static offPropUnset: OffProp;
     static onPropChanged: OnPropChanged;
     static offPropChanged: OffProp;
-    static onDisconnected: OnLifecycle;
-    static offDisconnected: OffLifecycle;
+    static onPromiseResolved: OnPropSet;
+    static offPromiseResolved: OffProp;
+    static onPromiseRejected: OnPropSet;
+    static offPromiseRejected: OffProp;
+    static onPromiseCancelled: OnPropSet;
+    static offPromiseCancelled: OffProp;
     static onBroadcast: OnListener<
       [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
     >;
@@ -172,34 +179,29 @@ export const Nucleus = <
       [NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static getPropsConfig: () => PropConfig[];
-    static getPropConfig: (name: string) => PropConfig;
-    static onConnectedCallbacks: typeof NucleusInternal.onConnectedCallbacks;
-    static onConstructedCallbacks: typeof NucleusInternal.onConstructedCallbacks;
-    static onAdoptedCallbacks: typeof NucleusInternal.onAdoptedCallbacks;
-    static onPropSetCallbacks: typeof NucleusInternal.onPropSetCallbacks;
-    static onPropUnsetCallbacks: typeof NucleusInternal.onPropUnsetCallbacks;
-    static onPropChangedCallbacks: typeof NucleusInternal.onPropChangedCallbacks;
-    static onDisconnectedCallbacks: typeof NucleusInternal.onDisconnectedCallbacks;
-    static onBroadcastCallbacks: typeof NucleusInternal.onBroadcastCallbacks;
-    static onEventCallbacks: typeof NucleusInternal.onEventCallbacks;
-    static onEventDefaultCallbacks: typeof NucleusInternal.onEventDefaultCallbacks;
+    static connectedCallbacks: typeof NucleusInternal.connectedCallbacks;
+    static constructedCallbacks: typeof NucleusInternal.constructedCallbacks;
+    static adoptedCallbacks: typeof NucleusInternal.adoptedCallbacks;
+    static disconnectedCallbacks: typeof NucleusInternal.disconnectedCallbacks;
+    static propSetCallbacks: typeof NucleusInternal.propSetCallbacks;
+    static propUnsetCallbacks: typeof NucleusInternal.propUnsetCallbacks;
+    static propChangedCallbacks: typeof NucleusInternal.propChangedCallbacks;
+    static promiseResolvedCallbacks: typeof NucleusInternal.promiseResolvedCallbacks;
+    static promiseRejectedCallbacks: typeof NucleusInternal.promiseRejectedCallbacks;
+    static promiseCancelledCallbacks: typeof NucleusInternal.promiseCancelledCallbacks;
+    static broadcastCallbacks: typeof NucleusInternal.broadcastCallbacks;
+    static eventCallbacks: typeof NucleusInternal.eventCallbacks;
+    static eventDefaultCallbacks: typeof NucleusInternal.eventDefaultCallbacks;
     static define: typeof NInternal.define;
-    getAttrs: typeof NucleusInternal.prototype.getAttrs;
-    setAttr: typeof NucleusInternal.prototype.setAttr;
-    getProp: typeof NucleusInternal.prototype.getProp;
-    setProp: typeof NucleusInternal.prototype.setProp;
+    static getPropConfig: (
+      name: string
+    ) => OptsPropConfig | BuiltPropConfig | undefined;
   }
 
   // Nucleus init
   class NucleusElement extends NElement {}
   class NucleusInternal extends NInternal {}
   NucleusInternal.setup(config, NucleusElement);
-
-  // default prop behavior
-  NucleusInternal.onPropSet("data", () => ({
-    emit: ["nucleus-provision"],
-  }));
 
   return NucleusInternal as unknown as NLifecycleReturn;
 };

@@ -44,7 +44,7 @@ describe("content-carousel", () => {
     expect(secondSlide).not.to.equal(firstSlide);
   });
 
-  it("navigates", () => {
+  it("navigates", async () => {
     document.body.innerHTML = `
       <content-carousel>
         <content-carousel-slide></content-carousel-slide>
@@ -72,11 +72,10 @@ describe("content-carousel", () => {
       </content-carousel>
     `;
     const carousel = document.querySelector("content-carousel")!;
-    const firstSlide = carousel.activeSlide;
+    const secondSlide = carousel.querySelector("content-carousel-slide:last-of-type")!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
-    await new Promise((r) => setTimeout(r, 100));
-    const secondSlide = carousel.activeSlide;
-    expect(secondSlide).not.to.equal(firstSlide);
+    await new Promise((r) => setTimeout(r, 105));
+    expect(carousel.activeSlide).to.equal(secondSlide);
     expect(carousel.autoPlayStopped).to.be.true;
   });
 });

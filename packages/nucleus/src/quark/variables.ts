@@ -1,8 +1,9 @@
 import hashObject from "object-hash";
-import { getChildren, isPrimitive, LOGGER, resolveTemplateContent } from "../common";
+import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { QuarkOptions } from "./types";
+import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -78,14 +79,19 @@ export const resolveVariable = ({
     // @ts-ignore
     data: () => (selector: string) => element.closest(selector)?.data,
     // debugging
-    log: () => (value) => {
-      LOGGER.debug("QUARK LOG: ", value);
-      return value;
-    },
-    debug: () => (value) => {
-      debugger;
-      return value;
-    },
+    log:
+      () =>
+      (...values) => {
+        console.log("Quark log() -> ", ...values);
+        return values;
+      },
+    debug:
+      () =>
+      (...values) => {
+        values;
+        debugger;
+        return values;
+      },
     dangerousHtml: () => (result: string) => {
       if (isPrimitive(typeof result)) {
         return {
@@ -94,7 +100,7 @@ export const resolveVariable = ({
           renderCb: () => {
             if (result.length) {
               element.dispatchEvent(
-                new CustomEvent("quark-render", {
+                new CustomEvent("element-rendered-children", {
                   bubbles: true,
                 })
               );
@@ -108,15 +114,19 @@ export const resolveVariable = ({
       const templateRef = null;
       const templateHtml = await resolveTemplateContent(
         templateRef || ":scope > template",
-        templateRef ? undefined : element,
-        // this needs cloning, otherwise it will be removed from the DOM
-        { cloneNode: true }
+        templateRef ? undefined : element
+        // template needs cloning, otherwise it will be removed from the DOM
       );
       if (Array.isArray(result)) {
         element.setAttribute("q-loop", "");
         const existingChildren = getChildren(element).otherChildren;
         if (result.length) {
-          LOGGER.info("QUARK: ITERATE:", result);
+          QuarkLogger.info({
+            method: "iterate",
+            runId: options.runId,
+            result: [[result]],
+            options,
+          });
           const newElements = [];
           const returnChildren = result.map((obj, index) => {
             const existingChild = existingChildren[index];
@@ -148,7 +158,7 @@ export const resolveVariable = ({
               if (result.length === newElements.length) {
                 // if all items changed, emit render event on parent
                 element.dispatchEvent(
-                  new CustomEvent("quark-render", {
+                  new CustomEvent("element-rendered-children", {
                     bubbles: true,
                   })
                 );
@@ -156,7 +166,7 @@ export const resolveVariable = ({
                 // else if not all items changed, emit render event on each changed item
                 newElements.forEach((el) => {
                   el.dispatchEvent(
-                    new CustomEvent("quark-render-self", {
+                    new CustomEvent("element-rendered-self", {
                       bubbles: true,
                     })
                   );

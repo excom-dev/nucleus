@@ -4,7 +4,7 @@ export const DataTh = Nucleus({
   tag: "data-th",
   props: {
     sortBy: "string",
-    type: "string",
+    columnType: "string",
   },
 }).onEvent("click", ({ currentTarget }) => ({
   sortBy: currentTarget.sortBy === "asc" ? "desc" : "asc",

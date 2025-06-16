@@ -5,14 +5,17 @@ export default class NucleusElement extends HTMLElement {
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
   didOnConnected: boolean;
+  didOnAdopted: boolean;
+  didOnDisconnected: boolean;
   renderRoot?: HTMLElement;
+
   constructor() {
     super();
     const NucleusInternal = (
       this.constructor as unknown as typeof NucleusElement
     ).NucleusInternal;
     this._n_ = new NucleusInternal(this);
-    this._n_.onceConstructed();
+    this._n_.constructedCallback();
   }
 
   /* Native lifecycle callbacks */

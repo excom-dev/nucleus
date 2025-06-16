@@ -8,7 +8,6 @@ export interface NativeNElement extends HTMLElement {
   _n_: {
     element: NativeNElement;
     debug: NucleusInternal["debug"];
-    customEventQueue: NucleusInternal["customEventQueue"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
     broadcastListeners: NucleusInternal["broadcastListeners"];
@@ -119,7 +118,7 @@ export interface PropChangedData {
   newValue: any;
 }
 
-export type PickRenderRootTag<Conf extends Config> =
+export type PickRenderRootTag<Conf extends OptsConfig> =
   Conf["renderRoot"] extends ConfigRenderRoot
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>
     : never;
@@ -132,40 +131,61 @@ export interface PropTypeMap {
   tokens: string[];
   array: any[] | null;
   object: Obj | null;
+  promise: Promise<any> | null;
   element: HTMLElement | null;
   effector: Effector;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
-   * add a `state` type (or config inside PropConfig like { as: "attr" | "state"})
+   * add a `state` type (or config inside OptsPropConfig like { as: "attr" | "state"})
    * that will toggle an elements state inside its `internals` (e.g. super-input:state(invalid))
    */
 }
 
 export type PropTypeKey = keyof PropTypeMap;
 
-export interface PropConfig {
+type DefaultValueGetter<V> = (
+  element: HTMLElement,
+  propConfig: Omit<OptsPropConfig, "defaultValue">
+) => V;
+// type PropConfigDefaultValue = PropTypeMap[PropTypeKey]
+
+type PropConfigDefaultValue = {
+  [key in PropTypeKey]: key extends "effector"
+    ? Effector<unknown[], any>
+    : key extends "boolean"
+    ? null | false
+    : PropTypeMap[key] | DefaultValueGetter<PropTypeMap[key]>;
+}[PropTypeKey];
+
+export interface OptsPropConfig {
   type: PropTypeKey;
   notify?: boolean;
   attr?: false | string;
   prop?: string;
-  defaultValue?: any;
+  eagerHandlers?: boolean;
+  defaultValue?: PropConfigDefaultValue;
 }
 export interface BuiltPropConfig {
   type: PropTypeKey;
   notify: boolean;
   attr: false | string;
   prop: string;
-  defaultValue?: any;
+  eagerHandlers: boolean;
+  defaultValue: PropConfigDefaultValue;
 }
 
 export type DefaultProps = {
   didOnConnected: boolean;
+  didOnAdopted: boolean;
+  didOnDisconnected: boolean;
 };
-export type DefaultPropName = "didOnConnected" | "renderRoot";
-export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
-export type PropsConfig = Record<string, PropTypeKey | PropConfig>;
-export type BuiltPropsConfig = Record<string, BuiltPropConfig>;
+export type DefaultPropName =
+  | "didOnConnected"
+  | "didOnAdopted"
+  | "didOnDisconnected"
+  | "renderRoot";
+export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
 
 export type ConfigRenderRoot = {
   tag: keyof HTMLElementTagNameMap;
@@ -173,29 +193,32 @@ export type ConfigRenderRoot = {
   defaultSlots?: boolean;
 };
 
-export interface Config {
+interface EventsConfig {
+  [eventType: string]: {
+    prefixWithTag?: boolean;
+  };
+}
+
+export interface OptsConfig {
   tag: string;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
-  props: PropsConfig;
+  props: Record<string, PropTypeKey | OptsPropConfig>;
+  events?: EventsConfig;
+  broadcasts?: EventsConfig;
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
 export interface BuiltConfig {
   tag: string;
-  reflectDefaultProps?: DefaultPropName[];
+  events: EventsConfig;
   shadow?: ShadowRootMode;
-  props: BuiltPropsConfig;
+  props: Record<string, BuiltPropConfig>;
+  broadcasts: EventsConfig;
+  reflectDefaultProps?: DefaultPropName[];
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
-
-export interface PromiseObj {
-  promise?: Promise<any>;
-  resolve: (value: unknown) => void;
-  reject: (reason?: any) => void;
-}
-export type PromiseMap = Record<string, PromiseObj>;
 
 export type LifecyleCallbacks = AnyFunction[];
 export interface KeyedLifecyleCallbacks {
