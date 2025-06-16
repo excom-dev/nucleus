@@ -1,13 +1,9 @@
 import hashObject from "object-hash";
-import {
-  getChildren,
-  isPrimitive,
-  LOGGER,
-  resolveTemplateContent,
-} from "../common";
+import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { QuarkOptions } from "./types";
+import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -83,14 +79,19 @@ export const resolveVariable = ({
     // @ts-ignore
     data: () => (selector: string) => element.closest(selector)?.data,
     // debugging
-    log: () => (value) => {
-      LOGGER.debug("QUARK LOG: ", value);
-      return value;
-    },
-    debug: () => (value) => {
-      debugger;
-      return value;
-    },
+    log:
+      () =>
+      (...values) => {
+        console.log("Quark log() -> ", ...values);
+        return values;
+      },
+    debug:
+      () =>
+      (...values) => {
+        values;
+        debugger;
+        return values;
+      },
     dangerousHtml: () => (result: string) => {
       if (isPrimitive(typeof result)) {
         return {
@@ -120,7 +121,12 @@ export const resolveVariable = ({
         element.setAttribute("q-loop", "");
         const existingChildren = getChildren(element).otherChildren;
         if (result.length) {
-          LOGGER.info("Quark: iterate", `- run id: ${options.runId} -`, result, options);
+          QuarkLogger.info({
+            method: "iterate",
+            runId: options.runId,
+            result: [[result]],
+            options,
+          });
           const newElements = [];
           const returnChildren = result.map((obj, index) => {
             const existingChild = existingChildren[index];

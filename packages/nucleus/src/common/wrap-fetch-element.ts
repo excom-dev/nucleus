@@ -10,9 +10,9 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
       abortRequest: () => [
         {
           // these properties are the necessary ones for every
-          // use case of abortling a request. Cannot put other
+          // use case of aborting a request. Cannot put other
           // state props like `isSuccess` in here, since those
-          // depend on the use case. E.g. abortling a req
+          // depend on the use case. E.g. aborting a req
           // when making a new one should not see `isLoading`
           // turned off, but disconnecting the element should.
           returns: element.fetchPromise?.abort?.() || false,

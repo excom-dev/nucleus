@@ -1,11 +1,17 @@
 import { debounce } from "throttle-debounce";
 import type { PaintFn } from "./types";
+import { QuarkLogger } from "./utils";
+import { QUARK_HEARTBEAT_MS } from "./constants";
 
 // TODO consider making this PAINT_QUEUE a Map with unique keys, to prevent duplicate paints
 export const PAINT_QUEUE: Set<PaintFn> = new Set();
 // TODO lower debounce or replace with requestAnimationFrame
-export const triggerPaint = debounce(10, () => {
+export const triggerPaint = debounce(QUARK_HEARTBEAT_MS, () => {
   const _queue = Array.from(PAINT_QUEUE);
+  QuarkLogger.info({
+    method: "triggerPaint",
+    numberOfPaints: _queue.length,
+  });
   _queue.forEach((cb) => {
     cb();
     PAINT_QUEUE.delete(cb);

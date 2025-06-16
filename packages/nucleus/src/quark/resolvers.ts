@@ -6,6 +6,7 @@ import {
   replaceNonTemplateChildren,
 } from "../common";
 import { extractVarNames } from "./lexer";
+import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
 import type { ContextField } from "./types";
 import { resolveVariable } from "./variables";
@@ -98,69 +99,7 @@ export const resolveField = (args: ContextField) => {
 };
 
 export const FIELD_RESOLVERS = {
-  content: async (args: ContextField) => {
-    let result = resolveExpression(args);
-    if (result) {
-      if (typeof result === "object") {
-        try {
-          result = await result;
-          // iterate() and dangerousHtml() will return type
-          // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
-          if (Array.isArray(result) || result?.type === "children") {
-            const nodeArray = Array.isArray(result) ? result : result.value;
-            replaceNonTemplateChildren(args.element, nodeArray);
-            if (nodeArray.length) {
-              result?.renderCb?.();
-            }
-          } else if (result?.type === "dangerous") {
-            args.element.innerHTML = result.value as string;
-            result.renderCb();
-          }
-          const elementInternal = getQuarkInternal(args.element);
-          // set content field as true to avoid sync re-renders
-          elementInternal.setAttr(args.hash, "content", true);
-        } catch (error) {
-          console.error(
-            "Quark: could not resolve content field",
-            args.element,
-            args.value,
-            [error]
-          );
-        }
-      } else {
-        args.element.textContent = result + "";
-      }
-    }
-    heatmapDebug(args);
-    return result;
-  },
-  variable: (args: ContextField) => {
-    const result = resolveExpression(args);
-    heatmapDebug(args);
-    return result;
-  },
-  dataset: (args: ContextField) => {
-    const elementInternal = getQuarkInternal(args.element);
-    const result = objToAttrs(resolveExpression(args) || {}, {
-      prefix: "data-",
-    });
-    Object.entries(result).forEach(([k, val]) => {
-      elementInternal.setAttr(args.hash, k, val);
-    });
-    heatmapDebug(args);
-    return result;
-  },
-  ariaset: (args: ContextField) => {
-    const elementInternal = getQuarkInternal(args.element);
-    const result = objToAttrs(resolveExpression(args) || {}, {
-      prefix: "aria-",
-    });
-    Object.entries(result).forEach(([k, val]) => {
-      elementInternal.setAttr(args.hash, k, val);
-    });
-    heatmapDebug(args);
-    return result;
-  },
+  // Listeners and variables set sync
   listener: (args: ContextField) => {
     const { element, hash, key, value } = args;
     const elementInternal = getQuarkInternal(element);
@@ -180,25 +119,106 @@ export const FIELD_RESOLVERS = {
     heatmapDebug(args);
     return resultFns;
   },
-  class: (args: ContextField) => {
-    const elementInternal = getQuarkInternal(args.element);
+  variable: (args: ContextField) => {
     const result = resolveExpression(args);
-    if (typeof result === "string") {
-      elementInternal.setAttr(args.hash, args.key, result);
-    } else if (Array.isArray(result)) {
-      args.element.className = result.join(" ");
-    } else if (isPojo(result)) {
-      Object.entries(result).forEach(([k, v]) => {
-        args.element.classList.toggle(k, !!v);
+    heatmapDebug(args);
+    return result;
+  },
+  // all attrs and content set async in schedulePaint()
+  dataset: (args: ContextField) => {
+    const { element, hash } = args;
+    const elementInternal = getQuarkInternal(element);
+    const result = objToAttrs(resolveExpression(args) || {}, {
+      prefix: "data-",
+    });
+    schedulePaint(() => {
+      Object.entries(result).forEach(([k, val]) => {
+        elementInternal.setAttr(hash, k, val);
       });
-    }
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  ariaset: (args: ContextField) => {
+    const { element, hash } = args;
+    const elementInternal = getQuarkInternal(element);
+    const result = objToAttrs(resolveExpression(args) || {}, {
+      prefix: "aria-",
+    });
+    schedulePaint(() => {
+      Object.entries(result).forEach(([k, val]) => {
+        elementInternal.setAttr(hash, k, val);
+      });
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  class: (args: ContextField) => {
+    const { element, hash, key } = args;
+    const elementInternal = getQuarkInternal(element);
+    const result = resolveExpression(args);
+    schedulePaint(() => {
+      if (typeof result === "string") {
+        elementInternal.setAttr(hash, key, result);
+      } else if (Array.isArray(result)) {
+        element.className = result.join(" ");
+      } else if (isPojo(result)) {
+        Object.entries(result).forEach(([k, v]) => {
+          element.classList.toggle(k, !!v);
+        });
+      }
+    });
     heatmapDebug(args);
     return result;
   },
   attribute: (args: ContextField) => {
-    const elementInternal = getQuarkInternal(args.element);
+    const { element, hash, key } = args;
+    const elementInternal = getQuarkInternal(element);
     const result = resolveExpression(args);
-    elementInternal.setAttr(args.hash, args.key, result);
+    schedulePaint(() => {
+      elementInternal.setAttr(hash, key, result);
+    });
+    heatmapDebug(args);
+    return result;
+  },
+  content: async (args: ContextField) => {
+    const { element, hash, value } = args;
+    const elementInternal = getQuarkInternal(element);
+    let result = resolveExpression(args);
+    if (result) {
+      if (typeof result === "object") {
+        try {
+          // set content field as true to avoid sync re-renders
+          elementInternal.setAttr(hash, "content", true);
+          result = await result;
+          // iterate() and dangerousHtml() will return type
+          // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
+          if (Array.isArray(result) || result?.type === "children") {
+            const nodeArray = Array.isArray(result) ? result : result.value;
+            schedulePaint(() => {
+              replaceNonTemplateChildren(element, nodeArray);
+              if (nodeArray.length) {
+                result?.renderCb?.();
+              }
+            });
+          } else if (result?.type === "dangerous") {
+            schedulePaint(() => {
+              element.innerHTML = result.value as string;
+              result.renderCb();
+            });
+          }
+        } catch (error) {
+          console.error(
+            "Quark: could not resolve content field",
+            element,
+            value,
+            [error]
+          );
+        }
+      } else {
+        element.textContent = result + "";
+      }
+    }
     heatmapDebug(args);
     return result;
   },

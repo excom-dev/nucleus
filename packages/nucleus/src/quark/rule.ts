@@ -9,12 +9,7 @@ import {
 import { Attribute, Listener, Variable } from "./properties";
 import type Quark from "./quark";
 import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
-
-// setInterval(() => {
-//   Object.entries(logMessages).forEach(([msg, count]) => {
-//     console.log("QUARK: trackLog: " + msg, count);
-//   })
-// }, 3000)
+import { QuarkLogger } from "./utils";
 
 let quarkRuleIdCounter = 0;
 
@@ -265,18 +260,19 @@ export default class Rule {
       }
     });
     // execute mutations
+    if (elementsToMutate.size > 0) {
+      QuarkLogger.info({
+        method: "foundElements",
+        runId: options.runId,
+        sheetId: this.quarkInstance.id,
+        ruleId: this.id,
+        elements: [[Array.from(elementsToMutate)]],
+        options,
+      });
+    }
     elementsToMutate.forEach((element) => {
       this.runProps(element, options);
     });
-    // if (elementsToMutate.size > 0) {
-    //   console.log(
-    //     "Quark: run: FOUND ELEMENTS:",
-    //     options.runId,
-    //     Array.from(elementsToMutate),
-    //     options,
-    //     [this]
-    //   );
-    // }
   }
   // * is wildcard. Bypasses attribute check. Only checks element.
   elementIsInPath(element: HTMLElement, attr: string): number {

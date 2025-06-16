@@ -1,11 +1,10 @@
 export type * from "./types";
 import { extractVarNames, parseExpression } from "./lexer";
-import { schedulePaint } from "./paint";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { resolveField } from "./resolvers";
 import type Rule from "./rule";
-import type { PropertyOptions, QuarkOptions } from "./types";
-import { LOGGER } from "../common";
+import type { QuarkOptions } from "./types";
+import { QuarkLogger } from "./utils";
 
 export class Property {
   key: string;
@@ -38,7 +37,14 @@ export class Property {
         extractDataString(this.value) || this.parent.selector,
         this.parent.selector,
         (el, options) => {
-          LOGGER.info("Quark: provision watcher found", this, el, options);
+          QuarkLogger.info({
+            method: "provision",
+            runId: options.runId,
+            sheetId: this.parent.quarkInstance.id,
+            ruleId: this.parent.id,
+            element: [[el]],
+            options
+          });
           this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
             properties: [this as unknown as Variable | Attribute | Listener],
@@ -77,7 +83,7 @@ export class Property {
       this._run(element, options);
     }
   }
-  _run(_: HTMLElement, __: QuarkOptions, ___: PropertyOptions = {}): void {}
+  _run(_: HTMLElement, __: QuarkOptions, ___: QuarkOptions = {}): void {}
 }
 
 export class Variable extends Property {
@@ -94,7 +100,8 @@ export class Variable extends Property {
   }
   notifySubscribers(element: HTMLElement, result: any, options: QuarkOptions) {
     // check if self is an async variable that just resolved and if there are any subscriptions
-    if (result !== null && this.subscriptions.length > 0) {
+    // do not kick off full async run if this is the first run on an element and data exists
+    if (result !== null && this.subscriptions.length > 0 && !options.isFirstRun) {
       // should isAsyncRun be passed to all subscribers? because it is...
       // Does not trigger subscribers if it's a first run on an element, because result will always be
       // null on first run, because the variable is not set yet
@@ -137,52 +144,48 @@ export class Variable extends Property {
 
 export class Attribute extends Property {
   _run(element: TQuarkElement, options: QuarkOptions): void {
-    schedulePaint(() => {
-      resolveField({
-        element,
-        key: this.key,
-        value: this.value,
-        options: {
-          ...options,
-          variables: {
-            ...options?.variables,
-            ...Object.assign(
-              {},
-              ...this.parent.variables.map(({ key, value }) => ({
-                [key]: value,
-              }))
-            ),
-          },
-          rule: this.parent,
+    resolveField({
+      element,
+      key: this.key,
+      value: this.value,
+      options: {
+        ...options,
+        variables: {
+          ...options?.variables,
+          ...Object.assign(
+            {},
+            ...this.parent.variables.map(({ key, value }) => ({
+              [key]: value,
+            }))
+          ),
         },
-        hash: this.parent.quarkInstance.hash,
-      });
+        rule: this.parent,
+      },
+      hash: this.parent.quarkInstance.hash,
     });
   }
 }
 
 export class Listener extends Property {
   _run(element: TQuarkElement, options: QuarkOptions): void {
-    schedulePaint(() => {
-      resolveField({
-        element,
-        key: this.key,
-        value: this.value,
-        options: {
-          ...options,
-          variables: {
-            ...options?.variables,
-            ...Object.assign(
-              {},
-              ...this.parent.variables.map(({ key, value }) => ({
-                [key]: value,
-              }))
-            ),
-          },
-          rule: this.parent,
+    resolveField({
+      element,
+      key: this.key,
+      value: this.value,
+      options: {
+        ...options,
+        variables: {
+          ...options?.variables,
+          ...Object.assign(
+            {},
+            ...this.parent.variables.map(({ key, value }) => ({
+              [key]: value,
+            }))
+          ),
         },
-        hash: this.parent.quarkInstance.hash,
-      });
+        rule: this.parent,
+      },
+      hash: this.parent.quarkInstance.hash,
     });
   }
 }

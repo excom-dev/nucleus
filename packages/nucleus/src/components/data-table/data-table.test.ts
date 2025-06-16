@@ -98,7 +98,7 @@ describe("data-table", () => {
   });
 
   it("filters table", async () => {
-    // Can't just set innerHTML on the body, because happy-dom is appending everything...a
+    // Can't just set innerHTML on the body, because happy-dom is appending everything...
     const dataTable = createElement("data-table", {
       innerHTML: `
         <data-thead>

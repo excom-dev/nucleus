@@ -62,27 +62,6 @@ describe("utils", () => {
     expect(result).to.equal(mockEl.eventDefaultCallbacks);
   });
 
-  // it("pushPropCallback", () => {
-  //   const mockEl = { eventDefaultCallbacks: [] };
-  //   const mockFn = () => {};
-  //   utils.pushPropCallback(mockEl, "eventDefaultCallbacks", mockFn);
-  //   expect(mockEl.eventDefaultCallbacks).to.deep.equal([mockFn]);
-  // });
-
-  // it("splicePropCallback", () => {
-  //   const mockFn = () => {};
-  //   const mockArr = [mockFn];
-  //   utils.splicePropCallback(mockArr, mockFn);
-  //   expect(mockArr).to.deep.equal([]);
-  // });
-
-  // it("removePropCallback", () => {
-  //   const mockFn = () => {};
-  //   const mockEl = { eventDefaultCallbacks: [mockFn] };
-  //   utils.removePropCallback(mockEl, "eventDefaultCallbacks", mockFn);
-  //   expect(mockEl.eventDefaultCallbacks).to.deep.equal([]);
-  // });
-
   it("cloneCbStruct", () => {
     const mockStruct = { a: [() => {}] };
     const result = utils.cloneCbStruct(mockStruct);

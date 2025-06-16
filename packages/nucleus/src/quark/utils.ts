@@ -1,3 +1,5 @@
+import { LogManager } from "../common";
+
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
     h2 = 0x41c6ce57 ^ seed;
@@ -15,13 +17,12 @@ export const stringToHash = (str: string, seed: number = 0): string => {
 };
 
 export const getQuarkHost = (el: Element | null): HTMLElement =>
-  ((["HTML", "HEAD", "BODY"].includes(el?.tagName)
-    ? document.body
-    : el) ?? document.body) as HTMLElement;
+  ((["HTML", "HEAD", "BODY"].includes(el?.tagName) ? document.body : el) ??
+    document.body) as HTMLElement;
 
 export const getQuarkMin = (sheet: string) => {
   return minifyQuark(sheet ?? "");
-}
+};
 
 function stripComments(scssString: string): string {
   return scssString.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
@@ -30,3 +31,33 @@ function stripComments(scssString: string): string {
 export function minifyQuark(scssString: string): string {
   return stripComments(scssString).replace(/\s+|\n/g, " ");
 }
+
+interface QuarkLog {
+  method?: string;
+  sheetId?: string;
+  runId?: string;
+  ruleId?: string;
+  options?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+export const QuarkLogger = new LogManager({
+  namespace: "Quark",
+  formatArgs: ([
+    name,
+    { method, sheetId, runId, ruleId, options, ...other },
+  ]: QuarkLog[]) => [
+    method !== "run" ? "    " : "",
+    `${(runId || " ").padEnd(8)}  | `,
+    `${(method || "").padEnd(15)}  | `,
+    // @ts-ignore
+    !isNaN(sheetId) ? `sheet: ${sheetId}  | ` : "",
+    // @ts-ignore
+    !isNaN(ruleId) ? `rule: ${ruleId}  | ` : "",
+    "options: ",
+    [options],
+    ...Object.entries(other || {})
+      .map(([key, value]) => [`  |  ${key}: `, value])
+      .flat(2),
+    `  |  (${name})`,
+  ],
+});

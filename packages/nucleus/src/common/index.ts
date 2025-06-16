@@ -213,21 +213,46 @@ export const headersToEntries = (headers: Headers) => {
   return entries;
 };
 
-export const LOG_LEVEL = Number(import.meta.env.VITE_LOG_LEVEL);
-export const LOGGER = {
-  info: (...args) => {
-    if (LOG_LEVEL >= 4) console.log("LOGGER INFO: ", ...args);
-  },
-  debug: (...args) => {
-    if (LOG_LEVEL >= 3) console.log("LOGGER DEBUG: ", ...args);
-  },
-  warn: (...args) => {
-    if (LOG_LEVEL >= 2) console.warn("LOGGER WARNING: ", ...args);
-  },
-  error: (...args) => {
-    if (LOG_LEVEL >= 1) console.error("LOGGER ERROR: ", ...args);
-  },
+export type LogManagerOpts = {
+  namespace: string;
+  level?: number;
+  formatArgs?: (args: any[]) => any[];
 };
+export class LogManager {
+  namespace: string;
+  level: number;
+  formatArgs: (args: any[]) => any[];
+  constructor(opts: LogManagerOpts) {
+    this.namespace = opts.namespace;
+    this.level = opts.level ?? Number(import.meta.env.VITE_LOG_LEVEL);
+    this.formatArgs = opts.formatArgs || ((args) => args);
+  }
+  info(...args) {
+    if (this.level >= 4)
+      console.log(
+        ...this.formatArgs([`${this.namespace} info: `, ...args])
+      );
+  }
+  debug(...args) {
+    if (this.level >= 3)
+      console.log(
+        ...this.formatArgs([`${this.namespace} debug: `, ...args])
+      );
+  }
+  warn(...args) {
+    if (this.level >= 2)
+      console.warn(
+        ...this.formatArgs([`${this.namespace} warn: `, ...args])
+      );
+  }
+  error(...args) {
+    if (this.level >= 1)
+      console.error(
+        ...this.formatArgs([`${this.namespace} error: `, ...args])
+      );
+  }
+}
+export const LOGGER = new LogManager({ namespace: "LOGGER" });
 
 export const isPojo = (obj: unknown): boolean =>
   !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";

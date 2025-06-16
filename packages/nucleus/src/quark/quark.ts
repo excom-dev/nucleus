@@ -5,8 +5,8 @@ import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
-import { getQuarkHost, getQuarkMin, stringToHash } from "./utils";
-import { LOGGER } from "../common";
+import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
+import { QUARK_HEARTBEAT_MS } from "./constants";
 
 export const ALL_QUARKS: Quark[] = [];
 // @ts-ignore
@@ -54,7 +54,8 @@ export default class Quark {
         cb(e);
       }),
   };
-  runRules = debounce(20, () => {
+  // adding + 2 ms to ensure we collect most/all changes from paint cycle
+  runRules = debounce(QUARK_HEARTBEAT_MS + 2, () => {
     this.run(this.ELEMENTS_TO_MATCH);
     this.ELEMENTS_TO_MATCH.clear();
   });
@@ -114,15 +115,15 @@ export default class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
-    const runId = generateID();
-    LOGGER.info(
-      "Quark: run",
-      ` - sheet id: ${this.id} `,
-      [this],
-      ` - Run id: ${runId} - `,
-      new Map([...mutationMap].map(([key, set]) => [key, [...set].join(",")])),
-      options
-    );
+    const runId = options?.runId || generateID();
+    QuarkLogger.info({
+      method: "run",
+      sheetId: this.id,
+      runId: runId,
+      changes: new Map(
+        [...mutationMap].map(([key, set]) => [key, [...set].join(",")])
+      ),
+    });
     this.rules?.forEach((rule) => {
       if (
         !options.properties ||
@@ -147,7 +148,7 @@ export default class Quark {
   }
 
   runAll(options: QuarkOptions = {}) {
-    this.runElement(this.host, ["RUN_ALL"], options);
+    this.runElement(this.host, ["RUN_ALL"], { ...options, isFirstRun: true });
   }
 
   register() {
