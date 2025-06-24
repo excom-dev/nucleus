@@ -1,9 +1,12 @@
-import { Nucleus } from "../../nucleus";
-import { CommonLogger, replaceNonTemplateChildren } from "../index";
-import { resolveTemplateContent } from "../index";
+import {
+  CommonLogger,
+  replaceNonTemplateChildren,
+  resolveTemplateContent,
+} from "../index";
+import { AbortControllerBase } from "./abort-controller-base";
 
 /*
- * RenderContentSuperClass is a Nucleus super class that handles rendering
+ * RenderContentBase is a Nucleus super class that handles rendering
  * content based on a template reference and manages the state of loading,
  * error, and rendering children.
  *
@@ -16,7 +19,7 @@ import { resolveTemplateContent } from "../index";
  * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
  */
 
-export const RenderContentSuperClass = Nucleus({
+export const RenderContentBase = AbortControllerBase.extend({
   tag: "noop-tag",
   events: {
     ["will-update"]: {
@@ -52,8 +55,6 @@ export const RenderContentSuperClass = Nucleus({
     attemptPreFetch: "effector",
     startRendering: "effector",
     startUnrendering: "effector",
-    abortRequest: "effector",
-    // set by the subclass, as to provide necessary differentiation between implementations
     getRef: "effector",
   },
 })
@@ -69,15 +70,19 @@ export const RenderContentSuperClass = Nucleus({
       }
     },
     startLoading: () => {
-      const { templateRef, templatePromise, getRef, bypassCache } = element;
+      const { templateRef, templatePromise, bypassCache, abortController } =
+        element;
       return [
         !templatePromise && {
           isLoading: true,
           isError: false,
           templatePromise: resolveTemplateContent(
-            getRef(),
+            templateRef ? element.getRef?.() : ":scope > template",
             templateRef ? undefined : element,
-            { bypassCache: bypassCache }
+            {
+              bypassCache: bypassCache,
+              reqInit: { signal: abortController.signal },
+            }
           ),
         },
       ];
@@ -108,9 +113,6 @@ export const RenderContentSuperClass = Nucleus({
         ],
       },
     ],
-    abortRequest: () => ({
-      returns: element.templatePromise?.abort?.() || false,
-    }),
   }))
   .onConnected(() => ({
     // Nucleus will invoke this onConnected() callback before connectedCallback() if the element
@@ -161,18 +163,22 @@ export const RenderContentSuperClass = Nucleus({
       },
     ]
   )
-  .onPromiseRejected("templatePromise", (_, newValue) => {
-    CommonLogger.error("error: ", newValue);
-    return {
-      templatePromise: null,
-      isLoading: false,
-      didLoad: false,
-      isError: true,
-      emit: ["error"],
-    };
+  .onPromiseRejected("templatePromise", (_, { newValue }) => {
+    if (newValue?.name !== "AbortError") {
+      CommonLogger.error("error: ", newValue);
+      return {
+        templatePromise: null,
+        isLoading: false,
+        didLoad: false,
+        isError: true,
+        emit: ["error"],
+      };
+    } else {
+      CommonLogger.debug("templatePromise was aborted");
+    }
   })
   .onPromiseCancelled("templatePromise", () => [
-    { abortRequest: [] },
+    { doAbort: [] },
     {
       templatePromise: null,
       isLoading: false,

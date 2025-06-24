@@ -267,6 +267,7 @@ export const processStateMutation = <El extends NucleusElement>(
       // remove should come before add
       instructions.events.remove.forEach((fn) => fn());
       instructions.events.add.forEach((fn) => fn());
+      instructions.instructionMethods.forEach((fn) => fn());
       // elements should come before childStates
       instructions.props.elements.forEach((fn) => fn());
       instructions.childStates.forEach((fn) => fn());

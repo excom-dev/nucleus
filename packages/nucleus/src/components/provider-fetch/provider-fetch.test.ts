@@ -23,7 +23,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
-          json: () => ({ foo: "bar" }),
+          json: () => Promise.resolve({ foo: "bar" }),
         });
       }, 2);
     });
@@ -47,7 +47,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
-          json: () => ({ error: "bar" }),
+          json: () => Promise.resolve({ error: "bar" }),
         });
       }, 2);
     });

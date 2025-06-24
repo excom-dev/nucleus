@@ -39,7 +39,7 @@ describe("nucleus-utils", () => {
   });
 });
 
-describe("bindAttributesToString", () => {
+describe("bindParamsToString", () => {
   it("works without namespace", () => {
     const el = utils.createElement("div", {
       attributes: {
@@ -47,7 +47,7 @@ describe("bindAttributesToString", () => {
         baz: "qux",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "",
       el.attributes
@@ -61,7 +61,7 @@ describe("bindAttributesToString", () => {
         baz: "qux",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "",
       el.attributes
@@ -76,7 +76,7 @@ describe("bindAttributesToString", () => {
         "data-baz": "qux",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "data",
       el.attributes
@@ -91,7 +91,7 @@ describe("bindAttributesToString", () => {
         "my-other-attr": "456",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "/test/:attr/:otherAttr?x=123",
       "my",
       el.attributes
@@ -106,7 +106,7 @@ describe("bindAttributesToString", () => {
         "x-baz": "qux",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "/test/:fooBar/:fooBar/:baz?x=123",
       "x",
       el.attributes
@@ -121,7 +121,7 @@ describe("bindAttributesToString", () => {
         "param-xyz": "qux",
       },
     });
-    const result = utils.bindAttributesToString(
+    const result = utils.bindParamsToString(
       "localhost:3000/test:xyz",
       "param",
       el.attributes

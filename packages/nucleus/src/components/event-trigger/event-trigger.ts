@@ -1,7 +1,7 @@
 import { selectRef2 } from "../../common";
-import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 
-export const EventTrigger = ListenerElementSuperClass.extend({
+export const EventTrigger = ListenerElementBase.extend({
   tag: "event-trigger",
   props: {
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector

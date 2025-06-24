@@ -62,6 +62,7 @@
     <spa-a route-href="/event-test">Event test</spa-a>
     <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
     <spa-a route-href="/return-values-test">Return values Test</spa-a>
+    <spa-a route-href="/route-test/123">Route Test</spa-a>
   </div>
   Demos:
   <div class="page-links-demos">
@@ -131,6 +132,12 @@
           })()
         </script>
       </template>
+    </spa-route>
+    <spa-route route-href="/route-test/:id">
+      <template>Should show this route, and one below</template>
+    </spa-route>
+    <spa-route route-href="/route-test" match-nested>
+      <template>Also visible</template>
     </spa-route>
     <main>
       <template>

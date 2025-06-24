@@ -1,9 +1,9 @@
-import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
-import { bindAttributesToString } from "../../common";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
+import { bindParamsToString } from "../../common";
 import { router } from "./router";
 import { urlMatchesHref } from "./utils";
 
-export const SpaA = ListenerElementSuperClass.extend({
+export const SpaA = ListenerElementBase.extend({
   tag: "spa-a",
   props: {
     routeHref: "string",
@@ -18,7 +18,7 @@ export const SpaA = ListenerElementSuperClass.extend({
       if (element.goBack) {
         router.popState();
       } else if (element.routeHref) {
-        const href = bindAttributesToString(
+        const href = bindParamsToString(
           element.routeHref,
           "param",
           element.attributes
@@ -29,7 +29,7 @@ export const SpaA = ListenerElementSuperClass.extend({
     routeChanged: () => ({
       isActive: urlMatchesHref(
         location.href,
-        bindAttributesToString(
+        bindParamsToString(
           element.routeHref!,
           "param",
           element.attributes,

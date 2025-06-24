@@ -32,9 +32,12 @@ describe("quark-sheet", () => {
       .spyOn(globalThis, "fetch")
       // extra rule needed. otherwise quarkText will be the same, thus not triggering
       // onProp callbacks
-      .mockImplementation((() => ({
-        text: () => quarkText + " extra-rule {autofocus: '';}",
-      })) as any);
+      .mockImplementation(() =>
+        Promise.resolve({
+          text: () =>
+            Promise.resolve(quarkText + " extra-rule {autofocus: '';}"),
+        })
+      );
     quarkSheet.textContent = "";
     quarkSheet.srcUrl = "/public/my-sheet";
     expect(quarkSheet.isLoading).toBe(true);
@@ -51,8 +54,8 @@ describe("quark-sheet", () => {
     expect(qi.unregister).toHaveBeenCalled();
     // will re-register if modules are fetched
     vi.stubGlobal("location", {
-      origin: "/"
-    })
+      origin: "/",
+    });
     vi.mock("/my-module", () => ({
       default: vi.fn(),
       namedExport: vi.fn(),

@@ -1,7 +1,7 @@
-import { ListenerElementSuperClass } from "../../common/super-classes/listener-element-super-class";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { selectRef } from "../../common";
 
-export const DialogAnchor = ListenerElementSuperClass.extend({
+export const DialogAnchor = ListenerElementBase.extend({
   tag: "dialog-anchor",
   props: {
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector

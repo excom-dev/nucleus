@@ -1,15 +1,14 @@
 import { debounce } from "throttle-debounce";
-import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
+import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { router } from "./router";
+import { bindParamsToString } from "../../common";
 
 // globally debounced
 const runRoutes = debounce(5, () => {
   router.runRoutes();
 });
 
-const getCurrentUrl = () => location.pathname + location.search + location.hash;
-
-export const SpaRoute = RenderContentSuperClass.extend({
+export const SpaRoute = RenderContentBase.extend({
   tag: "spa-route",
   props: {
     routeHref: "string",
@@ -20,45 +19,50 @@ export const SpaRoute = RenderContentSuperClass.extend({
     preserveForwardScroll: "boolean",
     wentBack: "boolean",
     data: "object",
+    routeParams: "object",
     routeChanged: "effector",
     router: "object",
   },
 })
   .onConstructed((element) => ({
-    getRef: () => ({
-      returns: element.templateRef
-        ? element.templateRef
-        : element.children?.[0]?.localName === "template"
-        ? ":scope > template"
-        : element.isActive
-        ? getCurrentUrl()
-        : element.routeHref,
-    }),
     router,
+    getRef: () => ({
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "",
+        element.routeParams || {}
+      ),
+    }),
     routeChanged: ({ match, back, path, params, applied, state }) => {
-      return {
-        isActive: !!match,
-        wentBack: match ? back : false,
-        emit: match && [back ? "spa-route-back" : "spa-route-forward"],
-        data: !!match
-          ? {
-              // router data
-              match,
-              back,
-              path,
-              params,
-              applied,
-              state,
-              // element options
-              routeHref: element.routeHref,
-              matchNested: element.matchNested,
-              resetBackScroll: element.resetBackScroll,
-              preserveForwardScroll: element.preserveForwardScroll,
-              scrollBehavior: element.scrollBehavior,
-              noTransition: element.noTransition,
-            }
-          : null,
-      };
+      return [
+        {
+          // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
+          routeParams: params,
+        },
+        {
+          isActive: !!match,
+          wentBack: match ? back : false,
+          emit: match && [back ? "spa-route-back" : "spa-route-forward"],
+          data: !!match
+            ? {
+                // router data
+                match,
+                back,
+                path,
+                params,
+                applied,
+                state,
+                // element options
+                routeHref: element.routeHref,
+                matchNested: element.matchNested,
+                resetBackScroll: element.resetBackScroll,
+                preserveForwardScroll: element.preserveForwardScroll,
+                scrollBehavior: element.scrollBehavior,
+                noTransition: element.noTransition,
+              }
+            : null,
+        },
+      ];
     },
   }))
   .onConnected(({ routeHref, routeChanged, matchNested }) => {
@@ -71,7 +75,7 @@ export const SpaRoute = RenderContentSuperClass.extend({
   .onPropChanged(
     ["routeHref", "didOnConnected"],
     (
-      { routeChanged, matchNested, didOnConnected, routeHref },
+      { routeHref, matchNested, routeChanged, didOnConnected },
       { name, oldValue }
     ) => {
       // if routeHref is set after element is connected, re-register the route
@@ -89,7 +93,7 @@ export const SpaRoute = RenderContentSuperClass.extend({
   .onPropChanged(
     ["matchNested", "didOnConnected"],
     (
-      { routeHref, routeChanged, matchNested, didOnConnected },
+      { routeHref, matchNested, routeChanged, didOnConnected },
       { name, oldValue }
     ) => {
       // if matchNested is set after element is connected, re-register the route

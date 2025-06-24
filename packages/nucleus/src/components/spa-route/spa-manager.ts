@@ -9,6 +9,16 @@ const CONFIG = {
     isTransitioning: "boolean",
     hasRendered: "boolean",
     transitionFirstRender: "boolean",
+    transitionTimeout: {
+      type: "number",
+      // timeout in case of unexpected, uncaught failure
+      // set high to avoid hitting it for slow template loads
+      defaultValue: 3000,
+    },
+    transitionTimeoutId: {
+      type: "number",
+      attr: false,
+    },
     routeCallbacks: "array",
     attemptTransition: "effector",
     attemptTransitionDebounced: "effector",
@@ -58,6 +68,19 @@ export const SpaManager = Nucleus<
       }
     },
   }))
+  .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({
+    transitionTimeoutId: setTimeout(() => {
+      runCallbacks(false);
+      // TODO need to infer types from defaultValue
+      // this should not be null if defaultValue is set to number
+    }, transitionTimeout!),
+  }))
+  .onPropUnset("isTransitioning", ({ transitionTimeoutId }) => {
+    if (transitionTimeoutId) {
+      clearTimeout(transitionTimeoutId);
+    }
+    return { transitionTimeoutId: null };
+  })
   .onEvent("spa-route-will-update", (e) => {
     e.stopPropagation();
     const { transitioningElements, isTransitioning } =

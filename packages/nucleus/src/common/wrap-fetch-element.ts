@@ -1,4 +1,3 @@
-import { superFetch } from "./index";
 import type { Nucleus } from "../nucleus";
 type N = ReturnType<typeof Nucleus>;
 
@@ -28,7 +27,7 @@ export const wrapFetchElement = <T>(_nElementClass: T): T => {
             ? { abortRequest: [], emit: [`${tagName}-aborted`] }
             : {},
           {
-            fetchPromise: superFetch(detail[0], {
+            fetchPromise: fetch(detail[0], {
               ...detail[1],
               ...(detail[1].body
                 ? { body: JSON.stringify(detail[1].body) }

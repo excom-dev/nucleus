@@ -1,10 +1,6 @@
 import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
-import {
-  resolveSrcReference,
-  resolveModuleReference,
-  CommonLogger,
-} from "../../common";
+import { resolveModuleReference, CommonLogger } from "../../common";
 
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
@@ -35,9 +31,11 @@ export const QuarkSheet = Nucleus({
       !srcUrl && textContent?.trim() && { srcText: textContent }
   )
   /* If src url, start fetch */
-  .onPropSet("srcUrl", ({ srcUrl }) => ({
-    srcPromise: resolveSrcReference(srcUrl),
-  }))
+  .onPropSet("srcUrl", ({ srcUrl }) => {
+    return {
+      srcPromise: fetch(srcUrl, {}).then((res) => res.text()),
+    };
+  })
   /* When srcPromise resolved, remove srcPromise property and set srcText */
   .onPromiseResolved("srcPromise", (_, { newValue }) => [
     // this must executed in this sequence (hence the array), since srcPromise

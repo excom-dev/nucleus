@@ -3,7 +3,17 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { urlMatchesHref } from "./utils";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
-import { wait } from "../../common/utils";
+
+const happyDomScopeHack = (element: Element | Document) => {
+  const _oldQS = element.querySelector;
+  vi.spyOn(element, "querySelector").mockImplementation((str, ...args) => {
+    return _oldQS.call(
+      element,
+      str.trim().startsWith(":scope") ? str.replace(":scope", "") : str,
+      ...args
+    );
+  });
+};
 
 if (!document.startViewTransition) {
   // @ts-ignore
@@ -32,12 +42,12 @@ const fetchStubs = {
           bodyUsed: false,
           redirected: false,
           type: "basic",
-          url: "/b/123",
+          url: "/b/123.html",
           text: () => Promise.resolve("<span></span>"),
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(13)),
-          json: () => ({}),
+          json: () => Promise.resolve({}),
         });
       }, 5);
     });
@@ -56,12 +66,12 @@ const fetchStubs = {
           bodyUsed: false,
           redirected: false,
           type: "basic",
-          url: "/b/123",
+          url: "/b/123.html",
           text: () => Promise.resolve(""),
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-          json: () => ({}),
+          json: () => Promise.resolve({}),
         });
       }, 5);
     });
@@ -75,16 +85,21 @@ describe("spa-route / spa-a", () => {
   });
   it("changes routes", async () => {
     document.body.innerHTML = `
-        <div>
-            <spa-route no-transition route-href="/a" template-ref="#rt"></spa-route>
-            <spa-route no-transition route-href="/b/:foo"></spa-route>
-            <spa-route no-transition route-href="/b" match-nested></spa-route>
-        </div>
+        <spa-manager>
+            <spa-route route-href="/a" template-ref="#rt"></spa-route>
+            <spa-route route-href="/b/:foo" template-ref="/b/:foo.html"></spa-route>
+            <spa-route route-href="/b" match-nested>
+              <template>Test 2</template>
+            </spa-route>
+        </spa-manager>
         <spa-a route-href="/a"></spa-a>
         <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
         <template id="rt"><p></p></template>
         <spa-a go-back></spa-a>
     `;
+    const spaManager = document.querySelector(
+      "spa-manager"
+    ) as HTMLSpaManagerElement;
     const spaRouteA = document.querySelector(
       "spa-route:first-of-type"
     ) as HTMLSpaRouteElement;
@@ -103,29 +118,34 @@ describe("spa-route / spa-a", () => {
     const spaABack = document.querySelector(
       "spa-a:nth-of-type(3)"
     ) as HTMLSpaAElement;
+    happyDomScopeHack(document);
+    happyDomScopeHack(spaRouteB2);
     const mockListener = vi.fn();
     document.body.addEventListener("element-rendered-children", mockListener);
-    const Transition = spaRouteA.transitionManager;
-    vi.spyOn(Transition, "queue");
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
+    const runCallbacksSpy = vi.spyOn(spaManager, "runCallbacks");
+    const transitionSpy = vi.spyOn(document, "startViewTransition");
 
     // load route A
-    expect(Transition.firstLoad).toBe(true);
+    expect(spaManager.hasRendered).toBe(false);
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(0);
+    expect(transitionSpy).toHaveBeenCalledTimes(0);
     expect(spaRouteA.children.length).toBe(0);
     spaAA.dispatchEvent(new Event("click"));
     await waitForEvent(spaRouteA, "element-rendered-children");
-    // wait 10 ms
     expect(mockListener).toHaveBeenCalled();
-    expect(Transition.firstLoad).toBe(false);
+    expect(spaManager.hasRendered).toBe(true);
     expect(spaRouteA.isLoading).toBe(false);
-    expect(spaRouteA.isSuccess).toBe(true);
+    expect(spaRouteA.isActive).toBe(true);
     expect(spaRouteA.isError).toBe(false);
-    expect(spaRouteA.activeUrl).toBe("/a");
     expect(spaRouteA.templatePromise).toBeNull();
     expect(spaRouteA.children?.[0]?.nodeName).toBe("P");
-    expect(spaRouteB.isSuccess).toBe(false);
+    expect(spaRouteB.isActive).toBe(false);
+    // should be zero since first load
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(0);
+    expect(transitionSpy).toHaveBeenCalledTimes(0);
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(true);
     expect(spaAB.isActive).toBe(false);
@@ -134,25 +154,18 @@ describe("spa-route / spa-a", () => {
     // switch to route B / B2
     spaAB.dispatchEvent(new Event("click"));
     await waitForEvent(spaRouteB, "spa-route-forward");
-    // await waitForEvent(spaRouteB2, "spa-route-forward");
-    console.log(document.body.innerHTML);
-    expect(spaRouteB.isLoading).toBe(true);
-    expect(spaRouteB.isSuccess).toBe(false);
-    expect(spaRouteB.isError).toBe(false);
-    // expect(spaRouteB2.isLoading).toBe(true);
-    // expect(spaRouteB2.isSuccess).toBe(false);
-    // expect(spaRouteB2.isError).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledWith("/b/123", expect.any(Object));
+    expect(fetchSpy).toHaveBeenCalledWith("/b/123.html", expect.any(Object));
     // check that transition manager was called with "render"
     await waitForEvent(spaRouteB, "element-rendered-children");
-    // await waitForEvent(spaRouteB2, "element-rendered-children");
-    expect(Transition.queue?.mock?.calls?.[0]?.[0]).toBe("unrender");
-    expect(Transition.queue?.mock?.calls?.[1]?.[0]).toBe("render");
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(1);
+    expect(transitionSpy).toHaveBeenCalledTimes(1);
     expect(spaRouteB.isLoading).toBe(false);
-    expect(spaRouteB.isSuccess).toBe(true);
+    expect(spaRouteB.isActive).toBe(true);
     expect(spaRouteB.isError).toBe(false);
-    expect(spaRouteB.activeUrl).toBe("/b/123");
-    expect(spaRouteA.isSuccess).toBe(false);
+    expect(spaRouteB2.isLoading).toBe(false);
+    expect(spaRouteB2.isActive).toBe(true);
+    expect(spaRouteB2.isError).toBe(false);
+    expect(spaRouteA.isActive).toBe(false);
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
@@ -163,54 +176,20 @@ describe("spa-route / spa-a", () => {
     // this line needed to properly simulate back navigation within router
     window.dispatchEvent(new Event("popstate"));
     await waitForEvent(spaRouteA, "element-rendered-children");
-    
-    expect(Transition.queue?.mock?.calls?.[2]?.[0]).toBe("unrender");
-    expect(Transition.queue?.mock?.calls?.[3]?.[0]).toBe("render");
-    expect(spaRouteA.isSuccess).toBe(true);
+
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(2);
+    expect(transitionSpy).toHaveBeenCalledTimes(2);
+    expect(spaRouteA.isActive).toBe(true);
     expect(spaRouteA.wentBack).toBe(true);
     expect(spaRouteA.isLoading).toBe(false);
     expect(spaRouteA.isError).toBe(false);
-    expect(spaRouteA.activeUrl).toBe("/a");
-    expect(spaRouteB.isSuccess).toBe(false);
+    expect(spaRouteB.isActive).toBe(false);
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(true);
     expect(spaAB.isActive).toBe(false);
     expect(spaABack.isActive).toBe(false);
 
-    // disable route B
-    spaRouteB.isDisabled = true;
-    spaAB.dispatchEvent(new Event("click"));
-    await wait(10)
-    expect(Transition.queue?.mock?.calls?.[4]?.[0]).toBe("unrender");
-    expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe(undefined);
-    expect(spaRouteA.isSuccess).toBe(false);
-    expect(spaRouteB.isLoading).toBe(false);
-    expect(spaRouteB.isSuccess).toBe(false);
-    expect(spaRouteB.isError).toBe(false);
-    // anchor is-active should be correct
-    expect(spaAA.isActive).toBe(false);
-    expect(spaAB.isActive).toBe(true);
-    expect(spaABack.isActive).toBe(false);
-
-    // enable route B
-    spaRouteB.isDisabled = false;
-    await waitForEvent(spaRouteB, "element-rendered-children");
-    expect(Transition.queue?.mock?.calls?.[5]?.[0]).toBe("render");
-    expect(Transition.queue?.mock?.calls?.[6]?.[0]).toBe(undefined);
-    expect(spaRouteB.isLoading).toBe(false);
-    expect(spaRouteB.isSuccess).toBe(true);
-    expect(spaRouteB.isError).toBe(false);
-    // anchor is-active should be correct
-    expect(spaAA.isActive).toBe(false);
-    expect(spaAB.isActive).toBe(true);
-    expect(spaABack.isActive).toBe(false);
-
-    // test aborting
-    // vi.spyOn(spaRouteB, "abortRequest");
-    // spaAA.dispatchEvent(new Event("click"));
-    // spaAB.dispatchEvent(new Event("click"));
-    // spaAA.dispatchEvent(new Event("click"));
-    // expect(spaRouteB.abortRequest).toHaveBeenCalled();
+    vi.restoreAllMocks();
   });
 });
 

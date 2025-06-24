@@ -1,6 +1,6 @@
 import { Nucleus } from "../../nucleus";
 
-export const ListenerElementSuperClass = Nucleus({
+export const ListenerElementBase = Nucleus({
   tag: "noop-tag",
   props: {
     // used by subclasses
@@ -15,7 +15,7 @@ export const ListenerElementSuperClass = Nucleus({
     triggerCallback: "effector",
   },
 });
-ListenerElementSuperClass.onConstructed((element) => ({
+ListenerElementBase.onConstructed((element) => ({
   handleEvent: (e: Event) => {
     const { preventDefault, stopPropagation, vibrateMs } = element;
     if (
@@ -62,7 +62,7 @@ ListenerElementSuperClass.onConstructed((element) => ({
     // test: "1"
   ]);
 
-type Element = (typeof ListenerElementSuperClass)["Element"];
+type Element = (typeof ListenerElementBase)["Element"];
 function matchesKeycode(element: Element, e: Event) {
   return (
     !element.keycodeFilter?.length ||

@@ -1,7 +1,12 @@
 import { toArray } from "./index";
 
 type QueueName = string;
-type QueueStatus = "pending" | "cancelled" | "resolved" | "rejected";
+type QueueStatus =
+  | "pending"
+  | "settling"
+  | "cancelled"
+  | "resolved"
+  | "rejected";
 type State = { status: QueueStatus; value?: any };
 type Config = {
   name?: QueueName;
@@ -23,6 +28,7 @@ export class Queue {
     [key in QueueStatus]: Array<QueueCallback>;
   } = {
     pending: [],
+    settling: [],
     cancelled: [],
     resolved: [],
     rejected: [],
@@ -90,8 +96,18 @@ export class Queue {
   cancel(value?: any) {
     return this._changeState({ status: "cancelled", value });
   }
+  onSettling(cbs: OneOrManyCbs) {
+    return this._on("settling", cbs);
+  }
+  offSettling(cbs: OneOrManyCbs) {
+    return this._off("settling", cbs);
+  }
+  onceSettling(cbs: OneOrManyCbs) {
+    return this._once("settling", cbs);
+  }
   settle(syncOrAsyncValue?: any) {
     if (syncOrAsyncValue instanceof Promise) {
+      this._changeState({ status: "settling", value: syncOrAsyncValue });
       syncOrAsyncValue
         .then((v) => this._changeState({ status: "resolved", value: v }))
         .catch((v) => this._changeState({ status: "rejected", value: v }));
@@ -136,7 +152,16 @@ export class Queue {
     status: QueueStatus;
     value?: any;
   }) {
-    if (status === "pending" || this.state.status === "pending") {
+    const waitingStates = ["pending", "settling"];
+    const finishedStates = ["resolved", "rejected", "cancelled"];
+    if (finishedStates.includes(this?.state?.status) && status === "settling") {
+      // if trying to move from finished state to settling, do nothing
+      return this;
+    }
+    if (
+      waitingStates.includes(status) ||
+      waitingStates.includes(this?.state?.status)
+    ) {
       if (!this.config?.forgetOldValue) {
         this.previousState = { ...this.state };
       }

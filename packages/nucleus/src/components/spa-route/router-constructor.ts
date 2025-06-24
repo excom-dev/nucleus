@@ -215,7 +215,7 @@ export class Router {
           return "([^/]+)";
         })
         .replace(/\*/g, "(?:.*)");
-      const endOfPath = opts.matchNested ? "(?:/$|$)" : "$";
+      const endOfPath = opts.matchNested ? "/" : "$";
       regexp = new RegExp(`^${expression}${endOfPath}`);
     }
     const match = pathname.match(regexp);

@@ -91,10 +91,7 @@ export const replaceNonTemplateChildren = (
   return didChangeChildren;
 };
 
-export const selectRef = (
-  scope?: Element | Document | null,
-  _ref?: string | null
-) => {
+export const selectRef = (scope: Element | Document, _ref: string) => {
   if (scope && _ref) {
     const ref = _ref.trim();
     if (ref === ":previous" && !(scope instanceof Document)) {
@@ -114,10 +111,7 @@ export const selectRef = (
     );
   }
 };
-export const selectRef2 = (
-  scope?: Element | Document | null,
-  _ref?: string
-) => {
+export const selectRef2 = (scope: Element | Document, _ref: string) => {
   if (scope && _ref) {
     const ref = _ref.trim();
     return scope.querySelector(ref);
@@ -147,24 +141,33 @@ export const buildContent = (
 
 export const selectTemplate = (templateRef: string, scope: Element) => {
   return (
-    (selectRef(scope, templateRef) as HTMLTemplateElement)?.content ?? null
+    (selectRef(scope || document.body, templateRef) as HTMLTemplateElement)
+      ?.content ?? null
   );
 };
 
+export const attributesToObject = (
+  attributes: NamedNodeMap
+): Record<string, string> => {
+  return Object.fromEntries(
+    Object.values(attributes).filter(Boolean).map((a) => [a.name, a.value])
+  );
+};
 // e.g. "/users/:id" -> "/users/123"
-export const bindAttributesToString = (
+export const bindParamsToString = (
   str: string,
   attrNamespace: string,
-  attributes: NamedNodeMap,
+  _attributes: NamedNodeMap | Record<string, string>,
   options: { preserveMissing?: boolean } = { preserveMissing: false }
 ) => {
+  const attrs =
+    _attributes instanceof NamedNodeMap
+      ? attributesToObject(_attributes)
+      : _attributes;
   return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
     const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
       p1
     )}`;
-    return (
-      attributes.getNamedItem(attrName)?.value ||
-      (options.preserveMissing ? `:${p1}` : "")
-    );
+    return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
   });
 };

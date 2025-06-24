@@ -1,6 +1,7 @@
-import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
+import { bindParamsToString } from "../../common";
+import { RenderContentBase } from "../../common/element-bases/render-content-base";
 
-export const IncludeContent = RenderContentSuperClass.extend({
+export const IncludeContent = RenderContentBase.extend({
   tag: "include-content",
   props: {
     // options
@@ -20,7 +21,11 @@ export const IncludeContent = RenderContentSuperClass.extend({
 })
   .onConstructed((element) => ({
     getRef: () => ({
-      returns: element.templateRef || ":scope > template",
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "param",
+        element.attributes
+      ),
     }),
     determineActive: (entry: IntersectionObserverEntry) => {
       const isVisible = element.checkVisibility();
