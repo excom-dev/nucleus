@@ -1,12 +1,7 @@
-import { debounce } from "throttle-debounce";
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { router } from "./router";
 import { bindParamsToString } from "../../common";
-
-// globally debounced
-const runRoutes = debounce(5, () => {
-  router.runRoutes();
-});
+import { runRoutes } from "./utils";
 
 export const SpaRoute = RenderContentBase.extend({
   tag: "spa-route",
@@ -72,6 +67,11 @@ export const SpaRoute = RenderContentBase.extend({
       runRoutes();
     }
   })
+  .onDisconnected(({ routeHref, routeChanged }) => {
+    if (routeHref) {
+      router.off(routeHref, routeChanged!);
+    }
+  })
   .onPropChanged(
     ["routeHref", "didOnConnected"],
     (
@@ -109,12 +109,12 @@ export const SpaRoute = RenderContentBase.extend({
     }
   )
   .onEventDefault("element-rendered-children", (e) => {
-    const { wentBack, resetBackScroll, preserveForwardScroll, scrollBehavior } =
+    const { data, resetBackScroll, preserveForwardScroll, scrollBehavior } =
       e.target;
-    if (wentBack && !resetBackScroll) {
+    if (data?.back && !resetBackScroll) {
       window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
     }
-    if (!wentBack && !preserveForwardScroll) {
+    if (!data?.back && !preserveForwardScroll) {
       window.scrollTo({
         top: 0,
         behavior: (scrollBehavior as ScrollBehavior) || "smooth",

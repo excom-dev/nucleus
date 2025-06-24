@@ -1,10 +1,16 @@
 import { Nucleus } from "../../nucleus";
 import { debounce } from "throttle-debounce";
+import { runRoutes } from "./utils";
+import { router } from "./router";
+
+const ALL_ROUTES = new RegExp(".*");
 
 const CONFIG = {
   tag: "spa-manager",
   props: {
     data: "object",
+    lastMove: "string",
+    activeUrl: "string",
     transitioningElements: "object",
     isTransitioning: "boolean",
     hasRendered: "boolean",
@@ -24,6 +30,8 @@ const CONFIG = {
     attemptTransitionDebounced: "effector",
     runCallbacks: "effector",
     noTransition: "boolean",
+    router: "object",
+    routeChanged: "effector",
   },
 } as const;
 
@@ -34,6 +42,7 @@ export const SpaManager = Nucleus<
   typeof CONFIG
 >(CONFIG)
   .onConstructed((element) => ({
+    router,
     transitioningElements: new Set(),
     routeCallbacks: [],
     attemptTransition: () => {
@@ -67,7 +76,18 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
+    routeChanged: ({ back, state }) => ({
+      activeUrl: state.current.url,
+      lastMove: back ? "back" : "forward",
+    }),
   }))
+  .onConnected(({ routeChanged }) => {
+    router.on(ALL_ROUTES, routeChanged!, {});
+    runRoutes();
+  })
+  .onDisconnected(({ routeChanged }) => {
+    router.off(ALL_ROUTES, routeChanged!);
+  })
   .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({
     transitionTimeoutId: setTimeout(() => {
       runCallbacks(false);

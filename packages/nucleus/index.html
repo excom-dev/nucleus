@@ -40,7 +40,7 @@
     .page-links-demos {
       content: iterate(getFileNames());
       spa-a {
-        route-href: item;
+        route-href: "/" + item;
         content: item;
       }
     }
