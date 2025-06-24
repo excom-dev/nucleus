@@ -64,7 +64,7 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.success as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+    await waitForEvent(providerFetch, "provider-fetch-load", () => {
       providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(
@@ -99,7 +99,7 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.error as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+    await waitForEvent(providerFetch, "provider-fetch-load", () => {
       providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(
