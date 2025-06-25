@@ -1,3 +1,4 @@
+import { CommonLogger } from "../../common";
 import { Nucleus } from "../../nucleus";
 
 export const ProviderLocalstorage = Nucleus({
@@ -12,13 +13,13 @@ export const ProviderLocalstorage = Nucleus({
   try {
     return (
       keyName && {
-        data: JSON.parse(localStorage.getItem(keyName)),
+        data: JSON.parse(localStorage.getItem(keyName) || "null"),
         isSuccess: true,
         isError: false,
       }
     );
   } catch (e) {
-    console.error(e);
+    CommonLogger.error("provider-localstorage", e);
     return { isSuccess: false, isError: true };
   }
 });

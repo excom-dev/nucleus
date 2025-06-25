@@ -21,10 +21,12 @@ export const PAINT_QUEUES: [Set<PaintFn>, Set<PaintFn>] = [
 export const triggerPaint = debounce(QUARK_PULSE_MS, () => {
   PAINT_QUEUES.forEach((_queue, priority) => {
     const queue = Array.from(_queue);
-    QuarkLogger.info({
-      method: `triggerPaint(${priority})`,
-      numberOfPaints: queue.length,
-    });
+    if (queue.length) {
+      QuarkLogger.info({
+        method: `triggerPaint(${priority})`,
+        numberOfPaints: queue.length,
+      });
+    }
     queue.forEach((cb) => {
       cb();
       _queue.delete(cb);

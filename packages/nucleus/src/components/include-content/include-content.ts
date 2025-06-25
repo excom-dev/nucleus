@@ -20,7 +20,7 @@ export const IncludeContent = RenderContentBase.extend({
   },
 })
   .onConstructed((element) => ({
-    getRef: () => ({
+    getRef: (str) => ({
       returns: bindParamsToString(
         element.templateRef || "",
         "param",
@@ -52,8 +52,10 @@ export const IncludeContent = RenderContentBase.extend({
             {
               root: element.observerRoot
                 ? document.querySelector(element.observerRoot)
-                : undefined,
-              rootMargin: element.observerRootMargin ?? undefined,
+                : null,
+              // Defaults to -1px all the way around, so elements that are styled as
+              // top: 100vh (or 100% or whatever) will not be considered visible
+              rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
               threshold: element.observerThreshold ?? undefined,
               // intersection observer spec v2, typescript not updated yet
               // @ts-ignore

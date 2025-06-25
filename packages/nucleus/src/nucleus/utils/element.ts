@@ -245,7 +245,7 @@ export const warnNonDashedAttrs = (internal: NucleusInternal["subClass"]) => {
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
-    console.warn(
+    CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
         internal.config.tag
       }\` has configured these non-dashed attributes: ${getNonDashedAttrs
@@ -263,7 +263,7 @@ export const warnDataAndAriaAttrs = (internal: NucleusInternal["subClass"]) => {
     );
 
   if (getDataAndAriaAttrs.length > 0) {
-    console.warn(
+    CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
         internal.config.tag
       }\` has configured these attributes: ${getDataAndAriaAttrs

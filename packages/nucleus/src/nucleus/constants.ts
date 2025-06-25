@@ -79,6 +79,8 @@ export const PROTECTED_PROP_NAMES = [
   ...Object.keys(DEFAULT_PROPS),
   // Other
   "returns",
+  // `content` is too generic to allow. Also, Quark and CSS use this name to render children.
+  "content"
 ];
 
 export const PROTECTED_ATTR_NAMES = [

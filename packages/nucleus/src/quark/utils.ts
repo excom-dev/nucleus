@@ -52,7 +52,7 @@ export const QuarkLogger = new LogManager({
     // @ts-ignore
     !isNaN(sheetId) ? `sheet: ${sheetId}  | ` : "",
     // @ts-ignore
-    !isNaN(ruleId) ? `rule: ${ruleId}  | ` : "",
+    !isNaN(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
     "options: ",
     [options],
     ...Object.entries(other || {})

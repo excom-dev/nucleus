@@ -10,6 +10,7 @@ import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
 import type { ContextField, ExpressionResult } from "./types";
 import { resolveVariable } from "./variables";
+import { QuarkLogger } from "./utils";
 
 // token map
 // const T = {
@@ -72,13 +73,14 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
         )}} = this; return(${script})`
       ).bind(scope)();
     } catch (error) {
-      console.error(
-        "Quark: resolveExpression error",
+      QuarkLogger.error({
+        method: "resolveExpression",
+        message: "Could not resolve expression",
         element,
         script,
-        [error],
-        [scope]
-      );
+        error: [error],
+        scope: [scope],
+      });
     }
   };
   return scopedEval(vars, script);
@@ -213,15 +215,18 @@ export const FIELD_RESOLVERS = {
             }
           })
           .onRejected((state) => {
-            console.error(
-              "Quark: could not resolve content field",
+            QuarkLogger.error({
+              method: "content",
+              message: "Could not render content",
               element,
-              value,
-              [state.value]
-            );
+              expression: value,
+              value: [state.value],
+            });
           });
       } else {
-        element.textContent = result + "";
+        schedulePaint(() => {
+          element.textContent = result + "";
+        }, 0);
       }
     }
     heatmapDebug(args);

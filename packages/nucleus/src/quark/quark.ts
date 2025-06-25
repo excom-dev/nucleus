@@ -42,7 +42,7 @@ export default class Quark {
     "element-rendered-children": (e) =>
       this.queueRunRules({
         element: e.target as HTMLElement,
-        attribute: "NEW_CHILDREN",
+        attribute: "content",
       }),
     "element-rendered-self": (e) =>
       this.queueRunRules({
