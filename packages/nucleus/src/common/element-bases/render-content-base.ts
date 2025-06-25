@@ -45,6 +45,9 @@ export const RenderContentBase = AbortControllerBase.extend({
     bypassCache: "boolean",
     // eager | idle | lazy - lazy is default. will only fetch when needed.
     preFetch: "string",
+    // when persistContent is true, the template content will not be cloned, so previous children that were removed
+    // will be added-back when the template is rendered again.
+    persistContent: "boolean",
     // options and external state
     isActive: "boolean",
     // external state
@@ -132,13 +135,17 @@ export const RenderContentBase = AbortControllerBase.extend({
       },
     ],
     fireRenderEvent: () => {
-      const { isActive, templateContent, renderChildren } = element;
       return (
-        isActive && {
+        element.isActive && {
           emit: [
             "make-update",
             {
-              detail: () => renderChildren([templateContent]),
+              detail: () =>
+                element.renderChildren([
+                  element.persistContent
+                    ? element.templateContent
+                    : element.templateContent?.cloneNode(true),
+                ]),
             },
           ],
         }
@@ -170,7 +177,7 @@ export const RenderContentBase = AbortControllerBase.extend({
   ])
   .onPromiseResolved("templatePromise", (_, { newValue }) => [
     {
-      templateContent: newValue.cloneNode(true),
+      templateContent: newValue,
       templatePromise: null,
       isLoading: false,
       didLoad: true,

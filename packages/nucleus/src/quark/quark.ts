@@ -1,12 +1,17 @@
 export type * from "./types";
-import { debounce } from "throttle-debounce";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
-import type { LexedBlocks, MutationMap, QuarkOptions, Vars, QuarkListenerConfig } from "./types";
+import type {
+  LexedBlocks,
+  MutationMap,
+  QuarkOptions,
+  Vars,
+  QuarkListenerConfig,
+} from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
-import { QUARK_PULSE_MS } from "./constants";
+import { reqFrame } from "./paint";
 
 export const ALL_QUARKS: Quark[] = [];
 // @ts-ignore
@@ -39,11 +44,15 @@ export default class Quark {
   provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
-  // adding + 2 ms to ensure we collect most/all changes from paint cycle
-  runRules = debounce(QUARK_PULSE_MS + 2, () => {
-    this.run(this.ELEMENTS_TO_MATCH);
-    this.ELEMENTS_TO_MATCH.clear();
-  });
+  _runRules = () => {
+    // passing this cb to reqFrame, combined with setTimeout(0) ensures that a new quark
+    // run is triggered after the current paint (requestAnimationFrame) is complete.
+    setTimeout(() => {
+      this.run(this.ELEMENTS_TO_MATCH);
+      this.ELEMENTS_TO_MATCH.clear();
+    }, 0);
+  };
+  runRules = () => reqFrame(this._runRules);
   queueRunRules = ({
     element,
     attribute,
@@ -92,6 +101,7 @@ export default class Quark {
           }),
       ],
       [
+        // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
         this.host.getRootNode(),
         "nucleus-provision",
         (e) =>

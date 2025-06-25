@@ -1,7 +1,16 @@
-import { debounce } from "throttle-debounce";
 import type { PaintFn } from "./types";
 import { QuarkLogger } from "./utils";
-import { QUARK_PULSE_MS } from "./constants";
+
+let callbacksToRun: Array<() => void> = [];
+export const reqFrame = (cb: () => void) => {
+  if (!callbacksToRun.includes(cb)) {
+    callbacksToRun.push(cb);
+    return requestAnimationFrame(() => {
+      cb?.();
+      callbacksToRun = callbacksToRun.filter((c) => c !== cb);
+    });
+  }
+};
 
 /*
  * Paint queues are used to schedule paint operations.
@@ -18,7 +27,7 @@ export const PAINT_QUEUES: [Set<PaintFn>, Set<PaintFn>] = [
 ];
 // TODO consider making each queue a Map with unique attr keys to prevent duplicate paints
 
-export const triggerPaint = debounce(QUARK_PULSE_MS, () => {
+const paint = () =>
   PAINT_QUEUES.forEach((_queue, priority) => {
     const queue = Array.from(_queue);
     if (queue.length) {
@@ -32,9 +41,8 @@ export const triggerPaint = debounce(QUARK_PULSE_MS, () => {
       _queue.delete(cb);
     });
   });
-});
 
 export const schedulePaint = (action: PaintFn, priority: number = 1) => {
   PAINT_QUEUES[priority].add(action);
-  triggerPaint();
+  reqFrame(paint);
 };

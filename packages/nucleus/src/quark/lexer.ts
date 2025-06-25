@@ -1,4 +1,5 @@
 import type { LexedBlocks } from "./types";
+import { ATTRIBUTE_BLACKLIST_REGEXES } from "./constants";
 
 export function lexer(scssString: string): LexedBlocks {
   const blocks: LexedBlocks = [];
@@ -84,18 +85,6 @@ export function splitCssSelectorOnCommas(selector: string): string[] {
   current && selectors.push(current);
   return selectors;
 }
-
-// currently, quark will not watch classes or ids
-const ATTRIBUTE_BLACKLIST_REGEXES = [
-  /^q-/,
-  /^n-/,
-  /^on-/,
-  /^off-/,
-  /^style$/,
-  /^class$/,
-  /^id$/,
-  /^content$/,
-];
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
 export function parseCssSelector(selector: string): {
