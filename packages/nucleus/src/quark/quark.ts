@@ -6,7 +6,7 @@ import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
 import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
-import { QUARK_HEARTBEAT_MS } from "./constants";
+import { QUARK_PULSE_MS } from "./constants";
 
 export const ALL_QUARKS: Quark[] = [];
 // @ts-ignore
@@ -55,7 +55,7 @@ export default class Quark {
       }),
   };
   // adding + 2 ms to ensure we collect most/all changes from paint cycle
-  runRules = debounce(QUARK_HEARTBEAT_MS + 2, () => {
+  runRules = debounce(QUARK_PULSE_MS + 2, () => {
     this.run(this.ELEMENTS_TO_MATCH);
     this.ELEMENTS_TO_MATCH.clear();
   });

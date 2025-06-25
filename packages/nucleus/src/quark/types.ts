@@ -50,3 +50,16 @@ export interface ContextField extends ContextSheet {
 }
 
 export type MutationMap = Map<HTMLElement, Set<string>>;
+
+export type ExpressionResult =
+  | {
+      type: "html";
+      value: string;
+      after?: () => void;
+    }
+  | {
+      type: "nodes";
+      value: Node[];
+      after?: () => void;
+    }
+  | undefined;

@@ -1,9 +1,8 @@
 import { Nucleus } from "../../nucleus";
 import { debounce } from "throttle-debounce";
-import { runRoutes } from "./utils";
 import { router } from "./router";
 
-const ALL_ROUTES = new RegExp(".*");
+const MATCH_ALL = new RegExp(".*");
 
 const CONFIG = {
   tag: "spa-manager",
@@ -15,6 +14,7 @@ const CONFIG = {
     isTransitioning: "boolean",
     hasRendered: "boolean",
     transitionFirstRender: "boolean",
+    noTransition: "boolean",
     transitionTimeout: {
       type: "number",
       // timeout in case of unexpected, uncaught failure
@@ -29,7 +29,6 @@ const CONFIG = {
     attemptTransition: "effector",
     attemptTransitionDebounced: "effector",
     runCallbacks: "effector",
-    noTransition: "boolean",
     router: "object",
     routeChanged: "effector",
   },
@@ -76,17 +75,16 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: ({ back, state }) => ({
-      activeUrl: state.current.url,
-      lastMove: back ? "back" : "forward",
-    }),
+    routeChanged: ({ back, state }) => [
+      element.activeUrl && { lastMove: back ? "back" : "forward" },
+      { activeUrl: state.current.url },
+    ],
   }))
   .onConnected(({ routeChanged }) => {
-    router.on(ALL_ROUTES, routeChanged!, {});
-    runRoutes();
+    router.on(MATCH_ALL, routeChanged!, {});
   })
   .onDisconnected(({ routeChanged }) => {
-    router.off(ALL_ROUTES, routeChanged!);
+    router.off(MATCH_ALL, routeChanged!);
   })
   .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({
     transitionTimeoutId: setTimeout(() => {

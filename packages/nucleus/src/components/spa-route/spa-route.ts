@@ -1,7 +1,6 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { router } from "./router";
 import { bindParamsToString } from "../../common";
-import { runRoutes } from "./utils";
 
 export const SpaRoute = RenderContentBase.extend({
   tag: "spa-route",
@@ -12,7 +11,6 @@ export const SpaRoute = RenderContentBase.extend({
     scrollBehavior: "string",
     resetBackScroll: "boolean",
     preserveForwardScroll: "boolean",
-    wentBack: "boolean",
     data: "object",
     routeParams: "object",
     routeChanged: "effector",
@@ -36,7 +34,6 @@ export const SpaRoute = RenderContentBase.extend({
         },
         {
           isActive: !!match,
-          wentBack: match ? back : false,
           emit: match && [back ? "spa-route-back" : "spa-route-forward"],
           data: !!match
             ? {
@@ -63,8 +60,6 @@ export const SpaRoute = RenderContentBase.extend({
   .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {
       router.on(routeHref, routeChanged!, { matchNested });
-      // force listener to run. This is necessary for routes that are registered asynchronously
-      runRoutes();
     }
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
@@ -86,7 +81,6 @@ export const SpaRoute = RenderContentBase.extend({
         if (routeHref) {
           router.on(routeHref, routeChanged!, { matchNested });
         }
-        runRoutes();
       }
     }
   )
@@ -104,7 +98,6 @@ export const SpaRoute = RenderContentBase.extend({
         if (matchNested) {
           router.on(routeHref, routeChanged!, { matchNested });
         }
-        runRoutes();
       }
     }
   )

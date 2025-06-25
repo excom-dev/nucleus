@@ -1,6 +1,3 @@
-import { debounce } from "throttle-debounce";
-import { router } from "./router";
-
 const searchParamsMatch = (
   searchParamsA: URLSearchParams,
   searchParamsB: URLSearchParams
@@ -25,7 +22,3 @@ export const urlMatchesHref = (url: string, href: string) => {
     urlObj.hash === hrefObj.hash
   );
 };
-
-export const runRoutes = debounce(5, () => {
-  router.runRoutes();
-});

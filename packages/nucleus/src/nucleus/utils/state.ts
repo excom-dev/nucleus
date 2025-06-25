@@ -1,4 +1,4 @@
-import { isPojo, CommonLogger, tc, wait, toArray } from "../../common";
+import { isPojo, CommonLogger, tc, wait, toArray, execWhenReady } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { InstructionMethods } from "../instruction-methods";
@@ -12,14 +12,6 @@ import type {
   Obj,
   ReturnState,
 } from "../types";
-
-export const execWhenReady = (valOrPromise, cb) => {
-  if (valOrPromise instanceof Promise) {
-    return valOrPromise.then((a) => cb(a));
-  } else {
-    return cb(valOrPromise);
-  }
-};
 
 export const parallelize = (
   _values: unknown | Array<unknown | Promise<unknown>>
@@ -133,10 +125,13 @@ export const processStateMutation = <El extends NucleusElement>(
     const props = _props as Obj;
     const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
-      if (typeof element?.getAttribute("n-debug-state") === "string") {
+      if (typeof element?.getAttribute("n-debug") === "string") {
         const internal = getNamespace(element);
         const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-        internal.debug.state.push({ trace, state: { ...props } });
+        internal.debug.instructions.push({
+          getTrace: () => trace,
+          instruction: { ...props },
+        });
       }
     }
     const instructions: any = {

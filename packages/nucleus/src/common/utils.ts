@@ -100,3 +100,11 @@ export const wait = (ms: number = 0) =>
       resolve(true);
     }, ms);
   });
+
+export const execWhenReady = (valOrPromise, cb) => {
+  if (valOrPromise instanceof Promise) {
+    return valOrPromise.then((a) => cb(a));
+  } else {
+    return cb(valOrPromise);
+  }
+};

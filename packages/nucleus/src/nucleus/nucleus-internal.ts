@@ -73,7 +73,7 @@ export default class NucleusInternal {
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   queueManager = new QueueManager();
-  debug: { state: { trace: string; state: Obj }[] } = { state: [] };
+  debug: { instructions: { getTrace: () => string; instruction: Obj }[] } = { instructions: [] };
 
   /* --- PUBLIC: STATIC ELEMENT DEFINITION --- */
   static define(
@@ -415,7 +415,7 @@ export default class NucleusInternal {
          MOs will only be triggered in Scenario 2 if this queue is only resolved in connectedCallback.
          MOs will not be triggered at all in Scenario 1, regardless of where this is resolved synchronously.
       */
-      this.connectedCallback();
+      // this.connectedCallback();
     }
   }
   connectedCallback() {

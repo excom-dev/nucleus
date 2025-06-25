@@ -1,1 +1,1 @@
-export const QUARK_HEARTBEAT_MS = 3;
+export const QUARK_PULSE_MS = 3;

@@ -2,7 +2,7 @@ import hashObject from "object-hash";
 import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
-import type { QuarkOptions } from "./types";
+import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
@@ -62,42 +62,42 @@ export const resolveVariable = ({
     none: () => null,
     find: () => (arr: Record<string, any>[], pv: string, value: any) =>
       arr.find((a) => pathval(a, pv) === value),
-    item: () => {
+    item: (): unknown | undefined | null => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
         return getQuarkInternal(itemEl as HTMLElement).getLoopItem();
       }
     },
-    index: () => {
+    index: (): number | undefined => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
         return getQuarkInternal(itemEl as HTMLElement).getLoopIndex();
       }
     },
-    preventDefault: () => (e: Event) => e.preventDefault(),
-    stopPropagation: () => (e: Event) => e.stopPropagation(),
+    preventDefault: () => (e: Event): void => e.preventDefault(),
+    stopPropagation: () => (e: Event): void => e.stopPropagation(),
     // @ts-ignore
-    data: () => (selector: string) => element.closest(selector)?.data,
+    data: () => (selector: string): unknown | undefined | null => element.closest(selector)?.data,
     // debugging
     log:
       () =>
-      (...values) => {
-        console.log("Quark log() -> ", ...values);
-        return values;
+      <A>(...args: A[]): A[] => {
+        console.log("Quark log() -> ", ...args);
+        return args;
       },
     debug:
       () =>
-      (...values) => {
-        values;
+      <A>(...args: A[]): A[] => {
+        args;
         debugger;
-        return values;
+        return args;
       },
-    dangerousHtml: () => (result: string) => {
+    dangerousHtml: () => (result: string): ExpressionResult => {
       if (isPrimitive(typeof result)) {
         return {
-          type: "dangerous",
+          type: "html",
           value: result as string,
-          renderCb: () => {
+          after: () => {
             if (result.length) {
               element.dispatchEvent(
                 new CustomEvent("element-rendered-children", {
@@ -109,7 +109,7 @@ export const resolveVariable = ({
         };
       }
     },
-    iterate: () => async (result) => {
+    iterate: () => async (result): Promise<ExpressionResult> => {
       // TODO fix template ref functionality
       const templateRef = null;
       const templateHtml = await resolveTemplateContent(
@@ -152,9 +152,9 @@ export const resolveVariable = ({
             }
           });
           return {
-            type: "children",
+            type: "nodes",
             value: returnChildren as Node[],
-            renderCb: () => {
+            after: () => {
               if (result.length === newElements.length) {
                 // if all items changed, emit render event on parent
                 element.dispatchEvent(
@@ -177,7 +177,7 @@ export const resolveVariable = ({
         } else {
           // remove all children except template
           return {
-            type: "children",
+            type: "nodes",
             value: [],
           };
         }

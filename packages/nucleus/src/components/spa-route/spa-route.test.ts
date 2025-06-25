@@ -129,9 +129,11 @@ describe("spa-route / spa-a", () => {
     const transitionSpy = vi.spyOn(document, "startViewTransition");
 
     // load route A
-    expect(spaManager.hasRendered).toBe(false);
     expect(runCallbacksSpy).toHaveBeenCalledTimes(0);
     expect(transitionSpy).toHaveBeenCalledTimes(0);
+    expect(spaManager.hasRendered).toBe(false);
+    expect(spaManager.lastMove).toBe("forward");
+    expect(spaManager.activeUrl).toBe("/b/123");
     expect(spaRouteA.children.length).toBe(0);
     spaAA.dispatchEvent(new Event("click"));
     await waitForEvent(spaRouteA, "element-rendered-children");
@@ -159,6 +161,8 @@ describe("spa-route / spa-a", () => {
     await waitForEvent(spaRouteB, "element-rendered-children");
     expect(runCallbacksSpy).toHaveBeenCalledTimes(1);
     expect(transitionSpy).toHaveBeenCalledTimes(1);
+    expect(spaManager.lastMove).toBe("forward");
+    expect(spaManager.activeUrl).toBe("/b/123");
     expect(spaRouteB.isLoading).toBe(false);
     expect(spaRouteB.isActive).toBe(true);
     expect(spaRouteB.isError).toBe(false);
@@ -179,8 +183,9 @@ describe("spa-route / spa-a", () => {
 
     expect(runCallbacksSpy).toHaveBeenCalledTimes(2);
     expect(transitionSpy).toHaveBeenCalledTimes(2);
+    expect(spaManager.lastMove).toBe("back");
+    expect(spaManager.activeUrl).toBe("/a");
     expect(spaRouteA.isActive).toBe(true);
-    expect(spaRouteA.wentBack).toBe(true);
     expect(spaRouteA.isLoading).toBe(false);
     expect(spaRouteA.isError).toBe(false);
     expect(spaRouteB.isActive).toBe(false);
