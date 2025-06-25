@@ -22,7 +22,7 @@ const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
 // if no variableName is provided, return all variables of all parents
 const traverseParentRulesForVariable = (
   element: HTMLElement,
-  rule: Rule,
+  rule: Rule | undefined,
   variableName: string
 ): any => {
   if (!rule) return {};
@@ -85,10 +85,10 @@ export const resolveVariable = ({
       () =>
       (e: Event): void =>
         e.stopPropagation(),
-    // @ts-ignore
     data:
       () =>
       (selector: string): unknown | undefined | null =>
+        // @ts-ignore
         element.closest(selector)?.data,
     // debugging
     log:
@@ -143,7 +143,7 @@ export const resolveVariable = ({
               result: [[result]],
               options,
             });
-            const newElements = [];
+            const newElements: Node[] = [];
             const returnChildren = result.map((obj, index) => {
               const existingChild = existingChildren[index];
               const existingInternal = getQuarkInternal(

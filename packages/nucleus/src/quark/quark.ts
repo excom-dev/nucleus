@@ -4,7 +4,7 @@ import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
-import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
+import type { LexedBlocks, MutationMap, QuarkOptions, Vars, QuarkListenerConfig } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
 import { QUARK_PULSE_MS } from "./constants";
 
@@ -30,6 +30,7 @@ export default class Quark {
   id: number;
   rules: Rule[] = [];
   host: HTMLElement;
+  listenerConfig: QuarkListenerConfig;
   src: string;
   hash: string;
   options: QuarkOptions;
@@ -38,22 +39,6 @@ export default class Quark {
   provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
-  HANDLER_MAP = {
-    "element-rendered-children": (e) =>
-      this.queueRunRules({
-        element: e.target as HTMLElement,
-        attribute: "content",
-      }),
-    "element-rendered-self": (e) =>
-      this.queueRunRules({
-        element: e.target as HTMLElement,
-        attribute: "NEW_SELF",
-      }),
-    "nucleus-provision": (e) =>
-      this.provisionListeners.forEach((cb) => {
-        cb(e);
-      }),
-  };
   // adding + 2 ms to ensure we collect most/all changes from paint cycle
   runRules = debounce(QUARK_PULSE_MS + 2, () => {
     this.run(this.ELEMENTS_TO_MATCH);
@@ -87,6 +72,34 @@ export default class Quark {
     this.id = quarkIdTotal;
     quarkIdTotal++;
     this.host = getQuarkHost(sheetElement.parentElement);
+    this.listenerConfig = [
+      [
+        this.host,
+        "element-rendered-children",
+        (e) =>
+          this.queueRunRules({
+            element: e.target as HTMLElement,
+            attribute: "content",
+          }),
+      ],
+      [
+        this.host,
+        "element-rendered-self",
+        (e) =>
+          this.queueRunRules({
+            element: e.target as HTMLElement,
+            attribute: "NEW_SELF",
+          }),
+      ],
+      [
+        this.host.getRootNode(),
+        "nucleus-provision",
+        (e) =>
+          this.provisionListeners.forEach((cb) => {
+            cb(e);
+          }),
+      ],
+    ];
     const min = getQuarkMin(src);
     const hash = stringToHash(min);
     // TODO remove q-id hack when @scope is implemented
@@ -161,7 +174,7 @@ export default class Quark {
           this.host,
           this.allAttrs,
           this.queueRunRules,
-          this.HANDLER_MAP
+          this.listenerConfig
         );
       }
       this.isRegistered = true;
@@ -176,7 +189,7 @@ export default class Quark {
     if (qi > -1) {
       ALL_QUARKS.splice(qi, 1);
     }
-    unobserve(this.host, this.observer, this.HANDLER_MAP);
+    unobserve(this.observer, this.listenerConfig);
     this.observer = null;
     this.provisionListeners = [];
     this.isRegistered = false;

@@ -50,7 +50,7 @@ export default class Rule {
     this.attrs = selectorResult.attrs;
     this.parent = parent;
     this.quarkInstance = quarkInstance;
-    const childRulesToCreate = [];
+    const childRulesToCreate: [Quark, LexedBlocks][] = [];
     for (let i = 0; i < block.length; i++) {
       // if it starts with a dollar sign, it's a variable
       const line = block[i];
@@ -103,8 +103,8 @@ export default class Rule {
       (args) =>
         new Rule({
           quarkInstance: args[0],
-          selector: args[1][0],
-          block: args[1][1],
+          selector: args[1][0] as string,
+          block: args[1][1] as LexedBlocks,
           parent: hasProperties ? this : parent,
           parentSelector: this.selector,
         })
