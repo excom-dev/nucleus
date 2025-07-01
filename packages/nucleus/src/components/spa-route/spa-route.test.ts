@@ -172,9 +172,9 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteB2.isError).toBe(false);
     expect(spaRouteA.isActive).toBe(false);
     // anchor is-active should be correct
-    expect(spaAA.doesMatch).toBe(false);
-    expect(spaAB.doesMatch).toBe(true);
-    expect(spaABack.doesMatch).toBe(false);
+    expect(spaAA.isActive).toBe(false);
+    expect(spaAB.isActive).toBe(true);
+    expect(spaABack.isActive).toBe(false);
 
     // go back
     spaABack.dispatchEvent(new Event("click"));
@@ -193,9 +193,9 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteA.isError).toBe(false);
     expect(spaRouteB.isActive).toBe(false);
     // anchor is-active should be correct
-    expect(spaAA.doesMatch).toBe(true);
-    expect(spaAB.doesMatch).toBe(false);
-    expect(spaABack.doesMatch).toBe(false);
+    expect(spaAA.isActive).toBe(true);
+    expect(spaAB.isActive).toBe(false);
+    expect(spaABack.isActive).toBe(false);
 
     vi.restoreAllMocks();
   });

@@ -65,23 +65,17 @@ export const SpaManager = Nucleus<
         isTransitioning: false,
       };
       if (doTransition) {
-        const viewTransition = document.startViewTransition(() => {
-          return cbs();
-        });
+        const viewTransition = document.startViewTransition(cbs);
         return {
           ...cleanup,
           emit: [
             "spa-manager-transition",
             { detail: { transition: viewTransition } },
           ],
-          broadcast: [
-            "spa-manager-done",
-            { detail: { transition: viewTransition } },
-          ],
         };
       } else {
         cbs();
-        return { ...cleanup, broadcast: ["spa-manager-done"] };
+        return cleanup;
       }
     },
     routeChanged: ({ move, active }) => [

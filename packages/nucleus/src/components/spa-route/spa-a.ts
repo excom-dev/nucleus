@@ -6,35 +6,19 @@ import { urlMatchesHref } from "./utils";
 export const SpaA = ListenerElementBase.extend({
   tag: "spa-a",
   props: {
+    // options
     routeHref: "string",
-    doesMatch: "boolean",
-    cameFrom: "boolean",
-    isActive: "boolean",
-    routeChanged: "effector",
     goBack: "boolean",
     matchNested: "boolean",
-    setIsActive: "effector",
+    // state
+    isActive: "boolean",
+    wasActive: "boolean",
+    // private
+    routeChanged: "effector",
   },
 })
   .onConstructed((element) => ({
-    setIsActive: (isActive: boolean) => [
-      {
-        isActive,
-      },
-      isActive && {
-        addBroadcastListener: [
-          "spa-manager-done",
-          (e) =>
-            // if transition did not happen, these objects will be undefined, hence the ?. check
-            e.detail?.transition?.finished.then(() =>
-              element.setIsActive(false)
-            ),
-          { once: true },
-        ],
-      },
-    ],
     triggerCallback: () => {
-      element.setIsActive(true);
       if (element.goBack) {
         router.back();
       } else if (element.routeHref) {
@@ -56,8 +40,8 @@ export const SpaA = ListenerElementBase.extend({
         }
       );
       return {
-        doesMatch: urlMatchesHref(location.href, href),
-        cameFrom:
+        isActive: urlMatchesHref(location.href, href),
+        wasActive:
           // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
           move === "back" && next?.url
             ? urlMatchesHref(next.url, href)
@@ -86,8 +70,8 @@ export const SpaA = ListenerElementBase.extend({
       router.on(routeHref, routeChanged);
     } else {
       return {
-        // if routeHref is unset, reset doesMatch
-        doesMatch: false,
+        // if routeHref is unset, reset isActive
+        isActive: false,
       };
     }
   });
