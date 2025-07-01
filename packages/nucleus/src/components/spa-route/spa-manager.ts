@@ -65,19 +65,29 @@ export const SpaManager = Nucleus<
         isTransitioning: false,
       };
       if (doTransition) {
-        const promise = document.startViewTransition(cbs);
+        const viewTransition = document.startViewTransition(() => {
+          return cbs();
+        });
         return {
           ...cleanup,
-          emit: ["spa-manager-transition", { detail: { transition: promise } }],
+          emit: [
+            "spa-manager-transition",
+            { detail: { transition: viewTransition } },
+          ],
+          broadcast: [
+            "spa-manager-done",
+            { detail: { transition: viewTransition } },
+          ],
         };
       } else {
         cbs();
-        return cleanup;
+        return { ...cleanup, broadcast: ["spa-manager-done"] };
       }
     },
-    routeChanged: ({ back, state }) => [
-      element.activeUrl && { lastMove: back ? "back" : "forward" },
-      { activeUrl: state.current.url },
+    routeChanged: ({ move, active }) => [
+      element.activeUrl && { lastMove: move },
+      { activeUrl: active.url },
+      move && { emit: ["spa-manager-" + move] },
     ],
   }))
   .onConnected(({ routeChanged }) => {

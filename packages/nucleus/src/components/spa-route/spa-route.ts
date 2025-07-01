@@ -1,5 +1,5 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { router } from "./router";
+import { router, HandlerData } from "./router";
 import { bindParamsToString } from "../../common";
 
 export const SpaRoute = RenderContentBase.extend({
@@ -26,24 +26,18 @@ export const SpaRoute = RenderContentBase.extend({
         element.routeParams || {}
       ),
     }),
-    routeChanged: ({ match, back, path, params, applied, state }) => {
+    routeChanged: (routeData: HandlerData) => {
       return [
         {
           // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
-          routeParams: params,
+          routeParams: routeData.params,
         },
         {
-          isActive: !!match,
-          emit: match && [back ? "spa-route-back" : "spa-route-forward"],
-          data: !!match
+          isActive: !!routeData.match,
+          data: !!routeData.match
             ? {
                 // router data
-                match,
-                back,
-                path,
-                params,
-                applied,
-                state,
+                ...routeData,
                 // element options
                 routeHref: element.routeHref,
                 matchNested: element.matchNested,
