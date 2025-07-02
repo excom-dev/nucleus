@@ -1,0 +1,219 @@
+import {
+  CommonLogger,
+  replaceNonTemplateChildren,
+  resolveTemplateContent,
+} from "../index";
+import { AbortControllerBase } from "./abort-controller-base";
+
+/*
+ * RenderContentBase is a Nucleus super class that handles rendering
+ * content based on a template reference and manages the state of loading,
+ * error, and rendering children.
+ *
+ * It provides methods to start rendering, unrendering, and aborting requests,
+ * as well as handling promises for template content.
+ *
+ * Notes:
+ * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
+ * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
+ * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
+ * - Lifecycle:
+ *    - Only makes request if request is not being (or already been) made.
+ *    - Once request returns, checks if isActive. If so, it renders the template content.
+ *    - When isActive is set, render content if it's already been fetched, if not, trigger loading.
+ *    - When isActive is unset, unrender content.
+ *    - If templateRef is changed, it will reset the state, abort existing request (if one exists), and start loading the new template (if it's eligible).
+ *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
+ */
+
+export const RenderContentBase = AbortControllerBase.extend({
+  tag: "noop-tag",
+  events: {
+    ["will-update"]: {
+      prefixWithTag: true,
+    },
+    ["make-update"]: {
+      prefixWithTag: true,
+    },
+    error: {
+      prefixWithTag: true,
+    },
+  },
+  props: {
+    // options
+    templateRef: "string",
+    bypassCache: "boolean",
+    // eager | idle | lazy - lazy is default. will only fetch when needed.
+    preFetch: "string",
+    // when persistContent is true, the template content will not be cloned, so previous children that were removed
+    // will be added-back when the template is rendered again.
+    persistContent: "boolean",
+    // options and external state
+    isActive: "boolean",
+    // external state
+    isLoading: "boolean",
+    didLoad: "boolean",
+    isError: "boolean",
+    // internal state
+    templatePromise: "promise",
+    templateContent: "element",
+    renderChildren: "effector",
+    unrenderChildren: "effector",
+    attemptLoad: "effector",
+    attemptPreFetch: "effector",
+    startRendering: "effector",
+    startUnrendering: "effector",
+    fireRenderEvent: "effector",
+    getRef: "effector",
+  },
+})
+  .onConstructed((element) => ({
+    renderChildren: (children: Node[] = []) => {
+      if (replaceNonTemplateChildren(element, children)) {
+        return { emit: ["element-rendered-children"] };
+      }
+    },
+    unrenderChildren: (children: Node[] = []) => {
+      if (replaceNonTemplateChildren(element, children)) {
+        return { emit: ["element-unrendered-children"] };
+      }
+    },
+    attemptLoad: () => {
+      const {
+        templateRef,
+        templatePromise,
+        bypassCache,
+        abortController,
+        isLoading,
+        didLoad,
+      } = element;
+      return [
+        !templatePromise &&
+          !isLoading &&
+          !didLoad && {
+            isLoading: true,
+            isError: false,
+            templatePromise: resolveTemplateContent(
+              templateRef ? element.getRef?.() : ":scope > template",
+              templateRef ? undefined : element,
+              {
+                bypassCache: bypassCache,
+                reqInit: { signal: abortController.signal },
+              }
+            ),
+          },
+      ];
+    },
+    attemptPreFetch: () => {
+      const { preFetch, isActive, attemptLoad } = element;
+      // if pre-fetch is eager or empty attr || or if the element is active,
+      if (["eager", ""].includes(preFetch as string) || isActive)
+        return { attemptLoad: [] };
+      else if (preFetch === "idle") {
+        requestIdleCallback(() => {
+          // this double-checks that `preFetch` was not changed in the meantime
+          // Would use cancelIdleCallback, but it is not supported in Safari
+          if (preFetch === "idle") {
+            attemptLoad();
+          }
+        });
+      }
+    },
+    startRendering: () => [
+      { emit: ["will-update"] },
+      element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
+    ],
+    startUnrendering: () => [
+      {
+        emits: [
+          // even though these events are emitted synchronously, it's still
+          // necessary to emit them in order, for listening parents to behave
+          // correctly.
+          ["will-update"],
+          ["make-update", { detail: () => element.unrenderChildren([]) }],
+        ],
+      },
+    ],
+    fireRenderEvent: () => {
+      return (
+        element.isActive && {
+          emit: [
+            "make-update",
+            {
+              detail: () =>
+                element.renderChildren([
+                  element.persistContent
+                    ? element.templateContent
+                    : element.templateContent?.cloneNode(true),
+                ]),
+            },
+          ],
+        }
+      );
+    },
+  }))
+  .onPropSet("preFetch", () => ({
+    attemptPreFetch: [],
+  }))
+  // if templateRef is removed or changed to a different truthy value, reset state
+  .onPropChanged(
+    "templateRef",
+    ({ templateRef }, { oldValue }) =>
+      (!templateRef || (templateRef && oldValue)) && [
+        {
+          cancelPromise: ["templatePromise"],
+        },
+        {
+          // even though cancelPromise will set these, they are still necessary to reset in the case
+          // where there is no active promise to cancel
+          didLoad: false,
+          isError: false,
+        },
+      ]
+  )
+  .onPropSet("templateRef", ({ isActive }) => [
+    // if isActive, start loading immediately, otherwise attempt pre-fetch
+    isActive ? { attemptLoad: [] } : { attemptPreFetch: [] },
+  ])
+  .onPromiseResolved("templatePromise", (_, { newValue }) => [
+    {
+      templateContent: newValue,
+      templatePromise: null,
+      isLoading: false,
+      didLoad: true,
+      isError: false,
+    },
+    { fireRenderEvent: [] },
+  ])
+  .onPromiseRejected("templatePromise", (_, { newValue }) => {
+    if (newValue?.name !== "AbortError") {
+      CommonLogger.error("error: ", newValue);
+      return {
+        templatePromise: null,
+        isLoading: false,
+        didLoad: false,
+        isError: true,
+        emit: ["error"],
+      };
+    } else {
+      CommonLogger.debug("templatePromise was aborted");
+    }
+  })
+  .onPromiseCancelled("templatePromise", () => [
+    { doAbort: [] },
+    {
+      templatePromise: null,
+      isLoading: false,
+      didLoad: false,
+      isError: false,
+    },
+  ])
+  .onPropUnset("isActive", () => ({
+    startUnrendering: [],
+  }))
+  .onPropSet("isActive", () => ({
+    startRendering: [],
+  }))
+  .onEventDefault("make-update", ({ detail }) => {
+    detail();
+  });

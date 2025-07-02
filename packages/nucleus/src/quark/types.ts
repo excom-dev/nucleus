@@ -31,6 +31,8 @@ export interface QuarkOptions {
   isAsyncRun?: boolean;
 }
 
+export type QuarkListenerConfig = [Node, string, (e: CustomEvent) => void][];
+
 export interface QuarkArgs {
   host: HTMLElement;
   sheet: string;
@@ -50,3 +52,16 @@ export interface ContextField extends ContextSheet {
 }
 
 export type MutationMap = Map<HTMLElement, Set<string>>;
+
+export type ExpressionResult =
+  | {
+      type: "html";
+      value: string;
+      after?: () => void;
+    }
+  | {
+      type: "nodes";
+      value: Node[];
+      after?: () => void;
+    }
+  | undefined;

@@ -47,6 +47,11 @@ const buildEventType = (
 
 export const BROADCAST_CHANNEL = new EventTarget();
 
+if (import.meta.env.DEV) {
+  // @ts-ignore TODO remove eventually
+  window.BROADCAST_CHANNEL = BROADCAST_CHANNEL;
+}
+
 const CommonElement = {
   addListener(_type, fn, _opts = { _broadcast: false }) {
     const { element } = getNamespace(this);
@@ -62,6 +67,7 @@ const CommonElement = {
     if (foundIndex < 0) {
       // if listener doesn't exist, add it
       host.addEventListener.apply(host, [type, fn, opts]);
+      // @ts-ignore add typing here
       listenerArray.push([type, fn, opts]);
     }
     // do nothing if same instance of listener already exists
@@ -207,18 +213,21 @@ const CommonElement = {
   internal_reconnectEventListeners(opts = { _broadcast: false }) {
     const { element } = getNamespace(this);
     if (!opts?._broadcast) {
-      element._n_.disconnectedEventListeners?.forEach((params) =>
-        CommonElement.addListener.apply(element, params)
-      );
+      element._n_.disconnectedEventListeners
+        // currently, "once" listeners are not reconnected, due to infeasibility of tracking whether they have already been called
+        ?.filter((params) => !params?.[2]?.once)
+        ?.forEach((params) => CommonElement.addListener.apply(element, params));
       element._n_.disconnectedEventListeners = [];
     } else {
-      element._n_.disconnectedBroadcastListeners?.forEach((params) =>
-        CommonElement.addListener.apply(element, [
-          params[0],
-          params[1],
-          { ...(params[2] || {}), _broadcast: true },
-        ])
-      );
+      element._n_.disconnectedBroadcastListeners
+        ?.filter((params) => !params?.[2]?.once)
+        ?.forEach((params) =>
+          CommonElement.addListener.apply(element, [
+            params[0],
+            params[1],
+            { ...(params[2] || {}), _broadcast: true },
+          ])
+        );
       element._n_.disconnectedBroadcastListeners = [];
     }
   },

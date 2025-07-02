@@ -59,7 +59,7 @@ content-carousel:not(.unstyled) {
         z-index: 1;
       }
     }
-    &[last-move="next"] content-carousel-slide {
+    &[last-move="forward"] content-carousel-slide {
       &[is-active] {
         /* Activated slide: slide from the right to center */
         animation-name: right-to-center;

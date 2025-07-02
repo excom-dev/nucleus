@@ -50,7 +50,7 @@ export default class Rule {
     this.attrs = selectorResult.attrs;
     this.parent = parent;
     this.quarkInstance = quarkInstance;
-    const childRulesToCreate = [];
+    const childRulesToCreate: [Quark, LexedBlocks][] = [];
     for (let i = 0; i < block.length; i++) {
       // if it starts with a dollar sign, it's a variable
       const line = block[i];
@@ -103,8 +103,8 @@ export default class Rule {
       (args) =>
         new Rule({
           quarkInstance: args[0],
-          selector: args[1][0],
-          block: args[1][1],
+          selector: args[1][0] as string,
+          block: args[1][1] as LexedBlocks,
           parent: hasProperties ? this : parent,
           parentSelector: this.selector,
         })
@@ -154,14 +154,13 @@ export default class Rule {
         newAncestors.push(element);
         ranSelector = true;
       };
-      const queuePathChildrenMutation = (pathIndex?: number) => {
+      const queuePathChildrenMutation = (pathIndex: number) => {
         if (pathAncestors[pathIndex]) {
           pathAncestors[pathIndex].push(element);
         } else {
           pathAncestors[pathIndex] = [element];
         }
         ranSelector = true;
-        // debug
       };
       if (!ranSelector || !addedSelf) {
         [...attrs]
@@ -171,8 +170,8 @@ export default class Rule {
             if (b === "RUN_ALL") return 1;
             if (a === "NEW_SELF") return -1;
             if (b === "NEW_SELF") return 1;
-            if (a === "NEW_CHILDREN") return -1;
-            if (b === "NEW_CHILDREN") return 1;
+            if (a === "content") return -1;
+            if (b === "content") return 1;
             return 0;
           })
           // .find will short-circuit the loop once it finds all possible matches
@@ -198,7 +197,7 @@ export default class Rule {
                   queueNewChildrenMutation();
                 }
               }
-            } else if (attr === "NEW_CHILDREN") {
+            } else if (attr === "content") {
               if (!ranSelector && host.contains(element)) {
                 // if matching children were added
                 queueNewChildrenMutation();
@@ -255,7 +254,9 @@ export default class Rule {
         arr.find((el) => el !== ancestor && el.contains(ancestor));
       if (!ancestorHasAncestor) {
         const matchedEls = ancestor?.querySelectorAll(this.selector);
-        matchedEls.forEach((el) => elementsToMutate.add(el as HTMLElement));
+        matchedEls.forEach((el) => {
+          elementsToMutate.add(el as HTMLElement);
+        });
         this.numberOfRuns++;
       }
     });
@@ -271,7 +272,7 @@ export default class Rule {
       });
     }
     elementsToMutate.forEach((element) => {
-      this.runProps(element, options);
+      this.runProps(mutationMap, element, options);
     });
   }
   // * is wildcard. Bypasses attribute check. Only checks element.
@@ -294,20 +295,33 @@ export default class Rule {
     }
     return -1;
   }
-  runProps(element: HTMLElement, options: QuarkOptions) {
-    const fp = options.propertiesToRun;
+  runProps(
+    mutationMap: MutationMap,
+    element: HTMLElement,
+    options: QuarkOptions
+  ) {
+    const { propertiesToRun } = options;
+    const mutatedProperties = Array.from(
+      mutationMap.get(element as HTMLElement) || []
+    );
+
+    const shouldRunProperty = (property: Variable | Attribute | Listener) =>
+      (!propertiesToRun || propertiesToRun.includes(property)) &&
+      // this second check ensures that we avoid running a given property if that property is what triggered the change to begin with
+      !mutatedProperties.includes(property.key);
+
     this.variables.forEach((v) => {
-      if (!fp || fp.includes(v)) {
+      if (shouldRunProperty(v)) {
         v.run(element, options);
       }
     });
     this.listeners.forEach((l) => {
-      if (!fp || fp.includes(l)) {
+      if (shouldRunProperty(l)) {
         l.run(element, options);
       }
     });
     this.attributes.forEach((a) => {
-      if (!fp || fp.includes(a)) {
+      if (shouldRunProperty(a)) {
         a.run(element, options);
       }
     });
@@ -317,7 +331,7 @@ export default class Rule {
     return !options.properties
       ? allProps
       : allProps.filter((prop) => {
-          return options.properties.includes(prop);
+          return options.properties?.includes(prop);
         });
   }
 }

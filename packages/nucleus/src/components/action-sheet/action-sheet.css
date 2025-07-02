@@ -1,11 +1,15 @@
 /* pops up from bottom with animation */
 @define-mixin action-sheet {
-  border-radius: 10px 10px 0 0;
-  z-index: 1;
+  display: block;
   position: absolute;
-  bottom: 0;
+  z-index: 1;
   overflow-y: scroll;
+  border-radius: 10px 10px 0px 0px;
+  /* clip path needed to prevent children from overflowing over border-radius */
+  clip-path: inset(0 0 0 0 round 10px 10px 0 0);
+  bottom: 0;
   background-color: #f7f7f7;
+  overscroll-behavior-y: contain;
 }
 
 action-sheet:not(.unstyled):not(.modal) {
@@ -16,14 +20,20 @@ action-sheet:not(.unstyled):not(.modal) {
   left: 0;
   right: 0;
   z-index: 1000;
-  transition: transform 0.25s ease-out;
+  transition: transform 0.25s ease-out, display 0.25s allow-discrete;
   &[is-open] {
+    display: block;
     transform: translateY(0);
+    @starting-style {
+      transform: translateY(100%);
+    }
   }
   &:not([is-open]) {
     transform: translateY(100%);
+    display: none;
   }
 }
+
 .action-sheet {
   @mixin action-sheet;
 }

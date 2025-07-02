@@ -1,4 +1,4 @@
-import { isPojo, CommonLogger, tc, wait, toArray } from "../../common";
+import { isPojo, CommonLogger, tc, wait, toArray, execWhenReady } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { InstructionMethods } from "../instruction-methods";
@@ -12,14 +12,6 @@ import type {
   Obj,
   ReturnState,
 } from "../types";
-
-export const execWhenReady = (valOrPromise, cb) => {
-  if (valOrPromise instanceof Promise) {
-    return valOrPromise.then((a) => cb(a));
-  } else {
-    return cb(valOrPromise);
-  }
-};
 
 export const parallelize = (
   _values: unknown | Array<unknown | Promise<unknown>>
@@ -54,7 +46,9 @@ export function effector<
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
-    CommonLogger.warn(`Function \`${functionToWrap.name}\` is already an effector.`);
+    CommonLogger.warn(
+      `Function \`${functionToWrap.name}\` is already an effector.`
+    );
     return functionToWrap as unknown as typeof wrapper;
   }
   const wrapper = function (
@@ -110,7 +104,9 @@ const throwCallError = (element, fnName, value) => {
   throw new NucleusError(
     `Cannot call function \`${fnName}\` on ${
       element.localName
-    } - arguments must be an array. Received: ${val ? `\`${val}\`...`: "unknown"}`
+    } - arguments must be an array. Received: ${
+      val ? `\`${val}\`...` : "unknown"
+    }`
   );
 };
 
@@ -129,10 +125,13 @@ export const processStateMutation = <El extends NucleusElement>(
     const props = _props as Obj;
     const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
-      if (typeof element?.getAttribute("n-debug-state") === "string") {
+      if (typeof element?.getAttribute("n-debug") === "string") {
         const internal = getNamespace(element);
         const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-        internal.debug.state.push({ trace, state: { ...props } });
+        internal.debug.instructions.push({
+          getTrace: () => trace,
+          instruction: { ...props },
+        });
       }
     }
     const instructions: any = {
@@ -263,6 +262,7 @@ export const processStateMutation = <El extends NucleusElement>(
       // remove should come before add
       instructions.events.remove.forEach((fn) => fn());
       instructions.events.add.forEach((fn) => fn());
+      instructions.instructionMethods.forEach((fn) => fn());
       // elements should come before childStates
       instructions.props.elements.forEach((fn) => fn());
       instructions.childStates.forEach((fn) => fn());

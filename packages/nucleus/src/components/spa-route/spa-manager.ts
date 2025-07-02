@@ -1,19 +1,36 @@
 import { Nucleus } from "../../nucleus";
 import { debounce } from "throttle-debounce";
+import { router } from "./router";
+
+const MATCH_ALL = new RegExp(".*");
 
 const CONFIG = {
   tag: "spa-manager",
   props: {
     data: "object",
+    lastMove: "string",
+    activeUrl: "string",
     transitioningElements: "object",
     isTransitioning: "boolean",
     hasRendered: "boolean",
     transitionFirstRender: "boolean",
+    noTransition: "boolean",
+    transitionTimeout: {
+      type: "number",
+      // timeout in case of unexpected, uncaught failure
+      // set high to avoid hitting it for slow template loads
+      defaultValue: 3000,
+    },
+    transitionTimeoutId: {
+      type: "number",
+      attr: false,
+    },
     routeCallbacks: "array",
     attemptTransition: "effector",
     attemptTransitionDebounced: "effector",
     runCallbacks: "effector",
-    noTransition: "boolean",
+    router: "object",
+    routeChanged: "effector",
   },
 } as const;
 
@@ -24,6 +41,7 @@ export const SpaManager = Nucleus<
   typeof CONFIG
 >(CONFIG)
   .onConstructed((element) => ({
+    router,
     transitioningElements: new Set(),
     routeCallbacks: [],
     attemptTransition: () => {
@@ -47,17 +65,44 @@ export const SpaManager = Nucleus<
         isTransitioning: false,
       };
       if (doTransition) {
-        const promise = document.startViewTransition(cbs);
+        const viewTransition = document.startViewTransition(cbs);
         return {
           ...cleanup,
-          emit: ["spa-manager-transition", { detail: { transition: promise } }],
+          emit: [
+            "spa-manager-transition",
+            { detail: { transition: viewTransition } },
+          ],
         };
       } else {
         cbs();
         return cleanup;
       }
     },
+    routeChanged: ({ move, active }) => [
+      element.activeUrl && { lastMove: move },
+      { activeUrl: active.url },
+      move && { emit: ["spa-manager-" + move] },
+    ],
   }))
+  .onConnected(({ routeChanged }) => {
+    router.on(MATCH_ALL, routeChanged!, {});
+  })
+  .onDisconnected(({ routeChanged }) => {
+    router.off(MATCH_ALL, routeChanged!);
+  })
+  .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({
+    transitionTimeoutId: setTimeout(() => {
+      runCallbacks(false);
+      // TODO need to infer types from defaultValue
+      // this should not be null if defaultValue is set to number
+    }, transitionTimeout!),
+  }))
+  .onPropUnset("isTransitioning", ({ transitionTimeoutId }) => {
+    if (transitionTimeoutId) {
+      clearTimeout(transitionTimeoutId);
+    }
+    return { transitionTimeoutId: null };
+  })
   .onEvent("spa-route-will-update", (e) => {
     e.stopPropagation();
     const { transitioningElements, isTransitioning } =

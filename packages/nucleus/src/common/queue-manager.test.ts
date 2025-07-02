@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { vi, describe, it, expect } from "vitest";
 import { QueueManager } from "./queue-manager";
+import { wait } from "./utils";
 
 const doNotCall = vi.fn(() => {
   // This should not be called
@@ -142,7 +143,7 @@ describe("queue-manager", () => {
       })
     );
     expect(resolveCb2).toHaveBeenCalledTimes(0);
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await wait(1);
     // @ts-ignore
     expect(resolveCb2.mock?.calls[0][0]).toEqual({
       status: "resolved",
@@ -168,7 +169,7 @@ describe("queue-manager", () => {
       })
     );
     expect(rejectCb2).toHaveBeenCalledTimes(0);
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await wait(1);
     // @ts-ignore
     expect(rejectCb2.mock?.calls[0][0]).toEqual({
       status: "rejected",
@@ -196,7 +197,7 @@ describe("queue-manager", () => {
     expect(cancelCb2).toHaveBeenCalledTimes(0);
     queue.cancel(new Error("cancelled"));
     expect(cancelCb2).toHaveBeenCalledTimes(1);
-    await new Promise((resolve) => setTimeout(resolve, 1));
+    await wait(1);
     // @ts-ignore
     expect(cancelCb2.mock?.calls[0][0]).toEqual({
       status: "cancelled",

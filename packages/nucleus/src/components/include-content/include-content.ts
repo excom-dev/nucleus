@@ -1,6 +1,7 @@
-import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
+import { bindParamsToString } from "../../common";
+import { RenderContentBase } from "../../common/element-bases/render-content-base";
 
-export const IncludeContent = RenderContentSuperClass.extend({
+export const IncludeContent = RenderContentBase.extend({
   tag: "include-content",
   props: {
     // options
@@ -19,8 +20,12 @@ export const IncludeContent = RenderContentSuperClass.extend({
   },
 })
   .onConstructed((element) => ({
-    buildRef: () => ({
-      returns: element.templateRef || ":scope > template",
+    getRef: (str) => ({
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "param",
+        element.attributes
+      ),
     }),
     determineActive: (entry: IntersectionObserverEntry) => {
       const isVisible = element.checkVisibility();
@@ -47,8 +52,10 @@ export const IncludeContent = RenderContentSuperClass.extend({
             {
               root: element.observerRoot
                 ? document.querySelector(element.observerRoot)
-                : undefined,
-              rootMargin: element.observerRootMargin ?? undefined,
+                : null,
+              // Defaults to -1px all the way around, so elements that are styled as
+              // top: 100vh (or 100% or whatever) will not be considered visible
+              rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
               threshold: element.observerThreshold ?? undefined,
               // intersection observer spec v2, typescript not updated yet
               // @ts-ignore

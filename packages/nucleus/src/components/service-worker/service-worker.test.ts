@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterAll, beforeAll, afterEach } from "vitest";
 import "./define";
+import { wait } from "../../common/utils";
 
 function serviceWorkerMock() {
   const listeners = {};
@@ -35,7 +36,7 @@ describe("service-worker", () => {
     expect(sw.isSupported).to.be.false;
     expect(sw.isReady).to.be.false;
     document.body.appendChild(sw);
-    await new Promise((r) => setTimeout(r, 0));
+    await wait();
     expect(sw.didOnConnected).to.be.true;
     expect(sw.isSupported).to.be.true;
     expect(sw.isReady).to.be.true;

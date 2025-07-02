@@ -1,4 +1,5 @@
 import type { LexedBlocks } from "./types";
+import { ATTRIBUTE_BLACKLIST_REGEXES } from "./constants";
 
 export function lexer(scssString: string): LexedBlocks {
   const blocks: LexedBlocks = [];
@@ -64,7 +65,7 @@ export function squeezeExceptStrings(str) {
 // example input: "div span, .my-section['some,thing'] span"
 // example output: ["div span", ".my-section['some,thing'] span"]
 export function splitCssSelectorOnCommas(selector: string): string[] {
-  const selectors = [];
+  const selectors: string[] = [];
   let current = "";
   let depth = 0;
   for (let i = 0; i < selector.length; i++) {
@@ -84,8 +85,6 @@ export function splitCssSelectorOnCommas(selector: string): string[] {
   current && selectors.push(current);
   return selectors;
 }
-
-const ATTRIBUTE_BLACKLIST_REGEXES = [/^q-/, /^n-/, /^on-/, /^off-/, /^style$/, /^class$/, /^id$/];
 // example input: "div:not( .red) .my-section span"
 // example output: [["div:not( .red)", ".my-section", "span"]]
 export function parseCssSelector(selector: string): {
@@ -94,7 +93,7 @@ export function parseCssSelector(selector: string): {
 } {
   // ignores all spaces that are inside parentheses, brackets, or quotes
   let attrs: Set<string> = new Set();
-  const path = [];
+  const path: string[] = [];
   let current = "";
   let depth = 0;
   for (let i = 0; i < selector.length; i++) {
@@ -129,8 +128,8 @@ export function parseCssSelector(selector: string): {
 }
 // example input: "iterate('#template-sightings', data(&).body)"
 // example output: ["iterate", ["'#template-sightings'", "data", ['&'], ".body"]]
-export function parseExpression(expression: string): string[] {
-  const blocks = [];
+export function parseExpression(expression: string): LexedBlocks {
+  const blocks: LexedBlocks = [];
   let currentBlock = "";
   let depth = 0;
   for (let i = 0; i < expression.length; i++) {

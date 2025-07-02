@@ -14,6 +14,9 @@ const searchParamsMatch = (
 };
 
 export const urlMatchesHref = (url: string, href: string) => {
+  if (url === href) {
+    return true;
+  }
   const urlObj = new URL(url, location.origin);
   const hrefObj = new URL(href, location.origin);
   return (

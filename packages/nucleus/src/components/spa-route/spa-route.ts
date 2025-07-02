@@ -1,15 +1,8 @@
-import { debounce } from "throttle-debounce";
-import { RenderContentSuperClass } from "../../common/super-classes/render-content-super-class";
-import { router } from "./router";
+import { RenderContentBase } from "../../common/element-bases/render-content-base";
+import { router, HandlerData } from "./router";
+import { bindParamsToString } from "../../common";
 
-// globally debounced
-const runRoutes = debounce(5, () => {
-  router.runRoutes();
-});
-
-const getCurrentUrl = () => location.pathname + location.search + location.hash;
-
-export const SpaRoute = RenderContentSuperClass.extend({
+export const SpaRoute = RenderContentBase.extend({
   tag: "spa-route",
   props: {
     routeHref: "string",
@@ -18,60 +11,60 @@ export const SpaRoute = RenderContentSuperClass.extend({
     scrollBehavior: "string",
     resetBackScroll: "boolean",
     preserveForwardScroll: "boolean",
-    wentBack: "boolean",
     data: "object",
+    routeParams: "object",
     routeChanged: "effector",
     router: "object",
   },
 })
   .onConstructed((element) => ({
-    buildRef: () => ({
-      returns: element.templateRef
-        ? element.templateRef
-        : element.children?.[0]?.localName === "template"
-        ? ":scope > template"
-        : element.isActive
-        ? getCurrentUrl()
-        : element.routeHref,
-    }),
     router,
-    routeChanged: ({ match, back, path, params, applied, state }) => {
-      return {
-        isActive: !!match,
-        wentBack: match ? back : false,
-        emit: match && [back ? "spa-route-back" : "spa-route-forward"],
-        data: !!match
-          ? {
-              // router data
-              match,
-              back,
-              path,
-              params,
-              applied,
-              state,
-              // element options
-              routeHref: element.routeHref,
-              matchNested: element.matchNested,
-              resetBackScroll: element.resetBackScroll,
-              preserveForwardScroll: element.preserveForwardScroll,
-              scrollBehavior: element.scrollBehavior,
-              noTransition: element.noTransition,
-            }
-          : null,
-      };
+    getRef: () => ({
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "",
+        element.routeParams || {}
+      ),
+    }),
+    routeChanged: (routeData: HandlerData) => {
+      return [
+        {
+          // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
+          routeParams: routeData.params,
+        },
+        {
+          isActive: !!routeData.match,
+          data: !!routeData.match
+            ? {
+                // router data
+                ...routeData,
+                // element options
+                routeHref: element.routeHref,
+                matchNested: element.matchNested,
+                resetBackScroll: element.resetBackScroll,
+                preserveForwardScroll: element.preserveForwardScroll,
+                scrollBehavior: element.scrollBehavior,
+                noTransition: element.noTransition,
+              }
+            : null,
+        },
+      ];
     },
   }))
   .onConnected(({ routeHref, routeChanged, matchNested }) => {
     if (routeHref) {
       router.on(routeHref, routeChanged!, { matchNested });
-      // force listener to run. This is necessary for routes that are registered asynchronously
-      runRoutes();
+    }
+  })
+  .onDisconnected(({ routeHref, routeChanged }) => {
+    if (routeHref) {
+      router.off(routeHref, routeChanged!);
     }
   })
   .onPropChanged(
     ["routeHref", "didOnConnected"],
     (
-      { routeChanged, matchNested, didOnConnected, routeHref },
+      { routeHref, matchNested, routeChanged, didOnConnected },
       { name, oldValue }
     ) => {
       // if routeHref is set after element is connected, re-register the route
@@ -82,14 +75,13 @@ export const SpaRoute = RenderContentSuperClass.extend({
         if (routeHref) {
           router.on(routeHref, routeChanged!, { matchNested });
         }
-        runRoutes();
       }
     }
   )
   .onPropChanged(
     ["matchNested", "didOnConnected"],
     (
-      { routeHref, routeChanged, matchNested, didOnConnected },
+      { routeHref, matchNested, routeChanged, didOnConnected },
       { name, oldValue }
     ) => {
       // if matchNested is set after element is connected, re-register the route
@@ -100,17 +92,16 @@ export const SpaRoute = RenderContentSuperClass.extend({
         if (matchNested) {
           router.on(routeHref, routeChanged!, { matchNested });
         }
-        runRoutes();
       }
     }
   )
   .onEventDefault("element-rendered-children", (e) => {
-    const { wentBack, resetBackScroll, preserveForwardScroll, scrollBehavior } =
+    const { data, resetBackScroll, preserveForwardScroll, scrollBehavior } =
       e.target;
-    if (wentBack && !resetBackScroll) {
+    if (data?.back && !resetBackScroll) {
       window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
     }
-    if (!wentBack && !preserveForwardScroll) {
+    if (!data?.back && !preserveForwardScroll) {
       window.scrollTo({
         top: 0,
         behavior: (scrollBehavior as ScrollBehavior) || "smooth",

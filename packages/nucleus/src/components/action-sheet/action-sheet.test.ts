@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from "vitest";
 import "./define";
+import { wait } from "../../common/utils";
 
 describe("action-sheet", () => {
   afterEach(() => {
@@ -26,7 +27,7 @@ describe("action-sheet", () => {
     expect(actionSheet.isOpen).to.be.false;
     actionSheet.dispatchEvent(new CustomEvent("action-sheet-open"));
     expect(actionSheet.isOpen).to.be.true;
-    await new Promise((r) => setTimeout(r, 100));
+    await wait(100);
     expect(actionSheet.isOpen).to.be.false;
   });
 

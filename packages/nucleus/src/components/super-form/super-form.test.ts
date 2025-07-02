@@ -25,7 +25,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(13)),
-          json: () => ({ results: [{ a: 1 }] }),
+          json: () => Promise.resolve({ results: [{ a: 1 }] }),
         });
       }, 5);
     });
@@ -49,7 +49,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-          json: () => ({ message: "something broke" }),
+          json: () => Promise.resolve({ message: "something broke" }),
         });
       }, 5);
     });
@@ -141,7 +141,6 @@ const formJson = {
   country: "CAN",
   languages: ["english", "spanish"],
   tags: ["smart", "athletic", "kind"],
-  disabledValue: "test",
   address: {
     city: "Anytown",
     state: "CA",
@@ -173,7 +172,7 @@ describe("super-form", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
 
-    await waitForEvent(superForm, "super-form-submit", () => {
+    await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }))
     });
     expect(superForm.isLoading).toBe(true);
@@ -210,7 +209,7 @@ describe("super-form", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.error as any);
 
-    await waitForEvent(superForm, "super-form-submit", () => {
+    await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }))
     });
     expect(fetchSpy).toHaveBeenCalledWith(
@@ -253,7 +252,7 @@ describe("super-form", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
-    await waitForEvent(superForm, "super-form-submit", () => {
+    await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }));
     }
     );

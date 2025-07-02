@@ -1,24 +1,40 @@
 export type * from "./types";
-import { debounce } from "throttle-debounce";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
 import Rule from "./rule";
-import type { LexedBlocks, MutationMap, QuarkOptions, Vars } from "./types";
+import type {
+  LexedBlocks,
+  MutationMap,
+  QuarkOptions,
+  Vars,
+  QuarkListenerConfig,
+} from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
-import { QUARK_HEARTBEAT_MS } from "./constants";
+import { reqFrame } from "./paint";
 
-export const ALL_QUARKS: Quark[] = [];
-// @ts-ignore
-window.ALL_QUARKS = ALL_QUARKS;
-// @ts-ignore
-window.FIND_RULES = (selector: string) => {
-  return ALL_QUARKS.flatMap((q) =>
-    q.rules.filter((r) =>
-      r.selector.split(" ")?.slice(-1)?.[0]?.includes(selector)
-    )
-  );
-};
+declare global {
+  interface Quark {
+    sheets: Quark[];
+    findRules: (selectorOrId: string | number) => Rule[];
+  }
+}
+if (import.meta.env.DEV) {
+  // @ts-ignore TODO remove eventually
+  window.Quark = {
+    sheets: [],
+    findRules: (selectorOrId: string | number) => {
+      return window.Quark.sheets.flatMap((q) =>
+        q.rules.filter((r) => {
+          const isNumber = typeof selectorOrId === "number";
+          return isNumber
+            ? r.id === selectorOrId
+            : r.selector.split(" ")?.slice(-1)?.[0]?.includes(selectorOrId);
+        })
+      );
+    },
+  };
+}
 
 export const DEFAULT_OPTIONS = {
   observe: true,
@@ -30,6 +46,7 @@ export default class Quark {
   id: number;
   rules: Rule[] = [];
   host: HTMLElement;
+  listenerConfig: QuarkListenerConfig;
   src: string;
   hash: string;
   options: QuarkOptions;
@@ -38,27 +55,15 @@ export default class Quark {
   provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
-  HANDLER_MAP = {
-    "element-rendered-children": (e) =>
-      this.queueRunRules({
-        element: e.target as HTMLElement,
-        attribute: "NEW_CHILDREN",
-      }),
-    "element-rendered-self": (e) =>
-      this.queueRunRules({
-        element: e.target as HTMLElement,
-        attribute: "NEW_SELF",
-      }),
-    "nucleus-provision": (e) =>
-      this.provisionListeners.forEach((cb) => {
-        cb(e);
-      }),
+  _runRules = () => {
+    // passing this cb to reqFrame, combined with setTimeout(0) ensures that a new quark
+    // run is triggered after the current paint (requestAnimationFrame) is complete.
+    setTimeout(() => {
+      this.run(this.ELEMENTS_TO_MATCH);
+      this.ELEMENTS_TO_MATCH.clear();
+    }, 0);
   };
-  // adding + 2 ms to ensure we collect most/all changes from paint cycle
-  runRules = debounce(QUARK_HEARTBEAT_MS + 2, () => {
-    this.run(this.ELEMENTS_TO_MATCH);
-    this.ELEMENTS_TO_MATCH.clear();
-  });
+  runRules = () => reqFrame(this._runRules);
   queueRunRules = ({
     element,
     attribute,
@@ -87,6 +92,35 @@ export default class Quark {
     this.id = quarkIdTotal;
     quarkIdTotal++;
     this.host = getQuarkHost(sheetElement.parentElement);
+    this.listenerConfig = [
+      [
+        this.host,
+        "element-rendered-children",
+        (e) =>
+          this.queueRunRules({
+            element: e.target as HTMLElement,
+            attribute: "content",
+          }),
+      ],
+      [
+        this.host,
+        "element-rendered-self",
+        (e) =>
+          this.queueRunRules({
+            element: e.target as HTMLElement,
+            attribute: "NEW_SELF",
+          }),
+      ],
+      [
+        // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
+        this.host.getRootNode(),
+        "nucleus-provision",
+        (e) =>
+          this.provisionListeners.forEach((cb) => {
+            cb(e);
+          }),
+      ],
+    ];
     const min = getQuarkMin(src);
     const hash = stringToHash(min);
     // TODO remove q-id hack when @scope is implemented
@@ -153,7 +187,7 @@ export default class Quark {
 
   register() {
     if (!this.isRegistered) {
-      ALL_QUARKS.push(this);
+      window.Quark?.sheets.push(this);
       this.runAll();
       if (this.options.observe) {
         this.allAttrs = this.reduceAttrs();
@@ -161,7 +195,7 @@ export default class Quark {
           this.host,
           this.allAttrs,
           this.queueRunRules,
-          this.HANDLER_MAP
+          this.listenerConfig
         );
       }
       this.isRegistered = true;
@@ -172,11 +206,11 @@ export default class Quark {
 
   unregister() {
     // remove quark from ALL_QUARKS
-    const qi = ALL_QUARKS.findIndex((q) => q.hash === this.hash);
+    const qi = window.Quark?.sheets.findIndex((q) => q.hash === this.hash);
     if (qi > -1) {
-      ALL_QUARKS.splice(qi, 1);
+      window.Quark?.sheets.splice(qi, 1);
     }
-    unobserve(this.host, this.observer, this.HANDLER_MAP);
+    unobserve(this.observer, this.listenerConfig);
     this.observer = null;
     this.provisionListeners = [];
     this.isRegistered = false;

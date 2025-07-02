@@ -1,6 +1,6 @@
-<div id="demo-include-content">
+<main>
     <style>
-        #demo-include-content {
+        main {
             width: 100%;
             padding-top: 100vh;
             position: relative;
@@ -52,9 +52,6 @@
     <template id="foo-ref">
         <span>Selector ref, idle load, lazy unload</span>
     </template>
-    <include-content
-        template-ref="/src/components/include-content/demo-url-ref.html"
-        lazy-load
-        pre-fetch="idle">
+    <include-content template-ref="/src/components/include-content/demo-url-ref.html" lazy-load pre-fetch="idle">
     </include-content>
-</div>
+</main>

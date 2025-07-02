@@ -23,7 +23,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
-          json: () => ({ foo: "bar" }),
+          json: () => Promise.resolve({ foo: "bar" }),
         });
       }, 2);
     });
@@ -47,7 +47,7 @@ const fetchStubs = {
           blob: () => Promise.resolve(new Blob()),
           formData: () => Promise.resolve(new FormData()),
           arrayBuffer: () => Promise.resolve(new ArrayBuffer(8)),
-          json: () => ({ error: "bar" }),
+          json: () => Promise.resolve({ error: "bar" }),
         });
       }, 2);
     });
@@ -64,7 +64,7 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.success as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+    await waitForEvent(providerFetch, "provider-fetch-load", () => {
       providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(
@@ -99,7 +99,7 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.error as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
-    await waitForEvent(providerFetch, "provider-fetch-submit", () => {
+    await waitForEvent(providerFetch, "provider-fetch-load", () => {
       providerFetch.setAttribute("api-url", "/api/test");
     });
     expect(fetchSpy).toHaveBeenCalledWith(

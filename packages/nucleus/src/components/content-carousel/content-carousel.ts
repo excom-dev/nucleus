@@ -89,7 +89,7 @@ export const ContentCarousel = Nucleus<
       currentSlide?.removeAttribute("is-active");
       return [
         {
-          lastMove: isBack ? "back" : "next",
+          lastMove: isBack ? "back" : "forward",
           // manual navigation of carousel stops auto-play
           ...(isClick && e.currentTarget.autoPlay
             ? { autoPlayStopped: true }

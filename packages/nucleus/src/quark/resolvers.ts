@@ -1,15 +1,16 @@
 import {
-  appendToAttribute,
-  incrementNumberOfPaints,
   isPojo,
   objToAttrs,
+  Queue,
   replaceNonTemplateChildren,
 } from "../common";
+import { importDev } from "../common/dev";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
-import type { ContextField } from "./types";
+import type { ContextField, ExpressionResult } from "./types";
 import { resolveVariable } from "./variables";
+import { QuarkLogger } from "./utils";
 
 // token map
 // const T = {
@@ -72,13 +73,14 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
         )}} = this; return(${script})`
       ).bind(scope)();
     } catch (error) {
-      console.error(
-        "Quark: resolveExpression error",
+      QuarkLogger.error({
+        method: "resolveExpression",
+        message: "Could not resolve expression",
         element,
         script,
-        [error],
-        [scope]
-      );
+        error: [error],
+        scope: [scope],
+      });
     }
   };
   return scopedEval(vars, script);
@@ -181,42 +183,50 @@ export const FIELD_RESOLVERS = {
     heatmapDebug(args);
     return result;
   },
-  content: async (args: ContextField) => {
+  content: (args: ContextField) => {
     const { element, hash, value } = args;
     const elementInternal = getQuarkInternal(element);
-    let result = resolveExpression(args);
+    const result = resolveExpression(args);
     if (result) {
       if (typeof result === "object") {
-        try {
-          // set content field as true to avoid sync re-renders
-          elementInternal.setAttr(hash, "content", true);
-          result = await result;
-          // iterate() and dangerousHtml() will return type
-          // {type: "children" | "dangerous", value: Node[] | string, renderCb: () => void}
-          if (Array.isArray(result) || result?.type === "children") {
-            const nodeArray = Array.isArray(result) ? result : result.value;
-            schedulePaint(() => {
-              replaceNonTemplateChildren(element, nodeArray);
-              if (nodeArray.length) {
-                result?.renderCb?.();
-              }
+        // set content field as true to avoid sync re-renders
+        // setting it before any async operations, so multiple
+        // calls in parallel will still result in single render
+        elementInternal.setContentAttr(hash);
+        new Queue()
+          .settle(result)
+          .onResolved((state) => {
+            const res = state.value as ExpressionResult;
+            // iterate() and dangerousHtml() will return type
+            // {type: "nodes" | "dangerous", value: Node[] | string, renderCb: () => void}
+            if (Array.isArray(res) || res?.type === "nodes") {
+              const nodeArray = Array.isArray(res) ? res : res.value;
+              schedulePaint(() => {
+                replaceNonTemplateChildren(element, nodeArray);
+                if (nodeArray.length) {
+                  res?.after?.();
+                }
+              }, 0);
+            } else if (res?.type === "html") {
+              schedulePaint(() => {
+                element.innerHTML = res.value as string;
+                res?.after?.();
+              }, 0);
+            }
+          })
+          .onRejected((state) => {
+            QuarkLogger.error({
+              method: "content",
+              message: "Could not render content",
+              element,
+              expression: value,
+              value: [state.value],
             });
-          } else if (result?.type === "dangerous") {
-            schedulePaint(() => {
-              element.innerHTML = result.value as string;
-              result.renderCb();
-            });
-          }
-        } catch (error) {
-          console.error(
-            "Quark: could not resolve content field",
-            element,
-            value,
-            [error]
-          );
-        }
+          });
       } else {
-        element.textContent = result + "";
+        schedulePaint(() => {
+          element.textContent = result + "";
+        }, 0);
       }
     }
     heatmapDebug(args);
@@ -225,10 +235,12 @@ export const FIELD_RESOLVERS = {
 };
 
 function heatmapDebug({ element, hash, key, value, options }: ContextField) {
-  if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
-    if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
-      incrementNumberOfPaints(element);
+  importDev((m) => {
+    if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
+      if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
+        m.incrementNumberOfPaints(element);
+      }
+      m.appendToAttribute(element, "q-debug", `${key}=${value};`);
     }
-    appendToAttribute(element, "q-debug", `${key}=${value};`);
-  }
+  });
 }

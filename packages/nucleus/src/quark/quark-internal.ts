@@ -164,6 +164,10 @@ export class QuarkInternal {
       instance.attributes[name] = true;
     }
   }
+  setContentAttr(quarkHash: string) {
+    const instance = this.getInstance(quarkHash);
+    instance.attributes.content = true;
+  }
   getModule(quarkHash, moduleName = "dfault") {
     const instance = this.getInstance(quarkHash);
     return instance.modules[moduleName];

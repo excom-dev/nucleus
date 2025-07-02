@@ -2,27 +2,26 @@ import hashObject from "object-hash";
 import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
-import type { QuarkOptions } from "./types";
+import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 };
 
-const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
-  const newChild = templateHtml.cloneNode(true) as HTMLElement as TQuarkElement;
-  const elementInternal = getQuarkInternal(newChild);
+const setLoopData = (el, index, obj, newHash = hashObject(obj)) => {
+  const elementInternal = getQuarkInternal(el);
   elementInternal.setLoopIndex(index);
   elementInternal.setLoopItem(obj);
   elementInternal.setLoopHash(newHash);
-  return newChild;
+  return el;
 };
 
 // recursively traverse parent rules for variable
 // if no variableName is provided, return all variables of all parents
 const traverseParentRulesForVariable = (
   element: HTMLElement,
-  rule: Rule,
+  rule: Rule | undefined,
   variableName: string
 ): any => {
   if (!rule) return {};
@@ -38,7 +37,10 @@ const traverseParentRulesForVariable = (
       return traverseParentRulesForVariable(element, rule.parent, variableName);
     }
   }
-  console.error(`Variable ${variableName} not found`);
+  QuarkLogger.error({
+    method: "traverseParentRulesForVariable",
+    message: `Variable ${variableName} not found`,
+  });
 };
 
 export const resolveVariable = ({
@@ -62,127 +64,146 @@ export const resolveVariable = ({
     none: () => null,
     find: () => (arr: Record<string, any>[], pv: string, value: any) =>
       arr.find((a) => pathval(a, pv) === value),
-    item: () => {
+    item: (): unknown | undefined | null => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
         return getQuarkInternal(itemEl as HTMLElement).getLoopItem();
       }
     },
-    index: () => {
+    index: (): number | undefined => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
         return getQuarkInternal(itemEl as HTMLElement).getLoopIndex();
       }
     },
-    preventDefault: () => (e: Event) => e.preventDefault(),
-    stopPropagation: () => (e: Event) => e.stopPropagation(),
-    // @ts-ignore
-    data: () => (selector: string) => element.closest(selector)?.data,
+    preventDefault:
+      () =>
+      (e: Event): void =>
+        e.preventDefault(),
+    stopPropagation:
+      () =>
+      (e: Event): void =>
+        e.stopPropagation(),
+    data:
+      () =>
+      (selector: string): unknown | undefined | null =>
+        // @ts-ignore
+        element.closest(selector)?.data,
     // debugging
     log:
       () =>
-      (...values) => {
-        console.log("Quark log() -> ", ...values);
-        return values;
+      <A>(...args: A[]): A[] => {
+        console.log("Quark log() -> ", ...args);
+        return args;
       },
     debug:
       () =>
-      (...values) => {
-        values;
+      <A>(...args: A[]): A[] => {
+        args;
         debugger;
-        return values;
+        return args;
       },
-    dangerousHtml: () => (result: string) => {
-      if (isPrimitive(typeof result)) {
-        return {
-          type: "dangerous",
-          value: result as string,
-          renderCb: () => {
-            if (result.length) {
-              element.dispatchEvent(
-                new CustomEvent("element-rendered-children", {
-                  bubbles: true,
-                })
-              );
-            }
-          },
-        };
-      }
-    },
-    iterate: () => async (result) => {
-      // TODO fix template ref functionality
-      const templateRef = null;
-      const templateHtml = await resolveTemplateContent(
-        templateRef || ":scope > template",
-        templateRef ? undefined : element
-        // template needs cloning, otherwise it will be removed from the DOM
-      );
-      if (Array.isArray(result)) {
-        element.setAttribute("q-loop", "");
-        const existingChildren = getChildren(element).otherChildren;
-        if (result.length) {
-          QuarkLogger.info({
-            method: "iterate",
-            runId: options.runId,
-            result: [[result]],
-            options,
-          });
-          const newElements = [];
-          const returnChildren = result.map((obj, index) => {
-            const existingChild = existingChildren[index];
-            const existingInternal = getQuarkInternal(
-              existingChild as HTMLElement
-            );
-            const newHash = hashObject(obj);
-            const createNewChild = () =>
-              buildNewChild(templateHtml, index, obj, newHash);
-            if (existingChild) {
-              if (newHash !== existingInternal.getLoopHash()) {
-                const newChild = createNewChild();
-                newElements.push(newChild);
-                return newChild;
-              } else {
-                return existingChild;
-              }
-              // else do nothing, since object is the same
-            } else {
-              const newChild = createNewChild();
-              newElements.push(newChild);
-              return newChild;
-            }
-          });
+    dangerousHtml:
+      () =>
+      (result: string): ExpressionResult => {
+        if (isPrimitive(typeof result)) {
           return {
-            type: "children",
-            value: returnChildren as Node[],
-            renderCb: () => {
-              if (result.length === newElements.length) {
-                // if all items changed, emit render event on parent
+            type: "html",
+            value: result as string,
+            after: () => {
+              if (result.length) {
                 element.dispatchEvent(
                   new CustomEvent("element-rendered-children", {
                     bubbles: true,
                   })
                 );
-              } else {
-                // else if not all items changed, emit render event on each changed item
-                newElements.forEach((el) => {
-                  el.dispatchEvent(
-                    new CustomEvent("element-rendered-self", {
-                      bubbles: true,
-                    })
-                  );
-                });
               }
             },
           };
-        } else {
-          // remove all children except template
-          return {
-            type: "children",
-            value: [],
-          };
         }
-      }
-    },
+      },
+    iterate:
+      () =>
+      async (result): Promise<ExpressionResult> => {
+        // TODO fix template ref functionality
+        const templateRef = null;
+        const templateHtml = await resolveTemplateContent(
+          templateRef || ":scope > template",
+          templateRef ? undefined : element
+          // template needs cloning, otherwise it will be removed from the DOM
+        );
+        if (Array.isArray(result)) {
+          element.setAttribute("q-loop", "");
+          const existingChildren = getChildren(element).otherChildren;
+          if (result.length) {
+            QuarkLogger.info({
+              method: "iterate",
+              runId: options.runId,
+              result: [[result]],
+              options,
+            });
+            const changedElements: Node[] = [];
+            const returnChildren = result.map((obj, index) => {
+              const newHash = hashObject(obj);
+              const createNewChild = () =>
+                setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
+              const existingChild = existingChildren.find((el) => {
+                // TODO account for scenario where data matches multiple elements
+                const existingInternal = getQuarkInternal(el as HTMLElement);
+                return newHash === existingInternal.getLoopHash();
+              });
+              if (existingChild) {
+                if (
+                  index !==
+                  getQuarkInternal(existingChild as HTMLElement).getLoopIndex()
+                ) {
+                  // if data matches existing element, but was re-ordered, update index
+                  changedElements.push(existingChild);
+                  return setLoopData(existingChild, index, obj, newHash);
+                } else {
+                  // if data matches existing element, preserve element
+                  changedElements.push(existingChild);
+                  return existingChild;
+                }
+              } else {
+                const newChild = createNewChild();
+                changedElements.push(newChild);
+                // if data does not match existing element, create new element
+                return newChild;
+              }
+            });
+            return {
+              type: "nodes",
+              value: returnChildren as Node[],
+              after: () => {
+                if (result.length === changedElements.length) {
+                  // if all items changed, emit render event on parent
+                  element.dispatchEvent(
+                    new CustomEvent("element-rendered-children", {
+                      bubbles: true,
+                    })
+                  );
+                } else {
+                  // else if not all items changed, emit render event on each changed item
+                  changedElements.forEach((el) => {
+                    el.dispatchEvent(
+                      new CustomEvent("element-rendered-self", {
+                        bubbles: true,
+                      })
+                    );
+                  });
+                }
+              },
+            };
+          } else {
+            // remove all children except template
+            return {
+              type: "nodes",
+              value: [],
+            };
+          }
+        }
+      },
   };
   if (typeof variable === "string") {
     if (variable in customVars) {

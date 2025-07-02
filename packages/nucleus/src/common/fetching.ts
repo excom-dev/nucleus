@@ -1,0 +1,62 @@
+import { buildContent, selectTemplate } from "./dom";
+import { CommonLogger } from "./logger";
+import { pathJoin } from "./utils";
+
+const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
+
+export const fetchTemplate = async (
+  templateRef: string,
+  options: { reqInit?: RequestInit } = {}
+) => {
+  const html = await fetch(templateRef, options?.reqInit || {}).then((res) =>
+    res.text()
+  );
+  const template = document.createElement("template");
+  template.innerHTML = html;
+  const content = template.content;
+  return content;
+};
+
+export const resolveTemplateContent = async (
+  templateRef: string,
+  scope: Node | Document = document,
+  options?: {
+    skipCloning?: boolean;
+    bypassCache?: boolean;
+    reqInit: RequestInit;
+  }
+) => {
+  let templateContent: DocumentFragment | null;
+  if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
+    // if templateRef is a URL
+    if (!options?.bypassCache) {
+      if (!TEMPLATES[templateRef]) {
+        // cache promise
+        TEMPLATES[templateRef] = fetchTemplate(templateRef, {
+          reqInit: options?.reqInit,
+        });
+      }
+      templateContent = await TEMPLATES[templateRef];
+    } else {
+      templateContent = await fetchTemplate(templateRef, {
+        reqInit: options?.reqInit,
+      });
+    }
+  } else {
+    // else select from DOM
+    const _scope = scope as Element;
+    if (!_scope.querySelector) {
+      throw new Error(
+        "resolveTemplateContent requires a scope with querySelector"
+      );
+    }
+    templateContent = selectTemplate(templateRef, _scope);
+  }
+  if (!templateContent) {
+    throw new Error(`Template not found: ${templateRef}`);
+  }
+  return buildContent(templateContent, options);
+};
+
+export const resolveModuleReference = async (ref: string) =>
+  await import(pathJoin([window.location.origin, ref]));

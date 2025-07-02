@@ -3,7 +3,7 @@ import type NucleusElement from "./nucleus-element";
 export const InstructionMethods = {
   resolvePromise: function (queueName: string, value?: any) {
     const queue = (this as NucleusElement)._n_.queueManager.getQueue(queueName);
-    if (queue) {
+    if (queue?.state?.status !== "pending") {
       queue.resolve(value);
     }
   },
@@ -14,7 +14,7 @@ export const InstructionMethods = {
   },
   rejectPromise: function (queueName: string, value?: any) {
     const queue = (this as NucleusElement)._n_.queueManager.getQueue(queueName);
-    if (queue) {
+    if (queue?.state?.status !== "pending") {
       queue.reject(value);
     }
   },
@@ -25,7 +25,7 @@ export const InstructionMethods = {
   },
   cancelPromise: function (queueName: string, value?: any) {
     const queue = (this as NucleusElement)._n_.queueManager.getQueue(queueName);
-    if (queue) {
+    if (queue?.state?.status !== "pending") {
       queue.cancel(value);
     }
   },

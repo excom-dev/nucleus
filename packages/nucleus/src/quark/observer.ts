@@ -1,13 +1,14 @@
+import type { QuarkListenerConfig } from "./rule";
 type CB = (arg: { element: HTMLElement; attribute: string }) => any;
 
 export const observe = (
   host: HTMLElement,
   attributeFilter: string[],
   cb: CB,
-  handlerMap: Record<string, EventListener>
+  listenerConfig: QuarkListenerConfig
 ) => {
-  Object.entries(handlerMap).forEach(([event, handler]) => {
-    host.getRootNode().addEventListener(event, handler);
+  listenerConfig.forEach(([element, eventName, listener]) => {
+    element.addEventListener(eventName, listener);
   });
   const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
     mutationRecords.forEach((record) => {
@@ -31,12 +32,11 @@ export const observe = (
 };
 
 export const unobserve = (
-  host: HTMLElement,
-  observer: MutationObserver,
-  handlerMap: Record<string, EventListener>
+  observer: MutationObserver | null,
+  listenerConfig: QuarkListenerConfig
 ) => {
-  Object.entries(handlerMap).forEach(([event, handler]) => {
-    host.getRootNode().removeEventListener(event, handler);
+  listenerConfig.forEach(([element, eventName, listener]) => {
+    element.removeEventListener(eventName, listener);
   });
-  observer.disconnect();
+  observer?.disconnect?.();
 };
