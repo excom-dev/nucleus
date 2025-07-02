@@ -51,8 +51,7 @@ export const replaceNonTemplateChildren = (
   let didChangeChildren = false;
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
-      // have to call getChildren every iteration since the order is
-      // being actively rearranged
+      // have to call getChildren every iteration since children are being mutated in each iteration
       const { otherChildren } = getChildren(element);
       const oldChild = otherChildren[index];
       if (oldChild) {
@@ -61,21 +60,28 @@ export const replaceNonTemplateChildren = (
             newChild.parentElement === element &&
             newChild instanceof HTMLElement
           ) {
+            // if new child is already a sibling of old child, swap it in (placeholder div required to temporarily preserve integrity of childlist)
             newChild.replaceWith(document.createElement("div"));
+            oldChild.replaceWith(newChild);
+            didChangeChildren = true;
+          } else {
+            // otherwise, replace old child with new child
+            oldChild.replaceWith(newChild);
+            didChangeChildren = true;
           }
-          oldChild.replaceWith(newChild);
-          didChangeChildren = true;
+        } else {
+          // if new child is same as old child, do nothing
         }
-        // if new child is same as old child, do nothing
       } else {
+        // if no old child, append new child
         element.appendChild(newChild);
         didChangeChildren = true;
       }
     });
     const { otherChildren } = getChildren(element);
     if (newChildren.length < otherChildren.length) {
-      // remove remaining old children
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
+        // if no new child, but old child exists, remove old child
         oldChild.remove();
         didChangeChildren = true;
       });

@@ -9,13 +9,12 @@ const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 };
 
-const buildNewChild = (templateHtml, index, obj, newHash = hashObject(obj)) => {
-  const newChild = templateHtml.cloneNode(true) as HTMLElement as TQuarkElement;
-  const elementInternal = getQuarkInternal(newChild);
+const setLoopData = (el, index, obj, newHash = hashObject(obj)) => {
+  const elementInternal = getQuarkInternal(el);
   elementInternal.setLoopIndex(index);
   elementInternal.setLoopItem(obj);
   elementInternal.setLoopHash(newHash);
-  return newChild;
+  return el;
 };
 
 // recursively traverse parent rules for variable
@@ -143,27 +142,33 @@ export const resolveVariable = ({
               result: [[result]],
               options,
             });
-            const newElements: Node[] = [];
+            const changedElements: Node[] = [];
             const returnChildren = result.map((obj, index) => {
-              const existingChild = existingChildren[index];
-              const existingInternal = getQuarkInternal(
-                existingChild as HTMLElement
-              );
               const newHash = hashObject(obj);
               const createNewChild = () =>
-                buildNewChild(templateHtml, index, obj, newHash);
+                setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
+              const existingChild = existingChildren.find((el) => {
+                // TODO account for scenario where data matches multiple elements
+                const existingInternal = getQuarkInternal(el as HTMLElement);
+                return newHash === existingInternal.getLoopHash();
+              });
               if (existingChild) {
-                if (newHash !== existingInternal.getLoopHash()) {
-                  const newChild = createNewChild();
-                  newElements.push(newChild);
-                  return newChild;
+                if (
+                  index !==
+                  getQuarkInternal(existingChild as HTMLElement).getLoopIndex()
+                ) {
+                  // if data matches existing element, but was re-ordered, update index
+                  changedElements.push(existingChild);
+                  return setLoopData(existingChild, index, obj, newHash);
                 } else {
+                  // if data matches existing element, preserve element
+                  changedElements.push(existingChild);
                   return existingChild;
                 }
-                // else do nothing, since object is the same
               } else {
                 const newChild = createNewChild();
-                newElements.push(newChild);
+                changedElements.push(newChild);
+                // if data does not match existing element, create new element
                 return newChild;
               }
             });
@@ -171,7 +176,7 @@ export const resolveVariable = ({
               type: "nodes",
               value: returnChildren as Node[],
               after: () => {
-                if (result.length === newElements.length) {
+                if (result.length === changedElements.length) {
                   // if all items changed, emit render event on parent
                   element.dispatchEvent(
                     new CustomEvent("element-rendered-children", {
@@ -180,7 +185,7 @@ export const resolveVariable = ({
                   );
                 } else {
                   // else if not all items changed, emit render event on each changed item
-                  newElements.forEach((el) => {
+                  changedElements.forEach((el) => {
                     el.dispatchEvent(
                       new CustomEvent("element-rendered-self", {
                         bubbles: true,

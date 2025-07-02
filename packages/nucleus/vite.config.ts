@@ -5,7 +5,7 @@ import postcssMixins from "postcss-mixins";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  ...(mode !== "production" && { assetsInclude: ["**/*.html"] }),
+
   css: {
     postcss: {
       plugins: [postcssMixins],

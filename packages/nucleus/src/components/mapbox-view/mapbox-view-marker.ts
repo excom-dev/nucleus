@@ -13,6 +13,7 @@ const CONFIG = {
   props: {
     mapRef: "string",
     mapElement: "element",
+    mapInstance: "object",
     markerInstance: "object",
     markerElement: "element",
     pinTag: "string",
@@ -33,6 +34,8 @@ const CONFIG = {
     panToMarker: "effector",
     handleMarkerClick: "effector",
     blurOnMapClick: "boolean",
+    setMapElement: "effector",
+    setMapAndMarker: "effector",
   },
 } as const;
 type TMapboxgl = typeof mapboxgl;
@@ -93,53 +96,57 @@ MapboxViewMarker.onConstructed((el) => ({
     }
     return [{ panToMarker: [] }, { emit: ["mapbox-view-marker-interacted"] }];
   },
-}))
-  .onConnected((el) => {
-    const mapElement = selectRef(
-      el,
-      el.mapRef || "mapbox-view"
-    ) as HTMLMapboxViewElement;
-    if (mapElement) {
-      return {
-        mapElement,
-      };
-    }
-  })
-  .onDisconnected(({ markerInstance }) => {
-    if (markerInstance) {
-      markerInstance.remove();
-    }
-  })
-  .onPropSet("mapRef", (el) => {
+  setMapElement: () => {
     if (!el.mapElement) {
-      const mapElement = selectRef(el, el.mapRef) as HTMLMapboxViewElement;
+      const mapElement = selectRef(
+        el,
+        el.mapRef || "mapbox-view"
+      ) as HTMLMapboxViewElement;
       if (mapElement) {
+        setTimeout(
+          () => queueTask(mapElement.mapInstance, el.setMapAndMarker),
+          0
+        );
         return {
           mapElement,
         };
       }
     }
-  })
-  .onPropSet(["mapElement", "pinCoords"], (el) => {
-    const coords = parseCoordsFromTokens(el.pinCoords);
-    if (el.mapElement && coords && !el.markerInstance) {
-      const { mapBox, mapInstance } = el.mapElement;
-      const markerInstance = new mapBox.Marker(markerOpts(el)).setLngLat(
-        coords
-      );
-      queueTask(mapInstance, (m) => markerInstance.addTo(m));
-      return {
-        markerInstance,
-        markerElement: markerInstance.getElement(),
-      };
+  },
+  setMapAndMarker: (mapInstance: HTMLMapboxViewElement["mapInstance"]) => ({
+    mapInstance,
+    markerInstance: new mapboxgl.Marker(markerOpts(el)),
+  }),
+}))
+  .onConnected(() => ({
+    setMapElement: [],
+  }))
+  .onPropSet("mapRef", () => ({
+    setMapElement: [],
+  }))
+  .onDisconnected(({ markerInstance }) => {
+    if (markerInstance) {
+      markerInstance.remove();
     }
+    return {
+      mapElement: null,
+      mapInstance: null,
+      markerInstance: null,
+      markerElement: null,
+    };
   })
   .onPropSet(
     ["pinCoords", "markerInstance"],
-    ({ pinCoords, markerInstance }) => {
+    ({ pinCoords, markerInstance, mapInstance, markerElement }) => {
       const coords = parseCoordsFromTokens(pinCoords);
       if (markerInstance && coords) {
         markerInstance.setLngLat(coords);
+        markerInstance.addTo(mapInstance);
+        return (
+          !markerElement && {
+            markerElement: markerInstance.getElement(),
+          }
+        );
       }
     }
   )

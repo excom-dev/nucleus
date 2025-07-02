@@ -19,7 +19,6 @@ const CONFIG = {
   },
   props: {
     containerElement: "element",
-    mapBox: "object",
     mapInstance: "object",
     accessToken: "string",
     mapStyle: "string",
@@ -57,7 +56,6 @@ const CONFIG = {
 } as const;
 export const MapboxView = Nucleus<
   {
-    mapBox: TMapboxgl | null;
     mapInstance: MapInstance | null;
   },
   typeof CONFIG
@@ -167,8 +165,7 @@ MapboxView.onConstructed((el) => ({
   }),
   calcIsMoved: (override: boolean) => ({
     isMoved: override ?? checkMapMoved(el),
-  }),
-  mapBox: mapboxgl,
+  })
 }))
   .onConnected(() => {
     const style = createElement("style", { textContent: css });

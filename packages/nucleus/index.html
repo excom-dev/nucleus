@@ -44,7 +44,7 @@
         content: item;
       }
     }
-    main {
+    #dynamic-demos {
       content: iterate(getFileEntries());
       spa-route {
         route-href: "/" + item[0];
@@ -136,13 +136,13 @@
     <spa-route route-href="/route-test" match-nested>
       <template>Also visible</template>
     </spa-route>
-    <main>
+    <div id="dynamic-demos">
       <template>
         <spa-route>
           <template></template>
         </spa-route>
       </template>
-    </main>
+    </div>
   </spa-manager>
 </body>
 
