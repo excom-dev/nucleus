@@ -73,7 +73,10 @@ export default class NucleusInternal {
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   queueManager = new QueueManager();
-  debug: { instructions: { getTrace: () => string; instruction: Obj }[] } = { instructions: [] };
+  isLocked: boolean;
+  debug: { instructions: { getTrace: () => string; instruction: Obj }[] } = {
+    instructions: [],
+  };
 
   /* --- PUBLIC: STATIC ELEMENT DEFINITION --- */
   static define(
@@ -386,6 +389,7 @@ export default class NucleusInternal {
     this.element = element;
     this.subClass = this.constructor as unknown as typeof NucleusInternal;
     this.initializeQueues();
+    // this.unlock(true);
   }
   constructedCallback() {
     this.defineProps();
@@ -400,44 +404,38 @@ export default class NucleusInternal {
     this.subClass.constructedCallbacks.forEach((handler) => {
       handler.call(this.element);
     });
-    if (this.element.isConnected) {
-      /* 
-        There are two Scenarios of construction/connection:
-         1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
-            This condition will be met.
-         2. Element is constructed with createElement(), then immediately synchronously connected
-            This condition will not be met.
-         In the Scenario 1, we can resolve the isConnected queue immediately (e.g. this block).
-         In the Scenario 2, we need to wait for the connectedCallback below to resolve it.
-         It <em>CAN</em> be done only in connectedCallback, but since the resolution of this queue
-         will result in many elements setting attributes on themselves, there would be a performance
-         hit with attribute mutation observers (like Quark) in Scenario 2...
-         MOs will only be triggered in Scenario 2 if this queue is only resolved in connectedCallback.
-         MOs will not be triggered at all in Scenario 1, regardless of where this is resolved synchronously.
-      */
-      // this.connectedCallback();
-    }
+    /* 
+      There are two Scenarios of construction/connection:
+       1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
+          This condition will be met.
+       2. Element is constructed with createElement(), then immediately synchronously connected
+          This condition will not be met.
+       In the Scenario 1, we can resolve the isConnected queue immediately (e.g. this block).
+       In the Scenario 2, we need to wait for the connectedCallback below to resolve it.
+       It <em>CAN</em> be done only in connectedCallback, but since the resolution of this queue
+       will result in many elements setting attributes on themselves, there would be a performance
+       hit with attribute mutation observers (like Quark) in Scenario 2...
+       MOs will only be triggered in Scenario 2 if this queue is only resolved in connectedCallback.
+       MOs will not be triggered at all in Scenario 1, regardless of where this is resolved synchronously.
+       // this.connectedCallback();
+    */
   }
   connectedCallback() {
-    this.queueManager
-      .getQueue("connectedCallback")
-      .onPending(() => {
-        // If reconnecting
-        if (this.element.didOnConnected) {
-          this.reconnectListeners();
-        } else {
-          this.setConfiguredRenderRoot();
-          this.connectListeners();
-        }
-        this.subClass.connectedCallbacks.forEach((handler) =>
-          handler.call(this.element)
-        );
-        this.element.didOnConnected = true;
-        // Be aware that this queue is not in lockstep with didOnConnected, since
-        // didOnConnected will stay true even if the element is disconnected
-        // By contrast, this queue will be reset in disconnectedCallback.
-      })
-      .resolve();
+    // If reconnecting
+    if (this.element.didOnConnected) {
+      this.reconnectListeners();
+    } else {
+      this.setConfiguredRenderRoot();
+      this.connectListeners();
+    }
+    this.subClass.connectedCallbacks.forEach((handler) =>
+      handler.call(this.element)
+    );
+    this.element.isMounted = true;
+    this.element.didOnConnected = true;
+    // Be aware that this queue is not in lockstep with didOnConnected, since
+    // didOnConnected will stay true even if the element is disconnected
+    // By contrast, this queue will be reset in disconnectedCallback.
   }
   adoptedCallback() {
     this.subClass.adoptedCallbacks.forEach((handler) =>
@@ -451,7 +449,7 @@ export default class NucleusInternal {
     );
     this.disconnectListeners();
     this.element.didOnDisconnected = true;
-    this.queueManager.deleteQueue("connectedCallback");
+    this.element.isMounted = false;
   }
   attributeChangedCallback(
     name: string,
@@ -466,7 +464,7 @@ export default class NucleusInternal {
       const propName = propConfig.prop;
       if (parsedOldVal !== parsedNewVal) {
         this.props[propName] = parsedNewVal;
-        this.triggerPropCbs(propName, parsedOldVal, parsedNewVal, propConfig);
+        this.notify(propName, parsedOldVal, parsedNewVal, propConfig);
       }
     }
   }
@@ -594,7 +592,7 @@ export default class NucleusInternal {
           } else {
             this.props[name] = value;
           }
-          this.triggerPropCbs?.(name, oldVal, value, propConfig);
+          this.notify?.(name, oldVal, value, propConfig);
         }
       }
     }
@@ -690,7 +688,19 @@ export default class NucleusInternal {
       }
     }
   }
-  private triggerPropCbs(
+  // lock() {
+  //   if (!this.isLocked) {
+  //     this.isLocked = true;
+  //     this.queueManager.getQueue("isLocked").reset();
+  //   }
+  // }
+  // unlock(override: boolean = false) {
+  //   if (this.isLocked || override) {
+  //     this.isLocked = false;
+  //     this.queueManager.getQueue("isLocked").resolve();
+  //   }
+  // }
+  private notify(
     name: string,
     oldValue: unknown,
     newValue: unknown,
@@ -712,21 +722,33 @@ export default class NucleusInternal {
           changeData.name
         ),
       ].forEach((handler) => {
-        handler.call(this.element, changeData);
+          handler.call(this.element, changeData);
       });
     };
-    /*
-      If prop is configured with eagerHandlers, trigger prop handlers
-      immediately after construction, prior to element connection.
-      If not, check if element is connected and run sync. If not,
-      queue handlers to run after connection (and .onConnected()).
-    */
-    if (propConfig.eagerHandlers) {
+    // const triggerHandlers = () => {
+    //   this.queueManager.getQueue("isLocked").onceResolved(() => {
+    //     _triggerHandlers();
+    //   });
+    // };
+    if (name === "isMounted") {
+      if (newValue) {
+        this.queueManager.getQueue("isMounted").resolve();
+      } else {
+        this.queueManager.deleteQueue("isMounted");
+      }
       triggerHandlers();
     } else {
-      this.queueManager
-        .getQueue("connectedCallback")
-        .onceResolved(triggerHandlers);
+      /*
+        If prop is configured with eagerHandlers, trigger prop handlers
+        immediately after construction, prior to element connection.
+        If not, check if element is connected and run sync. If not,
+        queue handlers to run after connection (and .onConnected()).
+      */
+      if (propConfig.eagerHandlers) {
+        triggerHandlers();
+      } else {
+        this.queueManager.getQueue("isMounted").onceResolved(triggerHandlers);
+      }
     }
   }
 }

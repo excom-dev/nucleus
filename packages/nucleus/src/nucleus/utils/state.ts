@@ -1,4 +1,11 @@
-import { isPojo, CommonLogger, tc, wait, toArray, execWhenReady } from "../../common";
+import {
+  isPojo,
+  CommonLogger,
+  tc,
+  wait,
+  toArray,
+  execWhenReady,
+} from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { InstructionMethods } from "../instruction-methods";
@@ -277,7 +284,6 @@ export const processStateMutation = <El extends NucleusElement>(
       // fire events last, indicating that everything is done
       instructions.events.fire.forEach((fn) => fn());
     };
-
     runInstructions();
   }
   return returnValue;

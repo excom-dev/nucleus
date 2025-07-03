@@ -1,6 +1,5 @@
 import { Effector } from "./state.types";
 import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
-import type NucleusElement from "../nucleus-element";
 import type NucleusInternal from "../nucleus-internal";
 
 export interface NativeNElement extends HTMLElement {
@@ -13,7 +12,6 @@ export interface NativeNElement extends HTMLElement {
     broadcastListeners: NucleusInternal["broadcastListeners"];
     disconnectedBroadcastListeners: NucleusInternal["disconnectedBroadcastListeners"];
   };
-  didOnConnected?: NucleusElement["didOnConnected"];
 }
 
 export type NEvent<
@@ -181,6 +179,7 @@ export type DefaultProps = {
   didOnDisconnected: boolean;
 };
 export type DefaultPropName =
+  | "isMounted"
   | "didOnConnected"
   | "didOnAdopted"
   | "didOnDisconnected"
