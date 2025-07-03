@@ -162,7 +162,8 @@ export const resolveVariable = ({
                   return setLoopData(existingChild, index, obj, newHash);
                 } else {
                   // if data matches existing element, preserve element
-                  changedElements.push(existingChild);
+                  // HERE
+                  // changedElements.push(existingChild);
                   return existingChild;
                 }
               } else {
