@@ -1,5 +1,10 @@
 import hashObject from "object-hash";
-import { getChildren, isPrimitive, resolveTemplateContent } from "../common";
+import {
+  getChildren,
+  isPojo,
+  isPrimitive,
+  resolveTemplateContent,
+} from "../common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { ExpressionResult, QuarkOptions } from "./types";
@@ -124,26 +129,29 @@ export const resolveVariable = ({
       },
     iterate:
       () =>
-      async (result): Promise<ExpressionResult> => {
-        // TODO fix template ref functionality
-        const templateRef = null;
+      async (result, templateRef): Promise<ExpressionResult> => {
         const templateHtml = await resolveTemplateContent(
           templateRef || ":scope > template",
           templateRef ? undefined : element
           // template needs cloning, otherwise it will be removed from the DOM
         );
-        if (Array.isArray(result)) {
+        const isArray = Array.isArray(result);
+        const isObject = !isArray && isPojo(result);
+        if (isArray || isObject) {
           element.setAttribute("q-loop", "");
           const existingChildren = getChildren(element).otherChildren;
-          if (result.length) {
+          const entriesResult = isArray
+            ? result.map((item, index) => [index, item])
+            : Object.entries(result);
+          if (entriesResult.length) {
             QuarkLogger.info({
               method: "iterate",
               runId: options.runId,
-              result: [[result]],
+              result: [[entriesResult]],
               options,
             });
             const changedElements: Node[] = [];
-            const returnChildren = result.map((obj, index) => {
+            const returnChildren = entriesResult.map(([index, obj]) => {
               const newHash = hashObject(obj);
               const createNewChild = () =>
                 setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
@@ -163,7 +171,7 @@ export const resolveVariable = ({
                 } else {
                   // if data matches existing element, preserve element
                   // HERE
-                  // changedElements.push(existingChild);
+                  changedElements.push(existingChild);
                   return existingChild;
                 }
               } else {
@@ -177,7 +185,7 @@ export const resolveVariable = ({
               type: "nodes",
               value: returnChildren as Node[],
               after: () => {
-                if (result.length === changedElements.length) {
+                if (entriesResult.length === changedElements.length) {
                   // if all items changed, emit render event on parent
                   element.dispatchEvent(
                     new CustomEvent("element-rendered-children", {
