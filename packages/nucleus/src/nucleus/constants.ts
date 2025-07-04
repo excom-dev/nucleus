@@ -13,6 +13,11 @@ export const IGNORED_STATE_VALUES = [null, ...IGNORED_PROP_VALUES];
 export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
 
 export const DEFAULT_PROPS: DefaultPropsConfig = {
+  isMounted: {
+    type: "boolean",
+    notify: false,
+    attr: false,
+  },
   didOnConnected: {
     type: "boolean",
     notify: false,

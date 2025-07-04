@@ -14,11 +14,9 @@ export const SpaRoute = RenderContentBase.extend({
     data: "object",
     routeParams: "object",
     routeChanged: "effector",
-    router: "object",
   },
 })
   .onConstructed((element) => ({
-    router,
     getRef: () => ({
       returns: bindParamsToString(
         element.templateRef || "",

@@ -4,6 +4,7 @@ export default class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
+  isMounted: boolean;
   didOnConnected: boolean;
   didOnAdopted: boolean;
   didOnDisconnected: boolean;
