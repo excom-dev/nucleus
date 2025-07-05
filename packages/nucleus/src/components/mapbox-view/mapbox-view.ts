@@ -165,7 +165,7 @@ MapboxView.onConstructed((el) => ({
   }),
   calcIsMoved: (override: boolean) => ({
     isMoved: override ?? checkMapMoved(el),
-  })
+  }),
 }))
   .onConnected(() => {
     const style = createElement("style", { textContent: css });
@@ -288,10 +288,8 @@ MapboxView.onConstructed((el) => ({
       }
     }
   )
-  .onPropSet("droppedPin", (_, { oldValue }) => {
-    if (oldValue) {
-      oldValue.remove();
-    }
+  .onPropSet("droppedPin", (_, previous) => {
+    previous.droppedPin?.remove();
   })
   .onPropChanged("activeZoom", (el) => {
     queueTask(el.mapInstance, (m) => {

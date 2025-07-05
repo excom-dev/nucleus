@@ -4,7 +4,7 @@ const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
 export const ServiceWorker = Nucleus({
   tag: "service-worker",
-  reflectDefaultProps: ['didOnConnected'],
+  reflectDefaultProps: ["didOnConnected"],
   props: {
     isSupported: "boolean",
     isReady: "boolean",
@@ -31,12 +31,12 @@ export const ServiceWorker = Nucleus({
       };
     }
   })
-  .onPropChanged("relayEvents", (el, { oldValue }) => {
+  .onPropChanged("relayEvents", (el, previous) => {
     if (navigator.serviceWorker) {
       const { relayEvents, messageCallback } = el;
-      if (oldValue?.length) {
+      if (previous?.relayEvents) {
         // clear old events
-        oldValue.forEach((eventName) =>
+        previous.relayEvents.forEach((eventName) =>
           navigator.serviceWorker.removeEventListener(
             eventName,
             messageCallback

@@ -54,7 +54,7 @@ export const QuarkSheet = Nucleus({
     { moduleObject: newValue },
   ])
   /* If any promise is set, change states to loading */
-  .onPropSet(["srcPromise", "modulePromise"], (_, c) => ({
+  .onPropSet(["srcPromise", "modulePromise"], (_) => ({
     isLoading: true,
     isSuccess: false,
     isError: false,

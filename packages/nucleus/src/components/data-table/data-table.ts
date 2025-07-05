@@ -69,8 +69,8 @@ export const DataTable = Nucleus({
       emit: ["data-table-sort"],
     };
   })
-  .onPropChanged("activeDataTh", (_, { oldValue }) => {
-    oldValue?.removeAttribute("sort-by");
+  .onPropChanged("activeDataTh", (_, previous) => {
+    previous?.activeDataTh?.removeAttribute("sort-by");
   })
   .onEventDefault("data-table-sort", (e) => {
     const { activeDataTh, dataTbody } = e.target;

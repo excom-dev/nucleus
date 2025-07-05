@@ -46,10 +46,10 @@ ListenerElementBase.onConstructed((element) => ({
         addListener: ["click", handleEvent],
       }
   )
-  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, { oldValue }) => [
+  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, previous) => [
     {
-      removeListeners: oldValue?.length
-        ? oldValue.map((k) => [k, handleEvent])
+      removeListeners: previous?.triggerOn?.length
+        ? previous.triggerOn.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
     {

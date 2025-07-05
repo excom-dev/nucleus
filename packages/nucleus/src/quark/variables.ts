@@ -171,7 +171,7 @@ export const resolveVariable = ({
                 } else {
                   // if data matches existing element, preserve element
                   // HERE
-                  changedElements.push(existingChild);
+                  // changedElements.push(existingChild);
                   return existingChild;
                 }
               } else {

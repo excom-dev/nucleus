@@ -43,15 +43,15 @@ export const ContentCarousel = Nucleus<
     "autoPlay",
     (
       { autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped },
-      { oldValue }
+      previous
     ) => {
-      if (oldValue && autoPlayInterval) {
+      if (previous.autoPlay && autoPlayInterval) {
         clearInterval(autoPlayInterval);
       }
       return {
         autoPlayInterval:
           autoPlay && !autoPlayStopped
-            ? setInterval(intervalCallback, autoPlay * 1000)
+            ? (setInterval(intervalCallback, autoPlay * 1000) as any as number)
             : null,
       };
     }

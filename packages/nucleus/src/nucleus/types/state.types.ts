@@ -100,3 +100,14 @@ export type Effector<
 > = T extends (...args: any) => infer X
   ? (...args: Args) => DetermineReturnType<X, ExpectedState>
   : never;
+
+
+export interface EffectorOptions<
+  PreV = (...args: any) => boolean,
+  PostV = (...args: any) => boolean
+> {
+  processAfterSyncHandlers?: boolean;
+  omitElementArg?: boolean;
+  preValidator?: PreV;
+  postValidator?: PostV;
+}

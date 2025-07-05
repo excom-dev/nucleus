@@ -53,20 +53,6 @@ describe("utils", () => {
     const el2 = document.createElement("c-e");
     expect(utils.isBuiltInElement(el2)).to.be.false;
   });
-  it("getLifecycleHandlers", () => {
-    const mockEl = { eventDefaultCallbacks: [() => {}] };
-    const result = utils.getLifecycleHandlers(
-      mockEl,
-      "eventDefaultCallbacks"
-    );
-    expect(result).to.equal(mockEl.eventDefaultCallbacks);
-  });
-
-  it("cloneCbStruct", () => {
-    const mockStruct = { a: [() => {}] };
-    const result = utils.cloneCbStruct(mockStruct);
-    expect(result).to.deep.equal(mockStruct);
-  });
 
   it("effector", async () => {
     const div = document.createElement("div");

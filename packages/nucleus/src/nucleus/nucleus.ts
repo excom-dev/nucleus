@@ -19,6 +19,7 @@ import type {
   DefaultProps,
   AnyFunction,
   BuiltPropConfig,
+  PropEffectedData,
 } from "./types";
 
 interface DefaultCustomTypes {}
@@ -104,7 +105,7 @@ export const Nucleus = <
         Name extends PropEnum
           ? GuaranteedField<CustomElement, Name>
           : CustomElement,
-        PropChangedData
+        Partial<PropsWithoutEffectors>
       ],
       RS
     >
@@ -114,14 +115,14 @@ export const Nucleus = <
     fn: Effector<
       [
         Name extends PropEnum ? NullField<CustomElement, Name> : CustomElement,
-        PropChangedData
+        Partial<PropsWithoutEffectors>
       ],
       RS
     >
   ) => NLifecycleReturn;
-  type OnPropChanged = (
+  type OnEffect = (
     names: OneOrManyPropEnums,
-    fn: Effector<[CustomElement, PropChangedData], RS>
+    fn: Effector<[CustomElement, Partial<PropsWithoutEffectors>], RS>
   ) => NLifecycleReturn;
   type OnListener<Args extends any[]> = (
     names: string | string[],
@@ -161,8 +162,10 @@ export const Nucleus = <
     static offPropSet: OffProp;
     static onPropUnset: OnPropUnset;
     static offPropUnset: OffProp;
-    static onPropChanged: OnPropChanged;
+    static onPropChanged: OnEffect;
     static offPropChanged: OffProp;
+    static onEffect: OnEffect;
+    static offEffect: OffProp;
     static onPromiseResolved: OnPropSet;
     static offPromiseResolved: OffProp;
     static onPromiseRejected: OnPropSet;

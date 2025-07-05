@@ -152,12 +152,12 @@ MapboxViewMarker.onConstructed((el) => ({
   )
   .onPropChanged(
     ["markerInstance", "pinClass"],
-    ({ markerInstance, pinClass }, { name, oldValue }) => {
+    ({ markerInstance, pinClass }, previous) => {
       if (markerInstance) {
-        if (name === "pinClass") {
-          oldValue
-            ?.split(" ")
-            ?.forEach((c) => markerInstance.removeClassName(c));
+        if (previous?.pinClass) {
+          previous.pinClass
+            .split(" ")
+            .forEach((c) => markerInstance.removeClassName(c));
         }
         pinClass?.split(" ")?.forEach((c) => markerInstance.addClassName(c));
       }
@@ -165,14 +165,14 @@ MapboxViewMarker.onConstructed((el) => ({
   )
   .onPropChanged(
     ["markerElement", "focusEvents"],
-    ({ markerElement, handleMarkerClick, focusEvents }, { name, oldValue }) => {
+    ({ markerElement, handleMarkerClick, focusEvents }, previous) => {
       if (markerElement) {
         return {
           markerElement: {
             toggleListeners: [
               ...focusEvents.map((k) => [k, handleMarkerClick, true]),
-              ...(name === "focusEvents"
-                ? oldValue.map((k) => [k, handleMarkerClick, false])
+              ...(previous?.focusEvents
+                ? previous.focusEvents.map((k) => [k, handleMarkerClick, false])
                 : []),
             ],
           },

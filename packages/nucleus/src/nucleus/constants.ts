@@ -48,7 +48,6 @@ export const PROTECTED_PROP_NAMES = [
   "adoptedCallbacks",
   "propSetCallbacks",
   "propUnsetCallbacks",
-  "propChangedCallbacks",
   "promiseResolvedCallbacks",
   "promiseRejectedCallbacks",
   "promiseCancelledCallbacks",

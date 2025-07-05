@@ -1,18 +1,31 @@
-type Fn = (args: any[]) => any;
+type Fn = (...args: any[]) => any;
 export type DependencyName = string;
 export type DependencyValue = any;
-export type Effect = readonly [readonly DependencyName[], Fn];
-export type EffectEntries = readonly Effect[];
+export type Handler = readonly [readonly DependencyName[], Fn];
+export type HandlerEntries = readonly Handler[];
+export type Notifs = Record<DependencyName, DependencyValue>;
 
 export class BatchManager {
   isLocked: boolean = false;
-  effects: EffectEntries = [];
-  queuedEffects: EffectEntries = [];
-  notifs: Record<DependencyName, DependencyValue> = {};
+  handlers: HandlerEntries = [];
+  queuedHandlers: HandlerEntries = [];
+  notifs: Notifs = {};
+  execHandler: (handler: Handler, notifs: Notifs) => any;
+  clearNotifs: (notifs: Notifs) => Notifs;
 
-  constructor(effects: EffectEntries = []) {
-    this.effects = effects;
+  constructor({
+    handlers = [],
+    execHandler,
+    clearNotifs,
+  }: {
+    handlers: HandlerEntries;
+    execHandler?: (handler: Handler, notifs: Notifs) => any;
+    clearNotifs?: (notifs: Notifs) => Notifs;
+  }) {
+    this.handlers = handlers;
     this.notifs = {};
+    this.execHandler = execHandler || (([_, fn], notifs) => fn(notifs));
+    this.clearNotifs = clearNotifs || ((_) => ({}));
   }
   lock() {
     this.isLocked = true;
@@ -20,30 +33,32 @@ export class BatchManager {
   unlock() {
     if (this.isLocked) {
       this.isLocked = false;
-      this.flushEffects();
+      this.flushHandlers();
     }
   }
   notify(dependencyName: DependencyName, dependencyValue: DependencyValue) {
     this.notifs[dependencyName] = dependencyValue;
-    this.effects.forEach((effect) => {
+    this.handlers.forEach((handler) => {
       if (
-        effect[0].includes(dependencyName) &&
-        !this.queuedEffects.includes(effect)
+        handler[0].includes(dependencyName) &&
+        !this.queuedHandlers.includes(handler)
       ) {
-        this.queuedEffects.push(effect);
+        // @ts-ignore
+        this.queuedHandlers.push(handler);
       }
     });
     if (!this.isLocked) {
-      this.flushEffects();
+      this.flushHandlers();
     }
   }
-  flushEffects() {
-    while (this.queuedEffects.length > 0 && !this.isLocked) {
-      const [dependencyNames, fn] = this.queuedEffects.shift();
-      fn(dependencyNames.map((name) => this.notifs[name]));
+  flushHandlers() {
+    while (this.queuedHandlers.length > 0 && !this.isLocked) {
+      // @ts-ignore
+      const handler = this.queuedHandlers.shift();
+      this.execHandler(handler, this.notifs);
     }
-    if (this.queuedEffects.length === 0) {
-      this.notifs = {};
+    if (this.queuedHandlers.length === 0) {
+      this.notifs = this.clearNotifs(this.notifs);
     }
   }
 }

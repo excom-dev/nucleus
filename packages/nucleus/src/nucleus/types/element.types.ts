@@ -1,4 +1,4 @@
-import { Effector } from "./state.types";
+import { Effector, EffectorOptions } from "./state.types";
 import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
 import type NucleusInternal from "../nucleus-internal";
 
@@ -161,7 +161,6 @@ export interface OptsPropConfig {
   notify?: boolean;
   attr?: false | string;
   prop?: string;
-  eagerHandlers?: boolean;
   defaultValue?: PropConfigDefaultValue;
 }
 export interface BuiltPropConfig {
@@ -169,7 +168,6 @@ export interface BuiltPropConfig {
   notify: boolean;
   attr: false | string;
   prop: string;
-  eagerHandlers: boolean;
   defaultValue: PropConfigDefaultValue;
 }
 
@@ -218,8 +216,4 @@ export interface BuiltConfig {
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
 }
-
-export type LifecyleCallbacks = AnyFunction[];
-export interface KeyedLifecyleCallbacks {
-  [key: string]: AnyFunction[];
-}
+export type LifecycleEntries = [string[], AnyFunction, EffectorOptions][];

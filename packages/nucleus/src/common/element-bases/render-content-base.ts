@@ -158,8 +158,8 @@ export const RenderContentBase = AbortControllerBase.extend({
   // if templateRef is removed or changed to a different truthy value, reset state
   .onPropChanged(
     "templateRef",
-    ({ templateRef }, { oldValue }) =>
-      (!templateRef || (templateRef && oldValue)) && [
+    ({ templateRef }, previous) =>
+      (!templateRef || (templateRef && previous.templateRef)) && [
         {
           cancelPromise: ["templatePromise"],
         },

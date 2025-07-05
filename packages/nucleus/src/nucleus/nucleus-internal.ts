@@ -1,5 +1,6 @@
-import { camelToDash, createElement, isNullish } from "../common";
+import { camelToDash, createElement, toArray } from "../common";
 import { QueueManager } from "../common/queue-manager";
+import { BatchManager } from "../common/batch-manager";
 import CommonElement from "./common-element";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
@@ -7,20 +8,17 @@ import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
   BuiltConfig,
-  BuiltPropConfig,
   OptsConfig,
   EventListenerArgs,
-  KeyedLifecyleCallbacks,
-  LifecyleCallbacks,
+  LifecycleEntries,
   Obj,
   PropChangedData,
+  EffectorOptions,
 } from "./types";
 import {
   attrToProp,
   buildConfig,
-  cloneCbStruct,
   effector,
-  getLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
   propIsTruthy,
@@ -35,32 +33,28 @@ export const LIFECYCLE_HANDLER_TYPES = {
   connectedCallbacks: [],
   adoptedCallbacks: [],
   disconnectedCallbacks: [],
-  propSetCallbacks: {},
-  propUnsetCallbacks: {},
-  propChangedCallbacks: {},
-  promiseResolvedCallbacks: {},
-  promiseRejectedCallbacks: {},
-  promiseCancelledCallbacks: {},
-  broadcastCallbacks: {},
-  eventCallbacks: {},
-  eventDefaultCallbacks: {},
+  promiseResolvedCallbacks: [],
+  promiseRejectedCallbacks: [],
+  promiseCancelledCallbacks: [],
+  broadcastCallbacks: [],
+  eventCallbacks: [],
+  eventDefaultCallbacks: [],
+  effectCallbacks: [],
 };
 
 export default class NucleusInternal {
   static config: BuiltConfig;
-  static constructedCallbacks: LifecyleCallbacks;
-  static connectedCallbacks: LifecyleCallbacks;
-  static adoptedCallbacks: LifecyleCallbacks;
-  static disconnectedCallbacks: LifecyleCallbacks;
-  static propSetCallbacks: KeyedLifecyleCallbacks;
-  static propUnsetCallbacks: KeyedLifecyleCallbacks;
-  static propChangedCallbacks: KeyedLifecyleCallbacks;
-  static promiseResolvedCallbacks: KeyedLifecyleCallbacks;
-  static promiseRejectedCallbacks: KeyedLifecyleCallbacks;
-  static promiseCancelledCallbacks: KeyedLifecyleCallbacks;
-  static broadcastCallbacks: KeyedLifecyleCallbacks;
-  static eventCallbacks: KeyedLifecyleCallbacks;
-  static eventDefaultCallbacks: KeyedLifecyleCallbacks;
+  static constructedCallbacks: LifecycleEntries;
+  static connectedCallbacks: LifecycleEntries;
+  static adoptedCallbacks: LifecycleEntries;
+  static disconnectedCallbacks: LifecycleEntries;
+  static promiseResolvedCallbacks: LifecycleEntries;
+  static promiseRejectedCallbacks: LifecycleEntries;
+  static promiseCancelledCallbacks: LifecycleEntries;
+  static broadcastCallbacks: LifecycleEntries;
+  static eventCallbacks: LifecycleEntries;
+  static eventDefaultCallbacks: LifecycleEntries;
+  static effectCallbacks: LifecycleEntries;
 
   static NucleusElement: typeof NucleusElementType;
 
@@ -73,7 +67,7 @@ export default class NucleusInternal {
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   props: Obj = {};
   queueManager = new QueueManager();
-  isLocked: boolean;
+  batchManager: BatchManager;
   debug: { instructions: { getTrace: () => string; instruction: Obj }[] } = {
     instructions: [],
   };
@@ -113,207 +107,204 @@ export default class NucleusInternal {
     });
     return Object.assign(
       newElement,
-      Object.keys(LIFECYCLE_HANDLER_TYPES).reduce((acc, name) => {
-        acc[name] = cloneCbStruct(this[name]);
-        return acc;
-      }, {} as Obj)
+      Object.fromEntries(
+        Object.entries(LIFECYCLE_HANDLER_TYPES).map(([lifecycleName]) => [
+          lifecycleName,
+          this[lifecycleName].map(([names, handler, opts]) => [
+            [...names],
+            handler,
+            opts,
+          ]),
+        ])
+      )
     );
   }
   static onConstructed(fn) {
-    return this.registerLifecycle(this, "constructedCallbacks", effector(fn));
+    return this.registerLifecycle("constructedCallbacks", [], fn, {});
   }
   static offConstructed(fn) {
-    return this.unregisterLifecycle(this, "constructedCallbacks", fn);
+    return this.unregisterLifecycle("constructedCallbacks", [], fn);
   }
   static onConnected(fn) {
-    return this.registerLifecycle(this, "connectedCallbacks", effector(fn));
+    return this.registerLifecycle("connectedCallbacks", [], fn, {});
   }
   static offConnected(fn) {
-    return this.unregisterLifecycle(this, "connectedCallbacks", fn);
+    return this.unregisterLifecycle("connectedCallbacks", [], fn);
   }
   static onAdopted(fn) {
-    return this.registerLifecycle(this, "adoptedCallbacks", effector(fn));
+    return this.registerLifecycle("adoptedCallbacks", [], fn, {});
   }
   static offAdopted(fn) {
-    return this.unregisterLifecycle(this, "adoptedCallbacks", fn);
+    return this.unregisterLifecycle("adoptedCallbacks", [], fn);
   }
   static onDisconnected(fn) {
-    return this.registerLifecycle(this, "disconnectedCallbacks", effector(fn));
+    return this.registerLifecycle("disconnectedCallbacks", [], fn, {});
   }
   static offDisconnected(fn) {
-    return this.unregisterLifecycle(this, "disconnectedCallbacks", fn);
+    return this.unregisterLifecycle("disconnectedCallbacks", [], fn);
   }
-  static onPropSet(names, fn) {
-    return this.eachVal(names, (name) => {
-      const propConfig = this.getPropConfig({ prop: name });
-      this.registerLifecycle(
-        this.propSetCallbacks,
-        name,
-        effector(fn, {
-          preValidator: ([_, changeData]: [any, PropChangedData]) =>
-            propIsTruthy(changeData.newValue, propConfig!.type),
-          postValidator: (_, mutation) => {
-            // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
-            if (
-              mutation[name] &&
-              !isChildPartialState(mutation[name], propConfig!)
-            ) {
-              throw new NucleusError(
-                `Cannot set prop ${name} in its own onPropSet handler.`
-              );
-            }
-            return true;
-          },
-        })
-      );
+  static onPropSet(_names, fn) {
+    const names = toArray(_names);
+    this.registerLifecycle("effectCallbacks", [...names, "isMounted"], fn, {
+      preValidator: ([element, previous]: [any, PropChangedData]) => {
+        return (
+          element.isMounted &&
+          Object.keys(previous).find(
+            (name) =>
+              names.includes(name) &&
+              propIsTruthy(
+                element[name],
+                this.getPropConfig({ prop: name })!.type
+              )
+          )
+        );
+      },
+      postValidator: (_, mutation) => {
+        return names.every((name) => {
+          // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
+          if (
+            mutation[name] &&
+            !isChildPartialState(
+              mutation[name],
+              this.getPropConfig({ prop: name })!
+            )
+          ) {
+            throw new NucleusError(
+              `Cannot set prop ${name} in its own onPropSet handler.`
+            );
+          }
+          return true;
+        });
+      },
     });
+    return this;
   }
-  static offPropSet(names, fn) {
-    return this.eachVal(names, (propName) =>
-      this.unregisterLifecycle(this.propSetCallbacks, propName, fn)
-    );
+  static offPropSet(_names, fn) {
+    return this.offEffect([...toArray(_names), "isMounted"], fn);
   }
-  static onPropUnset(names, fn) {
-    return this.eachVal(names, (name) => {
-      const propConfig = this.getPropConfig({ prop: name });
-      this.registerLifecycle(
-        this.propUnsetCallbacks,
-        name,
-        effector(fn, {
-          preValidator: ([_, changeData]: [any, PropChangedData]) =>
-            !propIsTruthy(changeData.newValue, propConfig!.type),
-          postValidator: (_, mutation) => {
-            if (
-              name in mutation &&
-              !mutation[name] &&
-              !isChildPartialState(mutation[name], propConfig!)
-            ) {
-              throw new NucleusError(
-                `Cannot unset prop ${name} in its own onPropUnset handler.`
-              );
-            }
-            return true;
-          },
-        })
-      );
+  static onPropUnset(_names, fn) {
+    const names = toArray(_names);
+    this.registerLifecycle("effectCallbacks", names, fn, {
+      preValidator: ([element, previous]: [any, PropChangedData]) =>
+        !!Object.keys(previous).find(
+          (name) =>
+            names.includes(name) &&
+            !propIsTruthy(
+              element[name],
+              this.getPropConfig({ prop: name })!.type
+            )
+        ),
+      postValidator: (_, mutation) => {
+        return names.every((name) => {
+          if (
+            name in mutation &&
+            !mutation[name] &&
+            !isChildPartialState(
+              mutation[name],
+              this.getPropConfig({ prop: name })!
+            )
+          ) {
+            throw new NucleusError(
+              `Cannot unset prop ${name} in its own onPropUnset handler.`
+            );
+          }
+          return true;
+        });
+      },
     });
+    return this;
   }
   static offPropUnset(names, fn) {
-    return this.eachVal(names, (propName) =>
-      this.unregisterLifecycle(this.propUnsetCallbacks, propName, fn)
-    );
+    return this.offEffect(names, fn);
   }
-  static onPropChanged(names, fn) {
-    return this.eachVal(names, (name) => {
-      const propConfig = this.getPropConfig({ prop: name });
-      this.registerLifecycle(
-        this.propChangedCallbacks,
-        name,
-        effector(fn, {
-          postValidator: (_, mutation) => {
-            if (
-              name in mutation &&
-              !isChildPartialState(mutation[name], propConfig!)
-            ) {
-              throw new NucleusError(
-                `Cannot change prop ${name} in its own onPropChanged handler.`
-              );
-            }
-            return true;
-          },
-        })
-      );
+  static onPropChanged(_names, fn) {
+    const names = toArray(_names);
+    this.registerLifecycle("effectCallbacks", [...names, "isMounted"], fn, {
+      preValidator: ([element, previous]) =>
+        (element as NucleusElementType).isMounted &&
+        !!Object.keys(previous).find((name) => names.includes(name)),
+      postValidator: (_, mutation) => {
+        return names.every((name) => {
+          if (
+            name in mutation &&
+            !isChildPartialState(
+              mutation[name],
+              this.getPropConfig({ prop: name })!
+            )
+          ) {
+            throw new NucleusError(
+              `Cannot change prop ${name} in its own onPropChanged handler.`
+            );
+          }
+          return true;
+        });
+      },
     });
+    return this;
   }
-  static offPropChanged(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.propChangedCallbacks, name, fn)
-    );
+  static offPropChanged(_names, fn) {
+    return this.offEffect([...toArray(_names), "isMounted"], fn);
+  }
+  static onEffect(names, fn) {
+    this.registerLifecycle("effectCallbacks", names, fn, {});
+    return this;
+  }
+  static offEffect(names, fn) {
+    this.unregisterLifecycle("effectCallbacks", names, fn);
+    return this;
   }
   static onPromiseResolved(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(this.promiseResolvedCallbacks, name, effector(fn))
-    );
+    return this.registerLifecycle("promiseResolvedCallbacks", names, fn);
   }
   static offPromiseResolved(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.promiseResolvedCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("promiseResolvedCallbacks", names, fn);
   }
   static onPromiseRejected(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(this.promiseRejectedCallbacks, name, effector(fn))
-    );
+    return this.registerLifecycle("promiseRejectedCallbacks", names, fn);
   }
   static offPromiseRejected(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.promiseRejectedCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("promiseRejectedCallbacks", names, fn);
   }
   static onPromiseCancelled(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(this.promiseCancelledCallbacks, name, effector(fn))
-    );
+    return this.registerLifecycle("promiseCancelledCallbacks", names, fn);
   }
   static offPromiseCancelled(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.promiseCancelledCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("promiseCancelledCallbacks", names, fn);
   }
   static onBroadcast(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(this.broadcastCallbacks, name, effector(fn))
-    );
+    return this.registerLifecycle("broadcastCallbacks", names, fn);
   }
   static offBroadcast(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.broadcastCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("broadcastCallbacks", names, fn);
   }
   static onEvent(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(
-        this.eventCallbacks,
-        name,
-        effector(fn, {
-          omitElementArg: true,
-        })
-      )
-    );
+    return this.registerLifecycle("eventCallbacks", names, fn, {
+      omitElementArg: true,
+    });
   }
   static offEvent(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.eventCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("eventCallbacks", names, fn);
   }
   static onEventDefault(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.registerLifecycle(
-        this.eventDefaultCallbacks,
-        name,
-        effector(fn, {
-          omitElementArg: true,
-          processAfterSyncHandlers: true,
-          preValidator: ([element, e]) =>
-            element === (e as Event).target && !(e as Event).defaultPrevented,
-          postValidator: ([_, e], mutation) => {
-            if ((e as Event).type === mutation?.emit?.[0]) {
-              throw new NucleusError(
-                `Cannot emit event "${
-                  (e as Event).type
-                }" in its own onEventDefault handler.`
-              );
-            }
-            return true;
-          },
-        })
-      )
-    );
+    return this.registerLifecycle("eventDefaultCallbacks", names, fn, {
+      omitElementArg: true,
+      processAfterSyncHandlers: true,
+      preValidator: ([element, e]) =>
+        element === (e as Event).target && !(e as Event).defaultPrevented,
+      postValidator: ([_, e], mutation) => {
+        if ((e as Event).type === mutation?.emit?.[0]) {
+          throw new NucleusError(
+            `Cannot emit event "${
+              (e as Event).type
+            }" in its own onEventDefault handler.`
+          );
+        }
+        return true;
+      },
+    });
   }
   static offEventDefault(names, fn) {
-    return this.eachVal(names, (name) =>
-      this.unregisterLifecycle(this.eventDefaultCallbacks, name, fn)
-    );
+    return this.unregisterLifecycle("eventDefaultCallbacks", names, fn);
   }
 
   /* --- PUBLIC: STATIC HELPERS --- */
@@ -331,7 +322,7 @@ export default class NucleusInternal {
       warnDataAndAriaAttrs(this);
     }
     Object.entries(LIFECYCLE_HANDLER_TYPES).forEach(([name, value]) => {
-      this[name] = Array.isArray(value) ? [...value] : { ...value };
+      this[name] = value.map((entry) => [...entry[0], entry[1], entry[2]]);
     });
     // setup element and associate
     NucleusElement.NucleusInternal = this;
@@ -346,34 +337,44 @@ export default class NucleusInternal {
       }));
     }
   }
-  private static registerLifecycle(obj, name, fn) {
-    if (!obj[name]) obj[name] = [];
-    if (!obj[name].includes(fn)) {
-      obj[name].push(fn);
-      // check effector src, create effector (upstream? due to validators?), push to queue manager
-    }
+  private static registerLifecycle(
+    lifecycleName: keyof typeof LIFECYCLE_HANDLER_TYPES,
+    _names: string | string[],
+    fn: AnyFunction,
+    opts: EffectorOptions = {}
+  ) {
+    // make unique
+    const names = toArray(_names).filter((v, i, a) => a.indexOf(v) === i);
+    this[lifecycleName].push([names, effector(fn, opts), opts]);
     return this;
   }
-  private static unregisterLifecycle(obj, name, fn) {
-    if (!obj[name]) obj[name] = [];
-    const arr = obj[name];
-    // regardless of where reference is picked from, it should find the fn
-    obj[name] = arr.filter((cb) => cb !== fn && cb._effectorSrc !== fn);
-    return this;
-  }
-  private static eachVal(_propNames: string | string[], fn: AnyFunction) {
-    (Array.isArray(_propNames) ? _propNames : [_propNames]).forEach(fn);
+  private static unregisterLifecycle(
+    lifecycleName: keyof typeof LIFECYCLE_HANDLER_TYPES,
+    _names: string | string[],
+    fn: AnyFunction
+  ) {
+    const names = toArray(_names).filter((v, i, a) => a.indexOf(v) === i);
+    // if all names match entry[0], remove the entire entry
+    // if some names match entry[0], remove the matching names from entry[0]
+    this[lifecycleName] = this[lifecycleName].filter(
+      ([entryNames, entryFn]) => {
+        // @ts-ignore
+        if (entryFn === fn || entryFn === fn._effectorSrc) {
+          entryNames = entryNames.filter((name) => !names.includes(name));
+          if (entryNames.length === 0) {
+            return false;
+          }
+        }
+        return true;
+      }
+    );
     return this;
   }
   private static setPropNotifyConfigs() {
-    const allLifecycleProps = [
-      ...Object.keys(this.propSetCallbacks),
-      ...Object.keys(this.propUnsetCallbacks),
-      ...Object.keys(this.propChangedCallbacks),
-    ];
+    const allPropNames = this.effectCallbacks.flatMap(([names]) => names);
     Object.values(this.config.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
-      propConfig.notify = allLifecycleProps.includes(propConfig.prop);
+      propConfig.notify = allPropNames.includes(propConfig.prop);
     });
   }
   private static getObservedAttrs() {
@@ -388,8 +389,8 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.subClass = this.constructor as unknown as typeof NucleusInternal;
+    this.initializeBatches();
     this.initializeQueues();
-    // this.unlock(true);
   }
   constructedCallback() {
     this.defineProps();
@@ -401,7 +402,7 @@ export default class NucleusInternal {
       at runtime to check for promise returned from handlers here, so
       better just to type-check it.
     */
-    this.subClass.constructedCallbacks.forEach((handler) => {
+    this.subClass.constructedCallbacks.forEach(([_, handler]) => {
       handler.call(this.element);
     });
     /* 
@@ -428,28 +429,34 @@ export default class NucleusInternal {
       this.setConfiguredRenderRoot();
       this.connectListeners();
     }
-    this.subClass.connectedCallbacks.forEach((handler) =>
+    this.subClass.connectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.element.isMounted = true;
-    this.element.didOnConnected = true;
+    this.batch(() => {
+      this.element.didOnConnected = true;
+      this.element.isMounted = true;
+    });
     // Be aware that this queue is not in lockstep with didOnConnected, since
     // didOnConnected will stay true even if the element is disconnected
     // By contrast, this queue will be reset in disconnectedCallback.
   }
   adoptedCallback() {
-    this.subClass.adoptedCallbacks.forEach((handler) =>
+    this.subClass.adoptedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.element.didOnAdopted = true;
+    this.batch(() => {
+      this.element.didOnAdopted = true;
+    });
   }
   disconnectedCallback() {
-    this.subClass.disconnectedCallbacks.forEach((handler) =>
+    this.subClass.disconnectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.disconnectListeners();
-    this.element.didOnDisconnected = true;
-    this.element.isMounted = false;
+    this.batch(() => {
+      this.element.didOnDisconnected = true;
+      this.element.isMounted = false;
+    });
   }
   attributeChangedCallback(
     name: string,
@@ -464,53 +471,12 @@ export default class NucleusInternal {
       const propName = propConfig.prop;
       if (parsedOldVal !== parsedNewVal) {
         this.props[propName] = parsedNewVal;
-        this.notify(propName, parsedOldVal, parsedNewVal, propConfig);
+        this.batchManager.notify(propName, parsedOldVal);
       }
     }
   }
 
   /* --- PRIVATE: INSTANCE HELPERS --- */
-  private initializeQueues() {
-    Object.entries(this.subClass.promiseResolvedCallbacks).forEach(
-      ([name, handlers]) => {
-        this.queueManager.getQueue(name).onResolved((state, previousState) => {
-          handlers.forEach((handler) =>
-            handler.call(this.element, {
-              name: name,
-              newValue: state.value,
-              oldValue: previousState?.value,
-            })
-          );
-        });
-      }
-    );
-    Object.entries(this.subClass.promiseRejectedCallbacks).forEach(
-      ([name, handlers]) => {
-        this.queueManager.getQueue(name).onRejected((state, previousState) => {
-          handlers.forEach((handler) =>
-            handler.call(this.element, {
-              name: name,
-              newValue: state.value,
-              oldValue: previousState?.value,
-            })
-          );
-        });
-      }
-    );
-    Object.entries(this.subClass.promiseCancelledCallbacks).forEach(
-      ([name, handlers]) => {
-        this.queueManager.getQueue(name).onCancelled((state, previousState) => {
-          handlers.forEach((handler) =>
-            handler.call(this.element, {
-              name: name,
-              newValue: state.value,
-              oldValue: previousState?.value,
-            })
-          );
-        });
-      }
-    );
-  }
   private defineProps() {
     if (this.subClass.config.props) {
       Object.keys(this.subClass.config.props).forEach((propName) => {
@@ -592,28 +558,57 @@ export default class NucleusInternal {
           } else {
             this.props[name] = value;
           }
-          this.notify?.(name, oldVal, value, propConfig);
+          this.batchManager.notify(name, oldVal);
         }
       }
     }
   }
+  private initializeBatches() {
+    this.batchManager = new BatchManager({
+      handlers: this.subClass.effectCallbacks.map(([names, fn]) => [
+        names,
+        fn.bind(this.element),
+      ]),
+      // persist old prop values until element is mounted
+      clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
+    });
+  }
+  private initializeQueues() {
+    [
+      ["onResolved", this.subClass.promiseResolvedCallbacks],
+      ["onRejected", this.subClass.promiseRejectedCallbacks],
+      ["onCancelled", this.subClass.promiseCancelledCallbacks],
+    ].forEach(([method, lifecycleEntries]) => {
+      // @ts-ignore
+      lifecycleEntries.forEach(([names, handler]) => {
+        names.forEach((name) =>
+          // @ts-ignore
+          this.queueManager.getQueue(name)[method]((state, previousState) => {
+            handler.call(this.element, {
+              name: name,
+              newValue: state.value,
+              oldValue: previousState?.value,
+            });
+          })
+        );
+      });
+    });
+  }
   private connectListeners() {
-    Object.entries(this.subClass.broadcastCallbacks).forEach(
-      ([channelName, handlers]) => {
-        handlers.forEach((handler) => {
-          CommonElement.addBroadcastListener.apply(this.element, [
-            channelName,
+    [
+      ["addBroadcastListener", this.subClass.broadcastCallbacks],
+      ["addListener", this.subClass.eventCallbacks],
+      ["addListener", this.subClass.eventDefaultCallbacks],
+    ].forEach(([method, lifecycleEntries]) => {
+      // @ts-ignore
+      lifecycleEntries.forEach(([names, handler]) => {
+        names.forEach((name) => {
+          // @ts-ignore
+          CommonElement[method].apply(this.element, [
+            name,
             handler.bind(this.element),
           ]);
         });
-      }
-    );
-    [
-      ...Object.entries(this.subClass.eventCallbacks),
-      ...Object.entries(this.subClass.eventDefaultCallbacks),
-    ].forEach(([eventName, handlers]) => {
-      handlers.forEach((handler) => {
-        CommonElement.addListener.apply(this.element, [eventName, handler]);
       });
     });
   }
@@ -684,71 +679,15 @@ export default class NucleusInternal {
         ].filter(Boolean)
       );
       if (defaultRenderRootElement) {
-        this.element.renderRoot = defaultRenderRootElement;
+        this.batch(() => {
+          this.element.renderRoot = defaultRenderRootElement;
+        });
       }
     }
   }
-  // lock() {
-  //   if (!this.isLocked) {
-  //     this.isLocked = true;
-  //     this.queueManager.getQueue("isLocked").reset();
-  //   }
-  // }
-  // unlock(override: boolean = false) {
-  //   if (this.isLocked || override) {
-  //     this.isLocked = false;
-  //     this.queueManager.getQueue("isLocked").resolve();
-  //   }
-  // }
-  private notify(
-    name: string,
-    oldValue: unknown,
-    newValue: unknown,
-    propConfig: BuiltPropConfig
-  ) {
-    const triggerHandlers = () => {
-      const changeData = { name, oldValue, newValue };
-      [
-        ...getLifecycleHandlers(
-          this.subClass.propChangedCallbacks,
-          changeData.name
-        ),
-        ...getLifecycleHandlers(
-          this.subClass.propUnsetCallbacks,
-          changeData.name
-        ),
-        ...getLifecycleHandlers(
-          this.subClass.propSetCallbacks,
-          changeData.name
-        ),
-      ].forEach((handler) => {
-          handler.call(this.element, changeData);
-      });
-    };
-    // const triggerHandlers = () => {
-    //   this.queueManager.getQueue("isLocked").onceResolved(() => {
-    //     _triggerHandlers();
-    //   });
-    // };
-    if (name === "isMounted") {
-      if (newValue) {
-        this.queueManager.getQueue("isMounted").resolve();
-      } else {
-        this.queueManager.deleteQueue("isMounted");
-      }
-      triggerHandlers();
-    } else {
-      /*
-        If prop is configured with eagerHandlers, trigger prop handlers
-        immediately after construction, prior to element connection.
-        If not, check if element is connected and run sync. If not,
-        queue handlers to run after connection (and .onConnected()).
-      */
-      if (propConfig.eagerHandlers) {
-        triggerHandlers();
-      } else {
-        this.queueManager.getQueue("isMounted").onceResolved(triggerHandlers);
-      }
-    }
+  batch(fn: AnyFunction) {
+    this.batchManager.lock();
+    fn();
+    this.batchManager.unlock();
   }
 }

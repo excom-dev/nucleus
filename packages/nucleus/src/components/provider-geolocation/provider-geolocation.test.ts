@@ -31,7 +31,7 @@ describe("provider-geolocation", () => {
   });
   it("gets coordinates", async () => {
     document.body.innerHTML = `<provider-geolocation is-paused></provider-geolocation>`;
-    const providerGeolocation = document.querySelector("provider-geolocation");
+    const providerGeolocation = document.querySelector("provider-geolocation")!;
 
     // test is-paused
     expect(providerGeolocation.isPaused).toBe(true);

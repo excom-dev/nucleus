@@ -13,7 +13,7 @@ const formatValue = (
   value: string,
   selection: number,
   textFormat: string,
-  parseFormat?: string
+  parseFormat?: string | null
 ) => {
   const parser = templateParser(parseFormat ?? textFormat, parseDigit);
   const formatter = templateFormatter(textFormat);
@@ -81,10 +81,10 @@ export const SuperInput = Nucleus<
   // in the uncommon scenario where an input needs to be reformatted programatically
   .onPropChanged(
     "textFormat",
-    ({ inputElement, textFormat }, { oldValue }) =>
+    ({ inputElement, textFormat }, previous) =>
       inputElement?.value && {
         inputElement: {
-          value: formatValue(inputElement.value, -1, textFormat || "", oldValue),
+          value: formatValue(inputElement.value, -1, textFormat || "", previous?.textFormat),
         },
       }
   )

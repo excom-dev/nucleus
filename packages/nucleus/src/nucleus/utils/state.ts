@@ -18,6 +18,7 @@ import type {
   Effector,
   Obj,
   ReturnState,
+  EffectorOptions,
 } from "../types";
 
 export const parallelize = (
@@ -44,12 +45,7 @@ export function effector<
     omitElementArg,
     preValidator,
     postValidator,
-  }: {
-    processAfterSyncHandlers?: boolean;
-    omitElementArg?: boolean;
-    preValidator?: PreV;
-    postValidator?: PostV;
-  } = {}
+  }: EffectorOptions<PreV, PostV> = {}
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
@@ -284,7 +280,11 @@ export const processStateMutation = <El extends NucleusElement>(
       // fire events last, indicating that everything is done
       instructions.events.fire.forEach((fn) => fn());
     };
-    runInstructions();
+    if (nInternalInstance) {
+      nInternalInstance.batch(runInstructions);
+    } else {
+      runInstructions();
+    }
   }
   return returnValue;
 };

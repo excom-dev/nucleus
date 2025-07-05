@@ -17,7 +17,6 @@ import type {
   BuiltPropConfig,
   OptsConfig,
   DefaultPropName,
-  KeyedLifecyleCallbacks,
   OptsPropConfig,
   PropTypeKey,
 } from "../types";
@@ -103,30 +102,6 @@ export const setAttrFromProp = (
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
-export const getLifecycleHandlers = (
-  obj: KeyedLifecyleCallbacks,
-  name: string
-) => {
-  return obj[name] ?? [];
-};
-
-export const cloneCbStruct = <
-  T extends Function[],
-  R extends Record<string, Function[]>
->(
-  o: T | R
-) => {
-  if (Array.isArray(o)) {
-    return [...o] as T;
-  } else {
-    const clone = {};
-    Object.entries(o).forEach(([key, value]) => {
-      clone[key] = [...value];
-    });
-    return clone as R;
-  }
-};
-
 export const determineAttrNameFromProp = (
   name: string,
   confStr: string | null,
@@ -186,7 +161,6 @@ export const buildPropConfig = (
       prop: name,
       attr: determineAttrNameFromProp(name, conf, null, isDefault),
       notify: conf !== "effector",
-      eagerHandlers: false,
       defaultValue: null,
     };
   } else if (isPojo(conf)) {
@@ -195,7 +169,6 @@ export const buildPropConfig = (
       prop: name,
       attr: determineAttrNameFromProp(name, null, conf, isDefault),
       notify: conf.notify ?? conf.type !== "effector",
-      eagerHandlers: conf.eagerHandlers ?? false,
       defaultValue: conf.defaultValue ?? null,
     };
   } else {
