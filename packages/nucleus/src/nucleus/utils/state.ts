@@ -141,13 +141,13 @@ export const isChildPartialState = (
 
 export const processInstruction = <El extends NucleusElement>(
   element: El,
-  _props: IgnoredStateValues | Obj,
+  _instruction: IgnoredStateValues | Obj,
   _parent?: El,
   opts?: any
 ): void | unknown => {
   let returnValue;
-  if (isPojo(_props)) {
-    const props = _props as Obj;
+  if (isPojo(_instruction)) {
+    const instruction = _instruction as Obj;
     const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
       if (typeof element?.getAttribute("n-debug") === "string") {
@@ -156,11 +156,11 @@ export const processInstruction = <El extends NucleusElement>(
         internal.debug.instructions.push({
           getTrace: () => trace,
           trigger: opts?.trigger,
-          instruction: { ...props },
+          instruction: { ...instruction },
         });
       }
     }
-    const instructions: any = {
+    const invocations: any = {
       returns: () => {},
       events: {
         remove: [],
@@ -176,15 +176,15 @@ export const processInstruction = <El extends NucleusElement>(
       childStates: [],
       functions: [],
     };
-    Object.entries(props).forEach(([key, value]) => {
+    Object.entries(instruction).forEach(([key, value]) => {
       const isArray = Array.isArray(value);
       if (typeof key !== "string") {
         throw new NucleusError(
-          `Cannot set property \`${key}\` on ${element.localName} - key must be a string.`
+          `Cannot process instruction \`${key}\` on ${element.localName} - key must be a string.`
         );
       }
       if (key === "returns" && !_parent) {
-        instructions.returns = () => (returnValue = value);
+        invocations.returns = () => (returnValue = value);
       } else if (typeof CommonElement[key] === "function") {
         if (!IGNORED_FUNC_VALUES.includes(value)) {
           if (!isArray) {
@@ -196,7 +196,7 @@ export const processInstruction = <El extends NucleusElement>(
               : key.startsWith("remove")
               ? "remove"
               : "add";
-          instructions.events[mutationKey].push(() =>
+          invocations.events[mutationKey].push(() =>
             CommonElement[key].apply(element, value)
           );
         }
@@ -205,7 +205,7 @@ export const processInstruction = <El extends NucleusElement>(
           if (!isArray) {
             throwCallError(element, key, value);
           }
-          instructions.instructionMethods.push(() =>
+          invocations.instructionMethods.push(() =>
             InstructionMethods[key].apply(element, value)
           );
         }
@@ -233,11 +233,11 @@ export const processInstruction = <El extends NucleusElement>(
             if (!isArray) {
               throwCallError(element, key, value);
             }
-            instructions.functions.push(() => element[key](...value));
+            invocations.functions.push(() => element[key](...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            instructions.props.other.push(() =>
+            invocations.props.other.push(() =>
               Object.assign(element[key], value)
             );
           } catch (e) {
@@ -252,12 +252,12 @@ export const processInstruction = <El extends NucleusElement>(
           // recurse if element
           if (value?.nodeName) {
             // if the element is being set
-            instructions.props.elements.push(() => (element[key] = value));
+            invocations.props.elements.push(() => (element[key] = value));
           } else if (value === null) {
-            instructions.props.elements.push(() => (element[key] = null));
+            invocations.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
-            instructions.childStates.push(() => {
+            invocations.childStates.push(() => {
               if (!(element[key] instanceof Element)) {
                 throw new NucleusError(
                   `Cannot set properties of \`${key}\` on element. Element must be set as a property first.`
@@ -276,32 +276,32 @@ export const processInstruction = <El extends NucleusElement>(
             );
           }
         } else if (key === "data") {
-          instructions.props.data = () => (element[key] = value);
+          invocations.props.data = () => (element[key] = value);
         } else {
-          instructions.props.other.push(() => (element[key] = value));
+          invocations.props.other.push(() => (element[key] = value));
         }
       }
     });
 
     const runInstructions = () => {
-      instructions.returns();
+      invocations.returns();
       // remove should come before add
-      instructions.events.remove.forEach((fn) => fn());
-      instructions.events.add.forEach((fn) => fn());
-      instructions.instructionMethods.forEach((fn) => fn());
+      invocations.events.remove.forEach((fn) => fn());
+      invocations.events.add.forEach((fn) => fn());
+      invocations.instructionMethods.forEach((fn) => fn());
       // elements should come before childStates
-      instructions.props.elements.forEach((fn) => fn());
-      instructions.childStates.forEach((fn) => fn());
-      instructions.props.other.forEach((fn) => fn());
+      invocations.props.elements.forEach((fn) => fn());
+      invocations.childStates.forEach((fn) => fn());
+      invocations.props.other.forEach((fn) => fn());
       // functions should likely come after elements and props
       // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
       // may want access to updated elements or props
-      instructions.functions.forEach((fn) => fn());
+      invocations.functions.forEach((fn) => fn());
       // data should come after props, since provision event will
       // be fired and listeners may expect updated props
-      instructions.props.data();
+      invocations.props.data();
       // fire events last, indicating that everything is done
-      instructions.events.fire.forEach((fn) => fn());
+      invocations.events.fire.forEach((fn) => fn());
     };
     if (nInternalInstance) {
       // two potential problems: promises get resolved sync (without respecting the lock)
@@ -315,7 +315,7 @@ export const processInstruction = <El extends NucleusElement>(
             (entries) => entries[1]?._effectorSrc === opts?.trigger
           )?.[0],
           [opts?.trigger],
-          props,
+          instruction,
           [bm.queuedHandlers.map((h) => h[0].join(" + "))],
           bm.notifs
         );
