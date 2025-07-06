@@ -6,8 +6,10 @@ export const DataTh = Nucleus({
     sortBy: "string",
     columnType: "string",
   },
-}).onEvent("click", ({ currentTarget }) => ({
-  sortBy: currentTarget.sortBy === "asc" ? "desc" : "asc",
-})).onPropSet("sortBy", () => ({
-  emit: ["data-th-sort"],
-}));
+})
+  .onEvent("click", ({ sortBy }) => ({
+    sortBy: sortBy === "asc" ? "desc" : "asc",
+  }))
+  .onPropSet("sortBy", () => ({
+    emit: ["data-th-sort"],
+  }));

@@ -174,10 +174,12 @@ export const Nucleus = <
       [CustomElement, NEvent<EventTarget, EventTarget, CustomEvent>]
     >;
     static offBroadcast: OffListener;
-    static onEvent: OnListener<[NEvent<CustomElement, unknown, CustomEvent>]>;
+    static onEvent: OnListener<
+      [CustomElement, NEvent<CustomElement, unknown, CustomEvent>]
+    >;
     static offEvent: OffListener;
     static onEventDefault: OnListener<
-      [NEvent<unknown, CustomElement, CustomEvent>]
+      [CustomElement, NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
     static connectedCallbacks: typeof NucleusInternal.connectedCallbacks;

@@ -62,7 +62,7 @@ export const DataTable = Nucleus({
       activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
     ];
   })
-  .onEvent("data-th-sort", (e) => {
+  .onEvent("data-th-sort", (_, e) => {
     e.stopPropagation();
     return {
       activeDataTh: e.target as TDataThElement,
@@ -72,8 +72,7 @@ export const DataTable = Nucleus({
   .onPropChanged("activeDataTh", (_, previous) => {
     previous?.activeDataTh?.removeAttribute("sort-by");
   })
-  .onEventDefault("data-table-sort", (e) => {
-    const { activeDataTh, dataTbody } = e.target;
+  .onEventDefault("data-table-sort", ({ activeDataTh, dataTbody }) => {
     if (!activeDataTh || !dataTbody) return {};
     // Need to use attributes on TH instead of properties because elements may not
     // be connected yet when this sorting logic is run on table.onConnected()
@@ -109,13 +108,13 @@ export const DataTable = Nucleus({
       };
     }
   })
-  .onEventDefault("data-table-render", ({ target, detail }) => {
-    replaceNonTemplateChildren(target.dataTbody, detail);
+  .onEventDefault("data-table-render", ({ dataTbody }, { detail }) => {
+    replaceNonTemplateChildren(dataTbody, detail);
   })
-  .onEvent("data-table-export", ({ currentTarget }) => {
+  .onEvent("data-table-export", (element) => {
     const separator = ",";
     // Select rows from table_id
-    const rows = currentTarget.querySelectorAll("data-tr");
+    const rows = element.querySelectorAll("data-tr");
     // Construct csv
     const csv = [];
     for (let i = 0; i < rows.length; i++) {
@@ -151,12 +150,12 @@ export const DataTable = Nucleus({
     document.body.removeChild(link);
   })
   // Filtering
-  .onEvent("input", (e) => ({
+  .onEvent("input", (_, e) => ({
     inputEventHandler: [e],
   }))
   // TODO determine if there is a better way of "portalling" events so this handler - which has a soft dependency on event-trigger (detail.srcEvent) - can be removed.
   // Would be nice to just have th onEvent('input') handler and mock the event from Nucleus
-  .onEvent("data-table-filter", (e) => ({
+  .onEvent("data-table-filter", (_, e) => ({
     inputEventHandler: [e.detail?.srcEvent],
   }))
   .onPropChanged(["filterValue", "isFilterCaseSensitive"], (element) => {

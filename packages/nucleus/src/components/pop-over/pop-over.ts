@@ -7,21 +7,21 @@ export const PopOver = Nucleus({
     isOpen: "boolean",
   },
 })
-  .onEvent("pop-over-open", (e) => {
+  .onEvent("pop-over-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: true,
     };
   })
-  .onEvent("pop-over-close", (e) => {
+  .onEvent("pop-over-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: false,
     };
   })
-  .onEvent("pop-over-toggle", (e) => {
+  .onEvent("pop-over-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: !isOpen,
     };
   });

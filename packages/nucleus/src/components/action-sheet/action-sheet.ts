@@ -20,22 +20,22 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       isOpen: false,
     }),
   }))
-  .onEvent("action-sheet-open", (e) => {
+  .onEvent("action-sheet-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: true,
     };
   })
-  .onEvent("action-sheet-close", (e) => {
+  .onEvent("action-sheet-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: false,
     };
   })
-  .onEvent("action-sheet-toggle", (e) => {
+  .onEvent("action-sheet-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: !isOpen,
     };
   })
   .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {

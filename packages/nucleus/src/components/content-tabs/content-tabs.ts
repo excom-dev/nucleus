@@ -10,9 +10,8 @@ export const ContentTabs = Nucleus({
   props: {
     multiTab: "boolean",
   },
-}).onEvent("content-tab-header-clicked", (e) => {
+}).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
   e.stopPropagation();
-  const contentTabs = e.currentTarget;
   const headerToActivate = (e.target! as HTMLElement).closest(
     "content-tab-header"
   ) as HeaderInstance;
@@ -28,7 +27,7 @@ export const ContentTabs = Nucleus({
     );
     const indexToActivate = allHeaders.indexOf(headerToActivate);
     const bodyToActivate = allBodies[indexToActivate];
-    if (contentTabs.multiTab) {
+    if (multiTab) {
       headerToActivate.isOpen = !headerToActivate.isOpen;
       bodyToActivate.isOpen = !bodyToActivate.isOpen;
     } else {
@@ -45,4 +44,3 @@ export const ContentTabs = Nucleus({
     }
   }
 });
-

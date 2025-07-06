@@ -73,7 +73,7 @@ export const SuperInput = Nucleus<
   .onConnected((el) => ({
     inputElement: el.querySelector("input"),
   }))
-  .onEvent("keyup", (e) => {
+  .onEvent("keyup", (_, e) => {
     return {
       hasValue: !!(e.target as HTMLInputElement)?.value,
     };
@@ -84,7 +84,12 @@ export const SuperInput = Nucleus<
     ({ inputElement, textFormat }, previous) =>
       inputElement?.value && {
         inputElement: {
-          value: formatValue(inputElement.value, -1, textFormat || "", previous?.textFormat),
+          value: formatValue(
+            inputElement.value,
+            -1,
+            textFormat || "",
+            previous?.textFormat
+          ),
         },
       }
   )
@@ -115,27 +120,25 @@ export const SuperInput = Nucleus<
         },
       }
   )
-  .onEvent("super-input-increment", (e) => {
-    const input = e.currentTarget.inputElement;
+  .onEvent("super-input-increment", ({ inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!input && {
+      !!inputElement && {
         inputElement: {
           value: (
-            Number(input.value || 0) + Number(input.step || 1)
+            Number(inputElement.value || 0) + Number(inputElement.step || 1)
           ).toString(),
         },
       }
     );
   })
-  .onEvent("super-input-decrement", (e) => {
-    const input = e.currentTarget.inputElement;
+  .onEvent("super-input-decrement", ({ inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!input && {
+      !!inputElement && {
         inputElement: {
           value: (
-            Number(input.value || 0) - Number(input.step || 1)
+            Number(inputElement.value || 0) - Number(inputElement.step || 1)
           ).toString(),
         },
       }

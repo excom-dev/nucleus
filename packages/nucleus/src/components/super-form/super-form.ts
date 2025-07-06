@@ -16,62 +16,74 @@ export const SuperForm = FetchElementBase.extend({
   .onConnected((el) => ({
     formElement: el.querySelector("form"),
   }))
-  .onEvent("submit", (e) => {
+  .onEvent("submit", (_, e) => {
     e.preventDefault();
     return {
       emit: ["super-form-trigger"],
     };
   })
-  .onEvent("super-form-trigger", (e) => {
-    e.stopPropagation();
-    const { currentTarget, detail = {} } = e;
-    const form = currentTarget.formElement as HTMLFormElement;
-    const json = formToJson(form);
-    // TODO: apparently forms don't support anything but GET and POST methods
-    // so temporarily changing this to pull attribute instead of prop, which will
-    // always be "get" or "post" if unrecognized
-    const method = (form.getAttribute("method") || "get").toUpperCase();
-    const _url = bindParamsToString(
-      detail?.[0] || form.action,
-      "param",
-      currentTarget.attributes
-    );
-    const hasBody = method !== "GET";
-    const url = hasBody
-      ? _url
-      : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
-    return {
-      emit: [
-        "super-form-load",
-        {
-          detail: [
-            // TODO need to merge query params if there are existing ones
-            url,
-            deepMerge(
-              {
-                method,
-                headers: {
-                  Accept: "application/json",
-                  "Content-Type": "application/json",
-                  ...(currentTarget.fetchCacheControl && {
-                    "Cache-Control": currentTarget.fetchCacheControl,
+  .onEvent(
+    "super-form-trigger",
+    (
+      {
+        formElement,
+        attributes,
+        fetchCacheControl,
+        fetchRedirect,
+        fetchCredentials,
+      },
+      e
+    ) => {
+      e.stopPropagation();
+      const { detail = {} } = e;
+      const form = formElement as HTMLFormElement;
+      const json = formToJson(form);
+      // TODO: apparently forms don't support anything but GET and POST methods
+      // so temporarily changing this to pull attribute instead of prop, which will
+      // always be "get" or "post" if unrecognized
+      const method = (form.getAttribute("method") || "get").toUpperCase();
+      const _url = bindParamsToString(
+        detail?.[0] || form.action,
+        "param",
+        attributes
+      );
+      const hasBody = method !== "GET";
+      const url = hasBody
+        ? _url
+        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
+      return {
+        emit: [
+          "super-form-load",
+          {
+            detail: [
+              // TODO need to merge query params if there are existing ones
+              url,
+              deepMerge(
+                {
+                  method,
+                  headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                    ...(fetchCacheControl && {
+                      "Cache-Control": fetchCacheControl,
+                    }),
+                  },
+                  ...(["follow", "error", "manual"].includes(
+                    // required to make TS happy... <eyeroll>
+                    fetchRedirect as string
+                  ) && {
+                    redirect: fetchRedirect,
                   }),
+                  ...(fetchCredentials
+                    ? { credentials: fetchCredentials }
+                    : { credentials: "include" }),
+                  ...(hasBody ? { body: json } : {}),
                 },
-                ...(["follow", "error", "manual"].includes(
-                  // required to make TS happy... <eyeroll>
-                  currentTarget.fetchRedirect as string
-                ) && {
-                  redirect: currentTarget.fetchRedirect,
-                }),
-                ...(currentTarget.fetchCredentials
-                  ? { credentials: currentTarget.fetchCredentials }
-                  : { credentials: "include" }),
-                ...(hasBody ? { body: json } : {}),
-              },
-              detail?.[1] || {}
-            ),
-          ],
-        },
-      ],
-    };
-  });
+                detail?.[1] || {}
+              ),
+            ],
+          },
+        ],
+      };
+    }
+  );

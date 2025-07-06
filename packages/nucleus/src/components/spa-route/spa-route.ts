@@ -87,16 +87,17 @@ export const SpaRoute = RenderContentBase.extend({
       }
     }
   )
-  .onEventDefault("element-rendered-children", (e) => {
-    const { data, resetBackScroll, preserveForwardScroll, scrollBehavior } =
-      e.target;
-    if (data?.back && !resetBackScroll) {
-      window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
+  .onEventDefault(
+    "element-rendered-children",
+    ({ data, resetBackScroll, preserveForwardScroll, scrollBehavior }) => {
+      if (data?.back && !resetBackScroll) {
+        window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
+      }
+      if (!data?.back && !preserveForwardScroll) {
+        window.scrollTo({
+          top: 0,
+          behavior: (scrollBehavior as ScrollBehavior) || "smooth",
+        });
+      }
     }
-    if (!data?.back && !preserveForwardScroll) {
-      window.scrollTo({
-        top: 0,
-        behavior: (scrollBehavior as ScrollBehavior) || "smooth",
-      });
-    }
-  });
+  );

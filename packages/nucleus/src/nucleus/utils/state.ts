@@ -257,19 +257,18 @@ export const processInstruction = <El extends NucleusElement>(
             instructions.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
-            // regardless if el exists, queue state mutation
             instructions.childStates.push(() => {
-              nInternalInstance?.queueManager
-                .getQueue(key)
-                .onceResolved((queueState) => {
-                  // `onceResolved` will run this callback only once, then remove from queue
-                  processInstruction(
-                    queueState.value as NucleusElement,
-                    value,
-                    element,
-                    opts
-                  );
-                });
+              if (!(element[key] instanceof Element)) {
+                throw new NucleusError(
+                  `Cannot set properties of \`${key}\` on element. Element must be set as a property first.`
+                );
+              }
+              processInstruction(
+                element[key] as NucleusElement,
+                value,
+                element,
+                opts
+              );
             });
           } else {
             throw new NucleusError(

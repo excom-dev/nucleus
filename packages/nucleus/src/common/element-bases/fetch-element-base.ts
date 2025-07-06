@@ -85,7 +85,7 @@ export const FetchElementBase = AbortControllerBase.extend({
   }))
   .onEventDefault(
     "load",
-    ({ detail }) =>
+    (_, { detail }) =>
       detail.length === 2 && {
         setLoadingState: [detail[0], detail[1]],
       }

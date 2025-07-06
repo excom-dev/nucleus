@@ -103,11 +103,10 @@ export const SpaManager = Nucleus<
     }
     return { transitionTimeoutId: null };
   })
-  .onEvent("spa-route-will-update", (e) => {
+  .onEvent("spa-route-will-update", (element, e) => {
     e.stopPropagation();
-    const { transitioningElements, isTransitioning } =
-      e.currentTarget as HTMLSpaManagerElement;
-    if (shouldTransition(e.currentTarget, e.target as HTMLSpaRouteElement)) {
+    const { transitioningElements, isTransitioning } = element;
+    if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
       e.preventDefault();
       transitioningElements.add(e.target as Node);
       if (!isTransitioning) {
@@ -117,7 +116,7 @@ export const SpaManager = Nucleus<
       return { hasRendered: true };
     }
   })
-  .onEvent("spa-route-error", (e) => {
+  .onEvent("spa-route-error", (_, e) => {
     e.stopPropagation();
     e.preventDefault();
     return {
@@ -125,18 +124,20 @@ export const SpaManager = Nucleus<
       emit: ["spa-manager-transition-error", { detail: e.detail }],
     };
   })
-  .onEvent("spa-route-make-update", (e) => {
-    e.stopPropagation();
-    const { transitioningElements, routeCallbacks } = e.currentTarget;
-    if (transitioningElements.has(e.target as Node)) {
-      e.preventDefault();
-      transitioningElements.delete(e.target as Node);
-      routeCallbacks!.push(e.detail);
-      return {
-        attemptTransitionDebounced: [],
-      };
+  .onEvent(
+    "spa-route-make-update",
+    ({ transitioningElements, routeCallbacks }, e) => {
+      e.stopPropagation();
+      if (transitioningElements.has(e.target as Node)) {
+        e.preventDefault();
+        transitioningElements.delete(e.target as Node);
+        routeCallbacks!.push(e.detail);
+        return {
+          attemptTransitionDebounced: [],
+        };
+      }
     }
-  })
+  )
   .onEventDefault("spa-manager-will-transition", () => ({
     runCallbacks: [true],
   }));

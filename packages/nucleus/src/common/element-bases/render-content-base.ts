@@ -215,6 +215,6 @@ export const RenderContentBase = AbortControllerBase.extend({
   .onPropSet("isActive", (el) => ({
     startRendering: [],
   }))
-  .onEventDefault("make-update", ({ detail }) => {
+  .onEventDefault("make-update", (_, { detail }) => {
     detail();
   });

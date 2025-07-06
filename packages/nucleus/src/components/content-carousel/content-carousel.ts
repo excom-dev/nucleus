@@ -76,29 +76,26 @@ export const ContentCarousel = Nucleus<
       "content-carousel-next",
       "content-carousel-next-auto",
     ],
-    (e) => {
+    ({ activeSlide, autoPlay }, e) => {
       e.stopPropagation();
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";
-      const currentSlide = e.currentTarget?.activeSlide;
       const nextSlide = findSlide(
-        currentSlide as HTMLContentCarouselSlideElement,
+        activeSlide as HTMLContentCarouselSlideElement,
         isBack
       );
       nextSlide?.setAttribute?.("is-active", "");
-      currentSlide?.removeAttribute("is-active");
+      activeSlide?.removeAttribute("is-active");
       return [
         {
           lastMove: isBack ? "back" : "forward",
           // manual navigation of carousel stops auto-play
-          ...(isClick && e.currentTarget.autoPlay
-            ? { autoPlayStopped: true }
-            : {}),
+          ...(isClick && autoPlay ? { autoPlayStopped: true } : {}),
         },
         {
           emit: [
             "content-carousel-slide-changed",
-            { detail: { activeSlide: nextSlide, previousSlide: currentSlide } },
+            { detail: { activeSlide: nextSlide, previousSlide: activeSlide } },
           ],
         },
       ];

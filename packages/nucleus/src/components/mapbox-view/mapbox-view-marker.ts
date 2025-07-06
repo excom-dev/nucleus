@@ -180,23 +180,23 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   )
-  .onEvent("mapbox-view-marker-focus-trigger", (e) => {
+  .onEvent("mapbox-view-marker-focus-trigger", (_, e) => {
     e.stopPropagation();
     return {
       panToMarker: [],
     };
   })
-  .onEventDefault("mapbox-view-marker-focus", (e) => {
-    e.target.markerElement?.classList.add("is-active");
+  .onEventDefault("mapbox-view-marker-focus", ({ markerElement }) => {
+    markerElement?.classList.add("is-active");
   })
-  .onEvent("mapbox-view-marker-blur-trigger", (e) => {
+  .onEvent("mapbox-view-marker-blur-trigger", (_, e) => {
     e.stopPropagation();
     return {
       emit: ["mapbox-view-marker-blur"],
     };
   })
-  .onEventDefault("mapbox-view-marker-blur", (e) => {
-    e.target.markerElement?.classList.remove("is-active");
+  .onEventDefault("mapbox-view-marker-blur", ({ markerElement }) => {
+    markerElement?.classList.remove("is-active");
   })
   .onBroadcast("mapbox-view-clicked", (el) => {
     if (el.blurOnMapClick) {

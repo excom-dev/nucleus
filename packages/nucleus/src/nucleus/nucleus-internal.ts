@@ -292,16 +292,14 @@ export default class NucleusInternal {
     return this.unregisterLifecycle("broadcastCallbacks", names, fn);
   }
   static onEvent(names, fn) {
-    return this.registerLifecycle("eventCallbacks", names, fn, {
-      omitElementArg: true,
-    });
+    return this.registerLifecycle("eventCallbacks", names, fn, {});
   }
   static offEvent(names, fn) {
     return this.unregisterLifecycle("eventCallbacks", names, fn);
   }
   static onEventDefault(names, fn) {
     return this.registerLifecycle("eventDefaultCallbacks", names, fn, {
-      omitElementArg: true,
+      // ensure all other listeners have chance to call preventDefault
       processAfterSyncHandlers: true,
       preValidator: ([element, e]) =>
         element === (e as Event).target && !(e as Event).defaultPrevented,
@@ -515,9 +513,6 @@ export default class NucleusInternal {
           },
           configurable: true,
         });
-        if (propConfig.type === "element") {
-          this.queueManager.createQueue(propName);
-        }
       });
     }
   }
@@ -564,12 +559,12 @@ export default class NucleusInternal {
         if (attrName) {
           setAttrFromProp(this.element, attrName, value, propConfig.type);
         } else if (oldVal !== value) {
-          if (["element", "promise"].includes(propConfig.type)) {
+          if (propConfig.type === "promise") {
             this.props[name] = value;
 
             const queue = this.queueManager.getQueue(name);
             if (oldVal || !value) {
-              // if replacing/deleting element or promise, cancel/reset old queue
+              // if replacing/deleting promise, cancel/reset old queue
               queue.reset();
             }
             if (value) {
@@ -592,11 +587,11 @@ export default class NucleusInternal {
   private initialize() {
     const promiseHandlerEntries = (
       [
-        ["resolved", "onResolved", this.subClass.promiseResolvedCallbacks],
-        ["rejected", "onRejected", this.subClass.promiseRejectedCallbacks],
-        ["cancelled", "onCancelled", this.subClass.promiseCancelledCallbacks],
+        ["onResolved", "resolved", this.subClass.promiseResolvedCallbacks],
+        ["onRejected", "rejected", this.subClass.promiseRejectedCallbacks],
+        ["onCancelled", "cancelled", this.subClass.promiseCancelledCallbacks],
       ] as const
-    ).flatMap(([promiseState, method, lifecycleEntries]) => {
+    ).flatMap(([method, promiseState, lifecycleEntries]) => {
       return lifecycleEntries.map(([promiseNames, handler]) => {
         promiseNames.forEach((promiseName) => {
           this.queueManager.getQueue(promiseName)[method]((state) => {
@@ -675,8 +670,7 @@ export default class NucleusInternal {
             mode: rootConfig.shadow,
           })
         : this.element;
-      let defaultRenderRootElement;
-      defaultRenderRootElement = createElement(
+      const defaultRenderRootElement = createElement(
         rootConfig.tag,
         rootConfig.shadow
           ? {

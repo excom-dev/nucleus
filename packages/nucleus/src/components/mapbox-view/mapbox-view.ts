@@ -242,26 +242,26 @@ MapboxView.onConstructed((el) => ({
       );
     }
   )
-  .onEvent("mapbox-view-recenter", ({ currentTarget }) => {
-    if (currentTarget.isMoved) {
-      queueTask(currentTarget.mapInstance, (m) => {
+  .onEvent("mapbox-view-recenter", (element) => {
+    if (element.isMoved) {
+      queueTask(element.mapInstance, (m) => {
         m.flyTo({
-          ...centerCameraOpts(currentTarget),
-          ...animateCameraOpts(currentTarget),
+          ...centerCameraOpts(element),
+          ...animateCameraOpts(element),
         });
-        return currentTarget.calcIsMoved(false);
+        return element.calcIsMoved(false);
         // eagerly presume map will go back to center
       });
     }
   })
-  .onEvent("mapbox-view-reactive", ({ currentTarget }) => {
-    queueTask(currentTarget.mapInstance, (m) => {
+  .onEvent("mapbox-view-reactive", (element) => {
+    queueTask(element.mapInstance, (m) => {
       m.flyTo({
-        ...activeCameraOpts(currentTarget),
-        ...animateCameraOpts(currentTarget),
+        ...activeCameraOpts(element),
+        ...animateCameraOpts(element),
       });
       // eagerly presume map is off center
-      return currentTarget.calcIsMoved(true);
+      return element.calcIsMoved(true);
     });
   })
   .onPropChanged(
@@ -301,11 +301,11 @@ MapboxView.onConstructed((el) => ({
       return el.calcIsMoved(true);
     });
   })
-  .onEvent("mapbox-view-zoom-in", ({ currentTarget }) => ({
-    activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) + 1,
+  .onEvent("mapbox-view-zoom-in", (element) => ({
+    activeZoom: (element.activeZoom ?? element.centerZoom ?? 1) + 1,
   }))
-  .onEvent("mapbox-view-zoom-out", ({ currentTarget }) => ({
-    activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) - 1,
+  .onEvent("mapbox-view-zoom-out", (element) => ({
+    activeZoom: (element.activeZoom ?? element.centerZoom ?? 1) - 1,
   }))
   .onDisconnected(({ mapInstance, shadowRoot }) => {
     shadowRoot.innerHTML = "";

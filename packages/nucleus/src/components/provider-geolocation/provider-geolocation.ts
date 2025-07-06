@@ -53,10 +53,10 @@ export const ProviderGeolocation = Nucleus({
     geoPromise: makeRequest({ mockCoords }),
     isRequesting: true,
   }))
-  .onEvent("provider-geolocation-request", ({ currentTarget }) => ({
+  .onEvent("provider-geolocation-request", ({ mockCoords }) => ({
     geoPromise: makeRequest({
       refresh: true,
-      mockCoords: currentTarget.mockCoords,
+      mockCoords,
     }),
     isRequesting: true,
   }))
@@ -82,13 +82,13 @@ export const ProviderGeolocation = Nucleus({
       };
     }
   })
-  .onEventDefault("provider-geolocation-success", ({ detail }) => ({
+  .onEventDefault("provider-geolocation-success", (_, { detail }) => ({
     data: detail,
     isRequesting: false,
     isSuccess: true,
     isError: false,
   }))
-  .onEventDefault("provider-geolocation-error", ({ detail }) => ({
+  .onEventDefault("provider-geolocation-error", (_, { detail }) => ({
     data: detail,
     isRequesting: false,
     isSuccess: false,

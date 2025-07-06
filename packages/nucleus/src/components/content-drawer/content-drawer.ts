@@ -47,22 +47,22 @@ ContentDrawer.onConstructed((element) => ({
       }
     }
   )
-  .onEvent("content-drawer-close", (e) => {
+  .onEvent("content-drawer-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: false,
     };
   })
-  .onEvent("content-drawer-open", (e) => {
+  .onEvent("content-drawer-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: true,
     };
   })
-  .onEvent("content-drawer-toggle", (e) => {
+  .onEvent("content-drawer-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: !isOpen,
     };
   });
 
