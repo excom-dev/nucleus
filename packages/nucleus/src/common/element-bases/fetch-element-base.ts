@@ -93,11 +93,11 @@ export const FetchElementBase = AbortControllerBase.extend({
   .onPromiseCancelled("fetchPromise", () => ({
     setCancelledState: [],
   }))
-  .onPromiseResolved("fetchPromise", (_, { newValue }) => ({
-    setSuccessState: [newValue],
+  .onPromiseResolved("fetchPromise", (_, result) => ({
+    setSuccessState: [result.fetchPromise],
   }))
-  .onPromiseRejected("fetchPromise", (_, { newValue }) => ({
-    setErrorState: [newValue],
+  .onPromiseRejected("fetchPromise", (_, result) => ({
+    setErrorState: [result.fetchPromise],
   }))
   .onDisconnected(() => ({
     setCancelledState: [],

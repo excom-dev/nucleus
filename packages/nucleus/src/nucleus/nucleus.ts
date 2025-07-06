@@ -10,7 +10,6 @@ import type {
   PropTypeMap,
   Effector,
   NEvent,
-  PropChangedData,
   IgnoredStateValues,
   BaseState,
   CommonElementListenerSignatures,
@@ -19,7 +18,6 @@ import type {
   DefaultProps,
   AnyFunction,
   BuiltPropConfig,
-  PropEffectedData,
 } from "./types";
 
 interface DefaultCustomTypes {}

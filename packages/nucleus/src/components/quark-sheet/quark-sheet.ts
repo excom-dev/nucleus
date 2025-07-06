@@ -37,31 +37,31 @@ export const QuarkSheet = Nucleus({
     };
   })
   /* When srcPromise resolved, remove srcPromise property and set srcText */
-  .onPromiseResolved("srcPromise", (_, { newValue }) => [
+  .onPromiseResolved("srcPromise", (_, result) => [
     // this must executed in this sequence (hence the array), since srcPromise
     // needs to be deleted before running .onPropSet("srcText") handler, due
     // to that handler's logic. Same with .onPromiseResolved("modulePromise") below
     { srcPromise: null },
-    { srcText: newValue },
+    { srcText: result.srcPromise },
   ])
   /* If defaultModule is set, start fetch */
   .onPropSet("defaultModule", ({ defaultModule }) => ({
     modulePromise: resolveModuleReference(defaultModule),
   }))
   /* When modulePromise resolved, remove modulePromise property and set moduleObject */
-  .onPromiseResolved("modulePromise", (_, { newValue }) => [
+  .onPromiseResolved("modulePromise", (_, result) => [
     { modulePromise: null },
-    { moduleObject: newValue },
+    { moduleObject: result.modulePromise },
   ])
   /* If any promise is set, change states to loading */
-  .onPropSet(["srcPromise", "modulePromise"], (_) => ({
+  .onPropSet(["srcPromise", "modulePromise"], () => ({
     isLoading: true,
     isSuccess: false,
     isError: false,
   }))
   /* If either promise fails, change states to error */
-  .onPromiseRejected(["srcPromise", "modulePromise"], (_, { newValue }) => {
-    CommonLogger.error(`quark-sheet error:`, newValue);
+  .onPromiseRejected(["srcPromise", "modulePromise"], (_, result) => {
+    CommonLogger.error(`quark-sheet error:`, result);
     return {
       isLoading: false,
       isSuccess: false,

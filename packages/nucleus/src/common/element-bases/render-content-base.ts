@@ -176,9 +176,9 @@ export const RenderContentBase = AbortControllerBase.extend({
     // if isActive, start loading immediately, otherwise attempt pre-fetch
     isActive ? { attemptLoad: [] } : { attemptPreFetch: [] },
   ])
-  .onPromiseResolved("templatePromise", (_, { newValue }) => [
+  .onPromiseResolved("templatePromise", (_, result) => [
     {
-      templateContent: newValue,
+      templateContent: result.templatePromise,
       templatePromise: null,
       isLoading: false,
       didLoad: true,
@@ -186,9 +186,9 @@ export const RenderContentBase = AbortControllerBase.extend({
     },
     { fireRenderEvent: [] },
   ])
-  .onPromiseRejected("templatePromise", (_, { newValue }) => {
-    if (newValue?.name !== "AbortError") {
-      CommonLogger.error("error: ", newValue);
+  .onPromiseRejected("templatePromise", (_, result) => {
+    if (result.templatePromise?.name !== "AbortError") {
+      CommonLogger.error("error: ", result);
       return {
         templatePromise: null,
         isLoading: false,

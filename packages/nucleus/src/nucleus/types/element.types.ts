@@ -110,12 +110,6 @@ export interface TCommonElementOther<El> {
   broadcasts(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
 }
 
-export interface PropChangedData {
-  name: string;
-  oldValue: any;
-  newValue: any;
-}
-
 export type PickRenderRootTag<Conf extends OptsConfig> =
   Conf["renderRoot"] extends ConfigRenderRoot
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>

@@ -37,19 +37,30 @@ export function bindEffector(fn, ctx) {
   newFn._effectorSrc = fn._effectorSrc;
   return newFn;
 }
+export function formatPromiseEffectorArgs(stateName: string) {
+  return (result: Record<string, unknown>) => [
+    Object.fromEntries(
+      Object.entries(result)
+        .filter(([key]) => key.startsWith("promise:" + stateName + ":"))
+        .map(([key, value]) => [key.replace(/(.*):/, ""), value])
+    ),
+  ];
+}
 export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
-  PreV extends (args: Parameters<T>) => boolean,
-  PostV extends (args: Parameters<T>, s: BaseState<El>) => boolean
+  FormatArgs extends (...args: unknown[]) => unknown[],
+  PreValidator extends (args: Parameters<T>) => boolean,
+  PostValidator extends (args: Parameters<T>, s: BaseState<El>) => boolean
 >(
   functionToWrap: T,
   {
     processAfterSyncHandlers,
     omitElementArg,
+    formatArgs,
     preValidator,
     postValidator,
-  }: EffectorOptions<PreV, PostV> = {}
+  }: EffectorOptions<FormatArgs, PreValidator, PostValidator> = {}
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
@@ -64,8 +75,9 @@ export function effector<
     const el: El = this;
 
     return execWhenReady(processAfterSyncHandlers ? wait(0) : undefined, () => {
-      const fullArgs = [el, ..._args];
-      const args = omitElementArg ? _args : fullArgs;
+      const a = formatArgs ? formatArgs(..._args) : _args;
+      const fullArgs = [el, ...a];
+      const args = omitElementArg ? a : fullArgs;
       if (!preValidator || preValidator.call(el, fullArgs)) {
         // if preValidator exists, ensure it returns true
         return execWhenReady(functionToWrap.apply(el, args), (fnReturnValue) =>
@@ -297,7 +309,7 @@ export const processInstruction = <El extends NucleusElement>(
       // and functions are delayed
       const x = Math.random().toString().slice(2, 6);
       if (element.hasAttribute("n-debug")) {
-        const bm = nInternalInstance.batchManager
+        const bm = nInternalInstance.batchManager;
         console.log(
           Array(bm.lockLevel + 1).join("|  ") + x + " locking here",
           bm.handlers.find(
@@ -305,15 +317,13 @@ export const processInstruction = <El extends NucleusElement>(
           )?.[0],
           [opts?.trigger],
           props,
-          [bm.queuedHandlers.map((h) =>
-            h[0].join(" + ")
-          )],
+          [bm.queuedHandlers.map((h) => h[0].join(" + "))],
           bm.notifs
         );
       }
       nInternalInstance.batch(runInstructions);
       if (element.hasAttribute("n-debug")) {
-        const bm = nInternalInstance.batchManager
+        const bm = nInternalInstance.batchManager;
         console.log(
           Array(bm.lockLevel + 1).join("|  ") + x + " unlocking here",
           bm.queuedHandlers.length

@@ -165,19 +165,19 @@
             return { aNumber: el.aNumber + 1 };
           },
         }))
-        .onPropSet("isActive", function ({ aNumber }) {
+        .onPropSet("isActive", ({ aNumber }) => {
           console.log("onPropSet(isActive)[0]")
           return { aNumber: aNumber + 1 }
         })
-        .onPropSet("myBool", function ({ myCounter }, previous) {
+        .onPropSet("myBool", ({ myCounter }, previous) => {
           console.log("onPropSet(myBool)[0]")
           return { myCounter: (myCounter || 0) + 1 };
         })
-        .onPropSet("myCounter", function ({ aNumber, myCounter }, previous) {
+        .onPropSet("myCounter", ({ aNumber, myCounter }, previous) => {
           console.log("onPropSet(myCounter)[0]", previous.myCounter, " -> ", myCounter)
           return { aNumber: aNumber + 1 };
         })
-        .onConnected(function ({ aNumber }) {
+        .onConnected(({ aNumber }) => {
           console.log("onConnected()[0]", aNumber);
           return {
             testPromise: new Promise((resolve) => setTimeout(() => {
@@ -186,15 +186,15 @@
             aNumber: ((typeof aNumber === 'number' && !isNaN(aNumber)) ? aNumber : 0) + 1
           };
         })
-        .onPromiseRejected("testPromise", function ({ aNumber }) {
+        .onPromiseRejected("testPromise", ({ aNumber }) => {
           console.log("BAD! testPromise rejected");
           return { aNumber: aNumber + 1 };
         })
-        .onPromiseResolved("testPromise", function ({ aNumber }) {
+        .onPromiseResolved("testPromise", ({ aNumber }) => {
           console.log("BAD! testPromise resolved");
           return { aNumber: aNumber + 1 };
         })
-        .onPropSet("routeHref", function ({ aNumber }) {
+        .onPropSet("routeHref", ({ aNumber }) => {
           console.log("onPropSet(routeHref)[0]")
           return {
             isActive: true,
@@ -203,19 +203,19 @@
             aNumber: aNumber + 1
           };
         })
-        .onPromiseCancelled("testPromise", function ({ aNumber }) {
+        .onPromiseCancelled("testPromise", ({ aNumber }) => {
           console.log("onPromiseCancelled(testPromise)[0]")
           return { aNumber: aNumber + 1 };
         })
-        .onEvent("test-event", function ({ currentTarget }) {
+        .onEvent("test-event", ({ currentTarget }) => {
           console.log("onEvent(test-event)[0]")
           return { aNumber: currentTarget.aNumber + 1 };
         })
-        .onPropChanged("routeHref", function ({ aNumber }) {
+        .onPropChanged("routeHref", ({ aNumber }) => {
           console.log("onPropChanged(routeHref)[0]")
           return { aNumber: aNumber + 1 };
         })
-        .onPropSet("routeHref", function ({ doTask, aNumber }) {
+        .onPropSet("routeHref", ({ doTask, aNumber }) => {
           console.log("onPropSet(routeHref)[1]")
           return [{
             doTask: [],
@@ -223,7 +223,7 @@
             aNumber: aNumber + 1
           }];
         })
-        .onPropSet("routeHref", function ({ aNumber, myCounter }) {
+        .onPropSet("routeHref", ({ aNumber, myCounter }) => {
           console.log("onPropSet(routeHref)[2]")
           return {
             myCounter: (myCounter || 0) + 1,

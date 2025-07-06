@@ -101,13 +101,14 @@ export type Effector<
   ? (...args: Args) => DetermineReturnType<X, ExpectedState>
   : never;
 
-
 export interface EffectorOptions<
-  PreV = (...args: any) => boolean,
-  PostV = (...args: any) => boolean
+  FormatArgs = (...args: unknown[]) => unknown[],
+  PreValidator = (...args: any) => boolean,
+  PostValidator = (...args: any) => boolean
 > {
   processAfterSyncHandlers?: boolean;
   omitElementArg?: boolean;
-  preValidator?: PreV;
-  postValidator?: PostV;
+  formatArgs?: FormatArgs;
+  preValidator?: PreValidator;
+  postValidator?: PostValidator;
 }

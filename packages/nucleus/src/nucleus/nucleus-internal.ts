@@ -12,7 +12,6 @@ import type {
   EventListenerArgs,
   LifecycleEntries,
   Obj,
-  PropChangedData,
   EffectorOptions,
 } from "./types";
 import {
@@ -20,6 +19,7 @@ import {
   bindEffector,
   buildConfig,
   effector,
+  formatPromiseEffectorArgs,
   isBuiltInElement,
   isChildPartialState,
   propIsTruthy,
@@ -147,7 +147,7 @@ export default class NucleusInternal {
   static onPropSet(_names, fn) {
     const names = toArray(_names);
     this.registerLifecycle("effectCallbacks", [...names, "isMounted"], fn, {
-      preValidator: ([element, previous]: [any, PropChangedData]) => {
+      preValidator: ([element, previous]) => {
         return (
           element.isMounted &&
           Object.keys(previous).find(
@@ -181,12 +181,16 @@ export default class NucleusInternal {
     return this;
   }
   static offPropSet(_names, fn) {
-    return this.offEffect([...toArray(_names), "isMounted"], fn);
+    return this.unregisterLifecycle(
+      "effectCallbacks",
+      [...toArray(_names), "isMounted"],
+      fn
+    );
   }
   static onPropUnset(_names, fn) {
     const names = toArray(_names);
     this.registerLifecycle("effectCallbacks", names, fn, {
-      preValidator: ([element, previous]: [any, PropChangedData]) =>
+      preValidator: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
             names.includes(name) &&
@@ -216,7 +220,7 @@ export default class NucleusInternal {
     return this;
   }
   static offPropUnset(names, fn) {
-    return this.offEffect(names, fn);
+    return this.unregisterLifecycle("effectCallbacks", names, fn);
   }
   static onPropChanged(_names, fn) {
     const names = toArray(_names);
@@ -244,30 +248,39 @@ export default class NucleusInternal {
     return this;
   }
   static offPropChanged(_names, fn) {
-    return this.offEffect([...toArray(_names), "isMounted"], fn);
+    return this.unregisterLifecycle(
+      "effectCallbacks",
+      [...toArray(_names), "isMounted"],
+      fn
+    );
   }
   static onEffect(names, fn) {
     this.registerLifecycle("effectCallbacks", names, fn, {});
     return this;
   }
   static offEffect(names, fn) {
-    this.unregisterLifecycle("effectCallbacks", names, fn);
-    return this;
+    return this.unregisterLifecycle("effectCallbacks", names, fn);
   }
   static onPromiseResolved(names, fn) {
-    return this.registerLifecycle("promiseResolvedCallbacks", names, fn);
+    return this.registerLifecycle("promiseResolvedCallbacks", names, fn, {
+      formatArgs: formatPromiseEffectorArgs("resolved"),
+    });
   }
   static offPromiseResolved(names, fn) {
     return this.unregisterLifecycle("promiseResolvedCallbacks", names, fn);
   }
   static onPromiseRejected(names, fn) {
-    return this.registerLifecycle("promiseRejectedCallbacks", names, fn);
+    return this.registerLifecycle("promiseRejectedCallbacks", names, fn, {
+      formatArgs: formatPromiseEffectorArgs("rejected"),
+    });
   }
   static offPromiseRejected(names, fn) {
     return this.unregisterLifecycle("promiseRejectedCallbacks", names, fn);
   }
   static onPromiseCancelled(names, fn) {
-    return this.registerLifecycle("promiseCancelledCallbacks", names, fn);
+    return this.registerLifecycle("promiseCancelledCallbacks", names, fn, {
+      formatArgs: formatPromiseEffectorArgs("cancelled"),
+    });
   }
   static offPromiseCancelled(names, fn) {
     return this.unregisterLifecycle("promiseCancelledCallbacks", names, fn);
@@ -390,8 +403,7 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.subClass = this.constructor as unknown as typeof NucleusInternal;
-    this.initializeBatches();
-    this.initializeQueues();
+    this.initialize();
   }
   constructedCallback() {
     this.defineProps();
@@ -577,47 +589,50 @@ export default class NucleusInternal {
       }
     }
   }
-  private initializeBatches() {
+  private initialize() {
+    const promiseHandlerEntries = (
+      [
+        ["resolved", "onResolved", this.subClass.promiseResolvedCallbacks],
+        ["rejected", "onRejected", this.subClass.promiseRejectedCallbacks],
+        ["cancelled", "onCancelled", this.subClass.promiseCancelledCallbacks],
+      ] as const
+    ).flatMap(([promiseState, method, lifecycleEntries]) => {
+      return lifecycleEntries.map(([promiseNames, handler]) => {
+        promiseNames.forEach((promiseName) => {
+          this.queueManager.getQueue(promiseName)[method]((state) => {
+            this.batchManager.notify(
+              "promise:" + promiseState + ":" + promiseName,
+              state.value
+            );
+          });
+        });
+        return [
+          promiseNames.map((name) => "promise:" + promiseState + ":" + name),
+          bindEffector(handler, this.element),
+        ];
+      });
+    });
     this.batchManager = new BatchManager({
-      handlers: this.subClass.effectCallbacks.map(([names, fn]) => [
-        names,
-        bindEffector(fn, this.element),
-      ]),
+      handlers: [
+        ...promiseHandlerEntries,
+        ...this.subClass.effectCallbacks.map(
+          ([names, fn]) => [names, bindEffector(fn, this.element)] as any
+        ),
+      ],
       // persist old prop values until element is mounted
       clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
     });
   }
-  private initializeQueues() {
-    [
-      ["onResolved", this.subClass.promiseResolvedCallbacks],
-      ["onRejected", this.subClass.promiseRejectedCallbacks],
-      ["onCancelled", this.subClass.promiseCancelledCallbacks],
-    ].forEach(([method, lifecycleEntries]) => {
-      // @ts-ignore
-      lifecycleEntries.forEach(([names, handler]) => {
-        names.forEach((name) =>
-          // @ts-ignore
-          this.queueManager.getQueue(name)[method]((state, previousState) => {
-            handler.call(this.element, {
-              name: name,
-              newValue: state.value,
-              oldValue: previousState?.value,
-            });
-          })
-        );
-      });
-    });
-  }
   private connectListeners() {
-    [
-      ["addBroadcastListener", this.subClass.broadcastCallbacks],
-      ["addListener", this.subClass.eventCallbacks],
-      ["addListener", this.subClass.eventDefaultCallbacks],
-    ].forEach(([method, lifecycleEntries]) => {
-      // @ts-ignore
+    (
+      [
+        ["addBroadcastListener", this.subClass.broadcastCallbacks],
+        ["addListener", this.subClass.eventCallbacks],
+        ["addListener", this.subClass.eventDefaultCallbacks],
+      ] as const
+    ).forEach(([method, lifecycleEntries]) => {
       lifecycleEntries.forEach(([names, handler]) => {
         names.forEach((name) => {
-          // @ts-ignore
           CommonElement[method].apply(this.element, [
             name,
             handler.bind(this.element),
