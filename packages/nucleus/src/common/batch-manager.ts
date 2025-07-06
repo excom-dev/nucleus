@@ -6,7 +6,7 @@ export type HandlerEntries = readonly Handler[];
 export type Notifs = Record<DependencyName, DependencyValue>;
 
 export class BatchManager {
-  isLocked: boolean = false;
+  lockLevel: number = 0;
   handlers: HandlerEntries = [];
   queuedHandlers: HandlerEntries = [];
   notifs: Notifs = {};
@@ -28,11 +28,13 @@ export class BatchManager {
     this.clearNotifs = clearNotifs || ((_) => ({}));
   }
   lock() {
-    this.isLocked = true;
+    this.lockLevel++;
   }
   unlock() {
-    if (this.isLocked) {
-      this.isLocked = false;
+    if (this.lockLevel > 0) {
+      this.lockLevel--;
+    }
+    if (this.lockLevel === 0) {
       this.flushHandlers();
     }
   }
@@ -47,12 +49,12 @@ export class BatchManager {
         this.queuedHandlers.push(handler);
       }
     });
-    if (!this.isLocked) {
+    if (this.lockLevel === 0) {
       this.flushHandlers();
     }
   }
   flushHandlers() {
-    while (this.queuedHandlers.length > 0 && !this.isLocked) {
+    while (this.queuedHandlers.length > 0 && this.lockLevel === 0) {
       // @ts-ignore
       const handler = this.queuedHandlers.shift();
       this.execHandler(handler, this.notifs);

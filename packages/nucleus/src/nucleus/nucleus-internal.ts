@@ -17,6 +17,7 @@ import type {
 } from "./types";
 import {
   attrToProp,
+  bindEffector,
   buildConfig,
   effector,
   isBuiltInElement,
@@ -440,13 +441,24 @@ export default class NucleusInternal {
     // didOnConnected will stay true even if the element is disconnected
     // By contrast, this queue will be reset in disconnectedCallback.
   }
+  connectedMoveCallback() {
+    // This method is not supported in all browsers.
+    // Additionally, without calling `moveBefore()`, it can be simulated by manually by
+    // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
+    this.element.isMoving = true;
+    this.subClass.disconnectedCallbacks.forEach(([_, handler]) =>
+      handler.call(this.element)
+    );
+    this.subClass.connectedCallbacks.forEach(([_, handler]) =>
+      handler.call(this.element)
+    );
+    this.element.isMoving = false;
+  }
   adoptedCallback() {
     this.subClass.adoptedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.batch(() => {
-      this.element.didOnAdopted = true;
-    });
+    this.element.didOnAdopted = true;
   }
   disconnectedCallback() {
     this.subClass.disconnectedCallbacks.forEach(([_, handler]) =>
@@ -558,7 +570,9 @@ export default class NucleusInternal {
           } else {
             this.props[name] = value;
           }
-          this.batchManager.notify(name, oldVal);
+          if (propConfig.notify) {
+            this.batchManager.notify(name, oldVal);
+          }
         }
       }
     }
@@ -567,7 +581,7 @@ export default class NucleusInternal {
     this.batchManager = new BatchManager({
       handlers: this.subClass.effectCallbacks.map(([names, fn]) => [
         names,
-        fn.bind(this.element),
+        bindEffector(fn, this.element),
       ]),
       // persist old prop values until element is mounted
       clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),

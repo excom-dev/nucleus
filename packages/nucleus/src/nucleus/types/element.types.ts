@@ -181,6 +181,7 @@ export type DefaultPropName =
   | "didOnConnected"
   | "didOnAdopted"
   | "didOnDisconnected"
+  | "isMoving"
   | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
 

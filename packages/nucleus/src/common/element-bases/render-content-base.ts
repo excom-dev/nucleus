@@ -86,6 +86,7 @@ export const RenderContentBase = AbortControllerBase.extend({
         abortController,
         isLoading,
         didLoad,
+        getRef,
       } = element;
       return [
         !templatePromise &&
@@ -94,7 +95,7 @@ export const RenderContentBase = AbortControllerBase.extend({
             isLoading: true,
             isError: false,
             templatePromise: resolveTemplateContent(
-              templateRef ? element.getRef?.() : ":scope > template",
+              templateRef ? getRef?.() : ":scope > template",
               templateRef ? undefined : element,
               {
                 bypassCache: bypassCache,
@@ -211,7 +212,7 @@ export const RenderContentBase = AbortControllerBase.extend({
   .onPropUnset("isActive", () => ({
     startUnrendering: [],
   }))
-  .onPropSet("isActive", () => ({
+  .onPropSet("isActive", (el) => ({
     startRendering: [],
   }))
   .onEventDefault("make-update", ({ detail }) => {

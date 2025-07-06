@@ -32,7 +32,11 @@ export const parallelize = (
     return Promise.all(values);
   }
 };
-
+export function bindEffector(fn, ctx) {
+  const newFn = fn.bind(ctx);
+  newFn._effectorSrc = fn._effectorSrc;
+  return newFn;
+}
 export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
@@ -74,7 +78,12 @@ export function effector<
                     postValidator.call(el, fullArgs, possibleState))
                 ) {
                   // if postValidator exists, ensure it returns true
-                  const returnValue = processStateMutation(el, possibleState);
+                  const returnValue = processInstruction(
+                    el,
+                    possibleState,
+                    undefined,
+                    { trigger: functionToWrap }
+                  );
                   // return a "meta" object, instructing nucleus what to do with
                   // the result of each state mutation
                   return {
@@ -118,10 +127,11 @@ export const isChildPartialState = (
   propConfig: BuiltPropConfig
 ) => propConfig.type === "element" && isPojo(val);
 
-export const processStateMutation = <El extends NucleusElement>(
+export const processInstruction = <El extends NucleusElement>(
   element: El,
   _props: IgnoredStateValues | Obj,
-  _parent?: El
+  _parent?: El,
+  opts?: any
 ): void | unknown => {
   let returnValue;
   if (isPojo(_props)) {
@@ -133,6 +143,7 @@ export const processStateMutation = <El extends NucleusElement>(
         const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
         internal.debug.instructions.push({
           getTrace: () => trace,
+          trigger: opts?.trigger,
           instruction: { ...props },
         });
       }
@@ -240,10 +251,11 @@ export const processStateMutation = <El extends NucleusElement>(
                 .getQueue(key)
                 .onceResolved((queueState) => {
                   // `onceResolved` will run this callback only once, then remove from queue
-                  processStateMutation(
+                  processInstruction(
                     queueState.value as NucleusElement,
                     value,
-                    element
+                    element,
+                    opts
                   );
                 });
             });
@@ -281,7 +293,32 @@ export const processStateMutation = <El extends NucleusElement>(
       instructions.events.fire.forEach((fn) => fn());
     };
     if (nInternalInstance) {
+      // two potential problems: promises get resolved sync (without respecting the lock)
+      // and functions are delayed
+      const x = Math.random().toString().slice(2, 6);
+      if (element.hasAttribute("n-debug")) {
+        const bm = nInternalInstance.batchManager
+        console.log(
+          Array(bm.lockLevel + 1).join("|  ") + x + " locking here",
+          bm.handlers.find(
+            (entries) => entries[1]?._effectorSrc === opts?.trigger
+          )?.[0],
+          [opts?.trigger],
+          props,
+          [bm.queuedHandlers.map((h) =>
+            h[0].join(" + ")
+          )],
+          bm.notifs
+        );
+      }
       nInternalInstance.batch(runInstructions);
+      if (element.hasAttribute("n-debug")) {
+        const bm = nInternalInstance.batchManager
+        console.log(
+          Array(bm.lockLevel + 1).join("|  ") + x + " unlocking here",
+          bm.queuedHandlers.length
+        );
+      }
     } else {
       runInstructions();
     }

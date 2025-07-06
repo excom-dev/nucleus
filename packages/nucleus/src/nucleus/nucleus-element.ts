@@ -8,6 +8,7 @@ export default class NucleusElement extends HTMLElement {
   didOnConnected: boolean;
   didOnAdopted: boolean;
   didOnDisconnected: boolean;
+  isMoving: boolean;
   renderRoot?: HTMLElement;
 
   constructor() {
@@ -22,6 +23,9 @@ export default class NucleusElement extends HTMLElement {
   /* Native lifecycle callbacks */
   connectedCallback() {
     this._n_.connectedCallback();
+  }
+  connectedMoveCallback() {
+    this._n_.connectedMoveCallback();
   }
   adoptedCallback() {
     this._n_.adoptedCallback();

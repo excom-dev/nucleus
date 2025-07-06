@@ -1,3 +1,4 @@
+import { isNumber } from "../../common";
 import type { MapInstance } from "./types";
 export const EASINGS = {
   // start slow and gradually increase speed
@@ -41,7 +42,7 @@ export const parseCoordsFromTokens = (
   if (tokens?.length === 2) {
     const long = Number(tokens[0]);
     const lat = Number(tokens[1]);
-    if (!isNaN(long) && !isNaN(lat)) {
+    if (isNumber(long) && isNumber(lat)) {
       const offset = parseCoordsFromTokens(offsetTokens);
       if (offset) {
         return [long + offset[0], lat + offset[1]];
@@ -55,7 +56,7 @@ export const parseCoordsFromTokens = (
 
 export const parseNumsFromTokens = (tokens): number[] | undefined => {
   const parsed = tokens.map((t) => Number(t));
-  if (!parsed.some(isNaN)) {
+  if (parsed.every(isNumber)) {
     return parsed as number[];
   }
   return undefined;

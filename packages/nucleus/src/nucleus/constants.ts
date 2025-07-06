@@ -33,6 +33,11 @@ export const DEFAULT_PROPS: DefaultPropsConfig = {
     notify: false,
     attr: false,
   },
+  isMoving: {
+    type: "boolean",
+    notify: false,
+    attr: false,
+  },
   renderRoot: {
     type: "element",
     notify: true,

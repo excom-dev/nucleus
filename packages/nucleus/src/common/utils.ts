@@ -108,3 +108,5 @@ export const execWhenReady = (valOrPromise, cb) => {
     return cb(valOrPromise);
   }
 };
+
+export const isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
