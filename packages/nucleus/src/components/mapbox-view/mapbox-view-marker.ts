@@ -17,6 +17,7 @@ const CONFIG = {
     markerInstance: "object",
     markerElement: "element",
     pinTag: "string",
+    pinDataText: "string",
     pinClass: "string",
     pinCoords: "tokens",
     pinOffset: "tokens",
@@ -50,24 +51,8 @@ export const MapboxViewMarker = Nucleus<
 type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
 const markerOpts = (el: PartialProps): MarkerOptions => {
-  let markerDom: HTMLElement | undefined;
-
-  // If el is the custom element, look for a <mapbox-view-marker-content> child
-  if (el && (el as HTMLElement).querySelector) {
-    const markerContentEl = (el as HTMLElement).querySelector("mapbox-view-marker-content");
-    if (markerContentEl) {
-      markerDom = markerContentEl.firstElementChild
-        ? markerContentEl.firstElementChild.cloneNode(true) as HTMLElement
-        : markerContentEl.cloneNode(true) as HTMLElement;
-    }
-  }
-  // Fallback: create pinTag element if no custom content provided
-  if (!markerDom && el.pinTag) {
-    markerDom = document.createElement(el.pinTag);
-  }
-
   return deleteUndefined({
-    element: markerDom,
+    element: el.pinTag ? document.createElement(el.pinTag) : undefined,
     offset: parseCoordsFromTokens(el.pinOffset),
     color: el.pinColor,
     scale: el.pinScale,
@@ -85,15 +70,15 @@ MapboxViewMarker.onConstructed((el) => ({
   panToMarker: () => {
     const markerRect = (el.markerElement as Element).getBoundingClientRect?.();
     const mapRect = (el.mapElement as Element).getBoundingClientRect?.();
-    const panBoundaries = parseNumsFromTokens(el.panBoundaries) || [15, 15, 15, 15];
-    const isTop =
-      markerRect.top < mapRect.height * (panBoundaries[0] / 100);
+    const panBoundaries = parseNumsFromTokens(el.panBoundaries) || [
+      15, 15, 15, 15,
+    ];
+    const isTop = markerRect.top < mapRect.height * (panBoundaries[0] / 100);
     const isRight =
       markerRect.right > mapRect.width * (1 - panBoundaries[1] / 100);
     const isBottom =
       markerRect.bottom > mapRect.height * (1 - panBoundaries[2] / 100);
-    const isLeft =
-      markerRect.left < mapRect.width * (panBoundaries[3] / 100);
+    const isLeft = markerRect.left < mapRect.width * (panBoundaries[3] / 100);
     return [
       (isTop || isRight || isBottom || isLeft) && {
         mapElement: {
@@ -179,6 +164,15 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   )
+  .onPropChanged(["markerElement", "pinDataText"], ({ markerElement, pinDataText }) => {
+    if (markerElement) {
+      return {
+        markerElement: {
+          setAttribute: ["data-text", pinDataText || ""],
+        },
+      };
+    }
+  })
   .onPropChanged(
     ["markerElement", "focusEvents"],
     ({ markerElement, handleMarkerClick, focusEvents }, { name, oldValue }) => {
