@@ -2,7 +2,7 @@
 
 window.getElementProps = (element: Element) =>
   Object.fromEntries(
-    Object.keys(element._n_.subClass.config.props).map((key) => [
+    Object.keys(element._n_.internalConstructor.config.props).map((key) => [
       key,
       element[key],
     ])

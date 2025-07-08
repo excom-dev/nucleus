@@ -32,20 +32,7 @@ export const parallelize = (
     return Promise.all(values);
   }
 };
-export function bindEffector(fn, ctx) {
-  const newFn = fn.bind(ctx);
-  newFn._effectorSrc = fn._effectorSrc;
-  return newFn;
-}
-export function formatPromiseEffectorArgs(stateName: string) {
-  return (result: Record<string, unknown>) => [
-    Object.fromEntries(
-      Object.entries(result)
-        .filter(([key]) => key.startsWith("promise:" + stateName + ":"))
-        .map(([key, value]) => [key.replace(/(.*):/, ""), value])
-    ),
-  ];
-}
+
 export function effector<
   El extends NucleusElement,
   T extends Effector<unknown[], ReturnState<El>>,
@@ -148,9 +135,11 @@ export const processInstruction = <El extends NucleusElement>(
   let returnValue;
   if (isPojo(_instruction)) {
     const instruction = _instruction as Obj;
-    const nInternalInstance = element?._n_?.subClass ? element._n_ : undefined;
+    const nInternalInstance = element?._n_?.internalConstructor
+      ? element._n_
+      : undefined;
     if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
-      if (typeof element?.getAttribute("n-debug") === "string") {
+      if (element?.hasAttribute("n-debug")) {
         const internal = getNamespace(element);
         const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
         internal.debug.instructions.push({
@@ -220,7 +209,9 @@ export const processInstruction = <El extends NucleusElement>(
         }
         const propType = tc(
           () =>
-            nInternalInstance?.subClass?.getPropConfig?.({ prop: key })?.type
+            nInternalInstance?.internalConstructor?.getPropConfig?.({
+              prop: key,
+            })?.type
         );
         if (
           typeof element[key] === "function" &&

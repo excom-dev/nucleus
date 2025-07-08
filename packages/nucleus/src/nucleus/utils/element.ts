@@ -213,7 +213,7 @@ export const buildConfig = (config: OptsConfig): BuiltConfig => ({
   },
 });
 
-export const warnNonDashedAttrs = (internal: NucleusInternal["subClass"]) => {
+export const warnNonDashedAttrs = (internal: NucleusInternal["internalConstructor"]) => {
   const getNonDashedAttrs = Object.values(internal.config.props)
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
@@ -228,7 +228,7 @@ export const warnNonDashedAttrs = (internal: NucleusInternal["subClass"]) => {
   }
 };
 
-export const warnDataAndAriaAttrs = (internal: NucleusInternal["subClass"]) => {
+export const warnDataAndAriaAttrs = (internal: NucleusInternal["internalConstructor"]) => {
   const getDataAndAriaAttrs = Object.values(internal.config.props)
     .map((p) => p.attr)
     .filter(

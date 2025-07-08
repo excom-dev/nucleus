@@ -52,7 +52,7 @@ export const replaceNonTemplateChildren = (
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
       // @ts-ignore
-      const isNucleusElement = !!element?._n_?.subClass;
+      const isNucleusElement = !!element?._n_?.internalConstructor;
       // have to call getChildren every iteration since children are being mutated in each iteration
       const { otherChildren } = getChildren(element);
       const oldChild = otherChildren[index];

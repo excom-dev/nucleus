@@ -1,47 +1,32 @@
-import { camelToDash, createElement, toArray } from "../common";
-import { QueueManager } from "../common/queue-manager";
+import { createElement } from "../common";
 import { BatchManager } from "../common/batch-manager";
+import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
+import {
+  LifecycleConfigs,
+  registerLifecycle,
+  unregisterLifecycle,
+} from "./lifecycle-configs";
 import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
-import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
   BuiltConfig,
-  OptsConfig,
   EventListenerArgs,
   LifecycleEntries,
   Obj,
-  EffectorOptions,
+  OptsConfig,
 } from "./types";
 import {
   attrToProp,
-  bindEffector,
   buildConfig,
   effector,
-  formatPromiseEffectorArgs,
   isBuiltInElement,
-  isChildPartialState,
-  propIsTruthy,
   setAttrFromProp,
   stripDefaultsFromConfig,
   warnDataAndAriaAttrs,
   warnNonDashedAttrs,
 } from "./utils";
-
-export const LIFECYCLE_HANDLER_TYPES = {
-  constructedCallbacks: [],
-  connectedCallbacks: [],
-  adoptedCallbacks: [],
-  disconnectedCallbacks: [],
-  promiseResolvedCallbacks: [],
-  promiseRejectedCallbacks: [],
-  promiseCancelledCallbacks: [],
-  broadcastCallbacks: [],
-  eventCallbacks: [],
-  eventDefaultCallbacks: [],
-  effectCallbacks: [],
-};
 
 export default class NucleusInternal {
   static config: BuiltConfig;
@@ -56,11 +41,16 @@ export default class NucleusInternal {
   static eventCallbacks: LifecycleEntries;
   static eventDefaultCallbacks: LifecycleEntries;
   static effectCallbacks: LifecycleEntries;
+  static propUnsetCallbacks: LifecycleEntries;
+  static propSetCallbacks: LifecycleEntries;
+  static propChangedCallbacks: LifecycleEntries;
+  static batchLinkFns: AnyFunction[];
+  static batchEntries: [string[], AnyFunction][];
 
   static NucleusElement: typeof NucleusElementType;
 
   element: NucleusElementType;
-  subClass: typeof NucleusInternal;
+  internalConstructor: typeof NucleusInternal;
 
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
@@ -82,7 +72,9 @@ export default class NucleusInternal {
       // now that all prop callbacks are registered, mutate prop configs by setting notify
       this.addDefaultLifecycleCallbacks();
       this.setPropNotifyConfigs();
+      // @ts-ignore
       this.NucleusElement.observedAttributes = this.getObservedAttrs();
+      this.buildBatching();
       customElements.define(tag, this.NucleusElement, options);
     }
   }
@@ -109,9 +101,9 @@ export default class NucleusInternal {
     return Object.assign(
       newElement,
       Object.fromEntries(
-        Object.entries(LIFECYCLE_HANDLER_TYPES).map(([lifecycleName]) => [
-          lifecycleName,
-          this[lifecycleName].map(([names, handler, opts]) => [
+        LifecycleConfigs.map(({ key }) => [
+          key,
+          this[key].map(([names, handler, opts]) => [
             [...names],
             handler,
             opts,
@@ -121,202 +113,88 @@ export default class NucleusInternal {
     );
   }
   static onConstructed(fn) {
-    return this.registerLifecycle("constructedCallbacks", [], fn, {});
+    return registerLifecycle(this, "constructedCallbacks", [], fn);
   }
   static offConstructed(fn) {
-    return this.unregisterLifecycle("constructedCallbacks", [], fn);
+    return unregisterLifecycle(this, "constructedCallbacks", [], fn);
   }
   static onConnected(fn) {
-    return this.registerLifecycle("connectedCallbacks", [], fn, {});
+    return registerLifecycle(this, "connectedCallbacks", [], fn);
   }
   static offConnected(fn) {
-    return this.unregisterLifecycle("connectedCallbacks", [], fn);
+    return unregisterLifecycle(this, "connectedCallbacks", [], fn);
   }
   static onAdopted(fn) {
-    return this.registerLifecycle("adoptedCallbacks", [], fn, {});
+    return registerLifecycle(this, "adoptedCallbacks", [], fn);
   }
   static offAdopted(fn) {
-    return this.unregisterLifecycle("adoptedCallbacks", [], fn);
-  }
-  static onDisconnected(fn) {
-    return this.registerLifecycle("disconnectedCallbacks", [], fn, {});
-  }
-  static offDisconnected(fn) {
-    return this.unregisterLifecycle("disconnectedCallbacks", [], fn);
-  }
-  static onPropSet(_names, fn) {
-    const names = toArray(_names);
-    this.registerLifecycle("effectCallbacks", [...names, "isMounted"], fn, {
-      preValidator: ([element, previous]) => {
-        return (
-          element.isMounted &&
-          Object.keys(previous).find(
-            (name) =>
-              names.includes(name) &&
-              propIsTruthy(
-                element[name],
-                this.getPropConfig({ prop: name })!.type
-              )
-          )
-        );
-      },
-      postValidator: (_, mutation) => {
-        return names.every((name) => {
-          // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
-          if (
-            mutation[name] &&
-            !isChildPartialState(
-              mutation[name],
-              this.getPropConfig({ prop: name })!
-            )
-          ) {
-            throw new NucleusError(
-              `Cannot set prop ${name} in its own onPropSet handler.`
-            );
-          }
-          return true;
-        });
-      },
-    });
-    return this;
-  }
-  static offPropSet(_names, fn) {
-    return this.unregisterLifecycle(
-      "effectCallbacks",
-      [...toArray(_names), "isMounted"],
-      fn
-    );
-  }
-  static onPropUnset(_names, fn) {
-    const names = toArray(_names);
-    this.registerLifecycle("effectCallbacks", names, fn, {
-      preValidator: ([element, previous]) =>
-        !!Object.keys(previous).find(
-          (name) =>
-            names.includes(name) &&
-            !propIsTruthy(
-              element[name],
-              this.getPropConfig({ prop: name })!.type
-            )
-        ),
-      postValidator: (_, mutation) => {
-        return names.every((name) => {
-          if (
-            name in mutation &&
-            !mutation[name] &&
-            !isChildPartialState(
-              mutation[name],
-              this.getPropConfig({ prop: name })!
-            )
-          ) {
-            throw new NucleusError(
-              `Cannot unset prop ${name} in its own onPropUnset handler.`
-            );
-          }
-          return true;
-        });
-      },
-    });
-    return this;
-  }
-  static offPropUnset(names, fn) {
-    return this.unregisterLifecycle("effectCallbacks", names, fn);
-  }
-  static onPropChanged(_names, fn) {
-    const names = toArray(_names);
-    this.registerLifecycle("effectCallbacks", [...names, "isMounted"], fn, {
-      preValidator: ([element, previous]) =>
-        (element as NucleusElementType).isMounted &&
-        !!Object.keys(previous).find((name) => names.includes(name)),
-      postValidator: (_, mutation) => {
-        return names.every((name) => {
-          if (
-            name in mutation &&
-            !isChildPartialState(
-              mutation[name],
-              this.getPropConfig({ prop: name })!
-            )
-          ) {
-            throw new NucleusError(
-              `Cannot change prop ${name} in its own onPropChanged handler.`
-            );
-          }
-          return true;
-        });
-      },
-    });
-    return this;
-  }
-  static offPropChanged(_names, fn) {
-    return this.unregisterLifecycle(
-      "effectCallbacks",
-      [...toArray(_names), "isMounted"],
-      fn
-    );
+    return unregisterLifecycle(this, "adoptedCallbacks", [], fn);
   }
   static onEffect(names, fn) {
-    this.registerLifecycle("effectCallbacks", names, fn, {});
-    return this;
+    return registerLifecycle(this, "effectCallbacks", names, fn);
   }
   static offEffect(names, fn) {
-    return this.unregisterLifecycle("effectCallbacks", names, fn);
+    return unregisterLifecycle(this, "effectCallbacks", names, fn);
+  }
+  static onPropUnset(names, fn) {
+    return registerLifecycle(this, "propUnsetCallbacks", names, fn);
+  }
+  static offPropUnset(names, fn) {
+    return unregisterLifecycle(this, "propUnsetCallbacks", names, fn);
+  }
+  static onPropSet(names, fn) {
+    return registerLifecycle(this, "propSetCallbacks", names, fn);
+  }
+  static offPropSet(names, fn) {
+    return unregisterLifecycle(this, "propSetCallbacks", names, fn);
+  }
+  static onPropChanged(names, fn) {
+    return registerLifecycle(this, "propChangedCallbacks", names, fn);
+  }
+  static offPropChanged(names, fn) {
+    return unregisterLifecycle(this, "propChangedCallbacks", names, fn);
   }
   static onPromiseResolved(names, fn) {
-    return this.registerLifecycle("promiseResolvedCallbacks", names, fn, {
-      formatArgs: formatPromiseEffectorArgs("resolved"),
-    });
+    return registerLifecycle(this, "promiseResolvedCallbacks", names, fn);
   }
   static offPromiseResolved(names, fn) {
-    return this.unregisterLifecycle("promiseResolvedCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseResolvedCallbacks", names, fn);
   }
   static onPromiseRejected(names, fn) {
-    return this.registerLifecycle("promiseRejectedCallbacks", names, fn, {
-      formatArgs: formatPromiseEffectorArgs("rejected"),
-    });
+    return registerLifecycle(this, "promiseRejectedCallbacks", names, fn);
   }
   static offPromiseRejected(names, fn) {
-    return this.unregisterLifecycle("promiseRejectedCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseRejectedCallbacks", names, fn);
   }
   static onPromiseCancelled(names, fn) {
-    return this.registerLifecycle("promiseCancelledCallbacks", names, fn, {
-      formatArgs: formatPromiseEffectorArgs("cancelled"),
-    });
+    return registerLifecycle(this, "promiseCancelledCallbacks", names, fn);
   }
   static offPromiseCancelled(names, fn) {
-    return this.unregisterLifecycle("promiseCancelledCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseCancelledCallbacks", names, fn);
   }
   static onBroadcast(names, fn) {
-    return this.registerLifecycle("broadcastCallbacks", names, fn);
+    return registerLifecycle(this, "broadcastCallbacks", names, fn);
   }
   static offBroadcast(names, fn) {
-    return this.unregisterLifecycle("broadcastCallbacks", names, fn);
+    return unregisterLifecycle(this, "broadcastCallbacks", names, fn);
   }
   static onEvent(names, fn) {
-    return this.registerLifecycle("eventCallbacks", names, fn, {});
+    return registerLifecycle(this, "eventCallbacks", names, fn);
   }
   static offEvent(names, fn) {
-    return this.unregisterLifecycle("eventCallbacks", names, fn);
+    return unregisterLifecycle(this, "eventCallbacks", names, fn);
   }
   static onEventDefault(names, fn) {
-    return this.registerLifecycle("eventDefaultCallbacks", names, fn, {
-      // ensure all other listeners have chance to call preventDefault
-      processAfterSyncHandlers: true,
-      preValidator: ([element, e]) =>
-        element === (e as Event).target && !(e as Event).defaultPrevented,
-      postValidator: ([_, e], mutation) => {
-        if ((e as Event).type === mutation?.emit?.[0]) {
-          throw new NucleusError(
-            `Cannot emit event "${
-              (e as Event).type
-            }" in its own onEventDefault handler.`
-          );
-        }
-        return true;
-      },
-    });
+    return registerLifecycle(this, "eventDefaultCallbacks", names, fn);
   }
   static offEventDefault(names, fn) {
-    return this.unregisterLifecycle("eventDefaultCallbacks", names, fn);
+    return unregisterLifecycle(this, "eventDefaultCallbacks", names, fn);
+  }
+  static onDisconnected(fn) {
+    return registerLifecycle(this, "disconnectedCallbacks", [], fn);
+  }
+  static offDisconnected(fn) {
+    return unregisterLifecycle(this, "disconnectedCallbacks", [], fn);
   }
 
   /* --- PUBLIC: STATIC HELPERS --- */
@@ -333,9 +211,8 @@ export default class NucleusInternal {
       warnNonDashedAttrs(this);
       warnDataAndAriaAttrs(this);
     }
-    Object.entries(LIFECYCLE_HANDLER_TYPES).forEach(([name, value]) => {
-      this[name] = value.map((entry) => [...entry[0], entry[1], entry[2]]);
-    });
+    // create new "static" properties per subclass of NucleusInternal
+    LifecycleConfigs.forEach(({ key }) => (this[key] = []));
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
@@ -349,41 +226,13 @@ export default class NucleusInternal {
       }));
     }
   }
-  private static registerLifecycle(
-    lifecycleName: keyof typeof LIFECYCLE_HANDLER_TYPES,
-    _names: string | string[],
-    fn: AnyFunction,
-    opts: EffectorOptions = {}
-  ) {
-    // make unique
-    const names = toArray(_names).filter((v, i, a) => a.indexOf(v) === i);
-    this[lifecycleName].push([names, effector(fn, opts), opts]);
-    return this;
-  }
-  private static unregisterLifecycle(
-    lifecycleName: keyof typeof LIFECYCLE_HANDLER_TYPES,
-    _names: string | string[],
-    fn: AnyFunction
-  ) {
-    const names = toArray(_names).filter((v, i, a) => a.indexOf(v) === i);
-    // if all names match entry[0], remove the entire entry
-    // if some names match entry[0], remove the matching names from entry[0]
-    this[lifecycleName] = this[lifecycleName].filter(
-      ([entryNames, entryFn]) => {
-        // @ts-ignore
-        if (entryFn === fn || entryFn === fn._effectorSrc) {
-          entryNames = entryNames.filter((name) => !names.includes(name));
-          if (entryNames.length === 0) {
-            return false;
-          }
-        }
-        return true;
-      }
-    );
-    return this;
-  }
   private static setPropNotifyConfigs() {
-    const allPropNames = this.effectCallbacks.flatMap(([names]) => names);
+    const allPropNames = [
+      ...this.effectCallbacks,
+      ...this.propUnsetCallbacks,
+      ...this.propSetCallbacks,
+      ...this.propChangedCallbacks,
+    ].flatMap(([names]) => names);
     Object.values(this.config.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
       propConfig.notify = allPropNames.includes(propConfig.prop);
@@ -394,13 +243,42 @@ export default class NucleusInternal {
       .filter((propConfig) => {
         return propConfig.notify && propConfig.attr;
       })
-      .map((propConfig) => camelToDash(propConfig.attr as string));
+      .map((propConfig) => propConfig.attr);
+  }
+  private static buildBatching() {
+    const linkTracker = {};
+    this.batchLinkFns = [];
+    this.batchEntries = [];
+    Object.values(LifecycleConfigs).forEach((c) => {
+      if (c.key) {
+        const batchPrefix = c.batchPrefix || "";
+        const lifecycleEntries = this[c.key];
+        lifecycleEntries.forEach((lifecycleEntry) => {
+          const [names, handler] = lifecycleEntry;
+          if (c.batchLinkFn) {
+            names.forEach((name) => {
+              if (!linkTracker[batchPrefix + name]) {
+                linkTracker[batchPrefix + name] = true;
+                this.batchLinkFns.push((instance) =>
+                  c.batchLinkFn?.(instance, batchPrefix, name)
+                );
+              }
+            });
+          }
+          this.batchEntries.push([
+            names.map((name) => batchPrefix + name),
+            handler,
+          ]);
+        });
+      }
+    });
   }
 
   /* --- PROTECTED: INSTANCE LIFECYCLE CALLBACKS --- */
   constructor(element: NucleusElementType) {
     this.element = element;
-    this.subClass = this.constructor as unknown as typeof NucleusInternal;
+    this.internalConstructor = this
+      .constructor as unknown as typeof NucleusInternal;
     this.initialize();
   }
   constructedCallback() {
@@ -413,7 +291,7 @@ export default class NucleusInternal {
       at runtime to check for promise returned from handlers here, so
       better just to type-check it.
     */
-    this.subClass.constructedCallbacks.forEach(([_, handler]) => {
+    this.internalConstructor.constructedCallbacks.forEach(([_, handler]) => {
       handler.call(this.element);
     });
     /* 
@@ -438,9 +316,9 @@ export default class NucleusInternal {
       this.reconnectListeners();
     } else {
       this.setConfiguredRenderRoot();
-      this.connectListeners();
+      this.linkBatching();
     }
-    this.subClass.connectedCallbacks.forEach(([_, handler]) =>
+    this.internalConstructor.connectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.batch(() => {
@@ -456,22 +334,22 @@ export default class NucleusInternal {
     // Additionally, without calling `moveBefore()`, it can be simulated by manually by
     // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
     this.element.isMoving = true;
-    this.subClass.disconnectedCallbacks.forEach(([_, handler]) =>
+    this.internalConstructor.disconnectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.subClass.connectedCallbacks.forEach(([_, handler]) =>
+    this.internalConstructor.connectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isMoving = false;
   }
   adoptedCallback() {
-    this.subClass.adoptedCallbacks.forEach(([_, handler]) =>
+    this.internalConstructor.adoptedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.didOnAdopted = true;
   }
   disconnectedCallback() {
-    this.subClass.disconnectedCallbacks.forEach(([_, handler]) =>
+    this.internalConstructor.disconnectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.disconnectListeners();
@@ -485,7 +363,7 @@ export default class NucleusInternal {
     oldValue: string | null,
     newValue: string | null
   ) {
-    const propConfig = this.subClass.getPropConfig({ attr: name });
+    const propConfig = this.internalConstructor.getPropConfig({ attr: name });
     if (propConfig) {
       const propType = propConfig.type;
       const parsedOldVal = attrToProp(oldValue, propType);
@@ -500,9 +378,9 @@ export default class NucleusInternal {
 
   /* --- PRIVATE: INSTANCE HELPERS --- */
   private defineProps() {
-    if (this.subClass.config.props) {
-      Object.keys(this.subClass.config.props).forEach((propName) => {
-        const propConfig = this.subClass.config.props[propName];
+    if (this.internalConstructor.config.props) {
+      Object.keys(this.internalConstructor.config.props).forEach((propName) => {
+        const propConfig = this.internalConstructor.config.props[propName];
         // props must be set this way, since there is no way to dynamically
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
@@ -518,7 +396,7 @@ export default class NucleusInternal {
   }
   private getProp(
     name: string,
-    propConfig = this.subClass.getPropConfig({
+    propConfig = this.internalConstructor.getPropConfig({
       prop: name,
     })
   ) {
@@ -550,7 +428,7 @@ export default class NucleusInternal {
   private setProp(
     name: string,
     value: unknown,
-    propConfig = this.subClass.getPropConfig({ prop: name })
+    propConfig = this.internalConstructor.getPropConfig({ prop: name })
   ) {
     if (propConfig) {
       const attrName = propConfig.attr;
@@ -585,55 +463,16 @@ export default class NucleusInternal {
     }
   }
   private initialize() {
-    const promiseHandlerEntries = (
-      [
-        ["onResolved", "resolved", this.subClass.promiseResolvedCallbacks],
-        ["onRejected", "rejected", this.subClass.promiseRejectedCallbacks],
-        ["onCancelled", "cancelled", this.subClass.promiseCancelledCallbacks],
-      ] as const
-    ).flatMap(([method, promiseState, lifecycleEntries]) => {
-      return lifecycleEntries.map(([promiseNames, handler]) => {
-        promiseNames.forEach((promiseName) => {
-          this.queueManager.getQueue(promiseName)[method]((state) => {
-            this.batchManager.notify(
-              "promise:" + promiseState + ":" + promiseName,
-              state.value
-            );
-          });
-        });
-        return [
-          promiseNames.map((name) => "promise:" + promiseState + ":" + name),
-          bindEffector(handler, this.element),
-        ];
-      });
-    });
     this.batchManager = new BatchManager({
-      handlers: [
-        ...promiseHandlerEntries,
-        ...this.subClass.effectCallbacks.map(
-          ([names, fn]) => [names, bindEffector(fn, this.element)] as any
-        ),
-      ],
+      execHandler: ([_, fn], notifs) => fn.call(this.element, notifs),
+      handlers: this.internalConstructor.batchEntries,
       // persist old prop values until element is mounted
       clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
     });
   }
-  private connectListeners() {
-    (
-      [
-        ["addBroadcastListener", this.subClass.broadcastCallbacks],
-        ["addListener", this.subClass.eventCallbacks],
-        ["addListener", this.subClass.eventDefaultCallbacks],
-      ] as const
-    ).forEach(([method, lifecycleEntries]) => {
-      lifecycleEntries.forEach(([names, handler]) => {
-        names.forEach((name) => {
-          CommonElement[method].apply(this.element, [
-            name,
-            handler.bind(this.element),
-          ]);
-        });
-      });
+  private linkBatching() {
+    this.internalConstructor.batchLinkFns.forEach((linkFn) => {
+      linkFn(this);
     });
   }
   private reconnectListeners() {
@@ -657,13 +496,13 @@ export default class NucleusInternal {
     });
   }
   private getAllRelatedChildElements() {
-    return Object.values(this.subClass.config.props)
+    return Object.values(this.internalConstructor.config.props)
       .filter((p) => p.type === "element")
       .map((p) => this.getProp(p.prop, p))
       .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }
   private setConfiguredRenderRoot() {
-    const rootConfig = this.subClass.config?.renderRoot;
+    const rootConfig = this.internalConstructor.config?.renderRoot;
     if (rootConfig) {
       const renderRoot = rootConfig.shadow
         ? this.element.attachShadow({

@@ -110,3 +110,6 @@ export const execWhenReady = (valOrPromise, cb) => {
 };
 
 export const isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
+
+export const unique = <T>(arr: T[]): T[] =>
+  arr.filter((v, i, a) => a.indexOf(v) === i);

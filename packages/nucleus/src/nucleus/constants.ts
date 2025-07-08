@@ -63,7 +63,7 @@ export const PROTECTED_PROP_NAMES = [
   "NucleusElement",
   // NucleusElement instance properties
   "element",
-  "subClass",
+  "internalConstructor",
   "eventListeners",
   "disconnectedEventListeners",
   "broadcastListeners",
