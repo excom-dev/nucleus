@@ -18,17 +18,12 @@ export const DEFAULT_PROPS: DefaultPropsConfig = {
     notify: false,
     attr: false,
   },
-  didOnConnected: {
+  isAdopted: {
     type: "boolean",
     notify: false,
     attr: false,
   },
-  didOnAdopted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  didOnDisconnected: {
+  wasMounted: {
     type: "boolean",
     notify: false,
     attr: false,

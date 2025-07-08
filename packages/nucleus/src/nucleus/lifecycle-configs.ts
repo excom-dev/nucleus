@@ -22,6 +22,9 @@ interface TLifecycleConfig {
   ) => EffectorOptions;
 }
 
+// The order of these lifecycle configs is important, because some of them may
+// listen to the same batch names, but some should be processed before others.
+// For example, .onConnected() should be processed before .onPropSet("isMounted"),
 export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "constructedCallbacks",
@@ -38,7 +41,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propUnsetCallbacks",
     effectorOptions: (internalConstructor, _, nameArray) => ({
-      preValidator: ([element, previous]) =>
+      validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
@@ -46,9 +49,9 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
               element[name],
               internalConstructor.getPropConfig({ prop: name })!.type
             )
-        ),
-      postValidator: (_, mutation) => {
-        return nameArray.every((name) => {
+        ) && [element, previous],
+      validateInstruction: (_, mutation) =>
+        nameArray.every((name) => {
           if (
             name in mutation &&
             !mutation[name] &&
@@ -62,29 +65,25 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             );
           }
           return true;
-        });
-      },
+        }),
     }),
   },
   {
     key: "propSetCallbacks",
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (internalConstructor, _, nameArray) => ({
-      preValidator: ([element, previous]) => {
-        return (
-          element.isMounted &&
-          Object.keys(previous).find(
-            (name) =>
-              nameArray.includes(name) &&
-              propIsTruthy(
-                element[name],
-                internalConstructor.getPropConfig({ prop: name })!.type
-              )
-          )
-        );
-      },
-      postValidator: (_, mutation) => {
-        return nameArray.every((name) => {
+      validateArgs: ([element, previous]) =>
+        element.isMounted &&
+        !!Object.keys(previous).find(
+          (name) =>
+            nameArray.includes(name) &&
+            propIsTruthy(
+              element[name],
+              internalConstructor.getPropConfig({ prop: name })!.type
+            )
+        ) && [element, previous],
+      validateInstruction: (_, mutation) =>
+        nameArray.every((name) => {
           // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
           if (
             mutation[name] &&
@@ -98,19 +97,21 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             );
           }
           return true;
-        });
-      },
+        }),
     }),
   },
   {
     key: "propChangedCallbacks",
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (internalConstructor, _, nameArray) => ({
-      preValidator: ([element, previous]) =>
+      validateArgs: ([element, previous]) =>
         element.isMounted &&
-        !!Object.keys(previous).find((name) => nameArray.includes(name)),
-      postValidator: (_, mutation) => {
-        return nameArray.every((name) => {
+        !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
+          element,
+          previous,
+        ],
+      validateInstruction: (_, mutation) =>
+        nameArray.every((name) => {
           if (
             name in mutation &&
             !isChildPartialState(
@@ -123,8 +124,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             );
           }
           return true;
-        });
-      },
+        }),
     }),
   },
   {
@@ -132,7 +132,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:resolved:",
     batchLinkFn: linkPromiseToBatch("onResolved"),
     effectorOptions: () => ({
-      formatArgs: formatPromiseEffectorArgs("promise:resolved:"),
+      validateArgs: validatePromiseArgs("promise:resolved:"),
     }),
   },
   {
@@ -140,7 +140,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:rejected:",
     batchLinkFn: linkPromiseToBatch("onRejected"),
     effectorOptions: () => ({
-      formatArgs: formatPromiseEffectorArgs("promise:rejected:"),
+      validateArgs: validatePromiseArgs("promise:rejected:"),
     }),
   },
   {
@@ -148,7 +148,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:cancelled:",
     batchLinkFn: linkPromiseToBatch("onCancelled"),
     effectorOptions: () => ({
-      formatArgs: formatPromiseEffectorArgs("promise:cancelled:"),
+      validateArgs: validatePromiseArgs("promise:cancelled:"),
     }),
   },
   {
@@ -156,7 +156,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "broadcast:",
     batchLinkFn: linkEventToBatch("addBroadcastListener"),
     effectorOptions: (_, nameArg) => ({
-      formatArgs: formatEventEffectorArgs("broadcast:", nameArg),
+      validateArgs: validateEventArgs("broadcast:", nameArg),
     }),
   },
   {
@@ -165,7 +165,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchLinkFn: linkEventToBatch("addListener"),
     batchNames: (names) => toArray(names),
     effectorOptions: (_, nameArg) => ({
-      formatArgs: formatEventEffectorArgs("event:", nameArg),
+      validateArgs: validateEventArgs("event:", nameArg),
     }),
   },
   {
@@ -175,19 +175,24 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     effectorOptions: (_, nameArg) => ({
       // ensure all other listeners have chance to call preventDefault
       processAfterSyncHandlers: true,
-      formatArgs: formatEventEffectorArgs("event:", nameArg),
-      preValidator: ([element, e]) =>
-        element === (e as Event).target && !(e as Event).defaultPrevented,
-      postValidator: ([_, e], mutation) => {
-        if ((e as Event).type === mutation?.emit?.[0]) {
-          throw new NucleusError(
-            `Cannot emit event "${
-              (e as Event).type
-            }" in its own onEventDefault handler.`
-          );
-        }
-        return true;
-      },
+      validateArgs: validateEventArgs(
+        "event:",
+        nameArg,
+        (element, e) =>
+          element === (e as Event).target && !(e as Event).defaultPrevented
+      ),
+      validateInstruction: ([_, events], mutation) =>
+        []
+          .concat(mutation?.emit || [])
+          .concat(mutation?.emits?.flatMap(([type]) => type) || [])
+          .every((type) => {
+            if (toArray(events).some((e) => e.type === type)) {
+              throw new NucleusError(
+                `Cannot emit event "${type}" in its own onEventDefault handler.`
+              );
+            }
+            return true;
+          }),
     }),
   },
   {
@@ -215,26 +220,41 @@ function linkEventToBatch(method) {
     ]);
 }
 
-export function formatPromiseEffectorArgs(batchPrefix: string) {
-  return (result: Record<string, unknown>) => [
+function validatePromiseArgs(batchPrefix: string) {
+  return ([element, result]) => [
+    element,
     Object.fromEntries(
-      Object.entries(result)
+      Object.entries(result as Record<string, unknown>)
         .filter(([key]) => key.startsWith(batchPrefix))
         .map(([key, value]) => [key.replace(/(.*):/, ""), value])
     ),
   ];
 }
 
-export function formatEventEffectorArgs(
+function validateEventArgs(
   batchPrefix: string,
-  eventNames: string | string[] = []
+  nameArg: string | string[] = [],
+  customFilter?: (element, event: Event) => boolean
 ) {
-  const isArray = Array.isArray(eventNames);
-  return (result: Record<string, unknown>) => {
-    const events = Object.entries(result)
-      .filter(([key]) => key.startsWith(batchPrefix))
-      .map(([_, value]) => value);
-    return isArray ? [events] : ([events[0]] as unknown[]);
+  const isArray = Array.isArray(nameArg);
+  return ([element, result]) => {
+    const events = Object.entries(result as Record<string, Event>)
+      .filter(
+        ([key, event]) =>
+          key.startsWith(batchPrefix) &&
+          (customFilter ? customFilter(element, event) : true)
+      )
+      .map(([_, event]) => event);
+    return events.length
+      ? isArray
+        ? [
+            element,
+            nameArg.map((eventName) =>
+              events.find((event: Event) => event.type === eventName)
+            ),
+          ]
+        : ([element, events[0]] as unknown[])
+      : false;
   };
 }
 

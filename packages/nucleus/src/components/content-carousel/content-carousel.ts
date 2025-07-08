@@ -13,6 +13,7 @@ const CONFIG = {
       type: "number",
       attr: false,
     },
+    getActiveSlide: "effector",
   },
 } as const;
 
@@ -22,23 +23,16 @@ export const ContentCarousel = Nucleus<
   },
   typeof CONFIG
 >(CONFIG)
-  .onConstructed(() => ({
+  .onConstructed((element) => ({
     intervalCallback: () => ({
       emit: ["content-carousel-next-auto"],
     }),
+    getActiveSlide: () => ({
+      returns:
+        element.querySelector("content-carousel-slide[is-active]") ||
+        element.querySelector("content-carousel-slide"),
+    }),
   }))
-  .onConnected((element) => {
-    // default to first slide if no slides are active
-    // this is a total hack. not recommended. need to create a native solution, like in prop config
-    // or a lifecycle handler
-    Object.defineProperty(element, "activeSlide", {
-      get: () =>
-        (element.querySelector("content-carousel-slide[is-active]") ||
-          element.querySelector(
-            "content-carousel-slide"
-          )) as HTMLContentCarouselSlideElement,
-    });
-  })
   .onPropChanged(
     "autoPlay",
     (
@@ -76,14 +70,13 @@ export const ContentCarousel = Nucleus<
       "content-carousel-next",
       "content-carousel-next-auto",
     ],
-    ({ activeSlide, autoPlay }, e) => {
+    ({ getActiveSlide, autoPlay }, events) => {
+      const e = events.find((ev) => ev);
       e.stopPropagation();
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";
-      const nextSlide = findSlide(
-        activeSlide as HTMLContentCarouselSlideElement,
-        isBack
-      );
+      const activeSlide = getActiveSlide() as HTMLContentCarouselSlideElement;
+      const nextSlide = findSlide(activeSlide, isBack);
       nextSlide?.setAttribute?.("is-active", "");
       activeSlide?.removeAttribute("is-active");
       return [

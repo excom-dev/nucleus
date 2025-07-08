@@ -6,6 +6,7 @@ export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
   _n_: {
     element: NativeNElement;
+    internalConstructor?: typeof NucleusInternal;
     debug: NucleusInternal["debug"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
@@ -166,15 +167,13 @@ export interface BuiltPropConfig {
 }
 
 export type DefaultProps = {
-  didOnConnected: boolean;
-  didOnAdopted: boolean;
-  didOnDisconnected: boolean;
+  isAdopted: boolean;
+  wasMounted: boolean;
 };
 export type DefaultPropName =
   | "isMounted"
-  | "didOnConnected"
-  | "didOnAdopted"
-  | "didOnDisconnected"
+  | "isAdopted"
+  | "wasMounted"
   | "isMoving"
   | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;

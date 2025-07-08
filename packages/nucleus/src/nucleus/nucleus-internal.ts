@@ -312,7 +312,7 @@ export default class NucleusInternal {
   }
   connectedCallback() {
     // If reconnecting
-    if (this.element.didOnConnected) {
+    if (this.element.wasMounted) {
       this.reconnectListeners();
     } else {
       this.setConfiguredRenderRoot();
@@ -322,12 +322,8 @@ export default class NucleusInternal {
       handler.call(this.element)
     );
     this.batch(() => {
-      this.element.didOnConnected = true;
       this.element.isMounted = true;
     });
-    // Be aware that this queue is not in lockstep with didOnConnected, since
-    // didOnConnected will stay true even if the element is disconnected
-    // By contrast, this queue will be reset in disconnectedCallback.
   }
   connectedMoveCallback() {
     // This method is not supported in all browsers.
@@ -346,7 +342,7 @@ export default class NucleusInternal {
     this.internalConstructor.adoptedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.element.didOnAdopted = true;
+    this.element.isAdopted = true;
   }
   disconnectedCallback() {
     this.internalConstructor.disconnectedCallbacks.forEach(([_, handler]) =>
@@ -354,7 +350,7 @@ export default class NucleusInternal {
     );
     this.disconnectListeners();
     this.batch(() => {
-      this.element.didOnDisconnected = true;
+      this.element.wasMounted = true;
       this.element.isMounted = false;
     });
   }

@@ -102,13 +102,11 @@ export type Effector<
   : never;
 
 export interface EffectorOptions<
-  FormatArgs = (...args: unknown[]) => unknown[],
-  PreValidator = (...args: any) => boolean,
+  PreValidator = (...args: any) => false | unknown[],
   PostValidator = (...args: any) => boolean
 > {
   processAfterSyncHandlers?: boolean;
   omitElementArg?: boolean;
-  formatArgs?: FormatArgs;
-  preValidator?: PreValidator;
-  postValidator?: PostValidator;
+  validateArgs?: PreValidator;
+  validateInstruction?: PostValidator;
 }

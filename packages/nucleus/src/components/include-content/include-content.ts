@@ -106,9 +106,9 @@ export const IncludeContent = RenderContentBase.extend({
   )
   .onDisconnected(() => ({ disconnectObserver: [] }))
   .onConnected(
-    ({ lazyLoad, lazyUnload, didOnDisconnected }) =>
+    ({ lazyLoad, lazyUnload, wasMounted }) =>
       // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt
-      didOnDisconnected && (lazyLoad || lazyUnload) && { createObserver: [] }
+      wasMounted && (lazyLoad || lazyUnload) && { createObserver: [] }
   );
 
 function watchElementWithIntersectionObserver(

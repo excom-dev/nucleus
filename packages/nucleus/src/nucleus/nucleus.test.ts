@@ -616,7 +616,7 @@ describe("Nucleus", () => {
       1
     );
     expect(lifecycleCallbacks.onDisconnected[0]).toHaveBeenCalledTimes(1);
-    expect(testElement.didOnDisconnected).toBe(true);
+    expect(testElement.wasMounted).toBe(true);
     expect(testElement.isMounted).toBe(false);
     expect(listener4).toHaveBeenCalledTimes(4);
     expect(getTrackListeners(testElement)).toEqual([]); // all listeners should be removed
@@ -626,8 +626,7 @@ describe("Nucleus", () => {
     document.body.appendChild(testElement);
     expect(lifecycleCallbacks.onConnected[0]).toHaveBeenCalledTimes(2);
     expect(testElement.isMounted).toBe(true);
-    expect(testElement.didOnConnected).toBe(true);
-    expect(testElement.didOnDisconnected).toBe(true);
+    expect(testElement.wasMounted).toBe(true);
     expect(getTrackListeners(testElement)).toEqual(preDisconnectListeners);
     expect(testElement.myString).toBe(preDisconnectProps.myString);
     expect(testElement.myNumber).toBe(preDisconnectProps.myNumber);

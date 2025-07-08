@@ -4,7 +4,7 @@ const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
 export const ServiceWorker = Nucleus({
   tag: "service-worker",
-  reflectDefaultProps: ["didOnConnected"],
+  reflectDefaultProps: ["isMounted"],
   props: {
     isSupported: "boolean",
     isReady: "boolean",

@@ -49,11 +49,6 @@ export const SpaRoute = RenderContentBase.extend({
       ];
     },
   }))
-  .onConnected(({ routeHref, routeChanged, matchNested }) => {
-    if (routeHref) {
-      router.on(routeHref, routeChanged!, { matchNested });
-    }
-  })
   .onDisconnected(({ routeHref, routeChanged }) => {
     if (routeHref) {
       router.off(routeHref, routeChanged!);
@@ -61,29 +56,13 @@ export const SpaRoute = RenderContentBase.extend({
   })
   .onPropChanged(
     "routeHref",
-    ({ routeHref, matchNested, routeChanged, didOnConnected }, previous) => {
+    ({ routeHref, matchNested, routeChanged }, previous) => {
       // if routeHref is set after element is connected, re-register the route
-      if (didOnConnected && previous?.routeHref) {
-        if (previous.routeHref) {
-          router.off(previous.routeHref, routeChanged);
-        }
-        if (routeHref) {
-          router.on(routeHref, routeChanged!, { matchNested });
-        }
+      if (previous.routeHref || "matchNested" in previous) {
+        router.off((previous.routeHref || routeHref)!, routeChanged);
       }
-    }
-  )
-  .onPropChanged(
-    "matchNested",
-    ({ routeHref, matchNested, routeChanged, didOnConnected }, previous) => {
-      // if matchNested is set after element is connected, re-register the route
-      if (didOnConnected && routeHref && "matchNested" in previous) {
-        if (previous.matchNested) {
-          router.off(routeHref, routeChanged);
-        }
-        if (matchNested) {
-          router.on(routeHref, routeChanged!, { matchNested });
-        }
+      if (routeHref) {
+        router.on(routeHref, routeChanged!, { matchNested });
       }
     }
   )
