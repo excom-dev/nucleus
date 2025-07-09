@@ -7,10 +7,12 @@ export const ScrollIntoView = Nucleus({
     scrollBlock: { type: "string", defaultValue: "nearest" },
     scrollInline: { type: "string", defaultValue: "nearest" },
   },
-}).onConnected((element) => {
-  element.scrollIntoView({
-    behavior: element.scrollBehavior,
-    block: element.scrollBlock,
-    inline: element.scrollInline,
-  });
-});
+}).onConnected(({ scrollBehavior, scrollBlock, scrollInline }) => ({
+  scrollIntoView: [
+    {
+      behavior: scrollBehavior,
+      block: scrollBlock,
+      inline: scrollInline,
+    },
+  ],
+}));
