@@ -15,6 +15,7 @@ import "./components/mapbox-view/define";
 import "./components/pop-over/define";
 import "./components/provider-localstorage/define";
 import "./components/quark-sheet/define";
+import "./components/scroll-into-view/define";
 import "./components/service-worker/define";
 import "./components/spa-route/define";
 import "./components/super-form/define";
