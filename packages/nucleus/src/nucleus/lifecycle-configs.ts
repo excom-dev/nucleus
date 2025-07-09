@@ -1,4 +1,4 @@
-import { toArray, unique } from "../common";
+import { ExecHandlerFn, toArray, unique } from "../common";
 import CommonElement from "./common-element";
 import { NucleusError } from "./nucleus-error";
 import type NucleusInternal from "./nucleus-internal";
@@ -15,6 +15,7 @@ interface TLifecycleConfig {
     name: string
   ) => void;
   batchNames?: (names: string[]) => string[];
+  batchExecFn?: ExecHandlerFn;
   effectorOptions?: (
     internalConstructor: typeof NucleusInternal,
     nameArg: string | string[],
@@ -155,8 +156,9 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "broadcastCallbacks",
     batchPrefix: "broadcast:",
     batchLinkFn: linkEventToBatch("addBroadcastListener"),
+    batchExecFn: eventBatchExecFn,
     effectorOptions: (_, nameArg) => ({
-      validateArgs: validateEventArgs("broadcast:", nameArg),
+      validateArgs: validateEventArgs(nameArg),
     }),
   },
   {
@@ -164,22 +166,22 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "event:",
     batchLinkFn: linkEventToBatch("addListener"),
     batchNames: (names) => toArray(names),
+    batchExecFn: eventBatchExecFn,
     effectorOptions: (_, nameArg) => ({
-      validateArgs: validateEventArgs("event:", nameArg),
+      validateArgs: validateEventArgs(nameArg),
     }),
   },
   {
     key: "eventDefaultCallbacks",
     batchPrefix: "event:",
     batchLinkFn: linkEventToBatch("addListener"),
+    batchExecFn: eventBatchExecFn,
     effectorOptions: (_, nameArg) => ({
       // ensure all other listeners have chance to call preventDefault
       processAfterSyncHandlers: true,
       validateArgs: validateEventArgs(
-        "event:",
         nameArg,
-        (element, e) =>
-          element === (e as Event).target && !(e as Event).defaultPrevented
+        (element, e: Event) => element === e.target && !e.defaultPrevented
       ),
       validateInstruction: ([_, events], mutation) =>
         []
@@ -207,10 +209,11 @@ const LifecycleConfigMap: Record<TLifecycleConfig["key"], TLifecycleConfig> =
   }, {} as Record<TLifecycleConfig["key"], TLifecycleConfig>);
 
 function linkPromiseToBatch(method) {
-  return (instance, batchPrefix, name) =>
+  return (instance, batchPrefix, name) => {
     instance.queueManager.getQueue(name)[method]((state) => {
       instance.batchManager.notify(batchPrefix + name, state.value);
     });
+  };
 }
 function linkEventToBatch(method) {
   return (instance, batchPrefix, name) =>
@@ -232,30 +235,24 @@ function validatePromiseArgs(batchPrefix: string) {
 }
 
 function validateEventArgs(
-  batchPrefix: string,
   nameArg: string | string[] = [],
   customFilter?: (element, event: Event) => boolean
 ) {
   const isArray = Array.isArray(nameArg);
   return ([element, result]) => {
-    const events = Object.entries(result as Record<string, Event>)
-      .filter(
-        ([key, event]) =>
-          key.startsWith(batchPrefix) &&
-          (customFilter ? customFilter(element, event) : true)
-      )
-      .map(([_, event]) => event);
-    return events.length
-      ? isArray
-        ? [
-            element,
-            nameArg.map((eventName) =>
-              events.find((event: Event) => event.type === eventName)
-            ),
-          ]
-        : ([element, events[0]] as unknown[])
-      : false;
+    let events = result;
+    if (customFilter) {
+      events = result.filter((event: Event) => customFilter(element, event));
+    }
+    return events.length ? [element, isArray ? events : events[0]] : false;
   };
+}
+
+function eventBatchExecFn([batchNames, fn], notifs) {
+  return fn.call(
+    this,
+    batchNames.map((n) => notifs[n])
+  );
 }
 
 export const registerLifecycle = (

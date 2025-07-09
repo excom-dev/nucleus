@@ -1,5 +1,5 @@
 import { createElement } from "../common";
-import { BatchManager } from "../common/batch-manager";
+import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
 import {
@@ -45,7 +45,7 @@ export default class NucleusInternal {
   static propSetCallbacks: LifecycleEntries;
   static propChangedCallbacks: LifecycleEntries;
   static batchLinkFns: AnyFunction[];
-  static batchEntries: [string[], AnyFunction][];
+  static batchHandlers: BatchHandlers;
 
   static NucleusElement: typeof NucleusElementType;
 
@@ -248,26 +248,27 @@ export default class NucleusInternal {
   private static buildBatching() {
     const linkTracker = {};
     this.batchLinkFns = [];
-    this.batchEntries = [];
+    this.batchHandlers = [];
     Object.values(LifecycleConfigs).forEach((c) => {
       if (c.key) {
         const batchPrefix = c.batchPrefix || "";
         const lifecycleEntries = this[c.key];
         lifecycleEntries.forEach((lifecycleEntry) => {
-          const [names, handler] = lifecycleEntry;
+          const [batchNames, handler] = lifecycleEntry;
           if (c.batchLinkFn) {
-            names.forEach((name) => {
-              if (!linkTracker[batchPrefix + name]) {
-                linkTracker[batchPrefix + name] = true;
-                this.batchLinkFns.push((instance) =>
-                  c.batchLinkFn?.(instance, batchPrefix, name)
-                );
+            batchNames.forEach((batchName) => {
+              if (!linkTracker[batchPrefix + batchName]) {
+                linkTracker[batchPrefix + batchName] = true;
+                this.batchLinkFns.push((instance) => {
+                  c.batchLinkFn?.(instance, batchPrefix, batchName);
+                });
               }
             });
           }
-          this.batchEntries.push([
-            names.map((name) => batchPrefix + name),
+          this.batchHandlers.push([
+            batchNames.map((batchName) => batchPrefix + batchName),
             handler,
+            c.batchExecFn,
           ]);
         });
       }
@@ -321,9 +322,7 @@ export default class NucleusInternal {
     this.internalConstructor.connectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
     );
-    this.batch(() => {
-      this.element.isMounted = true;
-    });
+    this.element.isMounted = true;
   }
   connectedMoveCallback() {
     // This method is not supported in all browsers.
@@ -460,8 +459,8 @@ export default class NucleusInternal {
   }
   private initialize() {
     this.batchManager = new BatchManager({
-      execHandler: ([_, fn], notifs) => fn.call(this.element, notifs),
-      handlers: this.internalConstructor.batchEntries,
+      execHandlerCtx: this.element,
+      handlers: this.internalConstructor.batchHandlers,
       // persist old prop values until element is mounted
       clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
     });

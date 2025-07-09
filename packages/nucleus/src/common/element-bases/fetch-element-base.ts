@@ -18,7 +18,6 @@ export const FetchElementBase = AbortControllerBase.extend({
     fetchCacheControl: "string",
     fetchRedirect: "string",
     fetchCredentials: "string",
-    abortRequest: "effector",
 
     // exposed state
     isLoading: "boolean",

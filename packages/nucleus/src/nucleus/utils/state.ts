@@ -144,6 +144,7 @@ export const processInstruction = <El extends NucleusElement>(
         const internal = getNamespace(element);
         const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
         internal.debug.instructions.push({
+          element: element,
           getTrace: () => trace,
           trigger: opts?.trigger,
           instruction: { ...instruction },

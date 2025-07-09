@@ -49,8 +49,8 @@ export const SuperForm = FetchElementBase.extend({
       );
       const hasBody = method !== "GET";
       const url = hasBody
-        ? _url
-        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
+      ? _url
+      : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
       return {
         emit: [
           "super-form-load",

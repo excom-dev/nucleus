@@ -38,20 +38,20 @@
   </style>
   <quark-sheet default-module="src/demo">
     .page-links-demos {
-    content: iterate(getFileNames());
-    spa-a {
-    route-href: "/" + item;
-    content: item;
-    }
+      content: iterate(getFileNames());
+      spa-a {
+        route-href: "/" + item;
+        content: item;
+      }
     }
     #dynamic-demos {
-    content: iterate(getFileEntries());
-    spa-route {
-    route-href: "/" + item[0];
-    > template {
-    content: dangerousHtml(item[1]);
-    }
-    }
+      content: iterate(getFileEntries());
+      spa-route {
+        route-href: "/" + item[0];
+        > template {
+          content: dangerousHtml(item[1]);
+        }
+      }
     }
   </quark-sheet>
   Pages:
