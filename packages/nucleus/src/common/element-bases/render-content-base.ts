@@ -35,6 +35,12 @@ export const RenderContentBase = AbortControllerBase.extend({
     ["make-update"]: {
       prefixWithTag: true,
     },
+    ["did-render"]: {
+      prefixWithTag: true,
+    },
+    ["did-unrender"]: {
+      prefixWithTag: true,
+    },
     error: {
       prefixWithTag: true,
     },
@@ -70,12 +76,12 @@ export const RenderContentBase = AbortControllerBase.extend({
   .onConstructed((element) => ({
     renderChildren: (children: Node[] = []) => {
       if (replaceNonTemplateChildren(element, children)) {
-        return { emit: ["element-rendered-children"] };
+        return { emits: [["element-rendered-children"], ["did-render"]] };
       }
     },
     unrenderChildren: (children: Node[] = []) => {
       if (replaceNonTemplateChildren(element, children)) {
-        return { emit: ["element-unrendered-children"] };
+        return { emits: [["element-unrendered-children"], ["did-unrender"]] };
       }
     },
     attemptLoad: () => {
