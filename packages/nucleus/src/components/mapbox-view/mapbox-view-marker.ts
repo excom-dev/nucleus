@@ -18,6 +18,7 @@ const CONFIG = {
     markerElement: "element",
     pinTag: "string",
     pinDataText: "string",
+    pinPopoverText: "string",
     pinClass: "string",
     pinCoords: "tokens",
     pinOffset: "tokens",
@@ -169,6 +170,15 @@ MapboxViewMarker.onConstructed((el) => ({
       return {
         markerElement: {
           setAttribute: ["data-text", pinDataText || ""],
+        },
+      };
+    }
+  })
+  .onPropChanged(["markerElement", "pinPopoverText"], ({ markerElement, pinPopoverText }) => {
+    if (markerElement) {
+      return {
+        markerElement: {
+          setAttribute: ["data-popover-text", pinPopoverText || ""],
         },
       };
     }
