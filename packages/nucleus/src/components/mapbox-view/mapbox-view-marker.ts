@@ -178,7 +178,7 @@ MapboxViewMarker.onConstructed((el) => ({
     if (markerElement) {
       return {
         markerElement: {
-          setAttribute: ["pin-popover-text", pinPopoverText || ""],
+          setAttribute: ["data-popover-text", pinPopoverText || ""],
         },
       };
     }
