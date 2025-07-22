@@ -67,8 +67,9 @@ export const resolveVariable = ({
   };
   const VARS = {
     none: () => null,
-    find: () => (arr: Record<string, any>[], pv: string, value: any) =>
-      arr.find((a) => pathval(a, pv) === value),
+    find: () => (arr?: Record<string, any>[], pv?: string, value?: any) =>
+      arr?.find((a) => pathval(a, pv || "") === value),
+    reverse: () => (arr: any[]) => arr?.slice().reverse(),
     item: (): unknown | undefined | null => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
@@ -94,6 +95,14 @@ export const resolveVariable = ({
       (selector: string): unknown | undefined | null =>
         // @ts-ignore
         element.closest(selector)?.data,
+    attr:
+      () =>
+      (attrName: string): string | null =>
+        element?.getAttribute(attrName),
+    ternary:
+      () =>
+      (condition: boolean, trueValue: any, falseValue?: any): any =>
+        condition ? trueValue : (falseValue ?? null),
     // debugging
     log:
       () =>

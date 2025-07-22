@@ -1,0 +1,9 @@
+@layer {
+  :has(> scroll-into-view:not(.unstyled)) {
+    position: relative;
+  }
+  scroll-into-view:not(.unstyled) {
+    position: absolute;
+    bottom: 0;
+  }
+}
