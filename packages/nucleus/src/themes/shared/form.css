@@ -1,6 +1,5 @@
 @define-mixin tag-label {
   display: inline-block;
-  margin: 6px 3px;
   padding: 6px 10px;
   cursor: pointer;
   user-select: none;
