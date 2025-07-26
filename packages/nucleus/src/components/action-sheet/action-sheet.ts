@@ -1,7 +1,6 @@
 import { Nucleus } from "../../nucleus";
 
-// Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-const CONFIG = {
+export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
     isOpen: "boolean",
@@ -9,16 +8,24 @@ const CONFIG = {
     timeoutId: "number",
     timeoutCallback: "effector",
     singletonName: "string",
+    singletonCallback: "effector",
   },
-} as const;
-
-export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
-  CONFIG
-)
-  .onConstructed(() => ({
+})
+  .onConstructed((element) => ({
     timeoutCallback: () => ({
       isOpen: false,
     }),
+    singletonCallback: ({ detail }) => {
+      if (
+        element !== detail &&
+        element.singletonName &&
+        element.singletonName === detail.singletonName
+      ) {
+        return {
+          isOpen: false,
+        };
+      }
+    },
   }))
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();
@@ -41,7 +48,10 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
   .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
     if (isOpen && disappearAfter) {
       return {
-        timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
+        timeoutId: setTimeout(
+          timeoutCallback,
+          disappearAfter * 1000
+        ) as unknown as number,
       };
     }
   })
@@ -62,14 +72,8 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       timeoutId: null,
     };
   })
-  .onBroadcast("action-sheet-opened", (element, { detail }) => {
-    if (
-      element !== detail &&
-      element.singletonName &&
-      element.singletonName === detail.singletonName
-    ) {
-      return {
-        isOpen: false,
-      };
-    }
-  });
+  .onPropChanged("singletonName", ({ singletonName, singletonCallback }) => ({
+    toggleBroadcastListeners: [
+      ["action-sheet-opened", singletonCallback, !!singletonName],
+    ],
+  }));
