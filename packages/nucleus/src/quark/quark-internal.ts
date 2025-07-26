@@ -147,6 +147,12 @@ export class QuarkInternal {
       ...modules,
     };
   }
+  getAllAttrs(
+    quarkHash: string
+  ): Record<string, boolean> {
+    const instance = this.getInstance(quarkHash);
+    return instance.attributes
+  }
   setAttr(
     quarkHash: string,
     name: string,

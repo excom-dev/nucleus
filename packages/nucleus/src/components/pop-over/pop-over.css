@@ -10,7 +10,7 @@ pop-over:not(.unstyled) {
   border-radius: 5px;
   background: lightgray;
 
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition: opacity var(--n-timing-standard) var(--n-ease-out), transform var(--n-timing-standard) var(--n-ease-out);
   transition-delay: 150ms;
 
   &:not([is-open]) {

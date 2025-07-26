@@ -138,7 +138,7 @@ export const resolveVariable = ({
       },
     iterate:
       () =>
-      async (result, templateRef): Promise<ExpressionResult> => {
+      async (result, templateRef, hashPropertyKey): Promise<ExpressionResult> => {
         const templateHtml = await resolveTemplateContent(
           templateRef || ":scope > template",
           templateRef ? undefined : element
@@ -161,7 +161,7 @@ export const resolveVariable = ({
             });
             const changedElements: Node[] = [];
             const returnChildren = entriesResult.map(([index, obj]) => {
-              const newHash = hashObject(obj);
+              const newHash = hashPropertyKey ? obj[hashPropertyKey] : hashObject(obj);
               const createNewChild = () =>
                 setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
               const existingChild = existingChildren.find((el) => {
@@ -179,7 +179,7 @@ export const resolveVariable = ({
                   return setLoopData(existingChild, index, obj, newHash);
                 } else {
                   // if data matches existing element, preserve element
-                  // HERE
+                  // TODO FIX THIS. SHOULD NOT NEED TO EMIT RENDER EVENT IF NO CHANGE
                   changedElements.push(existingChild);
                   return existingChild;
                 }
