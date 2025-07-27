@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
+import { wait } from "../../common";
 
 if (!navigator.vibrate) {
-    // @ts-ignore
-    navigator.vibrate = () => {}
+  // @ts-ignore
+  navigator.vibrate = () => {};
 }
 
 describe("event-trigger", () => {
@@ -24,8 +25,8 @@ describe("event-trigger", () => {
     const eventTrigger = document.querySelector("event-trigger")!;
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
-    })
-    document.body.addEventListener("test-event", cb)
+    });
+    document.body.addEventListener("test-event", cb);
     eventTrigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalled();
 
@@ -111,7 +112,7 @@ describe("event-trigger", () => {
 
     // prevents default and stops propagation
     eventTrigger.preventDefault = true;
-    const event1 = new CustomEvent("foo-event", { bubbles: true })
+    const event1 = new CustomEvent("foo-event", { bubbles: true });
     event1.preventDefault = vi.fn();
     event1.stopPropagation = vi.fn();
     eventTrigger.dispatchEvent(event1);
@@ -121,12 +122,91 @@ describe("event-trigger", () => {
     expect(event1.stopPropagation).toHaveBeenCalled();
     eventTrigger.stopPropagation = false;
     eventTrigger.preventDefault = false;
-    
+
     // test vibrate
     eventTrigger.vibrateMs = 100;
     const vibrateSpy = vi.spyOn(navigator, "vibrate");
     eventTrigger.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(vibrateSpy).toHaveBeenCalledWith(100);
     eventTrigger.vibrateMs = 0;
+  });
+
+  it("includes detail from attrs", () => {
+    document.body.innerHTML = `
+        <event-trigger
+          trigger-on="my-event"
+          trigger-emits="test-event"
+          detail-foo="bar"
+          detail-baz="qux">
+        </event-trigger>
+    `;
+    const eventTrigger = document.querySelector("event-trigger")!;
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("test-event");
+    });
+    document.body.addEventListener("test-event", cb);
+
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb.mock.calls[0][0].detail).toEqual({
+      foo: "bar",
+      baz: "qux",
+    });
+  });
+
+  it("includes detail from form and attrs", () => {
+    document.body.innerHTML = `
+        <event-trigger
+          trigger-on="my-event"
+          trigger-emits="test-event"
+          detail-foo="bar"
+          detail-baz="qux"
+          form-ref="form">
+            <form>
+              <input name="detail.myProp" value="abc" type="text">
+              <input name="detail.baz" value="nope" type="text">
+              <input name="bubbles" type="checkbox">
+            </form>
+        </event-trigger>
+    `;
+    const eventTrigger = document.querySelector("event-trigger")!;
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("test-event");
+    });
+    eventTrigger.addEventListener("test-event", cb);
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb.mock.calls[0][0].bubbles).toBe(false);
+    expect(cb.mock.calls[0][0].detail).toEqual({
+      foo: "bar",
+      myProp: "abc",
+      baz: "qux",
+    });
+  });
+
+
+    it("mutates target from attrs and form", () => {
+    document.body.innerHTML = `
+        <div id="div-to-mutate"></div>
+        <event-trigger
+          mutate-target
+          target-ref="#div-to-mutate"
+          trigger-on="my-event"
+          attr-foo="bar"
+          attr-baz="qux"
+          form-ref="form">
+            <form>
+              <input name="my-attr" value="abc" type="text">
+              <input name="baz" value="nope" type="text">
+            </form>
+        </event-trigger>
+    `;
+    const eventTrigger = document.querySelector("event-trigger")!;
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    wait(1);
+    const div = document.querySelector("#div-to-mutate")!;
+    expect(div.getAttribute("foo")).toBe("bar");
+    expect(div.getAttribute("my-attr")).toBe("abc");
+    expect(div.getAttribute("baz")).toBe("qux");
   });
 });

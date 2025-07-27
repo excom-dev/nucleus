@@ -5,7 +5,7 @@ import {
   mergeSearchParamsIntoUrl,
 } from "../../common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
-import { formToJson } from "./utils";
+import { formToJson } from "../../common/form";
 
 export const SuperForm = FetchElementBase.extend({
   tag: "super-form",

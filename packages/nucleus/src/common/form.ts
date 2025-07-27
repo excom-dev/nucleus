@@ -1,6 +1,6 @@
 import * as pathval from "pathval";
 
-export function parseValue(
+export function parseFormInputValue(
   root,
   input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
   key,
@@ -11,14 +11,15 @@ export function parseValue(
       return Number(value);
     }
     if (input.type === "checkbox") {
-      if (typeof value === "string" && value !== "on") {
+      if (typeof value === "string" && !["on", "off"].includes(value)) {
         return [...root.querySelectorAll(`[name="${key}"]:checked`)].map(
           (input) => {
             return input.value;
           }
         );
+      } else {
+        return input.checked;
       }
-      return input.value === "on" || input.value;
     }
     if (input.type === "radio") {
       const _input = root.querySelector(`[name="${key}"]:checked`);
@@ -37,7 +38,13 @@ export function parseValue(
 export function formToJson(form) {
   const json = {};
   const formData = new FormData(form);
-  const formEntries = [...formData.entries()];
+  const formEntries = [
+    ...formData.entries(),
+    // include unchecked checkboxes
+    ...[...form.querySelectorAll("input[type='checkbox']:not([value]):not(:checked)")].map(
+      (input) => [input.name, input.checked ? input.value : "off"]
+    ),
+  ];
   const arrayPaths = {};
   formEntries.forEach(([key, value]) => {
     if (key.includes("[]")) {
@@ -47,7 +54,7 @@ export function formToJson(form) {
         arrayPaths[key] = 0;
       }
       const arrayKey = key.replace("[]", `[${arrayPaths[key]}]`);
-      const parsedValue = parseValue(
+      const parsedValue = parseFormInputValue(
         form,
         [...form.querySelectorAll(`[name="${key}"]`)].find(
           (i) => i?.value === value
@@ -57,7 +64,7 @@ export function formToJson(form) {
       );
       pathval.setPathValue(json, arrayKey, parsedValue);
     } else {
-      const parsedValue = parseValue(
+      const parsedValue = parseFormInputValue(
         form,
         form.querySelector(`[name="${key}"]`),
         key,

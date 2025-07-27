@@ -1,4 +1,4 @@
-import { camelToDash } from "./utils";
+import { camelToDash, isNullish, isNumber } from "./utils";
 
 export const createElement = (
   tagName,
@@ -152,11 +152,26 @@ export const selectTemplate = (templateRef: string, scope: Element) => {
   );
 };
 
+export const attributesToEntries = (
+  attributes: NamedNodeMap,
+  attrNamespace?: string,
+  attrFormatter?: (attr: Attr) => [string, string]
+): [string, string][] =>
+  Object.values(attributes)
+    .filter(
+      (a) => a?.name && (!attrNamespace || a.name.startsWith(attrNamespace))
+    )
+    .map((a) =>
+      attrFormatter ? attrFormatter(a) : ([a.name, a.value] as [string, string])
+    );
+
 export const attributesToObject = (
-  attributes: NamedNodeMap
+  attributes: NamedNodeMap,
+  attrNamespace?: string,
+  attrFormatter?: (attr: Attr) => [string, string]
 ): Record<string, string> => {
   return Object.fromEntries(
-    Object.values(attributes).filter(Boolean).map((a) => [a.name, a.value])
+    attributesToEntries(attributes, attrNamespace, attrFormatter)
   );
 };
 // e.g. "/users/:id" -> "/users/123"
@@ -176,4 +191,88 @@ export const bindParamsToString = (
     )}`;
     return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
   });
+};
+
+type AttrType = "boolean" | "number" | "string" | "tokens" | any;
+
+export const attrToProp = (value: string | null, type: AttrType) => {
+  switch (type) {
+    case "boolean":
+      if (value === null) return false;
+      else return true;
+    case "number":
+      if (["", null].includes(value)) return null;
+      else {
+        const num = Number(value);
+        return isNumber(num) ? num : null;
+      }
+    case "string":
+      if (["", null].includes(value)) return null;
+      else return `${value}`;
+    case "tokens":
+      if (["", null].includes(value)) return [];
+      // TODO perhaps polyfill DOMTokenList instead of array?
+      // @ts-ignore
+      return value
+        .split(" ")
+        .map((t) => t.trim())
+        .filter((t) => t);
+    default:
+      if (value === null) return null;
+      else return value;
+  }
+};
+
+export const propToAttr = (value: unknown, type: AttrType) => {
+  switch (type) {
+    case "boolean":
+      return value || typeof value === "string" ? "" : null;
+    case "number":
+      return isNullish(value) ? null : value + "";
+    case "string":
+      return isNullish(value) || value === "" ? null : value;
+    case "tokens":
+      if (Array.isArray(value)) {
+        const v = value.filter((v) => v !== "" && !isNullish(v)).join(" ");
+        return v ? v : null;
+      } else {
+        return null;
+      }
+    default:
+      // else remove attribute
+      return null;
+  }
+};
+
+export const propIsTruthy = (value: unknown, type: AttrType): boolean => {
+  switch (type) {
+    case "boolean":
+      return !!value;
+    case "number":
+      return !isNullish(value);
+    case "string":
+      return !isNullish(value) && value !== "";
+    case "tokens":
+      return Array.isArray(value);
+    default:
+      return !isNullish(value);
+  }
+};
+
+export const setAttrFromValue = (
+  element: HTMLElement,
+  name: string,
+  propValue: unknown,
+  type: AttrType
+) => {
+  const attrValue = propToAttr(propValue, type);
+  const shouldRemove = isNullish(attrValue);
+  const oldVal = element.getAttribute(name);
+  // condition might be overkill since this is being done in caller setProp
+  if (attrValue !== oldVal) {
+    element[shouldRemove ? "removeAttribute" : "setAttribute"](
+      name,
+      attrValue as string
+    );
+  }
 };

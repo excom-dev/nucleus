@@ -1,10 +1,4 @@
-import {
-  camelToDash,
-  isNullish,
-  isPojo,
-  isPrimitive,
-  CommonLogger,
-} from "../../common";
+import { camelToDash, isPojo, isPrimitive, CommonLogger } from "../../common";
 import {
   DEFAULT_PROPS,
   PROTECTED_ATTR_NAMES,
@@ -21,84 +15,6 @@ import type {
   OptsPropConfig,
   PropTypeKey,
 } from "../types";
-
-export const attrToProp = (value: string | null, type: PropTypeKey) => {
-  switch (type) {
-    case "boolean":
-      if (value === null) return false;
-      else return "string" === typeof value;
-    case "number":
-      if (value === null) return value;
-      else return Number(value);
-    case "string":
-      if (value === null) return value;
-      else return `${value}`;
-    case "tokens":
-      if (value === null) return [];
-      // TODO perhaps polyfill DOMTokenList instead of array?
-      return (value || "")
-        .split(" ")
-        .map((t) => t.trim())
-        .filter((t) => t);
-    default:
-      if (value === null) return value;
-      else return value;
-  }
-};
-
-export const propToAttr = (value: unknown, type: PropTypeKey) => {
-  switch (type) {
-    case "boolean":
-      return value || typeof value === "string" ? "" : null;
-    case "tokens":
-      if (Array.isArray(value)) {
-        const v = value.filter((v) => v !== "" && !isNullish(v)).join(" ");
-        return v ? v : null;
-      } else {
-        return null;
-      }
-    case "number":
-      return isNullish(value) ? null : value + "";
-    case "string":
-      return isNullish(value) ? null : value;
-    // else remove attribute
-    default:
-      return null;
-  }
-};
-
-export const propIsTruthy = (value: unknown, type: PropTypeKey): boolean => {
-  switch (type) {
-    case "boolean":
-      return !!value;
-    case "number":
-      return !isNullish(value);
-    case "string":
-      return !isNullish(value) && value !== "";
-    case "tokens":
-      return Array.isArray(value);
-    default:
-      return !isNullish(value);
-  }
-};
-
-export const setAttrFromProp = (
-  element: HTMLElement,
-  name: string,
-  propValue: unknown,
-  type: PropTypeKey
-) => {
-  const attrValue = propToAttr(propValue, type);
-  const shouldRemove = isNullish(attrValue);
-  const oldVal = element.getAttribute(name);
-  // condition might be overkill since this is being done in caller setProp
-  if (attrValue !== oldVal) {
-    element[shouldRemove ? "removeAttribute" : "setAttribute"](
-      name,
-      attrValue as string
-    );
-  }
-};
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -287,4 +203,4 @@ export const stripDefaultsFromConfig = (
     }, {}),
   };
   return strippedConfig;
-}
+};

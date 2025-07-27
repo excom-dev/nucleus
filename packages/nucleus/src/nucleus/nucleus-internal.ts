@@ -1,4 +1,10 @@
-import { camelToDash, createElement, isNullish } from "../common";
+import {
+  attrToProp,
+  camelToDash,
+  createElement,
+  propIsTruthy,
+  setAttrFromValue,
+} from "../common";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
 import { Nucleus } from "./nucleus";
@@ -8,23 +14,20 @@ import type {
   AnyFunction,
   BuiltConfig,
   BuiltPropConfig,
-  OptsConfig,
   EventListenerArgs,
   KeyedLifecyleCallbacks,
   LifecyleCallbacks,
   Obj,
+  OptsConfig,
   PropChangedData,
 } from "./types";
 import {
-  attrToProp,
   buildConfig,
   cloneCbStruct,
   effector,
   getLifecycleHandlers,
   isBuiltInElement,
   isChildPartialState,
-  propIsTruthy,
-  setAttrFromProp,
   stripDefaultsFromConfig,
   warnDataAndAriaAttrs,
   warnNonDashedAttrs,
@@ -572,7 +575,7 @@ export default class NucleusInternal {
       const oldVal = this.getProp(name, propConfig);
       if (value !== oldVal) {
         if (attrName) {
-          setAttrFromProp(this.element, attrName, value, propConfig.type);
+          setAttrFromValue(this.element, attrName, value, propConfig.type);
         } else if (oldVal !== value) {
           if (["element", "promise"].includes(propConfig.type)) {
             this.props[name] = value;
@@ -722,7 +725,7 @@ export default class NucleusInternal {
           changeData.name
         ),
       ].forEach((handler) => {
-          handler.call(this.element, changeData);
+        handler.call(this.element, changeData);
       });
     };
     // const triggerHandlers = () => {

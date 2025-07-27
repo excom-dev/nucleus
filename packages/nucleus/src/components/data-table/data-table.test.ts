@@ -120,8 +120,6 @@ describe("data-table", () => {
                 <data-td>1978-10-01</data-td>
             </data-tr>
         </data-tbody>
-        <input name="data-table-filter-text" type="text" value="Jane">
-        <input name="data-table-filter-casing" type="checkbox" checked>
         `,
     });
     document.body.appendChild(dataTable);
@@ -130,48 +128,36 @@ describe("data-table", () => {
     const johnTr = dataTrs[0];
     const janeTr = dataTrs[1];
 
-    const input = dataTable.querySelector("input[type='text']")!;
-    const checkbox = dataTable.querySelector("input[type='checkbox']")!;
+    expect(johnTr.classList.contains("hidden")).toBe(false);
+    expect(janeTr.classList.contains("hidden")).toBe(false);
 
-    input.dispatchEvent(
-      new CustomEvent("input", {
-        bubbles: true,
-      })
-    );
-    checkbox.dispatchEvent(
-      new CustomEvent("input", {
-        bubbles: true,
-      })
-    );
-
+    dataTable.filterValue = "jane";
     expect(johnTr.classList.contains("hidden")).toBe(true);
     expect(janeTr.classList.contains("hidden")).toBe(false);
 
-    // @ts-ignore
-    input.value = "john";
-    // @ts-ignore
-    checkbox.checked = false;
+    dataTable.filterCasing = true;
 
-    // check custom event filtering
-    dataTable.dispatchEvent(
-      new CustomEvent("data-table-filter", {
-        detail: {
-          srcEvent: {
-            target: input,
-          },
-        },
-      })
-    );
-    dataTable.dispatchEvent(
-      new CustomEvent("data-table-filter", {
-        detail: {
-          srcEvent: {
-            target: checkbox,
-          },
-        },
-      })
-    );
+    expect(johnTr.classList.contains("hidden")).toBe(true);
+    expect(janeTr.classList.contains("hidden")).toBe(true);
+
+    dataTable.filterValue = "John";
+
     expect(johnTr.classList.contains("hidden")).toBe(false);
     expect(janeTr.classList.contains("hidden")).toBe(true);
+
+    dataTable.filterValue = "john";
+
+    expect(johnTr.classList.contains("hidden")).toBe(true);
+    expect(janeTr.classList.contains("hidden")).toBe(true);
+
+    dataTable.filterCasing = false;
+
+    expect(johnTr.classList.contains("hidden")).toBe(false);
+    expect(janeTr.classList.contains("hidden")).toBe(true);
+
+    dataTable.filterValue = null;
+
+    expect(johnTr.classList.contains("hidden")).toBe(false);
+    expect(janeTr.classList.contains("hidden")).toBe(false);
   });
 });

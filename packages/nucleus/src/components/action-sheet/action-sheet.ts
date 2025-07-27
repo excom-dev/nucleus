@@ -3,7 +3,7 @@ import { Nucleus } from "../../nucleus";
 export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
-    isOpen: "boolean",
+    isOpen: "number",
     disappearAfter: "number",
     timeoutId: "number",
     timeoutCallback: "effector",
@@ -13,7 +13,7 @@ export const ActionSheet = Nucleus({
 })
   .onConstructed((element) => ({
     timeoutCallback: () => ({
-      isOpen: false,
+      isOpen: null,
     }),
     singletonCallback: ({ detail }) => {
       if (
@@ -22,7 +22,7 @@ export const ActionSheet = Nucleus({
         element.singletonName === detail.singletonName
       ) {
         return {
-          isOpen: false,
+          isOpen: null,
         };
       }
     },
@@ -30,23 +30,26 @@ export const ActionSheet = Nucleus({
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();
     return {
-      isOpen: true,
+      isOpen: 0,
+      ...(e.detail || {}),
     };
   })
   .onEvent("action-sheet-close", (e) => {
     e.stopPropagation();
     return {
-      isOpen: false,
+      isOpen: null,
+      ...(e.detail || {}),
     };
   })
   .onEvent("action-sheet-toggle", (e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: typeof e.currentTarget.isOpen === "number" ? null : 0,
+      ...(e.detail || {}),
     };
   })
-  .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
-    if (isOpen && disappearAfter) {
+  .onPropSet("isOpen", ({ disappearAfter, timeoutCallback }) => {
+    if (disappearAfter) {
       return {
         timeoutId: setTimeout(
           timeoutCallback,
