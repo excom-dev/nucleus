@@ -184,8 +184,7 @@ describe("event-trigger", () => {
     });
   });
 
-
-    it("mutates target from attrs and form", () => {
+  it("mutates target from attrs and form", () => {
     document.body.innerHTML = `
         <div id="div-to-mutate"></div>
         <event-trigger
@@ -208,5 +207,50 @@ describe("event-trigger", () => {
     expect(div.getAttribute("foo")).toBe("bar");
     expect(div.getAttribute("my-attr")).toBe("abc");
     expect(div.getAttribute("baz")).toBe("qux");
+  });
+
+  it("delays events", async () => {
+    document.body.innerHTML = `
+        <event-trigger
+          trigger-on="my-event"
+          trigger-emits="test-event"
+          delay-ms="100">
+        </event-trigger>
+    `;
+    const eventTrigger = document.querySelector("event-trigger")!;
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("test-event");
+    });
+    document.body.addEventListener("test-event", cb);
+
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    expect(cb).toHaveBeenCalledTimes(0);
+    await wait(105)
+    expect(cb).toHaveBeenCalledTimes(3);
+  })
+
+  it("debounces", async () => {
+    document.body.innerHTML = `
+        <event-trigger
+          trigger-on="my-event"
+          trigger-emits="test-event"
+          delay-ms="100"
+          is-debounced>
+        </event-trigger>
+    `;
+    const eventTrigger = document.querySelector("event-trigger")!;
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("test-event");
+    });
+    document.body.addEventListener("test-event", cb);
+
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    eventTrigger.dispatchEvent(new CustomEvent("my-event"));
+    expect(cb).toHaveBeenCalledTimes(0);
+    await wait(105);
+    expect(cb).toHaveBeenCalledTimes(1);
   });
 });

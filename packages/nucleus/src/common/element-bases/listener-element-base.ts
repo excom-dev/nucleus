@@ -1,4 +1,5 @@
 import { Nucleus } from "../../nucleus";
+import { debounce } from "throttle-debounce";
 
 export const ListenerElementBase = Nucleus({
   tag: "noop-tag",
@@ -12,7 +13,10 @@ export const ListenerElementBase = Nucleus({
     stopPropagation: "boolean",
     vibrateMs: "number",
     handleEvent: "effector",
+    delayMs: "number",
+    isDebounced: "boolean",
     triggerCallback: "effector",
+    debouncedTriggerCallback: "object",
   },
 });
 ListenerElementBase.onConstructed((element) => ({
@@ -34,9 +38,15 @@ ListenerElementBase.onConstructed((element) => ({
       if (typeof vibrateMs === "number") {
         navigator.vibrate?.(vibrateMs || 20);
       }
-      return {
-        triggerCallback: [e],
-      };
+      if (typeof element.delayMs === "number") {
+        if (element.debouncedTriggerCallback) {
+          element.debouncedTriggerCallback(e);
+        } else {
+          setTimeout(() => element.triggerCallback(e), element.delayMs);
+        }
+      } else {
+        element.triggerCallback(e);
+      }
     }
   },
 }))
@@ -60,7 +70,14 @@ ListenerElementBase.onConstructed((element) => ({
     // releasePointerCapture: [2],
     // xyz: [1, 2, 3],
     // test: "1"
-  ]);
+  ])
+  .onPropChanged("isDebounced", ({ isDebounced, delayMs, triggerCallback }) => {
+    return {
+      debouncedTriggerCallback: isDebounced
+        ? debounce(delayMs || 10, triggerCallback)
+        : null,
+    };
+  });
 
 type Element = (typeof ListenerElementBase)["Element"];
 function matchesKeycode(element: Element, e: Event) {
