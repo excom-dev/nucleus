@@ -1,17 +1,16 @@
-import { Nucleus } from "../../nucleus";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 
-export const ScrollIntoView = Nucleus({
+export const ScrollIntoView = ListenerElementBase.extend({
   tag: "scroll-into-view",
   props: {
     scrollBehavior: { type: "string", defaultValue: "smooth" },
     scrollBlock: { type: "string", defaultValue: "nearest" },
     scrollInline: { type: "string", defaultValue: "nearest" },
     scrollDelay: "number",
-    doScroll: "effector",
   },
 })
   .onConstructed((element) => ({
-    doScroll: () => {
+    actionHandler: () => {
       const _scroll = () =>
         element.scrollIntoView({
           behavior: element.scrollBehavior,
@@ -25,6 +24,10 @@ export const ScrollIntoView = Nucleus({
       }
     },
   }))
-  .onConnected(() => ({
-    doScroll: [],
-  }));
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycles }) =>
+      !triggerOn?.length &&
+      !triggerOnLifecycles?.length && {
+        actionHandler: [],
+      }
+  );

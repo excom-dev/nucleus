@@ -53,14 +53,12 @@ ListenerElementBase.onConstructed((element) => ({
     }
   },
 }))
-  .onConnected(({ triggerOn, handleEvent, triggerOnLifecycles }) => [
-    !triggerOn.length && {
-      addListener: ["click", handleEvent],
-    },
-    triggerOnLifecycles?.includes("connected") && {
-      handleEvent: ["connected"],
-    },
-  ])
+  .onConnected(
+    ({ triggerOnLifecycles }) =>
+      triggerOnLifecycles?.includes("connected") && {
+        handleEvent: ["connected"],
+      }
+  )
   .onAdopted(
     ({ triggerOnLifecycles }) =>
       triggerOnLifecycles?.includes("adopted") && {

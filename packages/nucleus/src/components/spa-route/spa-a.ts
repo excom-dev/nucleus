@@ -74,4 +74,11 @@ export const SpaA = ListenerElementBase.extend({
         isActive: false,
       };
     }
-  });
+  })
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycles, handleEvent }) =>
+      !triggerOn.length &&
+      !triggerOnLifecycles?.length && {
+        addListener: ["click", handleEvent],
+      }
+  );
