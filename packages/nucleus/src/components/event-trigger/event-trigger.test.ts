@@ -253,4 +253,28 @@ describe("event-trigger", () => {
     await wait(105);
     expect(cb).toHaveBeenCalledTimes(1);
   });
+
+  it("triggers on configured lifecycles", () => {
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("test-event");
+    });
+    document.body.addEventListener("test-event", cb);
+    document.body.innerHTML = `
+        <event-trigger
+          trigger-on="click"
+          trigger-on-lifecycles="connected disconnected"
+          trigger-emits="test-event">
+        </event-trigger>
+    `;
+
+    expect(cb).toHaveBeenCalledTimes(1);
+    const eventTrigger = document.querySelector("event-trigger")!;
+    eventTrigger.dispatchEvent(new Event("click"));
+    expect(cb).toHaveBeenCalledTimes(2);
+    eventTrigger.addEventListener("test-event", cb);
+    console.log("going to remove")
+    eventTrigger.remove();
+    expect(cb).toHaveBeenCalledTimes(3);
+  });
+
 });

@@ -18,7 +18,7 @@ export const SpaA = ListenerElementBase.extend({
   },
 })
   .onConstructed((element) => ({
-    triggerCallback: () => {
+    actionHandler: () => {
       if (element.goBack) {
         router.back();
       } else if (element.routeHref) {

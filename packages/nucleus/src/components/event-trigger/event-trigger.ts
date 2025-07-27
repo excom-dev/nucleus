@@ -34,13 +34,13 @@ export const EventTrigger = ListenerElementBase.extend({
     selectorScope: "string",
   },
 }).onConstructed((element) => ({
-  triggerCallback: (e: Event) => {
+  actionHandler: () => {
     const target = (
       element.targetRef
         ? selectRef2(
-            element.selectorScope
+            (element.selectorScope
               ? element.closest(element.selectorScope)
-              : (element.getRootNode() as Document),
+              : (element.getRootNode() as Document))!,
             element.targetRef
           )
         : element

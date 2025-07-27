@@ -258,17 +258,16 @@ const CommonElement = {
       composed: true,
       ...eventInit,
     });
-    if (element.isConnected) {
-      (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
-    } else {
+    if (!element.isConnected) {
       CommonLogger.warn(
         `CommonElement.emit: Element is not connected: "${
           element.localName
-        }". Tried to dispatch ${
+        }". Dispatched ${
           opts._broadcast ? "broadcast" : "event"
         } "${type}". This means your element is likely incorrectly emitting events either before connection (possibly eager prop handlers or firing event in .onConstructed()) or after disconnection (possibly due to a lack of cleanup code in .onDisconnected()). Failure to fix this issue may lead to memory leaks or unexpected behavior.`
       );
     }
+    (opts._broadcast ? BROADCAST_CHANNEL : element).dispatchEvent(event);
     return event;
   },
 

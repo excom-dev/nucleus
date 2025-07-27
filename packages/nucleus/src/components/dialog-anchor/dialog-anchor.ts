@@ -10,7 +10,7 @@ export const DialogAnchor = ListenerElementBase.extend({
     isModal: "boolean",
   },
 }).onConstructed((element) => ({
-  triggerCallback: () => {
+  actionHandler: () => {
     const dialog =
       selectRef(element, element.targetRef || ":previous") ||
       element.closest("dialog");
