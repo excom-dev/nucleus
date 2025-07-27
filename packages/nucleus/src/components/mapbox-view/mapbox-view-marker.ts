@@ -8,6 +8,7 @@ import {
   parseNumsFromTokens,
 } from "./utils";
 
+// Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
   tag: "mapbox-view-marker",
   props: {
@@ -36,6 +37,9 @@ const CONFIG = {
     panToMarker: "effector",
     handleMarkerClick: "effector",
     blurOnMapClick: "boolean",
+    blurCallback: "effector",
+    singletonName: "string",
+    singletonCallback: "effector",
     setMapElement: "effector",
     setMapAndMarker: "effector",
   },
@@ -119,6 +123,18 @@ MapboxViewMarker.onConstructed((el) => ({
     mapInstance,
     markerInstance: new mapboxgl.Marker(markerOpts(el)),
   }),
+  blurCallback: () => ({
+    emit: ["mapbox-view-marker-blur"],
+  }),
+  singletonCallback: ({ detail }) => {
+    if (
+      el !== detail &&
+      el.singletonName &&
+      el.singletonName === detail.singletonName
+    ) {
+      el.markerElement?.classList.remove("is-active");
+    }
+  },
 }))
   .onConnected(() => ({
     setMapElement: [],
@@ -165,24 +181,30 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   )
-  .onPropChanged(["markerElement", "pinDataText"], ({ markerElement, pinDataText }) => {
-    if (markerElement) {
-      return {
-        markerElement: {
-          setAttribute: ["data-text", pinDataText || ""],
-        },
-      };
+  .onPropChanged(
+    ["markerElement", "pinDataText"],
+    ({ markerElement, pinDataText }) => {
+      if (markerElement) {
+        return {
+          markerElement: {
+            setAttribute: ["data-text", pinDataText || ""],
+          },
+        };
+      }
     }
-  })
-  .onPropChanged(["markerElement", "pinDataPopoverText"], ({ markerElement, pinDataPopoverText }) => {
-    if (markerElement) {
-      return {
-        markerElement: {
-          setAttribute: ["data-popover-text", pinDataPopoverText || ""],
-        },
-      };
+  )
+  .onPropChanged(
+    ["markerElement", "pinDataPopoverText"],
+    ({ markerElement, pinDataPopoverText }) => {
+      if (markerElement) {
+        return {
+          markerElement: {
+            setAttribute: ["data-popover-text", pinDataPopoverText || ""],
+          },
+        };
+      }
     }
-  })
+  )
   .onPropChanged(
     ["markerElement", "focusEvents"],
     ({ markerElement, handleMarkerClick, focusEvents }, { name, oldValue }) => {
@@ -208,6 +230,9 @@ MapboxViewMarker.onConstructed((el) => ({
   })
   .onEventDefault("mapbox-view-marker-focus", (e) => {
     e.target.markerElement?.classList.add("is-active");
+    return {
+      broadcast: ["mapbox-view-marker-focus", { detail: e.target }],
+    };
   })
   .onEvent("mapbox-view-marker-blur-trigger", (e) => {
     e.stopPropagation();
@@ -218,10 +243,13 @@ MapboxViewMarker.onConstructed((el) => ({
   .onEventDefault("mapbox-view-marker-blur", (e) => {
     e.target.markerElement?.classList.remove("is-active");
   })
-  .onBroadcast("mapbox-view-clicked", (el) => {
-    if (el.blurOnMapClick) {
-      return {
-        emit: ["mapbox-view-marker-blur"],
-      };
-    }
-  });
+  .onPropChanged("blurOnMapClick", ({ blurOnMapClick, blurCallback }) => ({
+    toggleBroadcastListeners: [
+      ["mapbox-view-clicked", blurCallback, !!blurOnMapClick],
+    ],
+  }))
+  .onPropChanged("singletonName", ({ singletonName, singletonCallback }) => ({
+    toggleBroadcastListeners: [
+      ["mapbox-view-marker-focus", singletonCallback, !!singletonName],
+    ],
+  }));

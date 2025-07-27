@@ -1,5 +1,23 @@
-import { selectRef2 } from "../../common";
+import {
+  attributesToObject,
+  selectRef2,
+  dashToCamel,
+  attributesToEntries,
+  setAttrFromValue,
+} from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
+import { formToJson } from "../../common/form";
+
+const attrFormatters = {
+  event: (attr: Attr): [string, string] => [
+    dashToCamel(attr.name.replace("detail-", "")),
+    attr.value,
+  ],
+  mutate: (attr: Attr): [string, string] => [
+    attr.name.replace("attr-", ""),
+    attr.value,
+  ],
+};
 
 export const EventTrigger = ListenerElementBase.extend({
   tag: "event-trigger",
@@ -7,34 +25,81 @@ export const EventTrigger = ListenerElementBase.extend({
     // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
     // otherwise, the event will emit from self
     targetRef: "string",
+    formRef: "string",
+    mutateTarget: "boolean",
     triggerEmits: "tokens",
     notBubbles: "boolean",
     notCancelable: "boolean",
     notComposed: "boolean",
     selectorScope: "string",
   },
-}).onConstructed((element) => ({
-  triggerCallback: (e: Event) =>
-    element.triggerEmits?.map((eventName) => ({
-      emit: [
-        eventName,
-        {
-          bubbles: !element.notBubbles,
-          cancelable: !element.notCancelable,
-          composed: !element.notComposed,
-          detail: {
-            srcEvent: e,
-            eventTriggerElement: element,
-          },
-          target: (element.targetRef
-            ? selectRef2(
-                element.selectorScope
-                  ? element.closest(element.selectorScope)
-                  : (element.getRootNode() as Document),
-                element.targetRef
-              )
-            : element) as HTMLElement,
-        },
-      ],
-    })),
-}));
+})
+  .onConstructed((element) => ({
+    actionHandler: () => {
+      const target = (
+        element.targetRef
+          ? selectRef2(
+              (element.selectorScope
+                ? element.closest(element.selectorScope)
+                : (element.getRootNode() as Document))!,
+              element.targetRef
+            )
+          : element
+      ) as HTMLElement;
+      if (
+        element.mutateTarget &&
+        target instanceof HTMLElement &&
+        target !== element
+      ) {
+        const formData = element.formRef
+          ? formToJson(element.querySelector(element.formRef))
+          : {};
+        [
+          ...Object.entries(formData || {}),
+          ...attributesToEntries(
+            element.attributes,
+            "attr-",
+            attrFormatters.mutate
+          ),
+        ].forEach(([key, value]) => {
+          setAttrFromValue(target, key, value, typeof value);
+        });
+      } else if (element.triggerEmits?.length) {
+        const { detail, ...otherFormData } = element.formRef
+          ? formToJson(element.querySelector(element.formRef))
+          : {};
+        const detailObj = {
+          ...(detail || {}),
+          ...attributesToObject(
+            element.attributes,
+            "detail-",
+            attrFormatters.event
+          ),
+        };
+        return element.triggerEmits?.map((eventName) => {
+          return {
+            emit: [
+              eventName,
+              {
+                bubbles: !element.notBubbles,
+                cancelable: !element.notCancelable,
+                composed: !element.notComposed,
+                ...(Object.keys(otherFormData || {}).length
+                  ? otherFormData
+                  : {}),
+                ...(Object.keys(detailObj).length ? { detail: detailObj } : {}),
+                target,
+              },
+            ],
+          };
+        });
+      }
+    },
+  }))
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycles, handleEvent }) =>
+      !triggerOn.length &&
+      !triggerOnLifecycles?.length && {
+        addListener: ["click", handleEvent],
+      }
+  );

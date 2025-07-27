@@ -1,3 +1,5 @@
+@import "./vars.css";
+@import "./base.css";
 @import "../shared/form.css";
 
 @import "../../components/action-sheet/action-sheet.css";
@@ -19,11 +21,3 @@
 @import "../../components/super-img/super-img.css";
 /* @import "../../components/super-input/super-input.css"; */
 /* @import "../../components/supported-apis/supported-apis.css"; */
-
-[hidden=""] {
-  display: none !important;
-}
-
-* {
-  box-sizing: border-box;
-}

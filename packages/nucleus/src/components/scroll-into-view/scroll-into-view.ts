@@ -1,30 +1,44 @@
-import { Nucleus } from "../../nucleus";
+import { selectRef2 } from "../../common";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 
-export const ScrollIntoView = Nucleus({
+export const ScrollIntoView = ListenerElementBase.extend({
   tag: "scroll-into-view",
   props: {
+    targetRef: "string",
+    selectorScope: "string",
     scrollBehavior: { type: "string", defaultValue: "smooth" },
-    scrollBlock: { type: "string", defaultValue: "nearest" },
-    scrollInline: { type: "string", defaultValue: "nearest" },
-    scrollDelay: "number",
-    doScroll: "effector",
+    scrollBlock: { type: "string", defaultValue: "end" },
+    scrollInline: { type: "string", defaultValue: "end" },
   },
 })
   .onConstructed((element) => ({
-    doScroll: () => {
-      const _scroll = () =>
-        element.scrollIntoView({
-          behavior: element.scrollBehavior,
-          block: element.scrollBlock,
-          inline: element.scrollInline,
-        });
-      if (typeof element.scrollDelay === "number") {
-        setTimeout(_scroll, element.scrollDelay);
-      } else {
-        requestAnimationFrame(_scroll);
-      }
+    actionHandler: () => {
+      const target = (
+        element.targetRef
+          ? selectRef2(
+              (element.selectorScope
+                ? element.closest(element.selectorScope)
+                : (element.getRootNode() as Document))!,
+              element.targetRef
+            )
+          : element
+      ) as HTMLElement;
+      requestAnimationFrame(() => {
+        // wait until after next paint to scroll
+        setTimeout(() => {
+          target.scrollIntoView({
+            behavior: element.scrollBehavior,
+            block: element.scrollBlock,
+            inline: element.scrollInline,
+          });
+        }, 0);
+      });
     },
   }))
-  .onConnected(() => ({
-    doScroll: [],
-  }));
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycles }) =>
+      !triggerOn?.length &&
+      !triggerOnLifecycles?.length && {
+        handleEvent: ["connected"],
+      }
+  );

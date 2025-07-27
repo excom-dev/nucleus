@@ -14,7 +14,7 @@ content-drawer:not(.unstyled) {
     top: 0;
     right: 0;
     height: 100%;
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--n-timing-standard) var(--n-ease-out);
     &[is-open] {
       transform: translateX(0);
     }
@@ -28,7 +28,7 @@ content-drawer:not(.unstyled) {
     top: 0;
     left: 0;
     height: 100%;
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--n-timing-standard) var(--n-ease-out);
     &[is-open] {
       transform: translateX(0);
     }
@@ -42,7 +42,7 @@ content-drawer:not(.unstyled) {
     top: 0;
     left: 0;
     width: 100%;
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--n-timing-standard) var(--n-ease-out);
     &[is-open] {
       top: 0;
     }
@@ -59,7 +59,7 @@ content-drawer:not(.unstyled) {
     bottom: 0;
     left: 0;
     width: 100%;
-    transition: transform 0.3s ease-in-out;
+    transition: transform var(--n-timing-standard) var(--n-ease-out);
     &[is-open] {
       transform: translateY(0);
     }
@@ -78,7 +78,7 @@ content-drawer:not(.unstyled) {
     z-index: 2;
     background-color: #000;
     opacity: 0;
-    transition: opacity 0.3s ease-in-out, display 0.3s allow-discrete;
+    transition: opacity var(--n-timing-standard) var(--n-ease-out), display var(--n-timing-standard) allow-discrete;
   }
 
   &[is-open] ~ content-drawer-overlay {

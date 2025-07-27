@@ -6,7 +6,7 @@ content-carousel:not(.unstyled) {
   height: auto;
   white-space: nowrap;
   /* Variables */
-  --content-carousel-slide-animation-duration: 500ms;
+  --content-carousel-slide-animation-duration: var(--n-timing-standard);
 
   event-trigger[trigger-emits="content-carousel-back"] {
     position: absolute;
@@ -98,7 +98,7 @@ content-carousel:not(.unstyled) {
     content-carousel-slide {
       opacity: 0;
       z-index: 1;
-      transition: opacity ease-in-out;
+      transition: opacity var(--n-ease-out);
       transition-duration: var(--content-carousel-slide-animation-duration);
       &[is-active] {
         opacity: 1;

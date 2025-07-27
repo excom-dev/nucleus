@@ -18,7 +18,7 @@ export const SpaA = ListenerElementBase.extend({
   },
 })
   .onConstructed((element) => ({
-    triggerCallback: () => {
+    actionHandler: () => {
       if (element.goBack) {
         router.back();
       } else if (element.routeHref) {
@@ -74,4 +74,11 @@ export const SpaA = ListenerElementBase.extend({
         isActive: false,
       };
     }
-  });
+  })
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycles, handleEvent }) =>
+      !triggerOn.length &&
+      !triggerOnLifecycles?.length && {
+        addListener: ["click", handleEvent],
+      }
+  );

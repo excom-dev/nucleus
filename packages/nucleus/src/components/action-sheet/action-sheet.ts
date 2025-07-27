@@ -1,47 +1,60 @@
 import { Nucleus } from "../../nucleus";
 
-// Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-const CONFIG = {
+export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
-    isOpen: "boolean",
+    isOpen: "number",
     disappearAfter: "number",
     timeoutId: "number",
     timeoutCallback: "effector",
     singletonName: "string",
+    singletonCallback: "effector",
   },
-} as const;
-
-export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
-  CONFIG
-)
-  .onConstructed(() => ({
+})
+  .onConstructed((element) => ({
     timeoutCallback: () => ({
-      isOpen: false,
+      isOpen: null,
     }),
+    singletonCallback: ({ detail }) => {
+      if (
+        element !== detail &&
+        element.singletonName &&
+        element.singletonName === detail.singletonName
+      ) {
+        return {
+          isOpen: null,
+        };
+      }
+    },
   }))
   .onEvent("action-sheet-open", (e) => {
     e.stopPropagation();
     return {
-      isOpen: true,
+      isOpen: 0,
+      ...(e.detail || {}),
     };
   })
   .onEvent("action-sheet-close", (e) => {
     e.stopPropagation();
     return {
-      isOpen: false,
+      isOpen: null,
+      ...(e.detail || {}),
     };
   })
   .onEvent("action-sheet-toggle", (e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: typeof e.currentTarget.isOpen === "number" ? null : 0,
+      ...(e.detail || {}),
     };
   })
-  .onPropSet("isOpen", ({ isOpen, disappearAfter, timeoutCallback }) => {
-    if (isOpen && disappearAfter) {
+  .onPropSet("isOpen", ({ disappearAfter, timeoutCallback }) => {
+    if (disappearAfter) {
       return {
-        timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
+        timeoutId: setTimeout(
+          timeoutCallback,
+          disappearAfter * 1000
+        ) as unknown as number,
       };
     }
   })
@@ -62,14 +75,8 @@ export const ActionSheet = Nucleus<{ timeoutId: number | null }, typeof CONFIG>(
       timeoutId: null,
     };
   })
-  .onBroadcast("action-sheet-opened", (element, { detail }) => {
-    if (
-      element !== detail &&
-      element.singletonName &&
-      element.singletonName === detail.singletonName
-    ) {
-      return {
-        isOpen: false,
-      };
-    }
-  });
+  .onPropChanged("singletonName", ({ singletonName, singletonCallback }) => ({
+    toggleBroadcastListeners: [
+      ["action-sheet-opened", singletonCallback, !!singletonName],
+    ],
+  }));
