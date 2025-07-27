@@ -20,7 +20,7 @@ export const IncludeContent = RenderContentBase.extend({
   },
 })
   .onConstructed((element) => ({
-    getRef: (str) => ({
+    getRef: () => ({
       returns: bindParamsToString(
         element.templateRef || "",
         "param",

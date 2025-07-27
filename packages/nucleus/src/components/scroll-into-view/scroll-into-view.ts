@@ -23,10 +23,15 @@ export const ScrollIntoView = ListenerElementBase.extend({
             )
           : element
       ) as HTMLElement;
-      target.scrollIntoView({
-        behavior: element.scrollBehavior,
-        block: element.scrollBlock,
-        inline: element.scrollInline,
+      requestAnimationFrame(() => {
+        // wait until after next paint to scroll
+        setTimeout(() => {
+          target.scrollIntoView({
+            behavior: element.scrollBehavior,
+            block: element.scrollBlock,
+            inline: element.scrollInline,
+          });
+        }, 0);
       });
     },
   }))
