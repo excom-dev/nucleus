@@ -157,6 +157,7 @@ export const FIELD_RESOLVERS = {
       prefix: "aria-",
     });
     schedulePaint(() => {
+      const attrsToRemove = elementInternal.getAllAttrs(hash);
       Object.entries({
         ...Object.fromEntries(
           // @ts-ignore shut up
