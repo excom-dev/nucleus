@@ -1,33 +1,39 @@
+import { selectRef2 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 
 export const ScrollIntoView = ListenerElementBase.extend({
   tag: "scroll-into-view",
   props: {
+    targetRef: "string",
+    selectorScope: "string",
     scrollBehavior: { type: "string", defaultValue: "smooth" },
-    scrollBlock: { type: "string", defaultValue: "nearest" },
-    scrollInline: { type: "string", defaultValue: "nearest" },
-    scrollDelay: "number",
+    scrollBlock: { type: "string", defaultValue: "end" },
+    scrollInline: { type: "string", defaultValue: "end" },
   },
 })
   .onConstructed((element) => ({
     actionHandler: () => {
-      const _scroll = () =>
-        element.scrollIntoView({
-          behavior: element.scrollBehavior,
-          block: element.scrollBlock,
-          inline: element.scrollInline,
-        });
-      if (typeof element.scrollDelay === "number") {
-        setTimeout(_scroll, element.scrollDelay);
-      } else {
-        requestAnimationFrame(_scroll);
-      }
+      const target = (
+        element.targetRef
+          ? selectRef2(
+              (element.selectorScope
+                ? element.closest(element.selectorScope)
+                : (element.getRootNode() as Document))!,
+              element.targetRef
+            )
+          : element
+      ) as HTMLElement;
+      target.scrollIntoView({
+        behavior: element.scrollBehavior,
+        block: element.scrollBlock,
+        inline: element.scrollInline,
+      });
     },
   }))
   .onConnected(
     ({ triggerOn, triggerOnLifecycles }) =>
       !triggerOn?.length &&
       !triggerOnLifecycles?.length && {
-        actionHandler: [],
+        handleEvent: ["connected"],
       }
   );
