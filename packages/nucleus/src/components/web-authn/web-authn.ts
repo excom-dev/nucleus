@@ -21,10 +21,7 @@ export const WebAuthn = FetchElementBase.extend({
     // url to send verification information to, for either register or authenticate
     verifyUrl: "string",
     formElement: "element",
-  },
-  ["trigger"]: {
-    prefixWithTag: true,
-  },
+  }
 })
   .onConnected((el) => ({
     formElement: el.querySelector("form"),
