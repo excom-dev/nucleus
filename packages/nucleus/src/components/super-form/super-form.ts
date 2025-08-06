@@ -12,9 +12,6 @@ export const SuperForm = FetchElementBase.extend({
   props: {
     formElement: "element",
   },
-  ["trigger"]: {
-    prefixWithTag: true,
-  }
 })
   .onConnected((el) => ({
     formElement: el.querySelector("form"),

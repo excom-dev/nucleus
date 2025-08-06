@@ -56,11 +56,11 @@ export const WebAuthn = FetchElementBase.extend({
 
       const options = await response.json();
 
-      let authData;
+      let payload;
       if (authType === "register") {
-        authData = await startRegistration(options);
+        payload = await startRegistration({ optionsJSON: options });
       } else if (authType === "authenticate") {
-        authData = await startAuthentication(options);
+        payload = await startAuthentication({ optionsJSON: options });
       } else {
         throw new Error(
           `Invalid authType: ${authType}. Must be 'register' or 'authenticate'`
@@ -68,7 +68,7 @@ export const WebAuthn = FetchElementBase.extend({
       }
 
       return {
-        emit: ["trigger", { detail: [verifyUrl, authData] }],
+        emit: ["trigger", { detail: [verifyUrl, payload] }],
       };
     } catch (error) {
       console.error("WebAuthn error:", error);

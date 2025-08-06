@@ -5,6 +5,6 @@ export const ContentDrawerOverlay = Nucleus({
   props: {},
 }).onEvent("click", (e) => {
   e.currentTarget.parentElement
-    .querySelector("content-drawer")
-    .dispatchEvent(new CustomEvent("content-drawer-close"));
+    ?.querySelector("content-drawer")
+    ?.dispatchEvent(new CustomEvent("content-drawer-close"));
 });
