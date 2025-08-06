@@ -22,4 +22,5 @@ import "./components/super-form/define";
 import "./components/super-img/define";
 import "./components/super-input/define";
 import "./components/supported-apis/define";
+import "./components/web-authn/define";
 

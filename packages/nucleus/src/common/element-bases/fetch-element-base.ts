@@ -13,6 +13,9 @@ export const FetchElementBase = AbortControllerBase.extend({
     error: {
       prefixWithTag: true,
     },
+    trigger: {
+      prefixWithTag: true,
+    }
   },
   props: {
     fetchCacheControl: "string",

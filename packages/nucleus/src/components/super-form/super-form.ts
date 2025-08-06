@@ -19,10 +19,10 @@ export const SuperForm = FetchElementBase.extend({
   .onEvent("submit", (e) => {
     e.preventDefault();
     return {
-      emit: ["super-form-trigger"],
+      emit: ["trigger"],
     };
   })
-  .onEvent("super-form-trigger", (e) => {
+  .onEvent("trigger", (e) => {
     e.stopPropagation();
     const { currentTarget, detail = {} } = e;
     const form = currentTarget.formElement as HTMLFormElement;
@@ -42,7 +42,7 @@ export const SuperForm = FetchElementBase.extend({
       : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
     return {
       emit: [
-        "super-form-load",
+        "load",
         {
           detail: [
             // TODO need to merge query params if there are existing ones
