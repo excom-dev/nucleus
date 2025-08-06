@@ -68,6 +68,7 @@ export class Property {
     const isResolvedAsync = this.dependsOnAsync || this.mustWatch;
     const propertyIsNew = !elementInternal.propertyHasBeenSet(
       this.parent.quarkInstance.hash,
+      this.parent.id,
       this instanceof Variable
         ? "variable"
         : this instanceof Attribute
