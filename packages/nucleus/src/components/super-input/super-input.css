@@ -2,7 +2,7 @@
   super-input:not(.unstyled) {
     &:has(input[type="range"]) {
       --slider-thumb-size: 44px;
-      --slider-width: calc(100% - var(--slider-thumb-size));
+      --slider-width: 100%;
       --slider-width-offset: 1px;
       /* START this will not work in safari or firefox yet */
       --slider-min: attr(reflect-min type(<number>));
@@ -20,7 +20,7 @@
       --slider-range: calc(var(--slider-max, 100) - var(--slider-min, 0));
       /* (zero / range) * width; */
       --slider-number-raw: calc(
-        calc(var(--slider-zero) / var(--slider-range)) * var(--slider-width)
+        calc(var(--slider-zero) / var(--slider-range)) * calc(var(--slider-width) - var(--slider-thumb-size))
       );
       /* ::after content left */
       --slider-after-left: calc(
