@@ -31,7 +31,11 @@ export class QuarkInternal {
       modules: Record<string, any>;
       vars: Record<string, [string, any]>;
       attributes: Record<string, boolean>;
-      listeners: Record<string, Array<UtilFn | undefined>>;
+      rules: {
+        [id: number]: {
+          listeners: Record<string, Array<UtilFn | undefined>>;
+        };
+      };
     };
   } = {};
   constructor(element: HTMLElement) {
@@ -72,11 +76,19 @@ export class QuarkInternal {
           dfault: {},
         },
         vars: {},
-        listeners: {},
         attributes: {},
+        rules: {},
       };
     }
     return this.instances[quarkHash];
+  }
+  getRule(instance, ruleId) {
+    if (!instance.rules[ruleId]) {
+      instance.rules[ruleId] = {
+        listeners: {},
+      };
+    }
+    return instance.rules[ruleId];
   }
   // setVar only returns a non-undefined value if the value is defined and has changed
   setVar(quarkHash, varName, value) {
@@ -116,6 +128,7 @@ export class QuarkInternal {
   }
   propertyHasBeenSet(
     quarkHash: string,
+    ruleId: number,
     type: "variable" | "listener" | "attribute",
     key: string,
     value?: string
@@ -124,7 +137,8 @@ export class QuarkInternal {
     if (type === "variable") {
       return instance.vars[key] !== undefined;
     } else if (type === "listener") {
-      return !!instance.listeners[key]; // ?.has?.(value);
+      const rule = this.getRule(instance, ruleId);
+      return !!rule.listeners[key]; // ?.has?.(value);
     } else if (type === "attribute") {
       return !!instance.attributes[key];
       // if (element) {
@@ -183,10 +197,11 @@ export class QuarkInternal {
     return instance.modules;
   }
 
-  getListeners(quarkHash, eventType) {
+  getListeners(quarkHash, ruleId, eventType) {
     const instance = this.getInstance(quarkHash);
-    if (!instance.listeners[eventType]) {
-      instance.listeners[eventType] = [];
+    const rule = this.getRule(instance, ruleId);
+    if (!rule.listeners[eventType]) {
+      rule.listeners[eventType] = [];
     }
     // TODO: global tracker to clean up listeners on Quark.unregister()
     // above: const GLOBAL_TRACKER = new WeakMap<string, WeakMap<HTMLElement, Set<UtilFn>>>()
@@ -197,21 +212,22 @@ export class QuarkInternal {
     // if (!GLOBAL_TRACKER.get(hash)?.has(set)) {
     //   GLOBAL_TRACKER.get(hash)?.add(set);
     // }
-    return instance.listeners[eventType];
+    return rule.listeners[eventType];
   }
-  setListeners(quarkHash, eventType, value) {
+  setListeners(quarkHash, ruleId, eventType, value) {
     const instance = this.getInstance(quarkHash);
-    instance.listeners[eventType] = value;
+    const rule = this.getRule(instance, ruleId);
+    rule.listeners[eventType] = value;
   }
 
-  removeAllListeners(quarkHash, eventType) {
-    const listenerArray = this.getListeners(quarkHash, eventType);
-    this.removeListeners(quarkHash, eventType, listenerArray);
-    this.setListeners(quarkHash, eventType, []);
+  removeAllListeners(quarkHash, ruleId, eventType) {
+    const listenerArray = this.getListeners(quarkHash, ruleId, eventType);
+    this.removeListeners(quarkHash, ruleId, eventType, listenerArray);
+    this.setListeners(quarkHash, ruleId, eventType, []);
   }
 
-  removeListeners(quarkHash, eventType, fnList: EventListener[]) {
-    const listenerArray = this.getListeners(quarkHash, eventType);
+  removeListeners(quarkHash, ruleId, eventType, fnList: EventListener[]) {
+    const listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     fnList.forEach((fn) => {
       if (fn) {
         this.element.removeEventListener(eventType, fn);
@@ -220,14 +236,14 @@ export class QuarkInternal {
     });
   }
 
-  setOrderedListeners(quarkHash, eventType, fnList) {
-    let listenerArray = this.getListeners(quarkHash, eventType);
+  setOrderedListeners(quarkHash, ruleId, eventType, fnList) {
+    let listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     if (fnList.length !== listenerArray.length) {
       // remove all listeners
-      this.removeAllListeners(quarkHash, eventType);
+      this.removeAllListeners(quarkHash, ruleId, eventType);
     }
     // need to get the listener array again since removeAllListeners sets new array
-    listenerArray = this.getListeners(quarkHash, eventType);
+    listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     if (listenerArray.length === 0) {
       fnList.forEach((fn) => {
         if (fn) {

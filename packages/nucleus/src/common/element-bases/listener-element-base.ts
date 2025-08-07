@@ -6,7 +6,7 @@ export const ListenerElementBase = Nucleus({
   props: {
     // used by subclasses
     triggerOn: "tokens",
-    triggerOnLifecycles: "tokens",
+    triggerOnLifecycle: "tokens",
     selectorFilter: "tokens",
     keycodeFilter: "tokens",
     pathnameFilter: "tokens",
@@ -54,21 +54,21 @@ ListenerElementBase.onConstructed((element) => ({
   },
 }))
   .onConnected(
-    ({ triggerOnLifecycles }) =>
-      triggerOnLifecycles?.includes("connected") && {
+    ({ triggerOnLifecycle }) =>
+      triggerOnLifecycle?.includes("connected") && {
         handleEvent: ["connected"],
       }
   )
   .onAdopted(
-    ({ triggerOnLifecycles }) =>
-      triggerOnLifecycles?.includes("adopted") && {
+    ({ triggerOnLifecycle }) =>
+      triggerOnLifecycle?.includes("adopted") && {
         handleEvent: ["adopted"],
       }
   )
   .onDisconnected(
-    ({ triggerOnLifecycles }) =>
+    ({ triggerOnLifecycle }) =>
       // dispatching when element is not connected seems... not very useful?
-      triggerOnLifecycles?.includes("disconnected") && {
+      triggerOnLifecycle?.includes("disconnected") && {
         handleEvent: ["disconnected"],
       }
   )

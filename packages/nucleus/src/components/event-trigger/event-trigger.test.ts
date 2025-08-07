@@ -262,7 +262,7 @@ describe("event-trigger", () => {
     document.body.innerHTML = `
         <event-trigger
           trigger-on="click"
-          trigger-on-lifecycles="connected disconnected"
+          trigger-on-lifecycle="connected disconnected"
           trigger-emits="test-event">
         </event-trigger>
     `;

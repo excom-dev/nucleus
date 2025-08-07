@@ -36,9 +36,9 @@ export const ScrollIntoView = ListenerElementBase.extend({
     },
   }))
   .onConnected(
-    ({ triggerOn, triggerOnLifecycles }) =>
+    ({ triggerOn, triggerOnLifecycle }) =>
       !triggerOn?.length &&
-      !triggerOnLifecycles?.length && {
+      !triggerOnLifecycle?.length && {
         handleEvent: ["connected"],
       }
   );

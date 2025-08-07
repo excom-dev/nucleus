@@ -113,10 +113,10 @@ export const FIELD_RESOLVERS = {
       );
     if (key.startsWith("on-")) {
       const eventType = key.replace("on-", "");
-      elementInternal.setOrderedListeners(hash, eventType, resultFns);
+      elementInternal.setOrderedListeners(hash, args.options.rule?.id, eventType, resultFns);
     } else if (key.startsWith("off-")) {
       const eventType = key.replace("off-", "");
-      elementInternal.removeListeners(hash, eventType, resultFns);
+      elementInternal.removeListeners(hash, args.options.rule?.id, eventType, resultFns);
     }
     heatmapDebug(args);
     return resultFns;

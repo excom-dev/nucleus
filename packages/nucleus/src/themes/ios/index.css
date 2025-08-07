@@ -1,6 +1,7 @@
 @import "./vars.css";
 @import "./base.css";
 @import "../shared/form.css";
+@import "../shared/anchor.css";
 
 @import "../../components/action-sheet/action-sheet.css";
 @import "../../components/content-carousel/content-carousel.css";
@@ -8,8 +9,6 @@
 @import "../../components/content-tabs/content-tabs.css";
 /* @import "../../components/provider-fetch/provider-fetch.css"; */
 @import "../../components/data-table/data-table.css";
-@import "../../components/dialog-anchor/dialog-anchor.css";
-@import "../../components/event-trigger/event-trigger.css";
 /* @import "../../components/provider-gql/provider-gql.css"; */
 @import "../../components/include-content/include-content.css";
 @import "../../components/mapbox-view/mapbox-view.css";
@@ -19,5 +18,5 @@
 @import "../../components/spa-route/spa-route.css";
 /* @import "../../components/super-form/super-form.css"; */
 @import "../../components/super-img/super-img.css";
-/* @import "../../components/super-input/super-input.css"; */
+@import "../../components/super-input/super-input.css";
 /* @import "../../components/supported-apis/supported-apis.css"; */
