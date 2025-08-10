@@ -248,17 +248,17 @@ export default class NucleusInternal {
     this.batchLinkFns = [];
     this.batchHandlers = [];
     Object.values(LifecycleConfigs).forEach((c) => {
-      if (c.key) {
+      if (c.key && c.isBatched) {
         const batchPrefix = c.batchPrefix || "";
         const lifecycleEntries = this[c.key];
         lifecycleEntries.forEach((lifecycleEntry) => {
           const [batchNames, handler] = lifecycleEntry;
-          if (c.batchLinkFn) {
+          if (c.triggerFn) {
             batchNames.forEach((batchName) => {
               if (!linkTracker[batchPrefix + batchName]) {
                 linkTracker[batchPrefix + batchName] = true;
                 this.batchLinkFns.push((instance) => {
-                  c.batchLinkFn?.(instance, batchPrefix, batchName);
+                  c.triggerFn?.(instance, batchPrefix, batchName);
                 });
               }
             });
@@ -316,6 +316,7 @@ export default class NucleusInternal {
     } else {
       this.setConfiguredRenderRoot();
       this.linkBatching();
+      this.connectListeners();
     }
     this.internalConstructor.connectedCallbacks.forEach(([_, handler]) =>
       handler.call(this.element)
@@ -468,6 +469,29 @@ export default class NucleusInternal {
       linkFn(this);
     });
   }
+  private connectListeners() {
+    this.internalConstructor.broadcastCallbacks.forEach(
+      ([channelNames, handler]) => {
+        channelNames.forEach((channelName) => {
+          CommonElement.addBroadcastListener.apply(this.element, [
+            channelName,
+            handler.bind(this.element),
+          ]);
+        });
+      }
+    );
+    [
+      ...this.internalConstructor.eventCallbacks,
+      ...this.internalConstructor.eventDefaultCallbacks,
+    ].forEach(([eventNames, handler]) => {
+      eventNames.forEach((eventName) => {
+        CommonElement.addListener.apply(this.element, [
+          eventName,
+          handler.bind(this.element),
+        ]);
+      });
+    });
+  }
   private reconnectListeners() {
     // Reconnect listeners in scenario where element is disconnected and reconnected
     // Also reconnects listeners for linked, built-in elements
@@ -541,8 +565,9 @@ export default class NucleusInternal {
     }
   }
   batch(fn: AnyFunction) {
-    this.batchManager.lock();
+    const doLock = !this.batchManager.isLocked;
+    if (doLock) this.batchManager.lock();
     fn();
-    this.batchManager.unlock();
+    if (doLock) this.batchManager.unlock();
   }
 }

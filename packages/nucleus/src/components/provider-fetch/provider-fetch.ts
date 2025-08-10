@@ -15,7 +15,7 @@ export const ProviderFetch = FetchElementBase.extend({
     ({ apiUrl, isPaused }) =>
       apiUrl &&
       !isPaused && {
-        emit: ["provider-fetch-trigger"],
+        emit: ["trigger"],
       }
   )
   // structuring this element's event lifecycle like this
@@ -24,7 +24,7 @@ export const ProviderFetch = FetchElementBase.extend({
   // identically-structured fetch args after their defaults
   // have already been built
   .onEvent(
-    "provider-fetch-trigger",
+    "trigger",
     (
       {
         apiUrl,
@@ -42,7 +42,7 @@ export const ProviderFetch = FetchElementBase.extend({
       return (
         url && {
           emit: [
-            "provider-fetch-load",
+            "load",
             {
               detail: [
                 bindParamsToString(url, "param", attributes),

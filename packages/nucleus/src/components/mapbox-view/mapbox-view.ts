@@ -77,12 +77,13 @@ const centerCameraOpts = (
     bearing: el.centerBearing || 0, // bearing in degrees
     minZoom: el.minZoom ?? 10, // or any default you want
     maxZoom: el.maxZoom ?? 20,
-    maxBounds: el.maxBounds 
-      ? [
-          [el.maxBounds[0], el.maxBounds[1]], // SW [lng, lat]
-          [el.maxBounds[2], el.maxBounds[3]], // NE [lng, lat]
-        ]
-      : undefined,
+    maxBounds:
+      el.maxBounds && el.maxBounds.length > 0
+        ? [
+            [el.maxBounds[0], el.maxBounds[1]], // SW [lng, lat]
+            [el.maxBounds[2], el.maxBounds[3]], // NE [lng, lat]
+          ]
+        : undefined,
   });
 };
 const activeCameraOpts = (

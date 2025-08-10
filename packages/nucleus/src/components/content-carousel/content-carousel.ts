@@ -1,13 +1,12 @@
 import { Nucleus } from "../../nucleus";
 
-const CONFIG = {
+export const ContentCarousel = Nucleus({
   tag: "content-carousel",
   props: {
     autoPlay: "number",
     autoPlayStopped: "boolean",
     lastMove: "string",
     slideAnimation: "string",
-    activeSlide: "element",
     intervalCallback: "effector",
     autoPlayInterval: {
       type: "number",
@@ -15,14 +14,7 @@ const CONFIG = {
     },
     getActiveSlide: "effector",
   },
-} as const;
-
-export const ContentCarousel = Nucleus<
-  {
-    activeSlide: HTMLContentCarouselSlideElement | null;
-  },
-  typeof CONFIG
->(CONFIG)
+})
   .onConstructed((element) => ({
     intervalCallback: () => ({
       emit: ["content-carousel-next-auto"],
@@ -70,8 +62,7 @@ export const ContentCarousel = Nucleus<
       "content-carousel-next",
       "content-carousel-next-auto",
     ],
-    ({ getActiveSlide, autoPlay }, events) => {
-      const e = events.find((ev) => ev);
+    ({ getActiveSlide, autoPlay }, e) => {
       e.stopPropagation();
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";

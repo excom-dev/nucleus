@@ -67,11 +67,11 @@ export const SuperForm = FetchElementBase.extend({
                     ...(fetchCacheControl && {
                       "Cache-Control": fetchCacheControl,
                     }),
-                    ...(fetchCredentials
-                      ? { credentials: fetchCredentials }
-                      : { credentials: "include" }),
-                    ...(hasBody ? { body: json } : {}),
                   },
+                  ...(fetchCredentials
+                    ? { credentials: fetchCredentials }
+                    : { credentials: "include" }),
+                  ...(hasBody ? { body: json } : {}),
                   ...(["follow", "error", "manual"].includes(
                     // required to make TS happy... <eyeroll>
                     fetchRedirect as string

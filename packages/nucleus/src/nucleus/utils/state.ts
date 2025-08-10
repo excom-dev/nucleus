@@ -139,17 +139,18 @@ export const processInstruction = <El extends NucleusElement>(
     const nInternalInstance = element?._n_?.internalConstructor
       ? element._n_
       : undefined;
-    if (import.meta.env.VITE_NUCLEUS_DEBUG_STATE) {
-      if (element?.hasAttribute("n-debug")) {
-        const internal = getNamespace(element);
-        const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-        internal.debug.instructions.push({
-          element: element,
-          getTrace: () => trace,
-          trigger: opts?.trigger,
-          instruction: { ...instruction },
-        });
-      }
+    // && import.meta.env.VITE_NUCLEUS_DEBUG_STATE
+    const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
+    // const shouldLog = nInternalInstance && true;
+    if (shouldLog) {
+      const internal = getNamespace(element);
+      const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
+      internal.debug.instructions.push({
+        element: element,
+        getTrace: () => trace,
+        trigger: opts?.trigger,
+        instruction: { ...instruction },
+      });
     }
     const invocations: any = {
       returns: () => {},
@@ -293,17 +294,16 @@ export const processInstruction = <El extends NucleusElement>(
       // data should come after props, since provision event will
       // be fired and listeners may expect updated props
       invocations.props.data();
-      // fire events last, indicating that everything is done
-      invocations.events.fire.forEach((fn) => fn());
     };
     if (nInternalInstance) {
       // two potential problems: promises get resolved sync (without respecting the lock)
       // and functions are delayed
       const x = Math.random().toString().slice(2, 6);
-      if (element.hasAttribute("n-debug")) {
+      if (shouldLog) {
         const bm = nInternalInstance.batchManager;
         console.log(
-          Array(bm.lockLevel + 1).join("|  ") + x + " locking here",
+          x,
+          "START (here)",
           bm.handlers.find(
             (entries) => entries[1]?._effectorSrc === opts?.trigger
           )?.[0],
@@ -314,16 +314,20 @@ export const processInstruction = <El extends NucleusElement>(
         );
       }
       nInternalInstance.batch(runInstructions);
-      if (element.hasAttribute("n-debug")) {
+      if (shouldLog) {
         const bm = nInternalInstance.batchManager;
         console.log(
-          Array(bm.lockLevel + 1).join("|  ") + x + " unlocking here",
-          bm.queuedHandlers.length
+          x,
+          "END (here)",
+          ` (still locked: ${bm.isLocked}) `,
+          ` (remaining handlers: ${bm.queuedHandlers.length}) `
         );
       }
     } else {
       runInstructions();
     }
+    // fire events last, indicating that everything is done
+    invocations.events.fire.forEach((fn) => fn());
   }
   return returnValue;
 };

@@ -4,6 +4,13 @@ import { BatchManager } from "./batch-manager";
 
 const execHandler = ([deps, fn], notifs) => fn(deps.map((dep) => notifs[dep]));
 
+const doBatch = (batchManager: BatchManager, cb: () => void) => {
+  const doLock = !batchManager.isLocked;
+  if (doLock) batchManager.lock();
+  cb();
+  if (doLock) batchManager.unlock();
+};
+
 describe("BatchManager", () => {
   it("should create a batchManager", () => {
     const batchManager = new BatchManager({ handlers: [] });
@@ -26,11 +33,10 @@ describe("BatchManager", () => {
   it("should flush handlers when unlocked", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
     const batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "notified value");
-    expect(handlers[0][1]).not.toHaveBeenCalled();
-
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "notified value");
+      expect(handlers[0][1]).not.toHaveBeenCalled();
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["notified value"]);
   });
 
@@ -48,10 +54,10 @@ describe("BatchManager", () => {
       [["baz-2"], vi.fn()],
     ] as const;
     batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "notified value");
-    batchManager.notify("bar-1", "second value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "notified value");
+      batchManager.notify("bar-1", "second value");
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["notified value"]);
     expect(handlers[1][1]).toHaveBeenCalledWith(["second value"]);
     expect(handlers[2][1]).toHaveBeenCalledWith(["third value"]);
@@ -63,65 +69,90 @@ describe("BatchManager", () => {
   it("should call handlers with latest value", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
     const batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "notified value");
-    batchManager.notify("foo-0", "another notified value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "notified value");
+      batchManager.notify("foo-0", "another notified value");
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["another notified value"]);
     expect(handlers[0][1]).toHaveBeenCalledTimes(1);
   });
 
-  it("should call handlers with latest value, only once if not processed yet, handler called with object", () => {
+  it("should call handlers with latest value, only once if not processed yet, handler called with object, and onceUnlocked handlers", () => {
+    const once = [vi.fn(), vi.fn()];
     let batchManager;
     const handlers = [
       [
-        ["foo-0"],
+        ["apiUrl"],
         vi.fn(() => {
-          batchManager.lock();
-          batchManager.notify("bar-1", "another value");
-          batchManager.notify("baz-2", "not value");
-          batchManager.unlock();
+          doBatch(batchManager, () => {
+            batchManager.onceUnlocked(once[0]);
+            batchManager.notify("payloadValue", "another value");
+            batchManager.notify("emit", "not value");
+            expect(once[0]).not.toHaveBeenCalled();
+            expect(once[1]).not.toHaveBeenCalled();
+          });
         }),
       ],
       [
-        ["foo-0"],
+        ["apiUrl"],
         vi.fn(() => {
-          batchManager.notify("bar-1", "another real value");
+          // expect(once[0]).toHaveBeenCalledWith(
+          //   expect.objectContaining({
+          //     "apiUrl": "a value",
+          //   })
+          // );
+          expect(once[1]).not.toHaveBeenCalled();
+          batchManager.notify("payloadValue", "another real value");
         }),
       ],
       [
-        ["bar-1"],
+        ["payloadValue"],
         vi.fn((val) => {
+          batchManager.onceUnlocked(once[1]);
           batchManager.notify(
-            "baz-2",
-            val["bar-1"] === "another real value" ? "real value" : "broken"
+            "emit",
+            val["payloadValue"] === "another real value"
+              ? "real value"
+              : "broken"
           );
         }),
       ],
-      [["baz-2"], vi.fn()],
+      [["emit"], vi.fn()],
     ] as const;
     batchManager = new BatchManager({ handlers });
-    batchManager.lock();
-    batchManager.notify("foo-0", "a value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("apiUrl", "a value");
+      expect(once[0]).not.toHaveBeenCalled();
+      expect(once[1]).not.toHaveBeenCalled();
+    });
+    expect(once[0]).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apiUrl: "a value",
+      })
+    );
+    expect(once[1]).toHaveBeenCalledWith(
+      expect.objectContaining({
+        payloadValue: "another real value",
+      })
+    );
     expect(handlers[0][1]).toHaveBeenCalledWith(
       expect.objectContaining({
-        "foo-0": "a value",
+        apiUrl: "a value",
       })
     );
     expect(handlers[1][1]).toHaveBeenCalledWith(
       expect.objectContaining({
-        "foo-0": "a value",
+        apiUrl: "a value",
       })
     );
     expect(handlers[2][1]).toHaveBeenCalledWith(
       expect.objectContaining({
-        "bar-1": "another real value",
+        payloadValue: "another real value",
       })
     );
     expect(handlers[3][1]).toHaveBeenCalledWith(
       expect.objectContaining({
-        "baz-2": "real value",
+        emit: "real value",
       })
     );
     expect(handlers[0][1]).toHaveBeenCalledTimes(1);
@@ -136,11 +167,11 @@ describe("BatchManager", () => {
       [["baz-2"], vi.fn()],
     ] as const;
     const batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "a value");
-    batchManager.notify("bar-1", "another value");
-    batchManager.notify("baz-2", "real value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "a value");
+      batchManager.notify("bar-1", "another value");
+      batchManager.notify("baz-2", "real value");
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["a value", "another value"]);
     expect(handlers[1][1]).toHaveBeenCalledWith([
       "another value",
@@ -158,10 +189,10 @@ describe("BatchManager", () => {
       [
         ["foo-0", "bar-1"],
         vi.fn(() => {
-          batchManager.lock();
-          batchManager.notify("foobar-3", "another value");
-          batchManager.notify("baz-2", "not value");
-          batchManager.unlock();
+          doBatch(batchManager, () => {
+            batchManager.notify("foobar-3", "another value");
+            batchManager.notify("baz-2", "not value");
+          });
         }),
       ],
       [
@@ -174,10 +205,10 @@ describe("BatchManager", () => {
       [["foobar-3"], vi.fn()],
     ] as const;
     batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "a value");
-    batchManager.notify("bar-1", "another value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "a value");
+      batchManager.notify("bar-1", "another value");
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["a value", "another value"]);
     expect(handlers[1][1]).toHaveBeenCalledWith(["another value", "not value"]);
     expect(handlers[2][1]).toHaveBeenCalledWith(["not value"]);
@@ -207,10 +238,10 @@ describe("BatchManager", () => {
       [["bar-1", "baz-2", "foo-0"], vi.fn()],
     ] as const;
     const batchManager = new BatchManager({ handlers, execHandler });
-    batchManager.lock();
-    batchManager.notify("foo-0", "a value");
-    batchManager.notify("baz-2", "real value");
-    batchManager.unlock();
+    doBatch(batchManager, () => {
+      batchManager.notify("foo-0", "a value");
+      batchManager.notify("baz-2", "real value");
+    });
     expect(handlers[0][1]).toHaveBeenCalledWith(["a value", undefined]);
     expect(handlers[1][1]).toHaveBeenCalledWith([undefined, "real value"]);
     expect(handlers[2][1]).toHaveBeenCalledWith(["real value", "a value"]);

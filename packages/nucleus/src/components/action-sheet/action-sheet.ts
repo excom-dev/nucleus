@@ -19,6 +19,7 @@ export const ActionSheet = Nucleus({
       if (
         element !== detail &&
         element.singletonName &&
+        detail?.singletonName &&
         element.singletonName === detail.singletonName
       ) {
         return {

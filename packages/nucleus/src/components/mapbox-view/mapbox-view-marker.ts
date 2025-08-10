@@ -130,7 +130,8 @@ MapboxViewMarker.onConstructed((el) => ({
     if (
       el !== detail &&
       el.singletonName &&
-      el.singletonName === detail.singletonName
+      detail?.singletonName &&
+      el.singletonName === detail?.singletonName
     ) {
       el.markerElement?.classList.remove("is-active");
     }

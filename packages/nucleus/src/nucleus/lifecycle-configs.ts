@@ -8,8 +8,9 @@ import type TNucleusInternal from "./nucleus-internal";
 
 interface TLifecycleConfig {
   key: string;
+  isBatched: boolean;
   batchPrefix?: string;
-  batchLinkFn?: (
+  triggerFn?: (
     instance: TNucleusInternal,
     batchPrefix: string,
     name: string
@@ -29,18 +30,23 @@ interface TLifecycleConfig {
 export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "constructedCallbacks",
+    isBatched: true,
   },
   {
     key: "connectedCallbacks",
+    isBatched: true,
   },
   {
     key: "adoptedCallbacks",
+    isBatched: true,
   },
   {
     key: "effectCallbacks",
+    isBatched: true,
   },
   {
     key: "propUnsetCallbacks",
+    isBatched: true,
     effectorOptions: (internalConstructor, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
@@ -71,6 +77,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   },
   {
     key: "propSetCallbacks",
+    isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (internalConstructor, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
@@ -103,6 +110,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   },
   {
     key: "propChangedCallbacks",
+    isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (internalConstructor, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
@@ -130,75 +138,67 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   },
   {
     key: "promiseResolvedCallbacks",
+    isBatched: true,
     batchPrefix: "promise:resolved:",
-    batchLinkFn: linkPromiseToBatch("onResolved"),
+    triggerFn: linkPromiseToBatch("onResolved"),
     effectorOptions: () => ({
       validateArgs: validatePromiseArgs("promise:resolved:"),
     }),
   },
   {
     key: "promiseRejectedCallbacks",
+    isBatched: true,
     batchPrefix: "promise:rejected:",
-    batchLinkFn: linkPromiseToBatch("onRejected"),
+    triggerFn: linkPromiseToBatch("onRejected"),
     effectorOptions: () => ({
       validateArgs: validatePromiseArgs("promise:rejected:"),
     }),
   },
   {
     key: "promiseCancelledCallbacks",
+    isBatched: true,
     batchPrefix: "promise:cancelled:",
-    batchLinkFn: linkPromiseToBatch("onCancelled"),
+    triggerFn: linkPromiseToBatch("onCancelled"),
     effectorOptions: () => ({
       validateArgs: validatePromiseArgs("promise:cancelled:"),
     }),
   },
   {
     key: "broadcastCallbacks",
-    batchPrefix: "broadcast:",
-    batchLinkFn: linkEventToBatch("addBroadcastListener"),
-    batchExecFn: eventBatchExecFn,
-    effectorOptions: (_, nameArg) => ({
-      validateArgs: validateEventArgs(nameArg),
-    }),
+    isBatched: false,
+    triggerFn: linkEventToBatch("addBroadcastListener"),
   },
   {
     key: "eventCallbacks",
-    batchPrefix: "event:",
-    batchLinkFn: linkEventToBatch("addListener"),
-    batchNames: (names) => toArray(names),
-    batchExecFn: eventBatchExecFn,
-    effectorOptions: (_, nameArg) => ({
-      validateArgs: validateEventArgs(nameArg),
-    }),
+    isBatched: false,
+    triggerFn: linkEventToBatch("addListener"),
   },
   {
     key: "eventDefaultCallbacks",
-    batchPrefix: "event:",
-    batchLinkFn: linkEventToBatch("addListener"),
-    batchExecFn: eventBatchExecFn,
+    isBatched: false,
+    triggerFn: linkEventToBatch("addListener"),
     effectorOptions: (_, nameArg) => ({
       // ensure all other listeners have chance to call preventDefault
       processAfterSyncHandlers: true,
-      validateArgs: validateEventArgs(
-        nameArg,
-        (element, e: Event) => element === e.target && !e.defaultPrevented
-      ),
-      validateInstruction: ([_, events], mutation) =>
-        []
-          .concat(mutation?.emit || [])
-          .concat(mutation?.emits?.flatMap(([type]) => type) || [])
-          .every((type) => {
-            if (toArray(events).some((e) => e.type === type)) {
-              throw new NucleusError(
-                `Cannot emit event "${type}" in its own onEventDefault handler.`
-              );
-            }
-            return true;
-          }),
+      validateArgs: ([element, e]: [any, Event]) =>
+        element === e.target && !e.defaultPrevented && [element, e],
+      // validateInstruction: ([_, event], mutation) =>
+      //   []
+      //     .concat(mutation?.emit || [])
+      //     .concat(mutation?.emits?.flatMap(([type]) => type) || [])
+      //     .every((type) => {
+      //       if (event.type === type) {
+      //         throw new NucleusError(
+      //           `Cannot emit event "${type}" in its own onEventDefault handler.`
+      //         );
+      //       }
+      //       return true;
+      //     }),
     }),
   },
   {
     key: "disconnectedCallbacks",
+    isBatched: true,
   },
 ];
 
@@ -215,11 +215,15 @@ function linkPromiseToBatch(method) {
     });
   };
 }
+
 function linkEventToBatch(method) {
   return (instance, batchPrefix, name) =>
     CommonElement[method].apply(instance.element, [
       name,
-      (e) => instance.batchManager.notify(batchPrefix + name, e),
+      (e) =>
+        instance.batchManager.notify(batchPrefix + name, e, {
+          isImmediate: true,
+        }),
     ]);
 }
 
@@ -232,27 +236,6 @@ function validatePromiseArgs(batchPrefix: string) {
         .map(([key, value]) => [key.replace(/(.*):/, ""), value])
     ),
   ];
-}
-
-function validateEventArgs(
-  nameArg: string | string[] = [],
-  customFilter?: (element, event: Event) => boolean
-) {
-  const isArray = Array.isArray(nameArg);
-  return ([element, result]) => {
-    let events = result;
-    if (customFilter) {
-      events = result.filter((event: Event) => customFilter(element, event));
-    }
-    return events.length ? [element, isArray ? events : events[0]] : false;
-  };
-}
-
-function eventBatchExecFn([batchNames, fn], notifs) {
-  return fn.call(
-    this,
-    batchNames.map((n) => notifs[n])
-  );
 }
 
 export const registerLifecycle = (

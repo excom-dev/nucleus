@@ -6,6 +6,7 @@ export type BatchHandler = readonly [
   Fn,
   ExecHandlerFn?
 ];
+export type OnceUnlockedHandler = Fn;
 export type BatchHandlers = BatchHandler[];
 export type Notifs = Record<DependencyName, DependencyValue>;
 export type ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
@@ -16,9 +17,10 @@ function defaultExecHandler([_, fn], notifs) {
 }
 
 export class BatchManager {
-  lockLevel: number = 0;
+  isLocked: boolean = false;
   handlers: BatchHandlers = [];
   queuedHandlers: BatchHandlers = [];
+  onceUnlockedHandlers: OnceUnlockedHandler[] = [];
   notifs: Notifs = {};
   execHandlerCtx?: any;
   execHandler: ExecHandlerFn;
@@ -42,15 +44,11 @@ export class BatchManager {
     this.clearNotifs = clearNotifs || ((_) => ({}));
   }
   lock() {
-    this.lockLevel++;
+    this.isLocked = true;
   }
   unlock() {
-    if (this.lockLevel > 0) {
-      this.lockLevel--;
-    }
-    if (this.lockLevel === 0) {
-      this.flushHandlers();
-    }
+    this.isLocked = false;
+    this.flushHandlers();
   }
   notify(dependencyName: DependencyName, dependencyValue: DependencyValue) {
     this.notifs[dependencyName] = dependencyValue;
@@ -63,12 +61,12 @@ export class BatchManager {
         this.queuedHandlers.push(handler);
       }
     });
-    if (this.lockLevel === 0) {
+    if (!this.isLocked) {
       this.flushHandlers();
     }
   }
   flushHandlers() {
-    while (this.queuedHandlers.length > 0 && this.lockLevel === 0) {
+    while (this.queuedHandlers.length > 0 && !this.isLocked) {
       // @ts-ignore
       const handler = this.queuedHandlers.shift();
       if (handler) {
@@ -77,6 +75,31 @@ export class BatchManager {
       }
     }
     if (this.queuedHandlers.length === 0) {
+      this.flushOnceUnlockedHandlers();
+      this.tryClearNotifs();
+    }
+  }
+  flushOnceUnlockedHandlers() {
+    while (this.onceUnlockedHandlers.length > 0 && !this.isLocked) {
+      // @ts-ignore
+      const handler = this.onceUnlockedHandlers.shift();
+      if (handler) {
+        handler.call(this.execHandlerCtx, this.notifs);
+      }
+    }
+    this.tryClearNotifs();
+  }
+  onceUnlocked(handler: OnceUnlockedHandler) {
+    this.onceUnlockedHandlers.push(handler);
+    if (!this.isLocked) {
+      this.flushOnceUnlockedHandlers();
+    }
+  }
+  tryClearNotifs() {
+    if (
+      this.queuedHandlers.length === 0 &&
+      this.onceUnlockedHandlers.length === 0
+    ) {
       this.notifs = this.clearNotifs(this.notifs);
     }
   }
