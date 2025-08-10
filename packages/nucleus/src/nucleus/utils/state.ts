@@ -146,7 +146,6 @@ export const processInstruction = <El extends NucleusElement>(
       const internal = getNamespace(element);
       const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
       internal.debug.instructions.push({
-        element: element,
         getTrace: () => trace,
         trigger: opts?.trigger,
         instruction: { ...instruction },
@@ -301,7 +300,12 @@ export const processInstruction = <El extends NucleusElement>(
       const x = Math.random().toString().slice(2, 6);
       if (shouldLog) {
         const bm = nInternalInstance.batchManager;
+        if (typeof element._lockLevel !== "number") {
+          element._lockLevel = 0;
+        }
+        element._lockLevel++;
         console.log(
+          Array(element._lockLevel).map(() => "").join("    "),
           x,
           "START (here)",
           bm.handlers.find(
@@ -309,7 +313,7 @@ export const processInstruction = <El extends NucleusElement>(
           )?.[0],
           [opts?.trigger],
           instruction,
-          [bm.queuedHandlers.map((h) => h[0].join(" + "))],
+          bm.queuedHandlers.map((h) => h[0].join(",")),
           bm.notifs
         );
       }
@@ -317,11 +321,13 @@ export const processInstruction = <El extends NucleusElement>(
       if (shouldLog) {
         const bm = nInternalInstance.batchManager;
         console.log(
+          Array(element._lockLevel).map(() => "").join("    "),
           x,
           "END (here)",
           ` (still locked: ${bm.isLocked}) `,
           ` (remaining handlers: ${bm.queuedHandlers.length}) `
         );
+        element._lockLevel--;
       }
     } else {
       runInstructions();

@@ -66,7 +66,7 @@ export const ContentCarousel = Nucleus({
       e.stopPropagation();
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";
-      const activeSlide = getActiveSlide() as HTMLContentCarouselSlideElement;
+      const activeSlide = getActiveSlide() as unknown as HTMLContentCarouselSlideElement | null;
       const nextSlide = findSlide(activeSlide, isBack);
       nextSlide?.setAttribute?.("is-active", "");
       activeSlide?.removeAttribute("is-active");
