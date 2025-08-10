@@ -77,38 +77,27 @@ describe("BatchManager", () => {
     expect(handlers[0][1]).toHaveBeenCalledTimes(1);
   });
 
-  it("should call handlers with latest value, only once if not processed yet, handler called with object, and onceUnlocked handlers", () => {
-    const once = [vi.fn(), vi.fn()];
+  it("should call handlers with latest value, only once if not processed yet, handler called with object", () => {
     let batchManager;
     const handlers = [
       [
         ["apiUrl"],
         vi.fn(() => {
           doBatch(batchManager, () => {
-            batchManager.onceUnlocked(once[0]);
             batchManager.notify("payloadValue", "another value");
             batchManager.notify("emit", "not value");
-            expect(once[0]).not.toHaveBeenCalled();
-            expect(once[1]).not.toHaveBeenCalled();
           });
         }),
       ],
       [
         ["apiUrl"],
         vi.fn(() => {
-          // expect(once[0]).toHaveBeenCalledWith(
-          //   expect.objectContaining({
-          //     "apiUrl": "a value",
-          //   })
-          // );
-          expect(once[1]).not.toHaveBeenCalled();
           batchManager.notify("payloadValue", "another real value");
         }),
       ],
       [
         ["payloadValue"],
         vi.fn((val) => {
-          batchManager.onceUnlocked(once[1]);
           batchManager.notify(
             "emit",
             val["payloadValue"] === "another real value"
@@ -122,19 +111,7 @@ describe("BatchManager", () => {
     batchManager = new BatchManager({ handlers });
     doBatch(batchManager, () => {
       batchManager.notify("apiUrl", "a value");
-      expect(once[0]).not.toHaveBeenCalled();
-      expect(once[1]).not.toHaveBeenCalled();
     });
-    expect(once[0]).toHaveBeenCalledWith(
-      expect.objectContaining({
-        apiUrl: "a value",
-      })
-    );
-    expect(once[1]).toHaveBeenCalledWith(
-      expect.objectContaining({
-        payloadValue: "another real value",
-      })
-    );
     expect(handlers[0][1]).toHaveBeenCalledWith(
       expect.objectContaining({
         apiUrl: "a value",

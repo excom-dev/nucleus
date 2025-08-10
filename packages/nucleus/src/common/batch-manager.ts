@@ -6,7 +6,6 @@ export type BatchHandler = readonly [
   Fn,
   ExecHandlerFn?
 ];
-export type OnceUnlockedHandler = Fn;
 export type BatchHandlers = BatchHandler[];
 export type Notifs = Record<DependencyName, DependencyValue>;
 export type ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
@@ -20,7 +19,6 @@ export class BatchManager {
   isLocked: boolean = false;
   handlers: BatchHandlers = [];
   queuedHandlers: BatchHandlers = [];
-  onceUnlockedHandlers: OnceUnlockedHandler[] = [];
   notifs: Notifs = {};
   execHandlerCtx?: any;
   execHandler: ExecHandlerFn;
@@ -75,31 +73,6 @@ export class BatchManager {
       }
     }
     if (this.queuedHandlers.length === 0) {
-      this.flushOnceUnlockedHandlers();
-      this.tryClearNotifs();
-    }
-  }
-  flushOnceUnlockedHandlers() {
-    while (this.onceUnlockedHandlers.length > 0 && !this.isLocked) {
-      // @ts-ignore
-      const handler = this.onceUnlockedHandlers.shift();
-      if (handler) {
-        handler.call(this.execHandlerCtx, this.notifs);
-      }
-    }
-    this.tryClearNotifs();
-  }
-  onceUnlocked(handler: OnceUnlockedHandler) {
-    this.onceUnlockedHandlers.push(handler);
-    if (!this.isLocked) {
-      this.flushOnceUnlockedHandlers();
-    }
-  }
-  tryClearNotifs() {
-    if (
-      this.queuedHandlers.length === 0 &&
-      this.onceUnlockedHandlers.length === 0
-    ) {
       this.notifs = this.clearNotifs(this.notifs);
     }
   }

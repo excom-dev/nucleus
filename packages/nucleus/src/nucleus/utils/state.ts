@@ -305,7 +305,9 @@ export const processInstruction = <El extends NucleusElement>(
         }
         element._lockLevel++;
         console.log(
-          Array(element._lockLevel).map(() => "").join("    "),
+          Array(element._lockLevel)
+            .map(() => "")
+            .join("    "),
           x,
           "START (here)",
           bm.handlers.find(
@@ -314,14 +316,21 @@ export const processInstruction = <El extends NucleusElement>(
           [opts?.trigger],
           instruction,
           bm.queuedHandlers.map((h) => h[0].join(",")),
-          bm.notifs
+          "  old vals:",
+          bm.notifs,
+          "  new vals:",
+          Object.fromEntries(
+            Object.entries(bm.notifs).map(([key]) => [key, element[key]])
+          )
         );
       }
       nInternalInstance.batch(runInstructions);
       if (shouldLog) {
         const bm = nInternalInstance.batchManager;
         console.log(
-          Array(element._lockLevel).map(() => "").join("    "),
+          Array(element._lockLevel)
+            .map(() => "")
+            .join("    "),
           x,
           "END (here)",
           ` (still locked: ${bm.isLocked}) `,
