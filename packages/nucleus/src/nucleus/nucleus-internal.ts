@@ -1,4 +1,4 @@
-import { createElement } from "../common";
+import { attrToProp, createElement, setAttrFromValue } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
@@ -18,11 +18,9 @@ import type {
   OptsConfig,
 } from "./types";
 import {
-  attrToProp,
   buildConfig,
   effector,
   isBuiltInElement,
-  setAttrFromProp,
   stripDefaultsFromConfig,
   warnDataAndAriaAttrs,
   warnNonDashedAttrs,
@@ -430,7 +428,7 @@ export default class NucleusInternal {
       const oldVal = this.getProp(name, propConfig);
       if (value !== oldVal) {
         if (attrName) {
-          setAttrFromProp(this.element, attrName, value, propConfig.type);
+          setAttrFromValue(this.element, attrName, value, propConfig.type);
         } else if (oldVal !== value) {
           if (propConfig.type === "promise") {
             this.props[name] = value;

@@ -1,0 +1,6 @@
+@layer {
+  scroll-into-view:not(.unstyled) {
+    position: relative;
+    display: block;
+  }
+}

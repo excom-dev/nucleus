@@ -67,8 +67,9 @@ export const resolveVariable = ({
   };
   const VARS = {
     none: () => null,
-    find: () => (arr: Record<string, any>[], pv: string, value: any) =>
-      arr.find((a) => pathval(a, pv) === value),
+    find: () => (arr?: Record<string, any>[], pv?: string, value?: any) =>
+      arr?.find((a) => pathval(a, pv || "") === value),
+    reverse: () => (arr: any[]) => arr?.slice().reverse(),
     item: (): unknown | undefined | null => {
       const itemEl = element.closest("[q-loop] > *");
       if (itemEl) {
@@ -94,6 +95,14 @@ export const resolveVariable = ({
       (selector: string): unknown | undefined | null =>
         // @ts-ignore
         element.closest(selector)?.data,
+    attr:
+      () =>
+      (attrName: string): string | null =>
+        element?.getAttribute(attrName),
+    ternary:
+      () =>
+      (condition: boolean, trueValue: any, falseValue?: any): any =>
+        condition ? trueValue : (falseValue ?? null),
     // debugging
     log:
       () =>
@@ -129,7 +138,7 @@ export const resolveVariable = ({
       },
     iterate:
       () =>
-      async (result, templateRef): Promise<ExpressionResult> => {
+      async (result, templateRef, hashPropertyKey): Promise<ExpressionResult> => {
         const templateHtml = await resolveTemplateContent(
           templateRef || ":scope > template",
           templateRef ? undefined : element
@@ -152,7 +161,7 @@ export const resolveVariable = ({
             });
             const changedElements: Node[] = [];
             const returnChildren = entriesResult.map(([index, obj]) => {
-              const newHash = hashObject(obj);
+              const newHash = hashPropertyKey ? obj[hashPropertyKey] : hashObject(obj);
               const createNewChild = () =>
                 setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
               const existingChild = existingChildren.find((el) => {
@@ -170,8 +179,8 @@ export const resolveVariable = ({
                   return setLoopData(existingChild, index, obj, newHash);
                 } else {
                   // if data matches existing element, preserve element
-                  // HERE
-                  // changedElements.push(existingChild);
+                  // TODO FIX THIS. SHOULD NOT NEED TO EMIT RENDER EVENT IF NO CHANGE
+                  changedElements.push(existingChild);
                   return existingChild;
                 }
               } else {

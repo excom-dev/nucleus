@@ -5,10 +5,9 @@
     overflow: hidden;
     width: 100%;
     height: auto;
-    min-height: 100px;
     white-space: nowrap;
     /* Variables */
-    --content-carousel-slide-animation-duration: 500ms;
+    --content-carousel-slide-animation-duration: var(--n-timing-standard);
 
     event-trigger[trigger-emits="content-carousel-back"] {
       position: absolute;
@@ -35,123 +34,166 @@
       left: 0;
       width: 100%;
       height: auto;
-      display: block;
-    }
+      min-height: 100px;
+      white-space: nowrap;
+      /* Variables */
+      --content-carousel-slide-animation-duration: 500ms;
 
-    /* slide / default */
-    &:not([slide-animation]),
-    &[slide-animation="slide"] {
-      /* Apply to all slides. More specific rule will override these. */
+      event-trigger[trigger-emits="content-carousel-back"] {
+        position: absolute;
+        top: calc(50% - 12.5px);
+        left: 0;
+        width: 25px;
+        height: 25px;
+        cursor: pointer;
+        z-index: 3;
+      }
+      event-trigger[trigger-emits="content-carousel-next"] {
+        position: absolute;
+        top: calc(50% - 12.5px);
+        right: 0;
+        width: 25px;
+        height: 25px;
+        cursor: pointer;
+        z-index: 3;
+      }
+
       content-carousel-slide {
-        animation-duration: var(--content-carousel-slide-animation-duration);
-        opacity: 0;
-        z-index: -1;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: auto;
+        display: block;
       }
-      /* Initial state. No animation. */
-      &:not([last-move]) content-carousel-slide {
-        /* if no active slides, default first slide as active */
-        &:is(
-            content-carousel:not(:has(content-carousel-slide[is-active]))
-              content-carousel-slide:first-of-type
-          ),
-        &[is-active] {
-          /* show active slide */
-          transform: translateX(0);
-          opacity: 1;
-          z-index: 2;
-        }
-        &:not([is-active]) {
-          /* hide inactive slides */
+
+      /* slide / default */
+      &:not([slide-animation]),
+      &[slide-animation="slide"] {
+        /* Apply to all slides. More specific rule will override these. */
+        content-carousel-slide {
+          animation-duration: var(--content-carousel-slide-animation-duration);
           opacity: 0;
-          z-index: 1;
+          z-index: -1;
         }
-      }
-      &[last-move="forward"] content-carousel-slide {
-        &[is-active] {
-          /* Activated slide: slide from the right to center */
-          animation-name: right-to-center;
-          opacity: 1;
-          z-index: 2;
+        /* Initial state. No animation. */
+        &:not([last-move]) content-carousel-slide {
+          /* if no active slides, default first slide as active */
+          &:is(
+              content-carousel:not(:has(content-carousel-slide[is-active]))
+                content-carousel-slide:first-of-type
+            ),
+          &[is-active] {
+            /* show active slide */
+            transform: translateX(0);
+            opacity: 1;
+            z-index: 2;
+          }
+          &:not([is-active]) {
+            /* hide inactive slides */
+            opacity: 0;
+            z-index: 1;
+          }
         }
-        &:not([is-active]):has(+ &[is-active]),
-        &:first-of-type[is-active] ~ &:last-of-type {
-          /* Deactivated slide: slide from center to left. Applies to the slide to the left
+        &[last-move="forward"] content-carousel-slide {
+          &[is-active] {
+            /* Activated slide: slide from the right to center */
+            animation-name: right-to-center;
+            opacity: 1;
+            z-index: 2;
+          }
+          &:not([is-active]):has(+ &[is-active]),
+          &:first-of-type[is-active] ~ &:last-of-type {
+            /* Deactivated slide: slide from center to left. Applies to the slide to the left
            of the [is-active] slide or the last slide if the first slide is [is-active] */
-          animation-name: center-to-left;
-          opacity: 1;
-          z-index: 1;
+            animation-name: center-to-left;
+            opacity: 1;
+            z-index: 1;
+          }
         }
-      }
-      &[last-move="back"] content-carousel-slide {
-        &[is-active] {
-          /* Activated slide: slide from the left to center */
-          animation-name: left-to-center;
-          opacity: 1;
-          z-index: 2;
-        }
-        &[is-active] + &:not([is-active]),
-        &:first-of-type:not([is-active]):has(~ &:last-of-type[is-active]) {
-          /* Deactivated slide: slide from center to right. Applies to the slide to the right
+        &[last-move="back"] content-carousel-slide {
+          &[is-active] {
+            /* Activated slide: slide from the left to center */
+            animation-name: left-to-center;
+            opacity: 1;
+            z-index: 2;
+          }
+          &[is-active] + &:not([is-active]),
+          &:first-of-type:not([is-active]):has(~ &:last-of-type[is-active]) {
+            /* Deactivated slide: slide from center to right. Applies to the slide to the right
            of the [is-active] slide or the first slide if the last slide is [is-active] */
-          animation-name: center-to-right;
-          opacity: 1;
-          z-index: 1;
+            animation-name: center-to-right;
+            opacity: 1;
+            z-index: 1;
+          }
         }
       }
-    }
 
-    /* fade */
-    &[slide-animation="fade"] {
-      content-carousel-slide {
-        opacity: 0;
-        z-index: 1;
-        transition: opacity ease-in-out;
-        transition-duration: var(--content-carousel-slide-animation-duration);
-        &:is(
-            content-carousel:not(:has(content-carousel-slide[is-active]))
-              content-carousel-slide:first-of-type
-          ),
-        &[is-active] {
-          opacity: 1;
-          z-index: 2;
-        }
-        &:not([is-active]) {
+      /* fade */
+      &[slide-animation="fade"] {
+        content-carousel-slide {
           opacity: 0;
           z-index: 1;
+          transition: opacity var(--n-ease-out);
+          transition-duration: var(--content-carousel-slide-animation-duration);
+          &[is-active] {
+            opacity: 1;
+            z-index: 2;
+          }
+          &:not([is-active]) {
+            opacity: 0;
+            z-index: 1;
+            transition: opacity ease-in-out;
+            transition-duration: var(
+              --content-carousel-slide-animation-duration
+            );
+            &:is(
+                content-carousel:not(:has(content-carousel-slide[is-active]))
+                  content-carousel-slide:first-of-type
+              ),
+            &[is-active] {
+              opacity: 1;
+              z-index: 2;
+            }
+            &:not([is-active]) {
+              opacity: 0;
+              z-index: 1;
+            }
+          }
         }
       }
-    }
-  }
-  @keyframes right-to-center {
-    0% {
-      transform: translateX(100%);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
-  @keyframes center-to-left {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-100%);
-    }
-  }
-  @keyframes left-to-center {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(0);
-    }
-  }
-  @keyframes center-to-right {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(100%);
+      @keyframes right-to-center {
+        0% {
+          transform: translateX(100%);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      @keyframes center-to-left {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-100%);
+        }
+      }
+      @keyframes left-to-center {
+        0% {
+          transform: translateX(-100%);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+      @keyframes center-to-right {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(100%);
+        }
+      }
     }
   }
 }

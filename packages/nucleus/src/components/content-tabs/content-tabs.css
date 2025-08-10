@@ -1,20 +1,42 @@
-content-tabs:not(.unstyled) content-tab-body:not([is-open]) {
-  display: none;
+@layer {
+  content-tabs:not(.unstyled) {
+    content-tab-header {
+      cursor: pointer;
+      position: relative;
+    }
+    content-tab-body[is-open] {
+      display: block;
+    }
+    content-tab-body:not([is-open]) {
+      display: none;
+    }
+    &.file-tabs {
+      content-tab-header {
+        border: 1px solid #ccc;
+        padding: 10px 15px;
+        &:not(:last-of-type) {
+          border-right: 0;
+        }
+        &[is-open] {
+          background-color: #eee;
+          color: var(--n-button-text-color);
+          &::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: #eee;
+          }
+        }
+      }
+      content-tab-body[is-open] {
+        margin-top: 7px;
+        border: 1px solid #ccc;
+        padding: 15px;
+        background-color: #eee;
+      }
+    }
+  }
 }
-
-content-tab-header:not(.unstyled) {
-  cursor: pointer;
-  border: 1px solid #ccc;
-  background-color: #eee;
-  padding: 0.5em;
-}
-
-content-tab-header:not(.unstyled):last-of-type {
-  border-left: 0;
-}
-
-content-tab-body:not(.unstyled) {
-  display: block;
-  margin-top: 10px;
-}
-

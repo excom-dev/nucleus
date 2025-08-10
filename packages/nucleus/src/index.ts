@@ -15,10 +15,12 @@ import "./components/mapbox-view/define";
 import "./components/pop-over/define";
 import "./components/provider-localstorage/define";
 import "./components/quark-sheet/define";
+import "./components/scroll-into-view/define";
 import "./components/service-worker/define";
 import "./components/spa-route/define";
 import "./components/super-form/define";
 import "./components/super-img/define";
 import "./components/super-input/define";
 import "./components/supported-apis/define";
+import "./components/web-authn/define";
 

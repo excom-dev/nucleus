@@ -68,6 +68,7 @@ export class Property {
     const isResolvedAsync = this.dependsOnAsync || this.mustWatch;
     const propertyIsNew = !elementInternal.propertyHasBeenSet(
       this.parent.quarkInstance.hash,
+      this.parent.id,
       this instanceof Variable
         ? "variable"
         : this instanceof Attribute
@@ -192,6 +193,10 @@ export class Listener extends Property {
 
 function recursivelyFindVarDef(rule, varName) {
   const varDef = rule.variables.find(({ key }) => key === varName);
+  if (!varDef && !rule.parent) {
+    console.error(`Quark: Could not find variable ${varName}`);
+    return undefined;
+  }
   return varDef || recursivelyFindVarDef(rule.parent, varName);
 }
 

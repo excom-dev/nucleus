@@ -2,7 +2,6 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { waitForEvent } from "../../common/test-utils";
 import "./define";
-import { formToJson } from "./utils";
 import { createElement } from "../../common";
 
 const fetchStubs = {
@@ -131,6 +130,7 @@ const formJson = {
   favoriteColor: "#ff0000",
   password: "secret",
   isAdmin: true,
+  isModerator: false,
   activity: "swimming",
   hobbies: ["reading", "gaming"],
   birthday: "1999-10-01",
@@ -148,14 +148,6 @@ const formJson = {
     coordinates: [37.7749, -122.4194],
   },
 };
-describe("utils", () => {
-  it("formToJson: converts form to json correctly", async () => {
-    document.body.innerHTML = formHtml;
-    const form = document.querySelector("form");
-    const json = formToJson(form);
-    expect(json).toEqual(formJson);
-  });
-});
 
 describe("super-form", () => {
   afterEach(() => {

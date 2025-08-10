@@ -113,10 +113,10 @@ export const FIELD_RESOLVERS = {
       );
     if (key.startsWith("on-")) {
       const eventType = key.replace("on-", "");
-      elementInternal.setOrderedListeners(hash, eventType, resultFns);
+      elementInternal.setOrderedListeners(hash, args.options.rule?.id, eventType, resultFns);
     } else if (key.startsWith("off-")) {
       const eventType = key.replace("off-", "");
-      elementInternal.removeListeners(hash, eventType, resultFns);
+      elementInternal.removeListeners(hash, args.options.rule?.id, eventType, resultFns);
     }
     heatmapDebug(args);
     return resultFns;
@@ -134,7 +134,16 @@ export const FIELD_RESOLVERS = {
       prefix: "data-",
     });
     schedulePaint(() => {
-      Object.entries(result).forEach(([k, val]) => {
+      const attrsToRemove = elementInternal.getAllAttrs(hash);
+      Object.entries({
+        ...Object.fromEntries(
+          // @ts-ignore shut up
+          Object.keys(attrsToRemove)
+            .map((k) => k.startsWith("data-") && [k, null])
+            .filter(Boolean)
+        ),
+        ...result,
+      }).forEach(([k, val]) => {
         elementInternal.setAttr(hash, k, val);
       });
     });
@@ -148,7 +157,16 @@ export const FIELD_RESOLVERS = {
       prefix: "aria-",
     });
     schedulePaint(() => {
-      Object.entries(result).forEach(([k, val]) => {
+      const attrsToRemove = elementInternal.getAllAttrs(hash);
+      Object.entries({
+        ...Object.fromEntries(
+          // @ts-ignore shut up
+          Object.keys(attrsToRemove)
+            .map((k) => k.startsWith("aria-") && [k, null])
+            .filter(Boolean)
+        ),
+        ...result,
+      }).forEach(([k, val]) => {
         elementInternal.setAttr(hash, k, val);
       });
     });

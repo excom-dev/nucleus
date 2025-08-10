@@ -5,6 +5,9 @@ export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
   ["string", "number", "boolean", "tokens"].includes(value);
 
+export const dashToCamel = (str: string): string =>
+  str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+
 export const camelToDash = (str: string): string =>
   str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 

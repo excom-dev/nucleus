@@ -8,6 +8,7 @@ import {
   parseNumsFromTokens,
 } from "./utils";
 
+// Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 const CONFIG = {
   tag: "mapbox-view-marker",
   props: {
@@ -17,6 +18,8 @@ const CONFIG = {
     markerInstance: "object",
     markerElement: "element",
     pinTag: "string",
+    pinDataText: "string",
+    pinDataPopoverText: "string",
     pinClass: "string",
     pinCoords: "tokens",
     pinOffset: "tokens",
@@ -34,6 +37,9 @@ const CONFIG = {
     panToMarker: "effector",
     handleMarkerClick: "effector",
     blurOnMapClick: "boolean",
+    blurCallback: "effector",
+    singletonName: "string",
+    singletonCallback: "effector",
     setMapElement: "effector",
     setMapAndMarker: "effector",
   },
@@ -69,15 +75,15 @@ MapboxViewMarker.onConstructed((el) => ({
   panToMarker: () => {
     const markerRect = (el.markerElement as Element).getBoundingClientRect?.();
     const mapRect = (el.mapElement as Element).getBoundingClientRect?.();
-    const panBoundaries = parseNumsFromTokens(el.panBoundaries);
-    const isTop =
-      markerRect.top < mapRect.height * ((panBoundaries[0] ?? 15) / 100);
+    const panBoundaries = parseNumsFromTokens(el.panBoundaries) || [
+      15, 15, 15, 15,
+    ];
+    const isTop = markerRect.top < mapRect.height * (panBoundaries[0] / 100);
     const isRight =
-      markerRect.right > mapRect.width * (1 - (panBoundaries[1] ?? 15) / 100);
+      markerRect.right > mapRect.width * (1 - panBoundaries[1] / 100);
     const isBottom =
-      markerRect.bottom > mapRect.height * (1 - (panBoundaries[2] ?? 15) / 100);
-    const isLeft =
-      markerRect.left < mapRect.width * ((panBoundaries[3] ?? 15) / 100);
+      markerRect.bottom > mapRect.height * (1 - panBoundaries[2] / 100);
+    const isLeft = markerRect.left < mapRect.width * (panBoundaries[3] / 100);
     return [
       (isTop || isRight || isBottom || isLeft) && {
         mapElement: {
@@ -117,6 +123,18 @@ MapboxViewMarker.onConstructed((el) => ({
     mapInstance,
     markerInstance: new mapboxgl.Marker(markerOpts(el)),
   }),
+  blurCallback: () => ({
+    emit: ["mapbox-view-marker-blur"],
+  }),
+  singletonCallback: ({ detail }) => {
+    if (
+      el !== detail &&
+      el.singletonName &&
+      el.singletonName === detail.singletonName
+    ) {
+      el.markerElement?.classList.remove("is-active");
+    }
+  },
 }))
   .onConnected(() => ({
     setMapElement: [],
@@ -164,6 +182,30 @@ MapboxViewMarker.onConstructed((el) => ({
     }
   )
   .onPropChanged(
+    ["markerElement", "pinDataText"],
+    ({ markerElement, pinDataText }) => {
+      if (markerElement) {
+        return {
+          markerElement: {
+            setAttribute: ["data-text", pinDataText || ""],
+          },
+        };
+      }
+    }
+  )
+  .onPropChanged(
+    ["markerElement", "pinDataPopoverText"],
+    ({ markerElement, pinDataPopoverText }) => {
+      if (markerElement) {
+        return {
+          markerElement: {
+            setAttribute: ["data-popover-text", pinDataPopoverText || ""],
+          },
+        };
+      }
+    }
+  )
+  .onPropChanged(
     ["markerElement", "focusEvents"],
     ({ markerElement, handleMarkerClick, focusEvents }, previous) => {
       if (markerElement) {
@@ -188,6 +230,9 @@ MapboxViewMarker.onConstructed((el) => ({
   })
   .onEventDefault("mapbox-view-marker-focus", ({ markerElement }) => {
     markerElement?.classList.add("is-active");
+    return {
+      broadcast: ["mapbox-view-marker-focus", { detail: markerElement }],
+    };
   })
   .onEvent("mapbox-view-marker-blur-trigger", (_, e) => {
     e.stopPropagation();
@@ -198,10 +243,13 @@ MapboxViewMarker.onConstructed((el) => ({
   .onEventDefault("mapbox-view-marker-blur", ({ markerElement }) => {
     markerElement?.classList.remove("is-active");
   })
-  .onBroadcast("mapbox-view-clicked", (el) => {
-    if (el.blurOnMapClick) {
-      return {
-        emit: ["mapbox-view-marker-blur"],
-      };
-    }
-  });
+  .onPropChanged("blurOnMapClick", ({ blurOnMapClick, blurCallback }) => ({
+    toggleBroadcastListeners: [
+      ["mapbox-view-clicked", blurCallback, !!blurOnMapClick],
+    ],
+  }))
+  .onPropChanged("singletonName", ({ singletonName, singletonCallback }) => ({
+    toggleBroadcastListeners: [
+      ["mapbox-view-marker-focus", singletonCallback, !!singletonName],
+    ],
+  }));

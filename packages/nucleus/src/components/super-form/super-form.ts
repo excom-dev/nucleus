@@ -5,7 +5,7 @@ import {
   mergeSearchParamsIntoUrl,
 } from "../../common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
-import { formToJson } from "./utils";
+import { formToJson } from "../../common/form";
 
 export const SuperForm = FetchElementBase.extend({
   tag: "super-form",
@@ -19,11 +19,11 @@ export const SuperForm = FetchElementBase.extend({
   .onEvent("submit", (_, e) => {
     e.preventDefault();
     return {
-      emit: ["super-form-trigger"],
+      emit: ["trigger"],
     };
   })
   .onEvent(
-    "super-form-trigger",
+    "trigger",
     (
       {
         formElement,
@@ -49,11 +49,11 @@ export const SuperForm = FetchElementBase.extend({
       );
       const hasBody = method !== "GET";
       const url = hasBody
-      ? _url
-      : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
+        ? _url
+        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
       return {
         emit: [
-          "super-form-load",
+          "load",
           {
             detail: [
               // TODO need to merge query params if there are existing ones
@@ -67,6 +67,10 @@ export const SuperForm = FetchElementBase.extend({
                     ...(fetchCacheControl && {
                       "Cache-Control": fetchCacheControl,
                     }),
+                    ...(fetchCredentials
+                      ? { credentials: fetchCredentials }
+                      : { credentials: "include" }),
+                    ...(hasBody ? { body: json } : {}),
                   },
                   ...(["follow", "error", "manual"].includes(
                     // required to make TS happy... <eyeroll>
@@ -74,10 +78,6 @@ export const SuperForm = FetchElementBase.extend({
                   ) && {
                     redirect: fetchRedirect,
                   }),
-                  ...(fetchCredentials
-                    ? { credentials: fetchCredentials }
-                    : { credentials: "include" }),
-                  ...(hasBody ? { body: json } : {}),
                 },
                 detail?.[1] || {}
               ),

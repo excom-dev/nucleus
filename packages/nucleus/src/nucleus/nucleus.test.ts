@@ -139,11 +139,11 @@ describe("Nucleus: test-element", () => {
     // test unsetting
     testElement.myString = null;
     expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      3
+      2
     );
     expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
     expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      2
+      1
     );
   });
 

@@ -31,25 +31,11 @@ export const DataTable = Nucleus({
   tag: "data-table",
   props: {
     filterValue: "string",
-    isFilterCaseSensitive: "boolean",
+    filterCasing: "boolean",
     activeDataTh: "element",
     dataTbody: "element",
-    inputEventHandler: "effector",
   },
 })
-  .onConstructed(() => ({
-    inputEventHandler: (e: InputEvent) => {
-      const target = e.target as HTMLInputElement | null;
-      return [
-        target?.name === "data-table-filter-text" && {
-          filterValue: target.value || null,
-        },
-        target?.name === "data-table-filter-casing" && {
-          isFilterCaseSensitive: target?.checked ?? null,
-        },
-      ];
-    },
-  }))
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
     const activeDataTh = element.querySelector(
@@ -149,17 +135,8 @@ export const DataTable = Nucleus({
     link.click();
     document.body.removeChild(link);
   })
-  // Filtering
-  .onEvent("input", (_, e) => ({
-    inputEventHandler: [e],
-  }))
-  // TODO determine if there is a better way of "portalling" events so this handler - which has a soft dependency on event-trigger (detail.srcEvent) - can be removed.
-  // Would be nice to just have th onEvent('input') handler and mock the event from Nucleus
-  .onEvent("data-table-filter", (_, e) => ({
-    inputEventHandler: [e.detail?.srcEvent],
-  }))
-  .onPropChanged(["filterValue", "isFilterCaseSensitive"], (element) => {
-    const { filterValue, isFilterCaseSensitive } = element;
+  .onPropChanged(["filterValue", "filterCasing"], (element) => {
+    const { filterValue, filterCasing } = element;
     const trs = [
       ...element.querySelectorAll("data-tbody > data-tr"),
     ] as HTMLElement[];
@@ -167,7 +144,7 @@ export const DataTable = Nucleus({
       trs.forEach((tr) =>
         tr.classList.toggle(
           "hidden",
-          !(isFilterCaseSensitive
+          !(filterCasing
             ? tr.innerText.replace(/\t/g, " ").includes(filterValue)
             : tr.innerText
                 .toLowerCase()

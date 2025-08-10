@@ -18,7 +18,7 @@ export const SpaA = ListenerElementBase.extend({
   },
 })
   .onConstructed((element) => ({
-    triggerCallback: () => {
+    actionHandler: () => {
       if (element.goBack) {
         router.back();
       } else if (element.routeHref) {
@@ -62,19 +62,23 @@ export const SpaA = ListenerElementBase.extend({
       router.off(routeHref, routeChanged);
     }
   })
-  .onPropChanged(
-    "routeHref",
-    ({ routeHref, routeChanged }, previous) => {
-      if (previous?.routeHref) {
-        router.off(previous.routeHref, routeChanged);
-      }
-      if (routeHref) {
-        router.on(routeHref, routeChanged);
-      } else {
-        return {
-          // if routeHref is unset, reset isActive
-          isActive: false,
-        };
-      }
+  .onPropChanged("routeHref", ({ routeHref, routeChanged }, previous) => {
+    if (previous?.routeHref) {
+      router.off(previous.routeHref, routeChanged);
     }
+    if (routeHref) {
+      router.on(routeHref, routeChanged);
+    } else {
+      return {
+        // if routeHref is unset, reset isActive
+        isActive: false,
+      };
+    }
+  })
+  .onConnected(
+    ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
+      !triggerOn.length &&
+      !triggerOnLifecycle?.length && {
+        addListener: ["click", handleEvent],
+      }
   );
