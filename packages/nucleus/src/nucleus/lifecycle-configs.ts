@@ -1,9 +1,9 @@
-import { ExecHandlerFn, toArray, unique } from "../common";
+import { ExecHandlerFn, propIsTruthy, toArray, unique } from "../common";
 import CommonElement from "./common-element";
 import { NucleusError } from "./nucleus-error";
 import type NucleusInternal from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
-import { effector, isChildPartialState, propIsTruthy } from "./utils";
+import { effector, isChildPartialState } from "./utils";
 import type TNucleusInternal from "./nucleus-internal";
 
 interface TLifecycleConfig {

@@ -1,5 +1,5 @@
 import * as pathval from "pathval";
-import { isNumber } from "../../common";
+import { isNumber } from "./utils";
 
 export function parseFormInputValue(
   root,
