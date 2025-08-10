@@ -57,8 +57,13 @@ export default class NucleusInternal {
   props: Obj = {};
   queueManager = new QueueManager();
   batchManager: BatchManager;
-  debug: { instructions: { getTrace: () => string; instruction: Obj }[] } = {
-    instructions: [],
+  debug?: {
+    instructions: {
+      getTrace: () => string;
+      trigger: any;
+      instruction: Obj;
+    }[];
+    lockLevels: string[];
   };
 
   /* --- PUBLIC: STATIC ELEMENT DEFINITION --- */

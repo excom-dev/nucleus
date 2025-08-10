@@ -5,6 +5,7 @@ import {
   wait,
   toArray,
   execWhenReady,
+  importDev,
 } from "../../common";
 import CommonElement, { getNamespace } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
@@ -139,18 +140,11 @@ export const processInstruction = <El extends NucleusElement>(
     const nInternalInstance = element?._n_?.internalConstructor
       ? element._n_
       : undefined;
-    // && import.meta.env.VITE_NUCLEUS_DEBUG_STATE
-    const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
-    // const shouldLog = nInternalInstance && true;
-    if (shouldLog) {
-      const internal = getNamespace(element);
-      const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-      internal.debug.instructions.push({
-        getTrace: () => trace,
-        trigger: opts?.trigger,
-        instruction: { ...instruction },
-      });
-    }
+
+    importDev((m) => {
+      m.logInstruction(element, instruction, opts);
+    });
+
     const invocations: any = {
       returns: () => {},
       events: {
@@ -297,47 +291,14 @@ export const processInstruction = <El extends NucleusElement>(
     if (nInternalInstance) {
       // two potential problems: promises get resolved sync (without respecting the lock)
       // and functions are delayed
-      const x = Math.random().toString().slice(2, 6);
-      if (shouldLog) {
-        const bm = nInternalInstance.batchManager;
-        if (typeof element._lockLevel !== "number") {
-          element._lockLevel = 0;
-        }
-        element._lockLevel++;
-        console.log(
-          Array(element._lockLevel)
-            .map(() => "")
-            .join("    "),
-          x,
-          "START (here)",
-          bm.handlers.find(
-            (entries) => entries[1]?._effectorSrc === opts?.trigger
-          )?.[0],
-          [opts?.trigger],
-          instruction,
-          bm.queuedHandlers.map((h) => h[0].join(",")),
-          "  old vals:",
-          bm.notifs,
-          "  new vals:",
-          Object.fromEntries(
-            Object.entries(bm.notifs).map(([key]) => [key, element[key]])
-          )
-        );
-      }
+
+      importDev((m) => {
+        m.logLockStart(element, opts);
+      });
       nInternalInstance.batch(runInstructions);
-      if (shouldLog) {
-        const bm = nInternalInstance.batchManager;
-        console.log(
-          Array(element._lockLevel)
-            .map(() => "")
-            .join("    "),
-          x,
-          "END (here)",
-          ` (still locked: ${bm.isLocked}) `,
-          ` (remaining handlers: ${bm.queuedHandlers.length}) `
-        );
-        element._lockLevel--;
-      }
+      importDev((m) => {
+        m.logLockEnd(element, opts);
+      });
     } else {
       runInstructions();
     }

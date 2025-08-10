@@ -15,7 +15,6 @@ export const getNamespace = (
   if (!element._n_) {
     element._n_ = {
       element: element,
-      debug: { instructions: [] },
       eventListeners: [],
       disconnectedEventListeners: [],
       disconnectedBroadcastListeners: [],
