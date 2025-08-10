@@ -33,7 +33,7 @@ export const ProviderGeolocation = Nucleus({
   tag: "provider-geolocation",
   props: {
     isPaused: "boolean",
-    geoPromise: "object",
+    geoPromise: "promise",
     data: "object",
     isRequesting: "boolean",
     isSuccess: "boolean",
@@ -60,27 +60,25 @@ export const ProviderGeolocation = Nucleus({
     }),
     isRequesting: true,
   }))
-  .onPropSet("geoPromise", async ({ geoPromise }) => {
-    try {
-      const geoData = await geoPromise;
-      return {
-        emit: [
-          "provider-geolocation-success",
-          {
-            detail: geoData,
-          },
-        ],
-      };
-    } catch (error) {
-      return {
-        emit: [
-          "provider-geolocation-error",
-          {
-            detail: error,
-          },
-        ],
-      };
-    }
+  .onPromiseResolved("geoPromise", (_, result) => {
+    return {
+      emit: [
+        "provider-geolocation-success",
+        {
+          detail: result.geoPromise,
+        },
+      ],
+    };
+  })
+  .onPromiseRejected("geoPromise", (_, result) => {
+    return {
+      emit: [
+        "provider-geolocation-error",
+        {
+          detail: result.geoPromise,
+        },
+      ],
+    };
   })
   .onEventDefault("provider-geolocation-success", (_, { detail }) => ({
     data: detail,

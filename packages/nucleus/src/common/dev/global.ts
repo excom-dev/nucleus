@@ -86,16 +86,16 @@ export const logLockEnd = (element: Element) => {
   if (shouldLog) {
     initDebug(element);
     const bm = nInternalInstance.batchManager;
+    const lockLevelLength = nInternalInstance.debug.lockLevels.length;
+    const lockLevelId = nInternalInstance.debug.lockLevels.pop();
     console.log(
-      Array(nInternalInstance.debug.lockLevels.length)
+      Array(lockLevelLength)
         .map(() => "")
         .join("    "),
-      nInternalInstance.debug.lockLevels[
-        nInternalInstance.debug.lockLevels.length - 1
-      ],
+      lockLevelId,
       "END (n-debug)",
-      ` (remaining handlers: ${bm.queuedHandlers.length}) `
+      `  remaining handlers:`,
+      [...bm.queuedHandlers]
     );
-    nInternalInstance.debug.lockLevels.pop();
   }
 };

@@ -1,10 +1,11 @@
 import { ExecHandlerFn, propIsTruthy, toArray, unique } from "../common";
-import CommonElement from "./common-element";
 import { NucleusError } from "./nucleus-error";
-import type NucleusInternal from "./nucleus-internal";
+import type {
+  default as NucleusInternal,
+  default as TNucleusInternal,
+} from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
 import { effector, isChildPartialState } from "./utils";
-import type TNucleusInternal from "./nucleus-internal";
 
 interface TLifecycleConfig {
   key: string;
@@ -166,17 +167,14 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "broadcastCallbacks",
     isBatched: false,
-    triggerFn: linkEventToBatch("addBroadcastListener"),
   },
   {
     key: "eventCallbacks",
     isBatched: false,
-    triggerFn: linkEventToBatch("addListener"),
   },
   {
     key: "eventDefaultCallbacks",
     isBatched: false,
-    triggerFn: linkEventToBatch("addListener"),
     effectorOptions: (_, nameArg) => ({
       // ensure all other listeners have chance to call preventDefault
       processAfterSyncHandlers: true,
@@ -215,18 +213,6 @@ function linkPromiseToBatch(method) {
     });
   };
 }
-
-function linkEventToBatch(method) {
-  return (instance, batchPrefix, name) =>
-    CommonElement[method].apply(instance.element, [
-      name,
-      (e) =>
-        instance.batchManager.notify(batchPrefix + name, e, {
-          isImmediate: true,
-        }),
-    ]);
-}
-
 function validatePromiseArgs(batchPrefix: string) {
   return ([element, result]) => [
     element,

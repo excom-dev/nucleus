@@ -22,17 +22,15 @@ import type {
   ReturnState,
 } from "../types";
 
-export const parallelize = (
-  _values: unknown | Array<unknown | Promise<unknown>>
-): Array<unknown> | Promise<Array<unknown>> => {
-  const values = toArray(_values);
-  const isSync = values.every((val) => !(val instanceof Promise));
-  if (isSync) {
-    return values;
-  } else {
-    return Promise.all(values);
-  }
-};
+// START DEV UTILS - ONLY IMPORTED IN DEV MODE
+let devUtils;
+const p = importDev((m) => {
+  devUtils = m;
+});
+if (p instanceof Promise) {
+  await p;
+}
+// END DEV UTILS
 
 export function effector<
   El extends NucleusElement,
@@ -61,49 +59,52 @@ export function effector<
     const el: El = this;
 
     return execWhenReady(processAfterSyncHandlers ? wait(0) : undefined, () => {
-      const fullArgs = [el, ..._args];
-      const args = !validateArgs
-        ? omitElementArg
-          ? _args
-          : fullArgs
-        : validateArgs.call(el, fullArgs);
-      if (Array.isArray(args)) {
-        // if validateArgs exists, ensure it returns true
-        return execWhenReady(functionToWrap.apply(el, args), (fnReturnValue) =>
-          execWhenReady(parallelize(fnReturnValue), (possibleState) => {
-            const returnedValues = possibleState
-              .map((possibleState) => {
-                if (
-                  possibleState &&
-                  (!validateInstruction ||
-                    validateInstruction.call(el, args, possibleState))
-                ) {
-                  // if validateInstruction exists, ensure it returns true
-                  const returnValue = processInstruction(
-                    el,
-                    possibleState,
-                    undefined,
-                    { trigger: functionToWrap }
-                  );
-                  // return a "meta" object, instructing nucleus what to do with
-                  // the result of each state mutation
-                  return {
-                    value: returnValue,
-                    returnsKeyExists: "returns" in possibleState,
-                  };
-                }
-              })
-              .filter((r) => r?.returnsKeyExists)
-              .reduce((acc, { value }) => [...acc, value], []);
-            // will return undefined for 0, the value for 1, and an array for 2 or more
-            return returnedValues.length < 2
-              ? returnedValues[0]
-              : returnedValues;
-          })
-        );
+      let r;
+      const exec = () => {
+        const fullArgs = [el, ..._args];
+        const args = !validateArgs
+          ? omitElementArg
+            ? _args
+            : fullArgs
+          : validateArgs.call(el, fullArgs);
+        if (Array.isArray(args)) {
+          // if validateArgs exists, ensure it returns true
+          const returnedValues = toArray(functionToWrap.apply(el, args))
+            .map((possibleState) => {
+              if (
+                possibleState &&
+                (!validateInstruction ||
+                  validateInstruction.call(el, args, possibleState))
+              ) {
+                // if validateInstruction exists, ensure it returns true
+                const returnValue = processInstruction(
+                  el,
+                  possibleState,
+                  undefined,
+                  { trigger: functionToWrap }
+                );
+                // return a "meta" object, instructing nucleus what to do with
+                // the result of each state mutation
+                return {
+                  value: returnValue,
+                  returnsKeyExists: "returns" in possibleState,
+                };
+              }
+            })
+            .filter((r) => r?.returnsKeyExists)
+            .reduce((acc, { value }) => [...acc, value], []);
+          // will return undefined for 0, the value for 1, and an array for 2 or more
+          r = returnedValues.length < 2 ? returnedValues[0] : returnedValues;
+        } else {
+          r = undefined;
+        }
+      };
+      if (el?._n_?.batch) {
+        el._n_.batch(exec);
       } else {
-        return undefined;
+        exec();
       }
+      return r;
     });
   };
   wrapper._effectorSrc = functionToWrap;
@@ -141,7 +142,7 @@ export const processInstruction = <El extends NucleusElement>(
       ? element._n_
       : undefined;
 
-    importDev((m) => m.logInstruction(element, instruction, opts));
+    devUtils?.logInstruction(element, instruction, opts);
 
     const invocations: any = {
       returns: () => {},
@@ -286,20 +287,14 @@ export const processInstruction = <El extends NucleusElement>(
       // be fired and listeners may expect updated props
       invocations.props.data();
     };
-    if (nInternalInstance) {
-      // two potential problems: promises get resolved sync (without respecting the lock)
-      // and functions are delayed
 
-      importDev((m) => m.logLockStart(element, opts));
+    devUtils?.logLockStart(element, opts);
 
-      nInternalInstance.batch(runInstructions);
-
-      importDev((m) => m.logLockEnd(element));
-    } else {
-      runInstructions();
-    }
+    runInstructions();
     // fire events last, indicating that everything is done
     invocations.events.fire.forEach((fn) => fn());
+
+    devUtils?.logLockEnd(element);
   }
   return returnValue;
 };

@@ -1,8 +1,6 @@
 // @vitest-environment happy-dom
-
 import { describe, it, expect } from "vitest";
 import * as utils from ".";
-import { waitForValue } from "../../common/test-utils";
 
 describe("utils", () => {
   it("isBuiltInElement", () => {
@@ -12,7 +10,7 @@ describe("utils", () => {
     expect(utils.isBuiltInElement(el2)).to.be.false;
   });
 
-  it("effector", async () => {
+  it("effector", () => {
     const div = document.createElement("div");
     // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDiv = utils
@@ -28,52 +26,51 @@ describe("utils", () => {
     expect(div.style.color).to.equal("red");
     expect(div.title).to.equal("NEW_TITLE");
 
-    // @ts-ignore ^
-    const mutateDivAsync = utils
+
+    const mutateDiv2 = utils
       .effector(() => [
-        waitForValue({ autofocus: true }),
+        { autofocus: true },
         {
           textContent: "Hello!",
           style: { color: "blue" },
           returns: "PERHAPS",
         },
-        waitForValue({
+        {
           id: "my-id",
-        }),
+        },
         { id: "other-id" },
-        waitForValue({
+        {
           title: "my-title",
-        }),
+        },
       ])
       .bind(div);
-    expect(await mutateDivAsync()).to.equal("PERHAPS");
+    expect(mutateDiv2()).to.equal("PERHAPS");
     expect(div.autofocus).to.be.true;
     expect(div.textContent).to.equal("Hello!");
     expect(div.style.color).to.equal("blue");
     expect(div.id).to.equal("other-id");
     expect(div.title).to.equal("my-title");
-    // @ts-ignore ^
-    const mutateDivDoubleAsync = utils
+    const mutateDiv3 = utils
       .effector(() =>
-        waitForValue([
+        [
           {
             textContent: "World!",
             style: { color: "green" },
             returns: "NO",
           },
-          waitForValue({ autofocus: false }),
-          waitForValue({
+          { autofocus: false },
+          {
             title: "z-title",
-          }),
+          },
           { id: "y-id" },
-          waitForValue({
+          {
             id: "x-id",
-          }),
-        ])
+          },
+        ]
       )
       .bind(div);
 
-    expect(await mutateDivDoubleAsync()).to.equal("NO");
+    expect(mutateDiv3()).to.equal("NO");
     expect(div.autofocus).to.be.false;
     expect(div.textContent).to.equal("World!");
     expect(div.style.color).to.equal("green");
