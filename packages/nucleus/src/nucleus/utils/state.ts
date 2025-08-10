@@ -1,25 +1,25 @@
 import {
-  isPojo,
   CommonLogger,
-  tc,
-  wait,
-  toArray,
   execWhenReady,
   importDev,
+  isPojo,
+  tc,
+  toArray,
+  wait,
 } from "../../common";
-import CommonElement, { getNamespace } from "../common-element";
+import CommonElement from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { InstructionMethods } from "../instruction-methods";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
-  IgnoredStateValues,
   BaseState,
   BuiltPropConfig,
   Effector,
+  EffectorOptions,
+  IgnoredStateValues,
   Obj,
   ReturnState,
-  EffectorOptions,
 } from "../types";
 
 export const parallelize = (
@@ -141,9 +141,7 @@ export const processInstruction = <El extends NucleusElement>(
       ? element._n_
       : undefined;
 
-    importDev((m) => {
-      m.logInstruction(element, instruction, opts);
-    });
+    importDev((m) => m.logInstruction(element, instruction, opts));
 
     const invocations: any = {
       returns: () => {},
@@ -292,13 +290,11 @@ export const processInstruction = <El extends NucleusElement>(
       // two potential problems: promises get resolved sync (without respecting the lock)
       // and functions are delayed
 
-      importDev((m) => {
-        m.logLockStart(element, opts);
-      });
+      importDev((m) => m.logLockStart(element, opts));
+
       nInternalInstance.batch(runInstructions);
-      importDev((m) => {
-        m.logLockEnd(element, opts);
-      });
+
+      importDev((m) => m.logLockEnd(element));
     } else {
       runInstructions();
     }
