@@ -18,6 +18,7 @@ export const FetchElementBase = AbortControllerBase.extend({
     }
   },
   props: {
+    // options
     fetchCacheControl: "string",
     fetchRedirect: "string",
     fetchCredentials: "string",

@@ -27,9 +27,9 @@ export const ScrollIntoView = ListenerElementBase.extend({
         // wait until after next paint to scroll
         setTimeout(() => {
           target.scrollIntoView({
-            behavior: element.scrollBehavior,
-            block: element.scrollBlock,
-            inline: element.scrollInline,
+            behavior: element.scrollBehavior as ScrollBehavior,
+            block: element.scrollBlock as ScrollLogicalPosition,
+            inline: element.scrollInline as ScrollLogicalPosition,
           });
         }, 0);
       });

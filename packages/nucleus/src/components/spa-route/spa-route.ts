@@ -75,7 +75,7 @@ export const SpaRoute = RenderContentBase.extend({
       if (!data?.back && !preserveForwardScroll) {
         window.scrollTo({
           top: 0,
-          behavior: (scrollBehavior as ScrollBehavior) || "smooth",
+          behavior: (scrollBehavior as ScrollBehavior) || "instant",
         });
       }
     }

@@ -9,10 +9,10 @@ import { formToJson } from "../../common/form";
 export const WebAuthn = FetchElementBase.extend({
   tag: "web-authn",
   props: {
-    // "register" or "authenticate"
-    authType: "string",
     // url to fetch verification information from, for either register or authenticate
-    initUrl: "string",
+    optionsUrl: "string",
+    // "register" or "authenticate"
+    verifyAction: "string",
     // url to send verification information to, for either register or authenticate
     verifyUrl: "string",
     formElement: "element",
@@ -24,11 +24,11 @@ export const WebAuthn = FetchElementBase.extend({
   }))
   .onEvent(
     "submit",
-    ({ verifyUrl, initUrl, authType, formElement }, e) => {
+    ({ verifyUrl, optionsUrl, verifyAction, formElement }, e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (!verifyUrl || !initUrl || !authType || !formElement) {
+      if (!verifyUrl || !optionsUrl || !verifyAction || !formElement) {
         console.error("Missing required attributes for WebAuthn");
         return {
           emit: [
@@ -39,7 +39,11 @@ export const WebAuthn = FetchElementBase.extend({
       }
 
       return {
-        optionsPromise: doAuth({ initUrl, authType, formElement }),
+        optionsPromise: doAuth({
+          optionsUrl,
+          verifyAction,
+          formData: formToJson(formElement),
+        }),
       };
     }
   )
@@ -108,21 +112,21 @@ export const WebAuthn = FetchElementBase.extend({
   );
 
 async function doAuth({
-  initUrl,
-  authType,
-  formElement,
+  optionsUrl,
+  verifyAction,
+  formData,
 }: {
-  initUrl: string;
-  authType: string;
-  formElement: HTMLFormElement;
+  optionsUrl: string;
+  verifyAction: string;
+  formData: Record<string, unknown>;
 }) {
-  // 1. Call the initUrl endpoint to get the options
-  const response = await fetch(initUrl, {
+  // 1. Call the optionsUrl endpoint to get the options
+  const response = await fetch(optionsUrl, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(formToJson(formElement)),
+    body: JSON.stringify(formData),
   });
 
   if (!response.ok) {
@@ -132,13 +136,13 @@ async function doAuth({
   const options = await response.json();
 
   let payload;
-  if (authType === "register") {
+  if (verifyAction === "register") {
     payload = await startRegistration({ optionsJSON: options });
-  } else if (authType === "authenticate") {
+  } else if (verifyAction === "authenticate") {
     payload = await startAuthentication({ optionsJSON: options });
   } else {
     throw new Error(
-      `Invalid authType: ${authType}. Must be 'register' or 'authenticate'`
+      `Invalid verifyAction: ${verifyAction}. Must be 'register' or 'authenticate'`
     );
   }
 
