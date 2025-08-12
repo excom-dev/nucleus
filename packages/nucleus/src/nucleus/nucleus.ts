@@ -182,19 +182,6 @@ export const Nucleus = <
       [CustomElement, NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static connected: typeof NucleusInternal.builtConfig.lifecycles.connected;
-    static constructed: typeof NucleusInternal.builtConfig.lifecycles.constructed;
-    static adopted: typeof NucleusInternal.builtConfig.lifecycles.adopted;
-    static disconnected: typeof NucleusInternal.builtConfig.lifecycles.disconnected;
-    static propSet: typeof NucleusInternal.builtConfig.lifecycles.propSet;
-    static propUnset: typeof NucleusInternal.builtConfig.lifecycles.propUnset;
-    static propChanged: typeof NucleusInternal.builtConfig.lifecycles.propChanged;
-    static promiseResolved: typeof NucleusInternal.builtConfig.lifecycles.promiseResolved;
-    static promiseRejected: typeof NucleusInternal.builtConfig.lifecycles.promiseRejected;
-    static promiseCancelled: typeof NucleusInternal.builtConfig.lifecycles.promiseCancelled;
-    static broadcast: typeof NucleusInternal.builtConfig.lifecycles.broadcast;
-    static event: typeof NucleusInternal.builtConfig.lifecycles.event;
-    static eventDefault: typeof NucleusInternal.builtConfig.lifecycles.eventDefault;
     static define: typeof NInternal.define;
     static getPropConfig: (
       name: string

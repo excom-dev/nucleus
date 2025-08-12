@@ -19,7 +19,6 @@ interface TLifecycleConfig {
   batchNames?: (names: string[]) => string[];
   batchExecFn?: ExecHandlerFn;
   effectorOptions?: (
-    ctr: typeof NucleusInternal,
     nameArg: string | string[],
     nameArray: string[]
   ) => EffectorOptions;
@@ -48,24 +47,24 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propUnset",
     isBatched: true,
-    effectorOptions: (ctr, _, nameArray) => ({
+    effectorOptions: (_, nameArray) => ({
       validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
             !propIsTruthy(
               element[name],
-              ctr.getPropConfig({ prop: name })!.type
+              element._n_.ctr.getPropConfig({ prop: name })!.type
             )
         ) && [element, previous],
-      validateInstruction: (_, mutation) =>
+      validateInstruction: ([element], mutation) =>
         nameArray.every((name) => {
           if (
             name in mutation &&
             !mutation[name] &&
             !isChildPartialState(
               mutation[name],
-              ctr.getPropConfig({ prop: name })!
+              element._n_.ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -80,22 +79,25 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "propSet",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (ctr, _, nameArray) => ({
+    effectorOptions: (_, nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            propIsTruthy(element[name], ctr.getPropConfig({ prop: name })!.type)
+            propIsTruthy(
+              element[name],
+              element._n_.ctr.getPropConfig({ prop: name })!.type
+            )
         ) && [element, previous],
-      validateInstruction: (_, mutation) =>
+      validateInstruction: ([element], mutation) =>
         nameArray.every((name) => {
           // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
           if (
             mutation[name] &&
             !isChildPartialState(
               mutation[name],
-              ctr.getPropConfig({ prop: name })!
+              element._n_.ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -110,20 +112,20 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "propChanged",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (ctr, _, nameArray) => ({
+    effectorOptions: (_, nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
           element,
           previous,
         ],
-      validateInstruction: (_, mutation) =>
+      validateInstruction: ([element], mutation) =>
         nameArray.every((name) => {
           if (
             name in mutation &&
             !isChildPartialState(
               mutation[name],
-              ctr.getPropConfig({ prop: name })!
+              element._n_.ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -218,8 +220,8 @@ export const registerLifecycle = (
   const nameArray = toArray(nameArg);
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   const opts: EffectorOptions =
-    conf?.effectorOptions?.(ctr, nameArg, nameArray) || {};
-  ctr.builtConfig.lifecycles[lifecycleName].push([
+    conf?.effectorOptions?.(nameArg, nameArray) || {};
+  ctr.optsConfig.lifecycles[lifecycleName].push([
     batchNames,
     effector(fn, opts),
   ]);
@@ -237,7 +239,7 @@ export const unregisterLifecycle = (
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   // if all names match entry[0], remove the entire entry
   // if some names match entry[0], remove the matching names from entry[0]
-  ctr.builtConfig.lifecycles[lifecycleName] = ctr.builtConfig.lifecycles[
+  ctr.optsConfig.lifecycles[lifecycleName] = ctr.optsConfig.lifecycles[
     lifecycleName
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore

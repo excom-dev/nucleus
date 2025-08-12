@@ -177,6 +177,9 @@ export type DefaultPropName =
   | "isMoving"
   | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
+export interface DefaultConfig {
+  props: DefaultPropsConfig
+}
 
 export type ConfigRenderRoot = {
   tag: keyof HTMLElementTagNameMap;

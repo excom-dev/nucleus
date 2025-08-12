@@ -36,7 +36,7 @@ export const buildEventType = (
   opts = { _broadcast: false }
 ): string => {
   // @ts-ignore fast & loose
-  const config = ctr?.builtConfig as BuiltConfig;
+  const config = ctr?.runtimeConfig as BuiltConfig;
   if (!opts._broadcast && config?.events?.[type]?.prefixWithTag) {
     return `${config.tag}-${type}`;
   } else if (opts._broadcast && config?.broadcasts?.[type]?.prefixWithTag) {

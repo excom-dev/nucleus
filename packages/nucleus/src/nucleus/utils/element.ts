@@ -1,6 +1,6 @@
 import { camelToDash, isPojo, isPrimitive, CommonLogger } from "../../common";
 import {
-  DEFAULT_PROPS,
+  DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
   PROTECTED_PROP_NAMES,
 } from "../constants";
@@ -55,7 +55,7 @@ export const determineAttrNameFromProp = (
   return attrVal;
 };
 
-export const buildPropConfig = (
+export const initPropConfig = (
   name: string,
   conf: PropTypeKey | OptsPropConfig,
   isDefault: boolean = false
@@ -94,7 +94,7 @@ export const buildPropConfig = (
   }
 };
 
-export const buildRenderRootConfig = (
+export const initRenderRootConfig = (
   renderRootConfig?: OptsConfig["renderRoot"]
 ): BuiltConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
@@ -109,50 +109,64 @@ export const buildRenderRootConfig = (
   }
 };
 
-export const buildConfig = (config: OptsConfig): BuiltConfig => ({
-  ...config,
-  renderRoot: buildRenderRootConfig(config.renderRoot),
-  events: config.events || {},
-  broadcasts: config.broadcasts || {},
-  lifecycles: config.lifecycles || {
-    constructed: [],
-    connected: [],
-    adopted: [],
-    disconnected: [],
-    promiseResolved: [],
-    promiseRejected: [],
-    promiseCancelled: [],
-    broadcast: [],
-    event: [],
-    eventDefault: [],
-    effect: [],
-    propUnset: [],
-    propSet: [],
-    propChanged: [],
+export const initConfig = (optsConfig: OptsConfig): BuiltConfig => ({
+  ...optsConfig,
+  renderRoot: initRenderRootConfig(optsConfig.renderRoot),
+  events: optsConfig.events || {},
+  broadcasts: optsConfig.broadcasts || {},
+  lifecycles: {
+    constructed: optsConfig.lifecycles?.constructed || [],
+    connected: optsConfig.lifecycles?.connected || [],
+    adopted: optsConfig.lifecycles?.adopted || [],
+    disconnected: optsConfig.lifecycles?.disconnected || [],
+    promiseResolved: optsConfig.lifecycles?.promiseResolved || [],
+    promiseRejected: optsConfig.lifecycles?.promiseRejected || [],
+    promiseCancelled: optsConfig.lifecycles?.promiseCancelled || [],
+    broadcast: optsConfig.lifecycles?.broadcast || [],
+    event: optsConfig.lifecycles?.event || [],
+    eventDefault: optsConfig.lifecycles?.eventDefault || [],
+    effect: optsConfig.lifecycles?.effect || [],
+    propUnset: optsConfig.lifecycles?.propUnset || [],
+    propSet: optsConfig.lifecycles?.propSet || [],
+    propChanged: optsConfig.lifecycles?.propChanged || [],
   },
-  props: {
-    ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
-      acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName], true);
-      if (config.reflectDefaultProps?.includes(propName as DefaultPropName)) {
-        acc[propName].attr = camelToDash(propName);
-      }
-      return acc;
-    }, {}),
-    ...Object.keys(config.props || {}).reduce((acc, propName) => {
-      acc[propName] = buildPropConfig(propName, config.props[propName], false);
-      return acc;
-    }, {}),
-  },
+  props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
+    acc[propName] = initPropConfig(propName, optsConfig.props[propName], false);
+    return acc;
+  }, {}),
 });
 
+export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
+  const builtConfig = initConfig(optsConfig);
+  return {
+    ...builtConfig,
+    props: {
+      ...builtConfig.props,
+      ...Object.keys(DEFAULT_CONFIG.props).reduce((acc, propName) => {
+        acc[propName] = initPropConfig(
+          propName,
+          DEFAULT_CONFIG.props[propName],
+          true
+        );
+        if (
+          optsConfig.reflectDefaultProps?.includes(propName as DefaultPropName)
+        ) {
+          acc[propName].attr = camelToDash(propName);
+        }
+        return acc;
+      }, {}),
+    },
+  };
+};
+
 export const warnNonDashedAttrs = (internal: NucleusInternal["ctr"]) => {
-  const getNonDashedAttrs = Object.values(internal.builtConfig.props)
+  const getNonDashedAttrs = Object.values(internal.optsConfig.props)
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
-        internal.builtConfig.tag
+        internal.optsConfig.tag
       }\` has configured these non-dashed attributes: ${getNonDashedAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
@@ -161,7 +175,7 @@ export const warnNonDashedAttrs = (internal: NucleusInternal["ctr"]) => {
 };
 
 export const warnDataAndAriaAttrs = (internal: NucleusInternal["ctr"]) => {
-  const getDataAndAriaAttrs = Object.values(internal.builtConfig.props)
+  const getDataAndAriaAttrs = Object.values(internal.optsConfig.props)
     .map((p) => p.attr)
     .filter(
       (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
@@ -170,7 +184,7 @@ export const warnDataAndAriaAttrs = (internal: NucleusInternal["ctr"]) => {
   if (getDataAndAriaAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
-        internal.builtConfig.tag
+        internal.optsConfig.tag
       }\` has configured these attributes: ${getDataAndAriaAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
@@ -185,7 +199,7 @@ export const stripDefaultsFromConfig = (
   const strippedConfig: OptsConfig = {
     ...config,
     props: Object.entries(config.props || {}).reduce((acc, [key, value]) => {
-      if (!DEFAULT_PROPS[key]) {
+      if (!DEFAULT_CONFIG.props[key]) {
         acc[key] = value;
       }
       return acc;

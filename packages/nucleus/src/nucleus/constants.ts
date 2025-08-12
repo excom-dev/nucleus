@@ -1,7 +1,7 @@
 import { camelToDash } from "../common";
 import CommonElement from "./common-element";
 import { InstructionMethods } from "./instruction-methods";
-import type { DefaultPropsConfig } from "./types";
+import type { DefaultConfig } from "./types";
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
 export const IGNORED_STR_VALUES = [false, 0, ...ALWAYS_IGNORE];
@@ -12,38 +12,40 @@ export const IGNORED_FUNC_VALUES = [null, ...IGNORED_PROP_VALUES];
 export const IGNORED_STATE_VALUES = [null, ...IGNORED_PROP_VALUES];
 export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
 
-export const DEFAULT_PROPS: DefaultPropsConfig = {
-  isMounted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  isAdopted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  wasMounted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  isMoving: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  renderRoot: {
-    type: "element",
-    notify: true,
-    attr: false,
+export const DEFAULT_CONFIG: DefaultConfig = {
+  props: {
+    isMounted: {
+      type: "boolean",
+      notify: false,
+      attr: false,
+    },
+    isAdopted: {
+      type: "boolean",
+      notify: false,
+      attr: false,
+    },
+    wasMounted: {
+      type: "boolean",
+      notify: false,
+      attr: false,
+    },
+    isMoving: {
+      type: "boolean",
+      notify: false,
+      attr: false,
+    },
+    renderRoot: {
+      type: "element",
+      notify: true,
+      attr: false,
+    },
   },
 };
 
 export const PROTECTED_PROP_NAMES = [
   // NucleusIntern static properties
   "optsConfig",
-  "builtConfig",
+  "runtimeConfig",
   "connected",
   "constructed",
   "adopted",
@@ -81,11 +83,11 @@ export const PROTECTED_PROP_NAMES = [
   "adoptedCallback",
   "disconnectedCallback",
   "attributeChangedCallback",
-  ...Object.keys(DEFAULT_PROPS),
+  ...Object.keys(DEFAULT_CONFIG.props),
   // Other
   "returns",
   // `content` is too generic to allow. Also, Quark and CSS use this name to render children.
-  "content"
+  "content",
 ];
 
 export const PROTECTED_ATTR_NAMES = [

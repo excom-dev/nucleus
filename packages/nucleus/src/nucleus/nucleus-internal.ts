@@ -17,7 +17,8 @@ import type {
   OptsConfig,
 } from "./types";
 import {
-  buildConfig,
+  buildRuntimeConfig,
+  initConfig,
   effector,
   isBuiltInElement,
   stripDefaultsFromConfig,
@@ -27,7 +28,7 @@ import {
 
 export default class NucleusInternal {
   static optsConfig: OptsConfig;
-  static builtConfig: BuiltConfig;
+  static runtimeConfig: BuiltConfig;
   static batchLinkFns: AnyFunction[];
   static batchHandlers: BatchHandlers;
 
@@ -54,13 +55,16 @@ export default class NucleusInternal {
 
   /* --- PUBLIC: STATIC ELEMENT DEFINITION --- */
   static define(
-    tag: string = this.builtConfig.tag,
-    options: ElementDefinitionOptions | undefined = this.builtConfig
+    tag: string = this.optsConfig.tag,
+    options: ElementDefinitionOptions | undefined = this.optsConfig
       .definitionOpts
   ) {
     if (!customElements.get(tag)) {
+      this.onPropSet("data", () => ({
+        emit: ["nucleus-provision"],
+      }));
+      this.runtimeConfig = buildRuntimeConfig(this.optsConfig);
       // now that all prop callbacks are registered, mutate prop configs by setting notify
-      this.addDefaultLifecycleCallbacks();
       this.setPropNotifyConfigs();
       // @ts-ignore
       this.NucleusElement.observedAttributes = this.getObservedAttrs();
@@ -71,7 +75,7 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    const superClassConfig = deepClone(stripDefaultsFromConfig(this.builtConfig));
+    const superClassConfig = deepClone(stripDefaultsFromConfig(this.optsConfig));
     return Nucleus({
       ...superClassConfig,
       ...conf,
@@ -180,7 +184,7 @@ export default class NucleusInternal {
 
   /* --- PUBLIC: STATIC HELPERS --- */
   static getPropConfig({ attr, prop }: { attr?: string; prop?: string }) {
-    return Object.values(this.builtConfig.props).find((c) =>
+    return Object.values(this.runtimeConfig.props).find((c) =>
       attr ? c.attr === attr : c.prop === prop
     );
   }
@@ -190,8 +194,7 @@ export default class NucleusInternal {
     optsConfig: OptsConfig,
     NucleusElement: typeof NucleusElementType
   ) {
-    this.optsConfig = optsConfig;
-    this.builtConfig = buildConfig(optsConfig);
+    this.optsConfig = initConfig(optsConfig);
     if (import.meta.env.DEV) {
       warnNonDashedAttrs(this);
       warnDataAndAriaAttrs(this);
@@ -201,28 +204,20 @@ export default class NucleusInternal {
     this.NucleusElement = NucleusElement;
   }
 
-  /* --- PRIVATE: STATIC HELPERS --- */
-  private static addDefaultLifecycleCallbacks() {
-    if ("data" in this.builtConfig.props) {
-      this.onPropSet("data", () => ({
-        emit: ["nucleus-provision"],
-      }));
-    }
-  }
   private static setPropNotifyConfigs() {
     const allPropNames = [
-      ...this.builtConfig.lifecycles.effect,
-      ...this.builtConfig.lifecycles.propUnset,
-      ...this.builtConfig.lifecycles.propSet,
-      ...this.builtConfig.lifecycles.propChanged,
+      ...this.runtimeConfig.lifecycles.effect,
+      ...this.runtimeConfig.lifecycles.propUnset,
+      ...this.runtimeConfig.lifecycles.propSet,
+      ...this.runtimeConfig.lifecycles.propChanged,
     ].flatMap(([names]) => names);
-    Object.values(this.builtConfig.props ?? {}).forEach((propConfig) => {
+    Object.values(this.runtimeConfig.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
       propConfig.notify = allPropNames.includes(propConfig.prop);
     });
   }
   private static getObservedAttrs() {
-    return Object.values(this.builtConfig.props ?? {})
+    return Object.values(this.runtimeConfig.props ?? {})
       .filter((propConfig) => {
         return propConfig.notify && propConfig.attr;
       })
@@ -235,7 +230,7 @@ export default class NucleusInternal {
     Object.values(LifecycleConfigs).forEach((c) => {
       if (c.key && c.isBatched) {
         const batchPrefix = c.batchPrefix || "";
-        const lifecycleEntries = this.builtConfig.lifecycles[c.key];
+        const lifecycleEntries = this.runtimeConfig.lifecycles[c.key];
         lifecycleEntries.forEach((lifecycleEntry) => {
           const [batchNames, handler] = lifecycleEntry;
           if (c.triggerFn) {
@@ -274,7 +269,7 @@ export default class NucleusInternal {
       at runtime to check for promise returned from handlers here, so
       better just to type-check it.
     */
-    this.ctr.builtConfig.lifecycles.constructed.forEach(
+    this.ctr.runtimeConfig.lifecycles.constructed.forEach(
       ([_, handler]) => {
         handler.call(this.element);
       }
@@ -304,7 +299,7 @@ export default class NucleusInternal {
       this.linkBatching();
       this.connectListeners();
     }
-    this.ctr.builtConfig.lifecycles.connected.forEach(([_, handler]) =>
+    this.ctr.runtimeConfig.lifecycles.connected.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isMounted = true;
@@ -314,22 +309,22 @@ export default class NucleusInternal {
     // Additionally, without calling `moveBefore()`, it can be simulated by manually by
     // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
     this.element.isMoving = true;
-    this.ctr.builtConfig.lifecycles.disconnected.forEach(
+    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(
       ([_, handler]) => handler.call(this.element)
     );
-    this.ctr.builtConfig.lifecycles.connected.forEach(([_, handler]) =>
+    this.ctr.runtimeConfig.lifecycles.connected.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isMoving = false;
   }
   adoptedCallback() {
-    this.ctr.builtConfig.lifecycles.adopted.forEach(([_, handler]) =>
+    this.ctr.runtimeConfig.lifecycles.adopted.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isAdopted = true;
   }
   disconnectedCallback() {
-    this.ctr.builtConfig.lifecycles.disconnected.forEach(
+    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(
       ([_, handler]) => handler.call(this.element)
     );
     this.disconnectListeners();
@@ -358,9 +353,9 @@ export default class NucleusInternal {
 
   /* --- PRIVATE: INSTANCE HELPERS --- */
   private defineProps() {
-    if (this.ctr.builtConfig.props) {
-      Object.keys(this.ctr.builtConfig.props).forEach((propName) => {
-        const propConfig = this.ctr.builtConfig.props[propName];
+    if (this.ctr.runtimeConfig.props) {
+      Object.keys(this.ctr.runtimeConfig.props).forEach((propName) => {
+        const propConfig = this.ctr.runtimeConfig.props[propName];
         // props must be set this way, since there is no way to dynamically
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
@@ -456,7 +451,7 @@ export default class NucleusInternal {
     });
   }
   private connectListeners() {
-    this.ctr.builtConfig.lifecycles.broadcast.forEach(
+    this.ctr.runtimeConfig.lifecycles.broadcast.forEach(
       ([channelNames, handler]) => {
         channelNames.forEach((channelName) => {
           CommonElement.addBroadcastListener.apply(this.element, [
@@ -467,8 +462,8 @@ export default class NucleusInternal {
       }
     );
     [
-      ...this.ctr.builtConfig.lifecycles.event,
-      ...this.ctr.builtConfig.lifecycles.eventDefault,
+      ...this.ctr.runtimeConfig.lifecycles.event,
+      ...this.ctr.runtimeConfig.lifecycles.eventDefault,
     ].forEach(([eventNames, handler]) => {
       eventNames.forEach((eventName) => {
         CommonElement.addListener.apply(this.element, [
@@ -499,13 +494,13 @@ export default class NucleusInternal {
     });
   }
   private getAllRelatedChildElements() {
-    return Object.values(this.ctr.builtConfig.props)
+    return Object.values(this.ctr.runtimeConfig.props)
       .filter((p) => p.type === "element")
       .map((p) => this.getProp(p.prop, p))
       .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }
   private setConfiguredRenderRoot() {
-    const rootConfig = this.ctr.builtConfig.renderRoot;
+    const rootConfig = this.ctr.runtimeConfig.renderRoot;
     if (rootConfig) {
       const renderRoot = rootConfig.shadow
         ? this.element.attachShadow({
