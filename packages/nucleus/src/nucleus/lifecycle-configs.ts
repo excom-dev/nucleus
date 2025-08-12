@@ -222,7 +222,7 @@ export const registerLifecycle = (
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   const opts: EffectorOptions =
     conf?.effectorOptions?.(internalConstructor, nameArg, nameArray) || {};
-  internalConstructor[lifecycleName].push([batchNames, effector(fn, opts)]);
+  internalConstructor.builtConfig.lifecycles[lifecycleName].push([batchNames, effector(fn, opts)]);
   return internalConstructor;
 };
 
@@ -237,7 +237,7 @@ export const unregisterLifecycle = (
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   // if all names match entry[0], remove the entire entry
   // if some names match entry[0], remove the matching names from entry[0]
-  internalConstructor[lifecycleName] = internalConstructor[
+  internalConstructor.builtConfig.lifecycles[lifecycleName] = internalConstructor.builtConfig.lifecycles[
     lifecycleName
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore

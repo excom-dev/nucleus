@@ -24,12 +24,12 @@ interface DefaultCustomTypes {}
 
 export const Nucleus = <
   CustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
-  CtrConfig extends OptsConfig = OptsConfig
+  _OptsConfig extends OptsConfig = OptsConfig
 >(
-  config: CtrConfig
+  optsConfig: _OptsConfig
 ) => {
   // OptsConfig
-  type Conf = typeof config;
+  type Conf = typeof optsConfig;
   // Props
   type P = Conf["props"];
   type Props = Omit<
@@ -140,7 +140,7 @@ export const Nucleus = <
     static Props: PropsWithoutEffectors;
     static PropEnum: PropEnum;
     // Actual properties
-    static config: Conf;
+    static optsConfig: Conf;
     static CustomTypes: CustomTypes;
     static extend: <
       CT extends DefaultCustomTypes = CustomTypes,
@@ -204,7 +204,7 @@ export const Nucleus = <
   // Nucleus init
   class NucleusElement extends NElement {}
   class NucleusInternal extends NInternal {}
-  NucleusInternal.setup(config, NucleusElement);
+  NucleusInternal.setup(optsConfig, NucleusElement);
 
   return NucleusInternal as unknown as NLifecycleReturn;
 };

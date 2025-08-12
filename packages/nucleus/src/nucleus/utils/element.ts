@@ -114,6 +114,22 @@ export const buildConfig = (config: OptsConfig): BuiltConfig => ({
   renderRoot: buildRenderRootConfig(config.renderRoot),
   events: config.events || {},
   broadcasts: config.broadcasts || {},
+  lifecycles: config.lifecycles || {
+    constructedCallbacks: [],
+    connectedCallbacks: [],
+    adoptedCallbacks: [],
+    disconnectedCallbacks: [],
+    promiseResolvedCallbacks: [],
+    promiseRejectedCallbacks: [],
+    promiseCancelledCallbacks: [],
+    broadcastCallbacks: [],
+    eventCallbacks: [],
+    eventDefaultCallbacks: [],
+    effectCallbacks: [],
+    propUnsetCallbacks: [],
+    propSetCallbacks: [],
+    propChangedCallbacks: [],
+  },
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {
       acc[propName] = buildPropConfig(propName, DEFAULT_PROPS[propName], true);
@@ -130,13 +146,13 @@ export const buildConfig = (config: OptsConfig): BuiltConfig => ({
 });
 
 export const warnNonDashedAttrs = (internal: NucleusInternal["internalConstructor"]) => {
-  const getNonDashedAttrs = Object.values(internal.config.props)
+  const getNonDashedAttrs = Object.values(internal.builtConfig.props)
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
-        internal.config.tag
+        internal.builtConfig.tag
       }\` has configured these non-dashed attributes: ${getNonDashedAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
@@ -145,7 +161,7 @@ export const warnNonDashedAttrs = (internal: NucleusInternal["internalConstructo
 };
 
 export const warnDataAndAriaAttrs = (internal: NucleusInternal["internalConstructor"]) => {
-  const getDataAndAriaAttrs = Object.values(internal.config.props)
+  const getDataAndAriaAttrs = Object.values(internal.builtConfig.props)
     .map((p) => p.attr)
     .filter(
       (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
@@ -154,7 +170,7 @@ export const warnDataAndAriaAttrs = (internal: NucleusInternal["internalConstruc
   if (getDataAndAriaAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
-        internal.config.tag
+        internal.builtConfig.tag
       }\` has configured these attributes: ${getDataAndAriaAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`

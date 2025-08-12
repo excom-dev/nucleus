@@ -199,6 +199,7 @@ export interface OptsConfig {
   broadcasts?: EventsConfig;
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
+  lifecycles?: Lifecycles;
 }
 export interface BuiltConfig {
   tag: string;
@@ -209,5 +210,23 @@ export interface BuiltConfig {
   reflectDefaultProps?: DefaultPropName[];
   renderRoot?: ConfigRenderRoot;
   definitionOpts?: ElementDefinitionOptions;
+  lifecycles: Lifecycles;
 }
 export type LifecycleEntries = [string[], AnyFunction, EffectorOptions][];
+
+export interface Lifecycles {
+  constructedCallbacks: LifecycleEntries;
+  connectedCallbacks: LifecycleEntries;
+  adoptedCallbacks: LifecycleEntries;
+  disconnectedCallbacks: LifecycleEntries;
+  promiseResolvedCallbacks: LifecycleEntries;
+  promiseRejectedCallbacks: LifecycleEntries;
+  promiseCancelledCallbacks: LifecycleEntries;
+  broadcastCallbacks: LifecycleEntries;
+  eventCallbacks: LifecycleEntries;
+  eventDefaultCallbacks: LifecycleEntries;
+  effectCallbacks: LifecycleEntries;
+  propUnsetCallbacks: LifecycleEntries;
+  propSetCallbacks: LifecycleEntries;
+  propChangedCallbacks: LifecycleEntries;
+}
