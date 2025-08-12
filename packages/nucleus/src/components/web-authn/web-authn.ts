@@ -12,7 +12,7 @@ export const WebAuthn = FetchElementBase.extend({
     // url to fetch verification information from, for either register or authenticate
     optionsUrl: "string",
     // "register" or "authenticate"
-    verifyMethod: "string",
+    startMethod: "string",
     // url to send verification information to, for either register or authenticate
     verifyUrl: "string",
     formElement: "element",
@@ -24,11 +24,11 @@ export const WebAuthn = FetchElementBase.extend({
   }))
   .onEvent(
     "submit",
-    ({ verifyUrl, optionsUrl, verifyMethod, formElement }, e) => {
+    ({ verifyUrl, optionsUrl, startMethod, formElement }, e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (!verifyUrl || !optionsUrl || !verifyMethod || !formElement) {
+      if (!verifyUrl || !optionsUrl || !startMethod || !formElement) {
         console.error("Missing required attributes for WebAuthn");
         return {
           emit: [
@@ -41,7 +41,7 @@ export const WebAuthn = FetchElementBase.extend({
       return {
         optionsPromise: doAuth({
           optionsUrl,
-          verifyMethod,
+          startMethod,
           formData: formToJson(formElement),
         }),
       };
@@ -113,11 +113,11 @@ export const WebAuthn = FetchElementBase.extend({
 
 async function doAuth({
   optionsUrl,
-  verifyMethod,
+  startMethod,
   formData,
 }: {
   optionsUrl: string;
-  verifyMethod: string;
+  startMethod: string;
   formData: Record<string, unknown>;
 }) {
   // 1. Call the optionsUrl endpoint to get the options
@@ -136,13 +136,13 @@ async function doAuth({
   const options = await response.json();
 
   let payload;
-  if (verifyMethod === "register") {
+  if (startMethod === "register") {
     payload = await startRegistration({ optionsJSON: options });
-  } else if (verifyMethod === "authenticate") {
+  } else if (startMethod === "authenticate") {
     payload = await startAuthentication({ optionsJSON: options });
   } else {
     throw new Error(
-      `Invalid verifyMethod: ${verifyMethod}. Must be 'register' or 'authenticate'`
+      `Invalid startMethod: ${startMethod}. Must be 'register' or 'authenticate'`
     );
   }
 
