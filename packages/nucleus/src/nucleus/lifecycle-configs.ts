@@ -175,23 +175,10 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "eventDefaultCallbacks",
     isBatched: false,
-    effectorOptions: (_, nameArg) => ({
-      // ensure all other listeners have chance to call preventDefault
+    effectorOptions: () => ({
       processAfterSyncHandlers: true,
       validateArgs: ([element, e]: [any, Event]) =>
         element === e.target && !e.defaultPrevented && [element, e],
-      // validateInstruction: ([_, event], mutation) =>
-      //   []
-      //     .concat(mutation?.emit || [])
-      //     .concat(mutation?.emits?.flatMap(([type]) => type) || [])
-      //     .every((type) => {
-      //       if (event.type === type) {
-      //         throw new NucleusError(
-      //           `Cannot emit event "${type}" in its own onEventDefault handler.`
-      //         );
-      //       }
-      //       return true;
-      //     }),
     }),
   },
   {
