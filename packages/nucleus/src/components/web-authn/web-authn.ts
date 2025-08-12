@@ -12,7 +12,7 @@ export const WebAuthn = FetchElementBase.extend({
     // url to fetch verification information from, for either register or authenticate
     optionsUrl: "string",
     // "register" or "authenticate"
-    verifyAction: "string",
+    verifyMethod: "string",
     // url to send verification information to, for either register or authenticate
     verifyUrl: "string",
     formElement: "element",
@@ -24,11 +24,11 @@ export const WebAuthn = FetchElementBase.extend({
   }))
   .onEvent(
     "submit",
-    ({ verifyUrl, optionsUrl, verifyAction, formElement }, e) => {
+    ({ verifyUrl, optionsUrl, verifyMethod, formElement }, e) => {
       e.preventDefault();
       e.stopPropagation();
 
-      if (!verifyUrl || !optionsUrl || !verifyAction || !formElement) {
+      if (!verifyUrl || !optionsUrl || !verifyMethod || !formElement) {
         console.error("Missing required attributes for WebAuthn");
         return {
           emit: [
@@ -41,7 +41,7 @@ export const WebAuthn = FetchElementBase.extend({
       return {
         optionsPromise: doAuth({
           optionsUrl,
-          verifyAction,
+          verifyMethod,
           formData: formToJson(formElement),
         }),
       };
@@ -113,11 +113,11 @@ export const WebAuthn = FetchElementBase.extend({
 
 async function doAuth({
   optionsUrl,
-  verifyAction,
+  verifyMethod,
   formData,
 }: {
   optionsUrl: string;
-  verifyAction: string;
+  verifyMethod: string;
   formData: Record<string, unknown>;
 }) {
   // 1. Call the optionsUrl endpoint to get the options
@@ -136,13 +136,13 @@ async function doAuth({
   const options = await response.json();
 
   let payload;
-  if (verifyAction === "register") {
+  if (verifyMethod === "register") {
     payload = await startRegistration({ optionsJSON: options });
-  } else if (verifyAction === "authenticate") {
+  } else if (verifyMethod === "authenticate") {
     payload = await startAuthentication({ optionsJSON: options });
   } else {
     throw new Error(
-      `Invalid verifyAction: ${verifyAction}. Must be 'register' or 'authenticate'`
+      `Invalid verifyMethod: ${verifyMethod}. Must be 'register' or 'authenticate'`
     );
   }
 
