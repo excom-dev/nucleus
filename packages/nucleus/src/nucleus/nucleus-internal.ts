@@ -94,22 +94,22 @@ export default class NucleusInternal {
     });
   }
   static onConstructed(fn) {
-    return registerLifecycle(this, "constructedCallbacks", [], fn);
+    return registerLifecycle(this, "constructed", [], fn);
   }
   static offConstructed(fn) {
-    return unregisterLifecycle(this, "constructedCallbacks", [], fn);
+    return unregisterLifecycle(this, "constructed", [], fn);
   }
   static onConnected(fn) {
-    return registerLifecycle(this, "connectedCallbacks", [], fn);
+    return registerLifecycle(this, "connected", [], fn);
   }
   static offConnected(fn) {
-    return unregisterLifecycle(this, "connectedCallbacks", [], fn);
+    return unregisterLifecycle(this, "connected", [], fn);
   }
   static onAdopted(fn) {
-    return registerLifecycle(this, "adoptedCallbacks", [], fn);
+    return registerLifecycle(this, "adopted", [], fn);
   }
   static offAdopted(fn) {
-    return unregisterLifecycle(this, "adoptedCallbacks", [], fn);
+    return unregisterLifecycle(this, "adopted", [], fn);
   }
   static onEffect(names, fn) {
     return registerLifecycle(this, "effectCallbacks", names, fn);
@@ -118,16 +118,16 @@ export default class NucleusInternal {
     return unregisterLifecycle(this, "effectCallbacks", names, fn);
   }
   static onPropUnset(names, fn) {
-    return registerLifecycle(this, "propUnsetCallbacks", names, fn);
+    return registerLifecycle(this, "propUnset", names, fn);
   }
   static offPropUnset(names, fn) {
-    return unregisterLifecycle(this, "propUnsetCallbacks", names, fn);
+    return unregisterLifecycle(this, "propUnset", names, fn);
   }
   static onPropSet(names, fn) {
-    return registerLifecycle(this, "propSetCallbacks", names, fn);
+    return registerLifecycle(this, "propSet", names, fn);
   }
   static offPropSet(names, fn) {
-    return unregisterLifecycle(this, "propSetCallbacks", names, fn);
+    return unregisterLifecycle(this, "propSet", names, fn);
   }
   static onPropChanged(names, fn) {
     return registerLifecycle(this, "propChangedCallbacks", names, fn);
@@ -136,46 +136,46 @@ export default class NucleusInternal {
     return unregisterLifecycle(this, "propChangedCallbacks", names, fn);
   }
   static onPromiseResolved(names, fn) {
-    return registerLifecycle(this, "promiseResolvedCallbacks", names, fn);
+    return registerLifecycle(this, "promiseResolved", names, fn);
   }
   static offPromiseResolved(names, fn) {
-    return unregisterLifecycle(this, "promiseResolvedCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseResolved", names, fn);
   }
   static onPromiseRejected(names, fn) {
-    return registerLifecycle(this, "promiseRejectedCallbacks", names, fn);
+    return registerLifecycle(this, "promiseRejected", names, fn);
   }
   static offPromiseRejected(names, fn) {
-    return unregisterLifecycle(this, "promiseRejectedCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseRejected", names, fn);
   }
   static onPromiseCancelled(names, fn) {
-    return registerLifecycle(this, "promiseCancelledCallbacks", names, fn);
+    return registerLifecycle(this, "promiseCancelled", names, fn);
   }
   static offPromiseCancelled(names, fn) {
-    return unregisterLifecycle(this, "promiseCancelledCallbacks", names, fn);
+    return unregisterLifecycle(this, "promiseCancelled", names, fn);
   }
   static onBroadcast(names, fn) {
-    return registerLifecycle(this, "broadcastCallbacks", names, fn);
+    return registerLifecycle(this, "broadcast", names, fn);
   }
   static offBroadcast(names, fn) {
-    return unregisterLifecycle(this, "broadcastCallbacks", names, fn);
+    return unregisterLifecycle(this, "broadcast", names, fn);
   }
   static onEvent(names, fn) {
-    return registerLifecycle(this, "eventCallbacks", names, fn);
+    return registerLifecycle(this, "event", names, fn);
   }
   static offEvent(names, fn) {
-    return unregisterLifecycle(this, "eventCallbacks", names, fn);
+    return unregisterLifecycle(this, "event", names, fn);
   }
   static onEventDefault(names, fn) {
-    return registerLifecycle(this, "eventDefaultCallbacks", names, fn);
+    return registerLifecycle(this, "eventDefault", names, fn);
   }
   static offEventDefault(names, fn) {
-    return unregisterLifecycle(this, "eventDefaultCallbacks", names, fn);
+    return unregisterLifecycle(this, "eventDefault", names, fn);
   }
   static onDisconnected(fn) {
-    return registerLifecycle(this, "disconnectedCallbacks", [], fn);
+    return registerLifecycle(this, "disconnected", [], fn);
   }
   static offDisconnected(fn) {
-    return unregisterLifecycle(this, "disconnectedCallbacks", [], fn);
+    return unregisterLifecycle(this, "disconnected", [], fn);
   }
 
   /* --- PUBLIC: STATIC HELPERS --- */
@@ -212,8 +212,8 @@ export default class NucleusInternal {
   private static setPropNotifyConfigs() {
     const allPropNames = [
       ...this.builtConfig.lifecycles.effectCallbacks,
-      ...this.builtConfig.lifecycles.propUnsetCallbacks,
-      ...this.builtConfig.lifecycles.propSetCallbacks,
+      ...this.builtConfig.lifecycles.propUnset,
+      ...this.builtConfig.lifecycles.propSet,
       ...this.builtConfig.lifecycles.propChangedCallbacks,
     ].flatMap(([names]) => names);
     Object.values(this.builtConfig.props ?? {}).forEach((propConfig) => {
@@ -274,7 +274,7 @@ export default class NucleusInternal {
       at runtime to check for promise returned from handlers here, so
       better just to type-check it.
     */
-    this.ctr.builtConfig.lifecycles.constructedCallbacks.forEach(
+    this.ctr.builtConfig.lifecycles.constructed.forEach(
       ([_, handler]) => {
         handler.call(this.element);
       }
@@ -304,7 +304,7 @@ export default class NucleusInternal {
       this.linkBatching();
       this.connectListeners();
     }
-    this.ctr.builtConfig.lifecycles.connectedCallbacks.forEach(([_, handler]) =>
+    this.ctr.builtConfig.lifecycles.connected.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isMounted = true;
@@ -314,22 +314,22 @@ export default class NucleusInternal {
     // Additionally, without calling `moveBefore()`, it can be simulated by manually by
     // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
     this.element.isMoving = true;
-    this.ctr.builtConfig.lifecycles.disconnectedCallbacks.forEach(
+    this.ctr.builtConfig.lifecycles.disconnected.forEach(
       ([_, handler]) => handler.call(this.element)
     );
-    this.ctr.builtConfig.lifecycles.connectedCallbacks.forEach(([_, handler]) =>
+    this.ctr.builtConfig.lifecycles.connected.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isMoving = false;
   }
   adoptedCallback() {
-    this.ctr.builtConfig.lifecycles.adoptedCallbacks.forEach(([_, handler]) =>
+    this.ctr.builtConfig.lifecycles.adopted.forEach(([_, handler]) =>
       handler.call(this.element)
     );
     this.element.isAdopted = true;
   }
   disconnectedCallback() {
-    this.ctr.builtConfig.lifecycles.disconnectedCallbacks.forEach(
+    this.ctr.builtConfig.lifecycles.disconnected.forEach(
       ([_, handler]) => handler.call(this.element)
     );
     this.disconnectListeners();
@@ -456,7 +456,7 @@ export default class NucleusInternal {
     });
   }
   private connectListeners() {
-    this.ctr.builtConfig.lifecycles.broadcastCallbacks.forEach(
+    this.ctr.builtConfig.lifecycles.broadcast.forEach(
       ([channelNames, handler]) => {
         channelNames.forEach((channelName) => {
           CommonElement.addBroadcastListener.apply(this.element, [
@@ -467,8 +467,8 @@ export default class NucleusInternal {
       }
     );
     [
-      ...this.ctr.builtConfig.lifecycles.eventCallbacks,
-      ...this.ctr.builtConfig.lifecycles.eventDefaultCallbacks,
+      ...this.ctr.builtConfig.lifecycles.event,
+      ...this.ctr.builtConfig.lifecycles.eventDefault,
     ].forEach(([eventNames, handler]) => {
       eventNames.forEach((eventName) => {
         CommonElement.addListener.apply(this.element, [

@@ -30,15 +30,15 @@ interface TLifecycleConfig {
 // For example, .onConnected() should be processed before .onPropSet("isMounted"),
 export const LifecycleConfigs: TLifecycleConfig[] = [
   {
-    key: "constructedCallbacks",
+    key: "constructed",
     isBatched: true,
   },
   {
-    key: "connectedCallbacks",
+    key: "connected",
     isBatched: true,
   },
   {
-    key: "adoptedCallbacks",
+    key: "adopted",
     isBatched: true,
   },
   {
@@ -46,7 +46,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
   },
   {
-    key: "propUnsetCallbacks",
+    key: "propUnset",
     isBatched: true,
     effectorOptions: (ctr, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
@@ -77,7 +77,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "propSetCallbacks",
+    key: "propSet",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (ctr, _, nameArray) => ({
@@ -135,7 +135,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "promiseResolvedCallbacks",
+    key: "promiseResolved",
     isBatched: true,
     batchPrefix: "promise:resolved:",
     triggerFn: linkPromiseToBatch("onResolved"),
@@ -144,7 +144,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "promiseRejectedCallbacks",
+    key: "promiseRejected",
     isBatched: true,
     batchPrefix: "promise:rejected:",
     triggerFn: linkPromiseToBatch("onRejected"),
@@ -153,7 +153,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "promiseCancelledCallbacks",
+    key: "promiseCancelled",
     isBatched: true,
     batchPrefix: "promise:cancelled:",
     triggerFn: linkPromiseToBatch("onCancelled"),
@@ -162,15 +162,15 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "broadcastCallbacks",
+    key: "broadcast",
     isBatched: false,
   },
   {
-    key: "eventCallbacks",
+    key: "event",
     isBatched: false,
   },
   {
-    key: "eventDefaultCallbacks",
+    key: "eventDefault",
     isBatched: false,
     effectorOptions: () => ({
       processAfterSyncHandlers: true,
@@ -179,7 +179,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "disconnectedCallbacks",
+    key: "disconnected",
     isBatched: true,
   },
 ];

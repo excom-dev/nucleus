@@ -215,18 +215,18 @@ export interface BuiltConfig {
 export type LifecycleEntries = [string[], AnyFunction, EffectorOptions][];
 
 export interface Lifecycles {
-  constructedCallbacks: LifecycleEntries;
-  connectedCallbacks: LifecycleEntries;
-  adoptedCallbacks: LifecycleEntries;
-  disconnectedCallbacks: LifecycleEntries;
-  promiseResolvedCallbacks: LifecycleEntries;
-  promiseRejectedCallbacks: LifecycleEntries;
-  promiseCancelledCallbacks: LifecycleEntries;
-  broadcastCallbacks: LifecycleEntries;
-  eventCallbacks: LifecycleEntries;
-  eventDefaultCallbacks: LifecycleEntries;
+  constructed: LifecycleEntries;
+  connected: LifecycleEntries;
+  adopted: LifecycleEntries;
+  disconnected: LifecycleEntries;
+  promiseResolved: LifecycleEntries;
+  promiseRejected: LifecycleEntries;
+  promiseCancelled: LifecycleEntries;
+  broadcast: LifecycleEntries;
+  event: LifecycleEntries;
+  eventDefault: LifecycleEntries;
   effectCallbacks: LifecycleEntries;
-  propUnsetCallbacks: LifecycleEntries;
-  propSetCallbacks: LifecycleEntries;
+  propUnset: LifecycleEntries;
+  propSet: LifecycleEntries;
   propChangedCallbacks: LifecycleEntries;
 }

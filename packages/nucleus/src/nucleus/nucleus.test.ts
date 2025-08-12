@@ -115,7 +115,7 @@ describe("Nucleus: test-element", () => {
   it("calls correct string prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
+    const { propChangedCallbacks, propSet, propUnset } =
       testElement._n_.ctr;
 
     // test setting
@@ -123,8 +123,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
     // with empty value
@@ -132,8 +132,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       2
     );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
     // test unsetting
@@ -141,8 +141,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       2
     );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myString[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
   });
@@ -150,7 +150,7 @@ describe("Nucleus: test-element", () => {
   it("calls correct boolean prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
+    const { propChangedCallbacks, propSet, propUnset } =
       testElement._n_.ctr;
 
     // test setting
@@ -158,8 +158,8 @@ describe("Nucleus: test-element", () => {
     expect(
       propChangedCallbacks.myBoolean[0]._effectorSrc
     ).toHaveBeenCalledTimes(1);
-    expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
     // with empty value
@@ -167,8 +167,8 @@ describe("Nucleus: test-element", () => {
     expect(
       propChangedCallbacks.myBoolean[0]._effectorSrc
     ).toHaveBeenCalledTimes(2);
-    expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
   });
@@ -176,7 +176,7 @@ describe("Nucleus: test-element", () => {
   it("calls correct number prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
+    const { propChangedCallbacks, propSet, propUnset } =
       testElement._n_.ctr;
 
     // test setting
@@ -184,8 +184,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
     // with other truthy value
@@ -193,8 +193,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       2
     );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propUnset.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
     // test unsetting
@@ -202,8 +202,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       3
     );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propUnset.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
   });
@@ -211,7 +211,7 @@ describe("Nucleus: test-element", () => {
   it("calls correct tokens prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
+    const { propChangedCallbacks, propSet, propUnset } =
       testElement._n_.ctr;
 
     // test setting
@@ -219,8 +219,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
       1
     );
-    expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
     // test empty
@@ -228,8 +228,8 @@ describe("Nucleus: test-element", () => {
     expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
       2
     );
-    expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
+    expect(propSet.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
+    expect(propUnset.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
       0
     );
   });
@@ -242,7 +242,7 @@ describe("Nucleus: test-element", () => {
     }));
     const p = createElement("p");
     const testElement = createElement("test-element", {}, [p]);
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
+    const { propChangedCallbacks, propSet, propUnset } =
       testElement._n_.ctr;
 
     expect(testElement.pTag).toBe(null);
@@ -253,13 +253,13 @@ describe("Nucleus: test-element", () => {
 
     // test setting
     expect(propChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propSet.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.pTag[0]._effectorSrc).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.pTag = null;
     expect(propChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propSet.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propUnset.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
   });
 
   afterAll(() => {

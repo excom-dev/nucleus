@@ -182,19 +182,19 @@ export const Nucleus = <
       [CustomElement, NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static connectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.connectedCallbacks;
-    static constructedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.constructedCallbacks;
-    static adoptedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.adoptedCallbacks;
-    static disconnectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.disconnectedCallbacks;
-    static propSetCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propSetCallbacks;
-    static propUnsetCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propUnsetCallbacks;
+    static connected: typeof NucleusInternal.builtConfig.lifecycles.connected;
+    static constructed: typeof NucleusInternal.builtConfig.lifecycles.constructed;
+    static adopted: typeof NucleusInternal.builtConfig.lifecycles.adopted;
+    static disconnected: typeof NucleusInternal.builtConfig.lifecycles.disconnected;
+    static propSet: typeof NucleusInternal.builtConfig.lifecycles.propSet;
+    static propUnset: typeof NucleusInternal.builtConfig.lifecycles.propUnset;
     static propChangedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propChangedCallbacks;
-    static promiseResolvedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseResolvedCallbacks;
-    static promiseRejectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseRejectedCallbacks;
-    static promiseCancelledCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseCancelledCallbacks;
-    static broadcastCallbacks: typeof NucleusInternal.builtConfig.lifecycles.broadcastCallbacks;
-    static eventCallbacks: typeof NucleusInternal.builtConfig.lifecycles.eventCallbacks;
-    static eventDefaultCallbacks: typeof NucleusInternal.builtConfig.lifecycles.eventDefaultCallbacks;
+    static promiseResolved: typeof NucleusInternal.builtConfig.lifecycles.promiseResolved;
+    static promiseRejected: typeof NucleusInternal.builtConfig.lifecycles.promiseRejected;
+    static promiseCancelled: typeof NucleusInternal.builtConfig.lifecycles.promiseCancelled;
+    static broadcast: typeof NucleusInternal.builtConfig.lifecycles.broadcast;
+    static event: typeof NucleusInternal.builtConfig.lifecycles.event;
+    static eventDefault: typeof NucleusInternal.builtConfig.lifecycles.eventDefault;
     static define: typeof NInternal.define;
     static getPropConfig: (
       name: string
