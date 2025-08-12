@@ -116,7 +116,7 @@ describe("Nucleus: test-element", () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.internalConstructor;
+      testElement._n_.ctr;
 
     // test setting
     testElement.myString = "foo";
@@ -151,7 +151,7 @@ describe("Nucleus: test-element", () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.internalConstructor;
+      testElement._n_.ctr;
 
     // test setting
     testElement.myBoolean = true;
@@ -177,7 +177,7 @@ describe("Nucleus: test-element", () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.internalConstructor;
+      testElement._n_.ctr;
 
     // test setting
     testElement.myNumber = 1;
@@ -212,7 +212,7 @@ describe("Nucleus: test-element", () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.internalConstructor;
+      testElement._n_.ctr;
 
     // test setting
     testElement.myTokens = ["foo", "bar"];
@@ -243,7 +243,7 @@ describe("Nucleus: test-element", () => {
     const p = createElement("p");
     const testElement = createElement("test-element", {}, [p]);
     const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.internalConstructor;
+      testElement._n_.ctr;
 
     expect(testElement.pTag).toBe(null);
     await waitForNucleusQueue(testElement, "pTag", () => {
@@ -298,12 +298,12 @@ describe("Nucleus", () => {
     // myString handler should not have fired before connection
     testElement.myString = "asdf";
     expect(
-      testElement._n_.internalConstructor.propChangedCallbacks.myString[0]._effectorSrc
+      testElement._n_.ctr.propChangedCallbacks.myString[0]._effectorSrc
     ).toHaveBeenCalledTimes(0);
     // myNumber handler should have fired before connection
     testElement.myNumber = 42;
     expect(
-      testElement._n_.internalConstructor.propChangedCallbacks.myNumber[0]._effectorSrc
+      testElement._n_.ctr.propChangedCallbacks.myNumber[0]._effectorSrc
     ).toHaveBeenCalledTimes(1);
 
     // connect element

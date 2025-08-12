@@ -1,23 +1,23 @@
 import NElement from "./nucleus-element";
 import NInternal from "./nucleus-internal";
 import type {
-  OptsConfig,
+  AnyFunction,
+  BaseNative,
+  BaseState,
+  BuiltPropConfig,
+  ChildPartialState,
+  CommonElementListenerSignatures,
+  DefaultProps,
+  Effector,
   GuaranteedField,
+  IgnoredStateValues,
+  NEvent,
   NullField,
-  PickRenderRootTag,
+  OptsConfig,
   OptsPropConfig,
+  PickRenderRootTag,
   PropTypeKey,
   PropTypeMap,
-  Effector,
-  NEvent,
-  IgnoredStateValues,
-  BaseState,
-  CommonElementListenerSignatures,
-  ChildPartialState,
-  BaseNative,
-  DefaultProps,
-  AnyFunction,
-  BuiltPropConfig,
 } from "./types";
 
 interface DefaultCustomTypes {}
@@ -182,19 +182,19 @@ export const Nucleus = <
       [CustomElement, NEvent<unknown, CustomElement, CustomEvent>]
     >;
     static offEventDefault: OffListener;
-    static connectedCallbacks: typeof NucleusInternal.connectedCallbacks;
-    static constructedCallbacks: typeof NucleusInternal.constructedCallbacks;
-    static adoptedCallbacks: typeof NucleusInternal.adoptedCallbacks;
-    static disconnectedCallbacks: typeof NucleusInternal.disconnectedCallbacks;
-    static propSetCallbacks: typeof NucleusInternal.propSetCallbacks;
-    static propUnsetCallbacks: typeof NucleusInternal.propUnsetCallbacks;
-    static propChangedCallbacks: typeof NucleusInternal.propChangedCallbacks;
-    static promiseResolvedCallbacks: typeof NucleusInternal.promiseResolvedCallbacks;
-    static promiseRejectedCallbacks: typeof NucleusInternal.promiseRejectedCallbacks;
-    static promiseCancelledCallbacks: typeof NucleusInternal.promiseCancelledCallbacks;
-    static broadcastCallbacks: typeof NucleusInternal.broadcastCallbacks;
-    static eventCallbacks: typeof NucleusInternal.eventCallbacks;
-    static eventDefaultCallbacks: typeof NucleusInternal.eventDefaultCallbacks;
+    static connectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.connectedCallbacks;
+    static constructedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.constructedCallbacks;
+    static adoptedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.adoptedCallbacks;
+    static disconnectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.disconnectedCallbacks;
+    static propSetCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propSetCallbacks;
+    static propUnsetCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propUnsetCallbacks;
+    static propChangedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propChangedCallbacks;
+    static promiseResolvedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseResolvedCallbacks;
+    static promiseRejectedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseRejectedCallbacks;
+    static promiseCancelledCallbacks: typeof NucleusInternal.builtConfig.lifecycles.promiseCancelledCallbacks;
+    static broadcastCallbacks: typeof NucleusInternal.builtConfig.lifecycles.broadcastCallbacks;
+    static eventCallbacks: typeof NucleusInternal.builtConfig.lifecycles.eventCallbacks;
+    static eventDefaultCallbacks: typeof NucleusInternal.builtConfig.lifecycles.eventDefaultCallbacks;
     static define: typeof NInternal.define;
     static getPropConfig: (
       name: string

@@ -19,7 +19,7 @@ interface TLifecycleConfig {
   batchNames?: (names: string[]) => string[];
   batchExecFn?: ExecHandlerFn;
   effectorOptions?: (
-    internalConstructor: typeof NucleusInternal,
+    ctr: typeof NucleusInternal,
     nameArg: string | string[],
     nameArray: string[]
   ) => EffectorOptions;
@@ -48,14 +48,14 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propUnsetCallbacks",
     isBatched: true,
-    effectorOptions: (internalConstructor, _, nameArray) => ({
+    effectorOptions: (ctr, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
             !propIsTruthy(
               element[name],
-              internalConstructor.getPropConfig({ prop: name })!.type
+              ctr.getPropConfig({ prop: name })!.type
             )
         ) && [element, previous],
       validateInstruction: (_, mutation) =>
@@ -65,7 +65,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             !mutation[name] &&
             !isChildPartialState(
               mutation[name],
-              internalConstructor.getPropConfig({ prop: name })!
+              ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -80,16 +80,13 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "propSetCallbacks",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (internalConstructor, _, nameArray) => ({
+    effectorOptions: (ctr, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            propIsTruthy(
-              element[name],
-              internalConstructor.getPropConfig({ prop: name })!.type
-            )
+            propIsTruthy(element[name], ctr.getPropConfig({ prop: name })!.type)
         ) && [element, previous],
       validateInstruction: (_, mutation) =>
         nameArray.every((name) => {
@@ -98,7 +95,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             mutation[name] &&
             !isChildPartialState(
               mutation[name],
-              internalConstructor.getPropConfig({ prop: name })!
+              ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -113,7 +110,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "propChangedCallbacks",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (internalConstructor, _, nameArray) => ({
+    effectorOptions: (ctr, _, nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
@@ -126,7 +123,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             name in mutation &&
             !isChildPartialState(
               mutation[name],
-              internalConstructor.getPropConfig({ prop: name })!
+              ctr.getPropConfig({ prop: name })!
             )
           ) {
             throw new NucleusError(
@@ -212,7 +209,7 @@ function validatePromiseArgs(batchPrefix: string) {
 }
 
 export const registerLifecycle = (
-  internalConstructor: typeof NucleusInternal,
+  ctr: typeof NucleusInternal,
   lifecycleName: TLifecycleConfig["key"],
   nameArg: string | string[],
   fn: AnyFunction
@@ -221,13 +218,16 @@ export const registerLifecycle = (
   const nameArray = toArray(nameArg);
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   const opts: EffectorOptions =
-    conf?.effectorOptions?.(internalConstructor, nameArg, nameArray) || {};
-  internalConstructor.builtConfig.lifecycles[lifecycleName].push([batchNames, effector(fn, opts)]);
-  return internalConstructor;
+    conf?.effectorOptions?.(ctr, nameArg, nameArray) || {};
+  ctr.builtConfig.lifecycles[lifecycleName].push([
+    batchNames,
+    effector(fn, opts),
+  ]);
+  return ctr;
 };
 
 export const unregisterLifecycle = (
-  internalConstructor: typeof NucleusInternal,
+  ctr: typeof NucleusInternal,
   lifecycleName: TLifecycleConfig["key"],
   nameArg: string | string[],
   fn: AnyFunction
@@ -237,7 +237,7 @@ export const unregisterLifecycle = (
   const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
   // if all names match entry[0], remove the entire entry
   // if some names match entry[0], remove the matching names from entry[0]
-  internalConstructor.builtConfig.lifecycles[lifecycleName] = internalConstructor.builtConfig.lifecycles[
+  ctr.builtConfig.lifecycles[lifecycleName] = ctr.builtConfig.lifecycles[
     lifecycleName
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore
@@ -249,5 +249,5 @@ export const unregisterLifecycle = (
     }
     return true;
   });
-  return internalConstructor;
+  return ctr;
 };

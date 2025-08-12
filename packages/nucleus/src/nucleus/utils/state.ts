@@ -138,9 +138,7 @@ export const processInstruction = <El extends NucleusElement>(
   let returnValue;
   if (isPojo(_instruction)) {
     const instruction = _instruction as Obj;
-    const nInternalInstance = element?._n_?.internalConstructor
-      ? element._n_
-      : undefined;
+    const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
 
     devUtils?.logInstruction(element, instruction, opts);
 
@@ -204,7 +202,7 @@ export const processInstruction = <El extends NucleusElement>(
         }
         const propType = tc(
           () =>
-            nInternalInstance?.internalConstructor?.getPropConfig?.({
+            nInternalInstance?.ctr?.getPropConfig?.({
               prop: key,
             })?.type
         );

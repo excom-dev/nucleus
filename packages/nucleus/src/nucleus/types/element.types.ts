@@ -6,7 +6,7 @@ export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
   _n_: {
     element: NativeNElement;
-    internalConstructor?: typeof NucleusInternal;
+    ctr?: typeof NucleusInternal;
     debug: NucleusInternal["debug"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
