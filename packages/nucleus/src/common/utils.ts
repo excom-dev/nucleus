@@ -116,3 +116,13 @@ export const isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
 
 export const unique = <T>(arr: T[]): T[] =>
   arr.filter((v, i, a) => a.indexOf(v) === i);
+
+export const deepClone = <T>(obj: T): T => {
+  if (typeof obj !== "object" || obj === null) {
+    return obj;
+  }
+  if (Array.isArray(obj)) {
+    return obj.map(deepClone) as T;
+  }
+  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, deepClone(value)])) as T;
+};

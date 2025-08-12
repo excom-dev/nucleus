@@ -125,10 +125,10 @@ export const buildConfig = (config: OptsConfig): BuiltConfig => ({
     broadcast: [],
     event: [],
     eventDefault: [],
-    effectCallbacks: [],
+    effect: [],
     propUnset: [],
     propSet: [],
-    propChangedCallbacks: [],
+    propChanged: [],
   },
   props: {
     ...Object.keys(DEFAULT_PROPS).reduce((acc, propName) => {

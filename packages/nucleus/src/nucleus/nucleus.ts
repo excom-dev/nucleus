@@ -188,7 +188,7 @@ export const Nucleus = <
     static disconnected: typeof NucleusInternal.builtConfig.lifecycles.disconnected;
     static propSet: typeof NucleusInternal.builtConfig.lifecycles.propSet;
     static propUnset: typeof NucleusInternal.builtConfig.lifecycles.propUnset;
-    static propChangedCallbacks: typeof NucleusInternal.builtConfig.lifecycles.propChangedCallbacks;
+    static propChanged: typeof NucleusInternal.builtConfig.lifecycles.propChanged;
     static promiseResolved: typeof NucleusInternal.builtConfig.lifecycles.promiseResolved;
     static promiseRejected: typeof NucleusInternal.builtConfig.lifecycles.promiseRejected;
     static promiseCancelled: typeof NucleusInternal.builtConfig.lifecycles.promiseCancelled;

@@ -42,7 +42,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
   },
   {
-    key: "effectCallbacks",
+    key: "effect",
     isBatched: true,
   },
   {
@@ -107,7 +107,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "propChangedCallbacks",
+    key: "propChanged",
     isBatched: true,
     batchNames: (names) => [...names, "isMounted"],
     effectorOptions: (ctr, _, nameArray) => ({

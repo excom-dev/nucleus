@@ -225,8 +225,8 @@ export interface Lifecycles {
   broadcast: LifecycleEntries;
   event: LifecycleEntries;
   eventDefault: LifecycleEntries;
-  effectCallbacks: LifecycleEntries;
+  effect: LifecycleEntries;
   propUnset: LifecycleEntries;
   propSet: LifecycleEntries;
-  propChangedCallbacks: LifecycleEntries;
+  propChanged: LifecycleEntries;
 }

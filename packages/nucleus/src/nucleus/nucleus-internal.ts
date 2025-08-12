@@ -1,4 +1,4 @@
-import { attrToProp, createElement, setAttrFromValue } from "../common";
+import { attrToProp, createElement, deepClone, setAttrFromValue } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
@@ -71,7 +71,7 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    const superClassConfig = stripDefaultsFromConfig(this.builtConfig);
+    const superClassConfig = deepClone(stripDefaultsFromConfig(this.builtConfig));
     return Nucleus({
       ...superClassConfig,
       ...conf,
@@ -112,10 +112,10 @@ export default class NucleusInternal {
     return unregisterLifecycle(this, "adopted", [], fn);
   }
   static onEffect(names, fn) {
-    return registerLifecycle(this, "effectCallbacks", names, fn);
+    return registerLifecycle(this, "effect", names, fn);
   }
   static offEffect(names, fn) {
-    return unregisterLifecycle(this, "effectCallbacks", names, fn);
+    return unregisterLifecycle(this, "effect", names, fn);
   }
   static onPropUnset(names, fn) {
     return registerLifecycle(this, "propUnset", names, fn);
@@ -130,10 +130,10 @@ export default class NucleusInternal {
     return unregisterLifecycle(this, "propSet", names, fn);
   }
   static onPropChanged(names, fn) {
-    return registerLifecycle(this, "propChangedCallbacks", names, fn);
+    return registerLifecycle(this, "propChanged", names, fn);
   }
   static offPropChanged(names, fn) {
-    return unregisterLifecycle(this, "propChangedCallbacks", names, fn);
+    return unregisterLifecycle(this, "propChanged", names, fn);
   }
   static onPromiseResolved(names, fn) {
     return registerLifecycle(this, "promiseResolved", names, fn);
@@ -211,10 +211,10 @@ export default class NucleusInternal {
   }
   private static setPropNotifyConfigs() {
     const allPropNames = [
-      ...this.builtConfig.lifecycles.effectCallbacks,
+      ...this.builtConfig.lifecycles.effect,
       ...this.builtConfig.lifecycles.propUnset,
       ...this.builtConfig.lifecycles.propSet,
-      ...this.builtConfig.lifecycles.propChangedCallbacks,
+      ...this.builtConfig.lifecycles.propChanged,
     ].flatMap(([names]) => names);
     Object.values(this.builtConfig.props ?? {}).forEach((propConfig) => {
       // do not observe attr if no prop callbacks are registered for it
