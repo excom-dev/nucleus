@@ -60,12 +60,7 @@ export default class NucleusInternal {
       .definitionOpts
   ) {
     if (!customElements.get(tag)) {
-      this.onPropSet("data", () => ({
-        emit: ["nucleus-provision"],
-      }));
       this.runtimeConfig = buildRuntimeConfig(this.optsConfig);
-      // now that all prop callbacks are registered, mutate prop configs by setting notify
-      this.setPropNotifyConfigs();
       // @ts-ignore
       this.NucleusElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
@@ -202,19 +197,6 @@ export default class NucleusInternal {
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
-  }
-
-  private static setPropNotifyConfigs() {
-    const allPropNames = [
-      ...this.runtimeConfig.lifecycles.effect,
-      ...this.runtimeConfig.lifecycles.propUnset,
-      ...this.runtimeConfig.lifecycles.propSet,
-      ...this.runtimeConfig.lifecycles.propChanged,
-    ].flatMap(([names]) => names);
-    Object.values(this.runtimeConfig.props ?? {}).forEach((propConfig) => {
-      // do not observe attr if no prop callbacks are registered for it
-      propConfig.notify = allPropNames.includes(propConfig.prop);
-    });
   }
   private static getObservedAttrs() {
     return Object.values(this.runtimeConfig.props ?? {})

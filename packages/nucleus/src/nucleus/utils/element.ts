@@ -14,6 +14,9 @@ import type {
   OptsPropConfig,
   PropTypeKey,
 } from "../types";
+import { effector } from "./state";
+import { LifecycleConfigMap } from "../lifecycle-configs";
+import { unique } from "../../common/utils";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -137,25 +140,54 @@ export const initConfig = (optsConfig: OptsConfig): BuiltConfig => ({
 });
 
 export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
-  const builtConfig = initConfig(optsConfig);
+  const allPropNames = [
+    ...(optsConfig.lifecycles?.effect || []),
+    ...(optsConfig.lifecycles?.propUnset || []),
+    ...(optsConfig.lifecycles?.propSet || []),
+    ...(optsConfig.lifecycles?.propChanged || []),
+  ].flatMap(([names]) => names);
   return {
-    ...builtConfig,
-    props: {
-      ...builtConfig.props,
-      ...Object.keys(DEFAULT_CONFIG.props).reduce((acc, propName) => {
-        acc[propName] = initPropConfig(
-          propName,
-          DEFAULT_CONFIG.props[propName],
-          true
-        );
-        if (
-          optsConfig.reflectDefaultProps?.includes(propName as DefaultPropName)
-        ) {
-          acc[propName].attr = camelToDash(propName);
-        }
-        return acc;
-      }, {}),
-    },
+    ...optsConfig,
+    props: Object.fromEntries(
+      Object.entries({
+        ...optsConfig.props,
+        ...Object.keys(DEFAULT_CONFIG.props).reduce((acc, propName) => {
+          acc[propName] = initPropConfig(
+            propName,
+            DEFAULT_CONFIG.props[propName],
+            true
+          );
+          if (
+            optsConfig.reflectDefaultProps?.includes(
+              propName as DefaultPropName
+            )
+          ) {
+            acc[propName].attr = camelToDash(propName);
+          }
+          return acc;
+        }, {}),
+      }).map(([key, value]) => [
+        key,
+        { ...value, notify: allPropNames.includes(key) },
+      ])
+    ),
+    lifecycles: Object.fromEntries(
+      Object.entries({
+        ...optsConfig.lifecycles,
+        propSet: [
+          ...optsConfig.lifecycles.propSet,
+          ...("data" in optsConfig.props
+            ? [[["data"], () => ({ emit: ["nucleus-provision"] })]]
+            : [null]),
+        ].filter(Boolean),
+      }).map(([key, value]) => [
+        key,
+        value.map(([names, fn]) => [
+          unique(LifecycleConfigMap[key].batchNames?.(names) || names),
+          effector(fn, LifecycleConfigMap[key].effectorOptions?.(names) || {}),
+        ]),
+      ])
+    ),
   };
 };
 

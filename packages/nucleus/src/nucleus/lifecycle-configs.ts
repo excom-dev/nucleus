@@ -18,10 +18,7 @@ interface TLifecycleConfig {
   ) => void;
   batchNames?: (names: string[]) => string[];
   batchExecFn?: ExecHandlerFn;
-  effectorOptions?: (
-    nameArg: string | string[],
-    nameArray: string[]
-  ) => EffectorOptions;
+  effectorOptions?: (nameArray: string[]) => EffectorOptions;
 }
 
 // The order of these lifecycle configs is important, because some of them may
@@ -47,7 +44,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propUnset",
     isBatched: true,
-    effectorOptions: (_, nameArray) => ({
+    effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
@@ -78,8 +75,8 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propSet",
     isBatched: true,
-    batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (_, nameArray) => ({
+    batchNames: (nameArray) => [...nameArray, "isMounted"],
+    effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find(
@@ -111,8 +108,8 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propChanged",
     isBatched: true,
-    batchNames: (names) => [...names, "isMounted"],
-    effectorOptions: (_, nameArray) => ({
+    batchNames: (nameArray) => [...nameArray, "isMounted"],
+    effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
@@ -186,11 +183,13 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   },
 ];
 
-const LifecycleConfigMap: Record<TLifecycleConfig["key"], TLifecycleConfig> =
-  LifecycleConfigs.reduce((acc, config) => {
-    acc[config.key] = config;
-    return acc;
-  }, {} as Record<TLifecycleConfig["key"], TLifecycleConfig>);
+export const LifecycleConfigMap: Record<
+  TLifecycleConfig["key"],
+  TLifecycleConfig
+> = LifecycleConfigs.reduce((acc, config) => {
+  acc[config.key] = config;
+  return acc;
+}, {} as Record<TLifecycleConfig["key"], TLifecycleConfig>);
 
 function linkPromiseToBatch(method) {
   return (instance, batchPrefix, name) => {
@@ -216,15 +215,8 @@ export const registerLifecycle = (
   nameArg: string | string[],
   fn: AnyFunction
 ) => {
-  const conf = LifecycleConfigMap[lifecycleName];
-  const nameArray = toArray(nameArg);
-  const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
-  const opts: EffectorOptions =
-    conf?.effectorOptions?.(nameArg, nameArray) || {};
-  ctr.optsConfig.lifecycles[lifecycleName].push([
-    batchNames,
-    effector(fn, opts),
-  ]);
+  const nameArray = unique(toArray(nameArg));
+  ctr.optsConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };
 
@@ -234,9 +226,7 @@ export const unregisterLifecycle = (
   nameArg: string | string[],
   fn: AnyFunction
 ) => {
-  const conf = LifecycleConfigMap[lifecycleName];
-  const nameArray = toArray(nameArg);
-  const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
+  const nameArray = unique(toArray(nameArg));
   // if all names match entry[0], remove the entire entry
   // if some names match entry[0], remove the matching names from entry[0]
   ctr.optsConfig.lifecycles[lifecycleName] = ctr.optsConfig.lifecycles[
@@ -244,7 +234,7 @@ export const unregisterLifecycle = (
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore
     if (entryFn === fn || entryFn === fn._effectorSrc) {
-      entryNames = entryNames.filter((name) => !batchNames.includes(name));
+      entryNames = entryNames.filter((name) => !nameArray.includes(name));
       if (entryNames.length === 0) {
         return false;
       }
