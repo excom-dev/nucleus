@@ -175,7 +175,7 @@ export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
       Object.entries({
         ...optsConfig.lifecycles,
         propSet: [
-          ...optsConfig.lifecycles.propSet,
+          ...(optsConfig.lifecycles!).propSet,
           ...("data" in optsConfig.props
             ? [[["data"], () => ({ emit: ["nucleus-provision"] })]]
             : [null]),
@@ -187,7 +187,7 @@ export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
           effector(fn, LifecycleConfigMap[key].effectorOptions?.(names) || {}),
         ]),
       ])
-    ),
+    ) as unknown as BuiltConfig["lifecycles"],
   };
 };
 

@@ -233,7 +233,7 @@ export const unregisterLifecycle = (
     lifecycleName
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore
-    if (entryFn === fn || entryFn === fn._effectorSrc) {
+    if (entryFn === fn) {
       entryNames = entryNames.filter((name) => !nameArray.includes(name));
       if (entryNames.length === 0) {
         return false;
