@@ -13,6 +13,7 @@ import type {
   DefaultPropName,
   OptsPropConfig,
   PropTypeKey,
+  EffectorOptions,
 } from "../types";
 import { effector } from "./state";
 import { LifecycleConfigMap } from "../lifecycle-configs";
@@ -140,11 +141,30 @@ export const initConfig = (optsConfig: OptsConfig): BuiltConfig => ({
 });
 
 export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
+  const lifecycles = Object.fromEntries(
+    Object.entries({
+      ...optsConfig.lifecycles,
+      propSet: [
+        ...optsConfig.lifecycles!.propSet,
+        ...("data" in optsConfig.props
+          ? [[["data"], () => ({ emit: ["nucleus-provision"] })]]
+          : [null]),
+      ].filter(Boolean),
+    }).map(([key, value]) => [
+      key,
+      value.map(([nameArray, fn, _]) => {
+        const conf = LifecycleConfigMap[key];
+        const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
+        const opts: EffectorOptions = conf?.effectorOptions?.(nameArray) || {};
+        return [batchNames, effector(fn, opts)];
+      }),
+    ])
+  ) as unknown as BuiltConfig["lifecycles"];
   const allPropNames = [
-    ...(optsConfig.lifecycles?.effect || []),
-    ...(optsConfig.lifecycles?.propUnset || []),
-    ...(optsConfig.lifecycles?.propSet || []),
-    ...(optsConfig.lifecycles?.propChanged || []),
+    ...(lifecycles?.effect || []),
+    ...(lifecycles?.propUnset || []),
+    ...(lifecycles?.propSet || []),
+    ...(lifecycles?.propChanged || []),
   ].flatMap(([names]) => names);
   return {
     ...optsConfig,
@@ -171,23 +191,7 @@ export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
         { ...value, notify: allPropNames.includes(key) },
       ])
     ),
-    lifecycles: Object.fromEntries(
-      Object.entries({
-        ...optsConfig.lifecycles,
-        propSet: [
-          ...(optsConfig.lifecycles!).propSet,
-          ...("data" in optsConfig.props
-            ? [[["data"], () => ({ emit: ["nucleus-provision"] })]]
-            : [null]),
-        ].filter(Boolean),
-      }).map(([key, value]) => [
-        key,
-        value.map(([names, fn]) => [
-          unique(LifecycleConfigMap[key].batchNames?.(names) || names),
-          effector(fn, LifecycleConfigMap[key].effectorOptions?.(names) || {}),
-        ]),
-      ])
-    ) as unknown as BuiltConfig["lifecycles"],
+    lifecycles,
   };
 };
 

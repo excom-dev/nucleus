@@ -35,7 +35,6 @@ export const buildEventType = (
   ctr: typeof TNucleusInternal | undefined,
   opts = { _broadcast: false }
 ): string => {
-  // @ts-ignore fast & loose
   const config = ctr?.runtimeConfig as BuiltConfig;
   if (!opts._broadcast && config?.events?.[type]?.prefixWithTag) {
     return `${config.tag}-${type}`;
