@@ -84,9 +84,7 @@ type DiffStates<AttemptedState, ExpectedState> =
 type DetermineReturnType<AttemptedState, ExpectedState> =
   // AttemptedState is the state the developer is returning from their function
   // ExpectedState is the state the CustomElement expects to receive, based on its config, lifecycle, etc
-  AttemptedState extends Promise<infer Value>
-    ? Promise<DiffStates<Value, ExpectedState>>
-    : AttemptedState extends Array<Obj>
+  AttemptedState extends Array<Obj>
     ? Array<DiffStates<AttemptedState[number], ExpectedState>>
     : AttemptedState extends Obj
     ? DiffStates<AttemptedState, ExpectedState>
