@@ -5,7 +5,7 @@ import type {
   default as TNucleusInternal,
 } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
-import { effector, isChildPartialState } from "./utils";
+import { isChildPartialState } from "./utils";
 
 interface TLifecycleConfig {
   key: string;
@@ -231,15 +231,20 @@ export const unregisterLifecycle = (
   // if some names match entry[0], remove the matching names from entry[0]
   ctr.builtConfig.lifecycles[lifecycleName] = ctr.builtConfig.lifecycles[
     lifecycleName
-  ].filter(([entryNames, entryFn]) => {
-    // @ts-ignore
-    if (entryFn === fn) {
-      entryNames = entryNames.filter((name) => !nameArray.includes(name));
-      if (entryNames.length === 0) {
-        return false;
+  ]
+    .map(([_entryNames, entryFn]) => {
+      if (entryFn === fn) {
+        const entryNames = _entryNames.filter(
+          (name) => !nameArray.includes(name)
+        );
+        if (entryNames.length === 0) {
+          return false;
+        } else {
+          return [entryNames, entryFn];
+        }
       }
-    }
-    return true;
-  });
+      return [_entryNames, entryFn];
+    })
+    .filter(Boolean) as [string[], AnyFunction][];
   return ctr;
 };
