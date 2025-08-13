@@ -170,7 +170,7 @@ export type DefaultPropName =
   | "wasMounted"
   | "isMoving"
   | "renderRoot";
-export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
+export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
 export interface DefaultConfig {
   props: DefaultPropsConfig
 }
