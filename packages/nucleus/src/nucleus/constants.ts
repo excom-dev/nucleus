@@ -44,7 +44,7 @@ export const DEFAULT_CONFIG: DefaultConfig = {
 
 export const PROTECTED_PROP_NAMES = [
   // NucleusIntern static properties
-  "optsConfig",
+  "builtConfig",
   "runtimeConfig",
   "connected",
   "constructed",

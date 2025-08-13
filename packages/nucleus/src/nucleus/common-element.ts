@@ -1,7 +1,7 @@
 import { CommonLogger } from "../common";
 import type NucleusElement from "./nucleus-element";
 import type TNucleusInternal from "./nucleus-internal";
-import type { BuiltConfig, EmitArgs, NativeNElement } from "./types";
+import type { RuntimeConfig, EmitArgs, NativeNElement } from "./types";
 type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
@@ -35,7 +35,7 @@ export const buildEventType = (
   ctr: typeof TNucleusInternal | undefined,
   opts = { _broadcast: false }
 ): string => {
-  const config = ctr?.runtimeConfig as BuiltConfig;
+  const config = ctr?.runtimeConfig as RuntimeConfig;
   if (!opts._broadcast && config?.events?.[type]?.prefixWithTag) {
     return `${config.tag}-${type}`;
   } else if (opts._broadcast && config?.broadcasts?.[type]?.prefixWithTag) {

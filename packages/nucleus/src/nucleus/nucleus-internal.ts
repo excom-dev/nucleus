@@ -17,21 +17,22 @@ import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import type {
   AnyFunction,
-  BuiltConfig,
+  RuntimeConfig,
   EventListenerArgs,
   Obj,
   OptsConfig,
+  BuiltConfig,
 } from "./types";
 import {
-  buildRuntimeConfig,
-  initConfig,
+  createRuntimeConfig,
+  createBuiltConfig,
   effector,
   isBuiltInElement,
 } from "./utils";
 
 export default class NucleusInternal {
-  static optsConfig: OptsConfig;
-  static runtimeConfig: BuiltConfig;
+  static builtConfig: BuiltConfig;
+  static runtimeConfig: RuntimeConfig;
   static batchLinkFns: AnyFunction[];
   static batchHandlers: BatchHandlers;
 
@@ -58,12 +59,12 @@ export default class NucleusInternal {
 
   /* --- PUBLIC: STATIC ELEMENT DEFINITION --- */
   static define(
-    tag: string = this.optsConfig.tag,
-    options: ElementDefinitionOptions | undefined = this.optsConfig
+    tag: string = this.builtConfig.tag,
+    options: ElementDefinitionOptions | undefined = this.builtConfig
       .definitionOpts
   ) {
     if (!customElements.get(tag)) {
-      this.runtimeConfig = buildRuntimeConfig(this.optsConfig);
+      this.runtimeConfig = createRuntimeConfig(this.builtConfig);
       // @ts-ignore
       this.NucleusElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
@@ -73,7 +74,7 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    const superClassConfig = deepClone(this.optsConfig);
+    const superClassConfig = deepClone(this.builtConfig);
     return Nucleus({
       ...superClassConfig,
       ...conf,
@@ -192,7 +193,7 @@ export default class NucleusInternal {
     optsConfig: OptsConfig,
     NucleusElement: typeof NucleusElementType
   ) {
-    this.optsConfig = initConfig(optsConfig);
+    this.builtConfig = createBuiltConfig(optsConfig);
     importDev((m) => {
       m.warnNonDashedAttrs(this);
       m.warnDataAndAriaAttrs(this);

@@ -103,14 +103,14 @@ export const logLockEnd = (element: Element) => {
 };
 
 export const warnNonDashedAttrs = (internal) => {
-  const getNonDashedAttrs = Object.values(internal.optsConfig.props)
+  const getNonDashedAttrs = Object.values(internal.builtConfig.props)
     // @ts-ignore
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
-        internal.optsConfig.tag
+        internal.builtConfig.tag
       }\` has configured these non-dashed attributes: ${getNonDashedAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
@@ -119,7 +119,7 @@ export const warnNonDashedAttrs = (internal) => {
 };
 
 export const warnDataAndAriaAttrs = (internal) => {
-  const getDataAndAriaAttrs = Object.values(internal.optsConfig.props)
+  const getDataAndAriaAttrs = Object.values(internal.builtConfig.props)
     // @ts-ignore
     .map((p) => p.attr)
     .filter(
@@ -129,7 +129,7 @@ export const warnDataAndAriaAttrs = (internal) => {
   if (getDataAndAriaAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
-        internal.optsConfig.tag
+        internal.builtConfig.tag
       }\` has configured these attributes: ${getDataAndAriaAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`

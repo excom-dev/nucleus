@@ -1,23 +1,23 @@
-import { camelToDash, isPojo, isPrimitive, CommonLogger } from "../../common";
+import { camelToDash, CommonLogger, isPojo, isPrimitive } from "../../common";
+import { unique } from "../../common/utils";
 import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
   PROTECTED_PROP_NAMES,
 } from "../constants";
+import { LifecycleConfigMap } from "../lifecycle-configs";
 import { NucleusError } from "../nucleus-error";
-import type NucleusInternal from "../nucleus-internal";
 import type {
   BuiltConfig,
-  BuiltPropConfig,
-  OptsConfig,
   DefaultPropName,
-  OptsPropConfig,
-  PropTypeKey,
   EffectorOptions,
+  OptsConfig,
+  OptsPropConfig,
+  PropConfig,
+  PropTypeKey,
+  RuntimeConfig,
 } from "../types";
 import { effector } from "./state";
-import { LifecycleConfigMap } from "../lifecycle-configs";
-import { unique } from "../../common/utils";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -63,7 +63,7 @@ export const initPropConfig = (
   name: string,
   conf: PropTypeKey | OptsPropConfig,
   isDefault: boolean = false
-): BuiltPropConfig => {
+): PropConfig => {
   if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
   }
@@ -100,7 +100,7 @@ export const initPropConfig = (
 
 export const initRenderRootConfig = (
   renderRootConfig?: OptsConfig["renderRoot"]
-): BuiltConfig["renderRoot"] | undefined => {
+): RuntimeConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
     const isShadow = ["open", "closed"].includes(
       renderRootConfig.shadow as string
@@ -113,8 +113,9 @@ export const initRenderRootConfig = (
   }
 };
 
-export const initConfig = (optsConfig: OptsConfig): BuiltConfig => ({
+export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   ...optsConfig,
+  reflectDefaultProps: optsConfig.reflectDefaultProps || [],
   renderRoot: initRenderRootConfig(optsConfig.renderRoot),
   events: optsConfig.events || {},
   broadcasts: optsConfig.broadcasts || {},
@@ -140,26 +141,28 @@ export const initConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   }, {}),
 });
 
-export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
+export const createRuntimeConfig = (
+  builtConfig: BuiltConfig
+): RuntimeConfig => {
   const lifecycles = Object.fromEntries(
     Object.entries({
-      ...optsConfig.lifecycles,
+      ...builtConfig.lifecycles,
       propSet: [
-        ...optsConfig.lifecycles!.propSet,
-        ...("data" in optsConfig.props
+        ...builtConfig.lifecycles!.propSet,
+        ...("data" in builtConfig.props
           ? [[["data"], () => ({ emit: ["nucleus-provision"] })]]
           : [null]),
       ].filter(Boolean),
     }).map(([key, value]) => [
       key,
-      value.map(([nameArray, fn, _]) => {
+      value.map(([nameArray, fn]) => {
         const conf = LifecycleConfigMap[key];
         const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
         const opts: EffectorOptions = conf?.effectorOptions?.(nameArray) || {};
         return [batchNames, effector(fn, opts)];
       }),
     ])
-  ) as unknown as BuiltConfig["lifecycles"];
+  ) as unknown as RuntimeConfig["lifecycles"];
   const allPropNames = [
     ...(lifecycles?.effect || []),
     ...(lifecycles?.propUnset || []),
@@ -167,10 +170,10 @@ export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
     ...(lifecycles?.propChanged || []),
   ].flatMap(([names]) => names);
   return {
-    ...optsConfig,
+    ...builtConfig,
     props: Object.fromEntries(
       Object.entries({
-        ...optsConfig.props,
+        ...builtConfig.props,
         ...Object.keys(DEFAULT_CONFIG.props).reduce((acc, propName) => {
           acc[propName] = initPropConfig(
             propName,
@@ -178,7 +181,7 @@ export const buildRuntimeConfig = (optsConfig: OptsConfig): BuiltConfig => {
             true
           );
           if (
-            optsConfig.reflectDefaultProps?.includes(
+            builtConfig.reflectDefaultProps?.includes(
               propName as DefaultPropName
             )
           ) {

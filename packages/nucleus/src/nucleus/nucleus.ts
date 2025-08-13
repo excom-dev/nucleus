@@ -4,7 +4,7 @@ import type {
   AnyFunction,
   BaseNative,
   BaseState,
-  BuiltPropConfig,
+  PropConfig,
   ChildPartialState,
   CommonElementListenerSignatures,
   DefaultProps,
@@ -185,7 +185,7 @@ export const Nucleus = <
     static define: typeof NInternal.define;
     static getPropConfig: (
       name: string
-    ) => OptsPropConfig | BuiltPropConfig | undefined;
+    ) => OptsPropConfig | PropConfig | undefined;
   }
 
   // Nucleus init

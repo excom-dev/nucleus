@@ -158,13 +158,7 @@ export interface OptsPropConfig {
   prop?: string;
   defaultValue?: PropConfigDefaultValue;
 }
-export interface BuiltPropConfig {
-  type: PropTypeKey;
-  notify: boolean;
-  attr: false | string;
-  prop: string;
-  defaultValue: PropConfigDefaultValue;
-}
+export type PropConfig = Required<OptsPropConfig>;
 
 export type DefaultProps = {
   isAdopted: boolean;
@@ -176,9 +170,61 @@ export type DefaultPropName =
   | "wasMounted"
   | "isMoving"
   | "renderRoot";
-export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
+export type DefaultPropsConfig = Record<DefaultPropName, PropConfig>;
 export interface DefaultConfig {
   props: DefaultPropsConfig
+}
+
+// Options passed by custom element developer
+export interface OptsConfig {
+  tag: string;
+  props: Record<string, PropTypeKey | OptsPropConfig>;
+  reflectDefaultProps?: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events?: EventsConfig;
+  broadcasts?: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  lifecycles?: Lifecycles<[string[], AnyFunction]>;
+}
+export type BuiltConfig = {
+  tag: string;
+  props: Record<string, PropConfig>;
+  reflectDefaultProps: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events: EventsConfig;
+  broadcasts: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  lifecycles: Lifecycles<[string[], AnyFunction]>;
+}
+export interface RuntimeConfig {
+  tag: string;
+  props: Record<string, PropConfig>;
+  reflectDefaultProps: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events: EventsConfig;
+  broadcasts: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  lifecycles: Lifecycles<[string[], Effector]>;
+}
+
+export interface Lifecycles<T> {
+  constructed: T[];
+  connected: T[];
+  adopted: T[];
+  disconnected: T[];
+  promiseResolved: T[];
+  promiseRejected: T[];
+  promiseCancelled: T[];
+  broadcast: T[];
+  event: T[];
+  eventDefault: T[];
+  effect: T[];
+  propUnset: T[];
+  propSet: T[];
+  propChanged: T[];
 }
 
 export type ConfigRenderRoot = {
@@ -191,45 +237,4 @@ interface EventsConfig {
   [eventType: string]: {
     prefixWithTag?: boolean;
   };
-}
-
-export interface OptsConfig {
-  tag: string;
-  reflectDefaultProps?: DefaultPropName[];
-  shadow?: ShadowRootMode;
-  props: Record<string, PropTypeKey | OptsPropConfig>;
-  events?: EventsConfig;
-  broadcasts?: EventsConfig;
-  renderRoot?: ConfigRenderRoot;
-  definitionOpts?: ElementDefinitionOptions;
-  lifecycles?: Lifecycles;
-}
-export interface BuiltConfig {
-  tag: string;
-  events: EventsConfig;
-  shadow?: ShadowRootMode;
-  props: Record<string, BuiltPropConfig>;
-  broadcasts: EventsConfig;
-  reflectDefaultProps?: DefaultPropName[];
-  renderRoot?: ConfigRenderRoot;
-  definitionOpts?: ElementDefinitionOptions;
-  lifecycles: Lifecycles;
-}
-export type LifecycleEntries = [string[], AnyFunction, EffectorOptions][];
-
-export interface Lifecycles {
-  constructed: LifecycleEntries;
-  connected: LifecycleEntries;
-  adopted: LifecycleEntries;
-  disconnected: LifecycleEntries;
-  promiseResolved: LifecycleEntries;
-  promiseRejected: LifecycleEntries;
-  promiseCancelled: LifecycleEntries;
-  broadcast: LifecycleEntries;
-  event: LifecycleEntries;
-  eventDefault: LifecycleEntries;
-  effect: LifecycleEntries;
-  propUnset: LifecycleEntries;
-  propSet: LifecycleEntries;
-  propChanged: LifecycleEntries;
 }

@@ -14,7 +14,7 @@ import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
   BaseState,
-  BuiltPropConfig,
+  PropConfig,
   Effector,
   EffectorOptions,
   IgnoredStateValues,
@@ -126,7 +126,7 @@ const throwCallError = (element, fnName, value) => {
 
 export const isChildPartialState = (
   val: unknown,
-  propConfig: BuiltPropConfig
+  propConfig: PropConfig
 ) => propConfig.type === "element" && isPojo(val);
 
 export const processInstruction = <El extends NucleusElement>(

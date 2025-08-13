@@ -216,7 +216,7 @@ export const registerLifecycle = (
   fn: AnyFunction
 ) => {
   const nameArray = unique(toArray(nameArg));
-  ctr.optsConfig.lifecycles[lifecycleName].push([nameArray, fn]);
+  ctr.builtConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };
 
@@ -229,7 +229,7 @@ export const unregisterLifecycle = (
   const nameArray = unique(toArray(nameArg));
   // if all names match entry[0], remove the entire entry
   // if some names match entry[0], remove the matching names from entry[0]
-  ctr.optsConfig.lifecycles[lifecycleName] = ctr.optsConfig.lifecycles[
+  ctr.builtConfig.lifecycles[lifecycleName] = ctr.builtConfig.lifecycles[
     lifecycleName
   ].filter(([entryNames, entryFn]) => {
     // @ts-ignore
