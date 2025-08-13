@@ -1,4 +1,10 @@
-import { attrToProp, createElement, deepClone, setAttrFromValue } from "../common";
+import {
+  attrToProp,
+  createElement,
+  deepClone,
+  importDev,
+  setAttrFromValue,
+} from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
@@ -21,9 +27,6 @@ import {
   initConfig,
   effector,
   isBuiltInElement,
-  stripDefaultsFromConfig,
-  warnDataAndAriaAttrs,
-  warnNonDashedAttrs,
 } from "./utils";
 
 export default class NucleusInternal {
@@ -70,7 +73,7 @@ export default class NucleusInternal {
   static extend(conf) {
     // TODO: don't like that we're not cloning the callbacks themselves...
     // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    const superClassConfig = deepClone(stripDefaultsFromConfig(this.optsConfig));
+    const superClassConfig = deepClone(this.optsConfig);
     return Nucleus({
       ...superClassConfig,
       ...conf,
@@ -190,10 +193,10 @@ export default class NucleusInternal {
     NucleusElement: typeof NucleusElementType
   ) {
     this.optsConfig = initConfig(optsConfig);
-    if (import.meta.env.DEV) {
-      warnNonDashedAttrs(this);
-      warnDataAndAriaAttrs(this);
-    }
+    importDev((m) => {
+      m.warnNonDashedAttrs(this);
+      m.warnDataAndAriaAttrs(this);
+    });
     // setup element and associate
     NucleusElement.NucleusInternal = this;
     this.NucleusElement = NucleusElement;
@@ -251,11 +254,9 @@ export default class NucleusInternal {
       at runtime to check for promise returned from handlers here, so
       better just to type-check it.
     */
-    this.ctr.runtimeConfig.lifecycles.constructed.forEach(
-      ([_, handler]) => {
-        handler.call(this.element);
-      }
-    );
+    this.ctr.runtimeConfig.lifecycles.constructed.forEach(([_, handler]) => {
+      handler.call(this.element);
+    });
     /* 
       There are two Scenarios of construction/connection:
        1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
@@ -291,8 +292,8 @@ export default class NucleusInternal {
     // Additionally, without calling `moveBefore()`, it can be simulated by manually by
     // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
     this.element.isMoving = true;
-    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(
-      ([_, handler]) => handler.call(this.element)
+    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(([_, handler]) =>
+      handler.call(this.element)
     );
     this.ctr.runtimeConfig.lifecycles.connected.forEach(([_, handler]) =>
       handler.call(this.element)
@@ -306,8 +307,8 @@ export default class NucleusInternal {
     this.element.isAdopted = true;
   }
   disconnectedCallback() {
-    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(
-      ([_, handler]) => handler.call(this.element)
+    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(([_, handler]) =>
+      handler.call(this.element)
     );
     this.disconnectListeners();
     this.batch(() => {
@@ -428,9 +429,7 @@ export default class NucleusInternal {
     });
   }
   private linkBatching() {
-    this.ctr.batchLinkFns.forEach((linkFn) => {
-      linkFn(this);
-    });
+    this.ctr.batchLinkFns.forEach((linkFn) => linkFn(this));
   }
   private connectListeners() {
     this.ctr.runtimeConfig.lifecycles.broadcast.forEach(

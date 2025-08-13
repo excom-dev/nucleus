@@ -16,7 +16,7 @@ export const IncludeContent = RenderContentBase.extend({
     observer: "object",
     determineActive: "effector",
     createObserver: "effector",
-    disconnectObserver: "effector",
+    destroyObserver: "effector",
   },
 })
   .onConstructed((element) => ({
@@ -65,7 +65,7 @@ export const IncludeContent = RenderContentBase.extend({
         };
       }
     },
-    disconnectObserver: () => {
+    destroyObserver: () => {
       if (element.observer) {
         element.observer.disconnect();
         return {
@@ -75,13 +75,15 @@ export const IncludeContent = RenderContentBase.extend({
     },
   }))
   .onPropSet("idleLoad", (el) => {
-    requestIdleCallback(() => {
-      // this double-checks that `idleLoad` was not removed in the meantime
-      // Would use cancelIdleCallback, but it is not supported in Safari
-      if (el.idleLoad) {
-        el.isActive = true;
-      }
-    });
+    if (!el.isActive) {
+      requestIdleCallback(() => {
+        // this double-checks that `idleLoad` was not removed in the meantime
+        // Would use cancelIdleCallback, but it is not supported in Safari
+        if (el.idleLoad) {
+          el.isActive = true;
+        }
+      });
+    }
   })
   .onPropSet(["lazyLoad", "lazyUnload"], () => ({ createObserver: [] }))
   /* kill listener if there's no need for it anymore */
@@ -89,22 +91,22 @@ export const IncludeContent = RenderContentBase.extend({
     "isActive",
     ({ lazyUnload }) =>
       !lazyUnload && {
-        disconnectObserver: [],
+        destroyObserver: [],
       }
   )
   .onPropUnset(
     "isActive",
-    ({ lazyLoad }) => !lazyLoad && { disconnectObserver: [] }
+    ({ lazyLoad }) => !lazyLoad && { destroyObserver: [] }
   )
   .onPropUnset(
     ["lazyLoad", "lazyUnload"],
     ({ lazyLoad, lazyUnload }) =>
       !lazyLoad &&
       !lazyUnload && {
-        disconnectObserver: [],
+        destroyObserver: [],
       }
   )
-  .onDisconnected(() => ({ disconnectObserver: [] }))
+  .onDisconnected(() => ({ destroyObserver: [] }))
   .onConnected(
     ({ lazyLoad, lazyUnload, wasMounted }) =>
       // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt

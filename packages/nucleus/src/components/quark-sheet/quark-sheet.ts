@@ -110,5 +110,6 @@ export const QuarkSheet = Nucleus({
     quarkInstance?.unregister();
     return {
       quarkInstance: null,
+      srcText: null,
     };
   });

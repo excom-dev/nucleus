@@ -1,3 +1,5 @@
+import { CommonLogger } from "../logger";
+
 const initDebug = (element: Element) => {
   if (!element._n_.debug) {
     element._n_.debug = {
@@ -96,6 +98,41 @@ export const logLockEnd = (element: Element) => {
       "END (n-debug)",
       `  remaining handlers:`,
       [...bm.queuedHandlers]
+    );
+  }
+};
+
+export const warnNonDashedAttrs = (internal) => {
+  const getNonDashedAttrs = Object.values(internal.optsConfig.props)
+    // @ts-ignore
+    .map((p) => p.attr)
+    .filter((attr) => attr && !attr.includes("-"));
+  if (getNonDashedAttrs.length > 0) {
+    CommonLogger.warn(
+      `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
+        internal.optsConfig.tag
+      }\` has configured these non-dashed attributes: ${getNonDashedAttrs
+        .map((f) => `[${f}]`)
+        .join(", ")}.`
+    );
+  }
+};
+
+export const warnDataAndAriaAttrs = (internal) => {
+  const getDataAndAriaAttrs = Object.values(internal.optsConfig.props)
+    // @ts-ignore
+    .map((p) => p.attr)
+    .filter(
+      (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
+    );
+
+  if (getDataAndAriaAttrs.length > 0) {
+    CommonLogger.warn(
+      `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
+        internal.optsConfig.tag
+      }\` has configured these attributes: ${getDataAndAriaAttrs
+        .map((f) => `[${f}]`)
+        .join(", ")}.`
     );
   }
 };
