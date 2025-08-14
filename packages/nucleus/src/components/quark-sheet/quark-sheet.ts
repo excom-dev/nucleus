@@ -47,11 +47,7 @@ export const QuarkSheet = Nucleus({
   })
   /* When srcPromise resolved, remove srcPromise property and set srcText */
   .onPromiseResolved("srcPromise", (_, result) => [
-    // this must executed in this sequence (hence the array), since srcPromise
-    // needs to be deleted before running .onPropSet("srcText") handler, due
-    // to that handler's logic. Same with .onPromiseResolved("modulePromise") below
-    { srcPromise: null },
-    { srcText: result.srcPromise },
+    { srcPromise: null, srcText: result.srcPromise },
   ])
   /* If defaultModule is set, start fetch */
   .onPropSet("defaultModule", ({ defaultModule }) => ({
@@ -59,8 +55,7 @@ export const QuarkSheet = Nucleus({
   }))
   /* When modulePromise resolved, remove modulePromise property and set moduleObject */
   .onPromiseResolved("modulePromise", (_, result) => [
-    { modulePromise: null },
-    { moduleObject: result.modulePromise },
+    { modulePromise: null, moduleObject: result.modulePromise },
   ])
   /* If any promise is set, change states to loading */
   .onPropSet(["srcPromise", "modulePromise"], () => ({
