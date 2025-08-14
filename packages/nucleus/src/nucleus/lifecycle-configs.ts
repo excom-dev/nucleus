@@ -28,14 +28,23 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "constructed",
     isBatched: true,
+    batchNames: () => ["message:constructed"],
   },
   {
     key: "connected",
     isBatched: true,
+    batchNames: () => ["isMounted"],
+    effectorOptions: () => ({
+      validateArgs: ([element]) => element.isMounted && [element],
+    }),
   },
   {
     key: "adopted",
     isBatched: true,
+    batchNames: () => ["isAdopted"],
+    effectorOptions: () => ({
+      validateArgs: ([element]) => element.isAdopted && [element],
+    }),
   },
   {
     key: "effect",
@@ -44,6 +53,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propUnset",
     isBatched: true,
+    batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         !!Object.keys(previous).find(
@@ -75,7 +85,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propSet",
     isBatched: true,
-    batchNames: (nameArray) => [...nameArray, "isMounted"],
+    batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
@@ -108,7 +118,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "propChanged",
     isBatched: true,
-    batchNames: (nameArray) => [...nameArray, "isMounted"],
+    batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateArgs: ([element, previous]) =>
         element.isMounted &&
@@ -180,6 +190,10 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   {
     key: "disconnected",
     isBatched: true,
+    batchNames: () => ["isMounted"],
+    effectorOptions: () => ({
+      validateArgs: ([element]) => !element.isMounted && [element],
+    }),
   },
 ];
 

@@ -247,17 +247,11 @@ export default class NucleusInternal {
   }
   constructedCallback() {
     this.defineProps();
-    /*
-      TODO: there doesn't seem to be a legitimate use case to return
-      a promise from the .onConstructed() handlers. If one is returned,
-      but subsequent handlers depend on effectors they will not be
-      getting synchronously, the element will break. It's too heavy-handed
-      at runtime to check for promise returned from handlers here, so
-      better just to type-check it.
-    */
-    this.ctr.runtimeConfig.lifecycles.constructed.forEach(([_, handler]) => {
-      handler.call(this.element);
-    });
+    this.batchManager.notify("message:constructed", null);
+    // this.ctr.runtimeConfig.lifecycles.constructed.forEach(([_, handler]) => {
+    //   handler.call(this.element);
+    // });
+
     /* 
       There are two Scenarios of construction/connection:
        1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
@@ -283,39 +277,33 @@ export default class NucleusInternal {
       this.linkBatching();
       this.connectListeners();
     }
-    this.ctr.runtimeConfig.lifecycles.connected.forEach(([_, handler]) =>
-      handler.call(this.element)
-    );
-    this.element.isMounted = true;
+    this.batch(() => {
+      this.element.isMounted = true;
+      if (!this.element.wasMounted) {
+        this.batchManager.notify("message:first-mount", null);
+      }
+    });
   }
   connectedMoveCallback() {
-    // This method is not supported in all browsers.
+    // - This method is not supported in all browsers.
     // Additionally, without calling `moveBefore()`, it can be simulated by manually by
     // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
+    // - Probably shouldn't batch these below. Need to run all isMounted=false before all isMounted=true
     this.element.isMoving = true;
-    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(([_, handler]) =>
-      handler.call(this.element)
-    );
-    this.ctr.runtimeConfig.lifecycles.connected.forEach(([_, handler]) =>
-      handler.call(this.element)
-    );
+    this.disconnectedCallback();
+    this.connectedCallback();
     this.element.isMoving = false;
   }
   adoptedCallback() {
-    this.ctr.runtimeConfig.lifecycles.adopted.forEach(([_, handler]) =>
-      handler.call(this.element)
-    );
     this.element.isAdopted = true;
   }
   disconnectedCallback() {
-    this.ctr.runtimeConfig.lifecycles.disconnected.forEach(([_, handler]) =>
-      handler.call(this.element)
-    );
-    this.disconnectListeners();
     this.batch(() => {
+      this.element.isAdopted = false;
       this.element.wasMounted = true;
       this.element.isMounted = false;
     });
+    this.disconnectListeners();
   }
   attributeChangedCallback(
     name: string,

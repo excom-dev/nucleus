@@ -164,6 +164,9 @@ export const createRuntimeConfig = (
     ])
   ) as unknown as RuntimeConfig["lifecycles"];
   const allPropNames = [
+    ...(lifecycles?.connected || []),
+    ...(lifecycles?.adopted || []),
+    ...(lifecycles?.disconnected || []),
     ...(lifecycles?.effect || []),
     ...(lifecycles?.propUnset || []),
     ...(lifecycles?.propSet || []),
