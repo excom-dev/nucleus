@@ -272,7 +272,6 @@ describe("event-trigger", () => {
     eventTrigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(2);
     eventTrigger.addEventListener("test-event", cb);
-    console.log("going to remove")
     eventTrigger.remove();
     expect(cb).toHaveBeenCalledTimes(3);
   });

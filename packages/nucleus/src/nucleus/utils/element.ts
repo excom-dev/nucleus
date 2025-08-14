@@ -1,4 +1,10 @@
-import { camelToDash, CommonLogger, isPojo, isPrimitive } from "../../common";
+import {
+  camelToDash,
+  CommonLogger,
+  isPojo,
+  isPrimitive,
+  ATTR_CONVERTERS,
+} from "../../common";
 import { unique } from "../../common/utils";
 import {
   DEFAULT_CONFIG,
@@ -18,84 +24,106 @@ import type {
   RuntimeConfig,
 } from "../types";
 import { effector } from "./state";
+import { importDev } from "../../common/dev";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
-export const determineAttrNameFromProp = (
-  name: string,
-  confStr: string | null,
-  confObj: OptsPropConfig | null,
-  isDefault: boolean = false
-): false | string => {
-  let attrVal;
-  if (confStr) {
-    const isPrim = isPrimitive(confStr);
-    attrVal = isPrim ? camelToDash(name) : false;
-  } else {
-    if (confObj?.attr === false || typeof confObj?.attr === "string") {
-      return confObj.attr;
-    } else {
-      const isPrim = isPrimitive(confObj?.type);
-      attrVal = isPrim ? camelToDash(name) : false;
-    }
+function defaultGetProp(
+  attributes: NamedNodeMap,
+  props: Record<string, unknown>,
+  propConfig: PropConfig
+) {
+  if (propConfig.prop === "sortBy") {
+    console.log("defaultGetProp", props, document.querySelector("data-table")?.innerHTML);
   }
-  if (
-    !isDefault &&
-    PROTECTED_ATTR_NAMES.some((protectedName) => protectedName.test(attrVal))
-  ) {
-    throw new NucleusError(
-      `Cannot use protected attribute: "${attrVal?.toString()}"`
-    );
-  }
-  if (import.meta.env.DEV) {
-    const dummyElement = document.createElement("div");
-    if (name in dummyElement) {
-      CommonLogger.warn(
-        `Overriding existing attribute "${name}". Hope you know what you're doing!`
-      );
-    }
-  }
-  return attrVal;
-};
+  return (
+    /*
+      This first condidtion is used by all props and some attrs.
+      In the case of attrs, this is a half-perf optimization.
+      If the attr is in observedAttributes, we store
+      it in props object (in attributeChangedCallback)
+      and can therefore pull the value directly from there
+      If it's not, we call getAttribute() and parse it.
+      TODO determine if it's faster to have all attrs notify
+      and read them all from props
+    */
+    (props.hasOwnProperty(propConfig.prop) || !propConfig.attr
+      ? props[propConfig.prop]
+      : ATTR_CONVERTERS.get(propConfig.type!)!.getAttr(
+          attributes,
+          propConfig.attr as string
+        )) ?? propConfig.defaultValue
+  );
+}
 
-export const initPropConfig = (
+function defaultSetProp(
+  attributes: NamedNodeMap,
+  props: Record<string, unknown>,
+  propConfig: PropConfig,
+  newValue: unknown,
+  oldValue: unknown
+) {
+  const name = propConfig.prop;
+  const attrName = propConfig.attr;
+  if (attrName) {
+    ATTR_CONVERTERS.get(propConfig.type).setAttr(
+      attributes,
+      attrName,
+      newValue
+    );
+  } else {
+    if (propConfig.type === "effector") {
+      props[name] = effector(newValue as AnyFunction, {
+        omitElementArg: true,
+      }).bind(this);
+    } else {
+      props[name] = newValue;
+      if (propConfig.type === "promise") {
+        const queue = this._n_.queueManager.getQueue(name);
+        if (oldValue || !newValue) {
+          // if replacing/deleting promise, cancel/reset old queue
+          queue.reset();
+        }
+        if (newValue) {
+          queue.settle(newValue);
+        }
+      }
+    }
+  }
+}
+
+export const createPropConfig = (
   name: string,
   conf: PropTypeKey | OptsPropConfig,
   isDefault: boolean = false
 ): PropConfig => {
-  if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
-    throw new NucleusError(`Cannot use protected prop name: "${name}"`);
-  }
-  if (import.meta.env.DEV) {
-    const dummyElement = document.createElement("div");
-    if (name in dummyElement) {
-      CommonLogger.warn(
-        `Overriding existing property "${name}". Hope you know what you're doing!`
-      );
-    }
-  }
-  if (typeof conf === "string") {
-    return {
-      type: conf,
-      prop: name,
-      attr: determineAttrNameFromProp(name, conf, null, isDefault),
-      notify: conf !== "effector",
-      defaultValue: null,
-    };
-  } else if (isPojo(conf)) {
-    return {
-      type: conf.type,
-      prop: name,
-      attr: determineAttrNameFromProp(name, null, conf, isDefault),
-      notify: conf.notify ?? conf.type !== "effector",
-      defaultValue: conf.defaultValue ?? null,
-    };
-  } else {
+  const configuredObject = (
+    isPojo(conf) ? conf : { type: conf }
+  ) as OptsPropConfig;
+  if (!configuredObject.type) {
     throw new NucleusError(
       "Incorrect property config: " + JSON.stringify(name)
     );
   }
+  const CONVERTER = ATTR_CONVERTERS.get(configuredObject.type);
+  const result = {
+    prop: name,
+    attr: CONVERTER.getAttrName(name),
+    defaultValue: CONVERTER.defaultValue,
+    notify: false,
+    get: defaultGetProp,
+    set: defaultSetProp,
+    ...configuredObject,
+  };
+  if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
+    throw new NucleusError(`Cannot use protected prop name: "${name}"`);
+  }
+  if (!isDefault && PROTECTED_ATTR_NAMES.some((n) => n.test(result.attr))) {
+    throw new NucleusError(`Cannot use protected attr: "${result.attr}"`);
+  }
+  importDev((m) => m.warnConflictingProp(name));
+  return result;
 };
 
 export const initRenderRootConfig = (
@@ -136,7 +164,11 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
     propChanged: optsConfig.lifecycles?.propChanged || [],
   },
   props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
-    acc[propName] = initPropConfig(propName, optsConfig.props[propName], false);
+    acc[propName] = createPropConfig(
+      propName,
+      optsConfig.props[propName],
+      false
+    );
     return acc;
   }, {}),
 });
@@ -178,7 +210,7 @@ export const createRuntimeConfig = (
       Object.entries({
         ...builtConfig.props,
         ...Object.keys(DEFAULT_CONFIG.props).reduce((acc, propName) => {
-          acc[propName] = initPropConfig(
+          acc[propName] = createPropConfig(
             propName,
             DEFAULT_CONFIG.props[propName],
             true

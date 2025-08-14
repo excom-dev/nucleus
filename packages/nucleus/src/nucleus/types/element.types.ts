@@ -126,7 +126,7 @@ export interface PropTypeMap {
   object: Obj | null;
   promise: Promise<any> | null;
   element: HTMLElement | null;
-  effector: Effector;
+  effector: Effector<any, any>;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
@@ -157,7 +157,10 @@ export interface OptsPropConfig {
   attr?: false | string;
   prop?: string;
   defaultValue?: PropConfigDefaultValue;
+  get?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig) => unknown;
+  set?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig, newValue: unknown, oldValue: unknown) => void;
 }
+
 export type PropConfig = Required<OptsPropConfig>;
 
 export type DefaultProps = {
@@ -172,7 +175,7 @@ export type DefaultPropName =
   | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
 export interface DefaultConfig {
-  props: DefaultPropsConfig
+  props: DefaultPropsConfig;
 }
 
 // Options passed by custom element developer
@@ -197,7 +200,7 @@ export type BuiltConfig = {
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
   lifecycles: Lifecycles<[string[], AnyFunction]>;
-}
+};
 export interface RuntimeConfig {
   tag: string;
   props: Record<string, PropConfig>;
@@ -207,7 +210,7 @@ export interface RuntimeConfig {
   events: EventsConfig;
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
-  lifecycles: Lifecycles<[string[], Effector]>;
+  lifecycles: Lifecycles<[string[], Effector<any, any>]>;
 }
 
 export interface Lifecycles<T> {

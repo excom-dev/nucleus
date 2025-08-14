@@ -136,3 +136,12 @@ export const warnDataAndAriaAttrs = (internal) => {
     );
   }
 };
+
+const dummyElement = document.createElement("div");
+export const warnConflictingProp = (name: string) => {
+  if (name in dummyElement) {
+    CommonLogger.warn(
+      `Overriding existing property "${name}". Hope you know what you're doing!`
+    );
+  }
+};

@@ -163,7 +163,6 @@ describe("super-form", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
-
     await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }));
     });

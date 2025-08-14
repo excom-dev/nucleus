@@ -3,7 +3,7 @@ import {
   selectRef2,
   dashToCamel,
   attributesToEntries,
-  setAttrFromValue,
+  ATTR_CONVERTERS,
 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { formToJson } from "../../common/form";
@@ -62,7 +62,7 @@ export const EventTrigger = ListenerElementBase.extend({
             attrFormatters.mutate
           ),
         ].forEach(([key, value]) => {
-          setAttrFromValue(target, key, value, typeof value);
+          ATTR_CONVERTERS.get(typeof value).setAttr(target, key, value);
         });
       } else if (element.triggerEmits?.length) {
         const { detail, ...otherFormData } = element.formRef

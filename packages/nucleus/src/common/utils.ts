@@ -9,7 +9,7 @@ export const dashToCamel = (str: string): string =>
   str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
 
 export const camelToDash = (str: string): string =>
-  str.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+  str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
 
 export const toArray = <T>(val: T) =>
   (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];

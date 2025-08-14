@@ -68,7 +68,9 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
+    console.log("should be true ----->>>>>", quarkSheet.isLoading);
     await waitForEvent(quarkSheet, "quark-sheet-success");
+    console.log("should be false ----->>>>>", quarkSheet.isLoading);
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);

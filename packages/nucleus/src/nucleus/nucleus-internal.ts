@@ -1,9 +1,8 @@
 import {
-  attrToProp,
+  ATTR_CONVERTERS,
   createElement,
   deepClone,
   importDev,
-  setAttrFromValue,
 } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
@@ -248,10 +247,6 @@ export default class NucleusInternal {
   constructedCallback() {
     this.defineProps();
     this.batchManager.notify("message:constructed", null);
-    // this.ctr.runtimeConfig.lifecycles.constructed.forEach(([_, handler]) => {
-    //   handler.call(this.element);
-    // });
-
     /* 
       There are two Scenarios of construction/connection:
        1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
@@ -313,8 +308,8 @@ export default class NucleusInternal {
     const propConfig = this.ctr.getPropConfig({ attr: name });
     if (propConfig) {
       const propType = propConfig.type;
-      const parsedOldVal = attrToProp(oldValue, propType);
-      const parsedNewVal = attrToProp(newValue, propType);
+      const parsedOldVal = ATTR_CONVERTERS.get(propType).deserialize(oldValue);
+      const parsedNewVal = ATTR_CONVERTERS.get(propType).deserialize(newValue);
       const propName = propConfig.prop;
       if (parsedOldVal !== parsedNewVal) {
         this.props[propName] = parsedNewVal;
@@ -332,81 +327,45 @@ export default class NucleusInternal {
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
         Object.defineProperty(this.element, propName, {
-          get: () => this.getProp(propName, propConfig),
-          set: (val) => {
-            this.setProp(propName, val, propConfig);
+          get: () =>{
+            const res = propConfig.get.call(
+              this.element,
+              this.element,
+              this.props,
+              propConfig
+            );
+            if (propName === "activeDataTh") {
+              console.log("get-----", !!res);
+            }
+            return res;
+          },
+          set: (newValue) => {
+            const oldValue = propConfig.get.call(
+              this.element,
+              this.element,
+              this.props,
+              propConfig
+            );
+            if (propName === "activeDataTh") {
+              console.log("try set-----", newValue === oldValue);
+            }
+            if (newValue !== oldValue) {
+              propConfig.set.call(
+                this.element,
+                this.element,
+                this.props,
+                propConfig,
+                newValue,
+                oldValue
+              );
+              if (propConfig.notify) {
+                this.batchManager.notify(propName, oldValue);
+              }
+            }
           },
           configurable: true,
         });
       });
-    }
-  }
-  private getProp(
-    name: string,
-    propConfig = this.ctr.getPropConfig({
-      prop: name,
-    })
-  ) {
-    if (propConfig) {
-      const getDefaultValue = () =>
-        propConfig.type !== "effector" &&
-        propConfig.defaultValue instanceof Function
-          ? propConfig.defaultValue.call(this.element, this.element, propConfig)
-          : propConfig.defaultValue;
-      if (this.props.hasOwnProperty(name) || !propConfig.attr) {
-        /*
-          This first condidtion is used by all props and some attrs.
-          In the case of attrs, this is a half-perf optimization.
-          If the attr is in observedAttributes, we store
-          it in props object (in attributeChangedCallback)
-          and can therefore pull the value directly from there
-          If it's not, we call getAttribute() and parse it.
-          TODO determine if it's faster to have all attrs notify
-          and read them all from props
-        */
-        return this.props[name] ?? getDefaultValue();
-      } else {
-        const attrName = propConfig.attr as string;
-        const attr = this.element.getAttribute(attrName);
-        return attrToProp(attr, propConfig.type) ?? getDefaultValue();
-      }
-    }
-  }
-  private setProp(
-    name: string,
-    value: unknown,
-    propConfig = this.ctr.getPropConfig({ prop: name })
-  ) {
-    if (propConfig) {
-      const attrName = propConfig.attr;
-      const oldVal = this.getProp(name, propConfig);
-      if (value !== oldVal) {
-        if (attrName) {
-          setAttrFromValue(this.element, attrName, value, propConfig.type);
-        } else if (oldVal !== value) {
-          if (propConfig.type === "promise") {
-            this.props[name] = value;
-
-            const queue = this.queueManager.getQueue(name);
-            if (oldVal || !value) {
-              // if replacing/deleting promise, cancel/reset old queue
-              queue.reset();
-            }
-            if (value) {
-              queue.settle(value);
-            }
-          } else if (propConfig.type === "effector") {
-            this.props[name] = effector(value as AnyFunction, {
-              omitElementArg: true,
-            }).bind(this.element);
-          } else {
-            this.props[name] = value;
-          }
-          if (propConfig.notify) {
-            this.batchManager.notify(name, oldVal);
-          }
-        }
-      }
     }
   }
   private initialize() {
@@ -466,7 +425,7 @@ export default class NucleusInternal {
   private getAllRelatedChildElements() {
     return Object.values(this.ctr.runtimeConfig.props)
       .filter((p) => p.type === "element")
-      .map((p) => this.getProp(p.prop, p))
+      .map((p) => p.get.call(this, this.element.attributes, this.props, p))
       .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }
   private setConfiguredRenderRoot() {
