@@ -43,10 +43,10 @@ export const DataTable = Nucleus({
     ) as TDataThElement;
     const dataTbody = element.querySelector("data-tbody") as HTMLElement;
 
-    return [
-      dataTbody && { dataTbody },
-      activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
-    ];
+    return {
+      ...(dataTbody && { dataTbody }),
+      ...(activeDataTh && { activeDataTh, emit: ["data-table-sort"] }),
+    };
   })
   .onEvent("data-th-sort", (_, e) => {
     e.stopPropagation();

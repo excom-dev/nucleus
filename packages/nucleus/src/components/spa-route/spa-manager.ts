@@ -78,11 +78,11 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: ({ move, active }) => [
-      element.activeUrl && { lastMove: move },
-      { activeUrl: active.url },
-      move && { emit: ["spa-manager-" + move] },
-    ],
+    routeChanged: ({ move, active }) => ({
+      ...(element.activeUrl && { lastMove: move }),
+      activeUrl: active.url,
+      ...(move && { emit: ["spa-manager-" + move] }),
+    }),
   }))
   .onConnected(({ routeChanged }) => {
     router.on(MATCH_ALL, routeChanged!, {});

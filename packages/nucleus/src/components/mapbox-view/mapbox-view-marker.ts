@@ -84,23 +84,21 @@ MapboxViewMarker.onConstructed((el) => ({
     const isBottom =
       markerRect.bottom > mapRect.height * (1 - panBoundaries[2] / 100);
     const isLeft = markerRect.left < mapRect.width * (panBoundaries[3] / 100);
-    return [
-      (isTop || isRight || isBottom || isLeft) && {
+    return {
+      ...((isTop || isRight || isBottom || isLeft) && {
         mapElement: {
           activeCoords: el.pinCoords,
           emit: ["mapbox-view-reactive"],
         },
-      },
-      {
-        emit: ["mapbox-view-marker-focus"],
-      },
-    ];
+      }),
+      emit: ["mapbox-view-marker-focus"],
+    };
   },
   handleMarkerClick: (e: Event) => {
     if (el.blurOnMapClick) {
       e.stopPropagation();
     }
-    return [{ panToMarker: [] }, { emit: ["mapbox-view-marker-interacted"] }];
+    return { panToMarker: [], emit: ["mapbox-view-marker-interacted"] };
   },
   setMapElement: () => {
     if (!el.mapElement) {
