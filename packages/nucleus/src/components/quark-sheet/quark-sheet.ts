@@ -46,17 +46,19 @@ export const QuarkSheet = Nucleus({
     };
   })
   /* When srcPromise resolved, remove srcPromise property and set srcText */
-  .onPromiseResolved("srcPromise", (_, result) => [
-    { srcPromise: null, srcText: result.srcPromise },
-  ])
+  .onPromiseResolved("srcPromise", (_, result) => ({
+    srcPromise: null,
+    srcText: result.srcPromise,
+  }))
   /* If defaultModule is set, start fetch */
   .onPropSet("defaultModule", ({ defaultModule }) => ({
     modulePromise: resolveModuleReference(defaultModule),
   }))
   /* When modulePromise resolved, remove modulePromise property and set moduleObject */
-  .onPromiseResolved("modulePromise", (_, result) => [
-    { modulePromise: null, moduleObject: result.modulePromise },
-  ])
+  .onPromiseResolved("modulePromise", (_, result) => ({
+    modulePromise: null,
+    moduleObject: result.modulePromise,
+  }))
   /* If any promise is set, change states to loading */
   .onPropSet(["srcPromise", "modulePromise"], () => ({
     isLoading: true,
