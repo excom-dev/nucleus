@@ -1,5 +1,9 @@
 import type NucleusElement from "../nucleus-element";
-import { TCommonElementListeners, TCommonElementOther } from "./element.types";
+import {
+  OptsConfig,
+  TCommonElementListeners,
+  TCommonElementOther,
+} from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
 import type { TIGNORED_STATE_VALUES } from "../constants";
 
@@ -90,13 +94,23 @@ type DetermineReturnType<AttemptedState, ExpectedState> =
     ? DiffStates<AttemptedState, ExpectedState>
     : never;
 
+export type RS<
+  Props,
+  _BaseState = BaseNative & BaseState<Props>,
+  _BottomOfState = IgnoredStateValues | (_BaseState & ChildPartialState<Props>),
+  _StateWithoutListeners = _BaseState &
+    ChildPartialState<Props, _BottomOfState>,
+  TopLevelListeners = CommonElementListenerSignatures<Props, _BottomOfState>
+> = IgnoredStateValues | (_StateWithoutListeners & TopLevelListeners);
+
 export type Effector<
-  Args extends any[] = any[],
-  ExpectedState = {},
+  Props,
+  Element,
+  CustomArgs extends any[] = any[],
   T extends AnyFunction = AnyFunction
   // magical
-> = T extends (...args: any) => infer X
-  ? (...args: Args) => DetermineReturnType<X, ExpectedState>
+> = T extends (element: Element, ...args: CustomArgs) => infer X
+  ? (element: Element, ...args: CustomArgs) => DetermineReturnType<X, RS<Props>>
   : never;
 
 export interface EffectorOptions<

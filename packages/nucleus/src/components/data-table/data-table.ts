@@ -36,8 +36,15 @@ export const DataTable = Nucleus({
     dataTbody: "element",
   },
 })
+  // TYPE TEST
+  // .defineEffector("toggleCasing", ({ filterCasing }, myString: string) => {
+  //   return {
+  //     filterCasing: !filterCasing,
+  //   }
+  // })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
+    // element.toggleCasing(element, 1)
     const activeDataTh = element.querySelector(
       "data-th[sort-by]"
     ) as TDataThElement;
