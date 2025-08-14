@@ -24,7 +24,6 @@ export interface QuarkOptions {
   observe?: boolean;
   rule?: Rule;
   runId?: string;
-  autoRegister?: boolean;
   isFirstRun?: boolean;
   properties?: Array<Variable | Attribute | Listener>;
   propertiesToRun?: Array<Variable | Attribute | Listener>;

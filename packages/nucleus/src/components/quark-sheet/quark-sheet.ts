@@ -30,6 +30,15 @@ export const QuarkSheet = Nucleus({
     ({ srcUrl, textContent }) =>
       !srcUrl && textContent?.trim() && { srcText: textContent }
   )
+  .onConnected((element) => {
+    // if element was reconnected, it will have a quarkInstance, so we need to re-register it against new parent
+    if (element.quarkInstance) {
+      element.quarkInstance.register({
+        sheetElement: element,
+        modules: { dfault: element.moduleObject },
+      });
+    }
+  })
   /* If src url, start fetch */
   .onPropSet("srcUrl", ({ srcUrl }) => {
     return {
@@ -88,9 +97,7 @@ export const QuarkSheet = Nucleus({
         quarkInstance?.unregister();
         return {
           quarkInstance: new Quark({
-            sheetElement: element,
             src: srcText,
-            modules: { dfault: moduleObject },
           }),
           isLoading: false,
           isSuccess: true,
@@ -102,14 +109,16 @@ export const QuarkSheet = Nucleus({
       }
     }
   })
+  .onPropSet("quarkInstance", (element) => {
+    element.quarkInstance?.register({
+      sheetElement: element,
+      modules: { dfault: element.moduleObject },
+    });
+  })
   .onPropSet("isError", () => ({ emit: ["quark-sheet-error"] }))
   .onPropSet("isSuccess", () => ({ emit: ["quark-sheet-success"] }))
   .onPropSet("isLoading", () => ({ emit: ["quark-sheet-loading"] }))
   /* When element is disconnected, clean up quark */
   .onDisconnected(({ quarkInstance }) => {
     quarkInstance?.unregister();
-    return {
-      quarkInstance: null,
-      srcText: null,
-    };
   });
