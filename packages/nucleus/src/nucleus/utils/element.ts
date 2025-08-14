@@ -81,7 +81,7 @@ function defaultSetProp(
       props[name] = newValue;
       if (propConfig.type === "promise") {
         const queue = this._n_.queueManager.getQueue(name);
-        if (oldValue || !newValue) {
+        if (queue.state.status !== "pending" || !newValue) {
           // if replacing/deleting promise, cancel/reset old queue
           queue.reset();
         }
