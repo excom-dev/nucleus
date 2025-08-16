@@ -1,21 +1,18 @@
 import NElement from "./nucleus-element";
 import NInternal from "./nucleus-internal";
+import * as DOM from "../common/dom";
 import type {
   AnyFunction,
-  BaseNative,
   BaseState,
-  PropConfig,
-  ChildPartialState,
-  CommonElementListenerSignatures,
   DefaultProps,
   Effector,
   GuaranteedField,
-  IgnoredStateValues,
   NEvent,
   NullField,
   OptsConfig,
   OptsPropConfig,
   PickRenderRootTag,
+  PropConfig,
   PropTypeKey,
   PropTypeMap,
   RS,
@@ -94,6 +91,7 @@ export const Nucleus = <
 
   return NucleusInternal as unknown as NLifecycleReturn;
 };
+Nucleus.DOM = DOM;
 
 if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
