@@ -1,6 +1,6 @@
-import { Effector, EffectorOptions } from "./state.types";
-import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
 import type NucleusInternal from "../nucleus-internal";
+import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
+import { Effector } from "./state.types";
 
 export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
@@ -157,8 +157,17 @@ export interface OptsPropConfig {
   attr?: false | string;
   prop?: string;
   defaultValue?: PropConfigDefaultValue;
-  get?: (element: HTMLElement, props: Record<string, unknown>, propConfig: PropConfig) => unknown;
-  set?: (element: HTMLElement, props: Record<string, unknown>, propConfig: PropConfig, value: unknown) => void;
+  get?: (
+    element: HTMLElement,
+    props: Record<string, unknown>,
+    propConfig: PropConfig
+  ) => unknown;
+  set?: (
+    element: HTMLElement,
+    props: Record<string, unknown>,
+    propConfig: PropConfig,
+    value: unknown
+  ) => void;
 }
 
 export type PropConfig = Required<OptsPropConfig>;

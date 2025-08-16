@@ -1,10 +1,6 @@
-import {
-  camelToDash,
-  CommonLogger,
-  isPojo,
-  isPrimitive,
-  Converter,
-} from "../../common";
+import { camelToDash, Converter, isPojo, isPrimitive } from "../../common";
+import { importDev } from "../../common/dev";
+import { getAttr, setAttr } from "../../common/dom";
 import { unique } from "../../common/utils";
 import {
   DEFAULT_CONFIG,
@@ -24,8 +20,6 @@ import type {
   RuntimeConfig,
 } from "../types";
 import { effector } from "./state";
-import { importDev } from "../../common/dev";
-import { setAttr, getAttr } from "../../common/dom";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
