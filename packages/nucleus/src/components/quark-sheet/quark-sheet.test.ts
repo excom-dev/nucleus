@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, afterAll } from "vitest";
 import "./define";
 import { waitForEvent } from "../../common/test-utils";
 
@@ -58,7 +58,7 @@ describe("quark-sheet", () => {
     });
     vi.mock("/my-module", () => ({
       default: vi.fn(),
-      namedExport: vi.fn(),
+      fooExport: vi.fn(),
     }));
     const qi2 = quarkSheet.quarkInstance!;
     vi.spyOn(qi2, "unregister");
@@ -68,9 +68,7 @@ describe("quark-sheet", () => {
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
-    console.log("should be true ----->>>>>", quarkSheet.isLoading);
     await waitForEvent(quarkSheet, "quark-sheet-success");
-    console.log("should be false ----->>>>>", quarkSheet.isLoading);
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(true);
     expect(quarkSheet.isError).toBe(false);
@@ -88,5 +86,9 @@ describe("quark-sheet", () => {
 
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  afterAll(() => {
+    vi.restoreAllMocks();
   });
 });

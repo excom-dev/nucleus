@@ -1,4 +1,4 @@
-import { ExecHandlerFn, ATTR_CONVERTERS, toArray, unique } from "../common";
+import { ExecHandlerFn, Converter, toArray, unique } from "../common";
 import { NucleusError } from "./nucleus-error";
 import type {
   default as NucleusInternal,
@@ -59,7 +59,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            !ATTR_CONVERTERS.get(
+            !Converter.type(
               element._n_.ctr.getPropConfig({ prop: name })!.type
             ).isTruthy(element[name])
         ) && [element, previous],
@@ -91,7 +91,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            ATTR_CONVERTERS.get(
+            Converter.type(
               element._n_.ctr.getPropConfig({ prop: name })!.type
             ).isTruthy(element[name])
         ) && [element, previous],

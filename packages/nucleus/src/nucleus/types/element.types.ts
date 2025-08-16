@@ -153,12 +153,12 @@ type PropConfigDefaultValue = {
 
 export interface OptsPropConfig {
   type: PropTypeKey;
-  notify?: boolean;
+  notify?: "attr" | "prop" | false;
   attr?: false | string;
   prop?: string;
   defaultValue?: PropConfigDefaultValue;
   get?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig) => unknown;
-  set?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig, newValue: unknown, oldValue: unknown) => void;
+  set?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig, value: unknown) => void;
 }
 
 export type PropConfig = Required<OptsPropConfig>;

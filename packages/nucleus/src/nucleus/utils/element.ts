@@ -3,7 +3,7 @@ import {
   CommonLogger,
   isPojo,
   isPrimitive,
-  ATTR_CONVERTERS,
+  Converter,
 } from "../../common";
 import { unique } from "../../common/utils";
 import {
@@ -34,9 +34,6 @@ function defaultGetProp(
   props: Record<string, unknown>,
   propConfig: PropConfig
 ) {
-  if (propConfig.prop === "sortBy") {
-    console.log("defaultGetProp", props, document.querySelector("data-table")?.innerHTML);
-  }
   return (
     /*
       This first condidtion is used by all props and some attrs.
@@ -50,7 +47,7 @@ function defaultGetProp(
     */
     (props.hasOwnProperty(propConfig.prop) || !propConfig.attr
       ? props[propConfig.prop]
-      : ATTR_CONVERTERS.get(propConfig.type!)!.getAttr(
+      : Converter.type(propConfig.type!)!.getAttr(
           attributes,
           propConfig.attr as string
         )) ?? propConfig.defaultValue
@@ -61,32 +58,27 @@ function defaultSetProp(
   attributes: NamedNodeMap,
   props: Record<string, unknown>,
   propConfig: PropConfig,
-  newValue: unknown,
-  oldValue: unknown
+  value: unknown
 ) {
   const name = propConfig.prop;
   const attrName = propConfig.attr;
   if (attrName) {
-    ATTR_CONVERTERS.get(propConfig.type).setAttr(
-      attributes,
-      attrName,
-      newValue
-    );
+    Converter.type(propConfig.type).setAttr(attributes, attrName, value);
   } else {
     if (propConfig.type === "effector") {
-      props[name] = effector(newValue as AnyFunction, {
+      props[name] = effector(value as AnyFunction, {
         omitElementArg: true,
       }).bind(this);
     } else {
-      props[name] = newValue;
+      props[name] = value;
       if (propConfig.type === "promise") {
         const queue = this._n_.queueManager.getQueue(name);
-        if (queue.state.status !== "pending" || !newValue) {
+        if (queue.state.status !== "pending" || !value) {
           // if replacing/deleting promise, cancel/reset old queue
           queue.reset();
         }
-        if (newValue) {
-          queue.settle(newValue);
+        if (value) {
+          queue.settle(value);
         }
       }
     }
@@ -106,11 +98,10 @@ export const createPropConfig = (
       "Incorrect property config: " + JSON.stringify(name)
     );
   }
-  const CONVERTER = ATTR_CONVERTERS.get(configuredObject.type);
   const result = {
     prop: name,
-    attr: CONVERTER.getAttrName(name),
-    defaultValue: CONVERTER.defaultValue,
+    attr: isPrimitive(configuredObject.type) ? Converter.getAttrName(name) : false,
+    defaultValue: Converter.type(configuredObject.type).defaultValue,
     notify: false,
     get: defaultGetProp,
     set: defaultSetProp,
@@ -224,11 +215,20 @@ export const createRuntimeConfig = (
           }
           return acc;
         }, {}),
-      }).map(([key, value]) => [
+      }).map(([key, value]: [string, PropConfig]) => [
         key,
-        { ...value, notify: allPropNames.includes(key) },
+        {
+          ...value,
+          notify:
+            value.notify ||
+            (allPropNames.includes(key) ? buildPropNotify(value) : false),
+        },
       ])
     ),
     lifecycles,
   };
 };
+
+function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
+  return propConfig.attr && isPrimitive(propConfig.type) ? "attr" : "prop";
+}

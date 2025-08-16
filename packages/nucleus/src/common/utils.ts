@@ -1,16 +1,3 @@
-export const isNullish = (value: unknown): boolean =>
-  [null, undefined].includes(value as any);
-
-export const isPrimitive = (value: unknown): boolean =>
-  // @ts-ignore
-  ["string", "number", "boolean", "tokens"].includes(value);
-
-export const dashToCamel = (str: string): string =>
-  str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
-
-export const camelToDash = (str: string): string =>
-  str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
-
 export const toArray = <T>(val: T) =>
   (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
@@ -52,49 +39,6 @@ export const tc = (t: () => any): any => {
   } catch (_) {
     return;
   }
-};
-
-type Obj = Record<string, any>;
-const bulkConvertVal = (val: unknown) => {
-  return Array.isArray(val)
-    ? val.length + ""
-    : val === true
-    ? ""
-    : val === false
-    ? null
-    : isNullish(val)
-    ? null
-    : val + "";
-};
-
-const bulkBuildAttrs = (
-  result: Obj,
-  key: string,
-  value: Obj,
-  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
-): void => {
-  const method = lowerCase ? "toLowerCase" : "toString";
-  if (value?.constructor === Object) {
-    Object.entries(value).forEach(([k, v]) => {
-      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
-    });
-  } else {
-    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
-  }
-};
-
-export const objToAttrs = (
-  obj: Obj,
-  options: {
-    lowerCase?: boolean;
-    prefix?: string;
-  } = { lowerCase: true, prefix: "" }
-): Obj => {
-  const props = {};
-  Object.entries(obj).forEach(([key, val]) => {
-    bulkBuildAttrs(props, key, val, options);
-  });
-  return props;
 };
 
 export const wait = (ms: number = 0) =>

@@ -36,7 +36,7 @@ export const DEFAULT_CONFIG: DefaultConfig = {
     },
     renderRoot: {
       type: "element",
-      notify: true,
+      notify: false,
       attr: false,
     },
   },

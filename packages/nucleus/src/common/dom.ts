@@ -1,4 +1,4 @@
-import { camelToDash, dashToCamel, isNullish, isNumber } from "./utils";
+import { isNumber } from "./utils";
 
 export const createElement = (
   tagName,
@@ -201,7 +201,7 @@ export const bindParamsToString = (
 
 type AttrType = "boolean" | "number" | "string" | "tokens" | any;
 type AttrValue = string | null;
-export const ATTR_CONVERTERS = {
+export const Converter = {
   boolean: {
     serialize: (propValue: any) =>
       propValue || typeof propValue === "string" ? "" : null,
@@ -215,19 +215,17 @@ export const ATTR_CONVERTERS = {
       setAttr(
         elementOrNamedNodeMap,
         name,
-        ATTR_CONVERTERS.boolean.serialize(propValue)
+        Converter.boolean.serialize(propValue)
       );
     },
     getAttr: (
       elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
       name: string
     ) => {
-      return ATTR_CONVERTERS.boolean.deserialize(
+      return Converter.boolean.deserialize(
         getAttr(elementOrNamedNodeMap, name)
       );
     },
-    getAttrName: (propName: string) => camelToDash(propName),
-    getPropName: (attrName: string) => dashToCamel(attrName),
     defaultValue: false,
   },
   number: {
@@ -247,24 +245,20 @@ export const ATTR_CONVERTERS = {
       setAttr(
         elementOrNamedNodeMap,
         name,
-        ATTR_CONVERTERS.number.serialize(propValue)
+        Converter.number.serialize(propValue)
       );
     },
     getAttr: (
       elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
       name: string
     ) => {
-      return ATTR_CONVERTERS.number.deserialize(
-        getAttr(elementOrNamedNodeMap, name)
-      );
+      return Converter.number.deserialize(getAttr(elementOrNamedNodeMap, name));
     },
-    getAttrName: (propName: string) => camelToDash(propName),
-    getPropName: (attrName: string) => dashToCamel(attrName),
     defaultValue: null,
   },
   string: {
     serialize: (propValue: any) =>
-      (isNullish(propValue) || propValue === "") ? null : propValue,
+      isNullish(propValue) || propValue === "" ? null : propValue,
     deserialize: (attrValue: AttrValue) =>
       ["", null].includes(attrValue) ? null : attrValue,
     isTruthy: (propValue: any) => !isNullish(propValue) && propValue !== "",
@@ -276,19 +270,15 @@ export const ATTR_CONVERTERS = {
       setAttr(
         elementOrNamedNodeMap,
         name,
-        ATTR_CONVERTERS.string.serialize(propValue)
+        Converter.string.serialize(propValue)
       );
     },
     getAttr: (
       elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
       name: string
     ) => {
-      return ATTR_CONVERTERS.string.deserialize(
-        getAttr(elementOrNamedNodeMap, name)
-      );
+      return Converter.string.deserialize(getAttr(elementOrNamedNodeMap, name));
     },
-    getAttrName: (propName: string) => camelToDash(propName),
-    getPropName: (attrName: string) => dashToCamel(attrName),
     defaultValue: null,
   },
   tokens: {
@@ -318,19 +308,15 @@ export const ATTR_CONVERTERS = {
       setAttr(
         elementOrNamedNodeMap,
         name,
-        ATTR_CONVERTERS.tokens.serialize(propValue)
+        Converter.tokens.serialize(propValue)
       );
     },
     getAttr: (
       elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
       name: string
     ) => {
-      return ATTR_CONVERTERS.tokens.deserialize(
-        getAttr(elementOrNamedNodeMap, name)
-      );
+      return Converter.tokens.deserialize(getAttr(elementOrNamedNodeMap, name));
     },
-    getAttrName: (propName: string) => camelToDash(propName),
-    getPropName: (attrName: string) => dashToCamel(attrName),
     defaultValue: [],
   },
   prop: {
@@ -342,18 +328,15 @@ export const ATTR_CONVERTERS = {
     setAttr: (_: HTMLElement | NamedNodeMap, name: string, ___: unknown) => {
       throw new Error("Cannot set prop as attribute: " + name);
     },
-    getAttr: (
-      _: HTMLElement | NamedNodeMap,
-      name: string
-    ) => {
+    getAttr: (_: HTMLElement | NamedNodeMap, name: string) => {
       throw new Error("Cannot get prop as attribute: " + name);
     },
-    getAttrName: (_: string) => false,
-    getPropName: (_: string) => false,
     defaultValue: null,
   },
-  get: (type: AttrType) => {
-    return ATTR_CONVERTERS[type] || ATTR_CONVERTERS.prop;
+  getAttrName: (propName: string) => camelToDash(propName),
+  getPropName: (attrName: string) => dashToCamel(attrName),
+  type: (type: AttrType) => {
+    return Converter[type] || Converter.prop;
   },
 };
 
@@ -401,4 +384,60 @@ export const getAttr = (
     const attr = elementOrNamedNodeMap.getNamedItem(name);
     return attr?.value ?? null;
   }
+};
+
+export const isNullish = (value: unknown): boolean =>
+  [null, undefined].includes(value as any);
+
+export const isPrimitive = (value: unknown): boolean =>
+  // @ts-ignore
+  ["string", "number", "boolean", "tokens"].includes(value);
+
+export const dashToCamel = (str: string): string =>
+  str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+
+export const camelToDash = (str: string): string =>
+  str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
+
+type Obj = Record<string, any>;
+const bulkConvertVal = (val: unknown) => {
+  return Array.isArray(val)
+    ? val.length + ""
+    : val === true
+    ? ""
+    : val === false
+    ? null
+    : isNullish(val)
+    ? null
+    : val + "";
+};
+
+const bulkBuildAttrs = (
+  result: Obj,
+  key: string,
+  value: Obj,
+  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
+): void => {
+  const method = lowerCase ? "toLowerCase" : "toString";
+  if (value?.constructor === Object) {
+    Object.entries(value).forEach(([k, v]) => {
+      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
+    });
+  } else {
+    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
+  }
+};
+
+export const objToAttrs = (
+  obj: Obj,
+  options: {
+    lowerCase?: boolean;
+    prefix?: string;
+  } = { lowerCase: true, prefix: "" }
+): Obj => {
+  const props = {};
+  Object.entries(obj).forEach(([key, val]) => {
+    bulkBuildAttrs(props, key, val, options);
+  });
+  return props;
 };

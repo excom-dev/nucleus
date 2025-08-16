@@ -1,8 +1,9 @@
 import {
-  ATTR_CONVERTERS,
+  Converter,
   createElement,
   deepClone,
   importDev,
+  isPrimitive,
 } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
@@ -203,9 +204,7 @@ export default class NucleusInternal {
   }
   private static getObservedAttrs() {
     return Object.values(this.runtimeConfig.props ?? {})
-      .filter((propConfig) => {
-        return propConfig.notify && propConfig.attr;
-      })
+      .filter((propConfig) => propConfig.notify === "attr" && propConfig.attr)
       .map((propConfig) => propConfig.attr);
   }
   private static buildBatching() {
@@ -308,8 +307,8 @@ export default class NucleusInternal {
     const propConfig = this.ctr.getPropConfig({ attr: name });
     if (propConfig) {
       const propType = propConfig.type;
-      const parsedOldVal = ATTR_CONVERTERS.get(propType).deserialize(oldValue);
-      const parsedNewVal = ATTR_CONVERTERS.get(propType).deserialize(newValue);
+      const parsedOldVal = Converter.type(propType).deserialize(oldValue);
+      const parsedNewVal = Converter.type(propType).deserialize(newValue);
       const propName = propConfig.prop;
       if (parsedOldVal !== parsedNewVal) {
         this.props[propName] = parsedNewVal;
@@ -327,18 +326,13 @@ export default class NucleusInternal {
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
         Object.defineProperty(this.element, propName, {
-          get: () =>{
-            const res = propConfig.get.call(
+          get: () =>
+            propConfig.get.call(
               this.element,
               this.element,
               this.props,
               propConfig
-            );
-            if (propName === "activeDataTh") {
-              console.log("get-----", !!res);
-            }
-            return res;
-          },
+            ),
           set: (newValue) => {
             const oldValue = propConfig.get.call(
               this.element,
@@ -346,19 +340,15 @@ export default class NucleusInternal {
               this.props,
               propConfig
             );
-            if (propName === "activeDataTh") {
-              console.log("try set-----", newValue === oldValue);
-            }
             if (newValue !== oldValue) {
               propConfig.set.call(
                 this.element,
                 this.element,
                 this.props,
                 propConfig,
-                newValue,
-                oldValue
+                newValue
               );
-              if (propConfig.notify) {
+              if (propConfig.notify === "prop") {
                 this.batchManager.notify(propName, oldValue);
               }
             }

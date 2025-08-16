@@ -55,7 +55,6 @@ export class BatchManager {
         handler[0].includes(dependencyName) &&
         !this.queuedHandlers.includes(handler)
       ) {
-        // @ts-ignore
         this.queuedHandlers.push(handler);
       }
     });
