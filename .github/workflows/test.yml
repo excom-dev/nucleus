@@ -1,0 +1,23 @@
+name: Test Nucleus Package
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/nucleus
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.5.1"
+      - run: npm install  # Should be npm ci for production builds
+      - run: npm run build
+      - run: npm test
