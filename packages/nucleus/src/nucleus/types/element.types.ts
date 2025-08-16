@@ -157,8 +157,8 @@ export interface OptsPropConfig {
   attr?: false | string;
   prop?: string;
   defaultValue?: PropConfigDefaultValue;
-  get?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig) => unknown;
-  set?: (attributes: NamedNodeMap, props: Record<string, unknown>, propConfig: PropConfig, value: unknown) => void;
+  get?: (element: HTMLElement, props: Record<string, unknown>, propConfig: PropConfig) => unknown;
+  set?: (element: HTMLElement, props: Record<string, unknown>, propConfig: PropConfig, value: unknown) => void;
 }
 
 export type PropConfig = Required<OptsPropConfig>;

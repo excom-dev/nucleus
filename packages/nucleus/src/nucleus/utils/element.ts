@@ -30,11 +30,11 @@ import { setAttr, getAttr } from "../../common/dom";
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
-function defaultGetProp(
-  attributes: NamedNodeMap,
+const defaultGetProp = (
+  element: HTMLElement,
   props: Record<string, unknown>,
   propConfig: PropConfig
-) {
+) => {
   return (
     /*
       This first condidtion is used by all props and some attrs.
@@ -48,23 +48,23 @@ function defaultGetProp(
     */
     (props.hasOwnProperty(propConfig.prop) || !propConfig.attr
       ? props[propConfig.prop]
-      : Converter.type(propConfig.type!).attr.convert(
-          getAttr(attributes, propConfig.attr as string)
+      : Converter.type(propConfig.type!)?.attr.convert(
+          getAttr(element, propConfig.attr as string)
         )) ?? propConfig.defaultValue
   );
-}
+};
 
-function defaultSetProp(
-  attributes: NamedNodeMap,
+const defaultSetProp = (
+  element: HTMLElement,
   props: Record<string, unknown>,
   propConfig: PropConfig,
   value: unknown
-) {
+) => {
   const name = propConfig.prop;
   const attrName = propConfig.attr;
   if (attrName) {
     setAttr(
-      attributes,
+      element,
       attrName,
       Converter.type(propConfig.type).prop.convert(value)
     );
@@ -72,11 +72,11 @@ function defaultSetProp(
     if (propConfig.type === "effector") {
       props[name] = effector(value as AnyFunction, {
         omitElementArg: true,
-      }).bind(this);
+      }).bind(element);
     } else {
       props[name] = value;
       if (propConfig.type === "promise") {
-        const queue = this._n_.queueManager.getQueue(name);
+        const queue = element._n_.queueManager.getQueue(name);
         if (queue.state.status !== "pending" || !value) {
           // if replacing/deleting promise, cancel/reset old queue
           queue.reset();
@@ -87,7 +87,7 @@ function defaultSetProp(
       }
     }
   }
-}
+};
 
 export const createPropConfig = (
   name: string,
@@ -107,7 +107,8 @@ export const createPropConfig = (
     attr: isPrimitive(configuredObject.type)
       ? Converter.getAttrName(name)
       : false,
-    defaultValue: Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
+    defaultValue:
+      Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     notify: false,
     get: defaultGetProp,
     set: defaultSetProp,

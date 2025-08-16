@@ -326,28 +326,15 @@ export default class NucleusInternal {
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
         Object.defineProperty(this.element, propName, {
-          get: () =>
-            propConfig.get.call(
-              this.element,
-              this.element,
-              this.props,
-              propConfig
-            ),
+          get: () => propConfig.get(this.element, this.props, propConfig),
           set: (newValue) => {
-            const oldValue = propConfig.get.call(
-              this.element,
+            const oldValue = propConfig.get(
               this.element,
               this.props,
               propConfig
             );
             if (newValue !== oldValue) {
-              propConfig.set.call(
-                this.element,
-                this.element,
-                this.props,
-                propConfig,
-                newValue
-              );
+              propConfig.set(this.element, this.props, propConfig, newValue);
               if (propConfig.notify === "prop") {
                 this.batchManager.notify(propName, oldValue);
               }
