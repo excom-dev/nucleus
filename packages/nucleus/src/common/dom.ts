@@ -203,158 +203,103 @@ type AttrType = "boolean" | "number" | "string" | "tokens" | any;
 type AttrValue = string | null;
 export const Converter = {
   boolean: {
-    serialize: (propValue: any) =>
-      propValue || typeof propValue === "string" ? "" : null,
-    deserialize: (attrValue: AttrValue) => (attrValue === null ? false : true),
-    isTruthy: (propValue: any) => !!propValue,
-    setAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string,
-      propValue: unknown
-    ) => {
-      setAttr(
-        elementOrNamedNodeMap,
-        name,
-        Converter.boolean.serialize(propValue)
-      );
+    attr: {
+      convert: (attrValue: AttrValue) => (attrValue === null ? false : true),
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      defaultValue: null,
     },
-    getAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string
-    ) => {
-      return Converter.boolean.deserialize(
-        getAttr(elementOrNamedNodeMap, name)
-      );
+    prop: {
+      convert: (propValue: unknown) =>
+        propValue || typeof propValue === "string" ? "" : null,
+      isTruthy: (propValue: unknown) => !!propValue,
+      defaultValue: false,
     },
-    defaultValue: false,
   },
   number: {
-    serialize: (propValue: any) =>
-      isNullish(propValue) ? null : propValue + "",
-    deserialize: (attrValue: AttrValue) => {
-      if (["", null].includes(attrValue)) return null;
-      const num = Number(attrValue);
-      return isNumber(num) ? num : null;
+    attr: {
+      convert: (attrValue: AttrValue) => {
+        if (["", null].includes(attrValue)) return null;
+        const num = Number(attrValue);
+        return isNumber(num) ? num : null;
+      },
+      isTruthy: (attrValue: AttrValue) =>
+        !isNullish(attrValue) && attrValue !== "",
+      defaultValue: null,
     },
-    isTruthy: (propValue: any) => !isNullish(propValue),
-    setAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string,
-      propValue: unknown
-    ) => {
-      setAttr(
-        elementOrNamedNodeMap,
-        name,
-        Converter.number.serialize(propValue)
-      );
+    prop: {
+      convert: (propValue: unknown) =>
+        isNullish(propValue) || propValue === "" ? null : propValue + "",
+      isTruthy: (propValue: unknown) => isNumber(propValue),
+      defaultValue: null,
     },
-    getAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string
-    ) => {
-      return Converter.number.deserialize(getAttr(elementOrNamedNodeMap, name));
-    },
-    defaultValue: null,
   },
   string: {
-    serialize: (propValue: any) =>
-      isNullish(propValue) || propValue === "" ? null : propValue,
-    deserialize: (attrValue: AttrValue) =>
-      ["", null].includes(attrValue) ? null : attrValue,
-    isTruthy: (propValue: any) => !isNullish(propValue) && propValue !== "",
-    setAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string,
-      propValue: unknown
-    ) => {
-      setAttr(
-        elementOrNamedNodeMap,
-        name,
-        Converter.string.serialize(propValue)
-      );
+    attr: {
+      convert: (attrValue: AttrValue) =>
+        ["", null].includes(attrValue) ? null : attrValue,
+      isTruthy: (attrValue: AttrValue) =>
+        !isNullish(attrValue) && attrValue !== "",
+      defaultValue: null,
     },
-    getAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string
-    ) => {
-      return Converter.string.deserialize(getAttr(elementOrNamedNodeMap, name));
+    prop: {
+      convert: (propValue: unknown) =>
+        isNullish(propValue) || propValue === "" ? null : (propValue + ""),
+      isTruthy: (propValue: unknown) =>
+        !isNullish(propValue) && propValue !== "",
+      defaultValue: null,
     },
-    defaultValue: null,
   },
   tokens: {
-    serialize: (propValue: any) => {
-      if (Array.isArray(propValue)) {
-        const v = propValue.filter((v) => v !== "" && !isNullish(v)).join(" ");
-        return v ? v : null;
-      } else {
-        return null;
-      }
+    attr: {
+      convert: (attrValue: AttrValue) => {
+        if (["", null].includes(attrValue)) return [];
+        // TODO perhaps polyfill DOMTokenList instead of array?
+        // @ts-ignore
+        return attrValue
+          .split(" ")
+          .map((t) => t.trim())
+          .filter((t) => t);
+      },
+      isTruthy: (attrValue: AttrValue) =>
+        !isNullish(attrValue) && attrValue !== "",
+      defaultValue: null,
     },
-    deserialize: (attrValue: AttrValue) => {
-      if (["", null].includes(attrValue)) return [];
-      // TODO perhaps polyfill DOMTokenList instead of array?
-      // @ts-ignore
-      return attrValue
-        .split(" ")
-        .map((t) => t.trim())
-        .filter((t) => t);
+    prop: {
+      convert: (propValue: unknown) => {
+        if (Array.isArray(propValue)) {
+          const v = propValue
+            .filter((v) => v !== "" && !isNullish(v))
+            .join(" ");
+          return v ? v : null;
+        } else {
+          return null;
+        }
+      },
+      isTruthy: (propValue: unknown) => Array.isArray(propValue),
+      defaultValue: [],
     },
-    isTruthy: (propValue: any) => Array.isArray(propValue),
-    setAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string,
-      propValue: unknown
-    ) => {
-      setAttr(
-        elementOrNamedNodeMap,
-        name,
-        Converter.tokens.serialize(propValue)
-      );
-    },
-    getAttr: (
-      elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-      name: string
-    ) => {
-      return Converter.tokens.deserialize(getAttr(elementOrNamedNodeMap, name));
-    },
-    defaultValue: [],
-  },
-  prop: {
-    // do not serialize
-    serialize: (_: any) => null,
-    deserialize: (attrValue: AttrValue) =>
-      attrValue === null ? null : attrValue,
-    isTruthy: (propValue: any) => !isNullish(propValue),
-    setAttr: (_: HTMLElement | NamedNodeMap, name: string, ___: unknown) => {
-      throw new Error("Cannot set prop as attribute: " + name);
-    },
-    getAttr: (_: HTMLElement | NamedNodeMap, name: string) => {
-      throw new Error("Cannot get prop as attribute: " + name);
-    },
-    defaultValue: null,
   },
   getAttrName: (propName: string) => camelToDash(propName),
   getPropName: (attrName: string) => dashToCamel(attrName),
   type: (type: AttrType) => {
-    return Converter[type] || Converter.prop;
+    return Converter[type];
   },
 };
 
 export const setAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string,
-  attrValue: unknown
+  value: unknown
 ) => {
-  // TODO istruthy
-  const shouldRemove = isNullish(attrValue);
+  const shouldRemove = isNullish(value);
   if (elementOrNamedNodeMap instanceof HTMLElement) {
     const element = elementOrNamedNodeMap;
     const oldVal = element.getAttribute(name);
     // condition might be overkill since this is being done in caller setProp
-    if (attrValue !== oldVal) {
+    if (value !== oldVal) {
       element[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
-        attrValue as string
+        value as string
       );
     }
   } else {
@@ -363,12 +308,12 @@ export const setAttr = (
       attributes.removeNamedItem(name);
     } else {
       let attr = attributes.getNamedItem(name);
-      if (attrValue !== attr?.value) {
+      if (value !== attr?.value) {
         if (!attr) {
           attr = document.createAttribute(name);
           attributes.setNamedItem(attr);
         }
-        attr.value = attrValue as string;
+        attr.value = value as string;
       }
     }
   }

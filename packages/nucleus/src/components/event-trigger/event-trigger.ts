@@ -4,6 +4,7 @@ import {
   dashToCamel,
   attributesToEntries,
   Converter,
+  setAttr,
 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { formToJson } from "../../common/form";
@@ -62,7 +63,11 @@ export const EventTrigger = ListenerElementBase.extend({
             attrFormatters.mutate
           ),
         ].forEach(([key, value]) => {
-          Converter.type(typeof value).setAttr(target, key, value);
+          setAttr(
+            target,
+            key,
+            Converter.type(typeof value)?.prop.convert(value) ?? value
+          );
         });
       } else if (element.triggerEmits?.length) {
         const { detail, ...otherFormData } = element.formRef

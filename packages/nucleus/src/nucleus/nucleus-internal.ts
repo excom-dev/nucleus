@@ -306,9 +306,9 @@ export default class NucleusInternal {
   ) {
     const propConfig = this.ctr.getPropConfig({ attr: name });
     if (propConfig) {
-      const propType = propConfig.type;
-      const parsedOldVal = Converter.type(propType).deserialize(oldValue);
-      const parsedNewVal = Converter.type(propType).deserialize(newValue);
+      const converter = Converter.type(propConfig.type);
+      const parsedOldVal = converter.attr.convert(oldValue);
+      const parsedNewVal = converter.attr.convert(newValue);
       const propName = propConfig.prop;
       if (parsedOldVal !== parsedNewVal) {
         this.props[propName] = parsedNewVal;

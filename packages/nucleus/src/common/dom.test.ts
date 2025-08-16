@@ -4,66 +4,100 @@ import { describe, it, expect } from "vitest";
 import * as dom from "./dom";
 
 describe("utils", () => {
-  it("Converter.deserialize", () => {
-    expect(dom.Converter.type("boolean").deserialize("")).to.be.true;
-    expect(dom.Converter.type("boolean").deserialize(null)).to.be.false;
-    expect(dom.Converter.type("number").deserialize("1")).to.equal(1);
-    expect(dom.Converter.type("number").deserialize("1.1")).to.equal(1.1);
-    expect(dom.Converter.type("number").deserialize("")).to.equal(null);
-    expect(dom.Converter.type("string").deserialize("")).to.equal(null);
-    expect(dom.Converter.type("string").deserialize("hello")).to.equal("hello");
-    expect(dom.Converter.type("tokens").deserialize("hello")).to.deep.equal([
+  it("Converter.attr.convert", () => {
+    expect(dom.Converter.type("boolean").attr.convert("")).to.be.true;
+    expect(dom.Converter.type("boolean").attr.convert(null)).to.be.false;
+    expect(dom.Converter.type("number").attr.convert("1")).to.equal(1);
+    expect(dom.Converter.type("number").attr.convert("1.1")).to.equal(1.1);
+    expect(dom.Converter.type("number").attr.convert("")).to.equal(null);
+    expect(dom.Converter.type("string").attr.convert("")).to.equal(null);
+    expect(dom.Converter.type("string").attr.convert("hello")).to.equal(
+      "hello"
+    );
+    expect(dom.Converter.type("tokens").attr.convert("hello")).to.deep.equal([
       "hello",
     ]);
     expect(
-      dom.Converter.type("tokens").deserialize("hello world")
+      dom.Converter.type("tokens").attr.convert("hello world")
     ).to.deep.equal(["hello", "world"]);
   });
 
-  it("Converter.serialize", () => {
-    expect(dom.Converter.type("boolean").serialize(true)).to.equal("");
-    expect(dom.Converter.type("boolean").serialize(false)).to.be.null;
-    expect(dom.Converter.type("tokens").serialize(["hello"])).to.equal("hello");
-    expect(dom.Converter.type("tokens").serialize(["hello", "world"])).to.equal(
-      "hello world"
+  it("Converter.prop.convert", () => {
+    expect(dom.Converter.type("boolean").prop.convert(true)).to.equal("");
+    expect(dom.Converter.type("boolean").prop.convert(false)).to.be.null;
+    expect(dom.Converter.type("tokens").prop.convert(["hello"])).to.equal(
+      "hello"
     );
-    expect(dom.Converter.type("number").serialize(1)).to.equal("1");
-    expect(dom.Converter.type("number").serialize(1.1)).to.equal("1.1");
-    expect(dom.Converter.type("string").serialize("hello")).to.equal("hello");
+    expect(
+      dom.Converter.type("tokens").prop.convert(["hello", "world"])
+    ).to.equal("hello world");
+    expect(dom.Converter.type("number").prop.convert(1)).to.equal("1");
+    expect(dom.Converter.type("number").prop.convert(1.1)).to.equal("1.1");
+    expect(dom.Converter.type("string").prop.convert("hello")).to.equal(
+      "hello"
+    );
   });
 
-  it("Converter.setAttr", () => {
+  it("setAttr", () => {
     const el = document.createElement("div");
-    dom.Converter.type("boolean").setAttr(el, "auto-play", true);
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("boolean").prop.convert(true)
+    );
     expect(el.getAttribute("auto-play")).to.equal("");
-    dom.Converter.type("boolean").setAttr(el, "auto-play", false);
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("boolean").prop.convert(false)
+    );
     expect(el.getAttribute("auto-play")).to.be.null;
-    dom.Converter.type("number").setAttr(el, "auto-play", 1);
+    dom.setAttr(el, "auto-play", dom.Converter.type("number").prop.convert(1));
     expect(el.getAttribute("auto-play")).to.equal("1");
-    dom.Converter.type("number").setAttr(el, "auto-play", 1.1);
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("number").prop.convert(1.1)
+    );
     expect(el.getAttribute("auto-play")).to.equal("1.1");
-    dom.Converter.type("string").setAttr(el, "auto-play", "hello");
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("string").prop.convert("hello")
+    );
     expect(el.getAttribute("auto-play")).to.equal("hello");
-    dom.Converter.type("tokens").setAttr(el, "auto-play", ["hello"]);
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("tokens").prop.convert(["hello"])
+    );
     expect(el.getAttribute("auto-play")).to.equal("hello");
-    dom.Converter.type("tokens").setAttr(el, "auto-play", ["hello", "world"]);
+    dom.setAttr(
+      el,
+      "auto-play",
+      dom.Converter.type("tokens").prop.convert(["hello", "world"])
+    );
     expect(el.getAttribute("auto-play")).to.equal("hello world");
   });
 
-  it("Converter.getAttr", () => {
+  it("getAttr", () => {
     const el = document.createElement("div");
     el.setAttribute("auto-play", "true");
-    expect(dom.Converter.type("boolean").getAttr(el, "auto-play")).to.be.true;
+    expect(
+      dom.Converter.type("boolean").attr.convert(dom.getAttr(el, "auto-play"))
+    ).to.be.true;
     el.setAttribute("auto-play", "1");
-    expect(dom.Converter.type("number").getAttr(el, "auto-play")).to.equal(1);
+    expect(
+      dom.Converter.type("number").attr.convert(dom.getAttr(el, "auto-play"))
+    ).to.equal(1);
     el.setAttribute("auto-play", "hello");
-    expect(dom.Converter.type("string").getAttr(el, "auto-play")).to.equal(
-      "hello"
-    );
+    expect(
+      dom.Converter.type("string").attr.convert(dom.getAttr(el, "auto-play"))
+    ).to.equal("hello");
     el.setAttribute("auto-play", "hello world");
-    expect(dom.Converter.type("tokens").getAttr(el, "auto-play")).to.deep.equal(
-      ["hello", "world"]
-    );
+    expect(
+      dom.Converter.type("tokens").attr.convert(dom.getAttr(el, "auto-play"))
+    ).to.deep.equal(["hello", "world"]);
   });
 
   it("Converter.getAttrName", () => {

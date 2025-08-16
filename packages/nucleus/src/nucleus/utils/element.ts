@@ -25,6 +25,7 @@ import type {
 } from "../types";
 import { effector } from "./state";
 import { importDev } from "../../common/dev";
+import { setAttr, getAttr } from "../../common/dom";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -47,9 +48,8 @@ function defaultGetProp(
     */
     (props.hasOwnProperty(propConfig.prop) || !propConfig.attr
       ? props[propConfig.prop]
-      : Converter.type(propConfig.type!)!.getAttr(
-          attributes,
-          propConfig.attr as string
+      : Converter.type(propConfig.type!).attr.convert(
+          getAttr(attributes, propConfig.attr as string)
         )) ?? propConfig.defaultValue
   );
 }
@@ -63,7 +63,11 @@ function defaultSetProp(
   const name = propConfig.prop;
   const attrName = propConfig.attr;
   if (attrName) {
-    Converter.type(propConfig.type).setAttr(attributes, attrName, value);
+    setAttr(
+      attributes,
+      attrName,
+      Converter.type(propConfig.type).prop.convert(value)
+    );
   } else {
     if (propConfig.type === "effector") {
       props[name] = effector(value as AnyFunction, {
@@ -100,8 +104,10 @@ export const createPropConfig = (
   }
   const result = {
     prop: name,
-    attr: isPrimitive(configuredObject.type) ? Converter.getAttrName(name) : false,
-    defaultValue: Converter.type(configuredObject.type).defaultValue,
+    attr: isPrimitive(configuredObject.type)
+      ? Converter.getAttrName(name)
+      : false,
+    defaultValue: Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     notify: false,
     get: defaultGetProp,
     set: defaultSetProp,

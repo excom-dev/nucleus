@@ -59,9 +59,11 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            !Converter.type(
-              element._n_.ctr.getPropConfig({ prop: name })!.type
-            ).isTruthy(element[name])
+            !(
+              Converter.type(
+                element._n_.ctr.getPropConfig({ prop: name })!.type
+              )?.prop.isTruthy(element[name]) ?? element[name]
+            )
         ) && [element, previous],
       validateInstruction: ([element], mutation) =>
         nameArray.every((name) => {
@@ -91,9 +93,10 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            Converter.type(
+            (Converter.type(
               element._n_.ctr.getPropConfig({ prop: name })!.type
-            ).isTruthy(element[name])
+            )?.prop.isTruthy(element[name]) ??
+              !!element[name])
         ) && [element, previous],
       validateInstruction: ([element], mutation) =>
         nameArray.every((name) => {
