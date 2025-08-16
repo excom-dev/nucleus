@@ -9,7 +9,7 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "../../common";
-import type { MapInstance, TMapboxgl } from "./types";
+import type { MapInstance, LayersConfig } from "./types";
 
 const CONFIG = {
   tag: "mapbox-view",
@@ -55,11 +55,17 @@ const CONFIG = {
     holdDragendCb: "effector",
     mapClickedCb: "effector",
     droppedPin: "object",
+    layers: "object",
+    activeLayer: "string",
+    layerChangedCb: "effector",
+    visibleLayers: "tokens",
+    toggleLayerCb: "effector",
   },
 } as const;
 export const MapboxView = Nucleus<
   {
     mapInstance: MapInstance | null;
+    layers: LayersConfig | null;
   },
   typeof CONFIG
 >(CONFIG);
@@ -111,7 +117,7 @@ const animateCameraOpts = (
   return deleteUndefined({
     // even if cam-animate="", will animate default
     animate: shouldAnimate(el),
-    easing: EASINGS[el.camAnimation] || EASINGS["ease-out-quint"],
+    easing: (el.camAnimation && EASINGS[el.camAnimation]) || EASINGS["ease-out-quint"],
     duration: el.camAnimationDuration || undefined,
     offset: (el.camAnimationOffset?.length === 2
       ? el.camAnimationOffset.map((n) => Number(n))
@@ -127,6 +133,11 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   const zoomTolerance = el.centerZoomTolerance || 0.5;
   const pitchTolerance = el.centerPitchTolerance || 0;
   const bearingTolerance = el.centerBearingTolerance || 0;
+  
+  if (!opts.center || opts.zoom === undefined || opts.pitch === undefined || opts.bearing === undefined) {
+    return false;
+  }
+  
   return !(
     Math.abs(camCoords.lng - opts.center[0]) <= coordsTolerance &&
     Math.abs(camCoords.lat - opts.center[1]) <= coordsTolerance &&
@@ -139,16 +150,20 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 MapboxView.onConstructed((el) => ({
   holdMousedownCb: (e: MapTouchEvent) => {
     return (
-      !el.isDragging && {
-        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
+      !el.isDragging && el.clickholdMs && {
+        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs) as any,
       }
     );
   },
   holdMouseupCb: () => {
-    clearTimeout(el.timerId);
+    if (el.timerId) {
+      clearTimeout(el.timerId as any);
+    }
   },
   holdDragstartCb: () => {
-    clearTimeout(el.timerId);
+    if (el.timerId) {
+      clearTimeout(el.timerId as any);
+    }
     return {
       isDragging: true,
     };
@@ -176,11 +191,34 @@ MapboxView.onConstructed((el) => ({
   }),
   calcIsMoved: (override: boolean) => ({
     isMoved: override ?? checkMapMoved(el),
-  })
+  }),
+  layerChangedCb: (layerId: string) => {
+    return {
+      activeLayer: layerId,
+      emit: ["mapbox-view-layer-changed", { detail: { layerId } }],
+    };
+  },
+  toggleLayerCb: (layerId: string, visible: boolean) => {
+    return {
+      emit: ["mapbox-view-layer-toggled", { detail: { layerId, visible } }],
+    };
+  },
 }))
-  .onConnected(() => {
+  .onConnected((el) => {
     const style = createElement("style", { textContent: css });
     const div = createElement("div", { style: "height: 100%; width: 100%;" });
+    
+    // Check for layers defined in a script slot
+    const layersScript = el.querySelector('script[slot="layers"]');
+    if (layersScript && layersScript.textContent) {
+      try {
+        const layersData = JSON.parse(layersScript.textContent);
+        el.layers = layersData;
+      } catch (error) {
+        console.error('Failed to parse layers JSON:', error);
+      }
+    }
+    
     return {
       renderRoot: {
         append: [style, div],
@@ -218,7 +256,7 @@ MapboxView.onConstructed((el) => ({
     "centerCoords",
     ({ centerCoords, activeCoords, camOffset, isMoved, mapInstance }) => {
       const coords = parseCoordsFromTokens(centerCoords, camOffset);
-      if (coords) {
+      if (coords && mapInstance) {
         queueTask(
           mapInstance,
           (m) => !isMoved && !activeCoords.length && m.setCenter(coords)
@@ -229,32 +267,38 @@ MapboxView.onConstructed((el) => ({
   .onPropSet(
     "centerZoom",
     ({ centerZoom, activeZoom, isMoved, mapInstance }) => {
-      queueTask(
-        mapInstance,
-        (m) => !isMoved && !activeZoom && m.setZoom(centerZoom)
-      );
+      if (mapInstance) {
+        queueTask(
+          mapInstance,
+          (m) => !isMoved && !activeZoom && m.setZoom(centerZoom)
+        );
+      }
     }
   )
   .onPropSet(
     "centerPitch",
     ({ centerPitch, activePitch, isMoved, mapInstance }) => {
-      queueTask(
-        mapInstance,
-        (m) => !isMoved && !activePitch && m.setPitch(centerPitch)
-      );
+      if (mapInstance) {
+        queueTask(
+          mapInstance,
+          (m) => !isMoved && !activePitch && m.setPitch(centerPitch)
+        );
+      }
     }
   )
   .onPropSet(
     "centerBearing",
     ({ centerBearing, activeBearing, isMoved, mapInstance }) => {
-      queueTask(
-        mapInstance,
-        (m) => !isMoved && !activeBearing && m.setBearing(centerBearing)
-      );
+      if (mapInstance) {
+        queueTask(
+          mapInstance,
+          (m) => !isMoved && !activeBearing && m.setBearing(centerBearing)
+        );
+      }
     }
   )
   .onEvent("mapbox-view-recenter", ({ currentTarget }) => {
-    if (currentTarget.isMoved) {
+    if (currentTarget.isMoved && currentTarget.mapInstance) {
       queueTask(currentTarget.mapInstance, (m) => {
         m.flyTo({
           ...centerCameraOpts(currentTarget),
@@ -266,14 +310,16 @@ MapboxView.onConstructed((el) => ({
     }
   })
   .onEvent("mapbox-view-reactive", ({ currentTarget }) => {
-    queueTask(currentTarget.mapInstance, (m) => {
-      m.flyTo({
-        ...activeCameraOpts(currentTarget),
-        ...animateCameraOpts(currentTarget),
+    if (currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        m.flyTo({
+          ...activeCameraOpts(currentTarget),
+          ...animateCameraOpts(currentTarget),
+        });
+        // eagerly presume map is off center
+        return currentTarget.calcIsMoved(true);
       });
-      // eagerly presume map is off center
-      return currentTarget.calcIsMoved(true);
-    });
+    }
   })
   .onPropChanged(
     ["clickholdMs", "mapInstance"],
@@ -305,14 +351,67 @@ MapboxView.onConstructed((el) => ({
     }
   })
   .onPropChanged("activeZoom", (el) => {
-    queueTask(el.mapInstance, (m) => {
-      m.flyTo({
-        ...activeCameraOpts(el),
-        ...animateCameraOpts(el),
+    if (el.mapInstance) {
+      queueTask(el.mapInstance, (m) => {
+        m.flyTo({
+          ...activeCameraOpts(el),
+          ...animateCameraOpts(el),
+        });
+        // eagerly presume map is off center
+        return el.calcIsMoved(true);
       });
-      // eagerly presume map is off center
-      return el.calcIsMoved(true);
-    });
+    }
+  })
+  .onPropChanged("activeLayer", ({ mapInstance, activeLayer }) => {
+    if (mapInstance && activeLayer) {
+      queueTask(mapInstance, (m) => {
+        try {
+          // Check if layer exists
+          if (!m.getLayer(activeLayer)) {
+            console.warn(`Layer ${activeLayer} does not exist in the map style`);
+            return;
+          }
+          
+          // Hide all other layers of the same type, show the active one
+          const style = m.getStyle();
+          const targetLayer = m.getLayer(activeLayer);
+          
+          if (targetLayer) {
+            style.layers.forEach(layer => {
+              if (layer.type === targetLayer.type) {
+                const shouldBeVisible = layer.id === activeLayer;
+                m.setLayoutProperty(layer.id, "visibility", shouldBeVisible ? "visible" : "none");
+              }
+            });
+          }
+        } catch (error) {
+          console.error(`Error setting active layer ${activeLayer}:`, error);
+        }
+      });
+    }
+  })
+  .onPropChanged("visibleLayers", ({ mapInstance, visibleLayers }) => {
+    if (mapInstance) {
+      queueTask(mapInstance, (m) => {
+        try {
+          // Get all layers in the style
+          const style = m.getStyle();
+          if (style && style.layers) {
+            style.layers.forEach((layer) => {
+              // Check if this layer should be visible based on visibleLayers prop
+              const shouldBeVisible = visibleLayers && visibleLayers.includes(layer.id);
+              const currentVisibility = m.getLayoutProperty(layer.id, "visibility") || "visible";
+              
+              if (currentVisibility !== (shouldBeVisible ? "visible" : "none")) {
+                m.setLayoutProperty(layer.id, "visibility", shouldBeVisible ? "visible" : "none");
+              }
+            });
+          }
+        } catch (error) {
+          console.error("Error updating visible layers:", error);
+        }
+      });
+    }
   })
   .onEvent("mapbox-view-zoom-in", ({ currentTarget }) => ({
     activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) + 1,
@@ -320,8 +419,234 @@ MapboxView.onConstructed((el) => ({
   .onEvent("mapbox-view-zoom-out", ({ currentTarget }) => ({
     activeZoom: (currentTarget.activeZoom ?? currentTarget.centerZoom ?? 1) - 1,
   }))
+  .onPropSet(["layers", "mapInstance"], ({ layers, mapInstance, activeLayer }) => {
+    if (mapInstance && layers) {
+      // Remove existing layers
+      const existingLayers = mapInstance.getStyle()?.layers || [];
+      existingLayers.forEach((layer) => {
+        if (layer.id.startsWith("custom-layer-")) {
+          mapInstance.removeLayer(layer.id);
+        }
+      });
+      
+      // Add new layers
+      Object.entries(layers).forEach(([layerId, layerConfig]: [string, any]) => {
+        const fullLayerId = `custom-layer-${layerId}`;
+        
+        // Add source if it doesn't exist
+        if (!mapInstance.getSource(fullLayerId)) {
+          mapInstance.addSource(fullLayerId, layerConfig.source);
+        }
+        
+        // Add layer
+        mapInstance.addLayer({
+          id: fullLayerId,
+          ...layerConfig.layer,
+          source: fullLayerId,
+          layout: {
+            ...layerConfig.layer.layout,
+            visibility: layerId === activeLayer ? "visible" : "none",
+          },
+        });
+      });
+    }
+  })
+  .onPropChanged("activeLayer", ({ mapInstance, layers, activeLayer }) => {
+    if (mapInstance && layers) {
+      // Update layer visibility
+      Object.keys(layers).forEach((layerId) => {
+        const fullLayerId = `custom-layer-${layerId}`;
+        if (mapInstance.getLayer(fullLayerId)) {
+          mapInstance.setLayoutProperty(
+            fullLayerId,
+            "visibility",
+            layerId === activeLayer ? "visible" : "none"
+          );
+        }
+      });
+    }
+  })
+  .onPropSet("visibleLayers", ({ mapInstance, visibleLayers }) => {
+    if (mapInstance) {
+      queueTask(mapInstance, (m) => {
+        // Get all layers in the style
+        const style = m.getStyle();
+        if (style && style.layers) {
+          style.layers.forEach((layer) => {
+            try {
+              // Only modify layers that have a layout property and aren't required base layers
+              if (layer.layout !== undefined) {
+                const shouldBeVisible = visibleLayers && visibleLayers.includes(layer.id);
+                const currentVisibility = m.getLayoutProperty(layer.id, "visibility");
+                if (currentVisibility !== (shouldBeVisible ? "visible" : "none")) {
+                  m.setLayoutProperty(layer.id, "visibility", shouldBeVisible ? "visible" : "none");
+                }
+              }
+            } catch (error) {
+              console.warn(`Could not set visibility for layer ${layer.id}:`, error);
+            }
+          });
+        }
+      });
+    }
+  })
+  .onEvent("mapbox-view-toggle-layer", ({ currentTarget, detail }) => {
+    if (detail?.layerId && currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        try {
+          // Check if layer exists
+          if (!m.getLayer(detail.layerId)) {
+            console.warn(`Layer ${detail.layerId} does not exist in the map style`);
+            return;
+          }
+          
+          const currentVisibility = m.getLayoutProperty(detail.layerId, "visibility") || "visible";
+          const newVisibility = currentVisibility === "none" ? "visible" : "none";
+          
+          // Prevent hiding all raster layers (base layers)
+          if (newVisibility === "none") {
+            const style = m.getStyle();
+            const rasterLayers = style.layers.filter(layer => layer.type === "raster");
+            const visibleRasterLayers = rasterLayers.filter(layer => 
+              (m.getLayoutProperty(layer.id, "visibility") || "visible") === "visible"
+            );
+            
+            if (visibleRasterLayers.length <= 1 && visibleRasterLayers[0]?.id === detail.layerId) {
+              console.warn(`Cannot hide ${detail.layerId} - at least one base layer must remain visible`);
+              return;
+            }
+          }
+          
+          m.setLayoutProperty(detail.layerId, "visibility", newVisibility);
+          
+          // Update visibleLayers prop
+          const currentVisible = currentTarget.visibleLayers || [];
+          let newVisible;
+          if (newVisibility === "visible") {
+            newVisible = [...currentVisible, detail.layerId].filter((id, index, arr) => arr.indexOf(id) === index);
+          } else {
+            newVisible = currentVisible.filter(id => id !== detail.layerId);
+          }
+          
+          return {
+            visibleLayers: newVisible,
+          };
+        } catch (error) {
+          console.error(`Error toggling layer ${detail.layerId}:`, error);
+        }
+      });
+      
+      currentTarget.toggleLayerCb(detail.layerId, detail.visible !== false);
+    }
+  })
+  .onEvent("mapbox-view-switch-layer", ({ currentTarget, detail }) => {
+    if (detail?.layerId && currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        try {
+          // Check if layer exists
+          if (!m.getLayer(detail.layerId)) {
+            console.warn(`Layer ${detail.layerId} does not exist in the map style`);
+            return;
+          }
+          
+          // Hide all other layers of the same type, show the selected one
+          const style = m.getStyle();
+          const targetLayer = m.getLayer(detail.layerId);
+          
+          if (targetLayer) {
+            style.layers.forEach(layer => {
+              if (layer.type === targetLayer.type) {
+                const shouldBeVisible = layer.id === detail.layerId;
+                m.setLayoutProperty(layer.id, "visibility", shouldBeVisible ? "visible" : "none");
+              }
+            });
+            
+            // Update visibleLayers prop to only include the active layer of this type
+            const currentVisible = currentTarget.visibleLayers || [];
+            const otherTypeLayers = currentVisible.filter(id => {
+              const layer = m.getLayer(id);
+              return layer && layer.type !== targetLayer.type;
+            });
+            
+            return {
+              visibleLayers: [...otherTypeLayers, detail.layerId],
+              activeLayer: detail.layerId,
+            };
+          }
+        } catch (error) {
+          console.error(`Error switching to layer ${detail.layerId}:`, error);
+        }
+      });
+      
+      currentTarget.layerChangedCb(detail.layerId);
+    }
+  })
+  .onEvent("mapbox-view-show-layer", ({ currentTarget, detail }) => {
+    if (detail?.layerId && currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        try {
+          // Check if layer exists
+          if (!m.getLayer(detail.layerId)) {
+            console.warn(`Layer ${detail.layerId} does not exist in the map style`);
+            return;
+          }
+          
+          m.setLayoutProperty(detail.layerId, "visibility", "visible");
+          
+          // Update visibleLayers prop
+          const currentVisible = currentTarget.visibleLayers || [];
+          if (!currentVisible.includes(detail.layerId)) {
+            return {
+              visibleLayers: [...currentVisible, detail.layerId],
+            };
+          }
+        } catch (error) {
+          console.error(`Error showing layer ${detail.layerId}:`, error);
+        }
+      });
+    }
+  })
+  .onEvent("mapbox-view-hide-layer", ({ currentTarget, detail }) => {
+    if (detail?.layerId && currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        try {
+          // Check if layer exists
+          if (!m.getLayer(detail.layerId)) {
+            console.warn(`Layer ${detail.layerId} does not exist in the map style`);
+            return;
+          }
+          
+          m.setLayoutProperty(detail.layerId, "visibility", "none");
+          
+          // Update visibleLayers prop
+          const currentVisible = currentTarget.visibleLayers || [];
+          return {
+            visibleLayers: currentVisible.filter(id => id !== detail.layerId),
+          };
+        } catch (error) {
+          console.error(`Error hiding layer ${detail.layerId}:`, error);
+        }
+      });
+    }
+  })
+  .onEvent("mapbox-view-list-layers", ({ currentTarget }) => {
+    if (currentTarget.mapInstance) {
+      queueTask(currentTarget.mapInstance, (m) => {
+        const style = m.getStyle();
+        if (style && style.layers) {
+          console.log("Available layers:", style.layers.map(layer => ({
+            id: layer.id,
+            type: layer.type,
+            visibility: m.getLayoutProperty(layer.id, "visibility") || "visible"
+          })));
+        }
+      });
+    }
+  })
   .onDisconnected(({ mapInstance, shadowRoot }) => {
-    shadowRoot.innerHTML = "";
+    if (shadowRoot) {
+      shadowRoot.innerHTML = "";
+    }
     if (mapInstance) {
       mapInstance.remove();
     }
