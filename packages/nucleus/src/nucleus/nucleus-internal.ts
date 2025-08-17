@@ -1,4 +1,4 @@
-import { Converter, createElement, deepClone, importDev } from "../common";
+import { Converter, createElement, importDev } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
@@ -7,7 +7,6 @@ import {
   registerLifecycle,
   unregisterLifecycle,
 } from "./lifecycle-configs";
-import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import type {
   AnyFunction,
@@ -63,32 +62,6 @@ export default class NucleusInternal {
       this.buildBatching();
       customElements.define(tag, this.NucleusElement, options);
     }
-  }
-  static extend(conf) {
-    // TODO: don't like that we're not cloning the callbacks themselves...
-    // but given current design, we have to maintain a reference to the old callbacks for calling .off APIs
-    const superClassConfig = deepClone(this.builtConfig);
-    return Nucleus({
-      ...superClassConfig,
-      ...conf,
-      events: {
-        ...superClassConfig.events,
-        ...conf.events,
-      },
-      broadcasts: {
-        ...superClassConfig.broadcasts,
-        ...conf.broadcasts,
-      },
-      props: {
-        ...superClassConfig.props,
-        ...conf.props,
-      },
-      effectors: [...superClassConfig.effectors, ...(conf.effectors || [])],
-      lifecycles: {
-        ...superClassConfig.lifecycles,
-        ...conf.lifecycles,
-      },
-    });
   }
   static defineEffectors(effectors: Record<string, AnyFunction>) {
     this.builtConfig.effectors.push(...Object.entries(effectors));

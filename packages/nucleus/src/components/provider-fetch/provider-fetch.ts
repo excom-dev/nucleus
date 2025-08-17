@@ -1,15 +1,19 @@
 import { bindParamsToString, deepMerge } from "../../common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
+import { Nucleus } from "../../nucleus";
 
-export const ProviderFetch = FetchElementBase.extend({
-  tag: "provider-fetch",
-  props: {
-    // user-controlled
-    apiUrl: "string",
-    apiMethod: "string",
-    isPaused: "boolean",
-  },
-})
+export const ProviderFetch = Nucleus.compose([
+  FetchElementBase,
+  Nucleus({
+    tag: "provider-fetch",
+    props: {
+      // user-controlled
+      apiUrl: "string",
+      apiMethod: "string",
+      isPaused: "boolean",
+    },
+  }),
+])
   .onPropChanged(
     ["apiUrl", "isPaused"],
     ({ apiUrl, isPaused }) =>

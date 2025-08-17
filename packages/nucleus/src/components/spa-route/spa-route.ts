@@ -1,20 +1,24 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { router, HandlerData } from "./router";
 import { bindParamsToString } from "../../common";
+import { Nucleus } from "../../nucleus";
 
-export const SpaRoute = RenderContentBase.extend({
-  tag: "spa-route",
-  props: {
-    routeHref: "string",
-    matchNested: "boolean",
-    noTransition: "boolean",
-    scrollBehavior: "string",
-    resetBackScroll: "boolean",
-    preserveForwardScroll: "boolean",
-    data: "object",
-    routeParams: "object",
-  },
-})
+export const SpaRoute = Nucleus.compose([
+  RenderContentBase,
+  Nucleus({
+    tag: "spa-route",
+    props: {
+      routeHref: "string",
+      matchNested: "boolean",
+      noTransition: "boolean",
+      scrollBehavior: "string",
+      resetBackScroll: "boolean",
+      preserveForwardScroll: "boolean",
+      data: "object",
+      routeParams: "object",
+    },
+  }),
+])
   .defineEffectors({
     getRef: ({ templateRef, routeParams }) => ({
       returns: bindParamsToString(templateRef || "", "", routeParams || {}),

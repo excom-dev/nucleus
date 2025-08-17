@@ -8,6 +8,7 @@ import {
 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { formToJson } from "../../common/form";
+import { Nucleus } from "../../nucleus";
 
 const attrFormatters = {
   event: (attr: Attr): [string, string] => [
@@ -20,21 +21,24 @@ const attrFormatters = {
   ],
 };
 
-export const EventTrigger = ListenerElementBase.extend({
-  tag: "event-trigger",
-  props: {
-    // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
-    // otherwise, the event will emit from self
-    targetRef: "string",
-    formRef: "string",
-    mutateTarget: "boolean",
-    triggerEmits: "tokens",
-    notBubbles: "boolean",
-    notCancelable: "boolean",
-    notComposed: "boolean",
-    selectorScope: "string",
-  },
-})
+export const EventTrigger = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "event-trigger",
+    props: {
+      // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
+      // otherwise, the event will emit from self
+      targetRef: "string",
+      formRef: "string",
+      mutateTarget: "boolean",
+      triggerEmits: "tokens",
+      notBubbles: "boolean",
+      notCancelable: "boolean",
+      notComposed: "boolean",
+      selectorScope: "string",
+    },
+  }),
+])
   .defineEffectors({
     actionHandler: (element) => {
       const target = (

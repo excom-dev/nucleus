@@ -1,21 +1,25 @@
 import { bindParamsToString } from "../../common";
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
+import { Nucleus } from "../../nucleus";
 
-export const IncludeContent = RenderContentBase.extend({
-  tag: "include-content",
-  props: {
-    // options
-    idleLoad: "boolean",
-    lazyLoad: "boolean",
-    lazyUnload: "boolean",
-    observerRoot: "string",
-    observerRootMargin: "string",
-    observerThreshold: "number",
-    observerDelay: "number",
-    // internal state
-    observer: "object",
-  },
-})
+export const IncludeContent = Nucleus.compose([
+  RenderContentBase,
+  Nucleus({
+    tag: "include-content",
+    props: {
+      // options
+      idleLoad: "boolean",
+      lazyLoad: "boolean",
+      lazyUnload: "boolean",
+      observerRoot: "string",
+      observerRootMargin: "string",
+      observerThreshold: "number",
+      observerDelay: "number",
+      // internal state
+      observer: "object",
+    },
+  }),
+])
   .defineEffectors({
     getRef: ({ templateRef, attributes }) => ({
       returns: bindParamsToString(templateRef || "", "param", attributes),

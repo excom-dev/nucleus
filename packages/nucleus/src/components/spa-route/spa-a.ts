@@ -2,19 +2,23 @@ import { ListenerElementBase } from "../../common/element-bases/listener-element
 import { bindParamsToString } from "../../common";
 import { router } from "./router";
 import { urlMatchesHref } from "./utils";
+import { Nucleus } from "../../nucleus";
 
-export const SpaA = ListenerElementBase.extend({
-  tag: "spa-a",
-  props: {
-    // options
-    routeHref: "string",
-    goBack: "boolean",
-    matchNested: "boolean",
-    // state
-    isActive: "boolean",
-    wasActive: "boolean",
-  },
-})
+export const SpaA = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "spa-a",
+    props: {
+      // options
+      routeHref: "string",
+      goBack: "boolean",
+      matchNested: "boolean",
+      // state
+      isActive: "boolean",
+      wasActive: "boolean",
+    },
+  }),
+])
   .defineEffectors({
     actionHandler: ({ goBack, routeHref, attributes }) => {
       if (goBack) {

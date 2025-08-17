@@ -6,13 +6,17 @@ import {
 } from "../../common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
 import { formToJson } from "../../common/form";
+import { Nucleus } from "../../nucleus";
 
-export const SuperForm = FetchElementBase.extend({
-  tag: "super-form",
-  props: {
-    formElement: "element",
-  },
-})
+export const SuperForm = Nucleus.compose([
+  FetchElementBase,
+  Nucleus({
+    tag: "super-form",
+    props: {
+      formElement: "element",
+    },
+  }),
+])
   .onConnected((el) => ({
     formElement: el.querySelector("form"),
   }))

@@ -1,38 +1,42 @@
 import { CommonLogger } from "../logger";
 import { AbortControllerBase } from "./abort-controller-base";
+import { Nucleus } from "../../nucleus";
 
-export const FetchElementBase = AbortControllerBase.extend({
-  tag: "noop-tag",
-  events: {
-    load: {
-      prefixWithTag: true,
+export const FetchElementBase = Nucleus.compose([
+  AbortControllerBase,
+  Nucleus({
+    tag: "noop-tag",
+    events: {
+      load: {
+        prefixWithTag: true,
+      },
+      success: {
+        prefixWithTag: true,
+      },
+      error: {
+        prefixWithTag: true,
+      },
+      trigger: {
+        prefixWithTag: true,
+      },
     },
-    success: {
-      prefixWithTag: true,
-    },
-    error: {
-      prefixWithTag: true,
-    },
-    trigger: {
-      prefixWithTag: true,
-    },
-  },
-  props: {
-    // options
-    fetchCacheControl: "string",
-    fetchRedirect: "string",
-    fetchCredentials: "string",
+    props: {
+      // options
+      fetchCacheControl: "string",
+      fetchRedirect: "string",
+      fetchCredentials: "string",
 
-    // exposed state
-    isLoading: "boolean",
-    isSuccess: "boolean",
-    isError: "boolean",
-    data: "object",
+      // exposed state
+      isLoading: "boolean",
+      isSuccess: "boolean",
+      isError: "boolean",
+      data: "object",
 
-    // internal state
-    fetchPromise: "promise",
-  },
-})
+      // internal state
+      fetchPromise: "promise",
+    },
+  }),
+])
   .defineEffectors({
     setLoadingState: (
       { abortController },

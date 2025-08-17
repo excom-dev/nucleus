@@ -1,9 +1,11 @@
-import NElement from "./nucleus-element";
-import NInternal from "./nucleus-internal";
 import * as DOM from "../common/dom";
+import {
+  default as NElement,
+  default as NucleusElement,
+} from "./nucleus-element";
+import NInternal from "./nucleus-internal";
 import type {
   AnyFunction,
-  BaseState,
   DefaultProps,
   Effector,
   GuaranteedField,
@@ -17,15 +19,15 @@ import type {
   PropTypeMap,
   RS,
 } from "./types";
-
-interface DefaultCustomTypes {}
+import { compose } from "./utils/element";
 
 export const Nucleus = <
-  CustomTypes extends DefaultCustomTypes = DefaultCustomTypes,
+  _CustomTypes,
   _OptsConfig extends OptsConfig = OptsConfig
 >(
   optsConfig: _OptsConfig
 ) => {
+  type CustomTypes = _CustomTypes extends {} ? _CustomTypes : {};
   // OptsConfig
   type Conf = typeof optsConfig;
   // Props
@@ -43,55 +45,41 @@ export const Nucleus = <
     DefaultProps &
     CustomTypes;
   // Elements
-  type RenderRootElement = PickRenderRootTag<Conf>;
-  type RenderRoot = RenderRootElement extends HTMLElement
-    ? RenderRootElement
-    : never;
-  type CustomElement = NucleusElement &
-    Props & {
-      renderRoot: RenderRoot;
-    };
 
   // Nucleus init
   class NucleusElement extends NElement {}
   class NucleusInternal extends NInternal {}
   NucleusInternal.setup(optsConfig, NucleusElement);
 
-  type ExtendFn = <
-    CT extends DefaultCustomTypes = CustomTypes,
-    A extends OptsConfig = Conf
-  >(
-    conf: A
-  ) => ReturnType<typeof Nucleus<CT, Conf & A>>;
-
+  type RenderRootElement = PickRenderRootTag<Conf>;
+  type RenderRoot = RenderRootElement extends HTMLElement
+    ? RenderRootElement
+    : never;
   type NLifecycleReturn = ReturnType<
     typeof returnType<
+      CustomTypes,
       Props & {
-        renderRoot: BaseState<RenderRoot>;
+        renderRoot: RenderRoot;
       },
-      CustomElement,
-      {
-        extend: ExtendFn;
-      }
+      Conf
     >
   >;
 
-  return NucleusInternal as unknown as NLifecycleReturn & {
-    RenderRootElement: RenderRootElement;
-    Config: Conf;
-    CustomTypes: CustomTypes;
-  };
+  return NucleusInternal as unknown as NLifecycleReturn;
 };
+
 Nucleus.DOM = DOM;
+Nucleus.compose = compose;
 
 if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
   window.Nucleus = Nucleus;
 }
 
-function returnType<Props, CustomElement, Include = {}>() {
+function returnType<CustomTypes, Props, Conf>() {
   // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
   // instead of BaseState<CustomElement>
+  type CustomElement = NucleusElement & Props;
   type ReturnState = RS<Props>;
   type PropEnum = keyof Props;
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
@@ -146,7 +134,9 @@ function returnType<Props, CustomElement, Include = {}>() {
     // For debugging
     static ReturnState: ReturnState;
     static Props: Props;
+    static Config: Conf;
     static PropEnum: PropEnum;
+    static CustomTypes: CustomTypes;
     static defineEffectors: <
       FnObj extends Record<string, Effector<CustomElement, ReturnState>>,
       EffectorSignatures = {
@@ -159,17 +149,12 @@ function returnType<Props, CustomElement, Include = {}>() {
             : never
         >(
           ...args: RestArgs
-        ) => ReturnType<FnObj[Name]> extends { returns: infer T }
-          ? T
-          : never;
+        ) => ReturnType<FnObj[Name]> extends { returns: infer T } ? T : never;
       }
     >(
       effectors: FnObj
     ) => ReturnType<
-      typeof returnType<
-        Props & EffectorSignatures,
-        CustomElement & EffectorSignatures
-      >
+      typeof returnType<CustomTypes, Props & EffectorSignatures, Conf>
     >;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;
@@ -208,5 +193,5 @@ function returnType<Props, CustomElement, Include = {}>() {
       name: string
     ) => OptsPropConfig | PropConfig | undefined;
   }
-  return null as unknown as NLifecycleReturn & Include;
+  return null as unknown as NLifecycleReturn;
 }

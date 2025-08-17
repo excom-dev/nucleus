@@ -1,3 +1,4 @@
+import { Nucleus } from "../../nucleus";
 import {
   CommonLogger,
   replaceNonTemplateChildren,
@@ -26,45 +27,48 @@ import { AbortControllerBase } from "./abort-controller-base";
  *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
  */
 
-export const RenderContentBase = AbortControllerBase.extend({
-  tag: "noop-tag",
-  events: {
-    ["will-update"]: {
-      prefixWithTag: true,
+export const RenderContentBase = Nucleus.compose([
+  AbortControllerBase,
+  Nucleus({
+    tag: "noop-tag",
+    events: {
+      ["will-update"]: {
+        prefixWithTag: true,
+      },
+      ["make-update"]: {
+        prefixWithTag: true,
+      },
+      ["did-render"]: {
+        prefixWithTag: true,
+      },
+      ["did-unrender"]: {
+        prefixWithTag: true,
+      },
+      error: {
+        prefixWithTag: true,
+      },
     },
-    ["make-update"]: {
-      prefixWithTag: true,
+    props: {
+      // options
+      templateRef: "string",
+      bypassCache: "boolean",
+      // eager | idle | lazy - lazy is default. will only fetch when needed.
+      preFetch: "string",
+      // when persistContent is true, the template content will not be cloned, so previous children that were removed
+      // will be added-back when the template is rendered again.
+      persistContent: "boolean",
+      // options and external state
+      isActive: "boolean",
+      // external state
+      isLoading: "boolean",
+      didLoad: "boolean",
+      isError: "boolean",
+      // internal state
+      templatePromise: "promise",
+      templateContent: "element",
     },
-    ["did-render"]: {
-      prefixWithTag: true,
-    },
-    ["did-unrender"]: {
-      prefixWithTag: true,
-    },
-    error: {
-      prefixWithTag: true,
-    },
-  },
-  props: {
-    // options
-    templateRef: "string",
-    bypassCache: "boolean",
-    // eager | idle | lazy - lazy is default. will only fetch when needed.
-    preFetch: "string",
-    // when persistContent is true, the template content will not be cloned, so previous children that were removed
-    // will be added-back when the template is rendered again.
-    persistContent: "boolean",
-    // options and external state
-    isActive: "boolean",
-    // external state
-    isLoading: "boolean",
-    didLoad: "boolean",
-    isError: "boolean",
-    // internal state
-    templatePromise: "promise",
-    templateContent: "element",
-  },
-})
+  }),
+])
   .defineEffectors({
     renderChildren: (element, children: Node[] = []) => {
       if (replaceNonTemplateChildren(element, children)) {

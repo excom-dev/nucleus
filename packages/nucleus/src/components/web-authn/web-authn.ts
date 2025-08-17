@@ -5,20 +5,24 @@ import {
 import { bindParamsToString, deepMerge } from "../../common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
 import { formToJson } from "../../common/form";
+import { Nucleus } from "../../nucleus";
 
-export const WebAuthn = FetchElementBase.extend({
-  tag: "web-authn",
-  props: {
-    // url to fetch verification information from, for either register or authenticate
-    optionsUrl: "string",
-    // "register" or "authenticate"
-    startMethod: "string",
-    // url to send verification information to, for either register or authenticate
-    verifyUrl: "string",
-    formElement: "element",
-    optionsPromise: "promise",
-  },
-})
+export const WebAuthn = Nucleus.compose([
+  FetchElementBase,
+  Nucleus({
+    tag: "web-authn",
+    props: {
+      // url to fetch verification information from, for either register or authenticate
+      optionsUrl: "string",
+      // "register" or "authenticate"
+      startMethod: "string",
+      // url to send verification information to, for either register or authenticate
+      verifyUrl: "string",
+      formElement: "element",
+      optionsPromise: "promise",
+    },
+  }),
+])
   .onConnected((el) => ({
     formElement: el.querySelector("form"),
   }))

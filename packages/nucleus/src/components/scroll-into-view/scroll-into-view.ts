@@ -1,16 +1,20 @@
 import { selectRef2 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
+import { Nucleus } from "../../nucleus";
 
-export const ScrollIntoView = ListenerElementBase.extend({
-  tag: "scroll-into-view",
-  props: {
-    targetRef: "string",
-    selectorScope: "string",
-    scrollBehavior: { type: "string", defaultValue: () => "smooth" },
-    scrollBlock: { type: "string", defaultValue: () => "end" },
-    scrollInline: { type: "string", defaultValue: () => "end" },
-  },
-})
+export const ScrollIntoView = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "scroll-into-view",
+    props: {
+      targetRef: "string",
+      selectorScope: "string",
+      scrollBehavior: { type: "string", defaultValue: () => "smooth" },
+      scrollBlock: { type: "string", defaultValue: () => "end" },
+      scrollInline: { type: "string", defaultValue: () => "end" },
+    },
+  }),
+])
   .defineEffectors({
     actionHandler: (element) => {
       const target = (

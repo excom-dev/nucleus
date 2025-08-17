@@ -1,19 +1,20 @@
 import {
   camelToDash,
   Converter,
+  isNullish,
   isPojo,
   isPrimitive,
-  isNullish,
 } from "../../common";
 import { importDev } from "../../common/dev";
 import { getAttr, setAttr } from "../../common/dom";
-import { unique } from "../../common/utils";
+import { deepClone, unique } from "../../common/utils";
 import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
   PROTECTED_PROP_NAMES,
 } from "../constants";
 import { LifecycleConfigMap } from "../lifecycle-configs";
+import { Nucleus } from "../nucleus";
 import { NucleusError } from "../nucleus-error";
 import type {
   BuiltConfig,
@@ -249,3 +250,91 @@ export const createRuntimeConfig = (
 function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
   return propConfig.attr && isPrimitive(propConfig.type) ? "attr" : "prop";
 }
+
+type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [
+  infer F extends { CustomTypes: any },
+  ...infer R extends { CustomTypes: any }[]
+]
+  ? F["CustomTypes"] & MergeCustomTypes<R>
+  : {};
+
+// Extract and merge "Config"
+type MergeConfig<T extends { Config: any }[]> = T extends [
+  infer F extends { Config: any },
+  ...infer R extends { Config: any }[]
+]
+  ? F["Config"] & MergeConfig<R>
+  : {};
+
+export const compose = <T extends any[]>(inheriting: [...T]) => {
+  return Nucleus<MergeCustomTypes<T>, MergeConfig<T>>(
+    inheriting
+      .map(({ builtConfig }) => deepClone(builtConfig))
+      .reduce((acc: BuiltConfig, conf: BuiltConfig) => {
+        if (!acc) return conf;
+        return {
+          ...acc,
+          ...conf,
+          events: {
+            ...acc.events,
+            ...conf.events,
+          },
+          broadcasts: {
+            ...acc.broadcasts,
+            ...conf.broadcasts,
+          },
+          props: {
+            ...acc.props,
+            ...conf.props,
+          },
+          effectors: [...acc.effectors, ...conf.effectors],
+          lifecycles: {
+            constructed: [
+              ...acc.lifecycles.constructed,
+              ...conf.lifecycles.constructed,
+            ],
+            connected: [
+              ...acc.lifecycles.connected,
+              ...conf.lifecycles.connected,
+            ],
+            adopted: [...acc.lifecycles.adopted, ...conf.lifecycles.adopted],
+            disconnected: [
+              ...acc.lifecycles.disconnected,
+              ...conf.lifecycles.disconnected,
+            ],
+            promiseResolved: [
+              ...acc.lifecycles.promiseResolved,
+              ...conf.lifecycles.promiseResolved,
+            ],
+            promiseRejected: [
+              ...acc.lifecycles.promiseRejected,
+              ...conf.lifecycles.promiseRejected,
+            ],
+            promiseCancelled: [
+              ...acc.lifecycles.promiseCancelled,
+              ...conf.lifecycles.promiseCancelled,
+            ],
+            broadcast: [
+              ...acc.lifecycles.broadcast,
+              ...conf.lifecycles.broadcast,
+            ],
+            event: [...acc.lifecycles.event, ...conf.lifecycles.event],
+            eventDefault: [
+              ...acc.lifecycles.eventDefault,
+              ...conf.lifecycles.eventDefault,
+            ],
+            effect: [...acc.lifecycles.effect, ...conf.lifecycles.effect],
+            propUnset: [
+              ...acc.lifecycles.propUnset,
+              ...conf.lifecycles.propUnset,
+            ],
+            propSet: [...acc.lifecycles.propSet, ...conf.lifecycles.propSet],
+            propChanged: [
+              ...acc.lifecycles.propChanged,
+              ...conf.lifecycles.propChanged,
+            ],
+          },
+        };
+      }, null as unknown as BuiltConfig)
+  );
+};
