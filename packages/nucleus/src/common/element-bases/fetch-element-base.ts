@@ -34,11 +34,15 @@ export const FetchElementBase = AbortControllerBase.extend({
   },
 })
   .defineEffectors({
-    setLoadingState: (element, url: string, reqInit: RequestInit = {}) => [
+    setLoadingState: (
+      { abortController },
+      url: string,
+      reqInit: RequestInit = {}
+    ) => [
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
-          signal: element.abortController.signal,
+          signal: abortController.signal,
           ...reqInit,
           ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
         }),
@@ -68,8 +72,8 @@ export const FetchElementBase = AbortControllerBase.extend({
       },
       { emit: ["success", { detail: data }] },
     ],
-    setErrorState: (element, data: any) => {
-      CommonLogger.error(`Element error: ${element.localName} - `, data);
+    setErrorState: ({ localName }, data: any) => {
+      CommonLogger.error(`Element error: ${localName} - `, data);
       return [
         {
           fetchPromise: null,

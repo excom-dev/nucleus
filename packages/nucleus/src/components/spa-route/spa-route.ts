@@ -16,14 +16,20 @@ export const SpaRoute = RenderContentBase.extend({
   },
 })
   .defineEffectors({
-    getRef: (element) => ({
-      returns: bindParamsToString(
-        element.templateRef || "",
-        "",
-        element.routeParams || {}
-      ),
+    getRef: ({ templateRef, routeParams }) => ({
+      returns: bindParamsToString(templateRef || "", "", routeParams || {}),
     }),
-    routeChanged: (element, routeData: HandlerData) => {
+    routeChanged: (
+      {
+        routeHref,
+        matchNested,
+        resetBackScroll,
+        preserveForwardScroll,
+        scrollBehavior,
+        noTransition,
+      },
+      routeData: HandlerData
+    ) => {
       return [
         {
           // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
@@ -36,12 +42,12 @@ export const SpaRoute = RenderContentBase.extend({
                 // router data
                 ...routeData,
                 // element options
-                routeHref: element.routeHref,
-                matchNested: element.matchNested,
-                resetBackScroll: element.resetBackScroll,
-                preserveForwardScroll: element.preserveForwardScroll,
-                scrollBehavior: element.scrollBehavior,
-                noTransition: element.noTransition,
+                routeHref,
+                matchNested,
+                resetBackScroll,
+                preserveForwardScroll,
+                scrollBehavior,
+                noTransition,
               }
             : null,
         },

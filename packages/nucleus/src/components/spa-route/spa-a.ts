@@ -16,27 +16,18 @@ export const SpaA = ListenerElementBase.extend({
   },
 })
   .defineEffectors({
-    actionHandler: (element) => {
-      if (element.goBack) {
+    actionHandler: ({ goBack, routeHref, attributes }) => {
+      if (goBack) {
         router.back();
-      } else if (element.routeHref) {
-        const href = bindParamsToString(
-          element.routeHref,
-          "param",
-          element.attributes
-        );
+      } else if (routeHref) {
+        const href = bindParamsToString(routeHref, "param", attributes);
         router.pushState(href);
       }
     },
-    routeChanged: (element, { move, previous, next }) => {
-      const href = bindParamsToString(
-        element.routeHref!,
-        "param",
-        element.attributes,
-        {
-          preserveMissing: true,
-        }
-      );
+    routeChanged: ({ routeHref, attributes }, { move, previous, next }) => {
+      const href = bindParamsToString(routeHref!, "param", attributes, {
+        preserveMissing: true,
+      });
       return {
         isActive: urlMatchesHref(location.href, href),
         wasActive:

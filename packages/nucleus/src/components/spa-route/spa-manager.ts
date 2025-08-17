@@ -27,6 +27,7 @@ const CONFIG = {
     },
     routeCallbacks: "array",
     router: "object",
+    attemptTransitionDebounced: "function",
   },
 } as const;
 
@@ -37,15 +38,14 @@ export const SpaManager = Nucleus<
   typeof CONFIG
 >(CONFIG)
   .defineEffectors({
-    attemptTransition: (element) => {
-      if (element.transitioningElements.size === 0) {
+    attemptTransition: ({ transitioningElements }) => {
+      if (transitioningElements.size === 0) {
         return {
           emit: ["spa-manager-will-transition"],
         };
       }
     },
-    runCallbacks: (element, doTransition: boolean) => {
-      const { routeCallbacks } = element;
+    runCallbacks: ({ routeCallbacks }, doTransition: boolean) => {
       const cbs = () => routeCallbacks!.forEach((cb) => cb());
       const cleanup = {
         routeCallbacks: [],
@@ -66,20 +66,20 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: (element, { move, active }) => ({
-      ...(element.activeUrl && { lastMove: move }),
+    routeChanged: ({ activeUrl }, { move, active }) => ({
+      ...(activeUrl && { lastMove: move }),
       activeUrl: active.url,
       ...(move && { emit: ["spa-manager-" + move] }),
     }),
   })
-  .onConstructed((element) => ({
+  .onConstructed(({ attemptTransition }) => ({
     router,
     transitioningElements: new Set(),
     routeCallbacks: [],
     attemptTransitionDebounced: debounce(
       // debounced to allow all routes to finish emitting events
       1,
-      () => element.attemptTransition()
+      () => attemptTransition()
     ),
   }))
   .onConnected(({ routeChanged }) => {
@@ -124,15 +124,16 @@ export const SpaManager = Nucleus<
   })
   .onEvent(
     "spa-route-make-update",
-    ({ transitioningElements, routeCallbacks }, e) => {
+    (
+      { transitioningElements, routeCallbacks, attemptTransitionDebounced },
+      e
+    ) => {
       e.stopPropagation();
       if (transitioningElements.has(e.target as Node)) {
         e.preventDefault();
         transitioningElements.delete(e.target as Node);
         routeCallbacks!.push(e.detail);
-        return {
-          attemptTransitionDebounced: [],
-        };
+        attemptTransitionDebounced();
       }
     }
   )

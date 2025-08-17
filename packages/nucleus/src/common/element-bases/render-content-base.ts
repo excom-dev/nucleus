@@ -103,8 +103,7 @@ export const RenderContentBase = AbortControllerBase.extend({
           },
       ];
     },
-    attemptPreFetch: (element) => {
-      const { preFetch, isActive, attemptLoad } = element;
+    attemptPreFetch: ({ preFetch, isActive, attemptLoad }) => {
       // if pre-fetch is eager or empty attr || or if the element is active,
       if (["eager", ""].includes(preFetch as string) || isActive)
         return { attemptLoad: [] };
@@ -118,17 +117,17 @@ export const RenderContentBase = AbortControllerBase.extend({
         });
       }
     },
-    startRendering: (element) => [
+    startRendering: ({ didLoad }) => [
       { emit: ["will-update"] },
-      element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
+      didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
     ],
-    startUnrendering: (element) => ({
+    startUnrendering: ({ unrenderChildren }) => ({
       emits: [
         // even though these events are emitted synchronously, it's still
         // necessary to emit them in order, for listening parents to behave
         // correctly.
         ["will-update"],
-        ["make-update", { detail: () => element.unrenderChildren([]) }],
+        ["make-update", { detail: () => unrenderChildren([]) }],
       ],
     }),
 

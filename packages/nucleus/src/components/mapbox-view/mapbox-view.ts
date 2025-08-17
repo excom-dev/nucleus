@@ -55,24 +55,30 @@ export const MapboxView = Nucleus<
   },
   typeof CONFIG
 >(CONFIG).defineEffectors({
-  holdMousedownCb: (el, e: MapTouchEvent) => {
+  holdMousedownCb: (
+    { isDragging, clickholdMs, emitClickhold },
+    e: MapTouchEvent
+  ) => {
     return (
-      !el.isDragging &&
-      el.clickholdMs && {
-        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
+      !isDragging &&
+      clickholdMs && {
+        timerId: setTimeout(
+          () => emitClickhold(e.lngLat),
+          clickholdMs
+        ) as unknown as number,
       }
     );
   },
-  holdMouseupCb: (el) => {
-    if (el.timerId) clearTimeout(el.timerId);
+  holdMouseupCb: ({ timerId }) => {
+    if (timerId) clearTimeout(timerId);
   },
-  holdDragstartCb: (el) => {
-    if (el.timerId) clearTimeout(el.timerId);
+  holdDragstartCb: ({ timerId }) => {
+    if (timerId) clearTimeout(timerId);
     return {
       isDragging: true,
     };
   },
-  holdDragendCb: (_) => {
+  holdDragendCb: () => {
     return {
       isDragging: false,
     };
@@ -93,8 +99,8 @@ export const MapboxView = Nucleus<
   loadedCallback: () => ({
     emit: ["mapbox-view-loaded"],
   }),
-  calcIsMoved: (el, override: boolean) => ({
-    isMoved: override ?? checkMapMoved(el),
+  calcIsMoved: (element, override: boolean) => ({
+    isMoved: override ?? checkMapMoved(element),
   }),
 });
 

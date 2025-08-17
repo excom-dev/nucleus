@@ -17,12 +17,8 @@ export const IncludeContent = RenderContentBase.extend({
   },
 })
   .defineEffectors({
-    getRef: (element) => ({
-      returns: bindParamsToString(
-        element.templateRef || "",
-        "param",
-        element.attributes
-      ),
+    getRef: ({ templateRef, attributes }) => ({
+      returns: bindParamsToString(templateRef || "", "param", attributes),
     }),
     determineActive: (element, entry: IntersectionObserverEntry) => {
       const isVisible = element.checkVisibility();
@@ -62,9 +58,9 @@ export const IncludeContent = RenderContentBase.extend({
         };
       }
     },
-    destroyObserver: (element) => {
-      if (element.observer) {
-        element.observer.disconnect();
+    destroyObserver: ({ observer }) => {
+      if (observer) {
+        observer.disconnect();
         return {
           observer: null,
         };

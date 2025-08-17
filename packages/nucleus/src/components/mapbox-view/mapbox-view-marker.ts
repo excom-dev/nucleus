@@ -47,43 +47,43 @@ export const MapboxViewMarker = Nucleus<
   },
   typeof CONFIG
 >(CONFIG).defineEffectors({
-  panToMarker: (el) => {
-    const markerRect = (el.markerElement as Element).getBoundingClientRect?.();
-    const mapRect = (el.mapElement as Element).getBoundingClientRect?.();
-    const panBoundaries = parseNumsFromTokens(el.panBoundaries) || [
+  panToMarker: ({ panBoundaries, markerElement, mapElement, pinCoords }) => {
+    const markerRect = (markerElement as Element).getBoundingClientRect?.();
+    const mapRect = (mapElement as Element).getBoundingClientRect?.();
+    const _panBoundaries = parseNumsFromTokens(panBoundaries) || [
       15, 15, 15, 15,
     ];
-    const isTop = markerRect.top < mapRect.height * (panBoundaries[0] / 100);
+    const isTop = markerRect.top < mapRect.height * (_panBoundaries[0] / 100);
     const isRight =
-      markerRect.right > mapRect.width * (1 - panBoundaries[1] / 100);
+      markerRect.right > mapRect.width * (1 - _panBoundaries[1] / 100);
     const isBottom =
-      markerRect.bottom > mapRect.height * (1 - panBoundaries[2] / 100);
-    const isLeft = markerRect.left < mapRect.width * (panBoundaries[3] / 100);
+      markerRect.bottom > mapRect.height * (1 - _panBoundaries[2] / 100);
+    const isLeft = markerRect.left < mapRect.width * (_panBoundaries[3] / 100);
     return {
       ...((isTop || isRight || isBottom || isLeft) && {
         mapElement: {
-          activeCoords: el.pinCoords,
+          activeCoords: pinCoords,
           emit: ["mapbox-view-reactive"],
         },
       }),
       emit: ["mapbox-view-marker-focus"],
     };
   },
-  handleMarkerClick: (el, e: Event) => {
-    if (el.blurOnMapClick) {
+  handleMarkerClick: ({ blurOnMapClick }, e: Event) => {
+    if (blurOnMapClick) {
       e.stopPropagation();
     }
     return { panToMarker: [], emit: ["mapbox-view-marker-interacted"] };
   },
-  setMapElement: (el) => {
-    if (!el.mapElement) {
+  setMapElement: (element) => {
+    if (!element.mapElement) {
       const mapElement = selectRef(
-        el,
-        el.mapRef || "mapbox-view"
+        element,
+        element.mapRef || "mapbox-view"
       ) as HTMLMapboxViewElement;
       if (mapElement) {
         setTimeout(
-          () => queueTask(mapElement.mapInstance, el.setMapAndMarker),
+          () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
           0
         );
         return {
@@ -92,40 +92,45 @@ export const MapboxViewMarker = Nucleus<
       }
     }
   },
-  setMapAndMarker: (el, mapInstance: HTMLMapboxViewElement["mapInstance"]) => ({
+  setMapAndMarker: (
+    element,
+    mapInstance: HTMLMapboxViewElement["mapInstance"]
+  ) => ({
     mapInstance,
-    markerInstance: new mapboxgl.Marker(markerOpts(el)),
+    markerInstance: new mapboxgl.Marker(markerOpts(element)),
   }),
-  blurCallback: (_) => ({
+  blurCallback: () => ({
     emit: ["mapbox-view-marker-blur"],
   }),
-  singletonCallback: (el, { detail }) => {
+  singletonCallback: (element, { detail }: CustomEvent<typeof element>) => {
     if (
-      el !== detail &&
-      el.singletonName &&
+      element !== detail &&
+      element.singletonName &&
       detail?.singletonName &&
-      el.singletonName === detail?.singletonName
+      element.singletonName === detail?.singletonName
     ) {
-      el.markerElement?.classList.remove("is-active");
+      element.markerElement?.classList.remove("is-active");
     }
   },
 });
 
 type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
-const markerOpts = (el: PartialProps): MarkerOptions => {
+const markerOpts = (element: PartialProps): MarkerOptions => {
   return deleteUndefined({
-    element: el.pinTag ? document.createElement(el.pinTag) : undefined,
-    offset: parseCoordsFromTokens(el.pinOffset),
-    color: el.pinColor,
-    scale: el.pinScale,
-    anchor: el.pinAnchor,
-    draggable: el.pinDraggable,
-    rotation: el.pinRotation,
-    rotationAlignment: el.pinRotationAlignment,
-    pitchAlignment: el.pinPitchAlignment,
-    occludedOpacity: el.pinOccludedOpacity,
-    className: el.pinClass,
+    element: element.pinTag
+      ? document.createElement(element.pinTag)
+      : undefined,
+    offset: parseCoordsFromTokens(element.pinOffset),
+    color: element.pinColor,
+    scale: element.pinScale,
+    anchor: element.pinAnchor,
+    draggable: element.pinDraggable,
+    rotation: element.pinRotation,
+    rotationAlignment: element.pinRotationAlignment,
+    pitchAlignment: element.pinPitchAlignment,
+    occludedOpacity: element.pinOccludedOpacity,
+    className: element.pinClass,
   });
 };
 

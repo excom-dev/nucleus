@@ -41,22 +41,22 @@ export const SuperInput = Nucleus<
     setCurrentValue: (_, { target }) => ({
       currentValue: target.value,
     }),
-    handleBeforeInput: (element, e: InputEvent) => {
+    handleBeforeInput: ({ textFormat }, e: InputEvent) => {
       const target = e.target as HTMLInputElement;
       const val = target.value + (e.data || "");
-      if (element.textFormat && val && val.length > target.value.length) {
+      if (textFormat && val && val.length > target.value.length) {
         e.preventDefault();
         return {
           inputElement: {
-            value: formatValue(val, e.selectionEnd, element.textFormat),
+            value: formatValue(val, e.selectionEnd, textFormat),
           },
         };
       }
     },
-    handleInvalid: (element) =>
-      element.invalidMessage && {
+    handleInvalid: ({ invalidMessage }) =>
+      invalidMessage && {
         inputElement: {
-          setCustomValidity: [element.invalidMessage],
+          setCustomValidity: [invalidMessage],
         },
       },
     handleValid: () => ({
