@@ -22,6 +22,7 @@ import type {
   Obj,
   OptsConfig,
   BuiltConfig,
+  Effector,
 } from "./types";
 import {
   createRuntimeConfig,
@@ -90,11 +91,16 @@ export default class NucleusInternal {
         ...superClassConfig.props,
         ...conf.props,
       },
+      effectors: [...superClassConfig.effectors, ...(conf.effectors || [])],
       lifecycles: {
         ...superClassConfig.lifecycles,
         ...conf.lifecycles,
       },
     });
+  }
+  static defineEffector(name, fn) {
+    this.builtConfig.effectors.push([name, fn]);
+    return this;
   }
   static onConstructed(fn) {
     return registerLifecycle(this, "constructed", [], fn);
@@ -241,9 +247,15 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
-    this.initialize();
-  }
-  constructedCallback() {
+    this.ctr.runtimeConfig.effectors.forEach(([name, effector]) => {
+      this.element[name] = effector.bind(this.element);
+    });
+    this.batchManager = new BatchManager({
+      execHandlerCtx: this.element,
+      handlers: this.ctr.batchHandlers,
+      // persist old prop values until element is mounted
+      clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
+    });
     this.defineProps();
     this.batchManager.notify("message:constructed", null);
     /* 
@@ -344,14 +356,6 @@ export default class NucleusInternal {
         });
       });
     }
-  }
-  private initialize() {
-    this.batchManager = new BatchManager({
-      execHandlerCtx: this.element,
-      handlers: this.ctr.batchHandlers,
-      // persist old prop values until element is mounted
-      clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
-    });
   }
   private linkBatching() {
     this.ctr.batchLinkFns.forEach((linkFn) => linkFn(this));

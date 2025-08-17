@@ -139,6 +139,7 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   renderRoot: initRenderRootConfig(optsConfig.renderRoot),
   events: optsConfig.events || {},
   broadcasts: optsConfig.broadcasts || {},
+  effectors: optsConfig.effectors || [],
   lifecycles: {
     constructed: optsConfig.lifecycles?.constructed || [],
     connected: optsConfig.lifecycles?.connected || [],
@@ -226,6 +227,7 @@ export const createRuntimeConfig = (
         },
       ])
     ),
+    effectors: builtConfig.effectors.map(([name, fn]) => [name, effector(fn)]),
     lifecycles,
   };
 };

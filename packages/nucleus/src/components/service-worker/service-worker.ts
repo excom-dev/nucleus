@@ -10,17 +10,13 @@ export const ServiceWorker = Nucleus({
     isReady: "boolean",
     relayEvents: "tokens",
     swContainer: "object",
-    messageCallback: "effector",
-    readyCallback: "effector",
   },
 })
-  .onConstructed(() => ({
-    messageCallback: (event: MessageEvent) => ({
-      emit: [event.type, { detail: event.data }],
-    }),
-    readyCallback: () => ({
-      isReady: true,
-    }),
+  .defineEffector("messageCallback", (_, event: MessageEvent) => ({
+    emit: [event.type, { detail: event.data }],
+  }))
+  .defineEffector("readyCallback", () => ({
+    isReady: true,
   }))
   .onConnected(({ readyCallback }) => {
     if ("serviceWorker" in navigator) {

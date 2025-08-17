@@ -197,6 +197,7 @@ export interface OptsConfig {
   events?: EventsConfig;
   broadcasts?: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
+  effectors?: [string, AnyFunction][];
   lifecycles?: Lifecycles<[string[], AnyFunction]>;
 }
 export type BuiltConfig = {
@@ -208,6 +209,7 @@ export type BuiltConfig = {
   events: EventsConfig;
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
+  effectors: [string, AnyFunction][];
   lifecycles: Lifecycles<[string[], AnyFunction]>;
 };
 export interface RuntimeConfig {
@@ -219,6 +221,7 @@ export interface RuntimeConfig {
   events: EventsConfig;
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
+  effectors: [string, Effector<any, any>][];
   lifecycles: Lifecycles<[string[], Effector<any, any>]>;
 }
 

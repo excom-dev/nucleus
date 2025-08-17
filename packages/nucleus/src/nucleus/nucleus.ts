@@ -16,6 +16,7 @@ import type {
   PropTypeKey,
   PropTypeMap,
   RS,
+  Method,
 } from "./types";
 
 interface DefaultCustomTypes {}
@@ -166,14 +167,21 @@ function returnType<
     static CustomTypes: CustomTypes;
     static defineEffector: <
       Name extends string,
-      Eff extends Effector<Props, CustomElement>
+      Eff extends Effector<Props, CustomElement>,
+      Params extends any[] = Parameters<Eff>,
+      FirstArg = Params[0],
+      RestArgs extends any[] = Params extends [FirstArg, ...infer Rest]
+        ? Rest
+        : never,
+      RT = ReturnType<Eff>,
+      RTT = RT extends { returns: infer T } ? T : never
     >(
       name: Name,
       effector: Eff
     ) => ReturnType<
       typeof returnType<
         Props,
-        CustomElement & Record<Name, Eff>,
+        CustomElement & Record<Name, (...args: RestArgs) => RTT>,
         OneOrManyPropEnums,
         PropEnum,
         RenderRootElement,
