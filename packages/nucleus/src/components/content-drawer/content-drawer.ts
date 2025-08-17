@@ -9,25 +9,22 @@ export const ContentDrawer = Nucleus({
     isModal: "boolean",
     anchorSide: "string",
     closeWatcher: "object",
-    handleDocumentClick: "effector",
-    handleClose: "effector",
   },
-});
-
-type CustomElement = typeof ContentDrawer.Element;
-
-ContentDrawer.onConstructed((element) => ({
-  handleDocumentClick: (e: MouseEvent) =>
-    element.isOpen &&
-    e.target instanceof Node &&
-    !element.contains(e.target) && {
-      isOpen: false,
-    },
-  handleClose: () => ({
+})
+  .defineEffector(
+    "handleDocumentClick",
+    (element, e: MouseEvent) =>
+      element.isOpen &&
+      e.target instanceof Node &&
+      !element.contains(e.target) && {
+        isOpen: false,
+      }
+  )
+  .defineEffector("handleClose", () => ({
     isOpen: false,
-  }),
-}))
-  .onDisconnected(destroyWatchers)
+  }));
+
+ContentDrawer.onDisconnected(destroyWatchers)
   .onPropUnset("isOpen", destroyWatchers)
   .onPropSet(
     "isOpen",
@@ -70,7 +67,7 @@ function destroyWatchers({
   closeWatcher,
   handleClose,
   handleDocumentClick,
-}: CustomElement) {
+}: typeof ContentDrawer.Element) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
   if (closeWatcher) {

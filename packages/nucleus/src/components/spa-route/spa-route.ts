@@ -13,42 +13,39 @@ export const SpaRoute = RenderContentBase.extend({
     preserveForwardScroll: "boolean",
     data: "object",
     routeParams: "object",
-    routeChanged: "effector",
   },
 })
-  .onConstructed((element) => ({
-    getRef: () => ({
-      returns: bindParamsToString(
-        element.templateRef || "",
-        "",
-        element.routeParams || {}
-      ),
-    }),
-    routeChanged: (routeData: HandlerData) => {
-      return [
-        {
-          // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
-          routeParams: routeData.params,
-        },
-        {
-          isActive: !!routeData.match,
-          data: !!routeData.match
-            ? {
-                // router data
-                ...routeData,
-                // element options
-                routeHref: element.routeHref,
-                matchNested: element.matchNested,
-                resetBackScroll: element.resetBackScroll,
-                preserveForwardScroll: element.preserveForwardScroll,
-                scrollBehavior: element.scrollBehavior,
-                noTransition: element.noTransition,
-              }
-            : null,
-        },
-      ];
-    },
+  .defineEffector("getRef", (element) => ({
+    returns: bindParamsToString(
+      element.templateRef || "",
+      "",
+      element.routeParams || {}
+    ),
   }))
+  .defineEffector("routeChanged", (element, routeData: HandlerData) => {
+    return [
+      {
+        // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
+        routeParams: routeData.params,
+      },
+      {
+        isActive: !!routeData.match,
+        data: !!routeData.match
+          ? {
+              // router data
+              ...routeData,
+              // element options
+              routeHref: element.routeHref,
+              matchNested: element.matchNested,
+              resetBackScroll: element.resetBackScroll,
+              preserveForwardScroll: element.preserveForwardScroll,
+              scrollBehavior: element.scrollBehavior,
+              noTransition: element.noTransition,
+            }
+          : null,
+      },
+    ];
+  })
   .onDisconnected(({ routeHref, routeChanged }) => {
     if (routeHref) {
       router.off(routeHref, routeChanged!);

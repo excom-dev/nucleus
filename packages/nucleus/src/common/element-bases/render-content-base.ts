@@ -63,102 +63,92 @@ export const RenderContentBase = AbortControllerBase.extend({
     // internal state
     templatePromise: "promise",
     templateContent: "element",
-    renderChildren: "effector",
-    unrenderChildren: "effector",
-    attemptLoad: "effector",
-    attemptPreFetch: "effector",
-    startRendering: "effector",
-    startUnrendering: "effector",
-    fireRenderEvent: "effector",
-    getRef: "effector",
   },
 })
-  .onConstructed((element) => ({
-    renderChildren: (children: Node[] = []) => {
-      if (replaceNonTemplateChildren(element, children)) {
-        return { emits: [["element-rendered-children"], ["did-render"]] };
-      }
-    },
-    unrenderChildren: (children: Node[] = []) => {
-      if (replaceNonTemplateChildren(element, children)) {
-        return { emits: [["element-unrendered-children"], ["did-unrender"]] };
-      }
-    },
-    attemptLoad: () => {
-      const {
-        templateRef,
-        templatePromise,
-        bypassCache,
-        abortController,
-        isLoading,
-        didLoad,
-        getRef,
-      } = element;
-      return [
-        !templatePromise &&
-          !isLoading &&
-          !didLoad && {
-            isLoading: true,
-            isError: false,
-            templatePromise: resolveTemplateContent(
-              templateRef ? getRef?.() : ":scope > template",
-              templateRef ? undefined : element,
-              {
-                bypassCache: bypassCache,
-                reqInit: { signal: abortController.signal },
-              }
-            ),
-          },
-      ];
-    },
-    attemptPreFetch: () => {
-      const { preFetch, isActive, attemptLoad } = element;
-      // if pre-fetch is eager or empty attr || or if the element is active,
-      if (["eager", ""].includes(preFetch as string) || isActive)
-        return { attemptLoad: [] };
-      else if (preFetch === "idle") {
-        requestIdleCallback(() => {
-          // this double-checks that `preFetch` was not changed in the meantime
-          // Would use cancelIdleCallback, but it is not supported in Safari
-          if (preFetch === "idle") {
-            attemptLoad();
-          }
-        });
-      }
-    },
-    startRendering: () => [
-      { emit: ["will-update"] },
-      element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
-    ],
-    startUnrendering: () => [
-      {
-        emits: [
-          // even though these events are emitted synchronously, it's still
-          // necessary to emit them in order, for listening parents to behave
-          // correctly.
-          ["will-update"],
-          ["make-update", { detail: () => element.unrenderChildren([]) }],
-        ],
-      },
-    ],
-    fireRenderEvent: () => {
-      return (
-        element.isActive && {
-          emit: [
-            "make-update",
+  .defineEffector("renderChildren", (element, children: Node[] = []) => {
+    if (replaceNonTemplateChildren(element, children)) {
+      return { emits: [["element-rendered-children"], ["did-render"]] };
+    }
+  })
+  .defineEffector("unrenderChildren", (element, children: Node[] = []) => {
+    if (replaceNonTemplateChildren(element, children)) {
+      return { emits: [["element-unrendered-children"], ["did-unrender"]] };
+    }
+  })
+  .defineEffector("attemptLoad", (element) => {
+    const {
+      templateRef,
+      templatePromise,
+      bypassCache,
+      abortController,
+      isLoading,
+      didLoad,
+      getRef,
+    } = element;
+    return [
+      !templatePromise &&
+        !isLoading &&
+        !didLoad && {
+          isLoading: true,
+          isError: false,
+          templatePromise: resolveTemplateContent(
+            templateRef ? getRef?.() : ":scope > template",
+            templateRef ? undefined : element,
             {
-              detail: () =>
-                element.renderChildren([
-                  element.persistContent
-                    ? element.templateContent
-                    : element.templateContent?.cloneNode(true),
-                ]),
-            },
-          ],
+              bypassCache: bypassCache,
+              reqInit: { signal: abortController.signal },
+            }
+          ),
+        },
+    ];
+  })
+  .defineEffector("attemptPreFetch", (element) => {
+    const { preFetch, isActive, attemptLoad } = element;
+    // if pre-fetch is eager or empty attr || or if the element is active,
+    if (["eager", ""].includes(preFetch as string) || isActive)
+      return { attemptLoad: [] };
+    else if (preFetch === "idle") {
+      requestIdleCallback(() => {
+        // this double-checks that `preFetch` was not changed in the meantime
+        // Would use cancelIdleCallback, but it is not supported in Safari
+        if (preFetch === "idle") {
+          attemptLoad();
         }
-      );
+      });
+    }
+  })
+  .defineEffector("startRendering", (element) => [
+    { emit: ["will-update"] },
+    element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
+  ])
+  .defineEffector("startUnrendering", (element) => [
+    {
+      emits: [
+        // even though these events are emitted synchronously, it's still
+        // necessary to emit them in order, for listening parents to behave
+        // correctly.
+        ["will-update"],
+        ["make-update", { detail: () => element.unrenderChildren([]) }],
+      ],
     },
-  }))
+  ])
+  .defineEffector("fireRenderEvent", (element) => {
+    return (
+      element.isActive && {
+        emit: [
+          "make-update",
+          {
+            detail: () =>
+              element.renderChildren([
+                element.persistContent
+                  ? element.templateContent
+                  : element.templateContent?.cloneNode(true),
+              ]),
+          },
+        ],
+      }
+    );
+  })
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],
   }))
@@ -218,7 +208,7 @@ export const RenderContentBase = AbortControllerBase.extend({
   .onPropUnset("isActive", () => ({
     startUnrendering: [],
   }))
-  .onPropSet("isActive", (el) => ({
+  .onPropSet("isActive", () => ({
     startRendering: [],
   }))
   .onEventDefault("make-update", (_, { detail }) => {

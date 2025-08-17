@@ -10,22 +10,20 @@ export const DialogAnchor = ListenerElementBase.extend({
     isModal: "boolean",
   },
 })
-  .onConstructed((element) => ({
-    actionHandler: () => {
-      const dialog =
-        selectRef(element, element.targetRef || ":previous") ||
-        element.closest("dialog");
-      if (dialog instanceof HTMLDialogElement) {
-        const isOpen = dialog.open;
-        const isModal = element.isModal;
-        if (isOpen) {
-          dialog.close();
-        } else {
-          dialog[isModal ? "showModal" : "show"]();
-        }
+  .defineEffector("actionHandler", (element) => {
+    const dialog =
+      selectRef(element, element.targetRef || ":previous") ||
+      element.closest("dialog");
+    if (dialog instanceof HTMLDialogElement) {
+      const isOpen = dialog.open;
+      const isModal = element.isModal;
+      if (isOpen) {
+        dialog.close();
+      } else {
+        dialog[isModal ? "showModal" : "show"]();
       }
-    },
-  }))
+    }
+  })
   .onConnected(
     ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
       !triggerOn.length &&

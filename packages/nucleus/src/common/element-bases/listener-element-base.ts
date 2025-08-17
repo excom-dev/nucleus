@@ -13,15 +13,13 @@ export const ListenerElementBase = Nucleus({
     preventDefault: "boolean",
     stopPropagation: "boolean",
     vibrateMs: "number",
-    handleEvent: "effector",
     delayMs: "number",
     isDebounced: "boolean",
-    actionHandler: "effector",
-    debouncedActionHandler: "object",
   },
 });
-ListenerElementBase.onConstructed((element) => ({
-  handleEvent: (e: Event | "connected" | "disconnected" | "adopted") => {
+ListenerElementBase.defineEffector(
+  "handleEvent",
+  (element, e: Event | "connected" | "disconnected" | "adopted") => {
     const { preventDefault, stopPropagation, vibrateMs } = element;
     const isLifecycle = typeof e === "string";
     if (
@@ -51,8 +49,8 @@ ListenerElementBase.onConstructed((element) => ({
         element.actionHandler(e);
       }
     }
-  },
-}))
+  }
+)
   .onConnected(
     ({ triggerOnLifecycle }) =>
       triggerOnLifecycle?.includes("connected") && {

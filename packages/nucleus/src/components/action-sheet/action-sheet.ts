@@ -6,16 +6,15 @@ export const ActionSheet = Nucleus({
     isOpen: "number",
     disappearAfter: "number",
     timeoutId: "number",
-    timeoutCallback: "effector",
     singletonName: "string",
-    singletonCallback: "effector",
   },
 })
-  .onConstructed((element) => ({
-    timeoutCallback: () => ({
-      isOpen: null,
-    }),
-    singletonCallback: ({ detail }) => {
+  .defineEffector("timeoutCallback", () => ({
+    isOpen: null,
+  }))
+  .defineEffector(
+    "singletonCallback",
+    (element, { detail }: CustomEvent<typeof element>) => {
       if (
         element !== detail &&
         element.singletonName &&
@@ -26,8 +25,8 @@ export const ActionSheet = Nucleus({
           isOpen: null,
         };
       }
-    },
-  }))
+    }
+  )
   .onEvent("action-sheet-open", (_, e) => {
     e.stopPropagation();
     return {

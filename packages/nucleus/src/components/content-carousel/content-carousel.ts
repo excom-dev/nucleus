@@ -7,23 +7,19 @@ export const ContentCarousel = Nucleus({
     autoPlayStopped: "boolean",
     lastMove: "string",
     slideAnimation: "string",
-    intervalCallback: "effector",
     autoPlayInterval: {
       type: "number",
       attr: false,
     },
-    getActiveSlide: "effector",
   },
 })
-  .onConstructed((element) => ({
-    intervalCallback: () => ({
-      emit: ["content-carousel-next-auto"],
-    }),
-    getActiveSlide: () => ({
-      returns:
-        element.querySelector("content-carousel-slide[is-active]") ||
-        element.querySelector("content-carousel-slide"),
-    }),
+  .defineEffector("intervalCallback", () => ({
+    emit: ["content-carousel-next-auto"],
+  }))
+  .defineEffector("getActiveSlide", (element) => ({
+    returns:
+      element.querySelector("content-carousel-slide[is-active]") ||
+      element.querySelector("content-carousel-slide"),
   }))
   .onPropChanged(
     "autoPlay",
@@ -67,7 +63,7 @@ export const ContentCarousel = Nucleus({
       const isClick = e.type !== "content-carousel-next-auto";
       const isBack = e.type === "content-carousel-back";
       const activeSlide =
-        getActiveSlide() as unknown as HTMLContentCarouselSlideElement | null;
+        getActiveSlide() as HTMLContentCarouselSlideElement | null;
       const nextSlide = findSlide(activeSlide, isBack);
       nextSlide?.setAttribute?.("is-active", "");
       activeSlide?.removeAttribute("is-active");

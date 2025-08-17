@@ -36,15 +36,8 @@ export const DataTable = Nucleus({
     dataTbody: "element",
   },
 })
-  // TYPE TEST
-  // .defineEffector("toggleCasing", ({ filterCasing }, myString: string) => {
-  //   return {
-  //     filterCasing: !filterCasing,
-  //   }
-  // })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
-    // element.toggleCasing(element, 1)
     const activeDataTh = element.querySelector(
       "data-th[sort-by]"
     ) as TDataThElement;
@@ -102,30 +95,32 @@ export const DataTable = Nucleus({
     }
   })
   .onEventDefault("data-table-render", ({ dataTbody }, { detail }) => {
-    replaceNonTemplateChildren(dataTbody, detail);
+    replaceNonTemplateChildren(dataTbody as Element, detail);
   })
   .onEvent("data-table-export", (element) => {
     const separator = ",";
     // Select rows from table_id
     const rows = element.querySelectorAll("data-tr");
     // Construct csv
-    const csv = [];
+    const csv: string[] = [];
     for (let i = 0; i < rows.length; i++) {
-      const row = [],
+      const row: string[] = [],
         cols = rows[i].querySelectorAll(
           "data-td, data-th"
         ) as NodeListOf<HTMLElement> | null;
-      for (let j = 0; j < cols.length; j++) {
-        // Clean innertext to remove multiple spaces and jumpline (break csv)
-        let data = cols[j].innerText
-          .replace(/(\r\n|\n|\r)/gm, "")
-          .replace(/(\s\s)/gm, " ");
-        // Escape double-quote with double-double-quote (see https://stackoverflow.com/questions/17808511/properly-escape-a-double-quote-in-csv)
-        data = data.replace(/"/g, '""');
-        // Push escaped string
-        row.push('"' + data + '"');
+      if (cols) {
+        for (let j = 0; j < cols.length; j++) {
+          // Clean innertext to remove multiple spaces and jumpline (break csv)
+          let data = cols[j].innerText
+            .replace(/(\r\n|\n|\r)/gm, "")
+            .replace(/(\s\s)/gm, " ");
+          // Escape double-quote with double-double-quote (see https://stackoverflow.com/questions/17808511/properly-escape-a-double-quote-in-csv)
+          data = data.replace(/"/g, '""');
+          // Push escaped string
+          row.push('"' + data + '"');
+        }
+        csv.push(row.join(separator));
       }
-      csv.push(row.join(separator));
     }
     const csv_string = csv.join("\n");
     // Download it
