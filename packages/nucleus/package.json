@@ -1,8 +1,8 @@
 {
   "name": "@excom-dev/nucleus",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "engines": {
-    "node": "22.5.1"
+    "node": ">=22.5.0 <23"
   },
   "scripts": {
     "dev": "npx vite --host",
