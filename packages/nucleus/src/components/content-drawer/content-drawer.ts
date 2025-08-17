@@ -10,19 +10,17 @@ export const ContentDrawer = Nucleus({
     anchorSide: "string",
     closeWatcher: "object",
   },
-})
-  .defineEffector(
-    "handleDocumentClick",
-    (element, e: MouseEvent) =>
-      element.isOpen &&
-      e.target instanceof Node &&
-      !element.contains(e.target) && {
-        isOpen: false,
-      }
-  )
-  .defineEffector("handleClose", () => ({
+}).defineEffectors({
+  handleDocumentClick: (element, e: MouseEvent) =>
+    element.isOpen &&
+    e.target instanceof Node &&
+    !element.contains(e.target) && {
+      isOpen: false,
+    },
+  handleClose: () => ({
     isOpen: false,
-  }));
+  }),
+});
 
 ContentDrawer.onDisconnected(destroyWatchers)
   .onPropUnset("isOpen", destroyWatchers)

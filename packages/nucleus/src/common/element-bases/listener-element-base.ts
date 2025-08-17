@@ -17,9 +17,11 @@ export const ListenerElementBase = Nucleus({
     isDebounced: "boolean",
   },
 });
-ListenerElementBase.defineEffector(
-  "handleEvent",
-  (element, e: Event | "connected" | "disconnected" | "adopted") => {
+ListenerElementBase.defineEffectors({
+  handleEvent: (
+    element,
+    e: Event | "connected" | "disconnected" | "adopted"
+  ) => {
     const { preventDefault, stopPropagation, vibrateMs } = element;
     const isLifecycle = typeof e === "string";
     if (
@@ -49,8 +51,8 @@ ListenerElementBase.defineEffector(
         element.actionHandler(e);
       }
     }
-  }
-)
+  },
+})
   .onConnected(
     ({ triggerOnLifecycle }) =>
       triggerOnLifecycle?.includes("connected") && {

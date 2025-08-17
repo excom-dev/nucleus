@@ -65,64 +65,64 @@ export const RenderContentBase = AbortControllerBase.extend({
     templateContent: "element",
   },
 })
-  .defineEffector("renderChildren", (element, children: Node[] = []) => {
-    if (replaceNonTemplateChildren(element, children)) {
-      return { emits: [["element-rendered-children"], ["did-render"]] };
-    }
-  })
-  .defineEffector("unrenderChildren", (element, children: Node[] = []) => {
-    if (replaceNonTemplateChildren(element, children)) {
-      return { emits: [["element-unrendered-children"], ["did-unrender"]] };
-    }
-  })
-  .defineEffector("attemptLoad", (element) => {
-    const {
-      templateRef,
-      templatePromise,
-      bypassCache,
-      abortController,
-      isLoading,
-      didLoad,
-      getRef,
-    } = element;
-    return [
-      !templatePromise &&
-        !isLoading &&
-        !didLoad && {
-          isLoading: true,
-          isError: false,
-          templatePromise: resolveTemplateContent(
-            templateRef ? getRef?.() : ":scope > template",
-            templateRef ? undefined : element,
-            {
-              bypassCache: bypassCache,
-              reqInit: { signal: abortController.signal },
-            }
-          ),
-        },
-    ];
-  })
-  .defineEffector("attemptPreFetch", (element) => {
-    const { preFetch, isActive, attemptLoad } = element;
-    // if pre-fetch is eager or empty attr || or if the element is active,
-    if (["eager", ""].includes(preFetch as string) || isActive)
-      return { attemptLoad: [] };
-    else if (preFetch === "idle") {
-      requestIdleCallback(() => {
-        // this double-checks that `preFetch` was not changed in the meantime
-        // Would use cancelIdleCallback, but it is not supported in Safari
-        if (preFetch === "idle") {
-          attemptLoad();
-        }
-      });
-    }
-  })
-  .defineEffector("startRendering", (element) => [
-    { emit: ["will-update"] },
-    element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
-  ])
-  .defineEffector("startUnrendering", (element) => [
-    {
+  .defineEffectors({
+    renderChildren: (element, children: Node[] = []) => {
+      if (replaceNonTemplateChildren(element, children)) {
+        return { emits: [["element-rendered-children"], ["did-render"]] };
+      }
+    },
+    unrenderChildren: (element, children: Node[] = []) => {
+      if (replaceNonTemplateChildren(element, children)) {
+        return { emits: [["element-unrendered-children"], ["did-unrender"]] };
+      }
+    },
+    attemptLoad: (element) => {
+      const {
+        templateRef,
+        templatePromise,
+        bypassCache,
+        abortController,
+        isLoading,
+        didLoad,
+        getRef,
+      } = element;
+      return [
+        !templatePromise &&
+          !isLoading &&
+          !didLoad && {
+            isLoading: true,
+            isError: false,
+            templatePromise: resolveTemplateContent(
+              templateRef ? getRef?.() : ":scope > template",
+              templateRef ? undefined : element,
+              {
+                bypassCache: bypassCache,
+                reqInit: { signal: abortController.signal },
+              }
+            ),
+          },
+      ];
+    },
+    attemptPreFetch: (element) => {
+      const { preFetch, isActive, attemptLoad } = element;
+      // if pre-fetch is eager or empty attr || or if the element is active,
+      if (["eager", ""].includes(preFetch as string) || isActive)
+        return { attemptLoad: [] };
+      else if (preFetch === "idle") {
+        requestIdleCallback(() => {
+          // this double-checks that `preFetch` was not changed in the meantime
+          // Would use cancelIdleCallback, but it is not supported in Safari
+          if (preFetch === "idle") {
+            attemptLoad();
+          }
+        });
+      }
+    },
+    startRendering: (element) => [
+      { emit: ["will-update"] },
+      element.didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
+    ],
+    startUnrendering: (element) => ({
       emits: [
         // even though these events are emitted synchronously, it's still
         // necessary to emit them in order, for listening parents to behave
@@ -130,24 +130,25 @@ export const RenderContentBase = AbortControllerBase.extend({
         ["will-update"],
         ["make-update", { detail: () => element.unrenderChildren([]) }],
       ],
+    }),
+
+    fireRenderEvent: (element) => {
+      return (
+        element.isActive && {
+          emit: [
+            "make-update",
+            {
+              detail: () =>
+                element.renderChildren([
+                  element.persistContent
+                    ? element.templateContent
+                    : element.templateContent?.cloneNode(true),
+                ]),
+            },
+          ],
+        }
+      );
     },
-  ])
-  .defineEffector("fireRenderEvent", (element) => {
-    return (
-      element.isActive && {
-        emit: [
-          "make-update",
-          {
-            detail: () =>
-              element.renderChildren([
-                element.persistContent
-                  ? element.templateContent
-                  : element.templateContent?.cloneNode(true),
-              ]),
-          },
-        ],
-      }
-    );
   })
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],

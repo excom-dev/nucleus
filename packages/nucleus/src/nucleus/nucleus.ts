@@ -147,47 +147,28 @@ function returnType<Props, CustomElement, Include = {}>() {
     static ReturnState: ReturnState;
     static Props: Props;
     static PropEnum: PropEnum;
-    // Actual properties
-    static defineEffector: <
-      Name extends string,
-      Eff extends Effector<CustomElement, ReturnState>,
-      Params extends any[] = Parameters<Eff>,
-      FirstArg = Params[0],
-      RestArgs extends any[] = Params extends [FirstArg, ...infer Rest]
-        ? Rest
-        : never,
-      FnReturn = ReturnType<Eff> extends { returns: infer T } ? T : never,
-      CustomSignature = Record<Name, (...args: RestArgs) => FnReturn>
-    >(
-      name: Name,
-      effector: Eff
-    ) => ReturnType<
-      typeof returnType<
-        Props & CustomSignature,
-        CustomElement & CustomSignature
-      >
-    >;
     static defineEffectors: <
-      Effectors extends Record<string, Effector<CustomElement, ReturnState>>,
-      CustomSignatures = {
-        [Name in keyof Effectors]: <
-          Params extends any[] = Parameters<Effectors[Name]>,
-          FirstArg = Params[0],
-          RestArgs extends any[] = Params extends [FirstArg, ...infer Rest]
+      FnObj extends Record<string, Effector<CustomElement, ReturnState>>,
+      EffectorSignatures = {
+        [Name in keyof FnObj]: <
+          RestArgs extends any[] = Parameters<FnObj[Name]> extends [
+            any,
+            ...infer Rest
+          ]
             ? Rest
             : never
         >(
           ...args: RestArgs
-        ) => ReturnType<Effectors[Name]> extends { returns: infer T }
+        ) => ReturnType<FnObj[Name]> extends { returns: infer T }
           ? T
           : never;
       }
     >(
-      effectors: Effectors
+      effectors: FnObj
     ) => ReturnType<
       typeof returnType<
-        Props & CustomSignatures,
-        CustomElement & CustomSignatures
+        Props & EffectorSignatures,
+        CustomElement & EffectorSignatures
       >
     >;
     static onConstructed: OnConstructed;

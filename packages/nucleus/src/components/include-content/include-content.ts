@@ -16,16 +16,15 @@ export const IncludeContent = RenderContentBase.extend({
     observer: "object",
   },
 })
-  .defineEffector("getRef", (element) => ({
-    returns: bindParamsToString(
-      element.templateRef || "",
-      "param",
-      element.attributes
-    ),
-  }))
-  .defineEffector(
-    "determineActive",
-    (element, entry: IntersectionObserverEntry) => {
+  .defineEffectors({
+    getRef: (element) => ({
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "param",
+        element.attributes
+      ),
+    }),
+    determineActive: (element, entry: IntersectionObserverEntry) => {
       const isVisible = element.checkVisibility();
       if (
         isVisible &&
@@ -40,37 +39,37 @@ export const IncludeContent = RenderContentBase.extend({
         element.lazyUnload
       )
         return { isActive: false };
-    }
-  )
-  .defineEffector("createObserver", (element) => {
-    if (!element.observer) {
-      return {
-        observer: watchElementWithIntersectionObserver(
-          element,
-          element.determineActive,
-          {
-            root: element.observerRoot
-              ? document.querySelector(element.observerRoot)
-              : null,
-            // Defaults to -1px all the way around, so elements that are styled as
-            // top: 100vh (or 100% or whatever) will not be considered visible
-            rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
-            threshold: element.observerThreshold ?? undefined,
-            // intersection observer spec v2, typescript not updated yet
-            // @ts-ignore
-            delay: element.observerDelay ?? 0,
-          }
-        ),
-      };
-    }
-  })
-  .defineEffector("destroyObserver", (element) => {
-    if (element.observer) {
-      element.observer.disconnect();
-      return {
-        observer: null,
-      };
-    }
+    },
+    createObserver: (element) => {
+      if (!element.observer) {
+        return {
+          observer: watchElementWithIntersectionObserver(
+            element,
+            element.determineActive,
+            {
+              root: element.observerRoot
+                ? document.querySelector(element.observerRoot)
+                : null,
+              // Defaults to -1px all the way around, so elements that are styled as
+              // top: 100vh (or 100% or whatever) will not be considered visible
+              rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
+              threshold: element.observerThreshold ?? undefined,
+              // intersection observer spec v2, typescript not updated yet
+              // @ts-ignore
+              delay: element.observerDelay ?? 0,
+            }
+          ),
+        };
+      }
+    },
+    destroyObserver: (element) => {
+      if (element.observer) {
+        element.observer.disconnect();
+        return {
+          observer: null,
+        };
+      }
+    },
   })
   .onPropSet("idleLoad", (el) => {
     if (!el.isActive) {

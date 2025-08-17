@@ -13,14 +13,16 @@ export const ContentCarousel = Nucleus({
     },
   },
 })
-  .defineEffector("intervalCallback", () => ({
-    emit: ["content-carousel-next-auto"],
-  }))
-  .defineEffector("getActiveSlide", (element) => ({
-    returns:
-      element.querySelector("content-carousel-slide[is-active]") ||
-      element.querySelector("content-carousel-slide"),
-  }))
+  .defineEffectors({
+    intervalCallback: () => ({
+      emit: ["content-carousel-next-auto"],
+    }),
+    getActiveSlide: (element) => ({
+      returns:
+        element.querySelector("content-carousel-slide[is-active]") ||
+        element.querySelector("content-carousel-slide"),
+    }),
+  })
   .onPropChanged(
     "autoPlay",
     (

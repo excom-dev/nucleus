@@ -9,12 +9,11 @@ export const ActionSheet = Nucleus({
     singletonName: "string",
   },
 })
-  .defineEffector("timeoutCallback", () => ({
-    isOpen: null,
-  }))
-  .defineEffector(
-    "singletonCallback",
-    (element, { detail }: CustomEvent<typeof element>) => {
+  .defineEffectors({
+    timeoutCallback: () => ({
+      isOpen: null,
+    }),
+    singletonCallback: (element, { detail }: CustomEvent<typeof element>) => {
       if (
         element !== detail &&
         element.singletonName &&
@@ -25,8 +24,8 @@ export const ActionSheet = Nucleus({
           isOpen: null,
         };
       }
-    }
-  )
+    },
+  })
   .onEvent("action-sheet-open", (_, e) => {
     e.stopPropagation();
     return {

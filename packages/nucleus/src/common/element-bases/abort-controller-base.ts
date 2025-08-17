@@ -11,9 +11,11 @@ export const AbortControllerBase = Nucleus<
   { abortController: AbortController },
   typeof CONFIG
 >(CONFIG)
-  .defineEffector("doAbort", (element, reason?: any) => {
-    element.abortController.abort(reason);
-    return { abortController: new AbortController() };
+  .defineEffectors({
+    doAbort: (element, reason?: any) => {
+      element.abortController.abort(reason);
+      return { abortController: new AbortController() };
+    },
   })
   .onConstructed(() => ({
     abortController: new AbortController(),
