@@ -153,7 +153,7 @@ export interface OptsPropConfig {
   notify?: "attr" | "prop" | false;
   attr?: false | string;
   prop?: string;
-  defaultValue?: PropConfigDefaultValue;
+  defaultValue?: () => PropConfigDefaultValue;
   get?: (
     element: HTMLElement,
     props: Record<string, unknown>,

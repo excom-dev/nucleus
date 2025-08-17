@@ -6,9 +6,9 @@ export const ScrollIntoView = ListenerElementBase.extend({
   props: {
     targetRef: "string",
     selectorScope: "string",
-    scrollBehavior: { type: "string", defaultValue: "smooth" },
-    scrollBlock: { type: "string", defaultValue: "end" },
-    scrollInline: { type: "string", defaultValue: "end" },
+    scrollBehavior: { type: "string", defaultValue: () => "smooth" },
+    scrollBlock: { type: "string", defaultValue: () => "end" },
+    scrollInline: { type: "string", defaultValue: () => "end" },
   },
 })
   .defineEffectors({

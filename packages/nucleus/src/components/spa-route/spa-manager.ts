@@ -19,7 +19,7 @@ const CONFIG = {
       type: "number",
       // timeout in case of unexpected, uncaught failure
       // set high to avoid hitting it for slow template loads
-      defaultValue: 3000,
+      defaultValue: () => 3000,
     },
     transitionTimeoutId: {
       type: "number",

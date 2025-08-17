@@ -1,4 +1,10 @@
-import { camelToDash, Converter, isPojo, isPrimitive } from "../../common";
+import {
+  camelToDash,
+  Converter,
+  isPojo,
+  isPrimitive,
+  isNullish,
+} from "../../common";
 import { importDev } from "../../common/dev";
 import { getAttr, setAttr } from "../../common/dom";
 import { unique } from "../../common/utils";
@@ -29,9 +35,12 @@ const defaultGetProp = (
   props: Record<string, unknown>,
   propConfig: PropConfig
 ) => {
-  return (
+  if (
+    (props.hasOwnProperty(propConfig.prop) && propConfig.attr) ||
+    !propConfig.attr
+  ) {
     /*
-      This first condidtion is used by all props and some attrs.
+      This first condition is used by all props and some attrs.
       In the case of attrs, this is a half-perf optimization.
       If the attr is in observedAttributes, we store
       it in props object (in attributeChangedCallback)
@@ -40,12 +49,17 @@ const defaultGetProp = (
       TODO determine if it's faster to have all attrs notify
       and read them all from props
     */
-    (props.hasOwnProperty(propConfig.prop) || !propConfig.attr
-      ? props[propConfig.prop]
-      : Converter.type(propConfig.type!)?.attr.convert(
-          getAttr(element, propConfig.attr as string)
-        )) ?? propConfig.defaultValue
-  );
+    if (isNullish(props[propConfig.prop])) {
+      props[propConfig.prop] = propConfig.defaultValue();
+    }
+    return props[propConfig.prop];
+  } else {
+    return (
+      Converter.type(propConfig.type!)?.attr.convert(
+        getAttr(element, propConfig.attr as string)
+      ) ?? propConfig.defaultValue()
+    );
+  }
 };
 
 const defaultSetProp = (
@@ -101,7 +115,7 @@ export const createPropConfig = (
     attr: isPrimitive(configuredObject.type)
       ? Converter.getAttrName(name)
       : false,
-    defaultValue:
+    defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     notify: false,
     get: defaultGetProp,
