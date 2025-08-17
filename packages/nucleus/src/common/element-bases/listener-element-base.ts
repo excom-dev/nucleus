@@ -16,43 +16,43 @@ export const ListenerElementBase = Nucleus({
     delayMs: "number",
     isDebounced: "boolean",
   },
-});
-ListenerElementBase.defineEffectors({
-  handleEvent: (
-    element,
-    e: Event | "connected" | "disconnected" | "adopted"
-  ) => {
-    const { preventDefault, stopPropagation, vibrateMs } = element;
-    const isLifecycle = typeof e === "string";
-    if (
-      isLifecycle ||
-      (matchesKeycode(element, e) &&
-        matchesSelector(element, e) &&
-        matchesPathname(element))
-    ) {
-      if (!isLifecycle && preventDefault) {
-        e.preventDefault();
-      }
-      if (!isLifecycle && stopPropagation) {
-        e.stopPropagation();
-      }
-      // Used as both boolean and number. If attr is used as boolean,
-      // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
-      if (typeof vibrateMs === "number") {
-        navigator.vibrate?.(vibrateMs || 20);
-      }
-      if (typeof element.delayMs === "number") {
-        if (element.debouncedActionHandler) {
-          element.debouncedActionHandler(e);
-        } else {
-          setTimeout(() => element.actionHandler(e), element.delayMs);
-        }
-      } else {
-        element.actionHandler(e);
-      }
-    }
-  },
 })
+  .defineEffectors({
+    handleEvent: (
+      element,
+      e: Event | "connected" | "disconnected" | "adopted"
+    ) => {
+      const { preventDefault, stopPropagation, vibrateMs } = element;
+      const isLifecycle = typeof e === "string";
+      if (
+        isLifecycle ||
+        (matchesKeycode(element, e) &&
+          matchesSelector(element, e) &&
+          matchesPathname(element))
+      ) {
+        if (!isLifecycle && preventDefault) {
+          e.preventDefault();
+        }
+        if (!isLifecycle && stopPropagation) {
+          e.stopPropagation();
+        }
+        // Used as both boolean and number. If attr is used as boolean,
+        // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
+        if (typeof vibrateMs === "number") {
+          navigator.vibrate?.(vibrateMs || 20);
+        }
+        if (typeof element.delayMs === "number") {
+          if (element.debouncedActionHandler) {
+            element.debouncedActionHandler(e);
+          } else {
+            setTimeout(() => element.actionHandler(e), element.delayMs);
+          }
+        } else {
+          element.actionHandler(e);
+        }
+      }
+    },
+  })
   .onConnected(
     ({ triggerOnLifecycle }) =>
       triggerOnLifecycle?.includes("connected") && {
