@@ -126,7 +126,6 @@ export interface PropTypeMap {
   object: Obj | null;
   promise: Promise<any> | null;
   element: HTMLElement | null;
-  effector: Effector<any, any>;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
@@ -144,9 +143,7 @@ type DefaultValueGetter<V> = (
 // type PropConfigDefaultValue = PropTypeMap[PropTypeKey]
 
 type PropConfigDefaultValue = {
-  [key in PropTypeKey]: key extends "effector"
-    ? Effector<unknown[], any>
-    : key extends "boolean"
+  [key in PropTypeKey]: key extends "boolean"
     ? null | false
     : PropTypeMap[key] | DefaultValueGetter<PropTypeMap[key]>;
 }[PropTypeKey];

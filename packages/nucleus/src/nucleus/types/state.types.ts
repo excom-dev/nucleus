@@ -24,7 +24,7 @@ interface CommonElementOtherSignatures<El = unknown>
   extends _CommonElementOtherSignatures<El> {}
 
 // TODO would be nice to figure out how this can be an interface too, for simpler type debugging
-type NativeElementFnSignatures<El> = {
+type FnSignatures<El> = {
   [Key in keyof El as El[Key] extends AnyFunction
     ? Key
     : never]: El[Key] extends AnyFunction
@@ -42,8 +42,8 @@ export type BaseState<El> = CommonElementOtherSignatures<El> &
     // short circuit if the property is never
     [Key in keyof El as El[Key] extends never | HTMLElement
       ? never
-      : Key]?: Key extends keyof NativeElementFnSignatures<El> // if the property is a function on the element itself
-      ? NativeElementFnSignatures<El>[Key]
+      : Key]?: Key extends keyof FnSignatures<El> // if the property is a function on the element itself
+      ? FnSignatures<El>[Key]
       : // all other properties, pull from the element itself
         El[Key];
   };
@@ -107,10 +107,25 @@ export type Effector<
   Props,
   Element,
   CustomArgs extends any[] = any[],
+  R = RS<Props>,
   T extends AnyFunction = AnyFunction
   // magical
 > = T extends (element: Element, ...args: CustomArgs) => infer X
-  ? (element: Element, ...args: CustomArgs) => DetermineReturnType<X, RS<Props>>
+  ? (element: Element, ...args: CustomArgs) => DetermineReturnType<X, R>
+  : never;
+
+type CA = unknown[] | void
+
+export type Effector2<
+  El = any,
+  R = {},
+  CustomArgs extends CA = void
+  // either pass CustomArgs or we will infer it
+> = AnyFunction extends (element: any, ...args: infer _CustomArgs) => infer X
+  ? (
+      element: El,
+      ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
+    ) => DetermineReturnType<X, R>
   : never;
 
 export interface EffectorOptions<
