@@ -26,11 +26,7 @@ const CONFIG = {
       attr: false,
     },
     routeCallbacks: "array",
-    attemptTransition: "effector",
-    attemptTransitionDebounced: "effector",
-    runCallbacks: "effector",
     router: "object",
-    routeChanged: "effector",
   },
 } as const;
 
@@ -40,23 +36,15 @@ export const SpaManager = Nucleus<
   },
   typeof CONFIG
 >(CONFIG)
-  .onConstructed((element) => ({
-    router,
-    transitioningElements: new Set(),
-    routeCallbacks: [],
-    attemptTransition: () => {
+  .defineEffectors({
+    attemptTransition: (element) => {
       if (element.transitioningElements.size === 0) {
         return {
           emit: ["spa-manager-will-transition"],
         };
       }
     },
-    attemptTransitionDebounced: debounce(
-      // debounced to allow all routes to finish emitting events
-      1,
-      () => element.attemptTransition()
-    ),
-    runCallbacks: (doTransition: boolean) => {
+    runCallbacks: (element, doTransition: boolean) => {
       const { routeCallbacks } = element;
       const cbs = () => routeCallbacks!.forEach((cb) => cb());
       const cleanup = {
@@ -78,11 +66,21 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: ({ move, active }) => ({
+    routeChanged: (element, { move, active }) => ({
       ...(element.activeUrl && { lastMove: move }),
       activeUrl: active.url,
       ...(move && { emit: ["spa-manager-" + move] }),
     }),
+  })
+  .onConstructed((element) => ({
+    router,
+    transitioningElements: new Set(),
+    routeCallbacks: [],
+    attemptTransitionDebounced: debounce(
+      // debounced to allow all routes to finish emitting events
+      1,
+      () => element.attemptTransition()
+    ),
   }))
   .onConnected(({ routeChanged }) => {
     router.on(MATCH_ALL, routeChanged!, {});

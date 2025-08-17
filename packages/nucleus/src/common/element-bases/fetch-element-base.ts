@@ -15,7 +15,7 @@ export const FetchElementBase = AbortControllerBase.extend({
     },
     trigger: {
       prefixWithTag: true,
-    }
+    },
   },
   props: {
     // options
@@ -31,14 +31,10 @@ export const FetchElementBase = AbortControllerBase.extend({
 
     // internal state
     fetchPromise: "promise",
-    setLoadingState: "effector",
-    setCancelledState: "effector",
-    setSuccessState: "effector",
-    setErrorState: "effector",
   },
 })
-  .onConstructed((element) => ({
-    setLoadingState: (url: string, reqInit: RequestInit = {}) => [
+  .defineEffectors({
+    setLoadingState: (element, url: string, reqInit: RequestInit = {}) => [
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
@@ -62,7 +58,7 @@ export const FetchElementBase = AbortControllerBase.extend({
         isError: false,
       },
     ],
-    setSuccessState: (data: any) => [
+    setSuccessState: (_, data: any) => [
       {
         fetchPromise: null,
         isLoading: false,
@@ -72,7 +68,7 @@ export const FetchElementBase = AbortControllerBase.extend({
       },
       { emit: ["success", { detail: data }] },
     ],
-    setErrorState: (data: any) => {
+    setErrorState: (element, data: any) => {
       CommonLogger.error(`Element error: ${element.localName} - `, data);
       return [
         {
@@ -85,7 +81,7 @@ export const FetchElementBase = AbortControllerBase.extend({
         { emit: ["error", { detail: data }] },
       ];
     },
-  }))
+  })
   .onEventDefault(
     "load",
     (_, { detail }) =>

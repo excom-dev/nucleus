@@ -30,11 +30,6 @@ const CONFIG = {
     textFormat: "string",
     invalidMessage: "string",
     inputElement: "element",
-
-    setCurrentValue: "effector",
-    handleBeforeInput: "effector",
-    handleInvalid: "effector",
-    handleValid: "effector",
   },
 } as const;
 
@@ -42,11 +37,11 @@ export const SuperInput = Nucleus<
   { inputElement: HTMLInputElement },
   typeof CONFIG
 >(CONFIG)
-  .onConstructed((element) => ({
-    setCurrentValue: ({ target }) => ({
+  .defineEffectors({
+    setCurrentValue: (_, { target }) => ({
       currentValue: target.value,
     }),
-    handleBeforeInput: (e: InputEvent) => {
+    handleBeforeInput: (element, e: InputEvent) => {
       const target = e.target as HTMLInputElement;
       const val = target.value + (e.data || "");
       if (element.textFormat && val && val.length > target.value.length) {
@@ -58,7 +53,7 @@ export const SuperInput = Nucleus<
         };
       }
     },
-    handleInvalid: () =>
+    handleInvalid: (element) =>
       element.invalidMessage && {
         inputElement: {
           setCustomValidity: [element.invalidMessage],
@@ -69,7 +64,7 @@ export const SuperInput = Nucleus<
         setCustomValidity: [""],
       },
     }),
-  }))
+  })
   .onConnected((el) => ({
     inputElement: el.querySelector("input"),
   }))

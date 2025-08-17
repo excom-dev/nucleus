@@ -43,17 +43,9 @@ const CONFIG = {
     camAnimationDuration: "number",
     camAnimationOffset: "tokens",
     camAnimationEssential: "boolean",
-    loadedCallback: "effector",
-    calcIsMoved: "effector",
     timerId: "number",
     isDragging: "boolean",
     clickholdMs: "number",
-    emitClickhold: "effector",
-    holdMousedownCb: "effector",
-    holdMouseupCb: "effector",
-    holdDragstartCb: "effector",
-    holdDragendCb: "effector",
-    mapClickedCb: "effector",
     droppedPin: "object",
   },
 } as const;
@@ -62,7 +54,49 @@ export const MapboxView = Nucleus<
     mapInstance: MapInstance | null;
   },
   typeof CONFIG
->(CONFIG);
+>(CONFIG).defineEffectors({
+  holdMousedownCb: (el, e: MapTouchEvent) => {
+    return (
+      !el.isDragging &&
+      el.clickholdMs && {
+        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
+      }
+    );
+  },
+  holdMouseupCb: (el) => {
+    if (el.timerId) clearTimeout(el.timerId);
+  },
+  holdDragstartCb: (el) => {
+    if (el.timerId) clearTimeout(el.timerId);
+    return {
+      isDragging: true,
+    };
+  },
+  holdDragendCb: (_) => {
+    return {
+      isDragging: false,
+    };
+  },
+  mapClickedCb: (_, e: MapTouchEvent) => ({
+    broadcast: ["mapbox-view-clicked", { detail: e }],
+  }),
+  emitClickhold: (_, lngLat) => {
+    return {
+      emit: [
+        "mapbox-view-clickhold",
+        {
+          detail: lngLat,
+        },
+      ],
+    };
+  },
+  loadedCallback: () => ({
+    emit: ["mapbox-view-loaded"],
+  }),
+  calcIsMoved: (el, override: boolean) => ({
+    isMoved: override ?? checkMapMoved(el),
+  }),
+});
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
 
@@ -137,58 +171,16 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
   );
 };
 
-MapboxView.onConstructed((el) => ({
-  holdMousedownCb: (e: MapTouchEvent) => {
-    return (
-      !el.isDragging && {
-        timerId: setTimeout(() => el.emitClickhold(e.lngLat), el.clickholdMs),
-      }
-    );
-  },
-  holdMouseupCb: () => {
-    clearTimeout(el.timerId);
-  },
-  holdDragstartCb: () => {
-    clearTimeout(el.timerId);
-    return {
-      isDragging: true,
-    };
-  },
-  holdDragendCb: () => {
-    return {
-      isDragging: false,
-    };
-  },
-  mapClickedCb: (e: MapTouchEvent) => ({
-    broadcast: ["mapbox-view-clicked", { detail: e }],
-  }),
-  emitClickhold: (lngLat) => {
-    return {
-      emit: [
-        "mapbox-view-clickhold",
-        {
-          detail: lngLat,
-        },
-      ],
-    };
-  },
-  loadedCallback: () => ({
-    emit: ["mapbox-view-loaded"],
-  }),
-  calcIsMoved: (override: boolean) => ({
-    isMoved: override ?? checkMapMoved(el),
-  }),
-}))
-  .onConnected(() => {
-    const style = createElement("style", { textContent: css });
-    const div = createElement("div", { style: "height: 100%; width: 100%;" });
-    return {
-      renderRoot: {
-        append: [style, div],
-      },
-      containerElement: div,
-    };
-  })
+MapboxView.onConnected(() => {
+  const style = createElement("style", { textContent: css });
+  const div = createElement("div", { style: "height: 100%; width: 100%;" });
+  return {
+    renderRoot: {
+      append: [style, div],
+    },
+    containerElement: div,
+  };
+})
   .onPropSet(["accessToken", "containerElement"], (el) => {
     if (el.containerElement && el.accessToken) {
       mapboxgl.accessToken = el.accessToken;

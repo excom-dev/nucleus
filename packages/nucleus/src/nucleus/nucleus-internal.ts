@@ -94,6 +94,10 @@ export default class NucleusInternal {
     this.builtConfig.effectors.push([name, fn]);
     return this;
   }
+  static defineEffectors(effectors: Record<string, AnyFunction>) {
+    this.builtConfig.effectors.push(...Object.entries(effectors));
+    return this;
+  }
   static onConstructed(fn) {
     return registerLifecycle(this, "constructed", [], fn);
   }

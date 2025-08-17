@@ -167,6 +167,29 @@ function returnType<Props, CustomElement, Include = {}>() {
         CustomElement & CustomSignature
       >
     >;
+    static defineEffectors: <
+      Effectors extends Record<string, Effector<CustomElement, ReturnState>>,
+      CustomSignatures = {
+        [Name in keyof Effectors]: <
+          Params extends any[] = Parameters<Effectors[Name]>,
+          FirstArg = Params[0],
+          RestArgs extends any[] = Params extends [FirstArg, ...infer Rest]
+            ? Rest
+            : never
+        >(
+          ...args: RestArgs
+        ) => ReturnType<Effectors[Name]> extends { returns: infer T }
+          ? T
+          : never;
+      }
+    >(
+      effectors: Effectors
+    ) => ReturnType<
+      typeof returnType<
+        Props & CustomSignatures,
+        CustomElement & CustomSignatures
+      >
+    >;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;
     static onConnected: OnLifecycle;

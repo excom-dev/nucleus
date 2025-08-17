@@ -15,36 +15,38 @@ export const SpaRoute = RenderContentBase.extend({
     routeParams: "object",
   },
 })
-  .defineEffector("getRef", (element) => ({
-    returns: bindParamsToString(
-      element.templateRef || "",
-      "",
-      element.routeParams || {}
-    ),
-  }))
-  .defineEffector("routeChanged", (element, routeData: HandlerData) => {
-    return [
-      {
-        // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
-        routeParams: routeData.params,
-      },
-      {
-        isActive: !!routeData.match,
-        data: !!routeData.match
-          ? {
-              // router data
-              ...routeData,
-              // element options
-              routeHref: element.routeHref,
-              matchNested: element.matchNested,
-              resetBackScroll: element.resetBackScroll,
-              preserveForwardScroll: element.preserveForwardScroll,
-              scrollBehavior: element.scrollBehavior,
-              noTransition: element.noTransition,
-            }
-          : null,
-      },
-    ];
+  .defineEffectors({
+    getRef: (element) => ({
+      returns: bindParamsToString(
+        element.templateRef || "",
+        "",
+        element.routeParams || {}
+      ),
+    }),
+    routeChanged: (element, routeData: HandlerData) => {
+      return [
+        {
+          // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
+          routeParams: routeData.params,
+        },
+        {
+          isActive: !!routeData.match,
+          data: !!routeData.match
+            ? {
+                // router data
+                ...routeData,
+                // element options
+                routeHref: element.routeHref,
+                matchNested: element.matchNested,
+                resetBackScroll: element.resetBackScroll,
+                preserveForwardScroll: element.preserveForwardScroll,
+                scrollBehavior: element.scrollBehavior,
+                noTransition: element.noTransition,
+              }
+            : null,
+        },
+      ];
+    },
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
     if (routeHref) {
