@@ -5,7 +5,7 @@ import type {
   AnyFunction,
   BaseState,
   DefaultProps,
-  Effector2,
+  Effector,
   GuaranteedField,
   NEvent,
   NullField,
@@ -97,10 +97,10 @@ function returnType<Props, CustomElement, Include = {}>() {
   type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   type NLifecycleReturn = typeof NucleusType;
   type OnConstructed = (
-    fn: Effector2<CustomElement, ReturnState>
+    fn: Effector<CustomElement, ReturnState>
   ) => NLifecycleReturn;
   type OnLifecycle = (
-    fn: Effector2<CustomElement, ReturnState>
+    fn: Effector<CustomElement, ReturnState>
   ) => NLifecycleReturn;
   type OffLifecycle = AnyFunction<any[], NLifecycleReturn>;
   type OffProp = (
@@ -110,7 +110,7 @@ function returnType<Props, CustomElement, Include = {}>() {
   // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
   type OnPropSet = <Name extends OneOrManyPropEnums>(
     names: Name,
-    fn: Effector2<
+    fn: Effector<
       Name extends PropEnum
         ? GuaranteedField<CustomElement, Name>
         : CustomElement,
@@ -120,7 +120,7 @@ function returnType<Props, CustomElement, Include = {}>() {
   ) => NLifecycleReturn;
   type OnPropUnset = <Name extends OneOrManyPropEnums>(
     names: Name,
-    fn: Effector2<
+    fn: Effector<
       Name extends PropEnum ? NullField<CustomElement, Name> : CustomElement,
       ReturnState,
       [Partial<Props>]
@@ -128,11 +128,11 @@ function returnType<Props, CustomElement, Include = {}>() {
   ) => NLifecycleReturn;
   type OnEffect = (
     names: OneOrManyPropEnums,
-    fn: Effector2<CustomElement, ReturnState, [Partial<Props>]>
+    fn: Effector<CustomElement, ReturnState, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnListener<Args extends any[]> = (
     names: string | string[],
-    fn: Effector2<CustomElement, ReturnState, Args>
+    fn: Effector<CustomElement, ReturnState, Args>
   ) => NLifecycleReturn;
   type OffListener = (
     names: string | string[],
@@ -150,7 +150,7 @@ function returnType<Props, CustomElement, Include = {}>() {
     // Actual properties
     static defineEffector: <
       Name extends string,
-      Eff extends Effector2<CustomElement, ReturnState>,
+      Eff extends Effector<CustomElement, ReturnState>,
       Params extends any[] = Parameters<Eff>,
       FirstArg = Params[0],
       RestArgs extends any[] = Params extends [FirstArg, ...infer Rest]

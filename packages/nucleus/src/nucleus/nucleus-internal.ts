@@ -1,10 +1,4 @@
-import {
-  Converter,
-  createElement,
-  deepClone,
-  importDev,
-  isPrimitive,
-} from "../common";
+import { Converter, createElement, deepClone, importDev } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
@@ -17,17 +11,15 @@ import { Nucleus } from "./nucleus";
 import type NucleusElementType from "./nucleus-element";
 import type {
   AnyFunction,
-  RuntimeConfig,
+  BuiltConfig,
   EventListenerArgs,
   Obj,
   OptsConfig,
-  BuiltConfig,
-  Effector,
+  RuntimeConfig,
 } from "./types";
 import {
-  createRuntimeConfig,
   createBuiltConfig,
-  effector,
+  createRuntimeConfig,
   isBuiltInElement,
 } from "./utils";
 

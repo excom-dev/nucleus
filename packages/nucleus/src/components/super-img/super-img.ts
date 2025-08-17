@@ -59,7 +59,7 @@ SuperImg.onConnected((element) => [
 // // const foo: B = ["my-event", () => {}];
 // // const bar = foo satisfies ESig;
 // type Y = Array<any> extends Record<symbol, any> ? "yes" : never;
-// const res: Effector<[typeof SuperImg.Element], typeof SuperImg.ReturnState> = (
+// const res = (
 //   element
 // ) => [
 //   {

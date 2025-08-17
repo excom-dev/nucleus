@@ -19,7 +19,6 @@ import type {
   EffectorOptions,
   IgnoredStateValues,
   Obj,
-  ReturnState,
 } from "../types";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
@@ -34,7 +33,7 @@ if (p instanceof Promise) {
 
 export function effector<
   El extends NucleusElement,
-  T extends Effector<unknown[], ReturnState<El>>,
+  T extends Effector<any, any>,
   PreValidator extends (args: Parameters<T>) => false | unknown[],
   PostValidator extends (args: Parameters<T>, s: BaseState<El>) => boolean
 >(
@@ -124,10 +123,8 @@ const throwCallError = (element, fnName, value) => {
   );
 };
 
-export const isChildPartialState = (
-  val: unknown,
-  propConfig: PropConfig
-) => propConfig.type === "element" && isPojo(val);
+export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
+  propConfig.type === "element" && isPojo(val);
 
 export const processInstruction = <El extends NucleusElement>(
   element: El,

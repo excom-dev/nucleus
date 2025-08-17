@@ -7,21 +7,20 @@ import {
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
 import type { TIGNORED_STATE_VALUES } from "../constants";
 
-type _CommonElementListenerSignatures<El = unknown, RS = {}> = Partial<{
-  [Key in keyof TCommonElementListeners<El, RS>]:
+type _CommonElementListenerSignatures = {
+  [Key in keyof TCommonElementListeners]?:
     | IgnoredStateValues
-    | Parameters<TCommonElementListeners<El, RS>[Key]>;
-}>;
-export interface CommonElementListenerSignatures<El = unknown, RS = {}>
-  extends _CommonElementListenerSignatures<El, RS> {}
+    | Parameters<TCommonElementListeners[Key]>;
+};
+export interface CommonElementListenerSignatures
+  extends _CommonElementListenerSignatures {}
 
-type _CommonElementOtherSignatures<El = unknown> = Partial<{
-  [Key in keyof TCommonElementOther<El>]?:
+type _CommonElementOtherSignatures = {
+  [Key in keyof TCommonElementOther]?:
     | IgnoredStateValues
-    | Parameters<TCommonElementOther<El>[Key]>;
-}>;
-interface CommonElementOtherSignatures<El = unknown>
-  extends _CommonElementOtherSignatures<El> {}
+    | Parameters<TCommonElementOther[Key]>;
+};
+interface CommonElementOtherSignatures extends _CommonElementOtherSignatures {}
 
 // TODO would be nice to figure out how this can be an interface too, for simpler type debugging
 type FnSignatures<El> = {
@@ -37,7 +36,7 @@ interface MetaProps {
 }
 
 // BaseState
-export type BaseState<El> = CommonElementOtherSignatures<El> &
+export type BaseState<El> = CommonElementOtherSignatures &
   MetaProps & {
     // short circuit if the property is never
     [Key in keyof El as El[Key] extends never | HTMLElement
@@ -58,7 +57,7 @@ export type ChildPartialState<
         ? BaseState<C[Key]> &
             (BottomOfState extends never
               ? {}
-              : CommonElementListenerSignatures<C[Key]>)
+              : CommonElementListenerSignatures)
         : never)
     | C[Key]
     | null;
@@ -78,7 +77,7 @@ export type ReturnState<
   RS =
     | IgnoredStateValues
     | (_StateWithoutListeners &
-        CommonElementListenerSignatures<CustomElement, _BottomOfState>)
+        CommonElementListenerSignatures)
 > = RS;
 
 type DiffStates<AttemptedState, ExpectedState> =
@@ -100,23 +99,11 @@ export type RS<
   _BottomOfState = IgnoredStateValues | (_BaseState & ChildPartialState<Props>),
   _StateWithoutListeners = _BaseState &
     ChildPartialState<Props, _BottomOfState>,
-  TopLevelListeners = CommonElementListenerSignatures<Props, _BottomOfState>
+  TopLevelListeners = CommonElementListenerSignatures
 > = IgnoredStateValues | (_StateWithoutListeners & TopLevelListeners);
 
+type CA = unknown[] | void;
 export type Effector<
-  Props,
-  Element,
-  CustomArgs extends any[] = any[],
-  R = RS<Props>,
-  T extends AnyFunction = AnyFunction
-  // magical
-> = T extends (element: Element, ...args: CustomArgs) => infer X
-  ? (element: Element, ...args: CustomArgs) => DetermineReturnType<X, R>
-  : never;
-
-type CA = unknown[] | void
-
-export type Effector2<
   El = any,
   R = {},
   CustomArgs extends CA = void
