@@ -34,15 +34,15 @@ if (p instanceof Promise) {
 export function effector<
   El extends NucleusElement,
   T extends Effector<any, any>,
-  PreValidator extends (args: Parameters<T>) => false | unknown[],
-  PostValidator extends (args: Parameters<T>, s: BaseState<El>) => boolean
+  InputValidator extends (args: Parameters<T>) => false | unknown[],
+  OutputValidator extends (args: Parameters<T>, s: BaseState<El>) => boolean
 >(
   functionToWrap: T,
   {
-    processAfterSyncHandlers,
-    validateArgs,
-    validateInstruction,
-  }: EffectorOptions<PreValidator, PostValidator> = {}
+    delayNextTask,
+    validateInput,
+    validateOutput,
+  }: EffectorOptions<InputValidator, OutputValidator> = {}
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
@@ -53,24 +53,24 @@ export function effector<
   }
   const wrapper = function (
     ..._args: Parameters<T>
-  ): typeof processAfterSyncHandlers extends true ? Promise<unknown> : unknown {
+  ): typeof delayNextTask extends true ? Promise<unknown> : unknown {
     const el: El = this;
 
-    return execWhenReady(processAfterSyncHandlers ? wait(0) : undefined, () => {
+    return execWhenReady(delayNextTask ? wait(0) : undefined, () => {
       let r;
       const exec = () => {
         const fullArgs = [el, ..._args];
-        const args = !validateArgs ? fullArgs : validateArgs.call(el, fullArgs);
+        const args = !validateInput ? fullArgs : validateInput.call(el, fullArgs);
         if (Array.isArray(args)) {
-          // if validateArgs exists, ensure it returns true
+          // if validateInput exists, ensure it returns true
           const returnedValues = toArray(functionToWrap.apply(el, args))
             .map((possibleState) => {
               if (
                 possibleState &&
-                (!validateInstruction ||
-                  validateInstruction.call(el, args, possibleState))
+                (!validateOutput ||
+                  validateOutput.call(el, args, possibleState))
               ) {
-                // if validateInstruction exists, ensure it returns true
+                // if validateOutput exists, ensure it returns true
                 const returnValue = processInstruction(
                   el,
                   possibleState,

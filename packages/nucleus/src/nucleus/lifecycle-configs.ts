@@ -35,7 +35,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: () => ["isMounted"],
     effectorOptions: () => ({
-      validateArgs: ([element]) => element.isMounted && [element],
+      validateInput: ([element]) => element.isMounted && [element],
     }),
   },
   {
@@ -43,7 +43,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: () => ["isAdopted"],
     effectorOptions: () => ({
-      validateArgs: ([element]) => element.isAdopted && [element],
+      validateInput: ([element]) => element.isAdopted && [element],
     }),
   },
   {
@@ -55,7 +55,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
-      validateArgs: ([element, previous]) =>
+      validateInput: ([element, previous]) =>
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
@@ -65,7 +65,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
               )?.prop.isTruthy(element[name]) ?? element[name]
             )
         ) && [element, previous],
-      validateInstruction: ([element], mutation) =>
+      validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
           if (
             name in mutation &&
@@ -88,7 +88,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
-      validateArgs: ([element, previous]) =>
+      validateInput: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find(
           (name) =>
@@ -98,7 +98,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
             )?.prop.isTruthy(element[name]) ??
               !!element[name])
         ) && [element, previous],
-      validateInstruction: ([element], mutation) =>
+      validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
           // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
           if (
@@ -121,13 +121,13 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
-      validateArgs: ([element, previous]) =>
+      validateInput: ([element, previous]) =>
         element.isMounted &&
         !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
           element,
           previous,
         ],
-      validateInstruction: ([element], mutation) =>
+      validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
           if (
             name in mutation &&
@@ -150,7 +150,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:resolved:",
     triggerFn: linkPromiseToBatch("onResolved"),
     effectorOptions: () => ({
-      validateArgs: validatePromiseArgs("promise:resolved:"),
+      validateInput: validatePromiseArgs("promise:resolved:"),
     }),
   },
   {
@@ -159,7 +159,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:rejected:",
     triggerFn: linkPromiseToBatch("onRejected"),
     effectorOptions: () => ({
-      validateArgs: validatePromiseArgs("promise:rejected:"),
+      validateInput: validatePromiseArgs("promise:rejected:"),
     }),
   },
   {
@@ -168,7 +168,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchPrefix: "promise:cancelled:",
     triggerFn: linkPromiseToBatch("onCancelled"),
     effectorOptions: () => ({
-      validateArgs: validatePromiseArgs("promise:cancelled:"),
+      validateInput: validatePromiseArgs("promise:cancelled:"),
     }),
   },
   {
@@ -183,8 +183,8 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "eventDefault",
     isBatched: false,
     effectorOptions: () => ({
-      processAfterSyncHandlers: true,
-      validateArgs: ([element, e]: [any, Event]) =>
+      delayNextTask: true,
+      validateInput: ([element, e]: [any, Event]) =>
         element === e.target && !e.defaultPrevented && [element, e],
     }),
   },
@@ -193,7 +193,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     isBatched: true,
     batchNames: () => ["isMounted"],
     effectorOptions: () => ({
-      validateArgs: ([element]) => !element.isMounted && [element],
+      validateInput: ([element]) => !element.isMounted && [element],
     }),
   },
 ];

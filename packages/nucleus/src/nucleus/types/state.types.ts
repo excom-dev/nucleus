@@ -116,10 +116,10 @@ export type Effector<
   : never;
 
 export interface EffectorOptions<
-  PreValidator = (...args: any) => false | unknown[],
-  PostValidator = (...args: any) => boolean
+  InputValidator = (...args: any) => false | unknown[],
+  OutputValidator = (...args: any) => boolean
 > {
-  processAfterSyncHandlers?: boolean;
-  validateArgs?: PreValidator;
-  validateInstruction?: PostValidator;
+  delayNextTask?: boolean;
+  validateInput?: InputValidator;
+  validateOutput?: OutputValidator;
 }
