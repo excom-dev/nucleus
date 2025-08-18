@@ -78,21 +78,15 @@ const defaultSetProp = (
       Converter.type(propConfig.type).prop.convert(value)
     );
   } else {
-    if (propConfig.type === "effector") {
-      props[name] = effector(value as AnyFunction, {
-        omitElementArg: true,
-      }).bind(element);
-    } else {
-      props[name] = value;
-      if (propConfig.type === "promise") {
-        const queue = element._n_.queueManager.getQueue(name);
-        if (queue.state.status !== "pending" || !value) {
-          // if replacing/deleting promise, cancel/reset old queue
-          queue.reset();
-        }
-        if (value) {
-          queue.settle(value);
-        }
+    props[name] = value;
+    if (propConfig.type === "promise") {
+      const queue = element._n_.queueManager.getQueue(name);
+      if (queue.state.status !== "pending" || !value) {
+        // if replacing/deleting promise, cancel/reset old queue
+        queue.reset();
+      }
+      if (value) {
+        queue.settle(value);
       }
     }
   }

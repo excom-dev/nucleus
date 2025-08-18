@@ -212,8 +212,8 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
-    this.ctr.runtimeConfig.effectors.forEach(([name, effector]) => {
-      this.element[name] = effector.bind(this.element);
+    this.ctr.runtimeConfig.effectors.forEach(([name, fn]) => {
+      this.element[name] = fn.bind(this.element);
     });
     this.batchManager = new BatchManager({
       execHandlerCtx: this.element,

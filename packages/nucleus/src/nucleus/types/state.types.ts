@@ -120,7 +120,6 @@ export interface EffectorOptions<
   PostValidator = (...args: any) => boolean
 > {
   processAfterSyncHandlers?: boolean;
-  omitElementArg?: boolean;
   validateArgs?: PreValidator;
   validateInstruction?: PostValidator;
 }

@@ -38,20 +38,20 @@
   </style>
   <quark-sheet default-module="src/demo">
     .page-links-demos {
-      content: iterate(getFileNames());
-      spa-a {
-        route-href: "/" + item;
-        content: item;
-      }
+    content: iterate(getFileNames());
+    spa-a {
+    route-href: "/" + item;
+    content: item;
+    }
     }
     #dynamic-demos {
-      content: iterate(getFileEntries());
-      spa-route {
-        route-href: "/" + item[0];
-        > template {
-          content: dangerousHtml(item[1]);
-        }
-      }
+    content: iterate(getFileEntries());
+    spa-route {
+    route-href: "/" + item[0];
+    > template {
+    content: dangerousHtml(item[1]);
+    }
+    }
     }
   </quark-sheet>
   Pages:
@@ -110,12 +110,7 @@
             });
             Nucleus({
               tag: 'custom-el2',
-              props: {
-                shouldReturnNone: "effector",
-                shouldReturnOne: "effector",
-                shouldReturnMany: "effector"
-              }
-            }).onConstructed(() => ({
+            }).defineEffectors(({
               shouldReturnNone: () => ({}),
               shouldReturnOne: () => ({
                 returns: "foo"
@@ -156,11 +151,10 @@
           aNumber: "number",
           isActive: "boolean",
           testPromise: "promise",
-          doTask: "effector"
         }
       })
-        .onConstructed((el) => ({
-          doTask: () => {
+        .defineEffectors(({
+          doTask: (el) => {
             console.log("Task executed", el.aNumber);
             return { aNumber: el.aNumber + 1 };
           },

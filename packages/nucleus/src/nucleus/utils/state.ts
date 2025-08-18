@@ -40,7 +40,6 @@ export function effector<
   functionToWrap: T,
   {
     processAfterSyncHandlers,
-    omitElementArg,
     validateArgs,
     validateInstruction,
   }: EffectorOptions<PreValidator, PostValidator> = {}
@@ -61,11 +60,7 @@ export function effector<
       let r;
       const exec = () => {
         const fullArgs = [el, ..._args];
-        const args = !validateArgs
-          ? omitElementArg
-            ? _args
-            : fullArgs
-          : validateArgs.call(el, fullArgs);
+        const args = !validateArgs ? fullArgs : validateArgs.call(el, fullArgs);
         if (Array.isArray(args)) {
           // if validateArgs exists, ensure it returns true
           const returnedValues = toArray(functionToWrap.apply(el, args))
@@ -203,10 +198,7 @@ export const processInstruction = <El extends NucleusElement>(
               prop: key,
             })?.type
         );
-        if (
-          typeof element[key] === "function" &&
-          [undefined, "effector"].includes(propType)
-        ) {
+        if (typeof element[key] === "function" && !propType) {
           // This propType check is necessary. In the future, additions to the native element APIs may cause
           // conflicts with already-existing custom element property names, so this should favor the custom
           // element property over the native one in a conflict.
