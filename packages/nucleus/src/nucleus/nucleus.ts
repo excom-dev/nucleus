@@ -15,8 +15,8 @@ import type {
   OptsPropConfig,
   PickRenderRootTag,
   PropConfig,
-  PropTypeKey,
-  PropTypeMap,
+  MapPropType,
+  Constructor,
   RS,
 } from "./types";
 import { compose } from "./utils/element";
@@ -34,10 +34,12 @@ export const Nucleus = <
   type P = Conf["props"];
   type Props = Omit<
     {
-      [Name in keyof P]: P[Name] extends PropTypeKey
-        ? PropTypeMap[P[Name]]
-        : P[Name] extends OptsPropConfig
-        ? PropTypeMap[P[Name]["type"]]
+      [Name in keyof P]: P[Name] extends OptsPropConfig
+        ? P[Name]["type"] extends Constructor
+          ? MapPropType<P[Name]["type"]>
+          : never
+        : P[Name] extends Constructor
+        ? MapPropType<P[Name]>
         : never;
     },
     keyof CustomTypes

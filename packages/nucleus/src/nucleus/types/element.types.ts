@@ -116,44 +116,29 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>
     : never;
 
-// NucleusElement Core
-export interface PropTypeMap {
-  string: string | null;
-  number: number | null;
-  boolean: boolean;
-  tokens: string[];
-  array: any[] | null;
-  object: Obj | null;
-  promise: Promise<any> | null;
-  element: HTMLElement | null;
-  /* TODO
-   * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
-   * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
-   * add a `state` type (or config inside OptsPropConfig like { as: "attr" | "state"})
-   * that will toggle an elements state inside its `internals` (e.g. super-input:state(invalid))
-   */
-}
+export type MapPropType<T extends abstract new (...args: any) => any> =
+  T extends typeof String
+    ? string | null
+    : T extends typeof Number
+    ? number | null
+    : T extends typeof Boolean
+    ? boolean
+    : T extends typeof DOMTokenList
+    ? string[]
+    : InstanceType<T> | null;
 
-export type PropTypeKey = keyof PropTypeMap;
-
-type DefaultValueGetter<V> = (
-  element: HTMLElement,
-  propConfig: Omit<OptsPropConfig, "defaultValue">
-) => V;
-// type PropConfigDefaultValue = PropTypeMap[PropTypeKey]
-
-type PropConfigDefaultValue = {
-  [key in PropTypeKey]: key extends "boolean"
-    ? null | false
-    : PropTypeMap[key] | DefaultValueGetter<PropTypeMap[key]>;
-}[PropTypeKey];
+export type PropTypeKey =
+  | typeof String
+  | typeof Number
+  | typeof Boolean
+  | typeof DOMTokenList;
 
 export interface OptsPropConfig {
-  type: PropTypeKey;
+  type: PropTypeKey | Function;
   notify?: "attr" | "prop" | false;
   attr?: false | string;
   prop?: string;
-  defaultValue?: () => PropConfigDefaultValue;
+  defaultValue?: () => any;
   get?: (
     element: HTMLElement,
     props: Record<string, unknown>,
@@ -165,6 +150,12 @@ export interface OptsPropConfig {
     propConfig: PropConfig,
     value: unknown
   ) => void;
+  /* TODO
+   * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
+   * Implement `CustomStateSet` - when added to the javascript element.matches(queryselector) method,
+   * add a `state` type like { as: "attr" | "state"} that will toggle an elements state inside
+   * its `internals` (e.g. super-input:state(invalid))
+   */
 }
 
 export type PropConfig = Required<OptsPropConfig>;
@@ -187,7 +178,7 @@ export interface DefaultConfig {
 // Options passed by custom element developer
 export interface OptsConfig {
   tag: string;
-  props: Record<string, PropTypeKey | OptsPropConfig>;
+  props: Record<string, PropTypeKey | OptsPropConfig | Function>;
   reflectDefaultProps?: DefaultPropName[];
   shadow?: ShadowRootMode;
   renderRoot?: ConfigRenderRoot;

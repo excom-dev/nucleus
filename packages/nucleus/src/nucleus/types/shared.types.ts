@@ -25,3 +25,5 @@ export type Obj<U = {}> = Record<string, any> & U;
 export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   ? HTMLElementTagNameMap[Tag]
   : HTMLElement;
+
+export type Constructor = abstract new (...args: any) => any;

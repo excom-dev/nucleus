@@ -7,9 +7,7 @@ export type Block = Record<string, string | null>;
 
 export type LexedBlocks = Array<string | LexedBlocks>;
 
-export interface Vars {
-  [key: string]: any;
-}
+export type Vars = Record<string, any>
 
 export interface AST {
   type: string;
