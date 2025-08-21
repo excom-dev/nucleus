@@ -3,7 +3,7 @@ import {
   Converter,
   isNullish,
   isPojo,
-  isPrimitive,
+  isPrimitiveConstructor,
 } from "../../common";
 import { importDev } from "../../common/dev";
 import { getAttr, setAttr } from "../../common/dom";
@@ -56,7 +56,7 @@ const defaultGetProp = (
     return props[propConfig.prop];
   } else {
     return (
-      Converter.type(propConfig.type!)?.attr.convert(
+      Converter.type(propConfig.type).attr.convert(
         getAttr(element, propConfig.attr as string)
       ) ?? propConfig.defaultValue()
     );
@@ -79,7 +79,10 @@ const defaultSetProp = (
     );
   } else {
     props[name] = value;
-    if (propConfig.type === "promise") {
+    if (
+      propConfig.type === Promise ||
+      propConfig.type?.prototype instanceof Promise
+    ) {
       const queue = element._n_.queueManager.getQueue(name);
       if (queue.state.status !== "pending" || !value) {
         // if replacing/deleting promise, cancel/reset old queue
@@ -90,6 +93,18 @@ const defaultSetProp = (
       }
     }
   }
+};
+
+const mapType = {
+  string: String,
+  number: Number,
+  boolean: Boolean,
+  tokens: DOMTokenList,
+  promise: Promise,
+  element: HTMLElement,
+  array: Array,
+  object: Object,
+  function: Function,
 };
 
 export const createPropConfig = (
@@ -105,17 +120,20 @@ export const createPropConfig = (
       "Incorrect property config: " + JSON.stringify(name)
     );
   }
+  const type =
+    configuredObject.type in mapType
+      ? mapType[configuredObject.type] || Object
+      : configuredObject.type;
   const result = {
     prop: name,
-    attr: isPrimitive(configuredObject.type)
-      ? Converter.getAttrName(name)
-      : false,
+    attr: isPrimitiveConstructor(type) ? Converter.getAttrName(name) : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     notify: false,
     get: defaultGetProp,
     set: defaultSetProp,
     ...configuredObject,
+    type,
   };
   if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
@@ -242,7 +260,9 @@ export const createRuntimeConfig = (
 };
 
 function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
-  return propConfig.attr && isPrimitive(propConfig.type) ? "attr" : "prop";
+  return propConfig.attr && isPrimitiveConstructor(propConfig.type)
+    ? "attr"
+    : "prop";
 }
 
 type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [

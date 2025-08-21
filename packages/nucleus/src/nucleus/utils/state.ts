@@ -60,7 +60,9 @@ export function effector<
       let r;
       const exec = () => {
         const fullArgs = [el, ..._args];
-        const args = !validateInput ? fullArgs : validateInput.call(el, fullArgs);
+        const args = !validateInput
+          ? fullArgs
+          : validateInput.call(el, fullArgs);
         if (Array.isArray(args)) {
           // if validateInput exists, ensure it returns true
           const returnedValues = toArray(functionToWrap.apply(el, args))
@@ -119,7 +121,9 @@ const throwCallError = (element, fnName, value) => {
 };
 
 export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
-  propConfig.type === "element" && isPojo(val);
+  (propConfig.type === Element ||
+    propConfig.type?.prototype instanceof Element) &&
+  isPojo(val);
 
 export const processInstruction = <El extends NucleusElement>(
   element: El,
@@ -221,7 +225,11 @@ export const processInstruction = <El extends NucleusElement>(
             );
             // if deep merge
           }
-        } else if (key === "renderRoot" || propType === "element") {
+        } else if (
+          key === "renderRoot" ||
+          propType === Element ||
+          propType?.prototype instanceof Element
+        ) {
           // recurse if element
           if (value?.nodeName) {
             // if the element is being set

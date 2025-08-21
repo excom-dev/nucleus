@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { waitForEvent } from "../../common/test-utils";
+import { waitForEvent } from "../../common/test/test-utils";
 import "./define";
 import { createElement } from "../../common";
 

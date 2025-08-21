@@ -199,7 +199,15 @@ export const bindParamsToString = (
   });
 };
 
-type AttrType = "boolean" | "number" | "string" | "tokens" | any;
+type AttrType =
+  | typeof Boolean
+  | typeof Number
+  | typeof String
+  | typeof DOMTokenList
+  | "boolean"
+  | "number"
+  | "string"
+  | "tokens";
 type AttrValue = string | null;
 export const Converter = {
   boolean: {
@@ -243,7 +251,7 @@ export const Converter = {
     },
     prop: {
       convert: (propValue: unknown) =>
-        isNullish(propValue) || propValue === "" ? null : (propValue + ""),
+        isNullish(propValue) || propValue === "" ? null : propValue + "",
       isTruthy: (propValue: unknown) =>
         !isNullish(propValue) && propValue !== "",
       defaultValue: null,
@@ -281,8 +289,25 @@ export const Converter = {
   },
   getAttrName: (propName: string) => camelToDash(propName),
   getPropName: (attrName: string) => dashToCamel(attrName),
-  type: (type: AttrType) => {
-    return Converter[type];
+  type: <T>(
+    type: T
+  ): T extends AttrType ? (typeof Converter)["string"] : void => {
+    switch (type) {
+      case String:
+        return Converter.string;
+      case Boolean:
+        return Converter.boolean;
+      case Number:
+        return Converter.number;
+      case DOMTokenList:
+        return Converter.tokens;
+      default:
+        if (typeof type === "string") {
+          return Converter[type];
+        } else {
+          return undefined;
+        }
+    }
   },
 };
 
@@ -337,6 +362,10 @@ export const isNullish = (value: unknown): boolean =>
 export const isPrimitive = (value: unknown): boolean =>
   // @ts-ignore
   ["string", "number", "boolean", "tokens"].includes(value);
+
+export const isPrimitiveConstructor = (value: AttrType | any): boolean =>
+  // @ts-ignore
+  [String, Number, Boolean, DOMTokenList].includes(value);
 
 export const dashToCamel = (str: string): string =>
   str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());

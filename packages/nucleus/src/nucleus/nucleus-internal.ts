@@ -370,7 +370,7 @@ export default class NucleusInternal {
   }
   private getAllRelatedChildElements() {
     return Object.values(this.ctr.runtimeConfig.props)
-      .filter((p) => p.type === "element")
+      .filter((p) => p.type === Element || p.type?.prototype instanceof Element)
       .map((p) => p.get.call(this, this.element.attributes, this.props, p))
       .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }

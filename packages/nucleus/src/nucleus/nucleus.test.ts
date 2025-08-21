@@ -7,7 +7,7 @@ import {
   waitForEvent,
   waitForNucleusQueue,
   waitForValue,
-} from "../common/test-utils";
+} from "../common/test/test-utils";
 import { Nucleus } from "./nucleus";
 import { createElement } from "../common";
 import { wait } from "../common/utils";

@@ -191,9 +191,10 @@ function returnType<CustomTypes, Props, Conf>() {
     >;
     static offEventDefault: OffListener;
     static define: typeof NInternal.define;
-    static getPropConfig: (
-      name: string
-    ) => OptsPropConfig | PropConfig | undefined;
+    static getPropConfig: (input: {
+      prop?: string;
+      attr?: string;
+    }) => PropConfig | undefined;
   }
   return null as unknown as NLifecycleReturn;
 }

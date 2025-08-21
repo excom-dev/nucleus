@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach, afterAll } from "vitest";
 import "./define";
-import { waitForEvent } from "../../common/test-utils";
+import { waitForEvent } from "../../common/test/test-utils";
 
 describe("quark-sheet", () => {
   afterEach(() => {
