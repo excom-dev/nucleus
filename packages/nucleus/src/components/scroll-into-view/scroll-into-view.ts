@@ -9,9 +9,9 @@ export const ScrollIntoView = Nucleus.compose([
     props: {
       targetRef: "string",
       selectorScope: "string",
-      scrollBehavior: { type: "string", defaultValue: () => "smooth" },
-      scrollBlock: { type: "string", defaultValue: () => "end" },
-      scrollInline: { type: "string", defaultValue: () => "end" },
+      scrollBehavior: { type: String, defaultValue: () => "smooth" },
+      scrollBlock: { type: String, defaultValue: () => "end" },
+      scrollInline: { type: String, defaultValue: () => "end" },
     },
   }),
 ])

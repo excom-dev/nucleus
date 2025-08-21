@@ -8,7 +8,7 @@ export const ContentCarousel = Nucleus({
     lastMove: "string",
     slideAnimation: "string",
     autoPlayInterval: {
-      type: "number",
+      type: Number,
       attr: false,
     },
   },

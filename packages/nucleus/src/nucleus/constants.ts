@@ -15,27 +15,27 @@ export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
 export const DEFAULT_CONFIG: DefaultConfig = {
   props: {
     isMounted: {
-      type: "boolean",
+      type: Boolean,
       notify: false,
       attr: false,
     },
     isAdopted: {
-      type: "boolean",
+      type: Boolean,
       notify: false,
       attr: false,
     },
     wasMounted: {
-      type: "boolean",
+      type: Boolean,
       notify: false,
       attr: false,
     },
     isMoving: {
-      type: "boolean",
+      type: Boolean,
       notify: false,
       attr: false,
     },
     renderRoot: {
-      type: "element",
+      type: HTMLElement,
       notify: false,
       attr: false,
     },

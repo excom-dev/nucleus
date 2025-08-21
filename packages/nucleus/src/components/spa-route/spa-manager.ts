@@ -16,13 +16,13 @@ const CONFIG = {
     transitionFirstRender: "boolean",
     noTransition: "boolean",
     transitionTimeout: {
-      type: "number",
+      type: Number,
       // timeout in case of unexpected, uncaught failure
       // set high to avoid hitting it for slow template loads
       defaultValue: () => 3000,
     },
     transitionTimeoutId: {
-      type: "number",
+      type: Number,
       attr: false,
     },
     routeCallbacks: "array",
