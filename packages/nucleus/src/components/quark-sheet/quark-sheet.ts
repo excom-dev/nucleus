@@ -2,27 +2,31 @@ import { Nucleus } from "../../nucleus";
 import Quark from "../../quark";
 import { resolveModuleReference, CommonLogger } from "../../common";
 
+type ConstructorOf<T> = new (...args: any) => T;
+
+type Mod = Record<string, any>;
+
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
     // sheet
-    srcUrl: "string",
-    srcPromise: "promise",
+    srcUrl: String,
+    srcPromise: Promise as typeof Promise<string>,
     srcText: {
-      type: "string",
+      type: String,
       // is too lengthy to be an attr
       attr: false,
     },
     // module
-    defaultModule: "string",
-    modulePromise: "promise",
-    moduleObject: "object",
+    defaultModule: String,
+    modulePromise: Promise as typeof Promise<Mod>,
+    moduleObject: Object as ConstructorOf<Mod>,
     // quark reference
-    quarkInstance: "object",
+    quarkInstance: Quark,
     // state attributes
-    isLoading: "boolean",
-    isSuccess: "boolean",
-    isError: "boolean",
+    isLoading: Boolean,
+    isSuccess: Boolean,
+    isError: Boolean,
   },
 })
   /* If no src url, check for inline quark text */
@@ -35,7 +39,9 @@ export const QuarkSheet = Nucleus({
     if (element.quarkInstance) {
       element.quarkInstance.register({
         sheetElement: element,
-        modules: { dfault: element.moduleObject },
+        modules: element.moduleObject
+          ? { dfault: element.moduleObject }
+          : undefined,
       });
     }
   })
@@ -48,7 +54,7 @@ export const QuarkSheet = Nucleus({
   /* When srcPromise resolved, remove srcPromise property and set srcText */
   .onPromiseResolved("srcPromise", (_, result) => ({
     srcPromise: null,
-    srcText: result.srcPromise,
+    srcText: result.srcPromise as any,
   }))
   /* If defaultModule is set, start fetch */
   .onPropSet("defaultModule", ({ defaultModule }) => ({
@@ -57,7 +63,7 @@ export const QuarkSheet = Nucleus({
   /* When modulePromise resolved, remove modulePromise property and set moduleObject */
   .onPromiseResolved("modulePromise", (_, result) => ({
     modulePromise: null,
-    moduleObject: result.modulePromise,
+    moduleObject: result.modulePromise as any,
   }))
   /* If any promise is set, change states to loading */
   .onPropSet(["srcPromise", "modulePromise"], () => ({

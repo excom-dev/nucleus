@@ -95,18 +95,6 @@ const defaultSetProp = (
   }
 };
 
-const mapType = {
-  string: String,
-  number: Number,
-  boolean: Boolean,
-  tokens: DOMTokenList,
-  promise: Promise,
-  element: HTMLElement,
-  array: Array,
-  object: Object,
-  function: Function,
-};
-
 export const createPropConfig = (
   name: string,
   conf: PropTypeKey | OptsPropConfig,
@@ -120,20 +108,18 @@ export const createPropConfig = (
       "Incorrect property config: " + JSON.stringify(name)
     );
   }
-  const type =
-    configuredObject.type in mapType
-      ? mapType[configuredObject.type] || Object
-      : configuredObject.type;
   const result = {
     prop: name,
-    attr: isPrimitiveConstructor(type) ? Converter.getAttrName(name) : false,
+    attr: isPrimitiveConstructor(configuredObject.type)
+      ? Converter.getAttrName(name)
+      : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     notify: false,
     get: defaultGetProp,
     set: defaultSetProp,
     ...configuredObject,
-    type,
+    type: configuredObject.type,
   };
   if (!isDefault && PROTECTED_PROP_NAMES.includes(name)) {
     throw new NucleusError(`Cannot use protected prop name: "${name}"`);
