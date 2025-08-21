@@ -8,14 +8,14 @@ export const SpaRoute = Nucleus.compose([
   Nucleus({
     tag: "spa-route",
     props: {
-      routeHref: "string",
-      matchNested: "boolean",
-      noTransition: "boolean",
-      scrollBehavior: "string",
-      resetBackScroll: "boolean",
-      preserveForwardScroll: "boolean",
-      data: "object",
-      routeParams: "object",
+      routeHref: String,
+      matchNested: Boolean,
+      noTransition: Boolean,
+      scrollBehavior: String,
+      resetBackScroll: Boolean,
+      preserveForwardScroll: Boolean,
+      data: Object,
+      routeParams: Object,
     },
   }),
 ])

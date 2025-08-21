@@ -3,10 +3,10 @@ import { Nucleus } from "../../nucleus";
 export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
-    isOpen: "number",
-    disappearAfter: "number",
-    timeoutId: "number",
-    singletonName: "string",
+    isOpen: Number,
+    disappearAfter: Number,
+    timeoutId: Number,
+    singletonName: String,
   },
 })
   .defineEffectors({

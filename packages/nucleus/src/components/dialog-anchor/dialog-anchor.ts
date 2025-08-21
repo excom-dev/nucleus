@@ -9,8 +9,8 @@ export const DialogAnchor = Nucleus.compose([
     props: {
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self
-      targetRef: "string",
-      isModal: "boolean",
+      targetRef: String,
+      isModal: Boolean,
     },
   }),
 ])

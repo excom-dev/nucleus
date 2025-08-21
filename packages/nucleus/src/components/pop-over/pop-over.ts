@@ -3,8 +3,8 @@ import { Nucleus } from "../../nucleus";
 export const PopOver = Nucleus({
   tag: "pop-over",
   props: {
-    anchorSide: "string",
-    isOpen: "boolean",
+    anchorSide: String,
+    isOpen: Boolean,
   },
 })
   .onEvent("pop-over-open", (_, e) => {

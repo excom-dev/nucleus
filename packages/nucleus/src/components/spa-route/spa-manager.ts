@@ -7,14 +7,14 @@ const MATCH_ALL = new RegExp(".*");
 const CONFIG = {
   tag: "spa-manager",
   props: {
-    data: "object",
-    lastMove: "string",
-    activeUrl: "string",
-    transitioningElements: "object",
-    isTransitioning: "boolean",
-    hasRendered: "boolean",
-    transitionFirstRender: "boolean",
-    noTransition: "boolean",
+    data: Object,
+    lastMove: String,
+    activeUrl: String,
+    transitioningElements: Object,
+    isTransitioning: Boolean,
+    hasRendered: Boolean,
+    transitionFirstRender: Boolean,
+    noTransition: Boolean,
     transitionTimeout: {
       type: Number,
       // timeout in case of unexpected, uncaught failure
@@ -25,9 +25,9 @@ const CONFIG = {
       type: Number,
       attr: false,
     },
-    routeCallbacks: "array",
-    router: "object",
-    attemptTransitionDebounced: "function",
+    routeCallbacks: Array,
+    router: Object,
+    attemptTransitionDebounced: Function,
   },
 } as const;
 

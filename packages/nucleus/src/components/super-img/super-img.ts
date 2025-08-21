@@ -2,12 +2,12 @@ import { Nucleus } from "../../nucleus";
 const CONFIG = {
   tag: "super-img",
   props: {
-    imgSrc: "string",
-    isSuccess: "boolean",
-    isError: "string",
-    isLoading: "boolean",
-    fallbackSrc: "string",
-    imgElement: "element",
+    imgSrc: String,
+    isSuccess: Boolean,
+    isError: String,
+    isLoading: Boolean,
+    fallbackSrc: String,
+    imgElement: HTMLImageElement,
   },
 } as const;
 

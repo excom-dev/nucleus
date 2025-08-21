@@ -22,18 +22,18 @@ export const FetchElementBase = Nucleus.compose([
     },
     props: {
       // options
-      fetchCacheControl: "string",
-      fetchRedirect: "string",
-      fetchCredentials: "string",
+      fetchCacheControl: String,
+      fetchRedirect: String,
+      fetchCredentials: String,
 
       // exposed state
-      isLoading: "boolean",
-      isSuccess: "boolean",
-      isError: "boolean",
-      data: "object",
+      isLoading: Boolean,
+      isSuccess: Boolean,
+      isError: Boolean,
+      data: Object,
 
       // internal state
-      fetchPromise: "promise",
+      fetchPromise: Promise,
     },
   }),
 ])

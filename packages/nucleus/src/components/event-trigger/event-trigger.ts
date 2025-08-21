@@ -28,14 +28,14 @@ export const EventTrigger = Nucleus.compose([
     props: {
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self
-      targetRef: "string",
-      formRef: "string",
-      mutateTarget: "boolean",
-      triggerEmits: "tokens",
-      notBubbles: "boolean",
-      notCancelable: "boolean",
-      notComposed: "boolean",
-      selectorScope: "string",
+      targetRef: String,
+      formRef: String,
+      mutateTarget: Boolean,
+      triggerEmits: DOMTokenList,
+      notBubbles: Boolean,
+      notCancelable: Boolean,
+      notComposed: Boolean,
+      selectorScope: String,
     },
   }),
 ])

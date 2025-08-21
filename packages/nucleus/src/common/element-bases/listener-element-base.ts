@@ -5,16 +5,16 @@ export const ListenerElementBase = Nucleus({
   tag: "noop-tag",
   props: {
     // used by subclasses
-    triggerOn: "tokens",
-    triggerOnLifecycle: "tokens",
-    selectorFilter: "tokens",
-    keycodeFilter: "tokens",
-    pathnameFilter: "tokens",
-    preventDefault: "boolean",
-    stopPropagation: "boolean",
-    vibrateMs: "number",
-    delayMs: "number",
-    isDebounced: "boolean",
+    triggerOn: DOMTokenList,
+    triggerOnLifecycle: DOMTokenList,
+    selectorFilter: DOMTokenList,
+    keycodeFilter: DOMTokenList,
+    pathnameFilter: DOMTokenList,
+    preventDefault: Boolean,
+    stopPropagation: Boolean,
+    vibrateMs: Number,
+    delayMs: Number,
+    isDebounced: Boolean,
   },
 })
   .defineEffectors({

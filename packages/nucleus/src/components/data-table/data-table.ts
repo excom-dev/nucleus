@@ -30,10 +30,10 @@ type SortableTypes = keyof typeof SORTER_MAP.asc;
 export const DataTable = Nucleus({
   tag: "data-table",
   props: {
-    filterValue: "string",
-    filterCasing: "boolean",
-    activeDataTh: "element",
-    dataTbody: "element",
+    filterValue: String,
+    filterCasing: Boolean,
+    activeDataTh: HTMLElement,
+    dataTbody: HTMLElement,
   },
 })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented

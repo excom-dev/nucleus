@@ -23,13 +23,13 @@ const formatValue = (
 const CONFIG = {
   tag: "super-input",
   props: {
-    hasValue: "boolean",
-    currentValue: "string",
-    reflectsValue: "boolean",
+    hasValue: Boolean,
+    currentValue: String,
+    reflectsValue: Boolean,
     // e.g. xx-xx-xxxx or xx/xx/xxxx
-    textFormat: "string",
-    invalidMessage: "string",
-    inputElement: "element",
+    textFormat: String,
+    invalidMessage: String,
+    inputElement: HTMLInputElement,
   },
 } as const;
 

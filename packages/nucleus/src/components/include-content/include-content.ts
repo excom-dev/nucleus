@@ -8,15 +8,15 @@ export const IncludeContent = Nucleus.compose([
     tag: "include-content",
     props: {
       // options
-      idleLoad: "boolean",
-      lazyLoad: "boolean",
-      lazyUnload: "boolean",
-      observerRoot: "string",
-      observerRootMargin: "string",
-      observerThreshold: "number",
-      observerDelay: "number",
+      idleLoad: Boolean,
+      lazyLoad: Boolean,
+      lazyUnload: Boolean,
+      observerRoot: String,
+      observerRootMargin: String,
+      observerThreshold: Number,
+      observerDelay: Number,
       // internal state
-      observer: "object",
+      observer: Object,
     },
   }),
 ])

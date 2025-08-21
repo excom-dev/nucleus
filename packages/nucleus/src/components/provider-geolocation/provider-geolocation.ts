@@ -32,13 +32,13 @@ function makeRequest({
 export const ProviderGeolocation = Nucleus({
   tag: "provider-geolocation",
   props: {
-    isPaused: "boolean",
-    geoPromise: "promise",
-    data: "object",
-    isRequesting: "boolean",
-    isSuccess: "boolean",
-    isError: "boolean",
-    mockCoords: "tokens",
+    isPaused: Boolean,
+    geoPromise: Promise,
+    data: Object,
+    isRequesting: Boolean,
+    isSuccess: Boolean,
+    isError: Boolean,
+    mockCoords: DOMTokenList,
   },
 })
   .onConnected(({ isPaused, mockCoords }) => {

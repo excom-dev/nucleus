@@ -13,7 +13,7 @@ export const SuperForm = Nucleus.compose([
   Nucleus({
     tag: "super-form",
     props: {
-      formElement: "element",
+      formElement: HTMLFormElement,
     },
   }),
 ])

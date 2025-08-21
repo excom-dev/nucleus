@@ -13,13 +13,13 @@ export const WebAuthn = Nucleus.compose([
     tag: "web-authn",
     props: {
       // url to fetch verification information from, for either register or authenticate
-      optionsUrl: "string",
+      optionsUrl: String,
       // "register" or "authenticate"
-      startMethod: "string",
+      startMethod: String,
       // url to send verification information to, for either register or authenticate
-      verifyUrl: "string",
-      formElement: "element",
-      optionsPromise: "promise",
+      verifyUrl: String,
+      formElement: HTMLFormElement,
+      optionsPromise: Promise,
     },
   }),
 ])

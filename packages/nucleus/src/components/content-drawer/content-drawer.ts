@@ -4,11 +4,11 @@ import CloseWatcher from "../../common/close-watcher-polyfill.js";
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
-    isOpen: "boolean",
+    isOpen: Boolean,
     // isModal means drawer is globally dismissable via click outside or escape key
-    isModal: "boolean",
-    anchorSide: "string",
-    closeWatcher: "object",
+    isModal: Boolean,
+    anchorSide: String,
+    closeWatcher: Object,
   },
 })
   .defineEffectors({

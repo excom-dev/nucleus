@@ -8,7 +8,7 @@ type BodyInstance = typeof ContentTabBody.Element;
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
   props: {
-    multiTab: "boolean",
+    multiTab: Boolean,
   },
 }).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
   e.stopPropagation();

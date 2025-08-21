@@ -50,22 +50,22 @@ export const RenderContentBase = Nucleus.compose([
     },
     props: {
       // options
-      templateRef: "string",
-      bypassCache: "boolean",
+      templateRef: String,
+      bypassCache: Boolean,
       // eager | idle | lazy - lazy is default. will only fetch when needed.
-      preFetch: "string",
+      preFetch: String,
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
-      persistContent: "boolean",
+      persistContent: Boolean,
       // options and external state
-      isActive: "boolean",
+      isActive: Boolean,
       // external state
-      isLoading: "boolean",
-      didLoad: "boolean",
-      isError: "boolean",
+      isLoading: Boolean,
+      didLoad: Boolean,
+      isError: Boolean,
       // internal state
-      templatePromise: "promise",
-      templateContent: "element",
+      templatePromise: Promise,
+      templateContent: HTMLTemplateElement,
     },
   }),
 ])

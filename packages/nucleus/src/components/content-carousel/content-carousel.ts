@@ -3,10 +3,10 @@ import { Nucleus } from "../../nucleus";
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",
   props: {
-    autoPlay: "number",
-    autoPlayStopped: "boolean",
-    lastMove: "string",
-    slideAnimation: "string",
+    autoPlay: Number,
+    autoPlayStopped: Boolean,
+    lastMove: String,
+    slideAnimation: String,
     autoPlayInterval: {
       type: Number,
       attr: false,

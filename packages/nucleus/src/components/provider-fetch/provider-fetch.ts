@@ -8,9 +8,9 @@ export const ProviderFetch = Nucleus.compose([
     tag: "provider-fetch",
     props: {
       // user-controlled
-      apiUrl: "string",
-      apiMethod: "string",
-      isPaused: "boolean",
+      apiUrl: String,
+      apiMethod: String,
+      isPaused: Boolean,
     },
   }),
 ])

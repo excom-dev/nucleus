@@ -10,12 +10,12 @@ export const SpaA = Nucleus.compose([
     tag: "spa-a",
     props: {
       // options
-      routeHref: "string",
-      goBack: "boolean",
-      matchNested: "boolean",
+      routeHref: String,
+      goBack: Boolean,
+      matchNested: Boolean,
       // state
-      isActive: "boolean",
-      wasActive: "boolean",
+      isActive: Boolean,
+      wasActive: Boolean,
     },
   }),
 ])
