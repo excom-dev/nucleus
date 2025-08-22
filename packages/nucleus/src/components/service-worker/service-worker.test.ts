@@ -54,6 +54,18 @@ describe("service-worker", () => {
     expect(message).to.equal("hello");
   });
 
+  it("relays configured events from service worker", async () => {
+    document.body.innerHTML = `<service-worker relay-events="controllerchange"></service-worker>`;
+    const sw = document.querySelector("service-worker");
+    let message = "";
+    sw.addEventListener("message", (e: CustomEvent) => {
+      message = e.detail;
+    });
+    const event = new MessageEvent("testevent", { data: "hello" });
+    navigator.serviceWorker.dispatchEvent(event);
+    expect(message).to.equal("");
+  });
+
   it("removes relayed events when relay-events is removed", async () => {
     document.body.innerHTML = `<service-worker relay-events></service-worker>`;
     const sw = document.querySelector("service-worker");

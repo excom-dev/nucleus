@@ -83,7 +83,7 @@ export const ListenerElementBase = Nucleus({
         : [["click", handleEvent]],
     },
     {
-      addListeners: triggerOn.length
+      addListeners: triggerOn?.length
         ? triggerOn.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },

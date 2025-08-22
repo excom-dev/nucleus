@@ -56,7 +56,7 @@ export const MapboxViewMarker = Nucleus({
     return {
       ...((isTop || isRight || isBottom || isLeft) && {
         mapElement: {
-          activeCoords: pinCoords,
+          activeCoords: pinCoords || [],
           emit: ["mapbox-view-reactive"],
         },
       }),
@@ -204,9 +204,13 @@ MapboxViewMarker.onConnected(() => ({
         return {
           markerElement: {
             toggleListeners: [
-              ...focusEvents.map((k) => [k, handleMarkerClick, true]),
+              ...(focusEvents || []).map((k) => [k, handleMarkerClick, true]),
               ...(previous?.focusEvents
-                ? previous.focusEvents.map((k) => [k, handleMarkerClick, false])
+                ? (previous.focusEvents || []).map((k) => [
+                    k,
+                    handleMarkerClick,
+                    false,
+                  ])
                 : []),
             ],
           },

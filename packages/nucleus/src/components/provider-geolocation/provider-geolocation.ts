@@ -9,7 +9,7 @@ let promise: Promise<GeoResult>;
 function makeRequest({
   refresh,
   mockCoords,
-}: { refresh?: boolean; mockCoords?: string[] } = {}): Promise<GeoResult> {
+}: { refresh?: boolean; mockCoords?: string[] | null } = {}): Promise<GeoResult> {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {

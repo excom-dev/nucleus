@@ -260,7 +260,7 @@ export const Converter = {
   tokens: {
     attr: {
       convert: (attrValue: AttrValue) => {
-        if (["", null].includes(attrValue)) return [];
+        if (isNullish(attrValue)) return null;
         // TODO perhaps polyfill DOMTokenList instead of array?
         // @ts-ignore
         return attrValue
@@ -268,23 +268,20 @@ export const Converter = {
           .map((t) => t.trim())
           .filter((t) => t);
       },
-      isTruthy: (attrValue: AttrValue) =>
-        !isNullish(attrValue) && attrValue !== "",
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
       convert: (propValue: unknown) => {
         if (Array.isArray(propValue)) {
-          const v = propValue
-            .filter((v) => v !== "" && !isNullish(v))
-            .join(" ");
+          const v = propValue.filter((v) => !isNullish(v)).join(" ");
           return v ? v : null;
         } else {
           return null;
         }
       },
       isTruthy: (propValue: unknown) => Array.isArray(propValue),
-      defaultValue: [],
+      defaultValue: null,
     },
   },
   getAttrName: (propName: string) => camelToDash(propName),

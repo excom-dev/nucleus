@@ -158,7 +158,7 @@ function returnType<CustomTypes, Props, Conf>() {
     >(
       methods: FnObj
     ) => ReturnType<
-      typeof returnType<CustomTypes, Props & EffectorSignatures, Conf>
+      typeof returnType<CustomTypes & EffectorSignatures, Props & EffectorSignatures, Conf>
     >;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;

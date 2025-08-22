@@ -75,9 +75,10 @@ export const EventTrigger = Nucleus.compose([
           );
         });
       } else if (element.triggerEmits?.length) {
-        const { detail, ...otherFormData } = element.formRef
-          ? formToJson(element.querySelector(element.formRef))
-          : {};
+        const { detail, ...otherFormData }: Record<string, unknown> =
+          element.formRef
+            ? formToJson(element.querySelector(element.formRef))
+            : {};
         const detailObj = {
           ...(detail || {}),
           ...attributesToObject(
@@ -108,7 +109,7 @@ export const EventTrigger = Nucleus.compose([
   })
   .onConnected(
     ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
-      !triggerOn.length &&
+      !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
