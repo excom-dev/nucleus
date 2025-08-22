@@ -202,10 +202,15 @@ export const processInstruction = <El extends NucleusElement>(
               prop: key,
             })?.type
         );
-        if (typeof element[key] === "function" && !propType) {
+        if (
+          typeof element[key] === "function" &&
+          (!propType || propType === Function)
+        ) {
           // This propType check is necessary. In the future, additions to the native element APIs may cause
           // conflicts with already-existing custom element property names, so this should favor the custom
-          // element property over the native one in a conflict.
+          // element property over the native one in a conflict. E.g. if CE defines `boundingRect` as tokens,
+          // but later on the native API defines `boundingRect` as a function, this check will favor the custom
+          // element property over the native one.
           if (!IGNORED_FUNC_VALUES.includes(value)) {
             if (!isArray) {
               throwCallError(element, key, value);

@@ -16,6 +16,8 @@ export const ListenerElementBase = Nucleus({
     vibrateMs: Number,
     delayMs: Number,
     isDebounced: Boolean,
+    debouncedActionHandler: Function,
+    actionHandler: Function,
   },
 })
   .defineMethods({
@@ -46,10 +48,10 @@ export const ListenerElementBase = Nucleus({
           if (element.debouncedActionHandler) {
             element.debouncedActionHandler(e);
           } else {
-            setTimeout(() => element.actionHandler(e), element.delayMs);
+            setTimeout(() => element.actionHandler?.(e), element.delayMs);
           }
         } else {
-          element.actionHandler(e);
+          element.actionHandler?.(e);
         }
       }
     },
@@ -84,9 +86,6 @@ export const ListenerElementBase = Nucleus({
         ? triggerOn.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
-    // releasePointerCapture: [2],
-    // xyz: [1, 2, 3],
-    // test: "1"
   ])
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {
@@ -96,22 +95,21 @@ export const ListenerElementBase = Nucleus({
     };
   });
 
-type Element = (typeof ListenerElementBase)["Element"];
-function matchesKeycode(element: Element, e: Event) {
+function matchesKeycode(element: any, e: Event) {
   return (
     !element.keycodeFilter?.length ||
     element.keycodeFilter.includes((e as KeyboardEvent).key?.toLowerCase())
   );
 }
 
-function matchesSelector(element: Element, e: Event) {
+function matchesSelector(element: any, e: Event) {
   return (
     !element.selectorFilter?.length ||
     element.selectorFilter.some((s) => (e.target as HTMLElement).matches(s))
   );
 }
 
-function matchesPathname(element: Element) {
+function matchesPathname(element: any) {
   return (
     !element.pathnameFilter?.length ||
     element.pathnameFilter.includes(location.pathname)

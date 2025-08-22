@@ -63,8 +63,8 @@ export default class NucleusInternal {
       customElements.define(tag, this.NucleusElement, options);
     }
   }
-  static defineMethods(effectors: Record<string, AnyFunction>) {
-    this.builtConfig.effectors.push(...Object.entries(effectors));
+  static defineMethods(methods: Record<string, AnyFunction>) {
+    this.builtConfig.methods.push(...Object.entries(methods));
     return this;
   }
   static onConstructed(fn) {
@@ -212,7 +212,10 @@ export default class NucleusInternal {
   constructor(element: NucleusElementType) {
     this.element = element;
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
-    this.ctr.runtimeConfig.effectors.forEach(([name, fn]) => {
+    // defineProps should be called before methods are defined,
+    // since methods are currently allowed to be defined in props.
+    this.defineProps();
+    this.ctr.runtimeConfig.methods.forEach(([name, fn]) => {
       this.element[name] = fn.bind(this.element);
     });
     this.batchManager = new BatchManager({
@@ -221,7 +224,6 @@ export default class NucleusInternal {
       // persist old prop values until element is mounted
       clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
     });
-    this.defineProps();
     this.batchManager.notify("message:constructed", null);
     /* 
       There are two Scenarios of construction/connection:

@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import mapboxgl, { MarkerOptions } from "mapbox-gl";
 import { selectRef } from "../../common";
 import {
@@ -15,7 +15,8 @@ export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
-    mapElement: HTMLElement as unknown as HTMLMapboxViewElement,
+    mapElement:
+      HTMLElement as unknown as ConstructorType<HTMLMapboxViewElement>,
     mapInstance: Object,
     markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,

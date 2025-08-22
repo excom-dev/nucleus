@@ -154,7 +154,7 @@ function returnType<CustomTypes, Props, Conf>() {
         ) => ReturnType<FnObj[Name]> extends { returns: infer T } ? T : never;
       }
     >(
-      effectors: FnObj
+      methods: FnObj
     ) => ReturnType<
       typeof returnType<CustomTypes, Props & EffectorSignatures, Conf>
     >;

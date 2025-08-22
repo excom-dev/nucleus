@@ -1,5 +1,5 @@
 import type NucleusInternal from "../nucleus-internal";
-import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
+import { AnyFunction, PickGlobalElement } from "./shared.types";
 import { Effector } from "./state.types";
 
 export interface NativeNElement extends HTMLElement {
@@ -185,7 +185,7 @@ export interface OptsConfig {
   events?: EventsConfig;
   broadcasts?: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
-  effectors?: [string, AnyFunction][];
+  methods?: [string, AnyFunction][];
   lifecycles?: Lifecycles<[string[], AnyFunction]>;
 }
 export type BuiltConfig = {
@@ -197,7 +197,7 @@ export type BuiltConfig = {
   events: EventsConfig;
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
-  effectors: [string, AnyFunction][];
+  methods: [string, AnyFunction][];
   lifecycles: Lifecycles<[string[], AnyFunction]>;
 };
 export interface RuntimeConfig {
@@ -209,7 +209,7 @@ export interface RuntimeConfig {
   events: EventsConfig;
   broadcasts: EventsConfig;
   definitionOpts?: ElementDefinitionOptions;
-  effectors: [string, Effector<any, any>][];
+  methods: [string, Effector<any, any>][];
   lifecycles: Lifecycles<[string[], Effector<any, any>]>;
 }
 

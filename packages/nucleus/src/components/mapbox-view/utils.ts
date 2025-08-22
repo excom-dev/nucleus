@@ -63,15 +63,15 @@ export const parseNumsFromTokens = (tokens): number[] | undefined => {
 };
 
 export const queueTask = (
-  mapInstance: MapInstance,
-  task: (m: MapInstance) => any
+  mapInstance?: MapInstance | null,
+  task?: (m: MapInstance) => any
 ) => {
   if (mapInstance) {
     if (mapInstance._loaded) {
-      task(mapInstance);
+      task?.(mapInstance);
     } else {
       mapInstance.on("load", () => {
-        task(mapInstance);
+        task?.(mapInstance);
       });
     }
   }
