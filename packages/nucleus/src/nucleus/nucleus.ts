@@ -36,7 +36,9 @@ export const Nucleus = <
     {
       [Name in keyof P]: P[Name] extends OptsPropConfig
         ? P[Name]["type"] extends Constructor
-          ? MapPropType<P[Name]["type"]>
+          ? P[Name]["defaultValue"] extends Function
+            ? MapPropType<P[Name]["type"], P[Name]["defaultValue"]>
+            : MapPropType<P[Name]["type"]>
           : never
         : P[Name] extends Constructor
         ? MapPropType<P[Name]>

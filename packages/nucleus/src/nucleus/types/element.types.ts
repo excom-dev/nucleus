@@ -116,16 +116,19 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>
     : never;
 
-export type MapPropType<T extends abstract new (...args: any) => any> =
+export type MapPropType<
+  T extends abstract new (...args: any) => any,
+  DefaultValue extends (...args: any) => any = () => null
+> =
   T extends typeof String
-    ? string | null
+    ? string | ReturnType<DefaultValue>
     : T extends typeof Number
-    ? number | null
+    ? number | ReturnType<DefaultValue>
     : T extends typeof Boolean
     ? boolean
     : T extends typeof DOMTokenList
-    ? string[]
-    : InstanceType<T> | null;
+    ? string[] | ReturnType<DefaultValue>
+    : InstanceType<T> | ReturnType<DefaultValue>;
 
 export type PropTypeKey =
   | typeof String

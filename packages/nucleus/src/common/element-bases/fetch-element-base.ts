@@ -58,7 +58,7 @@ export const FetchElementBase = Nucleus.compose([
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
-          signal: abortController?.signal,
+          signal: abortController.signal,
           ...reqInit,
           ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
         }),
