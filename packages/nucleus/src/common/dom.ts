@@ -244,16 +244,14 @@ export const Converter = {
   string: {
     attr: {
       convert: (attrValue: AttrValue) =>
-        ["", null].includes(attrValue) ? null : attrValue,
-      isTruthy: (attrValue: AttrValue) =>
-        !isNullish(attrValue) && attrValue !== "",
+        isNullish(attrValue) ? null : attrValue,
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
       convert: (propValue: unknown) =>
-        isNullish(propValue) || propValue === "" ? null : propValue + "",
-      isTruthy: (propValue: unknown) =>
-        !isNullish(propValue) && propValue !== "",
+        isNullish(propValue) ? null : propValue + "",
+      isTruthy: (propValue: unknown) => !isNullish(propValue),
       defaultValue: null,
     },
   },
@@ -274,8 +272,7 @@ export const Converter = {
     prop: {
       convert: (propValue: unknown) => {
         if (Array.isArray(propValue)) {
-          const v = propValue.filter((v) => !isNullish(v)).join(" ");
-          return v ? v : null;
+          return propValue.filter((v) => !isNullish(v)).join(" ");
         } else {
           return null;
         }

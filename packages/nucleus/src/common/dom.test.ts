@@ -10,7 +10,8 @@ describe("utils", () => {
     expect(dom.Converter.type("number").attr.convert("1")).to.equal(1);
     expect(dom.Converter.type("number").attr.convert("1.1")).to.equal(1.1);
     expect(dom.Converter.type("number").attr.convert("")).to.equal(null);
-    expect(dom.Converter.type("string").attr.convert("")).to.equal(null);
+    expect(dom.Converter.type("string").attr.convert("")).to.equal("");
+    expect(dom.Converter.type("string").attr.convert(null)).to.equal(null);
     expect(dom.Converter.type("string").attr.convert("hello")).to.equal(
       "hello"
     );
@@ -20,6 +21,8 @@ describe("utils", () => {
     expect(
       dom.Converter.type("tokens").attr.convert("hello world")
     ).to.deep.equal(["hello", "world"]);
+    expect(dom.Converter.type("tokens").attr.convert(null)).to.equal(null);
+    expect(dom.Converter.type("tokens").attr.convert("")).to.deep.equal([]);
   });
 
   it("Converter.prop.convert", () => {
@@ -36,6 +39,10 @@ describe("utils", () => {
     expect(dom.Converter.type("string").prop.convert("hello")).to.equal(
       "hello"
     );
+    expect(dom.Converter.type("string").prop.convert(null)).to.equal(null);
+    expect(dom.Converter.type("string").prop.convert("")).to.equal("");
+    expect(dom.Converter.type("tokens").prop.convert(null)).to.equal(null);
+    expect(dom.Converter.type("tokens").prop.convert([])).to.equal("");
   });
 
   it("setAttr", () => {
