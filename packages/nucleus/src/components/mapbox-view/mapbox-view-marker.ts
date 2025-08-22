@@ -9,13 +9,15 @@ import {
 } from "./utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-const CONFIG = {
+
+type TMapboxgl = typeof mapboxgl;
+export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
-    mapElement: HTMLElement,
+    mapElement: HTMLElement as unknown as HTMLMapboxViewElement,
     mapInstance: Object,
-    markerInstance: Object,
+    markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,
     pinTag: String,
     pinDataText: String,
@@ -37,16 +39,7 @@ const CONFIG = {
     blurOnMapClick: Boolean,
     singletonName: String,
   },
-} as const;
-type TMapboxgl = typeof mapboxgl;
-type MarkerInstance = InstanceType<TMapboxgl["Marker"]>;
-export const MapboxViewMarker = Nucleus<
-  {
-    mapElement: HTMLMapboxViewElement | null;
-    markerInstance: MarkerInstance | null;
-  },
-  typeof CONFIG
->(CONFIG).defineEffectors({
+}).defineMethods({
   panToMarker: ({ panBoundaries, markerElement, mapElement, pinCoords }) => {
     const markerRect = (markerElement as Element).getBoundingClientRect?.();
     const mapRect = (mapElement as Element).getBoundingClientRect?.();

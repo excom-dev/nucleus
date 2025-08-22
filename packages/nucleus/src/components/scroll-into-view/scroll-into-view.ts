@@ -15,7 +15,7 @@ export const ScrollIntoView = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     actionHandler: (element) => {
       const target = (
         element.targetRef

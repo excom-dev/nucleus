@@ -3,13 +3,16 @@ import { Nucleus } from "../../nucleus";
 export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
-    isOpen: Number,
+    // options
     disappearAfter: Number,
-    timeoutId: Number,
     singletonName: String,
+    // options & public state
+    isOpen: Number,
+    // private state
+    timeoutId: Number,
   },
 })
-  .defineEffectors({
+  .defineMethods({
     timeoutCallback: () => ({
       isOpen: null,
     }),

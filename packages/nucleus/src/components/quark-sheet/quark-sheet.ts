@@ -1,8 +1,6 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import Quark from "../../quark";
 import { resolveModuleReference, CommonLogger } from "../../common";
-
-type ConstructorOf<T> = new (...args: any) => T;
 
 type Mod = Record<string, any>;
 
@@ -11,7 +9,7 @@ export const QuarkSheet = Nucleus({
   props: {
     // sheet
     srcUrl: String,
-    srcPromise: Promise as typeof Promise<string>,
+    srcPromise: Promise as ConstructorType<Promise<string>>,
     srcText: {
       type: String,
       // is too lengthy to be an attr
@@ -19,8 +17,8 @@ export const QuarkSheet = Nucleus({
     },
     // module
     defaultModule: String,
-    modulePromise: Promise as typeof Promise<Mod>,
-    moduleObject: Object as ConstructorOf<Mod>,
+    modulePromise: Promise as ConstructorType<Promise<Mod>>,
+    moduleObject: Object as ConstructorType<Mod>,
     // quark reference
     quarkInstance: Quark,
     // state attributes

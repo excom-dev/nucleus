@@ -3,8 +3,10 @@ import { Nucleus } from "../../nucleus";
 export const DataTh = Nucleus({
   tag: "data-th",
   props: {
-    sortBy: String,
+    // options
     columnType: String,
+    // options & public state
+    sortBy: String,
   },
 })
   .onEvent("click", ({ sortBy }) => ({

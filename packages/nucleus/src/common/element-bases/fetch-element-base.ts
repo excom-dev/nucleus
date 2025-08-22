@@ -26,7 +26,7 @@ export const FetchElementBase = Nucleus.compose([
       fetchRedirect: String,
       fetchCredentials: String,
 
-      // exposed state
+      // public state
       isLoading: Boolean,
       isSuccess: Boolean,
       isError: Boolean,
@@ -37,7 +37,7 @@ export const FetchElementBase = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     setLoadingState: (
       { abortController },
       url: string,
@@ -46,7 +46,7 @@ export const FetchElementBase = Nucleus.compose([
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
-          signal: abortController.signal,
+          signal: abortController?.signal,
           ...reqInit,
           ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
         }),

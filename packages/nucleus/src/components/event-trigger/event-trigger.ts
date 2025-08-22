@@ -28,6 +28,7 @@ export const EventTrigger = Nucleus.compose([
     props: {
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self
+      // options
       targetRef: String,
       formRef: String,
       mutateTarget: Boolean,
@@ -39,7 +40,7 @@ export const EventTrigger = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     actionHandler: (element) => {
       const target = (
         element.targetRef

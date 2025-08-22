@@ -1,5 +1,5 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { router, HandlerData } from "./router";
+import { router, RouteData } from "./router";
 import { bindParamsToString } from "../../common";
 import { Nucleus } from "../../nucleus";
 
@@ -19,7 +19,7 @@ export const SpaRoute = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     getRef: ({ templateRef, routeParams }) => ({
       returns: bindParamsToString(templateRef || "", "", routeParams || {}),
     }),
@@ -32,7 +32,7 @@ export const SpaRoute = Nucleus.compose([
         scrollBehavior,
         noTransition,
       },
-      routeData: HandlerData
+      routeData: RouteData
     ) => {
       return [
         {

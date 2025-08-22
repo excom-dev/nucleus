@@ -3,17 +3,20 @@ import { Nucleus } from "../../nucleus";
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",
   props: {
+    // options
     autoPlay: Number,
-    autoPlayStopped: Boolean,
-    lastMove: String,
     slideAnimation: String,
-    autoPlayInterval: {
+    // public state
+    lastMove: String,
+    autoPlayStopped: Boolean,
+    // private state
+    autoPlayIntervalId: {
       type: Number,
       attr: false,
     },
   },
 })
-  .defineEffectors({
+  .defineMethods({
     intervalCallback: () => ({
       emit: ["content-carousel-next-auto"],
     }),
@@ -26,14 +29,14 @@ export const ContentCarousel = Nucleus({
   .onPropChanged(
     "autoPlay",
     (
-      { autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped },
+      { autoPlay, autoPlayIntervalId, intervalCallback, autoPlayStopped },
       previous
     ) => {
-      if (previous.autoPlay && autoPlayInterval) {
-        clearInterval(autoPlayInterval);
+      if (previous.autoPlay && autoPlayIntervalId) {
+        clearInterval(autoPlayIntervalId);
       }
       return {
-        autoPlayInterval:
+        autoPlayIntervalId:
           autoPlay && !autoPlayStopped
             ? (setInterval(intervalCallback, autoPlay * 1000) as any as number)
             : null,
@@ -46,11 +49,11 @@ export const ContentCarousel = Nucleus({
         autoPlayStopped: true,
       }
   )
-  .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
-    if (autoPlayInterval || autoPlayInterval === 0) {
-      clearInterval(autoPlayInterval as number);
+  .onPropSet("autoPlayStopped", ({ autoPlayIntervalId }) => {
+    if (autoPlayIntervalId || autoPlayIntervalId === 0) {
+      clearInterval(autoPlayIntervalId as number);
       return {
-        autoPlayInterval: null,
+        autoPlayIntervalId: null,
       };
     }
   })

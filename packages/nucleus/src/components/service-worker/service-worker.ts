@@ -12,7 +12,7 @@ export const ServiceWorker = Nucleus({
     swContainer: Object,
   },
 })
-  .defineEffectors({
+  .defineMethods({
     messageCallback: (_, event: MessageEvent) => ({
       emit: [event.type, { detail: event.data }],
     }),

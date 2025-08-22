@@ -1,5 +1,6 @@
 import { Nucleus } from "../../nucleus";
-const CONFIG = {
+
+export const SuperImg = Nucleus({
   tag: "super-img",
   props: {
     imgSrc: String,
@@ -9,11 +10,7 @@ const CONFIG = {
     fallbackSrc: String,
     imgElement: HTMLImageElement,
   },
-} as const;
-
-export const SuperImg = Nucleus<{ imgElement: HTMLImageElement }, typeof CONFIG>(
-  CONFIG
-);
+});
 SuperImg.onConnected((element) => [
   { imgElement: element.querySelector("img") },
   {
@@ -25,7 +22,8 @@ SuperImg.onConnected((element) => [
             return {
               imgElement: {
                 src:
-                  element.fallbackSrc && currentTarget?.src !== element.fallbackSrc
+                  element.fallbackSrc &&
+                  currentTarget?.src !== element.fallbackSrc
                     ? element.fallbackSrc
                     : currentTarget?.src,
               },

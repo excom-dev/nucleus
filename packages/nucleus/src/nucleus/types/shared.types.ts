@@ -27,3 +27,5 @@ export type PickGlobalElement<Tag> = Tag extends keyof HTMLElementTagNameMap
   : HTMLElement;
 
 export type Constructor = abstract new (...args: any) => any;
+
+export type ConstructorType<T> = new (...args: any) => T;

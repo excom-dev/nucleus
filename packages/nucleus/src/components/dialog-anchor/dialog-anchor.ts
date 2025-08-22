@@ -7,6 +7,7 @@ export const DialogAnchor = Nucleus.compose([
   Nucleus({
     tag: "dialog-anchor",
     props: {
+      // options
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self
       targetRef: String,
@@ -14,7 +15,7 @@ export const DialogAnchor = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     actionHandler: (element) => {
       const dialog =
         selectRef(element, element.targetRef || ":previous") ||

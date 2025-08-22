@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 import mapboxgl, { CameraOptions, AnimationOptions } from "mapbox-gl";
 import type { MapTouchEvent } from "mapbox-gl";
 import css from "mapbox-gl/dist/mapbox-gl.css?inline";
@@ -9,9 +9,9 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "../../common";
-import type { MapInstance, TMapboxgl } from "./types";
+import type { MapInstance } from "./types";
 
-const CONFIG = {
+export const MapboxView = Nucleus({
   tag: "mapbox-view",
   renderRoot: {
     tag: "div",
@@ -19,7 +19,7 @@ const CONFIG = {
   },
   props: {
     containerElement: HTMLElement,
-    mapInstance: Object,
+    mapInstance: Object as unknown as ConstructorType<MapInstance>,
     accessToken: String,
     mapStyle: String,
     isMoved: Boolean,
@@ -48,13 +48,7 @@ const CONFIG = {
     clickholdMs: Number,
     droppedPin: Object,
   },
-} as const;
-export const MapboxView = Nucleus<
-  {
-    mapInstance: MapInstance | null;
-  },
-  typeof CONFIG
->(CONFIG).defineEffectors({
+}).defineMethods({
   holdMousedownCb: (
     { isDragging, clickholdMs, emitClickhold },
     e: MapTouchEvent

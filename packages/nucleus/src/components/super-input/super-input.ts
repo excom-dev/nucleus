@@ -20,7 +20,8 @@ const formatValue = (
   return formatInput(parseInput(value, -1, parser).value, selection, formatter)
     .text;
 };
-const CONFIG = {
+
+export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
     hasValue: Boolean,
@@ -31,13 +32,8 @@ const CONFIG = {
     invalidMessage: String,
     inputElement: HTMLInputElement,
   },
-} as const;
-
-export const SuperInput = Nucleus<
-  { inputElement: HTMLInputElement },
-  typeof CONFIG
->(CONFIG)
-  .defineEffectors({
+})
+  .defineMethods({
     setCurrentValue: (_, { target }) => ({
       currentValue: target.value,
     }),

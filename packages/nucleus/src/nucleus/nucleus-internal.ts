@@ -63,7 +63,7 @@ export default class NucleusInternal {
       customElements.define(tag, this.NucleusElement, options);
     }
   }
-  static defineEffectors(effectors: Record<string, AnyFunction>) {
+  static defineMethods(effectors: Record<string, AnyFunction>) {
     this.builtConfig.effectors.push(...Object.entries(effectors));
     return this;
   }

@@ -15,12 +15,12 @@ export const IncludeContent = Nucleus.compose([
       observerRootMargin: String,
       observerThreshold: Number,
       observerDelay: Number,
-      // internal state
+      // private state
       observer: Object,
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     getRef: ({ templateRef, attributes }) => ({
       returns: bindParamsToString(templateRef || "", "param", attributes),
     }),

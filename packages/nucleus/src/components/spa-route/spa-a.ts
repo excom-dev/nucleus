@@ -19,7 +19,7 @@ export const SpaA = Nucleus.compose([
     },
   }),
 ])
-  .defineEffectors({
+  .defineMethods({
     actionHandler: ({ goBack, routeHref, attributes }) => {
       if (goBack) {
         router.back();

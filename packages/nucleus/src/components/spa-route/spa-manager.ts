@@ -1,16 +1,16 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import { debounce } from "throttle-debounce";
-import { router } from "./router";
+import { router, RouteData } from "./router";
 
 const MATCH_ALL = new RegExp(".*");
 
-const CONFIG = {
+export const SpaManager = Nucleus({
   tag: "spa-manager",
   props: {
-    data: Object,
+    data: Object as unknown as ConstructorType<RouteData>,
     lastMove: String,
     activeUrl: String,
-    transitioningElements: Object,
+    transitioningElements: Set as ConstructorType<Set<Node>>,
     isTransitioning: Boolean,
     hasRendered: Boolean,
     transitionFirstRender: Boolean,
@@ -22,24 +22,17 @@ const CONFIG = {
       defaultValue: () => 3000,
     },
     transitionTimeoutId: {
-      type: Number,
+      type: Number as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
       attr: false,
     },
-    routeCallbacks: Array,
+    routeCallbacks: Array as typeof Array<() => void>,
     router: Object,
     attemptTransitionDebounced: Function,
   },
-} as const;
-
-export const SpaManager = Nucleus<
-  {
-    transitioningElements: Set<Node>;
-  },
-  typeof CONFIG
->(CONFIG)
-  .defineEffectors({
+})
+  .defineMethods({
     attemptTransition: ({ transitioningElements }) => {
-      if (transitioningElements.size === 0) {
+      if (transitioningElements?.size === 0) {
         return {
           emit: ["spa-manager-will-transition"],
         };
@@ -66,10 +59,11 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: ({ activeUrl }, { move, active }) => ({
-      ...(activeUrl && { lastMove: move }),
-      activeUrl: active.url,
-      ...(move && { emit: ["spa-manager-" + move] }),
+    routeChanged: ({ activeUrl }, routeData: RouteData) => ({
+      ...(activeUrl && { lastMove: routeData.move }),
+      activeUrl: routeData.active.url,
+      data: routeData,
+      ...(routeData.move && { emit: ["spa-manager-" + routeData.move] }),
     }),
   })
   .onConstructed(({ attemptTransition }) => ({
@@ -106,7 +100,7 @@ export const SpaManager = Nucleus<
     const { transitioningElements, isTransitioning } = element;
     if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
       e.preventDefault();
-      transitioningElements.add(e.target as Node);
+      transitioningElements?.add(e.target as Node);
       if (!isTransitioning) {
         return { isTransitioning: true, hasRendered: true };
       }
@@ -129,11 +123,11 @@ export const SpaManager = Nucleus<
       e
     ) => {
       e.stopPropagation();
-      if (transitioningElements.has(e.target as Node)) {
+      if (transitioningElements?.has(e.target as Node)) {
         e.preventDefault();
-        transitioningElements.delete(e.target as Node);
-        routeCallbacks!.push(e.detail);
-        attemptTransitionDebounced();
+        transitioningElements?.delete(e.target as Node);
+        routeCallbacks?.push(e.detail);
+        attemptTransitionDebounced?.();
       }
     }
   )

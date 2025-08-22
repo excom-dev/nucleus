@@ -139,7 +139,7 @@ function returnType<CustomTypes, Props, Conf>() {
     static Config: Conf;
     static PropEnum: PropEnum;
     static CustomTypes: CustomTypes;
-    static defineEffectors: <
+    static defineMethods: <
       FnObj extends Record<string, Effector<CustomElement, ReturnState>>,
       EffectorSignatures = {
         [Name in keyof FnObj]: <

@@ -4,6 +4,7 @@ import { debounce } from "throttle-debounce";
 export const ListenerElementBase = Nucleus({
   tag: "noop-tag",
   props: {
+    // options
     // used by subclasses
     triggerOn: DOMTokenList,
     triggerOnLifecycle: DOMTokenList,
@@ -17,7 +18,7 @@ export const ListenerElementBase = Nucleus({
     isDebounced: Boolean,
   },
 })
-  .defineEffectors({
+  .defineMethods({
     handleEvent: (
       element,
       e: Event | "connected" | "disconnected" | "adopted"
