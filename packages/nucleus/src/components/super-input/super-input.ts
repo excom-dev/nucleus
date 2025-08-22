@@ -24,13 +24,16 @@ const formatValue = (
 export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
-    hasValue: Boolean,
-    currentValue: String,
+    // options
     reflectsValue: Boolean,
     // e.g. xx-xx-xxxx or xx/xx/xxxx
     textFormat: String,
     invalidMessage: String,
-    inputElement: HTMLInputElement,
+    // state
+    hasValue: Boolean,
+    currentValue: String,
+    // TODO htmlinputelement breaks typing
+    inputElement: Object,
   },
 })
   .defineMethods({

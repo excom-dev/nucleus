@@ -8,7 +8,7 @@ export const ContentDrawer = Nucleus({
     anchorSide: String,
     // isModal means drawer is globally dismissable via click outside or escape key
     isModal: Boolean,
-    // options & public state
+    // hybrid
     isOpen: Boolean,
     // private state
     closeWatcher: Object,

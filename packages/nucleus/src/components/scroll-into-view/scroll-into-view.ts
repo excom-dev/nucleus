@@ -7,6 +7,7 @@ export const ScrollIntoView = Nucleus.compose([
   Nucleus({
     tag: "scroll-into-view",
     props: {
+      // options
       targetRef: String,
       selectorScope: String,
       scrollBehavior: { type: String, defaultValue: () => "smooth" },

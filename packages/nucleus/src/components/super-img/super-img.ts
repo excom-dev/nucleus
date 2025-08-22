@@ -3,11 +3,13 @@ import { Nucleus } from "../../nucleus";
 export const SuperImg = Nucleus({
   tag: "super-img",
   props: {
+    // options
     imgSrc: String,
+    fallbackSrc: String,
+    // state
     isSuccess: Boolean,
     isError: String,
     isLoading: Boolean,
-    fallbackSrc: String,
     imgElement: HTMLImageElement,
   },
 });

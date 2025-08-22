@@ -5,7 +5,7 @@ export const DataTh = Nucleus({
   props: {
     // options
     columnType: String,
-    // options & public state
+    // hybrid
     sortBy: String,
   },
 })

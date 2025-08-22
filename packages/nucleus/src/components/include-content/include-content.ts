@@ -16,7 +16,7 @@ export const IncludeContent = Nucleus.compose([
       observerThreshold: Number,
       observerDelay: Number,
       // private state
-      observer: Object,
+      observer: IntersectionObserver,
     },
   }),
 ])

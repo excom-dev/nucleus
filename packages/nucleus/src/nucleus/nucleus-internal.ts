@@ -2,12 +2,14 @@ import { Converter, createElement, importDev } from "../common";
 import { BatchHandlers, BatchManager } from "../common/batch-manager";
 import { QueueManager } from "../common/queue-manager";
 import CommonElement from "./common-element";
+import { PROTECTED_PROP_NAMES } from "./constants";
 import {
   LifecycleConfigs,
   registerLifecycle,
   unregisterLifecycle,
 } from "./lifecycle-configs";
 import type NucleusElementType from "./nucleus-element";
+import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
   BuiltConfig,
@@ -64,7 +66,16 @@ export default class NucleusInternal {
     }
   }
   static defineMethods(methods: Record<string, AnyFunction>) {
-    this.builtConfig.methods.push(...Object.entries(methods));
+    const entries = Object.entries(methods);
+    entries.forEach(([name, fn]) => {
+      if (typeof fn !== "function") {
+        throw new Error(`Method ${name} is not a function`);
+      }
+      if (PROTECTED_PROP_NAMES.includes(name)) {
+        throw new NucleusError(`Cannot use protected name: "${name}"`);
+      }
+    });
+    this.builtConfig.methods.push(...entries);
     return this;
   }
   static onConstructed(fn) {

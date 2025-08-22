@@ -16,6 +16,7 @@ export const ListenerElementBase = Nucleus({
     vibrateMs: Number,
     delayMs: Number,
     isDebounced: Boolean,
+    // defined by subclasses
     debouncedActionHandler: Function,
     actionHandler: Function,
   },

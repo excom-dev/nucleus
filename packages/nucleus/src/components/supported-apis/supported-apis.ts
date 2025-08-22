@@ -3,6 +3,7 @@ import { Nucleus } from "../../nucleus";
 export const SupportedApis = Nucleus({
   tag: "supported-apis",
   props: {
+    // state
     fullSupport: DOMTokenList,
     partialSupport: DOMTokenList,
     noSupport: DOMTokenList,

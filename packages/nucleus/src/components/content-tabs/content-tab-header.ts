@@ -3,7 +3,7 @@ import { Nucleus } from "../../nucleus";
 export const ContentTabHeader = Nucleus({
   tag: "content-tab-header",
   props: {
-    // options & public state
+    // hybrid
     isOpen: Boolean,
   },
 }).onEvent("click", () => ({ emit: ["content-tab-header-clicked"] }));

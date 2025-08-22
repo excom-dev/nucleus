@@ -4,7 +4,9 @@ import { Nucleus } from "../../nucleus";
 export const ProviderLocalstorage = Nucleus({
   tag: "provider-localstorage",
   props: {
+    // options
     keyName: String,
+    // state
     data: Object,
     isSuccess: Boolean,
     isError: Boolean,

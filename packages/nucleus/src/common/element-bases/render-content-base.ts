@@ -57,7 +57,7 @@ export const RenderContentBase = Nucleus.compose([
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,
-      // options & public state
+      // hybrid
       isActive: Boolean,
       // public state
       isLoading: Boolean,
@@ -66,6 +66,8 @@ export const RenderContentBase = Nucleus.compose([
       // private state
       templatePromise: Promise,
       templateContent: HTMLTemplateElement,
+      // defined by subclasses
+      getRef: Function
     },
   }),
 ])

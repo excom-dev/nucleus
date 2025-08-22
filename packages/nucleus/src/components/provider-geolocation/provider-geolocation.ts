@@ -1,11 +1,15 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
-let promise;
+type GeoResult =
+  | GeolocationPosition
+  | { coords: { longitude: number; latitude: number } };
+
+let promise: Promise<GeoResult>;
 
 function makeRequest({
   refresh,
   mockCoords,
-}: { refresh?: boolean; mockCoords?: string[] } = {}) {
+}: { refresh?: boolean; mockCoords?: string[] } = {}): Promise<GeoResult> {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {
@@ -32,13 +36,16 @@ function makeRequest({
 export const ProviderGeolocation = Nucleus({
   tag: "provider-geolocation",
   props: {
+    // options
     isPaused: Boolean,
-    geoPromise: Promise,
-    data: Object,
+    mockCoords: DOMTokenList,
+    // state
     isRequesting: Boolean,
     isSuccess: Boolean,
     isError: Boolean,
-    mockCoords: DOMTokenList,
+    data: Object as unknown as ConstructorType<GeoResult>,
+    // private
+    geoPromise: Promise as ConstructorType<Promise<GeoResult>>,
   },
 })
   .onConnected(({ isPaused, mockCoords }) => {

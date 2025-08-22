@@ -6,10 +6,13 @@ export const ServiceWorker = Nucleus({
   tag: "service-worker",
   reflectDefaultProps: ["isMounted"],
   props: {
-    isSupported: Boolean,
-    isReady: Boolean,
+    // options
     relayEvents: DOMTokenList,
-    swContainer: Object,
+    // state
+    isReady: Boolean,
+    isSupported: Boolean,
+    // private
+    swContainer: ServiceWorkerContainer,
   },
 })
   .defineMethods({

@@ -7,12 +7,7 @@ const MATCH_ALL = new RegExp(".*");
 export const SpaManager = Nucleus({
   tag: "spa-manager",
   props: {
-    data: Object as unknown as ConstructorType<RouteData>,
-    lastMove: String,
-    activeUrl: String,
-    transitioningElements: Set as ConstructorType<Set<Node>>,
-    isTransitioning: Boolean,
-    hasRendered: Boolean,
+    // options
     transitionFirstRender: Boolean,
     noTransition: Boolean,
     transitionTimeout: {
@@ -21,12 +16,20 @@ export const SpaManager = Nucleus({
       // set high to avoid hitting it for slow template loads
       defaultValue: () => 3000,
     },
+    // state
+    lastMove: String,
+    activeUrl: String,
+    isTransitioning: Boolean,
+    hasRendered: Boolean,
+    data: Object as unknown as ConstructorType<RouteData>,
+    router: Object as unknown as ConstructorType<typeof router>,
+    // private
+    transitioningElements: Set as ConstructorType<Set<Node>>,
     transitionTimeoutId: {
       type: Number as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
       attr: false,
     },
     routeCallbacks: Array as typeof Array<() => void>,
-    router: Object,
     attemptTransitionDebounced: Function,
   },
 })

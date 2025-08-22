@@ -3,7 +3,9 @@ import { Nucleus } from "../../nucleus";
 export const PopOver = Nucleus({
   tag: "pop-over",
   props: {
+    // options
     anchorSide: String,
+    // hybrid
     isOpen: Boolean,
   },
 })

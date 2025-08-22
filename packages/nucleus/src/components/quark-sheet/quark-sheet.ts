@@ -7,24 +7,24 @@ type Mod = Record<string, any>;
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
-    // sheet
+    // options
     srcUrl: String,
+    defaultModule: String,
+    // state
+    isLoading: Boolean,
+    isSuccess: Boolean,
+    isError: Boolean,
+    // private
     srcPromise: Promise as ConstructorType<Promise<string>>,
     srcText: {
       type: String,
       // is too lengthy to be an attr
       attr: false,
     },
-    // module
-    defaultModule: String,
     modulePromise: Promise as ConstructorType<Promise<Mod>>,
     moduleObject: Object as ConstructorType<Mod>,
     // quark reference
     quarkInstance: Quark,
-    // state attributes
-    isLoading: Boolean,
-    isSuccess: Boolean,
-    isError: Boolean,
   },
 })
   /* If no src url, check for inline quark text */

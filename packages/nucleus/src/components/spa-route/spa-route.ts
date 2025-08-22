@@ -1,21 +1,24 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { router, RouteData } from "./router";
 import { bindParamsToString } from "../../common";
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
 export const SpaRoute = Nucleus.compose([
   RenderContentBase,
   Nucleus({
     tag: "spa-route",
     props: {
+      // options
       routeHref: String,
       matchNested: Boolean,
       noTransition: Boolean,
       scrollBehavior: String,
       resetBackScroll: Boolean,
       preserveForwardScroll: Boolean,
-      data: Object,
-      routeParams: Object,
+      // state
+      data: Object as unknown as ConstructorType<RouteData>,
+      // private
+      routeParams: Object as unknown as ConstructorType<RouteData["params"]>,
     },
   }),
 ])
@@ -78,10 +81,10 @@ export const SpaRoute = Nucleus.compose([
   .onEventDefault(
     "element-rendered-children",
     ({ data, resetBackScroll, preserveForwardScroll, scrollBehavior }) => {
-      if (data?.back && !resetBackScroll) {
+      if (data?.move === "back" && !resetBackScroll) {
         window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
       }
-      if (!data?.back && !preserveForwardScroll) {
+      if (data?.move !== "back" && !preserveForwardScroll) {
         window.scrollTo({
           top: 0,
           behavior: (scrollBehavior as ScrollBehavior) || "instant",
