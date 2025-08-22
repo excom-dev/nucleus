@@ -1,6 +1,18 @@
 import { CommonLogger } from "../logger";
 import { AbortControllerBase } from "./abort-controller-base";
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
+
+type FetchResponse = {
+  bodyUsed: boolean;
+  headers: [string, string][];
+  ok: boolean;
+  redirected: boolean;
+  status: number;
+  statusText: string;
+  type: ResponseType;
+  url: string;
+  body: unknown;
+};
 
 export const FetchElementBase = Nucleus.compose([
   AbortControllerBase,
@@ -30,7 +42,7 @@ export const FetchElementBase = Nucleus.compose([
       isLoading: Boolean,
       isSuccess: Boolean,
       isError: Boolean,
-      data: Object,
+      data: Object as unknown as ConstructorType<FetchResponse>,
 
       // internal state
       fetchPromise: Promise,
@@ -110,7 +122,10 @@ export const FetchElementBase = Nucleus.compose([
     setCancelledState: [],
   }));
 
-async function doFetch(url: string, options: RequestInit) {
+async function doFetch(
+  url: string,
+  options: RequestInit
+): Promise<FetchResponse | undefined> {
   let responseData;
   try {
     const response = await fetch(url, options);
