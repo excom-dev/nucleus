@@ -112,7 +112,7 @@ const centerCameraOpts = (
     minZoom: el.minZoom ?? 10, // or any default you want
     maxZoom: el.maxZoom ?? 20,
     maxBounds:
-      el.maxBounds && el.maxBounds.length > 0
+      el.maxBounds?.length > 0
         ? [
             [el.maxBounds[0], el.maxBounds[1]], // SW [lng, lat]
             [el.maxBounds[2], el.maxBounds[3]], // NE [lng, lat]
@@ -214,7 +214,7 @@ MapboxView.onConnected(() => {
       if (coords) {
         queueTask(
           mapInstance,
-          (m) => !isMoved && !activeCoords.length && m.setCenter(coords)
+          (m) => !isMoved && !activeCoords?.length && m.setCenter(coords)
         );
       }
     }

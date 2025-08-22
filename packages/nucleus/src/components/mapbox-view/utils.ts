@@ -36,8 +36,8 @@ export const deleteUndefined = (obj: Record<string, any>) => {
   return obj;
 };
 export const parseCoordsFromTokens = (
-  tokens: string[] = [],
-  offsetTokens: string[] = []
+  tokens: string[] | null = [],
+  offsetTokens: string[] | null = []
 ): [number, number] | undefined => {
   if (tokens?.length === 2) {
     const long = Number(tokens[0]);
@@ -54,9 +54,11 @@ export const parseCoordsFromTokens = (
   return undefined;
 };
 
-export const parseNumsFromTokens = (tokens: string[] = []): number[] | undefined => {
-  const parsed = tokens.map((t) => Number(t));
-  if (parsed.every(isNumber)) {
+export const parseNumsFromTokens = (
+  tokens: string[] | null = []
+): number[] | undefined => {
+  const parsed = tokens?.map((t) => Number(t));
+  if (parsed?.every(isNumber)) {
     return parsed as number[];
   }
   return undefined;
