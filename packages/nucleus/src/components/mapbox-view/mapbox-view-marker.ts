@@ -145,7 +145,7 @@ MapboxViewMarker.onConnected(() => ({
       markerElement: null,
     };
   })
-  .onPropSet(
+  .onPropChanged(
     ["pinCoords", "markerInstance"],
     ({ pinCoords, markerInstance, mapInstance, markerElement }) => {
       const coords = parseCoordsFromTokens(pinCoords);

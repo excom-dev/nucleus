@@ -64,22 +64,20 @@ export const QuarkSheet = Nucleus({
     moduleObject: result.modulePromise as any,
   }))
   /* If any promise is set, change states to loading */
-  .onPropSet(["srcPromise", "modulePromise"], () => ({
-    isLoading: true,
-    isSuccess: false,
-    isError: false,
-  }))
+  .onPropChanged(
+    ["srcPromise", "modulePromise"],
+    ({ srcPromise, modulePromise }) =>
+      (srcPromise || modulePromise) && {
+        isLoading: true,
+        isSuccess: false,
+        isError: false,
+      }
+  )
   /* If either promise fails, change states to error */
-  .onPromiseRejected(["srcPromise", "modulePromise"], (_, result) => {
-    CommonLogger.error(`quark-sheet error:`, result);
-    return {
-      isLoading: false,
-      isSuccess: false,
-      isError: true,
-    };
-  })
+  .onPromiseRejected("srcPromise", handleRejection)
+  .onPromiseRejected("modulePromise", handleRejection)
   /* When srcText or moduleObject is set, re-register quark sheet */
-  .onPropSet(["srcText", "moduleObject"], (element) => {
+  .onPropChanged(["srcText", "moduleObject"], (element) => {
     const {
       srcText,
       srcPromise,
@@ -123,3 +121,12 @@ export const QuarkSheet = Nucleus({
   .onDisconnected(({ quarkInstance }) => {
     quarkInstance?.unregister();
   });
+
+function handleRejection(_, result: any) {
+  CommonLogger.error(`quark-sheet error:`, result);
+  return {
+    isLoading: false,
+    isSuccess: false,
+    isError: true,
+  };
+}

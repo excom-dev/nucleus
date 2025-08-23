@@ -57,32 +57,29 @@ export const ContentCarousel = Nucleus({
       };
     }
   })
-  .onEvent(
-    [
-      "content-carousel-back",
-      "content-carousel-next",
-      "content-carousel-next-auto",
-    ],
-    ({ getActiveSlide, autoPlay }, e) => {
-      e.stopPropagation();
-      const isClick = e.type !== "content-carousel-next-auto";
-      const isBack = e.type === "content-carousel-back";
-      const activeSlide =
-        getActiveSlide() as HTMLContentCarouselSlideElement | null;
-      const nextSlide = findSlide(activeSlide, isBack);
-      nextSlide?.setAttribute?.("is-active", "");
-      activeSlide?.removeAttribute("is-active");
-      return {
-        lastMove: isBack ? "back" : "forward",
-        // manual navigation of carousel stops auto-play
-        ...(isClick && autoPlay ? { autoPlayStopped: true } : {}),
-        emit: [
-          "content-carousel-slide-changed",
-          { detail: { activeSlide: nextSlide, previousSlide: activeSlide } },
-        ],
-      };
-    }
-  );
+  .onEvent("content-carousel-back", handleCarouselMove)
+  .onEvent("content-carousel-next", handleCarouselMove)
+  .onEvent("content-carousel-next-auto", handleCarouselMove);
+
+function handleCarouselMove({ getActiveSlide, autoPlay }, e) {
+  e.stopPropagation();
+  const isClick = e.type !== "content-carousel-next-auto";
+  const isBack = e.type === "content-carousel-back";
+  const activeSlide =
+    getActiveSlide() as HTMLContentCarouselSlideElement | null;
+  const nextSlide = findSlide(activeSlide, isBack);
+  nextSlide?.setAttribute?.("is-active", "");
+  activeSlide?.removeAttribute("is-active");
+  return {
+    lastMove: isBack ? "back" : "forward",
+    // manual navigation of carousel stops auto-play
+    ...(isClick && autoPlay ? { autoPlayStopped: true } : {}),
+    emit: [
+      "content-carousel-slide-changed",
+      { detail: { activeSlide: nextSlide, previousSlide: activeSlide } },
+    ] as any,
+  };
+}
 
 function findSlide(
   currentSlide: HTMLContentCarouselSlideElement | null,

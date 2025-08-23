@@ -82,7 +82,9 @@ export const IncludeContent = Nucleus.compose([
       });
     }
   })
-  .onPropSet(["lazyLoad", "lazyUnload"], () => ({ createObserver: [] }))
+  .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
+    lazyLoad || lazyUnload ? { createObserver: [] } : { destroyObserver: [] }
+  )
   /* kill listener if there's no need for it anymore */
   .onPropSet(
     "isActive",
@@ -94,14 +96,6 @@ export const IncludeContent = Nucleus.compose([
   .onPropUnset(
     "isActive",
     ({ lazyLoad }) => !lazyLoad && { destroyObserver: [] }
-  )
-  .onPropUnset(
-    ["lazyLoad", "lazyUnload"],
-    ({ lazyLoad, lazyUnload }) =>
-      !lazyLoad &&
-      !lazyUnload && {
-        destroyObserver: [],
-      }
   )
   .onDisconnected(() => ({ destroyObserver: [] }))
   .onConnected(

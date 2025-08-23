@@ -181,8 +181,8 @@ MapboxView.onConnected(() => {
     containerElement: div,
   };
 })
-  .onPropSet(["accessToken", "containerElement"], (el) => {
-    if (el.containerElement && el.accessToken) {
+  .onPropChanged(["accessToken", "containerElement"], (el) => {
+    if (el.accessToken && el.containerElement) {
       mapboxgl.accessToken = el.accessToken;
       const mapInstance = new mapboxgl.Map({
         container: el.containerElement,
