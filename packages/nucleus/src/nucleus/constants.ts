@@ -1,6 +1,6 @@
 import { camelToDash } from "../common";
 import CommonElement from "./common-element";
-import { InstructionMethods } from "./instruction-methods";
+import { EffectMethods } from "./effect-methods";
 import type { DefaultConfig } from "./types";
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
@@ -9,8 +9,8 @@ export const IGNORED_NUM_VALUES = [false, "", ...ALWAYS_IGNORE];
 export const IGNORED_BOOL_VALUES = [0, "", ...ALWAYS_IGNORE];
 export const IGNORED_PROP_VALUES = [0, false, "", ...ALWAYS_IGNORE];
 export const IGNORED_FUNC_VALUES = [null, ...IGNORED_PROP_VALUES];
-export const IGNORED_STATE_VALUES = [null, ...IGNORED_PROP_VALUES];
-export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
+export const IGNORED_EFFECTOR_RESULT = [null, ...IGNORED_PROP_VALUES];
+export type TIGNORED_EFFECTOR_RESULT = void | undefined | null | false | "" | 0;
 
 export const DEFAULT_CONFIG: DefaultConfig = {
   props: {
@@ -69,8 +69,8 @@ export const PROTECTED_PROP_NAMES = [
   "props",
   "queueManager",
   "debug",
-  // InstructionMethods properties
-  ...Object.keys(InstructionMethods),
+  // EffectMethods properties
+  ...Object.keys(EffectMethods),
   // CommonElement properties
   ...Object.keys(CommonElement),
   // Element static properties

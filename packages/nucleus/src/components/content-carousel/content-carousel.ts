@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",
@@ -10,10 +10,9 @@ export const ContentCarousel = Nucleus({
     lastMove: String,
     autoPlayStopped: Boolean,
     // private state
-    autoPlayIntervalId: {
-      type: Number,
-      attr: false,
-    },
+    autoPlayIntervalId: Object as unknown as ConstructorType<
+      ReturnType<typeof setInterval>
+    >,
   },
 })
   .defineMethods({
@@ -38,7 +37,7 @@ export const ContentCarousel = Nucleus({
       return {
         autoPlayIntervalId:
           autoPlay && !autoPlayStopped
-            ? (setInterval(intervalCallback, autoPlay * 1000) as any as number)
+            ? setInterval(intervalCallback, autoPlay * 1000)
             : null,
       };
     }
@@ -51,7 +50,7 @@ export const ContentCarousel = Nucleus({
   )
   .onPropSet("autoPlayStopped", ({ autoPlayIntervalId }) => {
     if (autoPlayIntervalId || autoPlayIntervalId === 0) {
-      clearInterval(autoPlayIntervalId as number);
+      clearInterval(autoPlayIntervalId);
       return {
         autoPlayIntervalId: null,
       };

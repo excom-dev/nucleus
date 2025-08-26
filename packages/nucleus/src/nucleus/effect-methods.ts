@@ -1,6 +1,6 @@
 import type NucleusElement from "./nucleus-element";
 
-export const InstructionMethods = {
+export const EffectMethods = {
   resolvePromise: function (queueName: string, value?: any) {
     const queue = (this as NucleusElement)._n_.queueManager.getQueue(queueName);
     if (queue?.state?.status !== "pending") {
@@ -9,7 +9,7 @@ export const InstructionMethods = {
   },
   resolvePromises: function (argArray: [string, any][]) {
     argArray.forEach(([queueName, value]) => {
-      InstructionMethods.resolvePromise.call(this, queueName, value);
+      EffectMethods.resolvePromise.call(this, queueName, value);
     });
   },
   rejectPromise: function (queueName: string, value?: any) {
@@ -20,7 +20,7 @@ export const InstructionMethods = {
   },
   rejectPromises: function (argArray: [string, any][]) {
     argArray.forEach(([queueName, value]) => {
-      InstructionMethods.rejectPromise.call(this, queueName, value);
+      EffectMethods.rejectPromise.call(this, queueName, value);
     });
   },
   cancelPromise: function (queueName: string, value?: any) {
@@ -31,7 +31,7 @@ export const InstructionMethods = {
   },
   cancelPromises: function (argArray: [string, any][]) {
     argArray.forEach(([queueName, value]) => {
-      InstructionMethods.cancelPromise.call(this, queueName, value);
+      EffectMethods.cancelPromise.call(this, queueName, value);
     });
   },
 };

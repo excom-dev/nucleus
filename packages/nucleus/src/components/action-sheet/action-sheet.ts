@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
 export const ActionSheet = Nucleus({
   tag: "action-sheet",
@@ -9,7 +9,7 @@ export const ActionSheet = Nucleus({
     // hybrid
     isOpen: Number,
     // private state
-    timeoutId: Number,
+    timeoutId: Object as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
   },
 })
   .defineMethods({
@@ -50,13 +50,14 @@ export const ActionSheet = Nucleus({
       ...(e.detail || {}),
     };
   })
-  .onPropSet("isOpen", ({ disappearAfter, timeoutCallback }) => {
-    if (disappearAfter) {
+  .onPropSet("isOpen", ({ disappearAfter, timeoutId, timeoutCallback }) => {
+    // !timeoutId necessary since isOpen was changed to a number...
+    if (disappearAfter && !timeoutId) {
       return {
         timeoutId: setTimeout(
           timeoutCallback,
           disappearAfter * 1000
-        ) as unknown as number,
+        ),
       };
     }
   })

@@ -17,7 +17,7 @@ import type {
   PropConfig,
   MapPropType,
   Constructor,
-  RS,
+  Effect,
 } from "./types";
 import { compose } from "./utils/element";
 
@@ -81,69 +81,58 @@ if (import.meta.env.DEV) {
 }
 
 function returnType<CustomTypes, Props, Conf>() {
-  // Attempting to improve type perf with BaseNative & BaseState<PropsWithoutEffectors>
-  // instead of BaseState<CustomElement>
+  // Attempting to improve type perf with BaseNative & BaseEffect<PropsWithoutEffectors>
+  // instead of BaseEffect<CustomElement>
   type CustomElement = NucleusElement & Props;
-  type ReturnState = RS<Props>;
+  type _Effect = Effect<Props>;
   type PropEnum = keyof Props;
-  type OneOrManyPropEnums = PropEnum | Array<PropEnum>;
   type NLifecycleReturn = typeof NucleusType;
   type OnConstructed = (
-    fn: Effector<CustomElement, ReturnState>
+    fn: Effector<CustomElement, _Effect>
   ) => NLifecycleReturn;
-  type OnLifecycle = (
-    fn: Effector<CustomElement, ReturnState>
-  ) => NLifecycleReturn;
+  type OnLifecycle = (fn: Effector<CustomElement, _Effect>) => NLifecycleReturn;
   type OffLifecycle = AnyFunction<any[], NLifecycleReturn>;
-  type OffProp = (
-    names: OneOrManyPropEnums,
-    fn: AnyFunction
-  ) => NLifecycleReturn;
+  type OffProp = (name: string, fn: AnyFunction) => NLifecycleReturn;
   // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
-  type OnPropSet = <Name extends OneOrManyPropEnums>(
-    names: Name,
+  type OnPropSet = <Name extends PropEnum>(
+    name: Name,
     fn: Effector<
-      Name extends PropEnum
-        ? GuaranteedField<CustomElement, Name>
-        : CustomElement,
-      ReturnState,
+      GuaranteedField<CustomElement, Name>,
+      _Effect,
       [Partial<Props>]
     >
   ) => NLifecycleReturn;
-  type OnPropUnset = <Name extends OneOrManyPropEnums>(
-    names: Name,
-    fn: Effector<
-      Name extends PropEnum ? NullField<CustomElement, Name> : CustomElement,
-      ReturnState,
-      [Partial<Props>]
-    >
+  type OnPropUnset = <Name extends PropEnum>(
+    name: Name,
+    fn: Effector<NullField<CustomElement, Name>, _Effect, [Partial<Props>]>
+  ) => NLifecycleReturn;
+  type OnPropChanged = <Name extends PropEnum>(
+    name: Name,
+    fn: Effector<CustomElement, _Effect, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnEffect = (
-    names: OneOrManyPropEnums,
-    fn: Effector<CustomElement, ReturnState, [Partial<Props>]>
+    names: Array<PropEnum>,
+    fn: Effector<CustomElement, _Effect, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnListener<Args extends any[]> = (
-    names: string | string[],
-    fn: Effector<CustomElement, ReturnState, Args>
+    name: string,
+    fn: Effector<CustomElement, _Effect, Args>
   ) => NLifecycleReturn;
-  type OffListener = (
-    names: string | string[],
-    fn: AnyFunction
-  ) => NLifecycleReturn;
+  type OffListener = (name: string, fn: AnyFunction) => NLifecycleReturn;
 
   // export types
   abstract class NucleusType {
     // TS Export
     static Element: CustomElement;
     // For debugging
-    static ReturnState: ReturnState;
+    static _Effect: _Effect;
     static Props: Props;
     static Config: Conf;
     static PropEnum: PropEnum;
     static CustomTypes: CustomTypes;
     static defineMethods: <
-      FnObj extends Record<string, Effector<CustomElement, ReturnState>>,
-      EffectorSignatures = {
+      FnObj extends Record<string, Effector<CustomElement, _Effect>>,
+      MethodSignatures = {
         [Name in keyof FnObj]: <
           RestArgs extends any[] = Parameters<FnObj[Name]> extends [
             any,
@@ -158,7 +147,11 @@ function returnType<CustomTypes, Props, Conf>() {
     >(
       methods: FnObj
     ) => ReturnType<
-      typeof returnType<CustomTypes & EffectorSignatures, Props & EffectorSignatures, Conf>
+      typeof returnType<
+        CustomTypes & MethodSignatures,
+        Props & MethodSignatures,
+        Conf
+      >
     >;
     static onConstructed: OnConstructed;
     static offConstructed: OffLifecycle;
@@ -172,7 +165,7 @@ function returnType<CustomTypes, Props, Conf>() {
     static offPropSet: OffProp;
     static onPropUnset: OnPropUnset;
     static offPropUnset: OffProp;
-    static onPropChanged: OnEffect;
+    static onPropChanged: OnPropChanged;
     static offPropChanged: OffProp;
     static onEffect: OnEffect;
     static offEffect: OffProp;

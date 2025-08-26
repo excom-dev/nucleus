@@ -9,15 +9,15 @@ import {
 } from "../../common";
 import CommonElement from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
-import { InstructionMethods } from "../instruction-methods";
+import { EffectMethods } from "../effect-methods";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
-  BaseState,
+  BaseEffect,
   PropConfig,
   Effector,
   EffectorOptions,
-  IgnoredStateValues,
+  IgnoredEffectorResult,
   Obj,
 } from "../types";
 
@@ -35,7 +35,7 @@ export function effector<
   El extends NucleusElement,
   T extends Effector<any, any>,
   InputValidator extends (args: Parameters<T>) => false | unknown[],
-  OutputValidator extends (args: Parameters<T>, s: BaseState<El>) => boolean
+  OutputValidator extends (args: Parameters<T>, s: BaseEffect<El>) => boolean
 >(
   functionToWrap: T,
   {
@@ -66,16 +66,16 @@ export function effector<
         if (Array.isArray(args)) {
           // if validateInput exists, ensure it returns true
           const returnedValues = toArray(functionToWrap.apply(el, args))
-            .map((possibleState) => {
+            .map((effectorResult) => {
               if (
-                possibleState &&
+                effectorResult &&
                 (!validateOutput ||
-                  validateOutput.call(el, args, possibleState))
+                  validateOutput.call(el, args, effectorResult))
               ) {
                 // if validateOutput exists, ensure it returns true
-                const returnValue = processInstruction(
+                const returnValue = processEffectorResult(
                   el,
-                  possibleState,
+                  effectorResult,
                   undefined,
                   { trigger: functionToWrap }
                 );
@@ -83,7 +83,7 @@ export function effector<
                 // the result of each state mutation
                 return {
                   value: returnValue,
-                  returnsKeyExists: "returns" in possibleState,
+                  returnsKeyExists: "returns" in effectorResult,
                 };
               }
             })
@@ -120,49 +120,49 @@ const throwCallError = (element, fnName, value) => {
   );
 };
 
-export const isChildPartialState = (val: unknown, propConfig: PropConfig) =>
+export const isChildEffect = (val: unknown, propConfig: PropConfig) =>
   (propConfig.type === Element ||
     propConfig.type?.prototype instanceof Element) &&
   isPojo(val);
 
-export const processInstruction = <El extends NucleusElement>(
+export const processEffectorResult = <El extends NucleusElement>(
   element: El,
-  _instruction: IgnoredStateValues | Obj,
+  _effectorResult: IgnoredEffectorResult | Obj,
   _parent?: El,
   opts?: any
 ): void | unknown => {
   let returnValue;
-  if (isPojo(_instruction)) {
-    const instruction = _instruction as Obj;
+  if (isPojo(_effectorResult)) {
+    const effect = _effectorResult as Obj;
     const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
 
-    devUtils?.logInstruction(element, instruction, opts);
+    devUtils?.logEffect(element, effect, opts);
 
-    const invocations: any = {
+    const tasks: any = {
       returns: () => {},
       events: {
         remove: [],
         add: [],
         fire: [],
       },
-      instructionMethods: [],
+      methods: [],
       props: {
         elements: [],
         other: [],
         data: () => {},
       },
-      childStates: [],
+      childEffects: [],
       functions: [],
     };
-    Object.entries(instruction).forEach(([key, value]) => {
+    Object.entries(effect).forEach(([key, value]) => {
       const isArray = Array.isArray(value);
       if (typeof key !== "string") {
         throw new NucleusError(
-          `Cannot process instruction \`${key}\` on ${element.localName} - key must be a string.`
+          `Cannot process effect \`${key}\` on ${element.localName} - key must be a string.`
         );
       }
       if (key === "returns" && !_parent) {
-        invocations.returns = () => (returnValue = value);
+        tasks.returns = () => (returnValue = value);
       } else if (typeof CommonElement[key] === "function") {
         if (!IGNORED_FUNC_VALUES.includes(value)) {
           if (!isArray) {
@@ -174,17 +174,17 @@ export const processInstruction = <El extends NucleusElement>(
               : key.startsWith("remove")
               ? "remove"
               : "add";
-          invocations.events[mutationKey].push(() =>
+          tasks.events[mutationKey].push(() =>
             CommonElement[key].apply(element, value)
           );
         }
-      } else if (typeof InstructionMethods[key] === "function") {
+      } else if (typeof EffectMethods[key] === "function") {
         if (!IGNORED_FUNC_VALUES.includes(value)) {
           if (!isArray) {
             throwCallError(element, key, value);
           }
-          invocations.instructionMethods.push(() =>
-            InstructionMethods[key].apply(element, value)
+          tasks.methods.push(() =>
+            EffectMethods[key].apply(element, value)
           );
         }
       } else {
@@ -215,11 +215,11 @@ export const processInstruction = <El extends NucleusElement>(
             if (!isArray) {
               throwCallError(element, key, value);
             }
-            invocations.functions.push(() => element[key](...value));
+            tasks.functions.push(() => element[key](...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            invocations.props.other.push(() =>
+            tasks.props.other.push(() =>
               Object.assign(element[key], value)
             );
           } catch (e) {
@@ -238,18 +238,18 @@ export const processInstruction = <El extends NucleusElement>(
           // recurse if element
           if (value?.nodeName) {
             // if the element is being set
-            invocations.props.elements.push(() => (element[key] = value));
+            tasks.props.elements.push(() => (element[key] = value));
           } else if (value === null) {
-            invocations.props.elements.push(() => (element[key] = null));
+            tasks.props.elements.push(() => (element[key] = null));
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
-            invocations.childStates.push(() => {
+            tasks.childEffects.push(() => {
               if (!(element[key] instanceof Element)) {
                 throw new NucleusError(
                   `Cannot set properties of \`${key}\` on element. Element must be set as a property first.`
                 );
               }
-              processInstruction(
+              processEffectorResult(
                 element[key] as NucleusElement,
                 value,
                 element,
@@ -262,37 +262,37 @@ export const processInstruction = <El extends NucleusElement>(
             );
           }
         } else if (key === "data") {
-          invocations.props.data = () => (element[key] = value);
+          tasks.props.data = () => (element[key] = value);
         } else {
-          invocations.props.other.push(() => (element[key] = value));
+          tasks.props.other.push(() => (element[key] = value));
         }
       }
     });
 
-    const runInstructions = () => {
-      invocations.returns();
+    const execEffect = () => {
+      tasks.returns();
       // remove should come before add
-      invocations.events.remove.forEach((fn) => fn());
-      invocations.events.add.forEach((fn) => fn());
-      invocations.instructionMethods.forEach((fn) => fn());
-      // elements should come before childStates
-      invocations.props.elements.forEach((fn) => fn());
-      invocations.childStates.forEach((fn) => fn());
-      invocations.props.other.forEach((fn) => fn());
+      tasks.events.remove.forEach((fn) => fn());
+      tasks.events.add.forEach((fn) => fn());
+      tasks.methods.forEach((fn) => fn());
+      // elements should come before childEffects
+      tasks.props.elements.forEach((fn) => fn());
+      tasks.childEffects.forEach((fn) => fn());
+      tasks.props.other.forEach((fn) => fn());
       // functions should likely come after elements and props
       // e.g. cancelRequest: [] or setCustomValidity: [] or submit: []
       // may want access to updated elements or props
-      invocations.functions.forEach((fn) => fn());
+      tasks.functions.forEach((fn) => fn());
       // data should come after props, since provision event will
       // be fired and listeners may expect updated props
-      invocations.props.data();
+      tasks.props.data();
     };
 
     devUtils?.logLockStart(element, opts);
 
-    runInstructions();
+    execEffect();
     // fire events last, indicating that everything is done
-    invocations.events.fire.forEach((fn) => fn());
+    tasks.events.fire.forEach((fn) => fn());
 
     devUtils?.logLockEnd(element);
   }

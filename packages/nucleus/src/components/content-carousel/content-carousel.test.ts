@@ -38,7 +38,7 @@ describe("content-carousel", () => {
     `;
     const carousel = document.querySelector("content-carousel")!;
     const firstSlide = carousel.getActiveSlide();
-    await wait(101)
+    await wait(101);
     const secondSlide = carousel.getActiveSlide();
     expect(firstSlide?.localName).to.equal("content-carousel-slide");
     expect(secondSlide?.localName).to.equal("content-carousel-slide");
@@ -59,7 +59,8 @@ describe("content-carousel", () => {
     expect(secondSlide.isActive).to.be.false;
     expect(carousel.getActiveSlide()).not.to.equal(secondSlide);
     expect(
-      (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement).isActive
+      (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement)
+        .isActive
     ).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
     expect(secondSlide.isActive).to.be.true;
@@ -73,10 +74,14 @@ describe("content-carousel", () => {
       </content-carousel>
     `;
     const carousel = document.querySelector("content-carousel")!;
-    const firstSlide = carousel.querySelector("content-carousel-slide:first-of-type")!;
-    const secondSlide = carousel.querySelector("content-carousel-slide:last-of-type")!;
+    const firstSlide = carousel.querySelector(
+      "content-carousel-slide:first-of-type"
+    )!;
+    const secondSlide = carousel.querySelector(
+      "content-carousel-slide:last-of-type"
+    )!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
-    await wait(105); // Wait for auto-play to potentially change slide
+    await wait(105); // Wait for auto-play to change slide
     expect(carousel.getActiveSlide()).to.equal(secondSlide);
     expect(firstSlide.isActive).to.be.false;
     expect(secondSlide.isActive).to.be.true;

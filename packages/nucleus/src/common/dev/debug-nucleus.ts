@@ -3,7 +3,7 @@ import { CommonLogger } from "../logger";
 const initDebug = (element: Element) => {
   if (!element._n_.debug) {
     element._n_.debug = {
-      instructions: [],
+      effects: [],
       lockLevels: [],
     };
   }
@@ -22,9 +22,9 @@ window.debugElement = (element: Element) => ({
   ...(element._n_.debug || {}),
 });
 
-export const logInstruction = (
+export const logEffect = (
   element: Element,
-  instruction: Record<string, any>,
+  effect: Record<string, any>,
   opts?: any
 ) => {
   const nInternalInstance = element?._n_?.internalConstructor
@@ -35,10 +35,10 @@ export const logInstruction = (
   if (shouldLog) {
     initDebug(element);
     const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-    nInternalInstance.debug.instructions.push({
+    nInternalInstance.debug.effects.push({
       getTrace: () => trace,
       trigger: opts?.trigger,
-      instruction: { ...instruction },
+      effect: { ...effect },
     });
   }
 };
@@ -66,9 +66,9 @@ export const logLockStart = (element: Element, opts?: any) => {
         ...nInternalInstance.internalConstructor.broadcastCallbacks,
       ].find((entries) => entries[1]?._effectorSrc === opts?.trigger)?.[0],
       [opts?.trigger],
-      nInternalInstance.debug.instructions[
-        nInternalInstance.debug.instructions.length - 1
-      ].instruction,
+      nInternalInstance.debug.effects[
+        nInternalInstance.debug.effects.length - 1
+      ].effect,
       bm.queuedHandlers.map((h) => h[0].join(",")),
       "  old vals:",
       bm.notifs,

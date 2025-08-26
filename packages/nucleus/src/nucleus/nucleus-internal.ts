@@ -43,10 +43,10 @@ export default class NucleusInternal {
   queueManager = new QueueManager();
   batchManager: BatchManager;
   debug?: {
-    instructions: {
+    effects: {
       getTrace: () => string;
       trigger: any;
-      instruction: Obj;
+      effect: Obj;
     }[];
     lockLevels: string[];
   };

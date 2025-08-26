@@ -1,6 +1,6 @@
 import type NucleusInternal from "../nucleus-internal";
 import { AnyFunction, PickGlobalElement } from "./shared.types";
-import { Effector } from "./state.types";
+import { Effector } from "./effect.types";
 
 export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements

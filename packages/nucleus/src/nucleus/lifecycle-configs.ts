@@ -5,7 +5,7 @@ import type {
   default as TNucleusInternal,
 } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
-import { isChildPartialState } from "./utils";
+import { isChildEffect } from "./utils";
 
 interface TLifecycleConfig {
   key: string;
@@ -48,7 +48,12 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
   },
   {
     key: "effect",
+    batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     isBatched: true,
+    effectorOptions: () => ({
+      validateInput: ([element, previous]) =>
+        (element.isMounted || element.wasMounted) && [element, previous],
+    }),
   },
   {
     key: "propUnset",
@@ -56,6 +61,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateInput: ([element, previous]) =>
+        (element.isMounted || element.wasMounted) &&
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
@@ -70,7 +76,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
           if (
             name in mutation &&
             !mutation[name] &&
-            !isChildPartialState(
+            !isChildEffect(
               mutation[name],
               element._n_.ctr.getPropConfig({ prop: name })!
             )
@@ -89,7 +95,7 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateInput: ([element, previous]) =>
-        element.isMounted &&
+        (element.isMounted || element.wasMounted) &&
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
@@ -100,10 +106,10 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         ) && [element, previous],
       validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
-          // partial state of child elements allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
+          // child element effects allowed in own handlers. e.g. .onPropSet("myElement", () => ({myElement: {addListener: [...]}}))
           if (
             mutation[name] &&
-            !isChildPartialState(
+            !isChildEffect(
               mutation[name],
               element._n_.ctr.getPropConfig({ prop: name })!
             )
@@ -122,16 +128,12 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateInput: ([element, previous]) =>
-        element.isMounted &&
-        !!Object.keys(previous).find((name) => nameArray.includes(name)) && [
-          element,
-          previous,
-        ],
+        (element.isMounted || element.wasMounted) && [element, previous],
       validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
           if (
             name in mutation &&
-            !isChildPartialState(
+            !isChildEffect(
               mutation[name],
               element._n_.ctr.getPropConfig({ prop: name })!
             )

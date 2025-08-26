@@ -26,7 +26,7 @@ import type {
   PropTypeKey,
   RuntimeConfig,
 } from "../types";
-import { effector } from "./state";
+import { effector } from "./effect";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
