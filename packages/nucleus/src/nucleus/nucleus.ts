@@ -84,13 +84,13 @@ function returnType<CustomTypes, Props, Conf>() {
   // Attempting to improve type perf with BaseNative & BaseEffect<PropsWithoutEffectors>
   // instead of BaseEffect<CustomElement>
   type CustomElement = NucleusElement & Props;
-  type _Effect = Effect<Props>;
+  type EffectSpec = Effect<Props>;
   type PropEnum = keyof Props;
   type NLifecycleReturn = typeof NucleusType;
   type OnConstructed = (
-    fn: Effector<CustomElement, _Effect>
+    fn: Effector<CustomElement, EffectSpec>
   ) => NLifecycleReturn;
-  type OnLifecycle = (fn: Effector<CustomElement, _Effect>) => NLifecycleReturn;
+  type OnLifecycle = (fn: Effector<CustomElement, EffectSpec>) => NLifecycleReturn;
   type OffLifecycle = AnyFunction<any[], NLifecycleReturn>;
   type OffProp = (name: string, fn: AnyFunction) => NLifecycleReturn;
   // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
@@ -98,25 +98,25 @@ function returnType<CustomTypes, Props, Conf>() {
     name: Name,
     fn: Effector<
       GuaranteedField<CustomElement, Name>,
-      _Effect,
+      EffectSpec,
       [Partial<Props>]
     >
   ) => NLifecycleReturn;
   type OnPropUnset = <Name extends PropEnum>(
     name: Name,
-    fn: Effector<NullField<CustomElement, Name>, _Effect, [Partial<Props>]>
+    fn: Effector<NullField<CustomElement, Name>, EffectSpec, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnPropChanged = <Name extends PropEnum>(
     name: Name,
-    fn: Effector<CustomElement, _Effect, [Partial<Props>]>
+    fn: Effector<CustomElement, EffectSpec, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnEffect = (
     names: Array<PropEnum>,
-    fn: Effector<CustomElement, _Effect, [Partial<Props>]>
+    fn: Effector<CustomElement, EffectSpec, [Partial<Props>]>
   ) => NLifecycleReturn;
   type OnListener<Args extends any[]> = (
     name: string,
-    fn: Effector<CustomElement, _Effect, Args>
+    fn: Effector<CustomElement, EffectSpec, Args>
   ) => NLifecycleReturn;
   type OffListener = (name: string, fn: AnyFunction) => NLifecycleReturn;
 
@@ -125,13 +125,13 @@ function returnType<CustomTypes, Props, Conf>() {
     // TS Export
     static Element: CustomElement;
     // For debugging
-    static _Effect: _Effect;
+    static EffectSpec: EffectSpec;
     static Props: Props;
     static Config: Conf;
     static PropEnum: PropEnum;
     static CustomTypes: CustomTypes;
     static defineMethods: <
-      FnObj extends Record<string, Effector<CustomElement, _Effect>>,
+      FnObj extends Record<string, Effector<CustomElement, EffectSpec>>,
       MethodSignatures = {
         [Name in keyof FnObj]: <
           RestArgs extends any[] = Parameters<FnObj[Name]> extends [

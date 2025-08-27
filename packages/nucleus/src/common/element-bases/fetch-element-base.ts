@@ -51,14 +51,15 @@ export const FetchElementBase = Nucleus.compose([
 ])
   .defineMethods({
     setLoadingState: (
-      { abortController },
+      // cannot destructure element into { abortController } because cancelPromise will mutate it
+      element,
       url: string,
       reqInit: RequestInit = {}
     ) => [
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
-          signal: abortController.signal,
+          signal: element.abortController.signal,
           ...reqInit,
           ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
         }),

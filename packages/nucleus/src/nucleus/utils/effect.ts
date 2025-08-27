@@ -12,14 +12,8 @@ import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
 import type NucleusElement from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
-import type {
-  BaseEffect,
-  PropConfig,
-  Effector,
-  EffectorOptions,
-  IgnoredEffectorResult,
-  Obj,
-} from "../types";
+import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
+import type { IgnoredEffectorResult } from "../constants";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 let devUtils;
@@ -32,10 +26,13 @@ if (p instanceof Promise) {
 // END DEV UTILS
 
 export function effector<
-  El extends NucleusElement,
-  T extends Effector<any, any>,
+  // `El` is too expensive to type here (should extend NucleusElement)
+  El,
+  // `T` is too expensive to type here (should extend Effector<any, any>)
+  T extends AnyFunction,
   InputValidator extends (args: Parameters<T>) => false | unknown[],
-  OutputValidator extends (args: Parameters<T>, s: BaseEffect<El>) => boolean
+  // `s` is too expensive to type here (should extend BaseEffect<El>)
+  OutputValidator extends (args: Parameters<T>, s: unknown) => boolean
 >(
   functionToWrap: T,
   {
@@ -125,10 +122,12 @@ export const isChildEffect = (val: unknown, propConfig: PropConfig) =>
     propConfig.type?.prototype instanceof Element) &&
   isPojo(val);
 
-export const processEffectorResult = <El extends NucleusElement>(
-  element: El,
+export const processEffectorResult = (
+  // skipping type for element (should extend NucleusElement) - expensive
+  element: any,
   _effectorResult: IgnoredEffectorResult | Obj,
-  _parent?: El,
+  // skipping type for _parent (should extend NucleusElement) - expensive
+  _parent?: any,
   opts?: any
 ): void | unknown => {
   let returnValue;
@@ -183,9 +182,7 @@ export const processEffectorResult = <El extends NucleusElement>(
           if (!isArray) {
             throwCallError(element, key, value);
           }
-          tasks.methods.push(() =>
-            EffectMethods[key].apply(element, value)
-          );
+          tasks.methods.push(() => EffectMethods[key].apply(element, value));
         }
       } else {
         // BUG: unfortunately, happy-dom does not define property keys on elements, so this check breaks
@@ -219,9 +216,7 @@ export const processEffectorResult = <El extends NucleusElement>(
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            tasks.props.other.push(() =>
-              Object.assign(element[key], value)
-            );
+            tasks.props.other.push(() => Object.assign(element[key], value));
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${

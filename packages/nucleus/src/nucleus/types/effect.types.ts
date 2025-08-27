@@ -1,6 +1,6 @@
 import { TCommonElementListeners, TCommonElementOther } from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
-import type { TIGNORED_EFFECTOR_RESULT } from "../constants";
+import type { IgnoredEffectorResult } from "../constants";
 
 type _CommonElementListenerSignatures = {
   [Key in keyof TCommonElementListeners]?:
@@ -50,7 +50,9 @@ export type ChildEffect<
   [Key in keyof C as C[Key] extends HTMLElement ? Key : never]?:
     | (C[Key] extends HTMLElement
         ? BaseEffect<C[Key]> &
-            (BottomOfEffect extends never ? {} : CommonElementListenerSignatures)
+            (BottomOfEffect extends never
+              ? {}
+              : CommonElementListenerSignatures)
         : never)
     | C[Key]
     | null;
@@ -58,9 +60,7 @@ export type ChildEffect<
 
 export type BaseNative = BaseEffect<HTMLElement>;
 
-export type IgnoredEffectorResult = TIGNORED_EFFECTOR_RESULT;
-
-type ValidateEffectorResult<ResultObject, EffectSpec> = EffectSpec;
+type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // {
 //   [Key in keyof ResultObject]: Key extends keyof EffectSpec
 //     ? EffectSpec[Key]
@@ -68,23 +68,22 @@ type ValidateEffectorResult<ResultObject, EffectSpec> = EffectSpec;
 // };
 // ResultObject is the effect the developer is returning from their function
 // EffectSpec is the full possible effect the CustomElement expects to receive, based on its config, lifecycle, etc
-// ResultObject extends Array<Obj>
-//   ? Array<DiffEffects<ResultObject[number], EffectSpec>>
-//   :
-// ResultObject extends Obj
-//   ? DiffEffects<ResultObject, EffectSpec>
-//   : never;
 // : ResultObject extends IgnoredEffectorResult
 // ? IgnoredEffectorResult
+
+type ValidateEffectorResult<Result, EffectSpec> = Result extends Array<Obj>
+  ? Array<ValidateEffect<Result[number], EffectSpec>>
+  : Result extends Obj
+  ? ValidateEffect<Result, EffectSpec>
+  : never;
 
 export type Effect<
   Props,
   _BaseEffect = BaseNative & BaseEffect<Props>,
   _BottomOfEffect = _BaseEffect & ChildEffect<Props>,
-  _EffectWithoutListeners = _BaseEffect &
-    ChildEffect<Props, _BottomOfEffect>,
+  _EffectWithoutListeners = _BaseEffect & ChildEffect<Props, _BottomOfEffect>,
   TopLevelListeners = CommonElementListenerSignatures
-> = _EffectWithoutListeners & TopLevelListeners;
+> = IgnoredEffectorResult | (_EffectWithoutListeners & TopLevelListeners);
 
 type CA = unknown[] | void;
 
@@ -97,7 +96,7 @@ export type Effector<
   ? (
       element: El,
       ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
-    ) => IgnoredEffectorResult | ValidateEffectorResult<X, R>
+    ) => ValidateEffectorResult<X, R>
   : never;
 
 export interface EffectorOptions<

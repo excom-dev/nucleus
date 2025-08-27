@@ -10,7 +10,7 @@ export const IGNORED_BOOL_VALUES = [0, "", ...ALWAYS_IGNORE];
 export const IGNORED_PROP_VALUES = [0, false, "", ...ALWAYS_IGNORE];
 export const IGNORED_FUNC_VALUES = [null, ...IGNORED_PROP_VALUES];
 export const IGNORED_EFFECTOR_RESULT = [null, ...IGNORED_PROP_VALUES];
-export type TIGNORED_EFFECTOR_RESULT = void | undefined | null | false | "" | 0;
+export type IgnoredEffectorResult = void | undefined | null | false | "" | 0;
 
 export const DEFAULT_CONFIG: DefaultConfig = {
   props: {
