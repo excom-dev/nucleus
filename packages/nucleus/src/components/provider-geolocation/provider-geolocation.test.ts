@@ -4,22 +4,32 @@ import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 const mockResponse = {
-  coords: {
-    latitude: 37.7749,
-    longitude: -122.4194,
-    accuracy: 100,
-    altitude: 0,
-    altitudeAccuracy: 0,
-    heading: 0,
-    speed: 0,
-  },
+  latitude: 37.7749,
+  longitude: -122.4194,
+  accuracy: 100,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  speed: 0,
+  timestamp: undefined,
 };
 
 if (!navigator.geolocation) {
   Object.defineProperty(navigator, "geolocation", {
     value: {
       getCurrentPosition: vi.fn((success) => {
-        success(mockResponse);
+        success({
+          coords: {
+            latitude: 37.7749,
+            longitude: -122.4194,
+            accuracy: 100,
+            altitude: 0,
+            altitudeAccuracy: 0,
+            heading: 0,
+            speed: 0,
+          },
+          timestamp: undefined,
+        });
       }),
     },
   });
@@ -31,7 +41,7 @@ describe("provider-geolocation", () => {
   });
   it("gets coordinates", async () => {
     document.body.innerHTML = `<provider-geolocation is-paused></provider-geolocation>`;
-    const providerGeolocation = document.querySelector("provider-geolocation");
+  const providerGeolocation = document.querySelector("provider-geolocation")!;
 
     // test is-paused
     expect(providerGeolocation.isPaused).toBe(true);
