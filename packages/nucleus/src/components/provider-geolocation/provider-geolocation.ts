@@ -18,7 +18,18 @@ function makeRequest({
           });
         } else {
           navigator.geolocation.getCurrentPosition((location) => {
-            resolve(location);
+            // Flatten the coordinates object
+            const { latitude, longitude, altitude, accuracy, altitudeAccuracy, heading, speed } = location.coords;
+            resolve({
+              latitude,
+              longitude,
+              altitude,
+              accuracy,
+              altitudeAccuracy,
+              heading,
+              speed,
+              timestamp: location.timestamp
+            });
           });
         }
       } catch (e) {
