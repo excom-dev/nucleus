@@ -21,14 +21,16 @@ function makeRequest({
             // Flatten the coordinates object
             const { latitude, longitude, altitude, accuracy, altitudeAccuracy, heading, speed } = location.coords;
             resolve({
-              latitude,
-              longitude,
-              altitude,
-              accuracy,
-              altitudeAccuracy,
-              heading,
-              speed,
-              timestamp: location.timestamp
+              coords: {
+                latitude,
+                longitude,
+                altitude,
+                accuracy,
+                altitudeAccuracy,
+                heading,
+                speed,
+                timestamp: location.timestamp
+              }
             });
           });
         }
