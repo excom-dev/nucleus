@@ -4,13 +4,15 @@ import { waitForEvent } from "../../common/test-utils";
 import "./define";
 
 const mockResponse = {
-  latitude: 37.7749,
-  longitude: -122.4194,
-  accuracy: 100,
-  altitude: 0,
-  altitudeAccuracy: 0,
-  heading: 0,
-  speed: 0,
+  coords: {
+    latitude: 37.7749,
+    longitude: -122.4194,
+    accuracy: 100,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: 0,
+    speed: 0,
+  },
   timestamp: undefined,
 };
 
