@@ -76,6 +76,17 @@ const centerCameraOpts = (
   el: PartialProps | HTMLMapboxViewElement
 ): CameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
+  // Parse and validate maxBounds: must be an array of 4 finite numbers
+  let maxBounds: [[number, number], [number, number]] | undefined = undefined;
+  if (Array.isArray(el.maxBounds) && el.maxBounds.length === 4) {
+    const nums = el.maxBounds.map((v) => Number(v));
+    if (nums.every((v) => typeof v === 'number' && isFinite(v))) {
+      maxBounds = [
+        [nums[0], nums[1]], // SW [lng, lat]
+        [nums[2], nums[3]], // NE [lng, lat]
+      ];
+    }
+  }
   return deleteUndefined({
     center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
     zoom: el.centerZoom || 1, // starting zoom
@@ -83,12 +94,7 @@ const centerCameraOpts = (
     bearing: el.centerBearing || 0, // bearing in degrees
     minZoom: el.minZoom ?? 10, // or any default you want
     maxZoom: el.maxZoom ?? 20,
-    maxBounds: el.maxBounds 
-      ? [
-          [el.maxBounds[0], el.maxBounds[1]], // SW [lng, lat]
-          [el.maxBounds[2], el.maxBounds[3]], // NE [lng, lat]
-        ]
-      : undefined,
+    maxBounds,
   });
 };
 const activeCameraOpts = (
