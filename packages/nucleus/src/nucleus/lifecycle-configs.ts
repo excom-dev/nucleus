@@ -50,9 +50,10 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     key: "effect",
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     isBatched: true,
-    effectorOptions: () => ({
+    effectorOptions: (nameArray) => ({
       validateInput: ([element, previous]) =>
-        (element.isMounted || element.wasMounted) && [element, previous],
+        (element.isMounted || element.wasMounted) &&
+        !!nameArray.find((name) => name in previous) && [element, previous],
     }),
   },
   {
@@ -128,7 +129,8 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchNames: (nameArray) => [...nameArray, "message:first-mount"],
     effectorOptions: (nameArray) => ({
       validateInput: ([element, previous]) =>
-        (element.isMounted || element.wasMounted) && [element, previous],
+        (element.isMounted || element.wasMounted) &&
+        !!nameArray.find((name) => name in previous) && [element, previous],
       validateOutput: ([element], mutation) =>
         nameArray.every((name) => {
           if (

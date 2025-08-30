@@ -25,7 +25,9 @@ export const IncludeContent = Nucleus.compose([
       returns: bindParamsToString(templateRef || "", "param", attributes),
     }),
     determineActive: (element, entry: IntersectionObserverEntry) => {
-      const isVisible = element.checkVisibility();
+      const isVisible = element.checkVisibility
+        ? element.checkVisibility()
+        : true;
       if (
         isVisible &&
         entry.isIntersecting &&

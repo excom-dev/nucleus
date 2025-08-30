@@ -132,8 +132,7 @@ async function doFetch(
     const response = await fetch(url, options);
     responseData = {
       bodyUsed: response.bodyUsed,
-      // @ts-ignore yes it does.
-      headers: response.headers.entries().toArray(),
+      headers: Array.from(response.headers.entries()),
       ok: response.ok,
       redirected: response.redirected,
       status: response.status,
