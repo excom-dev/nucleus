@@ -58,6 +58,7 @@ export const FetchElementBase = Nucleus.compose([
     ) => [
       { cancelPromise: ["fetchPromise"] },
       {
+        // TODO this is broken (old abortController). TBD architectural remedy.
         fetchPromise: doFetch(url, {
           signal: element.abortController.signal,
           ...reqInit,
