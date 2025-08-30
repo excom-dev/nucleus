@@ -79,57 +79,21 @@ export default class Quark {
     this.runRules();
   };
   constructor({
-    sheetElement,
     src,
-    modules,
     options = {},
   }: {
-    sheetElement: HTMLElement;
     src: string;
     modules?: { [key: string]: Vars };
     options?: QuarkOptions;
   }) {
     this.id = quarkIdTotal;
     quarkIdTotal++;
-    this.host = getQuarkHost(sheetElement.parentElement);
-    this.listenerConfig = [
-      [
-        this.host,
-        "element-rendered-children",
-        (e) =>
-          this.queueRunRules({
-            element: e.target as HTMLElement,
-            attribute: "content",
-          }),
-      ],
-      [
-        this.host,
-        "element-rendered-self",
-        (e) =>
-          this.queueRunRules({
-            element: e.target as HTMLElement,
-            attribute: "NEW_SELF",
-          }),
-      ],
-      [
-        // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
-        this.host.getRootNode(),
-        "nucleus-provision",
-        (e) =>
-          this.provisionListeners.forEach((cb) => {
-            cb(e);
-          }),
-      ],
-    ];
     const min = getQuarkMin(src);
     const hash = stringToHash(min);
     // TODO remove q-id hack when @scope is implemented
     const _src = `*:has(>[q-id="${hash}"]){${min}}`;
-    sheetElement.setAttribute("q-id", hash);
     this.src = _src;
     this.hash = hash;
-    const elementInternal = getQuarkInternal(this.host);
-    elementInternal.addModules(this.hash, modules);
     this.options = {
       ...DEFAULT_OPTIONS,
       ...options,
@@ -141,10 +105,6 @@ export default class Quark {
         selector: lexed[i] as string,
         block: lexed[i + 1] as LexedBlocks,
       });
-    }
-
-    if (this.options.autoRegister) {
-      this.register();
     }
   }
 
@@ -185,8 +145,47 @@ export default class Quark {
     this.runElement(this.host, ["RUN_ALL"], { ...options, isFirstRun: true });
   }
 
-  register() {
+  register({
+    sheetElement,
+    modules,
+  }: {
+    sheetElement: HTMLElement;
+    modules?: { [key: string]: Vars };
+  }) {
     if (!this.isRegistered) {
+      this.host = getQuarkHost(sheetElement.parentElement);
+      this.listenerConfig = [
+        [
+          this.host,
+          "element-rendered-children",
+          (e) =>
+            this.queueRunRules({
+              element: e.target as HTMLElement,
+              attribute: "content",
+            }),
+        ],
+        [
+          this.host,
+          "element-rendered-self",
+          (e) =>
+            this.queueRunRules({
+              element: e.target as HTMLElement,
+              attribute: "NEW_SELF",
+            }),
+        ],
+        [
+          // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
+          this.host.getRootNode(),
+          "nucleus-provision",
+          (e) =>
+            this.provisionListeners.forEach((cb) => {
+              cb(e);
+            }),
+        ],
+      ];
+      sheetElement.setAttribute("q-id", this.hash);
+      const elementInternal = getQuarkInternal(this.host);
+      elementInternal.addModules(this.hash, modules);
       window.Quark?.sheets.push(this);
       this.runAll();
       if (this.options.observe) {

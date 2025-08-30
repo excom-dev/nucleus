@@ -1,11 +1,12 @@
-import { Effector } from "./state.types";
-import { AnyFunction, Obj, PickGlobalElement } from "./shared.types";
 import type NucleusInternal from "../nucleus-internal";
+import { AnyFunction, PickGlobalElement } from "./shared.types";
+import { Effector } from "./effect.types";
 
 export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
   _n_: {
     element: NativeNElement;
+    ctr?: typeof NucleusInternal;
     debug: NucleusInternal["debug"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
@@ -30,11 +31,11 @@ export type EventListenerArgs<Fn = EventListener> = [
   AddEventListenerOptions?
 ];
 
-export type NCustomEventInit<CE = HTMLElement> = CustomEventInit & {
-  target?: CE | HTMLElement;
+export type NCustomEventInit = CustomEventInit & {
+  target?: HTMLElement;
 };
 
-export type EmitArgs<CE> = [string, NCustomEventInit<CE>?];
+export type EmitArgs = [string, NCustomEventInit?];
 
 export type GlobalEventMap = GlobalEventHandlersEventMap &
   WindowEventHandlersEventMap &
@@ -44,17 +45,17 @@ export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
   ? GlobalEventMap[EventName]
   : CustomEvent;
 
-export interface TCommonElementListeners<El, RS> {
+export interface TCommonElementListeners {
   addListener<EventName extends keyof GlobalEventMap | string>(
     // TODO use NEvent instead of EventListener args
     name: EventName,
     // TODO type as EventListener | Effector
-    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+    listener: (event: PickGlobalEvent<EventName>) => any,
     opts?: AddEventListenerOptions
   ): void;
   addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
-    listener: Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+    listener: (event: PickGlobalEvent<EventName>) => any,
     opts?: AddEventListenerOptions
   ): void;
   removeListener(
@@ -67,14 +68,14 @@ export interface TCommonElementListeners<El, RS> {
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
-      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      (event: PickGlobalEvent<EventName>) => any,
       AddEventListenerOptions?
     ][]
   ): void;
   addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      (event: PickGlobalEvent<EventName>) => any,
       AddEventListenerOptions?
     ][]
   ): void;
@@ -84,7 +85,7 @@ export interface TCommonElementListeners<El, RS> {
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
-      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      (event: PickGlobalEvent<EventName>) => any,
       boolean,
       AddEventListenerOptions?
     ][]
@@ -92,28 +93,22 @@ export interface TCommonElementListeners<El, RS> {
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      Effector<[NEvent<El, unknown, PickGlobalEvent<EventName>>], RS>,
+      (event: PickGlobalEvent<EventName>) => any,
       boolean,
       AddEventListenerOptions?
     ][]
   ): void;
 }
 
-export interface TCommonElementOther<El> {
+export interface TCommonElementOther {
   removeAllListeners(): void;
   removeAllBroadcastListeners(): void;
   internal_disconnectEventListeners(): void;
   internal_reconnectEventListeners(): void;
-  emit(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
-  emits(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
-  broadcast(...args: EmitArgs<El>): NEvent<unknown, El, CustomEvent>;
-  broadcasts(...args: EmitArgs<El>[]): NEvent<unknown, El, CustomEvent>[];
-}
-
-export interface PropChangedData {
-  name: string;
-  oldValue: any;
-  newValue: any;
+  emit(...args: EmitArgs): CustomEvent;
+  emits(...args: EmitArgs[]): CustomEvent;
+  broadcast(...args: EmitArgs): CustomEvent;
+  broadcasts(...args: EmitArgs[]): CustomEvent;
 }
 
 export type PickRenderRootTag<Conf extends OptsConfig> =
@@ -121,70 +116,122 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
     ? PickGlobalElement<Conf["renderRoot"]["tag"]>
     : never;
 
-// NucleusElement Core
-export interface PropTypeMap {
-  string: string | null;
-  number: number | null;
-  boolean: boolean;
-  tokens: string[];
-  array: any[] | null;
-  object: Obj | null;
-  promise: Promise<any> | null;
-  element: HTMLElement | null;
-  effector: Effector;
+export type MapPropType<
+  T extends abstract new (...args: any) => any,
+  DefaultValue extends (...args: any) => any = () => null
+> =
+  T extends typeof String
+    ? string | ReturnType<DefaultValue>
+    : T extends typeof Number
+    ? number | ReturnType<DefaultValue>
+    : T extends typeof Boolean
+    ? boolean
+    : T extends typeof DOMTokenList
+    ? string[] | ReturnType<DefaultValue>
+    : InstanceType<T> | ReturnType<DefaultValue>;
+
+export type PropTypeKey =
+  | typeof String
+  | typeof Number
+  | typeof Boolean
+  | typeof DOMTokenList;
+
+export interface OptsPropConfig {
+  type: PropTypeKey | Function;
+  notify?: "attr" | "prop" | false;
+  attr?: false | string;
+  prop?: string;
+  defaultValue?: () => any;
+  get?: (
+    element: HTMLElement,
+    props: Record<string, unknown>,
+    propConfig: PropConfig
+  ) => unknown;
+  set?: (
+    element: HTMLElement,
+    props: Record<string, unknown>,
+    propConfig: PropConfig,
+    value: unknown
+  ) => void;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
-   * Once `CustomStateSet` is fully accepted in the W3 spec and added to the javascript element.matches(queryselector) method,
-   * add a `state` type (or config inside OptsPropConfig like { as: "attr" | "state"})
-   * that will toggle an elements state inside its `internals` (e.g. super-input:state(invalid))
+   * Implement `CustomStateSet` - when added to the javascript element.matches(queryselector) method,
+   * add a `state` type like { as: "attr" | "state"} that will toggle an elements state inside
+   * its `internals` (e.g. super-input:state(invalid))
    */
 }
 
-export type PropTypeKey = keyof PropTypeMap;
-
-type DefaultValueGetter<V> = (
-  element: HTMLElement,
-  propConfig: Omit<OptsPropConfig, "defaultValue">
-) => V;
-// type PropConfigDefaultValue = PropTypeMap[PropTypeKey]
-
-type PropConfigDefaultValue = {
-  [key in PropTypeKey]: key extends "effector"
-    ? Effector<unknown[], any>
-    : key extends "boolean"
-    ? null | false
-    : PropTypeMap[key] | DefaultValueGetter<PropTypeMap[key]>;
-}[PropTypeKey];
-
-export interface OptsPropConfig {
-  type: PropTypeKey;
-  notify?: boolean;
-  attr?: false | string;
-  prop?: string;
-  eagerHandlers?: boolean;
-  defaultValue?: PropConfigDefaultValue;
-}
-export interface BuiltPropConfig {
-  type: PropTypeKey;
-  notify: boolean;
-  attr: false | string;
-  prop: string;
-  eagerHandlers: boolean;
-  defaultValue: PropConfigDefaultValue;
-}
+export type PropConfig = Required<OptsPropConfig>;
 
 export type DefaultProps = {
-  didOnConnected: boolean;
-  didOnAdopted: boolean;
-  didOnDisconnected: boolean;
+  isAdopted: boolean;
+  wasMounted: boolean;
 };
 export type DefaultPropName =
   | "isMounted"
-  | "didOnConnected"
-  | "didOnAdopted"
-  | "didOnDisconnected"
+  | "isAdopted"
+  | "wasMounted"
+  | "isMoving"
   | "renderRoot";
 export type DefaultPropsConfig = Record<DefaultPropName, OptsPropConfig>;
+export interface DefaultConfig {
+  props: DefaultPropsConfig;
+}
+
+// Options passed by custom element developer
+export interface OptsConfig {
+  tag: string;
+  props: Record<string, PropTypeKey | OptsPropConfig | Function>;
+  reflectDefaultProps?: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events?: EventsConfig;
+  broadcasts?: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  methods?: [string, AnyFunction][];
+  lifecycles?: Lifecycles<[string[], AnyFunction]>;
+}
+export type BuiltConfig = {
+  tag: string;
+  props: Record<string, PropConfig>;
+  reflectDefaultProps: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events: EventsConfig;
+  broadcasts: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  methods: [string, AnyFunction][];
+  lifecycles: Lifecycles<[string[], AnyFunction]>;
+};
+export interface RuntimeConfig {
+  tag: string;
+  props: Record<string, PropConfig>;
+  reflectDefaultProps: DefaultPropName[];
+  shadow?: ShadowRootMode;
+  renderRoot?: ConfigRenderRoot;
+  events: EventsConfig;
+  broadcasts: EventsConfig;
+  definitionOpts?: ElementDefinitionOptions;
+  methods: [string, Effector<any, any>][];
+  lifecycles: Lifecycles<[string[], Effector<any, any>]>;
+}
+
+export interface Lifecycles<T> {
+  constructed: T[];
+  connected: T[];
+  adopted: T[];
+  disconnected: T[];
+  promiseResolved: T[];
+  promiseRejected: T[];
+  promiseCancelled: T[];
+  broadcast: T[];
+  event: T[];
+  eventDefault: T[];
+  effect: T[];
+  propUnset: T[];
+  propSet: T[];
+  propChanged: T[];
+}
 
 export type ConfigRenderRoot = {
   tag: keyof HTMLElementTagNameMap;
@@ -196,30 +243,4 @@ interface EventsConfig {
   [eventType: string]: {
     prefixWithTag?: boolean;
   };
-}
-
-export interface OptsConfig {
-  tag: string;
-  reflectDefaultProps?: DefaultPropName[];
-  shadow?: ShadowRootMode;
-  props: Record<string, PropTypeKey | OptsPropConfig>;
-  events?: EventsConfig;
-  broadcasts?: EventsConfig;
-  renderRoot?: ConfigRenderRoot;
-  definitionOpts?: ElementDefinitionOptions;
-}
-export interface BuiltConfig {
-  tag: string;
-  events: EventsConfig;
-  shadow?: ShadowRootMode;
-  props: Record<string, BuiltPropConfig>;
-  broadcasts: EventsConfig;
-  reflectDefaultProps?: DefaultPropName[];
-  renderRoot?: ConfigRenderRoot;
-  definitionOpts?: ElementDefinitionOptions;
-}
-
-export type LifecyleCallbacks = AnyFunction[];
-export interface KeyedLifecyleCallbacks {
-  [key: string]: AnyFunction[];
 }

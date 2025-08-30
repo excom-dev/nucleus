@@ -1,3 +1,5 @@
+import { isNumber } from "./utils";
+
 export type LogManagerOpts = {
   namespace: string;
   level?: number;
@@ -9,8 +11,8 @@ export class LogManager {
   formatArgs: (args: any[]) => any[];
   constructor(opts: LogManagerOpts) {
     this.namespace = opts.namespace;
-    const LOG_LEVEL = Number(import.meta.env.VITE_LOG_LEVEL);
-    this.level = opts.level ?? !isNaN(LOG_LEVEL) ? LOG_LEVEL : 1;
+    const LOG_LEVEL = parseInt(import.meta.env.VITE_LOG_LEVEL);
+    this.level = opts.level ?? isNumber(LOG_LEVEL) ? LOG_LEVEL : 1;
     this.formatArgs = opts.formatArgs || ((args) => args);
   }
   info(...args) {

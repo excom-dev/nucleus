@@ -1,63 +1,47 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import { debounce } from "throttle-debounce";
-import { router } from "./router";
+import { router, RouteData } from "./router";
 
 const MATCH_ALL = new RegExp(".*");
 
-const CONFIG = {
+export const SpaManager = Nucleus({
   tag: "spa-manager",
   props: {
-    data: "object",
-    lastMove: "string",
-    activeUrl: "string",
-    transitioningElements: "object",
-    isTransitioning: "boolean",
-    hasRendered: "boolean",
-    transitionFirstRender: "boolean",
-    noTransition: "boolean",
+    // options
+    transitionFirstRender: Boolean,
+    noTransition: Boolean,
     transitionTimeout: {
-      type: "number",
+      type: Number,
       // timeout in case of unexpected, uncaught failure
       // set high to avoid hitting it for slow template loads
-      defaultValue: 3000,
+      defaultValue: () => 3000,
     },
+    // state
+    lastMove: String,
+    activeUrl: String,
+    isTransitioning: Boolean,
+    hasRendered: Boolean,
+    data: Object as unknown as ConstructorType<RouteData>,
+    router: Object as unknown as ConstructorType<typeof router>,
+    // private
+    transitioningElements: Set as ConstructorType<Set<Node>>,
     transitionTimeoutId: {
-      type: "number",
+      type: Number as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
       attr: false,
     },
-    routeCallbacks: "array",
-    attemptTransition: "effector",
-    attemptTransitionDebounced: "effector",
-    runCallbacks: "effector",
-    router: "object",
-    routeChanged: "effector",
+    routeCallbacks: Array as typeof Array<() => void>,
+    attemptTransitionDebounced: Function,
   },
-} as const;
-
-export const SpaManager = Nucleus<
-  {
-    transitioningElements: Set<Node>;
-  },
-  typeof CONFIG
->(CONFIG)
-  .onConstructed((element) => ({
-    router,
-    transitioningElements: new Set(),
-    routeCallbacks: [],
-    attemptTransition: () => {
-      if (element.transitioningElements.size === 0) {
+})
+  .defineMethods({
+    attemptTransition: ({ transitioningElements }) => {
+      if (transitioningElements?.size === 0) {
         return {
           emit: ["spa-manager-will-transition"],
         };
       }
     },
-    attemptTransitionDebounced: debounce(
-      // debounced to allow all routes to finish emitting events
-      1,
-      () => element.attemptTransition()
-    ),
-    runCallbacks: (doTransition: boolean) => {
-      const { routeCallbacks } = element;
+    runCallbacks: ({ routeCallbacks }, doTransition: boolean) => {
       const cbs = () => routeCallbacks!.forEach((cb) => cb());
       const cleanup = {
         routeCallbacks: [],
@@ -78,11 +62,22 @@ export const SpaManager = Nucleus<
         return cleanup;
       }
     },
-    routeChanged: ({ move, active }) => [
-      element.activeUrl && { lastMove: move },
-      { activeUrl: active.url },
-      move && { emit: ["spa-manager-" + move] },
-    ],
+    routeChanged: ({ activeUrl }, routeData: RouteData) => ({
+      ...(activeUrl && { lastMove: routeData.move }),
+      activeUrl: routeData.active.url,
+      data: routeData,
+      ...(routeData.move && { emit: ["spa-manager-" + routeData.move] }),
+    }),
+  })
+  .onConstructed(({ attemptTransition }) => ({
+    router,
+    transitioningElements: new Set(),
+    routeCallbacks: [],
+    attemptTransitionDebounced: debounce(
+      // debounced to allow all routes to finish emitting events
+      1,
+      () => attemptTransition()
+    ),
   }))
   .onConnected(({ routeChanged }) => {
     router.on(MATCH_ALL, routeChanged!, {});
@@ -103,13 +98,12 @@ export const SpaManager = Nucleus<
     }
     return { transitionTimeoutId: null };
   })
-  .onEvent("spa-route-will-update", (e) => {
+  .onEvent("spa-route-will-update", (element, e) => {
     e.stopPropagation();
-    const { transitioningElements, isTransitioning } =
-      e.currentTarget as HTMLSpaManagerElement;
-    if (shouldTransition(e.currentTarget, e.target as HTMLSpaRouteElement)) {
+    const { transitioningElements, isTransitioning } = element;
+    if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
       e.preventDefault();
-      transitioningElements.add(e.target as Node);
+      transitioningElements?.add(e.target as Node);
       if (!isTransitioning) {
         return { isTransitioning: true, hasRendered: true };
       }
@@ -117,7 +111,7 @@ export const SpaManager = Nucleus<
       return { hasRendered: true };
     }
   })
-  .onEvent("spa-route-error", (e) => {
+  .onEvent("spa-route-error", (_, e) => {
     e.stopPropagation();
     e.preventDefault();
     return {
@@ -125,18 +119,21 @@ export const SpaManager = Nucleus<
       emit: ["spa-manager-transition-error", { detail: e.detail }],
     };
   })
-  .onEvent("spa-route-make-update", (e) => {
-    e.stopPropagation();
-    const { transitioningElements, routeCallbacks } = e.currentTarget;
-    if (transitioningElements.has(e.target as Node)) {
-      e.preventDefault();
-      transitioningElements.delete(e.target as Node);
-      routeCallbacks!.push(e.detail);
-      return {
-        attemptTransitionDebounced: [],
-      };
+  .onEvent(
+    "spa-route-make-update",
+    (
+      { transitioningElements, routeCallbacks, attemptTransitionDebounced },
+      e
+    ) => {
+      e.stopPropagation();
+      if (transitioningElements?.has(e.target as Node)) {
+        e.preventDefault();
+        transitioningElements?.delete(e.target as Node);
+        routeCallbacks?.push(e.detail);
+        attemptTransitionDebounced?.();
+      }
     }
-  })
+  )
   .onEventDefault("spa-manager-will-transition", () => ({
     runCallbacks: [true],
   }));

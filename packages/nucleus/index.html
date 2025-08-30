@@ -38,20 +38,20 @@
   </style>
   <quark-sheet default-module="src/demo">
     .page-links-demos {
-      content: iterate(getFileNames());
-      spa-a {
-        route-href: "/" + item;
-        content: item;
-      }
+    content: iterate(getFileNames());
+    spa-a {
+    route-href: "/" + item;
+    content: item;
+    }
     }
     #dynamic-demos {
-      content: iterate(getFileEntries());
-      spa-route {
-        route-href: "/" + item[0];
-        > template {
-          content: dangerousHtml(item[1]);
-        }
-      }
+    content: iterate(getFileEntries());
+    spa-route {
+    route-href: "/" + item[0];
+    > template {
+    content: dangerousHtml(item[1]);
+    }
+    }
     }
   </quark-sheet>
   Pages:
@@ -86,7 +86,7 @@
         <script type="application/javascript">
           Nucleus({
             tag: 'custom-el',
-          }).onEventDefault("custom-el-event", (event) => {
+          }).onEventDefault("custom-el-event", (_, event) => {
             console.log('Default handler ran', event.defaultPrevented);
           }).define();
           document.querySelector('custom-el').addEventListener('custom-el-event', (event) => {
@@ -110,12 +110,7 @@
             });
             Nucleus({
               tag: 'custom-el2',
-              props: {
-                shouldReturnNone: "effector",
-                shouldReturnOne: "effector",
-                shouldReturnMany: "effector"
-              }
-            }).onConstructed(() => ({
+            }).defineEffectors(({
               shouldReturnNone: () => ({}),
               shouldReturnOne: () => ({
                 returns: "foo"
@@ -144,6 +139,95 @@
       </template>
     </div>
   </spa-manager>
+
+  <script type="application/javascript">
+    document.addEventListener("DOMContentLoaded", () => {
+      window.Nucleus({
+        tag: 'random-el',
+        props: {
+          routeHref: "string",
+          myBool: "boolean",
+          myCounter: "number",
+          aNumber: "number",
+          isActive: "boolean",
+          testPromise: "promise",
+        }
+      })
+        .defineEffectors(({
+          doTask: (el) => {
+            console.log("Task executed", el.aNumber);
+            return { aNumber: el.aNumber + 1 };
+          },
+        }))
+        .onPropSet("isActive", ({ aNumber }) => {
+          console.log("onPropSet(isActive)[0]")
+          return { aNumber: aNumber + 1 }
+        })
+        .onPropSet("myBool", ({ myCounter }, previous) => {
+          console.log("onPropSet(myBool)[0]")
+          return { myCounter: (myCounter || 0) + 1 };
+        })
+        .onPropSet("myCounter", ({ aNumber, myCounter }, previous) => {
+          console.log("onPropSet(myCounter)[0]", previous.myCounter, " -> ", myCounter)
+          return { aNumber: aNumber + 1 };
+        })
+        .onConnected(({ aNumber }) => {
+          console.log("onConnected()[0]", aNumber);
+          return {
+            testPromise: new Promise((resolve) => setTimeout(() => {
+              resolve();
+            }, 1000)),
+            aNumber: ((typeof aNumber === 'number' && !isNaN(aNumber)) ? aNumber : 0) + 1
+          };
+        })
+        .onPromiseRejected("testPromise", ({ aNumber }) => {
+          console.log("BAD! testPromise rejected");
+          return { aNumber: aNumber + 1 };
+        })
+        .onPromiseResolved("testPromise", ({ aNumber }) => {
+          console.log("BAD! testPromise resolved");
+          return { aNumber: aNumber + 1 };
+        })
+        .onPropSet("routeHref", ({ aNumber }) => {
+          console.log("onPropSet(routeHref)[0]")
+          return {
+            isActive: true,
+            emit: ["test-event"],
+            cancelPromise: ["testPromise"],
+            aNumber: aNumber + 1
+          };
+        })
+        .onPromiseCancelled("testPromise", ({ aNumber }) => {
+          console.log("onPromiseCancelled(testPromise)[0]")
+          return { aNumber: aNumber + 1 };
+        })
+        .onEvent("test-event", ({ aNumber }) => {
+          console.log("onEvent(test-event)[0]")
+          return { aNumber: aNumber + 1 };
+        })
+        .onPropChanged("routeHref", ({ aNumber }) => {
+          console.log("onPropChanged(routeHref)[0]")
+          return { aNumber: aNumber + 1 };
+        })
+        .onPropSet("routeHref", ({ doTask, aNumber }) => {
+          console.log("onPropSet(routeHref)[1]")
+          return [{
+            doTask: [],
+            myBool: true,
+            aNumber: aNumber + 1
+          }];
+        })
+        .onPropSet("routeHref", ({ aNumber, myCounter }) => {
+          console.log("onPropSet(routeHref)[2]")
+          return {
+            myCounter: (myCounter || 0) + 1,
+            aNumber: aNumber + 1
+          };
+        })
+        .define();
+    });
+  </script>
+  <random-el route-href="/abc-test"></random-el>
 </body>
 
 </html>

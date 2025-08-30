@@ -1,44 +1,61 @@
 import { CommonLogger } from "../logger";
 import { AbortControllerBase } from "./abort-controller-base";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
-export const FetchElementBase = AbortControllerBase.extend({
-  tag: "noop-tag",
-  events: {
-    load: {
-      prefixWithTag: true,
-    },
-    success: {
-      prefixWithTag: true,
-    },
-    error: {
-      prefixWithTag: true,
-    },
-    trigger: {
-      prefixWithTag: true,
-    }
-  },
-  props: {
-    fetchCacheControl: "string",
-    fetchRedirect: "string",
-    fetchCredentials: "string",
-    abortRequest: "effector",
+type FetchResponse = {
+  bodyUsed: boolean;
+  headers: [string, string][];
+  ok: boolean;
+  redirected: boolean;
+  status: number;
+  statusText: string;
+  type: ResponseType;
+  url: string;
+  body: unknown;
+};
 
-    // exposed state
-    isLoading: "boolean",
-    isSuccess: "boolean",
-    isError: "boolean",
-    data: "object",
+export const FetchElementBase = Nucleus.compose([
+  AbortControllerBase,
+  Nucleus({
+    tag: "noop-tag",
+    events: {
+      load: {
+        prefixWithTag: true,
+      },
+      success: {
+        prefixWithTag: true,
+      },
+      error: {
+        prefixWithTag: true,
+      },
+      trigger: {
+        prefixWithTag: true,
+      },
+    },
+    props: {
+      // options
+      fetchCacheControl: String,
+      fetchRedirect: String,
+      fetchCredentials: String,
 
-    // internal state
-    fetchPromise: "promise",
-    setLoadingState: "effector",
-    setCancelledState: "effector",
-    setSuccessState: "effector",
-    setErrorState: "effector",
-  },
-})
-  .onConstructed((element) => ({
-    setLoadingState: (url: string, reqInit: RequestInit = {}) => [
+      // public state
+      isLoading: Boolean,
+      isSuccess: Boolean,
+      isError: Boolean,
+      data: Object as unknown as ConstructorType<FetchResponse>,
+
+      // internal state
+      fetchPromise: Promise,
+    },
+  }),
+])
+  .defineMethods({
+    setLoadingState: (
+      // cannot destructure element into { abortController } because cancelPromise will mutate it
+      element,
+      url: string,
+      reqInit: RequestInit = {}
+    ) => [
       { cancelPromise: ["fetchPromise"] },
       {
         fetchPromise: doFetch(url, {
@@ -62,7 +79,7 @@ export const FetchElementBase = AbortControllerBase.extend({
         isError: false,
       },
     ],
-    setSuccessState: (data: any) => [
+    setSuccessState: (_, data: any) => [
       {
         fetchPromise: null,
         isLoading: false,
@@ -72,8 +89,8 @@ export const FetchElementBase = AbortControllerBase.extend({
       },
       { emit: ["success", { detail: data }] },
     ],
-    setErrorState: (data: any) => {
-      CommonLogger.error(`Element error: ${element.localName} - `, data);
+    setErrorState: ({ localName }, data: any) => {
+      CommonLogger.error(`Element error: ${localName} - `, data);
       return [
         {
           fetchPromise: null,
@@ -85,10 +102,10 @@ export const FetchElementBase = AbortControllerBase.extend({
         { emit: ["error", { detail: data }] },
       ];
     },
-  }))
+  })
   .onEventDefault(
     "load",
-    ({ detail }) =>
+    (_, { detail }) =>
       detail.length === 2 && {
         setLoadingState: [detail[0], detail[1]],
       }
@@ -96,17 +113,20 @@ export const FetchElementBase = AbortControllerBase.extend({
   .onPromiseCancelled("fetchPromise", () => ({
     setCancelledState: [],
   }))
-  .onPromiseResolved("fetchPromise", (_, { newValue }) => ({
-    setSuccessState: [newValue],
+  .onPromiseResolved("fetchPromise", (_, result) => ({
+    setSuccessState: [result.fetchPromise],
   }))
-  .onPromiseRejected("fetchPromise", (_, { newValue }) => ({
-    setErrorState: [newValue],
+  .onPromiseRejected("fetchPromise", (_, result) => ({
+    setErrorState: [result.fetchPromise],
   }))
   .onDisconnected(() => ({
     setCancelledState: [],
   }));
 
-async function doFetch(url: string, options: RequestInit) {
+async function doFetch(
+  url: string,
+  options: RequestInit
+): Promise<FetchResponse | undefined> {
   let responseData;
   try {
     const response = await fetch(url, options);

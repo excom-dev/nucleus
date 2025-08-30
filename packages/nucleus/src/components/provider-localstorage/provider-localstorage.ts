@@ -4,10 +4,12 @@ import { Nucleus } from "../../nucleus";
 export const ProviderLocalstorage = Nucleus({
   tag: "provider-localstorage",
   props: {
-    keyName: "string",
-    data: "object",
-    isSuccess: "boolean",
-    isError: "boolean",
+    // options
+    keyName: String,
+    // state
+    data: Object,
+    isSuccess: Boolean,
+    isError: Boolean,
   },
 }).onPropSet("keyName", ({ keyName }) => {
   try {

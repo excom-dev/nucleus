@@ -30,10 +30,12 @@ type SortableTypes = keyof typeof SORTER_MAP.asc;
 export const DataTable = Nucleus({
   tag: "data-table",
   props: {
-    filterValue: "string",
-    filterCasing: "boolean",
-    activeDataTh: "element",
-    dataTbody: "element",
+    // options
+    filterValue: String,
+    filterCasing: Boolean,
+    // private state
+    activeDataTh: HTMLElement,
+    dataTbody: HTMLElement,
   },
 })
   // TODO get rid of this if .onContentReady or .onContentChanged is implemented
@@ -43,23 +45,22 @@ export const DataTable = Nucleus({
     ) as TDataThElement;
     const dataTbody = element.querySelector("data-tbody") as HTMLElement;
 
-    return [
-      dataTbody && { dataTbody },
-      activeDataTh && { activeDataTh, emit: ["data-table-sort"] },
-    ];
+    return {
+      ...(dataTbody && { dataTbody }),
+      ...(activeDataTh && { activeDataTh, emit: ["data-table-sort"] }),
+    };
   })
-  .onEvent("data-th-sort", (e) => {
+  .onEvent("data-th-sort", (_, e) => {
     e.stopPropagation();
     return {
       activeDataTh: e.target as TDataThElement,
       emit: ["data-table-sort"],
     };
   })
-  .onPropChanged("activeDataTh", (_, { oldValue }) => {
-    oldValue?.removeAttribute("sort-by");
+  .onPropChanged("activeDataTh", (_, previous) => {
+    previous?.activeDataTh?.removeAttribute("sort-by");
   })
-  .onEventDefault("data-table-sort", (e) => {
-    const { activeDataTh, dataTbody } = e.target;
+  .onEventDefault("data-table-sort", ({ activeDataTh, dataTbody }) => {
     if (!activeDataTh || !dataTbody) return {};
     // Need to use attributes on TH instead of properties because elements may not
     // be connected yet when this sorting logic is run on table.onConnected()
@@ -95,31 +96,33 @@ export const DataTable = Nucleus({
       };
     }
   })
-  .onEventDefault("data-table-render", ({ target, detail }) => {
-    replaceNonTemplateChildren(target.dataTbody, detail);
+  .onEventDefault("data-table-render", ({ dataTbody }, { detail }) => {
+    replaceNonTemplateChildren(dataTbody as Element, detail);
   })
-  .onEvent("data-table-export", ({ currentTarget }) => {
+  .onEvent("data-table-export", (element) => {
     const separator = ",";
     // Select rows from table_id
-    const rows = currentTarget.querySelectorAll("data-tr");
+    const rows = element.querySelectorAll("data-tr");
     // Construct csv
-    const csv = [];
+    const csv: string[] = [];
     for (let i = 0; i < rows.length; i++) {
-      const row = [],
+      const row: string[] = [],
         cols = rows[i].querySelectorAll(
           "data-td, data-th"
         ) as NodeListOf<HTMLElement> | null;
-      for (let j = 0; j < cols.length; j++) {
-        // Clean innertext to remove multiple spaces and jumpline (break csv)
-        let data = cols[j].innerText
-          .replace(/(\r\n|\n|\r)/gm, "")
-          .replace(/(\s\s)/gm, " ");
-        // Escape double-quote with double-double-quote (see https://stackoverflow.com/questions/17808511/properly-escape-a-double-quote-in-csv)
-        data = data.replace(/"/g, '""');
-        // Push escaped string
-        row.push('"' + data + '"');
+      if (cols) {
+        for (let j = 0; j < cols.length; j++) {
+          // Clean innertext to remove multiple spaces and jumpline (break csv)
+          let data = cols[j].innerText
+            .replace(/(\r\n|\n|\r)/gm, "")
+            .replace(/(\s\s)/gm, " ");
+          // Escape double-quote with double-double-quote (see https://stackoverflow.com/questions/17808511/properly-escape-a-double-quote-in-csv)
+          data = data.replace(/"/g, '""');
+          // Push escaped string
+          row.push('"' + data + '"');
+        }
+        csv.push(row.join(separator));
       }
-      csv.push(row.join(separator));
     }
     const csv_string = csv.join("\n");
     // Download it

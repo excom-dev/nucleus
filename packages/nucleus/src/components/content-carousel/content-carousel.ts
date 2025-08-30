@@ -1,55 +1,41 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
-const CONFIG = {
+export const ContentCarousel = Nucleus({
   tag: "content-carousel",
   props: {
-    autoPlay: "number",
-    autoPlayStopped: "boolean",
-    lastMove: "string",
-    slideAnimation: "string",
-    activeSlide: "element",
-    intervalCallback: "effector",
-    autoPlayInterval: {
-      type: "number",
-      attr: false,
-    },
+    // options
+    autoPlay: Number,
+    slideAnimation: String,
+    // public state
+    lastMove: String,
+    autoPlayStopped: Boolean,
+    // private state
+    autoPlayIntervalId: Object as unknown as ConstructorType<
+      ReturnType<typeof setInterval>
+    >,
   },
-} as const;
-
-export const ContentCarousel = Nucleus<
-  {
-    activeSlide: HTMLContentCarouselSlideElement | null;
-  },
-  typeof CONFIG
->(CONFIG)
-  .onConstructed(() => ({
+})
+  .defineMethods({
     intervalCallback: () => ({
       emit: ["content-carousel-next-auto"],
     }),
-  }))
-  .onConnected((element) => {
-    // default to first slide if no slides are active
-    // this is a total hack. not recommended. need to create a native solution, like in prop config
-    // or a lifecycle handler
-    Object.defineProperty(element, "activeSlide", {
-      get: () =>
-        (element.querySelector("content-carousel-slide[is-active]") ||
-          element.querySelector(
-            "content-carousel-slide"
-          )) as HTMLContentCarouselSlideElement,
-    });
+    getActiveSlide: (element) => ({
+      returns:
+        element.querySelector("content-carousel-slide[is-active]") ||
+        element.querySelector("content-carousel-slide"),
+    }),
   })
   .onPropChanged(
     "autoPlay",
     (
-      { autoPlay, autoPlayInterval, intervalCallback, autoPlayStopped },
-      { oldValue }
+      { autoPlay, autoPlayIntervalId, intervalCallback, autoPlayStopped },
+      previous
     ) => {
-      if (oldValue && autoPlayInterval) {
-        clearInterval(autoPlayInterval);
+      if (previous.autoPlay && autoPlayIntervalId) {
+        clearInterval(autoPlayIntervalId);
       }
       return {
-        autoPlayInterval:
+        autoPlayIntervalId:
           autoPlay && !autoPlayStopped
             ? setInterval(intervalCallback, autoPlay * 1000)
             : null,
@@ -62,48 +48,37 @@ export const ContentCarousel = Nucleus<
         autoPlayStopped: true,
       }
   )
-  .onPropSet("autoPlayStopped", ({ autoPlayInterval }) => {
-    if (autoPlayInterval || autoPlayInterval === 0) {
-      clearInterval(autoPlayInterval as number);
+  .onPropSet("autoPlayStopped", ({ autoPlayIntervalId }) => {
+    if (autoPlayIntervalId || autoPlayIntervalId === 0) {
+      clearInterval(autoPlayIntervalId);
       return {
-        autoPlayInterval: null,
+        autoPlayIntervalId: null,
       };
     }
   })
-  .onEvent(
-    [
-      "content-carousel-back",
-      "content-carousel-next",
-      "content-carousel-next-auto",
-    ],
-    (e) => {
-      e.stopPropagation();
-      const isClick = e.type !== "content-carousel-next-auto";
-      const isBack = e.type === "content-carousel-back";
-      const currentSlide = e.currentTarget?.activeSlide;
-      const nextSlide = findSlide(
-        currentSlide as HTMLContentCarouselSlideElement,
-        isBack
-      );
-      nextSlide?.setAttribute?.("is-active", "");
-      currentSlide?.removeAttribute("is-active");
-      return [
-        {
-          lastMove: isBack ? "back" : "forward",
-          // manual navigation of carousel stops auto-play
-          ...(isClick && e.currentTarget.autoPlay
-            ? { autoPlayStopped: true }
-            : {}),
-        },
-        {
-          emit: [
-            "content-carousel-slide-changed",
-            { detail: { activeSlide: nextSlide, previousSlide: currentSlide } },
-          ],
-        },
-      ];
-    }
-  );
+  .onEvent("content-carousel-back", handleCarouselMove)
+  .onEvent("content-carousel-next", handleCarouselMove)
+  .onEvent("content-carousel-next-auto", handleCarouselMove);
+
+function handleCarouselMove({ getActiveSlide, autoPlay }, e) {
+  e.stopPropagation();
+  const isClick = e.type !== "content-carousel-next-auto";
+  const isBack = e.type === "content-carousel-back";
+  const activeSlide =
+    getActiveSlide() as HTMLContentCarouselSlideElement | null;
+  const nextSlide = findSlide(activeSlide, isBack);
+  nextSlide?.setAttribute?.("is-active", "");
+  activeSlide?.removeAttribute("is-active");
+  return {
+    lastMove: isBack ? "back" : "forward",
+    // manual navigation of carousel stops auto-play
+    ...(isClick && autoPlay ? { autoPlayStopped: true } : {}),
+    emit: [
+      "content-carousel-slide-changed",
+      { detail: { activeSlide: nextSlide, previousSlide: activeSlide } },
+    ] as any,
+  };
+}
 
 function findSlide(
   currentSlide: HTMLContentCarouselSlideElement | null,

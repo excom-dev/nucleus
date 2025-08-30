@@ -1,49 +1,78 @@
-type Fn = (args: any[]) => any;
+type Fn = (...args: any[]) => any;
 export type DependencyName = string;
 export type DependencyValue = any;
-export type Effect = readonly [readonly DependencyName[], Fn];
-export type EffectEntries = readonly Effect[];
+export type BatchHandler = readonly [
+  readonly DependencyName[],
+  Fn,
+  ExecHandlerFn?
+];
+export type BatchHandlers = BatchHandler[];
+export type Notifs = Record<DependencyName, DependencyValue>;
+export type ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
+export type ClearNotifsFn = (notifs: Notifs) => Notifs;
+
+function defaultExecHandler([_, fn], notifs) {
+  fn.call(this, notifs);
+}
 
 export class BatchManager {
   isLocked: boolean = false;
-  effects: EffectEntries = [];
-  queuedEffects: EffectEntries = [];
-  notifs: Record<DependencyName, DependencyValue> = {};
+  handlers: BatchHandlers = [];
+  queuedHandlers: BatchHandlers = [];
+  notifs: Notifs = {};
+  execHandlerCtx?: any;
+  execHandler: ExecHandlerFn;
+  clearNotifs: ClearNotifsFn;
 
-  constructor(effects: EffectEntries = []) {
-    this.effects = effects;
+  constructor({
+    handlers = [],
+    execHandler,
+    execHandlerCtx,
+    clearNotifs,
+  }: {
+    handlers: BatchHandlers;
+    execHandlerCtx?: any;
+    execHandler?: ExecHandlerFn;
+    clearNotifs?: ClearNotifsFn;
+  }) {
+    this.handlers = handlers;
     this.notifs = {};
+    this.execHandlerCtx = execHandlerCtx;
+    this.execHandler = execHandler || defaultExecHandler;
+    this.clearNotifs = clearNotifs || ((_) => ({}));
   }
   lock() {
     this.isLocked = true;
   }
   unlock() {
-    if (this.isLocked) {
-      this.isLocked = false;
-      this.flushEffects();
-    }
+    this.isLocked = false;
+    this.flushHandlers();
   }
   notify(dependencyName: DependencyName, dependencyValue: DependencyValue) {
     this.notifs[dependencyName] = dependencyValue;
-    this.effects.forEach((effect) => {
+    this.handlers.forEach((handler) => {
       if (
-        effect[0].includes(dependencyName) &&
-        !this.queuedEffects.includes(effect)
+        handler[0].includes(dependencyName) &&
+        !this.queuedHandlers.includes(handler)
       ) {
-        this.queuedEffects.push(effect);
+        this.queuedHandlers.push(handler);
       }
     });
     if (!this.isLocked) {
-      this.flushEffects();
+      this.flushHandlers();
     }
   }
-  flushEffects() {
-    while (this.queuedEffects.length > 0 && !this.isLocked) {
-      const [dependencyNames, fn] = this.queuedEffects.shift();
-      fn(dependencyNames.map((name) => this.notifs[name]));
+  flushHandlers() {
+    while (this.queuedHandlers.length > 0 && !this.isLocked) {
+      // @ts-ignore
+      const handler = this.queuedHandlers.shift();
+      if (handler) {
+        const execHandler = handler[2] || this.execHandler;
+        execHandler.call(this.execHandlerCtx, handler, this.notifs);
+      }
     }
-    if (this.queuedEffects.length === 0) {
-      this.notifs = {};
+    if (this.queuedHandlers.length === 0) {
+      this.notifs = this.clearNotifs(this.notifs);
     }
   }
 }

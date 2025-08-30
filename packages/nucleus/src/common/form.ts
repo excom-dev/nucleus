@@ -1,4 +1,5 @@
 import * as pathval from "pathval";
+import { isNumber } from "./utils";
 
 export function parseFormInputValue(
   root,
@@ -48,7 +49,7 @@ export function formToJson(form) {
   const arrayPaths = {};
   formEntries.forEach(([key, value]) => {
     if (key.includes("[]")) {
-      if (!isNaN(arrayPaths[key])) {
+      if (isNumber(arrayPaths[key])) {
         arrayPaths[key] += 1;
       } else {
         arrayPaths[key] = 0;

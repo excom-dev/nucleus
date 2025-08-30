@@ -1,11 +1,15 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
-let promise;
+type GeoResult =
+  | GeolocationPosition
+  | { coords: { longitude: number; latitude: number } };
+
+let promise: Promise<GeoResult>;
 
 function makeRequest({
   refresh,
   mockCoords,
-}: { refresh?: boolean; mockCoords?: string[] } = {}) {
+}: { refresh?: boolean; mockCoords?: string[] | null } = {}): Promise<GeoResult> {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {
@@ -45,13 +49,16 @@ function makeRequest({
 export const ProviderGeolocation = Nucleus({
   tag: "provider-geolocation",
   props: {
-    isPaused: "boolean",
-    geoPromise: "object",
-    data: "object",
-    isRequesting: "boolean",
-    isSuccess: "boolean",
-    isError: "boolean",
-    mockCoords: "tokens",
+    // options
+    isPaused: Boolean,
+    mockCoords: DOMTokenList,
+    // state
+    isRequesting: Boolean,
+    isSuccess: Boolean,
+    isError: Boolean,
+    data: Object as unknown as ConstructorType<GeoResult>,
+    // private
+    geoPromise: Promise as ConstructorType<Promise<GeoResult>>,
   },
 })
   .onConnected(({ isPaused, mockCoords }) => {
@@ -66,42 +73,40 @@ export const ProviderGeolocation = Nucleus({
     geoPromise: makeRequest({ mockCoords }),
     isRequesting: true,
   }))
-  .onEvent("provider-geolocation-request", ({ currentTarget }) => ({
+  .onEvent("provider-geolocation-request", ({ mockCoords }) => ({
     geoPromise: makeRequest({
       refresh: true,
-      mockCoords: currentTarget.mockCoords,
+      mockCoords,
     }),
     isRequesting: true,
   }))
-  .onPropSet("geoPromise", async ({ geoPromise }) => {
-    try {
-      const geoData = await geoPromise;
-      return {
-        emit: [
-          "provider-geolocation-success",
-          {
-            detail: geoData,
-          },
-        ],
-      };
-    } catch (error) {
-      return {
-        emit: [
-          "provider-geolocation-error",
-          {
-            detail: error,
-          },
-        ],
-      };
-    }
+  .onPromiseResolved("geoPromise", (_, result) => {
+    return {
+      emit: [
+        "provider-geolocation-success",
+        {
+          detail: result.geoPromise,
+        },
+      ],
+    };
   })
-  .onEventDefault("provider-geolocation-success", ({ detail }) => ({
+  .onPromiseRejected("geoPromise", (_, result) => {
+    return {
+      emit: [
+        "provider-geolocation-error",
+        {
+          detail: result.geoPromise,
+        },
+      ],
+    };
+  })
+  .onEventDefault("provider-geolocation-success", (_, { detail }) => ({
     data: detail,
     isRequesting: false,
     isSuccess: true,
     isError: false,
   }))
-  .onEventDefault("provider-geolocation-error", ({ detail }) => ({
+  .onEventDefault("provider-geolocation-error", (_, { detail }) => ({
     data: detail,
     isRequesting: false,
     isSuccess: false,

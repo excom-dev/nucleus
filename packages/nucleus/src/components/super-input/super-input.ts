@@ -13,55 +13,49 @@ const formatValue = (
   value: string,
   selection: number,
   textFormat: string,
-  parseFormat?: string
+  parseFormat?: string | null
 ) => {
   const parser = templateParser(parseFormat ?? textFormat, parseDigit);
   const formatter = templateFormatter(textFormat);
   return formatInput(parseInput(value, -1, parser).value, selection, formatter)
     .text;
 };
-const CONFIG = {
+
+export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
-    hasValue: "boolean",
-    currentValue: "string",
-    reflectsValue: "boolean",
+    // options
+    reflectsValue: Boolean,
     // e.g. xx-xx-xxxx or xx/xx/xxxx
-    textFormat: "string",
-    invalidMessage: "string",
-    inputElement: "element",
-
-    setCurrentValue: "effector",
-    handleBeforeInput: "effector",
-    handleInvalid: "effector",
-    handleValid: "effector",
+    textFormat: String,
+    invalidMessage: String,
+    // state
+    hasValue: Boolean,
+    currentValue: String,
+    // TODO htmlinputelement breaks typing
+    inputElement: Object,
   },
-} as const;
-
-export const SuperInput = Nucleus<
-  { inputElement: HTMLInputElement },
-  typeof CONFIG
->(CONFIG)
-  .onConstructed((element) => ({
-    setCurrentValue: ({ target }) => ({
+})
+  .defineMethods({
+    setCurrentValue: (_, { target }) => ({
       currentValue: target.value,
     }),
-    handleBeforeInput: (e: InputEvent) => {
+    handleBeforeInput: ({ textFormat }, e: InputEvent) => {
       const target = e.target as HTMLInputElement;
       const val = target.value + (e.data || "");
-      if (element.textFormat && val && val.length > target.value.length) {
+      if (textFormat && val && val.length > target.value.length) {
         e.preventDefault();
         return {
           inputElement: {
-            value: formatValue(val, e.selectionEnd, element.textFormat),
+            value: formatValue(val, e.selectionEnd, textFormat),
           },
         };
       }
     },
-    handleInvalid: () =>
-      element.invalidMessage && {
+    handleInvalid: ({ invalidMessage }) =>
+      invalidMessage && {
         inputElement: {
-          setCustomValidity: [element.invalidMessage],
+          setCustomValidity: [invalidMessage],
         },
       },
     handleValid: () => ({
@@ -69,11 +63,11 @@ export const SuperInput = Nucleus<
         setCustomValidity: [""],
       },
     }),
-  }))
+  })
   .onConnected((el) => ({
     inputElement: el.querySelector("input"),
   }))
-  .onEvent("keyup", (e) => {
+  .onEvent("keyup", (_, e) => {
     return {
       hasValue: !!(e.target as HTMLInputElement)?.value,
     };
@@ -81,10 +75,15 @@ export const SuperInput = Nucleus<
   // in the uncommon scenario where an input needs to be reformatted programatically
   .onPropChanged(
     "textFormat",
-    ({ inputElement, textFormat }, { oldValue }) =>
+    ({ inputElement, textFormat }, previous) =>
       inputElement?.value && {
         inputElement: {
-          value: formatValue(inputElement.value, -1, textFormat || "", oldValue),
+          value: formatValue(
+            inputElement.value,
+            -1,
+            textFormat || "",
+            previous?.textFormat
+          ),
         },
       }
   )
@@ -115,27 +114,25 @@ export const SuperInput = Nucleus<
         },
       }
   )
-  .onEvent("super-input-increment", (e) => {
-    const input = e.currentTarget.inputElement;
+  .onEvent("super-input-increment", ({ inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!input && {
+      !!inputElement && {
         inputElement: {
           value: (
-            Number(input.value || 0) + Number(input.step || 1)
+            Number(inputElement.value || 0) + Number(inputElement.step || 1)
           ).toString(),
         },
       }
     );
   })
-  .onEvent("super-input-decrement", (e) => {
-    const input = e.currentTarget.inputElement;
+  .onEvent("super-input-decrement", ({ inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!input && {
+      !!inputElement && {
         inputElement: {
           value: (
-            Number(input.value || 0) - Number(input.step || 1)
+            Number(inputElement.value || 0) - Number(inputElement.step || 1)
           ).toString(),
         },
       }

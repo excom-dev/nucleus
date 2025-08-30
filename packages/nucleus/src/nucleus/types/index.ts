@@ -1,3 +1,3 @@
 export * from "./element.types";
-export * from "./state.types";
+export * from "./effect.types";
 export * from "./shared.types";

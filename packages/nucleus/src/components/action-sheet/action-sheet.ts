@@ -1,24 +1,26 @@
-import { Nucleus } from "../../nucleus";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
 export const ActionSheet = Nucleus({
   tag: "action-sheet",
   props: {
-    isOpen: "number",
-    disappearAfter: "number",
-    timeoutId: "number",
-    timeoutCallback: "effector",
-    singletonName: "string",
-    singletonCallback: "effector",
+    // options
+    disappearAfter: Number,
+    singletonName: String,
+    // hybrid
+    isOpen: Number,
+    // private state
+    timeoutId: Object as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
   },
 })
-  .onConstructed((element) => ({
+  .defineMethods({
     timeoutCallback: () => ({
       isOpen: null,
     }),
-    singletonCallback: ({ detail }) => {
+    singletonCallback: (element, { detail }: CustomEvent<typeof element>) => {
       if (
         element !== detail &&
         element.singletonName &&
+        detail?.singletonName &&
         element.singletonName === detail.singletonName
       ) {
         return {
@@ -26,35 +28,36 @@ export const ActionSheet = Nucleus({
         };
       }
     },
-  }))
-  .onEvent("action-sheet-open", (e) => {
+  })
+  .onEvent("action-sheet-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: 0,
       ...(e.detail || {}),
     };
   })
-  .onEvent("action-sheet-close", (e) => {
+  .onEvent("action-sheet-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: null,
       ...(e.detail || {}),
     };
   })
-  .onEvent("action-sheet-toggle", (e) => {
+  .onEvent("action-sheet-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: typeof e.currentTarget.isOpen === "number" ? null : 0,
+      isOpen: typeof isOpen === "number" ? null : 0,
       ...(e.detail || {}),
     };
   })
-  .onPropSet("isOpen", ({ disappearAfter, timeoutCallback }) => {
-    if (disappearAfter) {
+  .onPropSet("isOpen", ({ disappearAfter, timeoutId, timeoutCallback }) => {
+    // !timeoutId necessary since isOpen was changed to a number...
+    if (disappearAfter && !timeoutId) {
       return {
         timeoutId: setTimeout(
           timeoutCallback,
           disappearAfter * 1000
-        ) as unknown as number,
+        ),
       };
     }
   })

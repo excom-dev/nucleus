@@ -32,12 +32,12 @@ describe("service-worker", () => {
   });
   it("instatiates the right booleans when connected", async () => {
     const sw = document.createElement("service-worker");
-    expect(sw.didOnConnected).to.be.false;
+    expect(sw.isMounted).to.be.false;
     expect(sw.isSupported).to.be.false;
     expect(sw.isReady).to.be.false;
     document.body.appendChild(sw);
     await wait();
-    expect(sw.didOnConnected).to.be.true;
+    expect(sw.isMounted).to.be.true;
     expect(sw.isSupported).to.be.true;
     expect(sw.isReady).to.be.true;
   });
@@ -52,6 +52,18 @@ describe("service-worker", () => {
     const event = new MessageEvent("message", { data: "hello" });
     navigator.serviceWorker.dispatchEvent(event);
     expect(message).to.equal("hello");
+  });
+
+  it("relays configured events from service worker", async () => {
+    document.body.innerHTML = `<service-worker relay-events="controllerchange"></service-worker>`;
+    const sw = document.querySelector("service-worker");
+    let message = "";
+    sw.addEventListener("message", (e: CustomEvent) => {
+      message = e.detail;
+    });
+    const event = new MessageEvent("testevent", { data: "hello" });
+    navigator.serviceWorker.dispatchEvent(event);
+    expect(message).to.equal("");
   });
 
   it("removes relayed events when relay-events is removed", async () => {

@@ -80,12 +80,14 @@ const fetchData = async (queryName: string, variables: Record<string, any>) => {
 export const ProviderGql = Nucleus({
   tag: "provider-gql",
   props: {
-    query: "string",
-    ready: "boolean",
-    success: "boolean",
-    loading: "boolean",
-    error: "string",
-    response: "array",
+    // options
+    query: String,
+    ready: Boolean,
+    // state
+    response: Array,
+    success: Boolean,
+    loading: Boolean,
+    error: String,
   },
 })
   .onPropSet("ready", () => ({

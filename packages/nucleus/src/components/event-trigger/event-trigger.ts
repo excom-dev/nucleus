@@ -3,10 +3,12 @@ import {
   selectRef2,
   dashToCamel,
   attributesToEntries,
-  setAttrFromValue,
+  Converter,
+  setAttr,
 } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { formToJson } from "../../common/form";
+import { Nucleus } from "../../nucleus";
 
 const attrFormatters = {
   event: (attr: Attr): [string, string] => [
@@ -19,23 +21,27 @@ const attrFormatters = {
   ],
 };
 
-export const EventTrigger = ListenerElementBase.extend({
-  tag: "event-trigger",
-  props: {
-    // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
-    // otherwise, the event will emit from self
-    targetRef: "string",
-    formRef: "string",
-    mutateTarget: "boolean",
-    triggerEmits: "tokens",
-    notBubbles: "boolean",
-    notCancelable: "boolean",
-    notComposed: "boolean",
-    selectorScope: "string",
-  },
-})
-  .onConstructed((element) => ({
-    actionHandler: () => {
+export const EventTrigger = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "event-trigger",
+    props: {
+      // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
+      // otherwise, the event will emit from self
+      // options
+      targetRef: String,
+      formRef: String,
+      mutateTarget: Boolean,
+      triggerEmits: DOMTokenList,
+      notBubbles: Boolean,
+      notCancelable: Boolean,
+      notComposed: Boolean,
+      selectorScope: String,
+    },
+  }),
+])
+  .defineMethods({
+    actionHandler: (element) => {
       const target = (
         element.targetRef
           ? selectRef2(
@@ -62,12 +68,17 @@ export const EventTrigger = ListenerElementBase.extend({
             attrFormatters.mutate
           ),
         ].forEach(([key, value]) => {
-          setAttrFromValue(target, key, value, typeof value);
+          setAttr(
+            target,
+            key,
+            Converter.type(typeof value)?.prop.convert(value) ?? value
+          );
         });
       } else if (element.triggerEmits?.length) {
-        const { detail, ...otherFormData } = element.formRef
-          ? formToJson(element.querySelector(element.formRef))
-          : {};
+        const { detail, ...otherFormData }: Record<string, unknown> =
+          element.formRef
+            ? formToJson(element.querySelector(element.formRef))
+            : {};
         const detailObj = {
           ...(detail || {}),
           ...attributesToObject(
@@ -95,10 +106,10 @@ export const EventTrigger = ListenerElementBase.extend({
         });
       }
     },
-  }))
+  })
   .onConnected(
     ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
-      !triggerOn.length &&
+      !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
