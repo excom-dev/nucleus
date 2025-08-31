@@ -42,6 +42,7 @@ export default class NucleusInternal {
   props: Obj = {};
   queueManager = new QueueManager();
   batchManager: BatchManager;
+  execDisconnect?: null | (() => void);
   debug?: {
     effects: {
       getTrace: () => string;
@@ -254,40 +255,60 @@ export default class NucleusInternal {
   }
   connectedCallback() {
     // If reconnecting
-    if (this.element.wasMounted) {
-      this.reconnectListeners();
-    } else {
-      this.setConfiguredRenderRoot();
-      this.linkBatching();
-      this.connectListeners();
-    }
-    this.batch(() => {
-      this.element.isMounted = true;
-      if (!this.element.wasMounted) {
-        this.batchManager.notify("message:first-mount", null);
+    const execConnect = () => {
+      if (this.element.wasMounted) {
+        this.reconnectListeners();
+      } else {
+        this.setConfiguredRenderRoot();
+        this.linkBatching();
+        this.connectListeners();
       }
-    });
+      this.batch(() => {
+        this.element.isMounted = true;
+        if (!this.element.wasMounted) {
+          this.batchManager.notify("message:first-mount", null);
+        }
+      });
+    };
+    if (!this.execDisconnect) {
+      // when fresh connection or element was disconnected for a while
+      execConnect();
+    } else {
+      // when reconnecting synchronously (aka moving, `isMoving`)
+      this.element.isMoving = true;
+      // prevent microtask disconnect
+      this.execDisconnect();
+      execConnect();
+      this.element.isMoving = false;
+    }
   }
   connectedMoveCallback() {
     // - This method is not supported in all browsers.
-    // Additionally, without calling `moveBefore()`, it can be simulated by manually by
-    // setting `isMoving=true`, then moving the element, then setting `isMoving=false`.
     // - Probably shouldn't batch these below. Need to run all isMounted=false before all isMounted=true
-    this.element.isMoving = true;
     this.disconnectedCallback();
     this.connectedCallback();
-    this.element.isMoving = false;
   }
   adoptedCallback() {
     this.element.isAdopted = true;
   }
   disconnectedCallback() {
-    this.batch(() => {
-      this.element.isAdopted = false;
-      this.element.wasMounted = true;
-      this.element.isMounted = false;
+    const _execDisconnect = () => {
+      this.batch(() => {
+        this.element.isAdopted = false;
+        this.element.wasMounted = true;
+        this.element.isMounted = false;
+      });
+      this.disconnectListeners();
+    };
+    this.execDisconnect = () => {
+      _execDisconnect();
+      // reset execDisconnect to prevent double execution
+      this.execDisconnect = null;
+    };
+    // if connectedCallback runs sync (before microtask), it will be considered a "move" - onDisconnected() and onConnected() will still be called but with isMoving=true
+    queueMicrotask(() => {
+      this.execDisconnect?.();
     });
-    this.disconnectListeners();
   }
   attributeChangedCallback(
     name: string,

@@ -51,8 +51,6 @@ export const replaceNonTemplateChildren = (
   let didChangeChildren = false;
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
-      // @ts-ignore
-      const isNucleusElement = !!element?._n_?.internalConstructor;
       // have to call getChildren every iteration since children are being mutated in each iteration
       const { otherChildren } = getChildren(element);
       const oldChild = otherChildren[index];
@@ -64,11 +62,9 @@ export const replaceNonTemplateChildren = (
           ) {
             // if new child is already a sibling of old child, swap it in (placeholder div required to temporarily preserve integrity of childlist)
             // @ts-ignore performance hack - if el is nucleus element, give element a chance to optimize the move
-            if (isNucleusElement) newChild.isMoving = true;
             newChild.replaceWith(document.createElement("div"));
             oldChild.replaceWith(newChild);
             // @ts-ignore
-            if (isNucleusElement) newChild.isMoving = false;
             didChangeChildren = true;
           } else {
             // otherwise, replace old child with new child

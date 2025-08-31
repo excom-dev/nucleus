@@ -128,22 +128,27 @@ const markerOpts = (element: PartialProps): MarkerOptions => {
   });
 };
 
-MapboxViewMarker.onConnected(() => ({
-  setMapElement: [],
-}))
+MapboxViewMarker.onConnected(
+  ({ isMoving }) =>
+    !isMoving && {
+      setMapElement: [],
+    }
+)
   .onPropSet("mapRef", () => ({
     setMapElement: [],
   }))
-  .onDisconnected(({ markerInstance }) => {
-    if (markerInstance) {
-      markerInstance.remove();
+  .onDisconnected(({ markerInstance, isMoving }) => {
+    if (!isMoving) {
+      if (markerInstance) {
+        markerInstance.remove();
+      }
+      return {
+        mapElement: null,
+        mapInstance: null,
+        markerInstance: null,
+        markerElement: null,
+      };
     }
-    return {
-      mapElement: null,
-      mapInstance: null,
-      markerInstance: null,
-      markerElement: null,
-    };
   })
   .onPropChanged(
     ["pinCoords", "markerInstance"],
