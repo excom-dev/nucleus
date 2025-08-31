@@ -23,7 +23,8 @@ export const ServiceWorker = Nucleus({
       isReady: true,
     }),
   })
-  .onConnected(({ readyCallback }) => {
+  .onConnected(({ readyCallback, isMoving }) => {
+    if (isMoving) return;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.ready.then(readyCallback);
       return {
@@ -61,7 +62,8 @@ export const ServiceWorker = Nucleus({
     }
   )
   // TODO re-listen to events if element is disconnected then reconnected
-  .onDisconnected(({ messageCallback }) => {
+  .onDisconnected(({ messageCallback, isMoving }) => {
+    if (isMoving) return;
     // cleans up event listeners
     if (navigator.serviceWorker) {
       SW_EVENTS.forEach((eventName) =>

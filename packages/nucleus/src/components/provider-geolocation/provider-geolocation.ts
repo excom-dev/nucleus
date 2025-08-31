@@ -9,7 +9,10 @@ let promise: Promise<GeoResult>;
 function makeRequest({
   refresh,
   mockCoords,
-}: { refresh?: boolean; mockCoords?: string[] | null } = {}): Promise<GeoResult> {
+}: {
+  refresh?: boolean;
+  mockCoords?: string[] | null;
+} = {}): Promise<GeoResult> {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
       try {
@@ -23,7 +26,15 @@ function makeRequest({
         } else {
           navigator.geolocation.getCurrentPosition((location) => {
             // Flatten the coordinates object
-            const { latitude, longitude, altitude, accuracy, altitudeAccuracy, heading, speed } = location.coords;
+            const {
+              latitude,
+              longitude,
+              altitude,
+              accuracy,
+              altitudeAccuracy,
+              heading,
+              speed,
+            } = location.coords;
             resolve({
               coords: {
                 latitude,
@@ -33,8 +44,8 @@ function makeRequest({
                 altitudeAccuracy,
                 heading,
                 speed,
-                timestamp: location.timestamp
-              }
+                timestamp: location.timestamp,
+              },
             });
           });
         }
@@ -61,8 +72,8 @@ export const ProviderGeolocation = Nucleus({
     geoPromise: Promise as ConstructorType<Promise<GeoResult>>,
   },
 })
-  .onConnected(({ isPaused, mockCoords }) => {
-    if (!isPaused) {
+  .onConnected(({ isPaused, mockCoords, isMoving }) => {
+    if (!isPaused && !isMoving) {
       return {
         geoPromise: makeRequest({ mockCoords }),
         isRequesting: true,

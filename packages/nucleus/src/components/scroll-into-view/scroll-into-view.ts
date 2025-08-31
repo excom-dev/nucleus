@@ -41,7 +41,8 @@ export const ScrollIntoView = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle }) =>
+    ({ triggerOn, triggerOnLifecycle, isMoving }) =>
+      !isMoving &&
       !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         handleEvent: ["connected"],

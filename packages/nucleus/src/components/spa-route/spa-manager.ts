@@ -79,10 +79,12 @@ export const SpaManager = Nucleus({
       () => attemptTransition()
     ),
   }))
-  .onConnected(({ routeChanged }) => {
+  .onConnected(({ routeChanged, isMoving }) => {
+    if (isMoving) return;
     router.on(MATCH_ALL, routeChanged!, {});
   })
-  .onDisconnected(({ routeChanged }) => {
+  .onDisconnected(({ routeChanged, isMoving }) => {
+    if (isMoving) return;
     router.off(MATCH_ALL, routeChanged!);
   })
   .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({

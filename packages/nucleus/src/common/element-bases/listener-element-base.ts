@@ -58,7 +58,8 @@ export const ListenerElementBase = Nucleus({
     },
   })
   .onConnected(
-    ({ triggerOnLifecycle }) =>
+    ({ triggerOnLifecycle, isMoving }) =>
+      !isMoving &&
       triggerOnLifecycle?.includes("connected") && {
         handleEvent: ["connected"],
       }
@@ -70,7 +71,8 @@ export const ListenerElementBase = Nucleus({
       }
   )
   .onDisconnected(
-    ({ triggerOnLifecycle }) =>
+    ({ triggerOnLifecycle, isMoving }) =>
+      !isMoving &&
       // dispatching when element is not connected seems... not very useful?
       triggerOnLifecycle?.includes("disconnected") && {
         handleEvent: ["disconnected"],

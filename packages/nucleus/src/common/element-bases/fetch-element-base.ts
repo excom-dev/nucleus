@@ -51,24 +51,19 @@ export const FetchElementBase = Nucleus.compose([
 ])
   .defineMethods({
     setLoadingState: (
-      // cannot destructure element into { abortController } because cancelPromise will mutate it
-      element,
+      { abortController },
       url: string,
       reqInit: RequestInit = {}
-    ) => [
-      { cancelPromise: ["fetchPromise"] },
-      {
-        // TODO this is broken (old abortController). TBD architectural remedy.
-        fetchPromise: doFetch(url, {
-          signal: element.abortController.signal,
-          ...reqInit,
-          ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
-        }),
-        isLoading: true,
-        isSuccess: false,
-        isError: false,
-      },
-    ],
+    ) => ({
+      fetchPromise: doFetch(url, {
+        signal: abortController.signal,
+        ...reqInit,
+        ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
+      }),
+      isLoading: true,
+      isSuccess: false,
+      isError: false,
+    }),
     setCancelledState: () => [
       {
         doAbort: [],
@@ -107,9 +102,13 @@ export const FetchElementBase = Nucleus.compose([
   .onEventDefault(
     "load",
     (_, { detail }) =>
-      detail.length === 2 && {
-        setLoadingState: [detail[0], detail[1]],
-      }
+      detail.length === 2 && [
+        { cancelPromise: ["fetchPromise"] },
+        {
+          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy.
+          setLoadingState: [detail[0], detail[1]],
+        },
+      ]
   )
   .onPromiseCancelled("fetchPromise", () => ({
     setCancelledState: [],

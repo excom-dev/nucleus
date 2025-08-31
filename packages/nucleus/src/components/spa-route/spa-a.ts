@@ -45,12 +45,14 @@ export const SpaA = Nucleus.compose([
       };
     },
   })
-  .onConnected(({ routeHref, routeChanged, matchNested }) => {
+  .onConnected(({ routeHref, routeChanged, matchNested, isMoving }) => {
+    if (isMoving) return;
     if (routeHref) {
       router.on(routeHref, routeChanged, { matchNested });
     }
   })
-  .onDisconnected(({ routeHref, routeChanged }) => {
+  .onDisconnected(({ routeHref, routeChanged, isMoving }) => {
+    if (isMoving) return;
     if (routeHref) {
       router.off(routeHref, routeChanged);
     }
@@ -69,7 +71,8 @@ export const SpaA = Nucleus.compose([
     }
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
+    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+      !isMoving &&
       !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],

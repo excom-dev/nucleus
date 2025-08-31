@@ -25,6 +25,7 @@ export class QuarkInternal {
     item?: any;
     index?: any;
     hash?: any;
+    key?: any;
   } = {};
   instances: {
     [hash: string]: {
@@ -60,6 +61,12 @@ export class QuarkInternal {
   }
   setLoopHash(value) {
     this.loop.hash = value;
+  }
+  getLoopKey() {
+    return this.loop.key;
+  }
+  setLoopKey(value) {
+    this.loop.key = value;
   }
   /*
     Certain properties need to be scoped to the quark instance, such as

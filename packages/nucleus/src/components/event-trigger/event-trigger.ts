@@ -108,7 +108,8 @@ export const EventTrigger = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
+    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+      !isMoving &&
       !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],

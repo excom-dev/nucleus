@@ -203,6 +203,7 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 };
 
 MapboxView.onConnected((el) => {
+  if (el.isMoving) return;
   const style = createElement("style", { textContent: css });
   const div = createElement("div", { style: "height: 100%; width: 100%;" });
 
@@ -712,7 +713,8 @@ MapboxView.onConnected((el) => {
       });
     }
   })
-  .onDisconnected(({ mapInstance, shadowRoot }) => {
+  .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
+    if (isMoving) return;
     if (shadowRoot) {
       shadowRoot.innerHTML = "";
     }
