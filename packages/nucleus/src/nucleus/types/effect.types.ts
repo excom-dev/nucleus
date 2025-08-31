@@ -4,48 +4,32 @@ import type { IgnoredEffectorResult } from "../constants";
 
 type _CommonElementListenerSignatures = {
   [Key in keyof TCommonElementListeners]?:
-    | IgnoredEffectorResult
-    | Parameters<TCommonElementListeners[Key]>;
+    | Parameters<TCommonElementListeners[Key]>
+    | IgnoredEffectorResult;
 };
 export interface CommonElementListenerSignatures
   extends _CommonElementListenerSignatures {}
 
 type _CommonElementOtherSignatures = {
   [Key in keyof TCommonElementOther]?:
-    | IgnoredEffectorResult
-    | Parameters<TCommonElementOther[Key]>;
+    | Parameters<TCommonElementOther[Key]>
+    | IgnoredEffectorResult;
 };
 interface CommonElementOtherSignatures extends _CommonElementOtherSignatures {}
-
-// TODO would be nice to figure out how this can be an interface too, for simpler type debugging
-type FnSignatures<El> = {
-  [Key in keyof El as El[Key] extends AnyFunction
-    ? Key
-    : never]: El[Key] extends AnyFunction
-    ? IgnoredEffectorResult | Parameters<El[Key]>
-    : never;
-};
 
 interface MetaProps {
   returns?: unknown;
 }
 
 // BaseEffect
-export type BaseEffect<El> = CommonElementOtherSignatures &
-  MetaProps & {
-    // short circuit if the property is never
-    [Key in keyof El as El[Key] extends never | HTMLElement
-      ? never
-      : Key]?: Key extends keyof FnSignatures<El> // if the property is a function on the element itself
-      ? FnSignatures<El>[Key]
-      : // all other properties, pull from the element itself
-        El[Key];
-  };
+export type BaseEffect<Props> = CommonElementOtherSignatures &
+  MetaProps &
+  Partial<Props>;
 
 export type ChildEffect<
-  CE,
+  Props,
   BottomOfEffect = never,
-  C = GuaranteedFields<CE>
+  C = GuaranteedFields<Props>
 > = {
   [Key in keyof C as C[Key] extends HTMLElement ? Key : never]?:
     | (C[Key] extends HTMLElement
@@ -59,6 +43,15 @@ export type ChildEffect<
 };
 
 export type BaseNative = BaseEffect<HTMLElement>;
+export type Effect<
+  Props,
+  // _BaseEffect = BaseNative & BaseEffect<Props>,
+  _BaseEffect = BaseNative & BaseEffect<Props>,
+  // _BottomOfEffect = _BaseEffect & ChildEffect<Props>,
+  // _EffectWithoutListeners = _BaseEffect & ChildEffect<Props, _BottomOfEffect>,
+  _EffectWithoutListeners = _BaseEffect,
+  TopLevelListeners = CommonElementListenerSignatures
+> = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
 
 type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // {
@@ -76,27 +69,21 @@ type ValidateEffectorResult<Result, EffectSpec> = Result extends Array<Obj>
   : Result extends Obj
   ? ValidateEffect<Result, EffectSpec>
   : never;
-
-export type Effect<
-  Props,
-  _BaseEffect = BaseNative & BaseEffect<Props>,
-  _BottomOfEffect = _BaseEffect & ChildEffect<Props>,
-  _EffectWithoutListeners = _BaseEffect & ChildEffect<Props, _BottomOfEffect>,
-  TopLevelListeners = CommonElementListenerSignatures
-> = IgnoredEffectorResult | (_EffectWithoutListeners & TopLevelListeners);
-
 type CA = unknown[] | void;
 
 export type Effector<
   El = any,
-  R = {},
+  EffectSpec = {},
   CustomArgs extends CA = void
   // either pass CustomArgs or we will infer it
-> = AnyFunction extends (element: any, ...args: infer _CustomArgs) => infer X
+> = AnyFunction extends (
+  element: any,
+  ...args: infer _CustomArgs
+) => infer Result
   ? (
       element: El,
       ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
-    ) => ValidateEffectorResult<X, R>
+    ) => ValidateEffectorResult<Result, EffectSpec>
   : never;
 
 export interface EffectorOptions<

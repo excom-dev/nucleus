@@ -68,7 +68,7 @@ function destroyWatchers({
   closeWatcher,
   handleClose,
   handleDocumentClick,
-}: typeof ContentDrawer.Element) {
+}) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
   if (closeWatcher) {
