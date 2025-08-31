@@ -193,9 +193,9 @@ export default class Rule {
                   // if self added children
                   mutateSelf();
                 }
-                if (!ranSelector) {
-                  queueNewChildrenMutation();
-                }
+              }
+              if (!ranSelector && host.contains(element)) {
+                queueNewChildrenMutation();
               }
             } else if (attr === "content") {
               if (!ranSelector && host.contains(element)) {
