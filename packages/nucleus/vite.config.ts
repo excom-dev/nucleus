@@ -21,6 +21,11 @@ export default defineConfig(({ mode }) => ({
       usePolling: true,
     },
   },
+  esbuild: {
+    supported: {
+      'top-level-await': true //browsers can handle top-level-await features
+    },
+  },
   build: {
     emptyOutDir: false,
     outDir: "./dist",
