@@ -14,11 +14,18 @@ const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
 };
 
-const setLoopData = (el, index, obj, newHash = hashObject(obj)) => {
+const setLoopData = (
+  el,
+  index?: number,
+  item?: any,
+  hash?: string,
+  key?: string
+) => {
   const elementInternal = getQuarkInternal(el);
-  elementInternal.setLoopIndex(index);
-  elementInternal.setLoopItem(obj);
-  elementInternal.setLoopHash(newHash);
+  if (typeof index === "number") elementInternal.setLoopIndex(index);
+  if (item !== undefined) elementInternal.setLoopItem(item);
+  if (typeof hash === "string") elementInternal.setLoopHash(hash);
+  if (typeof key === "string") elementInternal.setLoopKey(key);
   return el;
 };
 
@@ -102,7 +109,7 @@ export const resolveVariable = ({
     ternary:
       () =>
       (condition: boolean, trueValue: any, falseValue?: any): any =>
-        condition ? trueValue : (falseValue ?? null),
+        condition ? trueValue : falseValue ?? null,
     // debugging
     log:
       () =>
@@ -138,7 +145,7 @@ export const resolveVariable = ({
       },
     iterate:
       () =>
-      async (result, templateRef, hashPropertyKey): Promise<ExpressionResult> => {
+      async (result, templateRef, keyProperty): Promise<ExpressionResult> => {
         const templateHtml = await resolveTemplateContent(
           templateRef || ":scope > template",
           templateRef ? undefined : element
@@ -160,36 +167,65 @@ export const resolveVariable = ({
               options,
             });
             const changedElements: Node[] = [];
-            const returnChildren = entriesResult.map(([index, obj]) => {
-              const newHash = hashPropertyKey ? obj[hashPropertyKey] : hashObject(obj);
-              const createNewChild = () =>
-                setLoopData(templateHtml.cloneNode(true), index, obj, newHash);
-              const existingChild = existingChildren.find((el) => {
-                // TODO account for scenario where data matches multiple elements
-                const existingInternal = getQuarkInternal(el as HTMLElement);
-                return newHash === existingInternal.getLoopHash();
-              });
-              if (existingChild) {
-                if (
-                  index !==
-                  getQuarkInternal(existingChild as HTMLElement).getLoopIndex()
-                ) {
-                  // if data matches existing element, but was re-ordered, update index
-                  changedElements.push(existingChild);
-                  return setLoopData(existingChild, index, obj, newHash);
+            const returnChildren = entriesResult.map(
+              ([resultIndex, resultItem]) => {
+                const resultKey = keyProperty
+                  ? resultItem[keyProperty]
+                  : hashObject(resultItem);
+                const existingChild = existingChildren.find((el) => {
+                  // TODO account for scenario where data matches multiple elements
+                  return (
+                    resultKey ===
+                    getQuarkInternal(el as HTMLElement).getLoopKey()
+                  );
+                });
+                if (!existingChild) {
+                  // if key is not found, create new element
+                  const newChild = setLoopData(
+                    templateHtml.cloneNode(true),
+                    resultIndex,
+                    resultItem,
+                    // use hash for key if key property is not provided
+                    !keyProperty ? resultKey : hashObject(resultItem),
+                    resultKey
+                  );
+                  changedElements.push(newChild);
+                  return newChild;
                 } else {
-                  // if data matches existing element, preserve element
-                  // TODO FIX THIS. SHOULD NOT NEED TO EMIT RENDER EVENT IF NO CHANGE
-                  changedElements.push(existingChild);
+                  const hash = !keyProperty
+                    ? resultKey
+                    : hashObject(resultItem);
+                  const internal = getQuarkInternal(
+                    existingChild as HTMLElement
+                  );
+                  let didChange = false;
+
+                  if (resultIndex !== internal.getLoopIndex()) {
+                    // if data was re-ordered, update index
+                    setLoopData(existingChild, resultIndex);
+                    didChange = true;
+                  }
+                  const existingHash = internal.getLoopHash();
+                  const existingKey = internal.getLoopKey();
+                  if (hash !== existingHash) {
+                    // if data changed, update data and hash. If hash and key were the same, update key with new hash
+                    setLoopData(
+                      existingChild,
+                      undefined,
+                      resultItem,
+                      hash,
+                      existingHash === existingKey ? hash : undefined
+                    );
+                    didChange = true;
+                  }
+                  if (didChange) {
+                    // if nothing changed, do nothing
+                    changedElements.push(existingChild);
+                  }
                   return existingChild;
                 }
-              } else {
-                const newChild = createNewChild();
-                changedElements.push(newChild);
-                // if data does not match existing element, create new element
-                return newChild;
               }
-            });
+            );
             return {
               type: "nodes",
               value: returnChildren as Node[],

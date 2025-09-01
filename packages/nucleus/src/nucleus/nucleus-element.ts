@@ -5,9 +5,9 @@ export default class NucleusElement extends HTMLElement {
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;
   isMounted: boolean;
-  didOnConnected: boolean;
-  didOnAdopted: boolean;
-  didOnDisconnected: boolean;
+  isAdopted: boolean;
+  wasMounted: boolean;
+  isMoving: boolean;
   renderRoot?: HTMLElement;
 
   constructor() {
@@ -16,12 +16,14 @@ export default class NucleusElement extends HTMLElement {
       this.constructor as unknown as typeof NucleusElement
     ).NucleusInternal;
     this._n_ = new NucleusInternal(this);
-    this._n_.constructedCallback();
   }
 
   /* Native lifecycle callbacks */
   connectedCallback() {
     this._n_.connectedCallback();
+  }
+  connectedMoveCallback() {
+    this._n_.connectedMoveCallback();
   }
   adoptedCallback() {
     this._n_.adoptedCallback();

@@ -1,4 +1,4 @@
-import { camelToDash, isNullish, isNumber } from "./utils";
+import { isNumber } from "./utils";
 
 export const createElement = (
   tagName,
@@ -61,8 +61,10 @@ export const replaceNonTemplateChildren = (
             newChild instanceof HTMLElement
           ) {
             // if new child is already a sibling of old child, swap it in (placeholder div required to temporarily preserve integrity of childlist)
+            // @ts-ignore performance hack - if el is nucleus element, give element a chance to optimize the move
             newChild.replaceWith(document.createElement("div"));
             oldChild.replaceWith(newChild);
+            // @ts-ignore
             didChangeChildren = true;
           } else {
             // otherwise, replace old child with new child
@@ -193,86 +195,213 @@ export const bindParamsToString = (
   });
 };
 
-type AttrType = "boolean" | "number" | "string" | "tokens" | any;
-
-export const attrToProp = (value: string | null, type: AttrType) => {
-  switch (type) {
-    case "boolean":
-      if (value === null) return false;
-      else return true;
-    case "number":
-      if (["", null].includes(value)) return null;
-      else {
-        const num = Number(value);
+type AttrType =
+  | typeof Boolean
+  | typeof Number
+  | typeof String
+  | typeof DOMTokenList
+  | "boolean"
+  | "number"
+  | "string"
+  | "tokens";
+type AttrValue = string | null;
+export const Converter = {
+  boolean: {
+    attr: {
+      convert: (attrValue: AttrValue) => (attrValue === null ? false : true),
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      defaultValue: null,
+    },
+    prop: {
+      convert: (propValue: unknown) =>
+        propValue || typeof propValue === "string" ? "" : null,
+      isTruthy: (propValue: unknown) => !!propValue,
+      defaultValue: false,
+    },
+  },
+  number: {
+    attr: {
+      convert: (attrValue: AttrValue) => {
+        if (["", null].includes(attrValue)) return null;
+        const num = Number(attrValue);
         return isNumber(num) ? num : null;
-      }
-    case "string":
-      if (["", null].includes(value)) return null;
-      else return `${value}`;
-    case "tokens":
-      if (["", null].includes(value)) return [];
-      // TODO perhaps polyfill DOMTokenList instead of array?
-      // @ts-ignore
-      return value
-        .split(" ")
-        .map((t) => t.trim())
-        .filter((t) => t);
-    default:
-      if (value === null) return null;
-      else return value;
-  }
+      },
+      isTruthy: (attrValue: AttrValue) =>
+        !isNullish(attrValue) && attrValue !== "",
+      defaultValue: null,
+    },
+    prop: {
+      convert: (propValue: unknown) =>
+        isNullish(propValue) || propValue === "" ? null : propValue + "",
+      isTruthy: (propValue: unknown) => isNumber(propValue),
+      defaultValue: null,
+    },
+  },
+  string: {
+    attr: {
+      convert: (attrValue: AttrValue) =>
+        isNullish(attrValue) ? null : attrValue,
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      defaultValue: null,
+    },
+    prop: {
+      convert: (propValue: unknown) =>
+        isNullish(propValue) ? null : propValue + "",
+      isTruthy: (propValue: unknown) => !isNullish(propValue),
+      defaultValue: null,
+    },
+  },
+  tokens: {
+    attr: {
+      convert: (attrValue: AttrValue) => {
+        if (isNullish(attrValue)) return null;
+        // TODO perhaps polyfill DOMTokenList instead of array?
+        // @ts-ignore
+        return attrValue
+          .split(" ")
+          .map((t) => t.trim())
+          .filter((t) => t);
+      },
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      defaultValue: null,
+    },
+    prop: {
+      convert: (propValue: unknown) => {
+        if (Array.isArray(propValue)) {
+          return propValue.filter((v) => !isNullish(v)).join(" ");
+        } else {
+          return null;
+        }
+      },
+      isTruthy: (propValue: unknown) => Array.isArray(propValue),
+      defaultValue: null,
+    },
+  },
+  getAttrName: (propName: string) => camelToDash(propName),
+  getPropName: (attrName: string) => dashToCamel(attrName),
+  type: <T>(
+    type: T
+  ): T extends AttrType ? (typeof Converter)["string"] : void => {
+    switch (type) {
+      case String:
+        return Converter.string;
+      case Boolean:
+        return Converter.boolean;
+      case Number:
+        return Converter.number;
+      case DOMTokenList:
+        return Converter.tokens;
+      default:
+        if (typeof type === "string") {
+          return Converter[type];
+        } else {
+          return undefined;
+        }
+    }
+  },
 };
 
-export const propToAttr = (value: unknown, type: AttrType) => {
-  switch (type) {
-    case "boolean":
-      return value || typeof value === "string" ? "" : null;
-    case "number":
-      return isNullish(value) ? null : value + "";
-    case "string":
-      return isNullish(value) || value === "" ? null : value;
-    case "tokens":
-      if (Array.isArray(value)) {
-        const v = value.filter((v) => v !== "" && !isNullish(v)).join(" ");
-        return v ? v : null;
-      } else {
-        return null;
-      }
-    default:
-      // else remove attribute
-      return null;
-  }
-};
-
-export const propIsTruthy = (value: unknown, type: AttrType): boolean => {
-  switch (type) {
-    case "boolean":
-      return !!value;
-    case "number":
-      return !isNullish(value);
-    case "string":
-      return !isNullish(value) && value !== "";
-    case "tokens":
-      return Array.isArray(value);
-    default:
-      return !isNullish(value);
-  }
-};
-
-export const setAttrFromValue = (
-  element: HTMLElement,
+export const setAttr = (
+  elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string,
-  propValue: unknown,
-  type: AttrType
+  value: unknown
 ) => {
-  const attrValue = propToAttr(propValue, type);
-  const shouldRemove = isNullish(attrValue);
-  const oldVal = element.getAttribute(name);
-  // condition might be overkill since this is being done in caller setProp
-  if (attrValue !== oldVal) {
-    element[shouldRemove ? "removeAttribute" : "setAttribute"](
-      name,
-      attrValue as string
-    );
+  const shouldRemove = isNullish(value);
+  if (elementOrNamedNodeMap instanceof HTMLElement) {
+    const element = elementOrNamedNodeMap;
+    const oldVal = element.getAttribute(name);
+    // condition might be overkill since this is being done in caller setProp
+    if (value !== oldVal) {
+      element[shouldRemove ? "removeAttribute" : "setAttribute"](
+        name,
+        value as string
+      );
+    }
+  } else {
+    const attributes = elementOrNamedNodeMap;
+    if (shouldRemove) {
+      attributes.removeNamedItem(name);
+    } else {
+      let attr = attributes.getNamedItem(name);
+      if (value !== attr?.value) {
+        if (!attr) {
+          attr = document.createAttribute(name);
+          attributes.setNamedItem(attr);
+        }
+        attr.value = value as string;
+      }
+    }
   }
+};
+
+export const getAttr = (
+  elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
+  name: string
+) => {
+  if (elementOrNamedNodeMap instanceof HTMLElement) {
+    return elementOrNamedNodeMap.getAttribute(name);
+  } else {
+    const attr = elementOrNamedNodeMap.getNamedItem(name);
+    return attr?.value ?? null;
+  }
+};
+
+export const isNullish = (value: unknown): boolean =>
+  [null, undefined].includes(value as any);
+
+export const isPrimitive = (value: unknown): boolean =>
+  // @ts-ignore
+  ["string", "number", "boolean", "tokens"].includes(value);
+
+export const isPrimitiveConstructor = (value: AttrType | any): boolean =>
+  // @ts-ignore
+  [String, Number, Boolean, DOMTokenList].includes(value);
+
+export const dashToCamel = (str: string): string =>
+  str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+
+export const camelToDash = (str: string): string =>
+  str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
+
+type Obj = Record<string, any>;
+const bulkConvertVal = (val: unknown) => {
+  return Array.isArray(val)
+    ? val.length + ""
+    : val === true
+    ? ""
+    : val === false
+    ? null
+    : isNullish(val)
+    ? null
+    : val + "";
+};
+
+const bulkBuildAttrs = (
+  result: Obj,
+  key: string,
+  value: Obj,
+  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
+): void => {
+  const method = lowerCase ? "toLowerCase" : "toString";
+  if (value?.constructor === Object) {
+    Object.entries(value).forEach(([k, v]) => {
+      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
+    });
+  } else {
+    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
+  }
+};
+
+export const objToAttrs = (
+  obj: Obj,
+  options: {
+    lowerCase?: boolean;
+    prefix?: string;
+  } = { lowerCase: true, prefix: "" }
+): Obj => {
+  const props = {};
+  Object.entries(obj).forEach(([key, val]) => {
+    bulkBuildAttrs(props, key, val, options);
+  });
+  return props;
 };

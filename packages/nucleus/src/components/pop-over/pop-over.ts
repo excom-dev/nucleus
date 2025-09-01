@@ -3,25 +3,27 @@ import { Nucleus } from "../../nucleus";
 export const PopOver = Nucleus({
   tag: "pop-over",
   props: {
-    anchorSide: "string",
-    isOpen: "boolean",
+    // options
+    anchorSide: String,
+    // hybrid
+    isOpen: Boolean,
   },
 })
-  .onEvent("pop-over-open", (e) => {
+  .onEvent("pop-over-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: true,
     };
   })
-  .onEvent("pop-over-close", (e) => {
+  .onEvent("pop-over-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: false,
     };
   })
-  .onEvent("pop-over-toggle", (e) => {
+  .onEvent("pop-over-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: !isOpen,
     };
   });

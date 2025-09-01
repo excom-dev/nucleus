@@ -4,25 +4,27 @@ const SW_EVENTS = ["message", "messageerror", "controllerchange"];
 
 export const ServiceWorker = Nucleus({
   tag: "service-worker",
-  reflectDefaultProps: ['didOnConnected'],
+  reflectDefaultProps: ["isMounted"],
   props: {
-    isSupported: "boolean",
-    isReady: "boolean",
-    relayEvents: "tokens",
-    swContainer: "object",
-    messageCallback: "effector",
-    readyCallback: "effector",
+    // options
+    relayEvents: DOMTokenList,
+    // state
+    isReady: Boolean,
+    isSupported: Boolean,
+    // private
+    swContainer: ServiceWorkerContainer,
   },
 })
-  .onConstructed(() => ({
-    messageCallback: (event: MessageEvent) => ({
+  .defineMethods({
+    messageCallback: (_, event: MessageEvent) => ({
       emit: [event.type, { detail: event.data }],
     }),
     readyCallback: () => ({
       isReady: true,
     }),
-  }))
-  .onConnected(({ readyCallback }) => {
+  })
+  .onConnected(({ readyCallback, isMoving }) => {
+    if (isMoving) return;
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.ready.then(readyCallback);
       return {
@@ -31,38 +33,37 @@ export const ServiceWorker = Nucleus({
       };
     }
   })
-  .onPropChanged("relayEvents", (el, { oldValue }) => {
-    if (navigator.serviceWorker) {
-      const { relayEvents, messageCallback } = el;
-      if (oldValue?.length) {
-        // clear old events
-        oldValue.forEach((eventName) =>
+  .onPropChanged(
+    "relayEvents",
+    ({ relayEvents, messageCallback }, previous) => {
+      if (navigator.serviceWorker) {
+        previous?.relayEvents?.forEach((eventName) =>
           navigator.serviceWorker.removeEventListener(
             eventName,
             messageCallback
           )
         );
-      }
-      if (el.hasAttribute("relay-events")) {
-        // add new events
-        // default existing attribute with no value to all events
-        const events = relayEvents.length ? relayEvents : SW_EVENTS;
-        events.forEach((eventName) =>
-          navigator.serviceWorker.addEventListener(eventName, messageCallback)
-        );
-      } else {
-        // remove all events if attribute is removed
-        SW_EVENTS.forEach((eventName) =>
-          navigator.serviceWorker.removeEventListener(
-            eventName,
-            messageCallback
-          )
-        );
+        if (!relayEvents) {
+          SW_EVENTS.forEach((eventName) =>
+            navigator.serviceWorker.removeEventListener(
+              eventName,
+              messageCallback
+            )
+          );
+        } else {
+          // add new events
+          // default existing attribute with no value to all events
+          const events = relayEvents?.length > 0 ? relayEvents : SW_EVENTS;
+          events.forEach((eventName) =>
+            navigator.serviceWorker.addEventListener(eventName, messageCallback)
+          );
+        }
       }
     }
-  })
+  )
   // TODO re-listen to events if element is disconnected then reconnected
-  .onDisconnected(({ messageCallback }) => {
+  .onDisconnected(({ messageCallback, isMoving }) => {
+    if (isMoving) return;
     // cleans up event listeners
     if (navigator.serviceWorker) {
       SW_EVENTS.forEach((eventName) =>

@@ -1,30 +1,42 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { router, HandlerData } from "./router";
+import { router, RouteData } from "./router";
 import { bindParamsToString } from "../../common";
+import { ConstructorType, Nucleus } from "../../nucleus";
 
-export const SpaRoute = RenderContentBase.extend({
-  tag: "spa-route",
-  props: {
-    routeHref: "string",
-    matchNested: "boolean",
-    noTransition: "boolean",
-    scrollBehavior: "string",
-    resetBackScroll: "boolean",
-    preserveForwardScroll: "boolean",
-    data: "object",
-    routeParams: "object",
-    routeChanged: "effector",
-  },
-})
-  .onConstructed((element) => ({
-    getRef: () => ({
-      returns: bindParamsToString(
-        element.templateRef || "",
-        "",
-        element.routeParams || {}
-      ),
+export const SpaRoute = Nucleus.compose([
+  RenderContentBase,
+  Nucleus({
+    tag: "spa-route",
+    props: {
+      // options
+      routeHref: String,
+      matchNested: Boolean,
+      noTransition: Boolean,
+      scrollBehavior: String,
+      resetBackScroll: Boolean,
+      preserveForwardScroll: Boolean,
+      // state
+      data: Object as unknown as ConstructorType<RouteData>,
+      // private
+      routeParams: Object as unknown as ConstructorType<RouteData["params"]>,
+    },
+  }),
+])
+  .defineMethods({
+    getRef: ({ templateRef, routeParams }) => ({
+      returns: bindParamsToString(templateRef || "", "", routeParams || {}),
     }),
-    routeChanged: (routeData: HandlerData) => {
+    routeChanged: (
+      {
+        routeHref,
+        matchNested,
+        resetBackScroll,
+        preserveForwardScroll,
+        scrollBehavior,
+        noTransition,
+      },
+      routeData: RouteData
+    ) => {
       return [
         {
           // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
@@ -37,22 +49,17 @@ export const SpaRoute = RenderContentBase.extend({
                 // router data
                 ...routeData,
                 // element options
-                routeHref: element.routeHref,
-                matchNested: element.matchNested,
-                resetBackScroll: element.resetBackScroll,
-                preserveForwardScroll: element.preserveForwardScroll,
-                scrollBehavior: element.scrollBehavior,
-                noTransition: element.noTransition,
+                routeHref,
+                matchNested,
+                resetBackScroll,
+                preserveForwardScroll,
+                scrollBehavior,
+                noTransition,
               }
             : null,
         },
       ];
     },
-  }))
-  .onConnected(({ routeHref, routeChanged, matchNested }) => {
-    if (routeHref) {
-      router.on(routeHref, routeChanged!, { matchNested });
-    }
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
     if (routeHref) {
@@ -60,49 +67,28 @@ export const SpaRoute = RenderContentBase.extend({
     }
   })
   .onPropChanged(
-    ["routeHref", "didOnConnected"],
-    (
-      { routeHref, matchNested, routeChanged, didOnConnected },
-      { name, oldValue }
-    ) => {
+    "routeHref",
+    ({ routeHref, matchNested, routeChanged }, previous) => {
       // if routeHref is set after element is connected, re-register the route
-      if (didOnConnected && name === "routeHref") {
-        if (oldValue) {
-          router.off(oldValue, routeChanged);
-        }
-        if (routeHref) {
-          router.on(routeHref, routeChanged!, { matchNested });
-        }
+      if (previous.routeHref || "matchNested" in previous) {
+        router.off((previous.routeHref || routeHref)!, routeChanged);
+      }
+      if (routeHref) {
+        router.on(routeHref, routeChanged!, { matchNested });
       }
     }
   )
-  .onPropChanged(
-    ["matchNested", "didOnConnected"],
-    (
-      { routeHref, matchNested, routeChanged, didOnConnected },
-      { name, oldValue }
-    ) => {
-      // if matchNested is set after element is connected, re-register the route
-      if (didOnConnected && routeHref && name === "matchNested") {
-        if (oldValue) {
-          router.off(routeHref, routeChanged);
-        }
-        if (matchNested) {
-          router.on(routeHref, routeChanged!, { matchNested });
-        }
+  .onEventDefault(
+    "element-rendered-children",
+    ({ data, resetBackScroll, preserveForwardScroll, scrollBehavior }) => {
+      if (data?.move === "back" && !resetBackScroll) {
+        window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
+      }
+      if (data?.move !== "back" && !preserveForwardScroll) {
+        window.scrollTo({
+          top: 0,
+          behavior: (scrollBehavior as ScrollBehavior) || "instant",
+        });
       }
     }
-  )
-  .onEventDefault("element-rendered-children", (e) => {
-    const { data, resetBackScroll, preserveForwardScroll, scrollBehavior } =
-      e.target;
-    if (data?.back && !resetBackScroll) {
-      window.scrollTo(0, history.state?.prevScrollY?.[1] || 0);
-    }
-    if (!data?.back && !preserveForwardScroll) {
-      window.scrollTo({
-        top: 0,
-        behavior: (scrollBehavior as ScrollBehavior) || "smooth",
-      });
-    }
-  });
+  );

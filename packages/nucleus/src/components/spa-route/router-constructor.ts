@@ -6,7 +6,7 @@ export interface State {
   scrollY: number;
 }
 
-export interface HandlerData {
+export interface RouteData {
   previous: State | null;
   active: State;
   next: State | null;
@@ -21,7 +21,7 @@ export interface RouteOpts {
   matchNested?: boolean;
 }
 
-type RouteHandler = (data: HandlerData) => void;
+type RouteHandler = (data: RouteData) => void;
 
 interface Route {
   key: string | RegExp;
@@ -103,7 +103,7 @@ export class Router {
       const next = this.getNextState(activeStateIndex);
       routes.forEach((route) => {
         const { match, params } = this.matchRoute(pathname, route);
-        const data: HandlerData = {
+        const data: RouteData = {
           previous,
           active,
           next,

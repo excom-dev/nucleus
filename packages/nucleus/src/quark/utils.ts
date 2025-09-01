@@ -1,4 +1,4 @@
-import { LogManager } from "../common";
+import { isNumber, LogManager } from "../common";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
@@ -50,9 +50,9 @@ export const QuarkLogger = new LogManager({
     `${(runId || " ").padEnd(8)}  | `,
     `${(method || "").padEnd(15)}  | `,
     // @ts-ignore
-    !isNaN(sheetId) ? `sheet: ${sheetId}  | ` : "",
+    isNumber(sheetId) ? `sheet: ${sheetId}  | ` : "",
     // @ts-ignore
-    !isNaN(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
+    isNumber(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
     "options: ",
     [options],
     ...Object.entries(other || {})

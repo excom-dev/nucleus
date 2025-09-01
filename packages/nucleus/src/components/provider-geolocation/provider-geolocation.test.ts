@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { waitForEvent } from "../../common/test-utils";
+import { waitForEvent } from "../../common/test/test-utils";
 import "./define";
 
 const mockResponse = {
@@ -43,7 +43,7 @@ describe("provider-geolocation", () => {
   });
   it("gets coordinates", async () => {
     document.body.innerHTML = `<provider-geolocation is-paused></provider-geolocation>`;
-  const providerGeolocation = document.querySelector("provider-geolocation")!;
+    const providerGeolocation = document.querySelector("provider-geolocation")!;
 
     // test is-paused
     expect(providerGeolocation.isPaused).toBe(true);

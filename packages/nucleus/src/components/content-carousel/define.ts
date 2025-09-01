@@ -8,9 +8,9 @@ export { ContentCarousel, ContentCarouselSlide };
 
 declare global {
   type TContentCarouselElement = typeof ContentCarousel.Element
-  type TContentCarouselSlide = typeof ContentCarouselSlide.Element;
+  type TContentCarouselSlideElement = typeof ContentCarouselSlide.Element;
   interface HTMLContentCarouselElement extends TContentCarouselElement {}
-  interface HTMLContentCarouselSlideElement extends TContentCarouselSlide {}
+  interface HTMLContentCarouselSlideElement extends TContentCarouselSlideElement {}
   interface Window {
     HTMLContentCarouselElement: HTMLContentCarouselElement;
     HTMLContentCarouselSlideElement: HTMLContentCarouselSlideElement;

@@ -4,57 +4,62 @@ import { debounce } from "throttle-debounce";
 export const ListenerElementBase = Nucleus({
   tag: "noop-tag",
   props: {
+    // options
     // used by subclasses
-    triggerOn: "tokens",
-    triggerOnLifecycle: "tokens",
-    selectorFilter: "tokens",
-    keycodeFilter: "tokens",
-    pathnameFilter: "tokens",
-    preventDefault: "boolean",
-    stopPropagation: "boolean",
-    vibrateMs: "number",
-    handleEvent: "effector",
-    delayMs: "number",
-    isDebounced: "boolean",
-    actionHandler: "effector",
-    debouncedActionHandler: "object",
+    triggerOn: DOMTokenList,
+    triggerOnLifecycle: DOMTokenList,
+    selectorFilter: DOMTokenList,
+    keycodeFilter: DOMTokenList,
+    pathnameFilter: DOMTokenList,
+    preventDefault: Boolean,
+    stopPropagation: Boolean,
+    vibrateMs: Number,
+    delayMs: Number,
+    isDebounced: Boolean,
+    // defined by subclasses
+    debouncedActionHandler: Function,
+    actionHandler: Function,
   },
-});
-ListenerElementBase.onConstructed((element) => ({
-  handleEvent: (e: Event | "connected" | "disconnected" | "adopted") => {
-    const { preventDefault, stopPropagation, vibrateMs } = element;
-    const isLifecycle = typeof e === "string";
-    if (
-      isLifecycle ||
-      (matchesKeycode(element, e) &&
-        matchesSelector(element, e) &&
-        matchesPathname(element))
-    ) {
-      if (!isLifecycle && preventDefault) {
-        e.preventDefault();
-      }
-      if (!isLifecycle && stopPropagation) {
-        e.stopPropagation();
-      }
-      // Used as both boolean and number. If attr is used as boolean,
-      // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
-      if (typeof vibrateMs === "number") {
-        navigator.vibrate?.(vibrateMs || 20);
-      }
-      if (typeof element.delayMs === "number") {
-        if (element.debouncedActionHandler) {
-          element.debouncedActionHandler(e);
-        } else {
-          setTimeout(() => element.actionHandler(e), element.delayMs);
+})
+  .defineMethods({
+    handleEvent: (
+      element,
+      e: Event | "connected" | "disconnected" | "adopted"
+    ) => {
+      const { preventDefault, stopPropagation, vibrateMs } = element;
+      const isLifecycle = typeof e === "string";
+      if (
+        isLifecycle ||
+        (matchesKeycode(element, e) &&
+          matchesSelector(element, e) &&
+          matchesPathname(element))
+      ) {
+        if (!isLifecycle && preventDefault) {
+          e.preventDefault();
         }
-      } else {
-        element.actionHandler(e);
+        if (!isLifecycle && stopPropagation) {
+          e.stopPropagation();
+        }
+        // Used as both boolean and number. If attr is used as boolean,
+        // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
+        if (typeof vibrateMs === "number") {
+          navigator.vibrate?.(vibrateMs || 20);
+        }
+        if (typeof element.delayMs === "number") {
+          if (element.debouncedActionHandler) {
+            element.debouncedActionHandler(e);
+          } else {
+            setTimeout(() => element.actionHandler?.(e), element.delayMs);
+          }
+        } else {
+          element.actionHandler?.(e);
+        }
       }
-    }
-  },
-}))
+    },
+  })
   .onConnected(
-    ({ triggerOnLifecycle }) =>
+    ({ triggerOnLifecycle, isMoving }) =>
+      !isMoving &&
       triggerOnLifecycle?.includes("connected") && {
         handleEvent: ["connected"],
       }
@@ -66,26 +71,24 @@ ListenerElementBase.onConstructed((element) => ({
       }
   )
   .onDisconnected(
-    ({ triggerOnLifecycle }) =>
+    ({ triggerOnLifecycle, isMoving }) =>
+      !isMoving &&
       // dispatching when element is not connected seems... not very useful?
       triggerOnLifecycle?.includes("disconnected") && {
         handleEvent: ["disconnected"],
       }
   )
-  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, { oldValue }) => [
+  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, previous) => [
     {
-      removeListeners: oldValue?.length
-        ? oldValue.map((k) => [k, handleEvent])
+      removeListeners: previous?.triggerOn?.length
+        ? previous.triggerOn.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
     {
-      addListeners: triggerOn.length
+      addListeners: triggerOn?.length
         ? triggerOn.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
-    // releasePointerCapture: [2],
-    // xyz: [1, 2, 3],
-    // test: "1"
   ])
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {
@@ -95,22 +98,21 @@ ListenerElementBase.onConstructed((element) => ({
     };
   });
 
-type Element = (typeof ListenerElementBase)["Element"];
-function matchesKeycode(element: Element, e: Event) {
+function matchesKeycode(element: any, e: Event) {
   return (
     !element.keycodeFilter?.length ||
     element.keycodeFilter.includes((e as KeyboardEvent).key?.toLowerCase())
   );
 }
 
-function matchesSelector(element: Element, e: Event) {
+function matchesSelector(element: any, e: Event) {
   return (
     !element.selectorFilter?.length ||
     element.selectorFilter.some((s) => (e.target as HTMLElement).matches(s))
   );
 }
 
-function matchesPathname(element: Element) {
+function matchesPathname(element: any) {
   return (
     !element.pathnameFilter?.length ||
     element.pathnameFilter.includes(location.pathname)

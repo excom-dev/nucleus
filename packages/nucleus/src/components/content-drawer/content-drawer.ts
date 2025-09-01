@@ -4,29 +4,27 @@ import CloseWatcher from "../../common/close-watcher-polyfill.js";
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
-    isOpen: "boolean",
+    // options
+    anchorSide: String,
     // isModal means drawer is globally dismissable via click outside or escape key
-    isModal: "boolean",
-    anchorSide: "string",
-    closeWatcher: "object",
-    handleDocumentClick: "effector",
-    handleClose: "effector",
+    isModal: Boolean,
+    // hybrid
+    isOpen: Boolean,
+    // private state
+    closeWatcher: Object,
   },
-});
-
-type CustomElement = typeof ContentDrawer.Element;
-
-ContentDrawer.onConstructed((element) => ({
-  handleDocumentClick: (e: MouseEvent) =>
-    element.isOpen &&
-    e.target instanceof Node &&
-    !element.contains(e.target) && {
+})
+  .defineMethods({
+    handleDocumentClick: (element, e: MouseEvent) =>
+      element.isOpen &&
+      e.target instanceof Node &&
+      !element.contains(e.target) && {
+        isOpen: false,
+      },
+    handleClose: () => ({
       isOpen: false,
-    },
-  handleClose: () => ({
-    isOpen: false,
-  }),
-}))
+    }),
+  })
   .onDisconnected(destroyWatchers)
   .onPropUnset("isOpen", destroyWatchers)
   .onPropSet(
@@ -47,22 +45,22 @@ ContentDrawer.onConstructed((element) => ({
       }
     }
   )
-  .onEvent("content-drawer-close", (e) => {
+  .onEvent("content-drawer-close", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: false,
     };
   })
-  .onEvent("content-drawer-open", (e) => {
+  .onEvent("content-drawer-open", (_, e) => {
     e.stopPropagation();
     return {
       isOpen: true,
     };
   })
-  .onEvent("content-drawer-toggle", (e) => {
+  .onEvent("content-drawer-toggle", ({ isOpen }, e) => {
     e.stopPropagation();
     return {
-      isOpen: !e.currentTarget.isOpen,
+      isOpen: !isOpen,
     };
   });
 
@@ -70,7 +68,7 @@ function destroyWatchers({
   closeWatcher,
   handleClose,
   handleDocumentClick,
-}: CustomElement) {
+}) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
   if (closeWatcher) {

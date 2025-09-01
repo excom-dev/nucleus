@@ -2,7 +2,7 @@ let promise;
 
 // This function will only import modules in development mode
 // If not development mode, those modules will not be included in build
-export const importDev = (fn: (...args: any[]) => any) => {
+export const importDev = (fn: (...args: any[]) => any): Promise<any> | void => {
   if (import.meta.env.DEV) {
     if (!promise) {
       promise = Promise.all(
@@ -12,7 +12,7 @@ export const importDev = (fn: (...args: any[]) => any) => {
         )
       );
     }
-    promise.then((modules) => {
+    return promise.then((modules) => {
       fn(Object.assign({}, ...modules));
     });
   }

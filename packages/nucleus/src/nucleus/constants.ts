@@ -1,7 +1,7 @@
 import { camelToDash } from "../common";
 import CommonElement from "./common-element";
-import { InstructionMethods } from "./instruction-methods";
-import type { DefaultPropsConfig } from "./types";
+import { EffectMethods } from "./effect-methods";
+import type { DefaultConfig } from "./types";
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
 export const IGNORED_STR_VALUES = [false, 0, ...ALWAYS_IGNORE];
@@ -9,57 +9,59 @@ export const IGNORED_NUM_VALUES = [false, "", ...ALWAYS_IGNORE];
 export const IGNORED_BOOL_VALUES = [0, "", ...ALWAYS_IGNORE];
 export const IGNORED_PROP_VALUES = [0, false, "", ...ALWAYS_IGNORE];
 export const IGNORED_FUNC_VALUES = [null, ...IGNORED_PROP_VALUES];
-export const IGNORED_STATE_VALUES = [null, ...IGNORED_PROP_VALUES];
-export type TIGNORED_STATE_VALUES = void | undefined | null | false | "" | 0;
+export const IGNORED_EFFECTOR_RESULT = [null, ...IGNORED_PROP_VALUES];
+export type IgnoredEffectorResult = void | undefined | null | false | "" | 0;
 
-export const DEFAULT_PROPS: DefaultPropsConfig = {
-  isMounted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  didOnConnected: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  didOnAdopted: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  didOnDisconnected: {
-    type: "boolean",
-    notify: false,
-    attr: false,
-  },
-  renderRoot: {
-    type: "element",
-    notify: true,
-    attr: false,
+export const DEFAULT_CONFIG: DefaultConfig = {
+  props: {
+    isMounted: {
+      type: Boolean,
+      notify: false,
+      attr: false,
+    },
+    isAdopted: {
+      type: Boolean,
+      notify: false,
+      attr: false,
+    },
+    wasMounted: {
+      type: Boolean,
+      notify: false,
+      attr: false,
+    },
+    isMoving: {
+      type: Boolean,
+      notify: false,
+      attr: false,
+    },
+    renderRoot: {
+      type: HTMLElement,
+      notify: false,
+      attr: false,
+    },
   },
 };
 
 export const PROTECTED_PROP_NAMES = [
   // NucleusIntern static properties
-  "config",
-  "connectedCallbacks",
-  "constructedCallbacks",
-  "adoptedCallbacks",
-  "propSetCallbacks",
-  "propUnsetCallbacks",
-  "propChangedCallbacks",
-  "promiseResolvedCallbacks",
-  "promiseRejectedCallbacks",
-  "promiseCancelledCallbacks",
-  "disconnectedCallbacks",
-  "broadcastCallbacks",
-  "eventCallbacks",
-  "eventDefaultCallbacks",
+  "builtConfig",
+  "runtimeConfig",
+  "connected",
+  "constructed",
+  "adopted",
+  "propSet",
+  "propUnset",
+  "promiseResolved",
+  "promiseRejected",
+  "promiseCancelled",
+  "disconnected",
+  "broadcast",
+  "event",
+  "eventDefault",
   "NucleusElement",
   // NucleusElement instance properties
   "element",
-  "subClass",
+  "ctr",
   "eventListeners",
   "disconnectedEventListeners",
   "broadcastListeners",
@@ -67,8 +69,8 @@ export const PROTECTED_PROP_NAMES = [
   "props",
   "queueManager",
   "debug",
-  // InstructionMethods properties
-  ...Object.keys(InstructionMethods),
+  // EffectMethods properties
+  ...Object.keys(EffectMethods),
   // CommonElement properties
   ...Object.keys(CommonElement),
   // Element static properties
@@ -81,11 +83,11 @@ export const PROTECTED_PROP_NAMES = [
   "adoptedCallback",
   "disconnectedCallback",
   "attributeChangedCallback",
-  ...Object.keys(DEFAULT_PROPS),
+  ...Object.keys(DEFAULT_CONFIG.props),
   // Other
   "returns",
   // `content` is too generic to allow. Also, Quark and CSS use this name to render children.
-  "content"
+  "content",
 ];
 
 export const PROTECTED_ATTR_NAMES = [

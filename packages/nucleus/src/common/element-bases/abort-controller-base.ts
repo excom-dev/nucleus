@@ -1,20 +1,17 @@
 import { Nucleus } from "../../nucleus";
 
-const CONFIG = {
+export const AbortControllerBase = Nucleus({
   tag: "noop-tag",
   props: {
-    abortController: "object",
-    doAbort: "effector",
+    // private state
+    abortController: {
+      type: AbortController,
+      defaultValue: () => new AbortController(),
+    },
   },
-} as const;
-
-export const AbortControllerBase = Nucleus<
-  { abortController: AbortController },
-  typeof CONFIG
->(CONFIG).onConstructed((element) => ({
-  abortController: new AbortController(),
-  doAbort: (reason?: any) => {
-    element.abortController.abort(reason);
+}).defineMethods({
+  doAbort: ({ abortController }, reason?: any) => {
+    abortController?.abort(reason);
     return { abortController: new AbortController() };
   },
-}));
+});

@@ -1,6 +1,7 @@
 import { CommonLogger } from "../common";
 import type NucleusElement from "./nucleus-element";
-import type { BuiltConfig, EmitArgs, NativeNElement } from "./types";
+import type TNucleusInternal from "./nucleus-internal";
+import type { RuntimeConfig, EmitArgs, NativeNElement } from "./types";
 type EArgs = EmitArgs<HTMLElement>;
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
@@ -14,7 +15,6 @@ export const getNamespace = (
   if (!element._n_) {
     element._n_ = {
       element: element,
-      debug: { state: [] },
       eventListeners: [],
       disconnectedEventListeners: [],
       disconnectedBroadcastListeners: [],
@@ -30,13 +30,12 @@ export const getNamespace = (
   return element._n_;
 };
 
-const buildEventType = (
+export const buildEventType = (
   type: string,
-  element: NativeNElement | HTMLElement | NucleusElement,
+  ctr: typeof TNucleusInternal | undefined,
   opts = { _broadcast: false }
 ): string => {
-  // @ts-ignore fast & loose
-  const config = getNamespace(element)?.subClass?.config as BuiltConfig;
+  const config = ctr?.runtimeConfig as RuntimeConfig;
   if (!opts._broadcast && config?.events?.[type]?.prefixWithTag) {
     return `${config.tag}-${type}`;
   } else if (opts._broadcast && config?.broadcasts?.[type]?.prefixWithTag) {
@@ -54,8 +53,8 @@ if (import.meta.env.DEV) {
 
 const CommonElement = {
   addListener(_type, fn, _opts = { _broadcast: false }) {
-    const { element } = getNamespace(this);
-    const type = buildEventType(_type, element, _opts);
+    const { element, ctr } = getNamespace(this);
+    const type = buildEventType(_type, ctr, _opts);
 
     // @ts-ignore - TODO clean up this inconsistent _parent args approach
     const { _broadcast, ...opts } = _opts;
@@ -82,8 +81,8 @@ const CommonElement = {
   },
 
   removeListener(_type, fn, _opts = { _broadcast: false }) {
-    const { element } = getNamespace(this);
-    const type = buildEventType(_type, element, _opts);
+    const { element, ctr } = getNamespace(this);
+    const type = buildEventType(_type, ctr, _opts);
 
     const { _broadcast } = _opts;
 
@@ -249,8 +248,8 @@ const CommonElement = {
         `CommonElement.emit: Event target and type are required.`
       );
     }
-    const { element } = getNamespace(el);
-    const type = buildEventType(_type, element, opts);
+    const { element, ctr } = getNamespace(el);
+    const type = buildEventType(_type, ctr, opts);
 
     const event = new CustomEvent(type, {
       bubbles: true,

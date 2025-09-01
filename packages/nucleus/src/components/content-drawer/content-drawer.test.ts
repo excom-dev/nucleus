@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
+import { wait } from "../../common/utils";
 
 describe("content-drawer", () => {
   afterEach(() => {
@@ -64,7 +65,7 @@ describe("content-drawer", () => {
     expect(contentDrawer.isOpen).to.be.true;
   });
 
-  it("should clean up event listeners on disconnect", () => {
+  it("should clean up event listeners on disconnect", async () => {
     const contentDrawer = document.createElement("content-drawer");
     contentDrawer.isModal = true;
     document.body.appendChild(contentDrawer);
@@ -77,6 +78,7 @@ describe("content-drawer", () => {
       "removeEventListener"
     );
     contentDrawer.remove();
+    await wait(0);
     expect(bodyRemoveHandlerSpy).toHaveBeenCalledWith(
       "mouseup",
       contentDrawer.handleDocumentClick

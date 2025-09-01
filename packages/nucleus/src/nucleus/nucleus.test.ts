@@ -5,96 +5,66 @@ import {
   getTrackListeners,
   trackListeners,
   waitForEvent,
-  waitForNucleusQueue,
-  waitForValue,
-} from "../common/test-utils";
+} from "../common/test/test-utils";
 import { Nucleus } from "./nucleus";
 import { createElement } from "../common";
 import { wait } from "../common/utils";
 
-const changeState = () => ({
-  myString: "foo",
-  myNumber: 42,
-  myBoolean: true,
-  myTokens: ["token1", "token2"],
-  myObject: { bar: "baz" },
-  myArray: [10, 20, 30],
-  pTag: document.createElement("p"),
-});
-
-const resetState = () => ({
-  myString: null,
-  myNumber: null,
-  myBoolean: false,
-  myTokens: [],
-  myObject: null,
-  myArray: null,
-  pTag: null,
-});
-
 const TestElement = Nucleus({
   tag: "test-element",
   props: {
-    myString: "string",
+    myString: String,
     myNumber: {
-      type: "number",
-      eagerHandlers: true,
+      type: Number,
     },
-    myBoolean: "boolean",
-    myTokens: "tokens",
-    myObject: "object",
-    myArray: "array",
-    myEffector: "effector",
-    pTag: "element",
-    incrementingNum: "number",
-    data: "object",
+    myBoolean: Boolean,
+    myTokens: DOMTokenList,
+    myObject: Object,
+    myArray: Array,
+    pTag: HTMLParagraphElement,
+    myPromise: Promise,
+    data: Object,
   },
 })
+  .defineMethods({
+    myEffector: () => {
+      return null;
+    },
+  })
+  .onConstructed(vi.fn())
+  .onConnected(vi.fn())
+  .onDisconnected(vi.fn())
+  .onAdopted(vi.fn())
+  // string
   .onPropChanged("myString", vi.fn())
   .onPropSet("myString", vi.fn())
   .onPropUnset("myString", vi.fn())
+  // number
   .onPropChanged("myNumber", vi.fn())
   .onPropSet("myNumber", vi.fn())
   .onPropUnset("myNumber", vi.fn())
+  // boolean
   .onPropChanged("myBoolean", vi.fn())
   .onPropSet("myBoolean", vi.fn())
   .onPropUnset("myBoolean", vi.fn())
+  // tokens
   .onPropChanged("myTokens", vi.fn())
   .onPropSet("myTokens", vi.fn())
   .onPropUnset("myTokens", vi.fn())
+  // element
   .onPropChanged("pTag", vi.fn())
   .onPropSet("pTag", vi.fn())
   .onPropUnset("pTag", vi.fn())
-  .onConnected((element) => ({
-    pTag: element.querySelector("p"),
-  }));
-
-const lifecycleCallbacks = {
-  onConstructed: [vi.fn()],
-  onConnected: [vi.fn()],
-  onDisconnected: [vi.fn()],
-  onAdopted: [vi.fn()],
-  onPropChanged: ["incrementingNum", vi.fn()] as const,
-  onPropSet: ["incrementingNum", vi.fn()] as const,
-  onPropUnset: ["incrementingNum", vi.fn()] as const,
-  onBroadcast: [
-    "test-broadcast",
-    vi.fn().mockImplementation((element, event) => {
-      expect(event.type).toBe("test-broadcast");
-      expect(event.detail.broadcastMessage).toEqual("foo");
-      return [
-        element === event.detail.emittingElement && { myNumber: 8000 },
-        { myString: "broadcasted" },
-      ];
-    }),
-  ],
-  onEvent: ["test-element-event", vi.fn()] as const,
-  onEventDefault: ["test-element-event-other", vi.fn()] as const,
-};
-
-for (const [key, value] of Object.entries(lifecycleCallbacks)) {
-  TestElement[key](...value);
-}
+  // promise
+  .onPromiseResolved("myPromise", vi.fn())
+  .onPromiseRejected("myPromise", vi.fn())
+  .onPromiseCancelled("myPromise", vi.fn())
+  // event
+  .onEvent("test-element-event", vi.fn())
+  // default
+  .onEventDefault("test-element-event-other", vi.fn())
+  // broadcast
+  .onBroadcast("test-broadcast", vi.fn());
 
 TestElement.define();
 declare global {
@@ -109,157 +79,129 @@ declare global {
 }
 
 describe("Nucleus: test-element", () => {
+  it("noop", () => {
+    expect(true).toBe(true);
+  });
   afterEach(() => {
     document.body.innerHTML = "";
   });
   it("calls correct string prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.subClass;
+    const { propChanged, propSet, propUnset } =
+      testElement._n_.ctr.builtConfig.lifecycles;
 
     // test setting
     testElement.myString = "foo";
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
+    expect(propChanged[0][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[0][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[0][1]).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.myString = "";
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      2
-    );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
+    expect(propChanged[0][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[0][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[0][1]).toHaveBeenCalledTimes(0);
     // test unsetting
     testElement.myString = null;
-    expect(propChangedCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      2
-    );
-    expect(propSetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myString[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
-  });
-
-  it("calls correct boolean prop callbacks", async () => {
-    document.body.innerHTML = `<test-element><p></p></test-element>`;
-    const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.subClass;
-
-    // test setting
-    testElement.myBoolean = true;
-    expect(
-      propChangedCallbacks.myBoolean[0]._effectorSrc
-    ).toHaveBeenCalledTimes(1);
-    expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
-    // with empty value
-    testElement.myBoolean = false;
-    expect(
-      propChangedCallbacks.myBoolean[0]._effectorSrc
-    ).toHaveBeenCalledTimes(2);
-    expect(propSetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myBoolean[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
+    expect(propChanged[0][1]).toHaveBeenCalledTimes(3);
+    expect(propSet[0][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[0][1]).toHaveBeenCalledTimes(1);
   });
 
   it("calls correct number prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.subClass;
+    const { propChanged, propSet, propUnset } =
+      testElement._n_.ctr.builtConfig.lifecycles;
 
     // test setting
     testElement.myNumber = 1;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
+    expect(propChanged[1][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[1][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
     // with other truthy value
     testElement.myNumber = 0;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      2
-    );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
+    expect(propChanged[1][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[1][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
     // test unsetting
     testElement.myNumber = null;
-    expect(propChangedCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      3
-    );
-    expect(propSetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myNumber[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
+    expect(propChanged[1][1]).toHaveBeenCalledTimes(3);
+    expect(propSet[1][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[1][1]).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls correct boolean prop callbacks", async () => {
+    document.body.innerHTML = `<test-element><p></p></test-element>`;
+    const testElement = document.querySelector("test-element")!;
+    const { propChanged, propSet, propUnset } =
+      testElement._n_.ctr.builtConfig.lifecycles;
+
+    // test setting
+    testElement.myBoolean = true;
+    expect(propChanged[2][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[2][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[2][1]).toHaveBeenCalledTimes(0);
+    // with empty value
+    testElement.myBoolean = false;
+    expect(propChanged[2][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[2][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[2][1]).toHaveBeenCalledTimes(1);
   });
 
   it("calls correct tokens prop callbacks", async () => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
     const testElement = document.querySelector("test-element")!;
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.subClass;
+    const { propChanged, propSet, propUnset } =
+      testElement._n_.ctr.builtConfig.lifecycles;
 
     // test setting
     testElement.myTokens = ["foo", "bar"];
-    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
-      1
-    );
-    expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
+    expect(propChanged[3][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[3][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[3][1]).toHaveBeenCalledTimes(0);
     // test empty
     testElement.myTokens = [];
-    expect(propChangedCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
-      2
-    );
-    expect(propSetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propUnsetCallbacks.myTokens[0]._effectorSrc).toHaveBeenCalledTimes(
-      0
-    );
+    expect(propChanged[3][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[3][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[3][1]).toHaveBeenCalledTimes(0);
+    // test unsetting
+    testElement.myTokens = null;
+    expect(propChanged[3][1]).toHaveBeenCalledTimes(3);
+    expect(propSet[3][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[3][1]).toHaveBeenCalledTimes(1);
   });
 
   it("calls correct element prop callbacks and queues element mutations if not resolved yet", async () => {
-    lifecycleCallbacks.onConstructed[0].mockImplementation(() => ({
+    const { connected, propChanged, propSet, propUnset } =
+      TestElement.builtConfig.lifecycles;
+    const p = createElement("p");
+    // @ts-ignore
+    connected[0][1].mockImplementation(() => ({
+      pTag: p,
+    }));
+    // @ts-ignore
+    propSet[4][1].mockImplementation(() => ({
       pTag: {
         autofocus: true,
       },
     }));
-    const p = createElement("p");
+
     const testElement = createElement("test-element", {}, [p]);
-    const { propChangedCallbacks, propSetCallbacks, propUnsetCallbacks } =
-      testElement._n_.subClass;
 
     expect(testElement.pTag).toBe(null);
-    await waitForNucleusQueue(testElement, "pTag", () => {
-      document.body.appendChild(testElement);
-    });
+    document.body.appendChild(testElement);
     expect(testElement.pTag.autofocus).toBe(true);
 
     // test setting
-    expect(propChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(0);
+    expect(propChanged[4][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[4][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[4][1]).toHaveBeenCalledTimes(0);
     // with empty value
     testElement.pTag = null;
-    expect(propChangedCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(2);
-    expect(propSetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
-    expect(propUnsetCallbacks.pTag[0]._effectorSrc).toHaveBeenCalledTimes(1);
+    expect(propChanged[4][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[4][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[4][1]).toHaveBeenCalledTimes(1);
   });
 
   afterAll(() => {
@@ -271,45 +213,56 @@ describe("Nucleus", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
+
   it("Calls and processes lifecycle hooks correctly", async () => {
-    expect(lifecycleCallbacks.onConnected[0]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onDisconnected[0]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onAdopted[0]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onPropChanged[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onPropSet[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onPropUnset[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onEvent[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(0);
+    const {
+      constructed,
+      connected,
+      disconnected,
+      adopted,
+      propChanged,
+      propSet,
+      propUnset,
+      promiseResolved,
+      promiseRejected,
+      promiseCancelled,
+      broadcast,
+      event,
+      eventDefault,
+    } = TestElement.builtConfig.lifecycles;
+    const changeState = () => ({
+      myString: "foo",
+      myNumber: 42,
+      myBoolean: true,
+      myTokens: ["token1", "token2"],
+      myObject: { bar: "baz" },
+      myArray: [10, 20, 30],
+      pTag: document.createElement("p"),
+    });
+
+    const resetState = () => ({
+      myString: null,
+      myBoolean: false,
+      myTokens: [],
+      myObject: null,
+      myArray: null,
+      pTag: null,
+    });
 
     const testElement = document.createElement("test-element");
     trackListeners(testElement);
 
-    expect(lifecycleCallbacks.onConstructed[0]).toHaveBeenCalledTimes(1);
-    expect(testElement.incrementingNum).toBe(null);
+    expect(constructed[0][1]).toHaveBeenCalledTimes(1);
+    expect(testElement.myNumber).toBe(null);
     // connect and check the result
-    lifecycleCallbacks.onConnected[0].mockImplementation((element) => {
+    connected[0][1].mockImplementation((element) => {
       expect(element.localName).toBe("test-element");
-      expect(testElement.incrementingNum).toBe(null);
+      expect(testElement.myNumber).toBe(null);
       return changeState();
     });
-
-    // check eager vs default handlers
-    // myString handler should not have fired before connection
-    testElement.myString = "asdf";
-    expect(
-      testElement._n_.subClass.propChangedCallbacks.myString[0]._effectorSrc
-    ).toHaveBeenCalledTimes(0);
-    // myNumber handler should have fired before connection
-    testElement.myNumber = 42;
-    expect(
-      testElement._n_.subClass.propChangedCallbacks.myNumber[0]._effectorSrc
-    ).toHaveBeenCalledTimes(1);
-
-    // connect element
+    //   // connect element
     document.body.appendChild(testElement);
 
-    // onConnected is fully synchronous, so we can check the state immediately
     expect(testElement.myString).toBe("foo");
     expect(testElement.myNumber).toBe(42);
     expect(testElement.myBoolean).toBe(true);
@@ -317,109 +270,108 @@ describe("Nucleus", () => {
     expect(testElement.myObject).toEqual({ bar: "baz" });
     expect(testElement.myArray).toEqual([10, 20, 30]);
     expect(testElement.pTag).toBeInstanceOf(HTMLParagraphElement);
-    expect(testElement.incrementingNum).toBe(null);
-    expect(lifecycleCallbacks.onConnected[0]).toHaveBeenCalledTimes(1);
-    expect(lifecycleCallbacks.onPropChanged[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onPropSet[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onPropUnset[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onEvent[1]).toHaveBeenCalledTimes(0);
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(0);
+    expect(connected[0][1]).toHaveBeenCalledTimes(1);
+    expect(propChanged[1][1]).toHaveBeenCalledTimes(1);
+    expect(propSet[1][1]).toHaveBeenCalledTimes(1);
+    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
+    expect(broadcast[0][1]).toHaveBeenCalledTimes(0);
+    expect(event[0][1]).toHaveBeenCalledTimes(0);
+    expect(eventDefault[0][1]).toHaveBeenCalledTimes(0);
 
-    // reset state, check changeData
-    lifecycleCallbacks.onPropSet[1].mockImplementation((_, changeData) => {
-      expect(changeData.name).toEqual("incrementingNum");
-      expect(changeData.newValue).toEqual(0);
-      expect(changeData.oldValue).toEqual(null);
+    //   // reset state, check changeData
+    propSet[1][1].mockImplementation(({ myNumber }, previous) => {
+      expect(myNumber).toEqual(0);
+      expect(previous.myNumber).toEqual(42);
       return resetState();
     });
-    testElement.incrementingNum = 0;
+    testElement.myNumber = 0;
     expect(testElement.myString).toBe(null);
-    expect(testElement.myNumber).toBe(null);
+    expect(testElement.myNumber).toBe(0);
     expect(testElement.myBoolean).toBe(false);
     expect(testElement.myTokens).toEqual([]);
     expect(testElement.myObject).toBe(null);
     expect(testElement.myArray).toBe(null);
     expect(testElement.pTag).toBe(null);
-    expect(testElement.incrementingNum).toBe(0);
-    expect(lifecycleCallbacks.onPropChanged[1]).toHaveBeenCalledTimes(1);
-    expect(lifecycleCallbacks.onPropSet[1]).toHaveBeenCalledTimes(1);
-    expect(lifecycleCallbacks.onPropUnset[1]).toHaveBeenCalledTimes(0);
+    expect(testElement.myNumber).toBe(0);
+    expect(propChanged[1][1]).toHaveBeenCalledTimes(2);
+    expect(propSet[1][1]).toHaveBeenCalledTimes(2);
+    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
 
     // processes array
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => [
+    propSet[1][1].mockImplementation(() => [
       { myString: "123" },
-      { myString: "234", myNumber: 1000 },
+      { myString: "234", myBoolean: true },
     ]);
-    testElement.incrementingNum++;
+    testElement.myNumber++;
     expect(testElement.myString).toBe("234");
-    expect(testElement.myNumber).toBe(1000);
+    expect(testElement.myBoolean).toBe(true);
 
+    const makePromise = () => {
+      let resolve, reject;
+      const promise = new Promise((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    };
+
+    const promise1 = makePromise();
     // processes async array
-    lifecycleCallbacks.onPropSet[1].mockImplementation(async () => [
-      { myString: "523" },
-      await { myString: "123" },
-      { myString: "789", myNumber: 2000 },
-    ]);
-    testElement.incrementingNum++;
-    await wait();
-    expect(testElement.myString).toBe("789");
-    expect(testElement.myNumber).toBe(2000);
+    propSet[1][1].mockImplementation(() => ({ myPromise: promise1.promise }));
 
-    // processes async array
-    lifecycleCallbacks.onPropSet[1].mockImplementation(async () => [
-      { myString: "523" },
-      await { myString: "123" },
-      { myString: "789", myNumber: 2000 },
-    ]);
-    testElement.incrementingNum++;
-    await wait();
-    expect(testElement.myString).toBe("789");
-    expect(testElement.myNumber).toBe(2000);
-
-    // processes nested promises in array
-    lifecycleCallbacks.onPropSet[1].mockImplementation(
-      async () =>
-        await [
-          { myString: "523" },
-          await { myString: "123" },
-          { myString: "789", myNumber: 2000 },
-          await { myString: "foo" },
-          { myString: "bar", myNumber: 3000 },
-        ]
-    );
-    testElement.incrementingNum++;
+    testElement.myNumber++;
+    promise1.resolve("resolved");
     await wait(1);
-    expect(testElement.myString).toBe("bar");
-    expect(testElement.myNumber).toBe(3000);
+    expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseRejected[0][1]).toHaveBeenCalledTimes(0);
+    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
+
+    const promise2 = makePromise();
+    propSet[1][1].mockImplementation(() => ({ myPromise: promise2.promise }));
+    testElement.myNumber++;
+    promise2.reject("rejected");
+    await wait(1);
+    expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseRejected[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
+
+    const promise3 = makePromise();
+    const promise4 = makePromise();
+    propChanged[1][1].mockImplementation(() => ({
+      myPromise: promise3.promise,
+    }));
+    propSet[1][1].mockImplementation(() => ({ myPromise: promise4.promise }));
+    testElement.myNumber++;
+    await wait(1);
+    expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseRejected[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(1);
 
     // processes promises and fires events
-    expect(lifecycleCallbacks.onEvent[1]).toHaveBeenCalledTimes(0);
-    lifecycleCallbacks.onPropSet[1].mockImplementation(async () => [
-      waitForValue({
-        myString: await waitForValue("baz"),
-      }),
-      { emit: ["test-element-event"] },
+    expect(event[0][1]).toHaveBeenCalledTimes(0);
+    propSet[1][1].mockImplementation(() => [
+      { myString: "baz", emit: ["test-element-event"] },
     ]);
-    testElement.incrementingNum++;
-    await waitForEvent(testElement, "test-element-event");
+    await waitForEvent(testElement, "test-element-event", () => {
+      testElement.myNumber++;
+    });
     expect(testElement.myString).toBe("baz");
-    expect(lifecycleCallbacks.onEvent[1]).toHaveBeenCalledTimes(1);
+    expect(event[0][1]).toHaveBeenCalledTimes(1);
 
     // processes events and fires default event handler
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(0);
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => [
+    expect(eventDefault[0][1]).toHaveBeenCalledTimes(0);
+    propSet[1][1].mockImplementation(() => [
       { emit: ["test-element-event-other"] },
     ]);
     await waitForEvent(
       testElement,
       "test-element-event-other",
       () => {
-        testElement.incrementingNum!++;
+        testElement.myNumber!++;
       },
       1
     );
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(1);
+    expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
 
     // and respects preventDefault()
     const listener1 = (event) => {
@@ -430,18 +382,18 @@ describe("Nucleus", () => {
       testElement,
       "test-element-event-other",
       () => {
-        testElement.incrementingNum!++;
+        testElement.myNumber!++;
       },
       1
     );
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(1);
+    expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     document.body.removeEventListener("test-element-event-other", listener1);
 
-    // fires event on child and does not fire default event handler if the parent is not the target
+    //   // fires event on child and does not fire default event handler if the parent is not the target
     const listener2 = vi.fn().mockImplementation((event) => {
       expect(event.target).toBe(testElement.pTag);
     });
-    lifecycleCallbacks.onPropSet[1].mockImplementation((element) => {
+    propSet[1][1].mockImplementation((element) => {
       const pTag = document.createElement("p");
       element.appendChild(pTag);
       return [{ pTag }, { pTag: { emit: ["test-element-event-other"] } }];
@@ -451,16 +403,16 @@ describe("Nucleus", () => {
       testElement,
       "test-element-event-other",
       () => {
-        testElement.incrementingNum!++;
+        testElement.myNumber!++;
       },
       1
     );
-    expect(lifecycleCallbacks.onEventDefault[1]).toHaveBeenCalledTimes(1);
+    expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     expect(listener2).toHaveBeenCalledTimes(1);
     document.body.removeEventListener("test-element-event-other", listener2);
 
     // Fires provision event
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => ({
+    propSet[1][1].mockImplementation(() => ({
       data: { randomData: "foobar" },
     }));
     const listener3 = vi.fn().mockImplementation((event) => {
@@ -469,13 +421,13 @@ describe("Nucleus", () => {
     });
     document.body.addEventListener("nucleus-provision", listener3);
     await waitForEvent(document.body, "nucleus-provision", () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
     });
     expect(listener3).toHaveBeenCalledTimes(1);
     document.body.removeEventListener("nucleus-provision", listener3);
 
     // modifies child element
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => {
+    propSet[1][1].mockImplementation(() => {
       return [
         { pTag: { autofocus: true } },
         { pTag: { emit: ["p-modified"] } },
@@ -485,17 +437,17 @@ describe("Nucleus", () => {
       testElement.pTag,
       "p-modified",
       () => {
-        testElement.incrementingNum!++;
+        testElement.myNumber!++;
       },
       0
     );
     expect(testElement.pTag!.autofocus).toBe(true);
 
     // adds style as object
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => ({
+    propSet[1][1].mockImplementation(() => ({
       style: { color: "blue", marginTop: "30px" },
     }));
-    testElement.incrementingNum++;
+    testElement.myNumber++;
     expect(testElement.style.color).toBe("blue");
     expect(testElement.style.marginTop).toBe("30px");
 
@@ -504,11 +456,11 @@ describe("Nucleus", () => {
       expect(event.target).toBe(testElement);
       expect(event.detail).toEqual({ myString: "baz" });
     });
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => ({
+    propSet[1][1].mockImplementation(() => ({
       addListener: ["test-element-event-bar", listener4],
     }));
     await waitForEvent(testElement, "test-element-event-bar", () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
       testElement.dispatchEvent(
         new CustomEvent("test-element-event-bar", {
           detail: { myString: "baz" },
@@ -517,18 +469,18 @@ describe("Nucleus", () => {
     });
     expect(listener4).toHaveBeenCalledTimes(1);
     // removes listener
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => ({
+    propSet[1][1].mockImplementation(() => ({
       removeListener: ["test-element-event-bar", listener4],
     }));
     await waitForEvent(testElement, "test-element-event-bar", async () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
       testElement.dispatchEvent(new CustomEvent("test-element-event-bar"));
     });
     expect(listener4).toHaveBeenCalledTimes(1);
 
     // CommonElement listeners
     // addListeners
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => [
+    propSet[1][1].mockImplementation(() => [
       {
         addListeners: [
           ["test-element-event-foo", listener4],
@@ -543,12 +495,12 @@ describe("Nucleus", () => {
       },
     ]);
     await waitForEvent(testElement, "test-element-event-foo", () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
     });
     expect(listener4).toHaveBeenCalledTimes(3);
 
     // removeListeners
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => [
+    propSet[1][1].mockImplementation(() => [
       {
         removeListeners: [
           ["test-element-event-foo", listener4],
@@ -563,12 +515,12 @@ describe("Nucleus", () => {
       },
     ]);
     await waitForEvent(testElement, "test-element-event-foo", () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
     });
     expect(listener4).toHaveBeenCalledTimes(3);
 
     // toggleListeners
-    lifecycleCallbacks.onPropSet[1].mockImplementation(() => [
+    propSet[1][1].mockImplementation(() => [
       {
         toggleListeners: [
           // this listener will be disconnected in the next test
@@ -584,7 +536,7 @@ describe("Nucleus", () => {
       },
     ]);
     await waitForEvent(testElement, "test-element-event-bar", () => {
-      testElement.incrementingNum!++;
+      testElement.myNumber!++;
     });
     // "test-element-event-bar" should not have been called
     expect(listener4).toHaveBeenCalledTimes(4);
@@ -599,14 +551,15 @@ describe("Nucleus", () => {
       myObject: testElement.myObject,
       myArray: testElement.myArray,
       pTag: testElement.pTag,
-      incrementingNum: testElement.incrementingNum,
       data: testElement.data,
     };
+    document.body.removeChild(testElement);
+    // disconnect runs in microtask, so we need to wait for it to complete
+    await wait(0);
     await waitForEvent(
       testElement,
       "test-element-event-dynamic",
       () => {
-        document.body.removeChild(testElement);
         testElement.dispatchEvent(
           new CustomEvent("test-element-event-dynamic", {
             detail: { myString: "baz" },
@@ -615,19 +568,18 @@ describe("Nucleus", () => {
       },
       1
     );
-    expect(lifecycleCallbacks.onDisconnected[0]).toHaveBeenCalledTimes(1);
-    expect(testElement.didOnDisconnected).toBe(true);
+    expect(disconnected[0][1]).toHaveBeenCalledTimes(1);
+    expect(testElement.wasMounted).toBe(true);
     expect(testElement.isMounted).toBe(false);
     expect(listener4).toHaveBeenCalledTimes(4);
     expect(getTrackListeners(testElement)).toEqual([]); // all listeners should be removed
 
-    // should keep state and re-attach listeners on reconnected element
-    lifecycleCallbacks.onConnected[0].mockImplementation(() => {});
+    //   // should keep state and re-attach listeners on reconnected element
+    connected[0][1].mockImplementation(() => {});
     document.body.appendChild(testElement);
-    expect(lifecycleCallbacks.onConnected[0]).toHaveBeenCalledTimes(2);
+    expect(connected[0][1]).toHaveBeenCalledTimes(2);
     expect(testElement.isMounted).toBe(true);
-    expect(testElement.didOnConnected).toBe(true);
-    expect(testElement.didOnDisconnected).toBe(true);
+    expect(testElement.wasMounted).toBe(true);
     expect(getTrackListeners(testElement)).toEqual(preDisconnectListeners);
     expect(testElement.myString).toBe(preDisconnectProps.myString);
     expect(testElement.myNumber).toBe(preDisconnectProps.myNumber);
@@ -636,27 +588,43 @@ describe("Nucleus", () => {
     expect(testElement.myObject).toEqual(preDisconnectProps.myObject);
     expect(testElement.myArray).toEqual(preDisconnectProps.myArray);
     expect(testElement.pTag).toBe(preDisconnectProps.pTag);
-    expect(testElement.incrementingNum).toBe(
-      preDisconnectProps.incrementingNum
-    );
+    expect(testElement.myNumber).toBe(preDisconnectProps.myNumber);
     expect(testElement.data).toEqual(preDisconnectProps.data);
 
     const testElement2 = document.createElement("test-element");
     document.body.appendChild(testElement2);
+
+    broadcast[0][1].mockImplementation((element, event) => {
+      expect(event.type).toBe("test-broadcast");
+      expect(event.detail.broadcastMessage).toEqual("foo");
+      return [
+        element === event.detail.emittingElement && {
+          myTokens: ["foo", "bar"],
+        },
+        { myString: "broadcasted" },
+      ];
+    });
     // broadcasts and receives broadcast
-    lifecycleCallbacks.onPropSet[1].mockImplementation(async (element) => ({
-      broadcast: [
-        "test-broadcast",
-        { detail: { broadcastMessage: "foo", emittingElement: element } },
-      ],
-    }));
-    testElement.incrementingNum++;
+    propSet[1][1].mockImplementation((element) => {
+      return {
+        broadcast: [
+          "test-broadcast",
+          {
+            detail: {
+              broadcastMessage: "foo",
+              emittingElement: element,
+              num: Math.random(),
+            },
+          },
+        ],
+      };
+    });
+    testElement.myNumber++;
     await wait(1);
-    expect(lifecycleCallbacks.onBroadcast[1]).toHaveBeenCalledTimes(2);
+    expect(broadcast[0][1]).toHaveBeenCalledTimes(2);
     expect(testElement.myString).toBe("broadcasted");
-    expect(testElement.myNumber).toBe(8000);
+    expect(testElement.myTokens).to.deep.equal(["foo", "bar"]);
     expect(testElement2.myString).toBe("broadcasted");
-    expect(testElement2.myNumber).toBe(null);
 
     clearTrackListeners(testElement);
   });

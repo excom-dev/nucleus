@@ -3,11 +3,15 @@ import { Nucleus } from "../../nucleus";
 export const DataTh = Nucleus({
   tag: "data-th",
   props: {
-    sortBy: "string",
-    columnType: "string",
+    // options
+    columnType: String,
+    // hybrid
+    sortBy: String,
   },
-}).onEvent("click", ({ currentTarget }) => ({
-  sortBy: currentTarget.sortBy === "asc" ? "desc" : "asc",
-})).onPropSet("sortBy", () => ({
-  emit: ["data-th-sort"],
-}));
+})
+  .onEvent("click", ({ sortBy }) => ({
+    sortBy: sortBy === "asc" ? "desc" : "asc",
+  }))
+  .onPropSet("sortBy", () => ({
+    emit: ["data-th-sort"],
+  }));

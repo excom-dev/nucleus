@@ -2,43 +2,36 @@ import { ListenerElementBase } from "../../common/element-bases/listener-element
 import { bindParamsToString } from "../../common";
 import { router } from "./router";
 import { urlMatchesHref } from "./utils";
+import { Nucleus } from "../../nucleus";
 
-export const SpaA = ListenerElementBase.extend({
-  tag: "spa-a",
-  props: {
-    // options
-    routeHref: "string",
-    goBack: "boolean",
-    matchNested: "boolean",
-    // state
-    isActive: "boolean",
-    wasActive: "boolean",
-    // private
-    routeChanged: "effector",
-  },
-})
-  .onConstructed((element) => ({
-    actionHandler: () => {
-      if (element.goBack) {
+export const SpaA = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "spa-a",
+    props: {
+      // options
+      routeHref: String,
+      goBack: Boolean,
+      matchNested: Boolean,
+      // state
+      isActive: Boolean,
+      wasActive: Boolean,
+    },
+  }),
+])
+  .defineMethods({
+    actionHandler: ({ goBack, routeHref, attributes }) => {
+      if (goBack) {
         router.back();
-      } else if (element.routeHref) {
-        const href = bindParamsToString(
-          element.routeHref,
-          "param",
-          element.attributes
-        );
+      } else if (routeHref) {
+        const href = bindParamsToString(routeHref, "param", attributes);
         router.pushState(href);
       }
     },
-    routeChanged: ({ move, previous, next }) => {
-      const href = bindParamsToString(
-        element.routeHref!,
-        "param",
-        element.attributes,
-        {
-          preserveMissing: true,
-        }
-      );
+    routeChanged: ({ routeHref, attributes }, { move, previous, next }) => {
+      const href = bindParamsToString(routeHref!, "param", attributes, {
+        preserveMissing: true,
+      });
       return {
         isActive: urlMatchesHref(location.href, href),
         wasActive:
@@ -51,20 +44,22 @@ export const SpaA = ListenerElementBase.extend({
             : false,
       };
     },
-  }))
-  .onConnected(({ routeHref, routeChanged, matchNested }) => {
+  })
+  .onConnected(({ routeHref, routeChanged, matchNested, isMoving }) => {
+    if (isMoving) return;
     if (routeHref) {
       router.on(routeHref, routeChanged, { matchNested });
     }
   })
-  .onDisconnected(({ routeHref, routeChanged }) => {
+  .onDisconnected(({ routeHref, routeChanged, isMoving }) => {
+    if (isMoving) return;
     if (routeHref) {
       router.off(routeHref, routeChanged);
     }
   })
-  .onPropChanged("routeHref", ({ routeHref, routeChanged }, { oldValue }) => {
-    if (oldValue) {
-      router.off(oldValue, routeChanged);
+  .onPropChanged("routeHref", ({ routeHref, routeChanged }, previous) => {
+    if (previous?.routeHref) {
+      router.off(previous.routeHref, routeChanged);
     }
     if (routeHref) {
       router.on(routeHref, routeChanged);
@@ -76,8 +71,9 @@ export const SpaA = ListenerElementBase.extend({
     }
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
-      !triggerOn.length &&
+    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+      !isMoving &&
+      !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }

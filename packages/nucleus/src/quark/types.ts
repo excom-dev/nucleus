@@ -7,9 +7,7 @@ export type Block = Record<string, string | null>;
 
 export type LexedBlocks = Array<string | LexedBlocks>;
 
-export interface Vars {
-  [key: string]: any;
-}
+export type Vars = Record<string, any>
 
 export interface AST {
   type: string;
@@ -24,7 +22,6 @@ export interface QuarkOptions {
   observe?: boolean;
   rule?: Rule;
   runId?: string;
-  autoRegister?: boolean;
   isFirstRun?: boolean;
   properties?: Array<Variable | Attribute | Listener>;
   propertiesToRun?: Array<Variable | Attribute | Listener>;

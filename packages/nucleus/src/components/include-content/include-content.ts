@@ -1,34 +1,33 @@
 import { bindParamsToString } from "../../common";
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
+import { Nucleus } from "../../nucleus";
 
-export const IncludeContent = RenderContentBase.extend({
-  tag: "include-content",
-  props: {
-    // options
-    idleLoad: "boolean",
-    lazyLoad: "boolean",
-    lazyUnload: "boolean",
-    observerRoot: "string",
-    observerRootMargin: "string",
-    observerThreshold: "number",
-    observerDelay: "number",
-    // internal state
-    observer: "object",
-    determineActive: "effector",
-    createObserver: "effector",
-    disconnectObserver: "effector",
-  },
-})
-  .onConstructed((element) => ({
-    getRef: () => ({
-      returns: bindParamsToString(
-        element.templateRef || "",
-        "param",
-        element.attributes
-      ),
+export const IncludeContent = Nucleus.compose([
+  RenderContentBase,
+  Nucleus({
+    tag: "include-content",
+    props: {
+      // options
+      idleLoad: Boolean,
+      lazyLoad: Boolean,
+      lazyUnload: Boolean,
+      observerRoot: String,
+      observerRootMargin: String,
+      observerThreshold: Number,
+      observerDelay: Number,
+      // private state
+      observer: IntersectionObserver,
+    },
+  }),
+])
+  .defineMethods({
+    getRef: ({ templateRef, attributes }) => ({
+      returns: bindParamsToString(templateRef || "", "param", attributes),
     }),
-    determineActive: (entry: IntersectionObserverEntry) => {
-      const isVisible = element.checkVisibility();
+    determineActive: (element, entry: IntersectionObserverEntry) => {
+      const isVisible = element.checkVisibility
+        ? element.checkVisibility()
+        : true;
       if (
         isVisible &&
         entry.isIntersecting &&
@@ -43,7 +42,7 @@ export const IncludeContent = RenderContentBase.extend({
       )
         return { isActive: false };
     },
-    createObserver: () => {
+    createObserver: (element) => {
       if (!element.observer) {
         return {
           observer: watchElementWithIntersectionObserver(
@@ -65,50 +64,46 @@ export const IncludeContent = RenderContentBase.extend({
         };
       }
     },
-    disconnectObserver: () => {
-      if (element.observer) {
-        element.observer.disconnect();
+    destroyObserver: ({ observer }) => {
+      if (observer) {
+        observer.disconnect();
         return {
           observer: null,
         };
       }
     },
-  }))
-  .onPropSet("idleLoad", (el) => {
-    requestIdleCallback(() => {
-      // this double-checks that `idleLoad` was not removed in the meantime
-      // Would use cancelIdleCallback, but it is not supported in Safari
-      if (el.idleLoad) {
-        el.isActive = true;
-      }
-    });
   })
-  .onPropSet(["lazyLoad", "lazyUnload"], () => ({ createObserver: [] }))
+  .onPropSet("idleLoad", (el) => {
+    if (!el.isActive) {
+      requestIdleCallback(() => {
+        // this double-checks that `idleLoad` was not removed in the meantime
+        // Would use cancelIdleCallback, but it is not supported in Safari
+        if (el.idleLoad) {
+          el.isActive = true;
+        }
+      });
+    }
+  })
+  .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
+    lazyLoad || lazyUnload ? { createObserver: [] } : { destroyObserver: [] }
+  )
   /* kill listener if there's no need for it anymore */
   .onPropSet(
     "isActive",
     ({ lazyUnload }) =>
       !lazyUnload && {
-        disconnectObserver: [],
+        destroyObserver: [],
       }
   )
   .onPropUnset(
     "isActive",
-    ({ lazyLoad }) => !lazyLoad && { disconnectObserver: [] }
+    ({ lazyLoad }) => !lazyLoad && { destroyObserver: [] }
   )
-  .onPropUnset(
-    ["lazyLoad", "lazyUnload"],
-    ({ lazyLoad, lazyUnload }) =>
-      !lazyLoad &&
-      !lazyUnload && {
-        disconnectObserver: [],
-      }
-  )
-  .onDisconnected(() => ({ disconnectObserver: [] }))
+  .onDisconnected(() => ({ destroyObserver: [] }))
   .onConnected(
-    ({ lazyLoad, lazyUnload, didOnDisconnected }) =>
+    ({ lazyLoad, lazyUnload, wasMounted }) =>
       // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt
-      didOnDisconnected && (lazyLoad || lazyUnload) && { createObserver: [] }
+      wasMounted && (lazyLoad || lazyUnload) && { createObserver: [] }
   );
 
 function watchElementWithIntersectionObserver(

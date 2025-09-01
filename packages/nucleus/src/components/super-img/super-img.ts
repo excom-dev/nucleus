@@ -1,19 +1,18 @@
 import { Nucleus } from "../../nucleus";
-const CONFIG = {
+
+export const SuperImg = Nucleus({
   tag: "super-img",
   props: {
-    imgSrc: "string",
-    isSuccess: "boolean",
-    isError: "string",
-    isLoading: "boolean",
-    fallbackSrc: "string",
-    imgElement: "element",
+    // options
+    imgSrc: String,
+    fallbackSrc: String,
+    // state
+    isSuccess: Boolean,
+    isError: String,
+    isLoading: Boolean,
+    imgElement: HTMLImageElement,
   },
-} as const;
-
-export const SuperImg = Nucleus<{ imgElement: HTMLImageElement }, typeof CONFIG>(
-  CONFIG
-);
+});
 SuperImg.onConnected((element) => [
   { imgElement: element.querySelector("img") },
   {
@@ -25,7 +24,8 @@ SuperImg.onConnected((element) => [
             return {
               imgElement: {
                 src:
-                  element.fallbackSrc && currentTarget?.src !== element.fallbackSrc
+                  element.fallbackSrc &&
+                  currentTarget?.src !== element.fallbackSrc
                     ? element.fallbackSrc
                     : currentTarget?.src,
               },
@@ -59,7 +59,7 @@ SuperImg.onConnected((element) => [
 // // const foo: B = ["my-event", () => {}];
 // // const bar = foo satisfies ESig;
 // type Y = Array<any> extends Record<symbol, any> ? "yes" : never;
-// const res: Effector<[typeof SuperImg.Element], typeof SuperImg.ReturnState> = (
+// const res = (
 //   element
 // ) => [
 //   {

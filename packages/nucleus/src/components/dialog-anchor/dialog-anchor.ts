@@ -1,17 +1,22 @@
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { selectRef } from "../../common";
+import { Nucleus } from "../../nucleus";
 
-export const DialogAnchor = ListenerElementBase.extend({
-  tag: "dialog-anchor",
-  props: {
-    // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
-    // otherwise, the event will emit from self
-    targetRef: "string",
-    isModal: "boolean",
-  },
-})
-  .onConstructed((element) => ({
-    actionHandler: () => {
+export const DialogAnchor = Nucleus.compose([
+  ListenerElementBase,
+  Nucleus({
+    tag: "dialog-anchor",
+    props: {
+      // options
+      // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
+      // otherwise, the event will emit from self
+      targetRef: String,
+      isModal: Boolean,
+    },
+  }),
+])
+  .defineMethods({
+    actionHandler: (element) => {
       const dialog =
         selectRef(element, element.targetRef || ":previous") ||
         element.closest("dialog");
@@ -25,10 +30,11 @@ export const DialogAnchor = ListenerElementBase.extend({
         }
       }
     },
-  }))
+  })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent }) =>
-      !triggerOn.length &&
+    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+      !isMoving &&
+      !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }

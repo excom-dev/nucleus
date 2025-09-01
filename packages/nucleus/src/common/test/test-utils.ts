@@ -1,12 +1,5 @@
 import { vi } from "vitest";
 
-export const waitForValue = (val) =>
-  new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(val);
-    }, 0);
-  });
-
 const _waitFor = ({
   triggerFn,
   waitExtra,
@@ -63,26 +56,6 @@ export const waitForEvent = (
       target.removeEventListener(eventName, listener),
     cleanupErrorCb: (listener) =>
       target.removeEventListener(eventName, listener),
-  });
-};
-
-export const waitForNucleusQueue = (
-  target,
-  queueName,
-  resolveTriggerFn?,
-  waitExtra?
-) => {
-  return _waitFor({
-    triggerFn: resolveTriggerFn,
-    waitExtra: waitExtra ?? 0,
-    rejectionTimeout: 1000,
-    rejectionMessage: `Waiting for nucleus promise "${queueName}" on element \`${target.localName}\` timed out after 1s`,
-    setterFn: (listener) =>
-      target._n_.queueManager
-        .getQueue(queueName)
-        .onResolved(({ value }) => listener(value)),
-    cleanupSuccessCb: () => {},
-    cleanupErrorCb: () => {},
   });
 };
 

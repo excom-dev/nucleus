@@ -254,7 +254,7 @@ describe("event-trigger", () => {
     expect(cb).toHaveBeenCalledTimes(1);
   });
 
-  it("triggers on configured lifecycles", () => {
+  it("triggers on configured lifecycles", async () => {
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
@@ -272,8 +272,8 @@ describe("event-trigger", () => {
     eventTrigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(2);
     eventTrigger.addEventListener("test-event", cb);
-    console.log("going to remove")
     eventTrigger.remove();
+    await wait(0);
     expect(cb).toHaveBeenCalledTimes(3);
   });
 

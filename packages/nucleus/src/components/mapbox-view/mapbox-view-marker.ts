@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import mapboxgl, { MarkerOptions } from "mapbox-gl";
 import { selectRef } from "../../common";
 import {
@@ -9,108 +9,75 @@ import {
 } from "./utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-const CONFIG = {
+
+type TMapboxgl = typeof mapboxgl;
+export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
-    mapRef: "string",
-    mapElement: "element",
-    mapInstance: "object",
-    markerInstance: "object",
-    markerElement: "element",
-    pinTag: "string",
-    pinDataText: "string",
-    pinDataPopoverText: "string",
-    pinClass: "string",
-    pinCoords: "tokens",
-    pinOffset: "tokens",
-    pinAnchor: "string",
-    pinColor: "string",
-    pinScale: "number",
-    pinDraggable: "boolean",
-    pinClickTolerance: "number",
-    pinRotation: "number",
-    pinRotationAlignment: "string",
-    pinPitchAlignment: "string",
-    pinOccludedOpacity: "number",
-    focusEvents: "tokens",
-    panBoundaries: "tokens",
-    panToMarker: "effector",
-    handleMarkerClick: "effector",
-    blurOnMapClick: "boolean",
-    blurCallback: "effector",
-    singletonName: "string",
-    singletonCallback: "effector",
-    setMapElement: "effector",
-    setMapAndMarker: "effector",
+    mapRef: String,
+    mapElement:
+      HTMLElement as unknown as ConstructorType<HTMLMapboxViewElement>,
+    mapInstance: Object,
+    markerInstance: Object as unknown as TMapboxgl["Marker"],
+    markerElement: HTMLElement,
+    pinTag: String,
+    pinDataText: String,
+    pinDataPopoverText: String,
+    pinClass: String,
+    pinCoords: DOMTokenList,
+    pinOffset: DOMTokenList,
+    pinAnchor: String,
+    pinColor: String,
+    pinScale: Number,
+    pinDraggable: Boolean,
+    pinClickTolerance: Number,
+    pinRotation: Number,
+    pinRotationAlignment: String,
+    pinPitchAlignment: String,
+    pinOccludedOpacity: Number,
+    focusEvents: DOMTokenList,
+    panBoundaries: DOMTokenList,
+    blurOnMapClick: Boolean,
+    singletonName: String,
   },
-} as const;
-type TMapboxgl = typeof mapboxgl;
-type MarkerInstance = InstanceType<TMapboxgl["Marker"]>;
-export const MapboxViewMarker = Nucleus<
-  {
-    mapElement: HTMLMapboxViewElement | null;
-    markerInstance: MarkerInstance | null;
-  },
-  typeof CONFIG
->(CONFIG);
-type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
-
-const markerOpts = (el: PartialProps): MarkerOptions => {
-  return deleteUndefined({
-    element: el.pinTag ? document.createElement(el.pinTag) : undefined,
-    offset: parseCoordsFromTokens(el.pinOffset),
-    color: el.pinColor,
-    scale: el.pinScale,
-    anchor: el.pinAnchor,
-    draggable: el.pinDraggable,
-    rotation: el.pinRotation,
-    rotationAlignment: el.pinRotationAlignment,
-    pitchAlignment: el.pinPitchAlignment,
-    occludedOpacity: el.pinOccludedOpacity,
-    className: el.pinClass,
-  });
-};
-
-MapboxViewMarker.onConstructed((el) => ({
-  panToMarker: () => {
-    const markerRect = (el.markerElement as Element).getBoundingClientRect?.();
-    const mapRect = (el.mapElement as Element).getBoundingClientRect?.();
-    const panBoundaries = parseNumsFromTokens(el.panBoundaries) || [
+}).defineMethods({
+  panToMarker: ({ panBoundaries, markerElement, mapElement, pinCoords }) => {
+    const markerRect = (markerElement as Element).getBoundingClientRect?.();
+    const mapRect = (mapElement as Element).getBoundingClientRect?.();
+    const _panBoundaries = parseNumsFromTokens(panBoundaries) || [
       15, 15, 15, 15,
     ];
-    const isTop = markerRect.top < mapRect.height * (panBoundaries[0] / 100);
+    const isTop = markerRect.top < mapRect.height * (_panBoundaries[0] / 100);
     const isRight =
-      markerRect.right > mapRect.width * (1 - panBoundaries[1] / 100);
+      markerRect.right > mapRect.width * (1 - _panBoundaries[1] / 100);
     const isBottom =
-      markerRect.bottom > mapRect.height * (1 - panBoundaries[2] / 100);
-    const isLeft = markerRect.left < mapRect.width * (panBoundaries[3] / 100);
-    return [
-      (isTop || isRight || isBottom || isLeft) && {
+      markerRect.bottom > mapRect.height * (1 - _panBoundaries[2] / 100);
+    const isLeft = markerRect.left < mapRect.width * (_panBoundaries[3] / 100);
+    return {
+      ...((isTop || isRight || isBottom || isLeft) && {
         mapElement: {
-          activeCoords: el.pinCoords,
+          activeCoords: pinCoords || [],
           emit: ["mapbox-view-reactive"],
         },
-      },
-      {
-        emit: ["mapbox-view-marker-focus"],
-      },
-    ];
+      }),
+      emit: ["mapbox-view-marker-focus"],
+    };
   },
-  handleMarkerClick: (e: Event) => {
-    if (el.blurOnMapClick) {
+  handleMarkerClick: ({ blurOnMapClick }, e: Event) => {
+    if (blurOnMapClick) {
       e.stopPropagation();
     }
-    return [{ panToMarker: [] }, { emit: ["mapbox-view-marker-interacted"] }];
+    return { panToMarker: [], emit: ["mapbox-view-marker-interacted"] };
   },
-  setMapElement: () => {
-    if (!el.mapElement) {
+  setMapElement: (element) => {
+    if (!element.mapElement) {
       const mapElement = selectRef(
-        el,
-        el.mapRef || "mapbox-view"
+        element,
+        element.mapRef || "mapbox-view"
       ) as HTMLMapboxViewElement;
       if (mapElement) {
         setTimeout(
-          () => queueTask(mapElement.mapInstance, el.setMapAndMarker),
+          () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
           0
         );
         return {
@@ -119,41 +86,71 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   },
-  setMapAndMarker: (mapInstance: HTMLMapboxViewElement["mapInstance"]) => ({
+  setMapAndMarker: (
+    element,
+    mapInstance: HTMLMapboxViewElement["mapInstance"]
+  ) => ({
     mapInstance,
-    markerInstance: new mapboxgl.Marker(markerOpts(el)),
+    markerInstance: new mapboxgl.Marker(markerOpts(element)),
   }),
   blurCallback: () => ({
     emit: ["mapbox-view-marker-blur"],
   }),
-  singletonCallback: ({ detail }) => {
+  singletonCallback: (element, { detail }: CustomEvent<typeof element>) => {
     if (
-      el !== detail &&
-      el.singletonName &&
-      el.singletonName === detail.singletonName
+      element !== detail &&
+      element.singletonName &&
+      detail?.singletonName &&
+      element.singletonName === detail?.singletonName
     ) {
-      el.markerElement?.classList.remove("is-active");
+      element.markerElement?.classList.remove("is-active");
     }
   },
-}))
-  .onConnected(() => ({
-    setMapElement: [],
-  }))
+});
+
+type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
+
+const markerOpts = (element: PartialProps): MarkerOptions => {
+  return deleteUndefined({
+    element: element.pinTag
+      ? document.createElement(element.pinTag)
+      : undefined,
+    offset: parseCoordsFromTokens(element.pinOffset),
+    color: element.pinColor,
+    scale: element.pinScale,
+    anchor: element.pinAnchor,
+    draggable: element.pinDraggable,
+    rotation: element.pinRotation,
+    rotationAlignment: element.pinRotationAlignment,
+    pitchAlignment: element.pinPitchAlignment,
+    occludedOpacity: element.pinOccludedOpacity,
+    className: element.pinClass,
+  });
+};
+
+MapboxViewMarker.onConnected(
+  ({ isMoving }) =>
+    !isMoving && {
+      setMapElement: [],
+    }
+)
   .onPropSet("mapRef", () => ({
     setMapElement: [],
   }))
-  .onDisconnected(({ markerInstance }) => {
-    if (markerInstance) {
-      markerInstance.remove();
+  .onDisconnected(({ markerInstance, isMoving }) => {
+    if (!isMoving) {
+      if (markerInstance) {
+        markerInstance.remove();
+      }
+      return {
+        mapElement: null,
+        mapInstance: null,
+        markerInstance: null,
+        markerElement: null,
+      };
     }
-    return {
-      mapElement: null,
-      mapInstance: null,
-      markerInstance: null,
-      markerElement: null,
-    };
   })
-  .onPropSet(
+  .onPropChanged(
     ["pinCoords", "markerInstance"],
     ({ pinCoords, markerInstance, mapInstance, markerElement }) => {
       const coords = parseCoordsFromTokens(pinCoords);
@@ -170,12 +167,12 @@ MapboxViewMarker.onConstructed((el) => ({
   )
   .onPropChanged(
     ["markerInstance", "pinClass"],
-    ({ markerInstance, pinClass }, { name, oldValue }) => {
+    ({ markerInstance, pinClass }, previous) => {
       if (markerInstance) {
-        if (name === "pinClass") {
-          oldValue
-            ?.split(" ")
-            ?.forEach((c) => markerInstance.removeClassName(c));
+        if (previous?.pinClass) {
+          previous.pinClass
+            .split(" ")
+            .forEach((c) => markerInstance.removeClassName(c));
         }
         pinClass?.split(" ")?.forEach((c) => markerInstance.addClassName(c));
       }
@@ -207,14 +204,18 @@ MapboxViewMarker.onConstructed((el) => ({
   )
   .onPropChanged(
     ["markerElement", "focusEvents"],
-    ({ markerElement, handleMarkerClick, focusEvents }, { name, oldValue }) => {
+    ({ markerElement, handleMarkerClick, focusEvents }, previous) => {
       if (markerElement) {
         return {
           markerElement: {
             toggleListeners: [
-              ...focusEvents.map((k) => [k, handleMarkerClick, true]),
-              ...(name === "focusEvents"
-                ? oldValue.map((k) => [k, handleMarkerClick, false])
+              ...(focusEvents || []).map((k) => [k, handleMarkerClick, true]),
+              ...(previous?.focusEvents
+                ? (previous.focusEvents || []).map((k) => [
+                    k,
+                    handleMarkerClick,
+                    false,
+                  ])
                 : []),
             ],
           },
@@ -222,26 +223,26 @@ MapboxViewMarker.onConstructed((el) => ({
       }
     }
   )
-  .onEvent("mapbox-view-marker-focus-trigger", (e) => {
+  .onEvent("mapbox-view-marker-focus-trigger", (_, e) => {
     e.stopPropagation();
     return {
       panToMarker: [],
     };
   })
-  .onEventDefault("mapbox-view-marker-focus", (e) => {
-    e.target.markerElement?.classList.add("is-active");
+  .onEventDefault("mapbox-view-marker-focus", ({ markerElement }) => {
+    markerElement?.classList.add("is-active");
     return {
-      broadcast: ["mapbox-view-marker-focus", { detail: e.target }],
+      broadcast: ["mapbox-view-marker-focus", { detail: markerElement }],
     };
   })
-  .onEvent("mapbox-view-marker-blur-trigger", (e) => {
+  .onEvent("mapbox-view-marker-blur-trigger", (_, e) => {
     e.stopPropagation();
     return {
       emit: ["mapbox-view-marker-blur"],
     };
   })
-  .onEventDefault("mapbox-view-marker-blur", (e) => {
-    e.target.markerElement?.classList.remove("is-active");
+  .onEventDefault("mapbox-view-marker-blur", ({ markerElement }) => {
+    markerElement?.classList.remove("is-active");
   })
   .onPropChanged("blurOnMapClick", ({ blurOnMapClick, blurCallback }) => ({
     toggleBroadcastListeners: [

@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/nucleus",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "engines": {
     "node": ">=22.5.0"
   },
@@ -26,7 +26,7 @@
     "happy-dom": "^18.0.1",
     "postcss": "^8.5.3",
     "postcss-mixins": "^11.0.3",
-    "typescript": "^5.2.2",
+    "typescript": "^5.9.2",
     "vite": "^6.2.6",
     "vite-css-modules": "^1.8.4",
     "vitest": "^2.1.1"

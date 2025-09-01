@@ -5,7 +5,9 @@ import postcssMixins from "postcss-mixins";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-
+  test: {
+    setupFiles: ["./src/common/test/setup.ts"],
+  },
   css: {
     postcss: {
       plugins: [postcssMixins],
@@ -17,6 +19,11 @@ export default defineConfig(({ mode }) => ({
     host: true,
     watch: {
       usePolling: true,
+    },
+  },
+  esbuild: {
+    supported: {
+      'top-level-await': true //browsers can handle top-level-await features
     },
   },
   build: {
