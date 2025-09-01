@@ -18,6 +18,7 @@ import type {
   MapPropType,
   Constructor,
   Effect,
+  BuiltConfig,
 } from "./types";
 import { compose } from "./utils/element";
 
@@ -90,7 +91,9 @@ function returnType<CustomTypes, Props, Conf>() {
   type OnConstructed = (
     fn: Effector<CustomElement, EffectSpec>
   ) => NLifecycleReturn;
-  type OnLifecycle = (fn: Effector<CustomElement, EffectSpec>) => NLifecycleReturn;
+  type OnLifecycle = (
+    fn: Effector<CustomElement, EffectSpec>
+  ) => NLifecycleReturn;
   type OffLifecycle = AnyFunction<any[], NLifecycleReturn>;
   type OffProp = (name: string, fn: AnyFunction) => NLifecycleReturn;
   // TS constraint below checks if names is a single string, so it can guarantee that the callback will receive that non-nullable field
@@ -130,6 +133,7 @@ function returnType<CustomTypes, Props, Conf>() {
     static Config: Conf;
     static PropEnum: PropEnum;
     static CustomTypes: CustomTypes;
+    static builtConfig: BuiltConfig;
     static defineMethods: <
       FnObj extends Record<string, Effector<CustomElement, EffectSpec>>,
       MethodSignatures = {

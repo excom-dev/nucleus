@@ -1,7 +1,18 @@
 import { CommonLogger } from "../logger";
+import type NucleusInternal from "../../nucleus/nucleus-internal";
+
+declare global {
+  interface Window {
+    getElementProps: (element: Element) => Record<string, any>;
+    debugElement: (element: Element) => Record<string, any>;
+  }
+  interface Element {
+    _n_?: NucleusInternal;
+  }
+}
 
 const initDebug = (element: Element) => {
-  if (!element._n_.debug) {
+  if (element._n_ && !element._n_?.debug) {
     element._n_.debug = {
       effects: [],
       lockLevels: [],
@@ -11,7 +22,7 @@ const initDebug = (element: Element) => {
 
 window.getElementProps = (element: Element) =>
   Object.fromEntries(
-    Object.keys(element._n_.internalConstructor.config.props).map((key) => [
+    Object.keys(element._n_?.ctr.runtimeConfig.props || {}).map((key) => [
       key,
       element[key],
     ])
@@ -19,7 +30,7 @@ window.getElementProps = (element: Element) =>
 
 window.debugElement = (element: Element) => ({
   props: window.getElementProps(element),
-  ...(element._n_.debug || {}),
+  ...(element._n_?.debug || {}),
 });
 
 export const logEffect = (
@@ -27,15 +38,13 @@ export const logEffect = (
   effect: Record<string, any>,
   opts?: any
 ) => {
-  const nInternalInstance = element?._n_?.internalConstructor
-    ? element._n_
-    : undefined;
+  const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
   const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
   // const shouldLog = nInternalInstance && true;
   if (shouldLog) {
     initDebug(element);
     const trace = new Error().stack?.split("\n").slice(2).join("\n") || "";
-    nInternalInstance.debug.effects.push({
+    nInternalInstance.debug!.effects.push({
       getTrace: () => trace,
       trigger: opts?.trigger,
       effect: { ...effect },
@@ -45,29 +54,28 @@ export const logEffect = (
 
 export const logLockStart = (element: Element, opts?: any) => {
   const lockLevelId = Math.random().toString().slice(2, 6);
-  const nInternalInstance = element?._n_?.internalConstructor
-    ? element._n_
-    : undefined;
+  const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
   const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
   if (shouldLog) {
     initDebug(element);
     const bm = nInternalInstance.batchManager;
-    nInternalInstance.debug.lockLevels.push(lockLevelId);
+    nInternalInstance.debug!.lockLevels.push(lockLevelId);
     console.log(
-      Array(nInternalInstance.debug.lockLevels.length)
+      Array(nInternalInstance.debug!.lockLevels.length)
         .map(() => "")
         .join("    "),
       lockLevelId,
       "START (n-debug)",
       [
         ...bm.handlers,
-        ...nInternalInstance.internalConstructor.eventCallbacks,
-        ...nInternalInstance.internalConstructor.eventDefaultCallbacks,
-        ...nInternalInstance.internalConstructor.broadcastCallbacks,
+        ...nInternalInstance.ctr.runtimeConfig.lifecycles.event,
+        ...nInternalInstance.ctr.runtimeConfig.lifecycles.eventDefault,
+        ...nInternalInstance.ctr.runtimeConfig.lifecycles.broadcast,
+        // @ts-ignore
       ].find((entries) => entries[1]?._effectorSrc === opts?.trigger)?.[0],
       [opts?.trigger],
-      nInternalInstance.debug.effects[
-        nInternalInstance.debug.effects.length - 1
+      nInternalInstance.debug!.effects[
+        nInternalInstance.debug!.effects.length - 1
       ].effect,
       bm.queuedHandlers.map((h) => h[0].join(",")),
       "  old vals:",
@@ -81,15 +89,13 @@ export const logLockStart = (element: Element, opts?: any) => {
 };
 
 export const logLockEnd = (element: Element) => {
-  const nInternalInstance = element?._n_?.internalConstructor
-    ? element._n_
-    : undefined;
+  const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
   const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
   if (shouldLog) {
     initDebug(element);
     const bm = nInternalInstance.batchManager;
-    const lockLevelLength = nInternalInstance.debug.lockLevels.length;
-    const lockLevelId = nInternalInstance.debug.lockLevels.pop();
+    const lockLevelLength = nInternalInstance.debug!.lockLevels.length;
+    const lockLevelId = nInternalInstance.debug!.lockLevels.pop();
     console.log(
       Array(lockLevelLength)
         .map(() => "")
@@ -102,15 +108,14 @@ export const logLockEnd = (element: Element) => {
   }
 };
 
-export const warnNonDashedAttrs = (internal) => {
-  const getNonDashedAttrs = Object.values(internal.builtConfig.props)
-    // @ts-ignore
+export const warnNonDashedAttrs = (internalCtr: NucleusInternal["ctr"]) => {
+  const getNonDashedAttrs = Object.values(internalCtr.builtConfig.props)
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes contain dashes to prevent clashes with current or future native attributes. Element \`${
-        internal.builtConfig.tag
+        internalCtr.builtConfig.tag
       }\` has configured these non-dashed attributes: ${getNonDashedAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
@@ -118,9 +123,8 @@ export const warnNonDashedAttrs = (internal) => {
   }
 };
 
-export const warnDataAndAriaAttrs = (internal) => {
-  const getDataAndAriaAttrs = Object.values(internal.builtConfig.props)
-    // @ts-ignore
+export const warnDataAndAriaAttrs = (internalCtr: NucleusInternal["ctr"]) => {
+  const getDataAndAriaAttrs = Object.values(internalCtr.builtConfig.props)
     .map((p) => p.attr)
     .filter(
       (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
@@ -129,7 +133,7 @@ export const warnDataAndAriaAttrs = (internal) => {
   if (getDataAndAriaAttrs.length > 0) {
     CommonLogger.warn(
       `Nucleus warning: It is recommended that custom attributes do not start with \`data-\` or \`aria-\` to prevent unexpected behavior on those attributes getters/setters/serialization. Element \`${
-        internal.builtConfig.tag
+        internalCtr.builtConfig.tag
       }\` has configured these attributes: ${getDataAndAriaAttrs
         .map((f) => `[${f}]`)
         .join(", ")}.`
