@@ -53,10 +53,10 @@ export const logEffect = (
 };
 
 export const logLockStart = (element: Element, opts?: any) => {
-  const lockLevelId = Math.random().toString().slice(2, 6);
   const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
   const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
   if (shouldLog) {
+    const lockLevelId = Math.random().toString().slice(2, 6);
     initDebug(element);
     const bm = nInternalInstance.batchManager;
     nInternalInstance.debug!.lockLevels.push(lockLevelId);

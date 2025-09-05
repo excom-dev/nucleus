@@ -1,19 +1,28 @@
+let res, rej;
 let promise;
 
 // This function will only import modules in development mode
 // If not development mode, those modules will not be included in build
-export const importDev = (fn?: (...args: any[]) => any): Promise<any> | void => {
+export const importDev = (
+  fn?: (...args: any[]) => any
+): Promise<any> | void => {
   if (import.meta.env.DEV) {
     if (!promise) {
-      promise = Promise.all(
+      promise = new Promise((s, j) => {
+        (res = s), (rej = j);
+      });
+      Promise.all(
         // @ts-ignore
         Object.values(import.meta.glob(["./*", , "!./index"])).map((mod) =>
           mod()
         )
-      );
+      ).then((modules) => {
+        res(Object.assign({}, ...modules));
+      });
     }
-    return promise.then((modules) => {
-      fn?.(Object.assign({}, ...modules));
-    });
+    if (fn) {
+      promise.then((obj) => fn(obj));
+    }
+    return promise;
   }
 };
