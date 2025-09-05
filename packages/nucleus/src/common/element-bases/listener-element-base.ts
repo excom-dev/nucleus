@@ -8,7 +8,7 @@ export const ListenerElementBase = Nucleus({
     // used by subclasses
     triggerOn: DOMTokenList,
     triggerOnLifecycle: DOMTokenList,
-    selectorFilter: DOMTokenList,
+    selectorFilter: String,
     keycodeFilter: DOMTokenList,
     pathnameFilter: DOMTokenList,
     preventDefault: Boolean,
@@ -107,8 +107,8 @@ function matchesKeycode(element: any, e: Event) {
 
 function matchesSelector(element: any, e: Event) {
   return (
-    !element.selectorFilter?.length ||
-    element.selectorFilter.some((s) => (e.target as HTMLElement).matches(s))
+    !element.selectorFilter ||
+    (e.target as HTMLElement).matches(element.selectorFilter)
   );
 }
 
