@@ -16,13 +16,7 @@ import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
 import type { IgnoredEffectorResult } from "../constants";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
-let devUtils;
-const p = importDev((m) => {
-  devUtils = m;
-});
-if (p instanceof Promise) {
-  await p;
-}
+const devUtils = importDev();
 // END DEV UTILS
 
 export function effector<
@@ -135,7 +129,7 @@ export const processEffectorResult = (
     const effect = _effectorResult as Obj;
     const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
 
-    devUtils?.logEffect(element, effect, opts);
+    devUtils?.then((m) => m?.logEffect(element, effect, opts));
 
     const tasks: any = {
       returns: () => {},
@@ -283,13 +277,13 @@ export const processEffectorResult = (
       tasks.props.data();
     };
 
-    devUtils?.logLockStart(element, opts);
+    devUtils?.then((m) => m?.logLockStart(element, opts));
 
     execEffect();
     // fire events last, indicating that everything is done
     tasks.events.fire.forEach((fn) => fn());
 
-    devUtils?.logLockEnd(element);
+    devUtils?.then((m) => m?.logLockEnd(element));
   }
   return returnValue;
 };
