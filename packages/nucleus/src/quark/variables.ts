@@ -22,8 +22,8 @@ const setLoopData = (
   key?: string
 ) => {
   const elementInternal = getQuarkInternal(el);
-  // index can be num or str
-  if (typeof index === "number" || index) elementInternal.setLoopIndex(index);
+  // Always set index, whether number or string (for dicts)
+  if (index !== undefined) elementInternal.setLoopIndex(index);
   if (item !== undefined) elementInternal.setLoopItem(item);
   if (typeof hash === "string") elementInternal.setLoopHash(hash);
   if (typeof key === "string") elementInternal.setLoopKey(key);

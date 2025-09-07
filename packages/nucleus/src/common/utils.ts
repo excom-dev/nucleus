@@ -1,8 +1,11 @@
 export const toArray = <T>(val: T) =>
   (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
-export const isPojo = (obj: unknown): boolean =>
-  !!obj && typeof obj === "object" && obj?.constructor?.name === "Object";
+export const isPojo = (obj: unknown): boolean => {
+  if (!obj || typeof obj !== "object") return false;
+  const proto = Object.getPrototypeOf(obj);
+  return proto === Object.prototype || proto === null;
+}
 
 export const deepMerge = <T1 extends object, T2 extends object>(
   target: T1,
