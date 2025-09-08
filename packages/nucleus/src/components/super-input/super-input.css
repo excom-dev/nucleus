@@ -5,6 +5,9 @@
       --slider-width: 100%;
       --slider-width-offset: 1px;
       /* START this will not work in safari or firefox yet */
+      --slider-min: 0;
+      --slider-max: 100;
+      --slider-value: 50;
       --slider-min: attr(reflect-min type(<number>));
       --slider-max: attr(reflect-max type(<number>));
       --slider-value: attr(current-value type(<number>));
