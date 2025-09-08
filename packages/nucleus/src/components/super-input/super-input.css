@@ -46,6 +46,7 @@
       input {
         position: relative;
         box-sizing: border-box;
+        margin: 0;
         width: 100%;
         background: var(--slider-input-background, white);
         height: var(--slider-input-height, 2px);
