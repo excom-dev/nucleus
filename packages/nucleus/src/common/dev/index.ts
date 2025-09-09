@@ -13,10 +13,9 @@ export const importDev = (
       });
       Promise.all(
         // @ts-ignore
-        [
-          import("./debug-nucleus"),
-          import("./painting"),
-        ]
+        Object.values(import.meta.glob(["./*", , "!./index"])).map((mod) =>
+          mod()
+        )
       ).then((modules) => {
         res(Object.assign({}, ...modules));
       });
