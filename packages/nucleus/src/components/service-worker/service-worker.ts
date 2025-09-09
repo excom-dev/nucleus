@@ -12,7 +12,7 @@ export const ServiceWorker = Nucleus({
     isReady: Boolean,
     isSupported: Boolean,
     // private
-    swContainer: ServiceWorkerContainer,
+    swContainer: Object as unknown as typeof ServiceWorkerContainer,
   },
 })
   .defineMethods({
