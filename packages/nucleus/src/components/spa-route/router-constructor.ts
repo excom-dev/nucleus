@@ -242,9 +242,11 @@ function buildRoute(
   };
 }
 
+const randomUUID = () => crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 10);
+
 function buildState(merge: Partial<State> = {}) {
   return {
-    id: crypto.randomUUID(),
+    id: randomUUID(),
     url: merge.url || getUrl(),
     scrollY: window.scrollY ?? 0,
     scrollX: window.scrollX ?? 0,
