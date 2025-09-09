@@ -46,11 +46,6 @@ export const buildEventType = (
 
 export const BROADCAST_CHANNEL = new EventTarget();
 
-if (import.meta.env.DEV) {
-  // @ts-ignore TODO remove eventually
-  window.BROADCAST_CHANNEL = BROADCAST_CHANNEL;
-}
-
 const CommonElement = {
   addListener(_type, fn, _opts = { _broadcast: false }) {
     const { element, ctr } = getNamespace(this);

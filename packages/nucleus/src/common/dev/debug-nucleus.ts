@@ -33,13 +33,24 @@ window.debugElement = (element: Element) => ({
   ...(element._n_?.debug || {}),
 });
 
+const elMatchesDebug = (el) => {
+  // TODO temp hack until browser ext. with debugging
+  const deb = window.location?.search?.includes("nq-debug");
+  if (deb) {
+    const debugStr = new URLSearchParams(window.location.search).get("nq-debug");
+    return el.matches(debugStr);
+  } else {
+    return el.hasAttribute("n-debug") || false;
+  }
+};
+
 export const logEffect = (
   element: Element,
   effect: Record<string, any>,
   opts?: any
 ) => {
   const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
-  const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
+  const shouldLog = nInternalInstance && elMatchesDebug(element);
   // const shouldLog = nInternalInstance && true;
   if (shouldLog) {
     initDebug(element);
@@ -54,7 +65,7 @@ export const logEffect = (
 
 export const logLockStart = (element: Element, opts?: any) => {
   const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
-  const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
+  const shouldLog = nInternalInstance && elMatchesDebug(element);
   if (shouldLog) {
     const lockLevelId = Math.random().toString().slice(2, 6);
     initDebug(element);
@@ -90,7 +101,7 @@ export const logLockStart = (element: Element, opts?: any) => {
 
 export const logLockEnd = (element: Element) => {
   const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
-  const shouldLog = nInternalInstance && element.hasAttribute("n-debug");
+  const shouldLog = nInternalInstance && elMatchesDebug(element);
   if (shouldLog) {
     initDebug(element);
     const bm = nInternalInstance.batchManager;

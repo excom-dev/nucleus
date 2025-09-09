@@ -6,7 +6,7 @@ let promise;
 export const importDev = (
   fn?: (...args: any[]) => any
 ): Promise<any> | void => {
-  if (import.meta.env.DEV) {
+  if (window.location.search?.includes("nq-debug")) {
     if (!promise) {
       promise = new Promise((s, j) => {
         (res = s), (rej = j);
