@@ -98,7 +98,7 @@ describe("event-trigger", () => {
     // test element filter
     eventTrigger.triggerOn = ["foo-event"];
     eventTrigger.keycodeFilter = [];
-    eventTrigger.selectorFilter = ["section", "aside"];
+    eventTrigger.selectorFilter = "section,aside";
     const section = eventTrigger.querySelector("section")!;
     const aside = eventTrigger.querySelector("aside")!;
     const div = eventTrigger.querySelector("div")!;

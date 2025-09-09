@@ -4,6 +4,10 @@
       --slider-thumb-size: 44px;
       --slider-width: 100%;
       --slider-width-offset: 1px;
+      /* Default values in case attr() syntax not supported */
+      --slider-min: 0;
+      --slider-max: 100;
+      --slider-value: 50;
       /* START this will not work in safari or firefox yet */
       --slider-min: attr(reflect-min type(<number>));
       --slider-max: attr(reflect-max type(<number>));
@@ -42,6 +46,7 @@
       input {
         position: relative;
         box-sizing: border-box;
+        margin: 0;
         width: 100%;
         background: var(--slider-input-background, white);
         height: var(--slider-input-height, 2px);
