@@ -35,9 +35,8 @@ window.debugElement = (element: Element) => ({
 
 const elMatchesDebug = (el) => {
   // TODO temp hack until browser ext. with debugging
-  const deb = window.location?.search?.includes("nq-debug");
-  if (deb) {
-    const debugStr = new URLSearchParams(window.location.search).get("nq-debug");
+  const debugStr = new URLSearchParams(window.location.search).get("nq-debug");
+  if (debugStr) {
     return el.matches(debugStr);
   } else {
     return el.hasAttribute("n-debug") || false;
