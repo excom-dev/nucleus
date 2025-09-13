@@ -2,16 +2,36 @@ import { ConstructorType, Nucleus } from "../../nucleus";
 
 type GeoResult =
   | GeolocationPosition
-  | { coords: { longitude: number; latitude: number } };
+  | {
+      coords: {
+        longitude: number;
+        latitude: number;
+        altitude?: number;
+        accuracy?: number;
+        altitudeAccuracy?: number;
+        heading?: number;
+        speed?: number;
+        timestamp?: number;
+      };
+    };
 
 let promise: Promise<GeoResult>;
+let existingWatchId: number | void;
 
 function makeRequest({
   refresh,
   mockCoords,
+  highAccuracy,
+  timeout,
+  maximumAge,
+  watchPosition,
 }: {
   refresh?: boolean;
   mockCoords?: string[] | null;
+  highAccuracy?: boolean;
+  timeout?: number;
+  maximumAge?: number | null;
+  watchPosition?: boolean;
 } = {}): Promise<GeoResult> {
   if (!promise || refresh) {
     promise = new Promise((resolve, reject) => {
@@ -24,19 +44,16 @@ function makeRequest({
             },
           });
         } else {
-          navigator.geolocation.getCurrentPosition((location) => {
-            // Flatten the coordinates object
-            const {
-              latitude,
-              longitude,
-              altitude,
-              accuracy,
-              altitudeAccuracy,
-              heading,
-              speed,
-            } = location.coords;
-            resolve({
-              coords: {
+          if (typeof existingWatchId === "number") {
+            navigator.geolocation.clearWatch(existingWatchId);
+            existingWatchId = undefined;
+          }
+          existingWatchId = navigator.geolocation[
+            watchPosition ? "watchPosition" : "getCurrentPosition"
+          ](
+            (location) => {
+              // Flatten the coordinates object
+              const {
                 latitude,
                 longitude,
                 altitude,
@@ -44,10 +61,29 @@ function makeRequest({
                 altitudeAccuracy,
                 heading,
                 speed,
-                timestamp: location.timestamp,
-              },
-            });
-          });
+              } = location.coords;
+              resolve({
+                coords: {
+                  latitude,
+                  longitude,
+                  altitude: altitude ?? undefined,
+                  accuracy: accuracy ?? undefined,
+                  altitudeAccuracy: altitudeAccuracy ?? undefined,
+                  heading: heading ?? undefined,
+                  speed: speed ?? undefined,
+                  timestamp: location.timestamp,
+                },
+              });
+            },
+            (error) => {
+              reject(error);
+            },
+            {
+              maximumAge: watchPosition ? 0 : maximumAge ?? 60000,
+              timeout,
+              enableHighAccuracy: highAccuracy ?? false,
+            }
+          );
         }
       } catch (e) {
         reject(e);
@@ -63,6 +99,13 @@ export const ProviderGeolocation = Nucleus({
     // options
     isPaused: Boolean,
     mockCoords: DOMTokenList,
+    highAccuracy: Boolean,
+    timeout: {
+      type: Number,
+      defaultValue: () => 10000,
+    },
+    maximumAge: Number,
+    watchPosition: Boolean,
     // state
     isRequesting: Boolean,
     isSuccess: Boolean,
@@ -72,25 +115,69 @@ export const ProviderGeolocation = Nucleus({
     geoPromise: Promise as ConstructorType<Promise<GeoResult>>,
   },
 })
-  .onConnected(({ isPaused, mockCoords, isMoving }) => {
-    if (!isPaused && !isMoving) {
-      return {
-        geoPromise: makeRequest({ mockCoords }),
-        isRequesting: true,
-      };
-    }
-  })
-  .onPropUnset("isPaused", ({ mockCoords }) => ({
-    geoPromise: makeRequest({ mockCoords }),
-    isRequesting: true,
-  }))
-  .onEvent("provider-geolocation-request", ({ mockCoords }) => ({
-    geoPromise: makeRequest({
-      refresh: true,
+  .onConnected(
+    ({
+      isPaused,
       mockCoords,
-    }),
-    isRequesting: true,
-  }))
+      isMoving,
+      highAccuracy,
+      timeout,
+      maximumAge,
+      watchPosition,
+    }) => {
+      if (!isPaused && !isMoving) {
+        return {
+          geoPromise: makeRequest({
+            mockCoords,
+            highAccuracy,
+            timeout,
+            maximumAge,
+            watchPosition,
+          }),
+          isRequesting: true,
+        };
+      }
+    }
+  )
+  .onPropUnset(
+    "isPaused",
+    ({
+      mockCoords,
+      highAccuracy,
+      timeout,
+      maximumAge,
+      watchPosition,
+    }) => ({
+      geoPromise: makeRequest({
+        mockCoords,
+        highAccuracy,
+        timeout,
+        maximumAge,
+        watchPosition,
+      }),
+      isRequesting: true,
+    })
+  )
+  .onEvent(
+    "provider-geolocation-request",
+    ({
+      mockCoords,
+      highAccuracy,
+      timeout,
+      maximumAge,
+      watchPosition,
+    }) => ({
+      geoPromise: makeRequest({
+        refresh: true,
+        mockCoords,
+        highAccuracy,
+        timeout,
+        maximumAge,
+        watchPosition,
+      }),
+      isRequesting: true,
+    })
+  )
   .onPromiseResolved("geoPromise", (_, result) => {
     return {
       emit: [
