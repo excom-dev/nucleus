@@ -205,7 +205,10 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 MapboxView.onConnected((el) => {
   if (el.isMoving) return;
   const style = createElement("style", { textContent: css });
-  const div = createElement("div", { style: "height: 100%; width: 100%;" });
+  const div = createElement("div", { 
+    style: "height: 100%; width: 100%;",
+    id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`
+  });
 
   // Check for layers defined in a script slot
   const layersScript = el.querySelector('script[slot="layers"]');
@@ -225,26 +228,50 @@ MapboxView.onConnected((el) => {
     containerElement: div,
   };
 })
-  .onPropChanged(["accessToken", "containerElement"], (el) => {
+  .onPropChanged(["accessToken", "containerElement"], (el, previous) => {
     if (el.accessToken && el.containerElement) {
-      mapboxgl.accessToken = el.accessToken;
-      const mapInstance = new mapboxgl.Map({
-        container: el.containerElement,
-        style: el.mapStyle || undefined,
-        ...centerCameraOpts(el),
+      // If accessToken changed, we need to recreate the map
+      const accessTokenChanged = previous?.accessToken && previous.accessToken !== el.accessToken;
+      
+      if (!el.mapInstance || accessTokenChanged) {
+        // Clean up existing map if access token changed
+        if (accessTokenChanged && el.mapInstance) {
+          el.mapInstance.remove();
+        }
+        
+        // Clear the container to ensure it's empty
+        el.containerElement.innerHTML = '';
+        
+        mapboxgl.accessToken = el.accessToken;
+        const mapInstance = new mapboxgl.Map({
+          container: el.containerElement,
+          style: el.mapStyle || undefined,
+          ...centerCameraOpts(el),
+        });
+        mapInstance.on("movestart", () => {
+          // eagerly presume map will move
+          el.calcIsMoved(true);
+        });
+        mapInstance.on("moveend", () => {
+          // final determination if map moved
+          el.calcIsMoved();
+        });
+        return {
+          // TODO support dark mode
+          mapInstance,
+        };
+      }
+    }
+  })
+  .onPropChanged("mapStyle", ({ mapInstance, mapStyle }) => {
+    if (mapInstance && mapStyle) {
+      queueTask(mapInstance, (m) => {
+        try {
+          m.setStyle(mapStyle);
+        } catch (error) {
+          console.warn('Failed to set map style:', error);
+        }
       });
-      mapInstance.on("movestart", () => {
-        // eagerly presume map will move
-        el.calcIsMoved(true);
-      });
-      mapInstance.on("moveend", () => {
-        // final determination if map moved
-        el.calcIsMoved();
-      });
-      return {
-        // TODO support dark mode
-        mapInstance,
-      };
     }
   })
   .onPropSet("mapInstance", ({ mapInstance, loadedCallback, mapClickedCb }) => {
