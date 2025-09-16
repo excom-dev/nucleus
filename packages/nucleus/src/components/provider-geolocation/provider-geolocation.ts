@@ -36,7 +36,10 @@ export const ProviderGeolocation = Nucleus({
       GeoResult | GeolocationPositionError | Error
     >,
     // private
-    existingWatchId: Number,
+    existingWatchId: {
+      type: Number,
+      attr: false,
+    },
   },
 })
   .defineMethods({
