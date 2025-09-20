@@ -4,35 +4,43 @@
       cursor: pointer;
       position: relative;
     }
+    content-tab-body {
+      display: none;
+    }
+    &:not(:has(content-tab-body[is-open])) content-tab-body:first-of-type,
     content-tab-body[is-open] {
       display: block;
-    }
-    content-tab-body:not([is-open]) {
-      display: none;
     }
     &.file-tabs {
       content-tab-header {
         border: 1px solid #ccc;
+        border-bottom: 0;
         padding: 10px 15px;
+        display: inline-block;
+        margin-right: -5px;
         &:not(:last-of-type) {
           border-right: 0;
         }
-        &[is-open] {
-          background-color: #eee;
-          color: var(--n-button-text-color);
-          &::after {
-            content: '';
-            position: absolute;
-            bottom: -1px;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background-color: #eee;
-          }
+        content-tab-body {
+          margin-top: -1px;
         }
       }
+      &:not(:has(content-tab-header[is-open])) content-tab-header:first-of-type,
+      content-tab-header[is-open] {
+        background-color: #eee;
+        color: var(--n-button-text-color);
+        &::after {
+          content: "";
+          position: absolute;
+          bottom: -1px;
+          left: 0;
+          width: 100%;
+          height: 2px;
+          background-color: #eee;
+        }
+      }
+      &:not(:has(content-tab-body[is-open])) content-tab-body:first-of-type,
       content-tab-body[is-open] {
-        margin-top: 7px;
         border: 1px solid #ccc;
         padding: 15px;
         background-color: #eee;

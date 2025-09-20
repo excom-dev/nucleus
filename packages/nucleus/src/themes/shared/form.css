@@ -26,7 +26,7 @@
   }
 }
 
-@define-mixin m-multi-toggle {
+@define-mixin n-multi-toggle {
   --radio-size: 50px;
   --radio-icon-size: 30px;
   display: block;
@@ -65,22 +65,40 @@
     }
   }
 
-  input,
-  label {
-    &:first-of-type,
-    &:first-of-type:checked ~ span {
-      transform-origin: 50% 50%;
-      left: 0;
+  &.n-2 {
+    input,
+    label {
+      &:first-of-type,
+      &:first-of-type:checked ~ span {
+        transform-origin: 50% 50%;
+        left: 0;
+      }
+      &:nth-of-type(2),
+      &:nth-of-type(2):checked ~ span {
+        transform: translate(-100%, 0%);
+        left: 100%;
+      }
     }
-    &:nth-of-type(2),
-    &:nth-of-type(2):checked ~ span {
-      transform: translate(-50%, 0%);
-      left: 50%;
-    }
-    &:nth-of-type(3),
-    &:nth-of-type(3):checked ~ span {
-      transform: translate(-100%, 0%);
-      left: 100%;
+  }
+
+  &.n-3 {
+    input,
+    label {
+      &:first-of-type,
+      &:first-of-type:checked ~ span {
+        transform-origin: 50% 50%;
+        left: 0;
+      }
+      &:nth-of-type(2),
+      &:nth-of-type(2):checked ~ span {
+        transform: translate(-50%, 0%);
+        left: 50%;
+      }
+      &:nth-of-type(3),
+      &:nth-of-type(3):checked ~ span {
+        transform: translate(-100%, 0%);
+        left: 100%;
+      }
     }
   }
 
@@ -109,6 +127,6 @@
   }
 }
 
-.multi-toggle {
-  @mixin m-multi-toggle;
+.n-multi-toggle {
+  @mixin n-multi-toggle;
 }
