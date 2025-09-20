@@ -68,11 +68,8 @@ export const EventTrigger = Nucleus.compose([
             attrFormatters.mutate
           ),
         ].forEach(([key, value]) => {
-          setAttr(
-            target,
-            key,
-            Converter.type(typeof value)?.prop.convert(value) ?? value
-          );
+          const v = Converter.type(typeof value)?.prop.convert(value);
+          setAttr(target, key, v !== undefined ? v : value);
         });
       } else if (element.triggerEmits?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
