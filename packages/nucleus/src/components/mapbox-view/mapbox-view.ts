@@ -205,9 +205,9 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 MapboxView.onConnected((el) => {
   if (el.isMoving) return;
   const style = createElement("style", { textContent: css });
-  const div = createElement("div", { 
+  const div = createElement("div", {
     style: "height: 100%; width: 100%;",
-    id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`
+    id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
   });
 
   // Check for layers defined in a script slot
@@ -231,17 +231,18 @@ MapboxView.onConnected((el) => {
   .onPropChanged(["accessToken", "containerElement"], (el, previous) => {
     if (el.accessToken && el.containerElement) {
       // If accessToken changed, we need to recreate the map
-      const accessTokenChanged = previous?.accessToken && previous.accessToken !== el.accessToken;
-      
+      const accessTokenChanged =
+        previous?.accessToken && previous.accessToken !== el.accessToken;
+
       if (!el.mapInstance || accessTokenChanged) {
         // Clean up existing map if access token changed
         if (accessTokenChanged && el.mapInstance) {
           el.mapInstance.remove();
         }
-        
+
         // Clear the container to ensure it's empty
-        el.containerElement.innerHTML = '';
-        
+        el.containerElement.innerHTML = "";
+
         mapboxgl.accessToken = el.accessToken;
         const mapInstance = new mapboxgl.Map({
           container: el.containerElement,
@@ -269,7 +270,7 @@ MapboxView.onConnected((el) => {
         try {
           m.setStyle(mapStyle);
         } catch (error) {
-          console.warn('Failed to set map style:', error);
+          console.warn("Failed to set map style:", error);
         }
       });
     }
@@ -312,17 +313,20 @@ MapboxView.onConnected((el) => {
       }
     }
   )
-  .onPropSet(
-    "centerBearing",
-    ({ centerBearing, activeBearing, isMoved, mapInstance }) => {
-      if (mapInstance) {
-        queueTask(
-          mapInstance,
-          (m) => !isMoved && !activeBearing && m.setBearing(centerBearing)
-        );
-      }
+  .onPropSet("centerBearing", (element) => {
+    const { centerBearing, activeBearing, isMoved, mapInstance } = element;
+    if (mapInstance) {
+      queueTask(mapInstance, (m) => {
+        if (!isMoved && !activeBearing) {
+          m.flyTo({
+            ...centerCameraOpts(element),
+            ...animateCameraOpts(element),
+            bearing: centerBearing,
+          });
+        }
+      });
     }
-  )
+  })
   .onEvent("mapbox-view-recenter", (element) => {
     if (element.isMoved && element.mapInstance) {
       queueTask(element.mapInstance, (m) => {
