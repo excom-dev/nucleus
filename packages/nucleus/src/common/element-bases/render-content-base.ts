@@ -64,10 +64,10 @@ export const RenderContentBase = Nucleus.compose([
       didLoad: Boolean,
       isError: Boolean,
       // private state
-      templatePromise: Promise,
+      templatePromise: Promise as ConstructorType<Promise<HTMLTemplateElement>>,
       templateContent: HTMLTemplateElement,
       // defined by subclasses
-      getRef: Function
+      getRef: Function,
     },
   }),
 ])
@@ -114,13 +114,18 @@ export const RenderContentBase = Nucleus.compose([
       if (["eager", ""].includes(preFetch as string) || isActive)
         return { attemptLoad: [] };
       else if (preFetch === "idle") {
-        requestIdleCallback(() => {
+        const cb = () => {
           // this double-checks that `preFetch` was not changed in the meantime
           // Would use cancelIdleCallback, but it is not supported in Safari
           if (preFetch === "idle") {
             attemptLoad();
           }
-        });
+        };
+        if (window.requestIdleCallback) {
+          requestIdleCallback(cb);
+        } else {
+          setTimeout(cb, 0);
+        }
       }
     },
     startRendering: ({ didLoad }) => [
@@ -180,7 +185,7 @@ export const RenderContentBase = Nucleus.compose([
   ])
   .onPromiseResolved("templatePromise", (_, result) => [
     {
-      templateContent: result.templatePromise,
+      templateContent: result,
       templatePromise: null,
       isLoading: false,
       didLoad: true,
