@@ -64,7 +64,7 @@ export const RenderContentBase = Nucleus.compose([
       didLoad: Boolean,
       isError: Boolean,
       // private state
-      templatePromise: Promise as ConstructorType<Promise<HTMLTemplateElement>>,
+      templatePromise: Promise,
       templateContent: HTMLTemplateElement,
       // defined by subclasses
       getRef: Function,
@@ -185,7 +185,7 @@ export const RenderContentBase = Nucleus.compose([
   ])
   .onPromiseResolved("templatePromise", (_, result) => [
     {
-      templateContent: result,
+      templateContent: result.templatePromise,
       templatePromise: null,
       isLoading: false,
       didLoad: true,
