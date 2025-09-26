@@ -75,13 +75,18 @@ export const IncludeContent = Nucleus.compose([
   })
   .onPropSet("idleLoad", (el) => {
     if (!el.isActive) {
-      requestIdleCallback(() => {
+      const cb = () => {
         // this double-checks that `idleLoad` was not removed in the meantime
         // Would use cancelIdleCallback, but it is not supported in Safari
         if (el.idleLoad) {
           el.isActive = true;
         }
-      });
+      };
+      if (window.requestIdleCallback) {
+        requestIdleCallback(cb);
+      } else {
+        setTimeout(cb, 0);
+      }
     }
   })
   .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
