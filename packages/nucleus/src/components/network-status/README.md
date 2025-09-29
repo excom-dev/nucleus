@@ -1,255 +1,116 @@
-# Network Status Component
-
-A Nucleus web component for detecting and displaying network connectivity status in web applications.
+# network-status Element
+A Nucleus element for detecting and monitoring network connectivity status in web applications.
 
 ## Features
-
 - **Real-time Detection**: Monitors `navigator.onLine` and network events
 - **Connection API**: Uses Connection API when available for detailed network info
-- **Connectivity Testing**: Can perform actual network requests to verify connectivity
-- **Auto-testing**: Optional periodic connectivity testing
-- **Customizable Display**: Flexible styling and content options
 - **Events**: Emits detailed events for network status changes
-- **Responsive**: Adapts to different screen sizes
+- **Data Provision**: Provides all available network data in `.data` property
+- **Browser Compatibility**: Graceful degradation on browsers without Connection API support
 
-## Basic Usage
-
+## Usage
 ```html
-<!-- Simple network indicator -->
-<network-status show-indicator show-text></network-status>
-
-<!-- Auto-testing with custom interval -->
-<network-status show-indicator auto-test test-interval="30000"></network-status>
-
-<!-- Custom test URL -->
-<network-status test-url="/api/health" show-text></network-status>
+<network-status></network-status>
 ```
 
 ## Attributes
-
-### Display Options
-- `show-indicator` - Show network status icon (📶/📵)
-- `show-text` - Show text status ("Online"/"Offline"/"Testing...")
-
-### Testing Options
-- `auto-test` - Enable automatic connectivity testing
-- `test-interval` - Auto-test interval in milliseconds (default: 30000)
-- `test-url` - URL to test connectivity against (default: '/favicon.ico')
-
-### State Attributes (Read-only)
-- `is-online` - Browser reports online status
-- `is-connected` - Last connectivity test result
-- `is-testing` - Currently testing connectivity
+- `is-online`: `boolean` - Browser online status from `navigator.onLine`
+- `connection-type`: `string` Connection type (wifi, cellular, etc.) from Connection API
+- `effective-type`: `string` - Effective connection type (4g, 3g, etc.) from Connection API
 
 ## Properties
-
-### Configuration
-- `testUrl: string` - URL for connectivity testing
-- `testInterval: number` - Auto-test interval in ms
-- `autoTest: boolean` - Enable/disable auto-testing
-- `showIndicator: boolean` - Show/hide status icon
-- `showText: boolean` - Show/hide status text
-
-### State
-- `isOnline: boolean` - Browser online status
-- `isConnected: boolean` - Actual connectivity status
-- `isTesting: boolean` - Currently testing flag
-
-### Connection Info (when available)
-- `connectionType: string` - Connection type (wifi, cellular, etc.)
-- `effectiveType: string` - Effective connection type (4g, 3g, etc.)
-- `downlink: number` - Download speed estimate
-- `rtt: number` - Round-trip time estimate
-
-### Timestamps
-- `lastOnline: number` - Timestamp when last went online
-- `lastOffline: number` - Timestamp when last went offline
-- `lastTested: number` - Timestamp of last connectivity test
-
-## Methods
-
-### `testConnectivity(): Promise<void>`
-Manually test network connectivity.
-
-```javascript
-const networkStatus = document.querySelector('network-status');
-await networkStatus.testConnectivity();
-console.log('Connected:', networkStatus.isConnected);
-```
+- `data: NetworkStatusProvision` - Complete network status information including:
+  - `isOnline: boolean` - Current online status
+  - `connectionType: string | null` - Connection type
+  - `effectiveType: string | null` - Effective connection type
+  - `downlink: number | null` - Download speed estimate
+  - `rtt: number | null` - Round-trip time estimate
+  - `lastOnline: number | null` - Timestamp when last went online
+  - `lastOffline: number | null` - Timestamp when last went offline
 
 ## Events
 
 ### `network-status-online`
 Fired when the network comes online.
 ```javascript
-networkStatus.addEventListener('network-status-online', (event) => {
-  console.log('Online at:', new Date(event.detail.timestamp));
+networkStatus.addEventListener("network-status-online", (event) => {
+  console.log("Went Online:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
 });
 ```
 
 ### `network-status-offline`
 Fired when the network goes offline.
 ```javascript
-networkStatus.addEventListener('network-status-offline', (event) => {
-  console.log('Offline at:', new Date(event.detail.timestamp));
+networkStatus.addEventListener("network-status-offline", (event) => {
+  console.log("Went Offline:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
 });
 ```
 
-### `network-status-changed`
+### `network-status-change`
 Fired when connection details change (requires Connection API support).
 ```javascript
-networkStatus.addEventListener('network-status-changed', (event) => {
-  console.log('Connection changed:', event.detail);
-  // { connectionType, effectiveType, downlink, rtt }
+networkStatus.addEventListener("network-status-change", (event) => {
+  console.log("Connection changed:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
 });
 ```
 
-### `network-status-tested`
-Fired when a connectivity test completes.
-```javascript
-networkStatus.addEventListener('network-status-tested', (event) => {
-  const { isConnected, timestamp, testUrl, error } = event.detail;
-  console.log(`Test ${isConnected ? 'passed' : 'failed'} for ${testUrl}`);
-});
-```
+## Example Usages:
+`network-status` is an unopinionated element. You can use it in whatever way best suits your app.
 
-## Styling
-
-The component uses CSS layers and can be styled with standard CSS:
-
+### Styling
+If you wish to style it, for instance, your CSS could look like this:
 ```css
-/* Default styling is included, but can be customized */
+/* Basic styling example */
 network-status {
-  /* Online state */
-  &[is-online] {
-    background: rgba(76, 175, 80, 0.15);
-    color: #4caf50;
-  }
-
-  /* Offline state */
-  &:not([is-online]) {
-    background: rgba(244, 67, 54, 0.15);
-    color: #f44336;
-  }
-
-  /* Testing state */
-  &[is-testing] {
-    background: rgba(255, 152, 0, 0.15);
-    color: #ff9800;
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+/* Not upgraded yet */
+network-status:not([is-mounted])::before {
+  content: "Loading...";
+}
+/* Is online */
+network-status[is-online] {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4caf50;
+  &::before {
+    content: "📶 ";
   }
 }
-
-/* Disable default styling */
-network-status.unstyled {
-  /* Your custom styles */
+/* Is offline */
+network-status[is-mounted]:not([is-online]) {
+  background: rgba(244, 67, 54, 0.15);
+  color: #f44336;
+  &::before {
+    content: "📵 ";
+  }
+}
+/* Only lazy load a specific element when online */
+network-status:not([is-online]) include-content#my-lazy-loaded-content {
+  display: none;
 }
 ```
 
-## Advanced Usage
-
-### Integration with App State
-```javascript
-const networkStatus = document.querySelector('network-status');
-
-networkStatus.addEventListener('network-status-offline', () => {
-  // Enable offline mode
-  showOfflineMessage();
-  enableOfflineCache();
-});
-
-networkStatus.addEventListener('network-status-online', () => {
-  // Resume online functionality
-  hideOfflineMessage();
-  syncPendingData();
-});
-```
-
-### Custom Content
-```html
-<network-status>
-  <!-- Custom content inside the component -->
-  <span class="custom-indicator">🌐</span>
-  <span class="custom-text">Connection Status</span>
-</network-status>
-```
-
-### Responsive Design
-```css
-@media (max-width: 480px) {
-  network-status:not([show-text]) .status-text {
-    display: none;
+### Quark
+If you wanted to render its properties with Quark, it might look like this:
+```scss
+network-status {
+  $networkData: data(&);
+  span[bind-network-eff-type] {
+    content: $networkData.effectiveType;
   }
 }
 ```
 
 ## Browser Support
-
-| Feature | Chrome | Safari | Firefox | Edge |
-|---------|--------|--------|---------|------|
-| Basic online/offline | ✅ | ✅ | ✅ | ✅ |
-| Connection API | ✅ | ❌ | ❌ | ✅ |
-| Connectivity testing | ✅ | ✅ | ✅ | ✅ |
-
-The component gracefully degrades on browsers without Connection API support.
-
-## Examples
-
-### Simple Status Indicator
-```html
-<header>
-  <h1>My App</h1>
-  <network-status show-indicator show-text></network-status>
-</header>
-```
-
-### Advanced Monitoring
-```html
-<network-status 
-  auto-test 
-  test-interval="15000" 
-  test-url="/api/ping"
-  show-indicator
-  show-text>
-</network-status>
-
-<script>
-const monitor = document.querySelector('network-status');
-
-monitor.addEventListener('network-status-tested', (event) => {
-  if (!event.detail.isConnected) {
-    console.warn('API unreachable');
-    showAPIOfflineWarning();
-  }
-});
-</script>
-```
-
-### Custom Styling
-```html
-<style>
-.my-network-status {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  z-index: 1000;
-  font-family: monospace;
-}
-
-.my-network-status[is-online] {
-  color: green;
-}
-
-.my-network-status:not([is-online]) {
-  color: red;
-  animation: blink 1s infinite;
-}
-
-@keyframes blink {
-  50% { opacity: 0.5; }
-}
-</style>
-
-<network-status class="my-network-status" show-text></network-status>
-```
-
-This component provides a robust foundation for network status monitoring in modern web applications with excellent browser compatibility and extensive customization options.
+| Feature              | Chrome | Safari | Firefox | Edge |
+| -------------------- | ------ | ------ | ------- | ---- |
+| Basic online/offline | ✅     | ✅     | ✅      | ✅   |
+| Connection API       | ✅     | ❌     | ❌      | ✅   |
+The element gracefully degrades on browsers without Connection API support.
