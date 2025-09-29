@@ -59,4 +59,4 @@ export const resolveTemplateContent = async (
 };
 
 export const resolveModuleReference = async (ref: string) =>
-  await import(pathJoin([window.location.origin, ref]));
+  await import(/* @vite-ignore */pathJoin([window.location.origin, ref]));

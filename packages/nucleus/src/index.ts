@@ -12,6 +12,7 @@ import "./components/provider-geolocation/define";
 // import "./components/provider-gql/define";
 import "./components/include-content/define";
 import "./components/mapbox-view/define";
+import "./components/network-status/define";
 import "./components/pop-over/define";
 import "./components/provider-localstorage/define";
 import "./components/quark-sheet/define";
