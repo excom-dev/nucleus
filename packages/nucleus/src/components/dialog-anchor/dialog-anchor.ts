@@ -17,9 +17,10 @@ export const DialogAnchor = Nucleus.compose([
 ])
   .defineMethods({
     actionHandler: (element) => {
-      const dialog =
-        selectRef(element, element.targetRef || ":previous") ||
-        element.closest("dialog");
+      let dialog = selectRef(element, element.targetRef || ":previous");
+      if (!(dialog instanceof HTMLDialogElement)) {
+        dialog = element.closest("dialog");
+      }
       if (dialog instanceof HTMLDialogElement) {
         const isOpen = dialog.open;
         const isModal = element.isModal;
