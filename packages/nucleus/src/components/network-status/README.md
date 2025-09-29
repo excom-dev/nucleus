@@ -79,35 +79,35 @@ console.log('Connected:', networkStatus.isConnected);
 
 ## Events
 
-### `network-online`
+### `network-status-online`
 Fired when the network comes online.
 ```javascript
-networkStatus.addEventListener('network-online', (event) => {
+networkStatus.addEventListener('network-status-online', (event) => {
   console.log('Online at:', new Date(event.detail.timestamp));
 });
 ```
 
-### `network-offline`
+### `network-status-offline`
 Fired when the network goes offline.
 ```javascript
-networkStatus.addEventListener('network-offline', (event) => {
+networkStatus.addEventListener('network-status-offline', (event) => {
   console.log('Offline at:', new Date(event.detail.timestamp));
 });
 ```
 
-### `network-connection-change`
+### `network-status-changed`
 Fired when connection details change (requires Connection API support).
 ```javascript
-networkStatus.addEventListener('network-connection-change', (event) => {
+networkStatus.addEventListener('network-status-changed', (event) => {
   console.log('Connection changed:', event.detail);
   // { connectionType, effectiveType, downlink, rtt }
 });
 ```
 
-### `network-test-complete`
+### `network-status-tested`
 Fired when a connectivity test completes.
 ```javascript
-networkStatus.addEventListener('network-test-complete', (event) => {
+networkStatus.addEventListener('network-status-tested', (event) => {
   const { isConnected, timestamp, testUrl, error } = event.detail;
   console.log(`Test ${isConnected ? 'passed' : 'failed'} for ${testUrl}`);
 });
@@ -151,13 +151,13 @@ network-status.unstyled {
 ```javascript
 const networkStatus = document.querySelector('network-status');
 
-networkStatus.addEventListener('network-offline', () => {
+networkStatus.addEventListener('network-status-offline', () => {
   // Enable offline mode
   showOfflineMessage();
   enableOfflineCache();
 });
 
-networkStatus.addEventListener('network-online', () => {
+networkStatus.addEventListener('network-status-online', () => {
   // Resume online functionality
   hideOfflineMessage();
   syncPendingData();
@@ -215,7 +215,7 @@ The component gracefully degrades on browsers without Connection API support.
 <script>
 const monitor = document.querySelector('network-status');
 
-monitor.addEventListener('network-test-complete', (event) => {
+monitor.addEventListener('network-status-tested', (event) => {
   if (!event.detail.isConnected) {
     console.warn('API unreachable');
     showAPIOfflineWarning();
