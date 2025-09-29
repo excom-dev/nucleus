@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach, beforeAll } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  afterEach,
+  beforeAll,
+  vi,
+  afterAll,
+} from "vitest";
 import "./define";
-import { wait } from "../../common/utils";
 
 describe("network-status", () => {
   afterEach(() => {
@@ -10,48 +17,75 @@ describe("network-status", () => {
 
   beforeAll(() => {
     // Mock navigator.onLine
-    Object.defineProperty(navigator, 'onLine', {
+    Object.defineProperty(navigator, "onLine", {
       writable: true,
-      value: true
+      value: true,
     });
   });
 
-  it("creates element without errors", async () => {
-    const networkStatus = document.createElement("network-status");
-    document.body.appendChild(networkStatus);
-    await wait();
-
-    expect(networkStatus).toBeDefined();
-    expect(networkStatus.tagName.toLowerCase()).toBe('network-status');
-  });
-
-  it("responds to online/offline events", async () => {
-    const networkStatus = document.createElement("network-status");
-    document.body.appendChild(networkStatus);
-
-    let eventFired = false;
-    networkStatus.addEventListener('network-offline', () => {
-      eventFired = true;
+  it("responds to online/offline/change events", () => {
+    const _c = navigator.connection;
+    const mockNetworkConnection = new EventTarget();
+    Object.assign(mockNetworkConnection, {
+      type: "cellular",
+      effectiveType: "4g",
+      downlink: 10,
+      rtt: 50,
     });
+    navigator.connection = mockNetworkConnection;
 
-    await wait();
+    const networkStatus = document.createElement("network-status");
+    document.body.appendChild(networkStatus);
+
+    // state when connected
+    expect(networkStatus.isOnline).toBe(true);
+    expect(networkStatus.connectionType).toBe("cellular");
+    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus.data?.downlink).toBe(10);
+    expect(networkStatus.data?.rtt).toBe(50);
+    expect(networkStatus.data?.lastOnline).toBeDefined();
+    expect(networkStatus.data?.lastOffline).toBeUndefined();
 
     // Simulate going offline
-    Object.defineProperty(navigator, 'onLine', { value: false });
-    window.dispatchEvent(new Event('offline'));
-    await wait();
+    Object.defineProperty(navigator, "onLine", { value: false });
+    window.dispatchEvent(new Event("offline"));
+    expect(networkStatus.isOnline).toBe(false);
+    expect(networkStatus.connectionType).toBe("cellular");
+    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus.data?.downlink).toBe(10);
+    expect(networkStatus.data?.rtt).toBe(50);
+    expect(networkStatus.data?.lastOnline).toBeDefined();
+    expect(networkStatus.data?.lastOffline).toBeDefined();
 
-    expect(eventFired).toBe(true);
+    // Simulate going online
+    Object.defineProperty(navigator, "onLine", { value: true });
+    window.dispatchEvent(new Event("online"));
+    expect(networkStatus.isOnline).toBe(true);
+    expect(networkStatus.connectionType).toBe("cellular");
+    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus.data?.downlink).toBe(10);
+    expect(networkStatus.data?.rtt).toBe(50);
+    expect(networkStatus.data?.lastOnline).toBeDefined();
+    expect(networkStatus.data?.lastOffline).toBeDefined();
+
+    // Simulate network change
+    mockNetworkConnection.type = "wifi";
+    mockNetworkConnection.effectiveType = null;
+    mockNetworkConnection.downlink = 20;
+    mockNetworkConnection.rtt = 100;
+    mockNetworkConnection.dispatchEvent(new Event("change"));
+    expect(networkStatus.isOnline).toBe(true);
+    expect(networkStatus.connectionType).toBe("wifi");
+    expect(networkStatus.effectiveType).toBe(null);
+    expect(networkStatus.data?.downlink).toBe(20);
+    expect(networkStatus.data?.rtt).toBe(100);
+    expect(networkStatus.data?.lastOnline).toBeDefined();
+    expect(networkStatus.data?.lastOffline).toBeDefined();
+
+    navigator.connection = _c;
   });
 
-  it("has correct attributes when configured", async () => {
-    const networkStatus = document.createElement("network-status");
-    networkStatus.setAttribute('show-indicator', '');
-    networkStatus.setAttribute('show-text', '');
-    document.body.appendChild(networkStatus);
-    await wait();
-
-    expect(networkStatus.hasAttribute('show-indicator')).toBe(true);
-    expect(networkStatus.hasAttribute('show-text')).toBe(true);
+  afterAll(() => {
+    vi.clearAllMocks();
   });
 });

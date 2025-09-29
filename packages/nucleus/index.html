@@ -83,7 +83,9 @@
         Custom Event test:
         <custom-el></custom-el>
         <event-trigger target-ref=":previous" trigger-emits="custom-el-event">Trigger test</event-trigger>
-        <script type="application/javascript">
+
+        <script type="module">
+          import { Nucleus } from "./src/nucleus";
           Nucleus({
             tag: 'custom-el',
           }).onEventDefault("custom-el-event", (_, event) => {
@@ -100,7 +102,8 @@
       <template>
         Effector return value test:
         <custom-el2></custom-el2>
-        <script type="application/javascript">
+        <script type="module">
+          import { Nucleus } from "./src/nucleus";
           (() => {
             const el2 = document.querySelector('custom-el2')
             el2.addEventListener('custom-el2-connected', () => {
@@ -140,9 +143,10 @@
     </div>
   </spa-manager>
 
-  <script type="application/javascript">
+  <script type="module">
+    import { Nucleus } from "./src/nucleus";
     document.addEventListener("DOMContentLoaded", () => {
-      window.Nucleus({
+      Nucleus({
         tag: 'random-el',
         props: {
           routeHref: "string",
@@ -153,7 +157,7 @@
           testPromise: "promise",
         }
       })
-        .defineEffectors(({
+        .defineMethods(({
           doTask: (el) => {
             console.log("Task executed", el.aNumber);
             return { aNumber: el.aNumber + 1 };
@@ -228,6 +232,139 @@
     });
   </script>
   <random-el route-href="/abc-test"></random-el>
+
+  <style>
+    present-element {
+      display: block;
+      margin-top: 10px;
+      padding: 10px;
+      background-color: #111;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      word-wrap: break-word;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 100px;
+      color: #7cacf8;
+      .d-tag {
+        color: #7cacf8;
+      }
+      .d-attr-key {
+        color: #a8c7fa;
+      }
+      .d-attr-value {
+        color: #fe8d59;
+      }
+      .d-json {
+        color: white;
+      }
+    }
+  </style>
+  <script type="module">
+    import { Nucleus } from "./src/nucleus";
+    Nucleus({
+      tag: 'present-element',
+      props: {
+        // options
+        targetRef: String,
+        showProperties: DOMTokenList,
+        // state
+        targetElement: HTMLElement,
+        targetFindingObserver: MutationObserver,
+        targetChangeObserver: MutationObserver,
+      },
+    })
+      .defineMethods({
+        findTargetElement: ({ targetRef, setTargetElement }) => {
+          const targetElement = document.querySelector(targetRef);
+          if (targetElement) {
+            return {
+              targetElement,
+            }
+          } else {
+            // create mutation observer and watch for target element
+            const targetFindingObserver = new MutationObserver((mutations) => {
+              mutations.forEach((mutation) => {
+                if (mutation.target.matches(targetRef)) {
+                  setTargetElement(mutation.target);
+                }
+              });
+            });
+            targetFindingObserver.observe(document.body, {
+              childList: true,
+              subtree: true,
+            });
+            return {
+              targetFindingObserver,
+            }
+          }
+        },
+        setTargetElement: ({ targetFindingObserver }, targetElement) => {
+          targetFindingObserver.disconnect();
+          return {
+            targetElement,
+            targetFindingObserver: null,
+          }
+        },
+        renderTarget: ({ targetElement, showProperties }) => {
+          const json = showProperties?.length ? JSON.stringify(showProperties.reduce((acc, prop) => {
+            acc[prop] = targetElement[prop];
+            return acc;
+          }, {})) : "";
+          return {
+            innerHTML: `&lt;<code class="d-tag">${targetElement.localName}</code> ${[...targetElement.attributes].map((attr) => `<code class="d-attr-key">${attr.name}</code>${attr.value ? `=<code class="d-attr-value">"${attr.value}"</code>` : ""}`).join(" ")}&gt;${targetElement.innerHTML.length > 0 ? "..." : ""}&lt;/<code class="d-tag">${targetElement.localName}</code>&gt;${json ? `\n<code class="d-json">${json}</code>` : ""}`,
+          }
+        }
+      })
+      .onPropChanged("targetRef", ({ targetRef, targetFindingObserver }, previous) => {
+        if (previous.targetRef && targetFindingObserver) {
+          targetFindingObserver.disconnect();
+          return {
+            targetFindingObserver: null,
+          }
+        }
+      })
+      .onPropSet("targetRef", () => ({
+        findTargetElement: [],
+      }))
+      .onPropChanged("targetElement", ({ targetElement, renderTarget }, previous) => {
+        if (previous.targetElement && targetChangeObserver) {
+          targetChangeObserver.disconnect();
+          return {
+            targetChangeObserver: null,
+          }
+        }
+        if (targetElement) {
+          renderTarget();
+          const targetChangeObserver = new MutationObserver((mutations) => {
+            renderTarget()
+          });
+          targetChangeObserver.observe(targetElement, {
+            attributes: true,
+          });
+          return {
+            targetChangeObserver,
+          }
+        }
+      })
+      .onDisconnected(({ isMoving, targetChangeObserver, targetFindingObserver }) => {
+        if (isMoving) return;
+        targetChangeObserver?.disconnect();
+        targetFindingObserver?.disconnect();
+        return {
+          targetElement: null,
+          targetChangeObserver: null,
+          targetFindingObserver: null,
+        }
+      })
+      .onConnected(({ isMoving, wasMounted, findTargetElement }) => {
+        if (isMoving || !wasMounted) return;
+        findTargetElement();
+      })
+      .define();
+  </script>
 </body>
 
 </html>
