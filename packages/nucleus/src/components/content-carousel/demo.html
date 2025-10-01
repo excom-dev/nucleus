@@ -11,13 +11,15 @@
             <p>This is a simple demo of the content carousel component.</p>
         </content-carousel-slide>
         <content-carousel-slide>
-            <h3>Item 1</h3>
-        </content-carousel-slide>
-        <content-carousel-slide>
             <h3>Item 2</h3>
         </content-carousel-slide>
         <content-carousel-slide>
             <h3>Item 3</h3>
         </content-carousel-slide>
     </content-carousel>
+
+    <present-element target-ref="main content-carousel"></present-element>
+    <present-element target-ref="main content-carousel-slide:first-of-type"></present-element>
+    <present-element target-ref="main content-carousel-slide:nth-of-type(2)"></present-element>
+    <present-element target-ref="main content-carousel-slide:last-of-type"></present-element>
 </main>

@@ -15,6 +15,7 @@
     html {
       background: black;
       color: white;
+      font-size: 20px;
     }
 
     .page-links spa-a,
@@ -248,6 +249,7 @@
       overflow-y: auto;
       max-height: 100px;
       color: #7cacf8;
+      font-size: 20px;
       .d-tag {
         color: #7cacf8;
       }
@@ -314,7 +316,10 @@
             return acc;
           }, {})) : "";
           return {
-            innerHTML: `&lt;<code class="d-tag">${targetElement.localName}</code> ${[...targetElement.attributes].map((attr) => `<code class="d-attr-key">${attr.name}</code>${attr.value ? `=<code class="d-attr-value">"${attr.value}"</code>` : ""}`).join(" ")}&gt;${targetElement.innerHTML.length > 0 ? "..." : ""}&lt;/<code class="d-tag">${targetElement.localName}</code>&gt;${json ? `\n<code class="d-json">${json}</code>` : ""}`,
+            innerHTML: `&lt;<code class="d-tag">${targetElement.localName}</code>${[...targetElement.attributes].map(
+              (attr) => `<code class="d-attr-key"> ${attr.name}</code>${attr.value ? `=<code class="d-attr-value">"${attr.value}"</code>` : ""}`
+            ).join("")}&gt;${targetElement.innerHTML.length > 0 ? "..." : ""}&lt;/<code class="d-tag">${targetElement.localName}</code>&gt;
+            ${json ? `\n<code class="d-json">${json}</code>` : ""}`,
           }
         }
       })
@@ -329,7 +334,7 @@
       .onPropSet("targetRef", () => ({
         findTargetElement: [],
       }))
-      .onPropChanged("targetElement", ({ targetElement, renderTarget }, previous) => {
+      .onPropChanged("targetElement", ({ targetElement, renderTarget, targetChangeObserver }, previous) => {
         if (previous.targetElement && targetChangeObserver) {
           targetChangeObserver.disconnect();
           return {
