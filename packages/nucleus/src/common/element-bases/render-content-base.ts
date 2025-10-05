@@ -65,6 +65,7 @@ export const RenderContentBase = Nucleus.compose([
       isLoading: Boolean,
       didLoad: Boolean,
       isError: Boolean,
+      delayingPaint: Boolean,
       // private state
       templatePromise: Promise,
       templateContent: HTMLTemplateElement,
@@ -154,10 +155,19 @@ export const RenderContentBase = Nucleus.compose([
           ]);
         if (!element.renderedOn || e) {
           return {
-            emit: ["make-update", { detail: e ? () => {element.style.display = "block";} : doRender }],
+            emit: [
+              "make-update",
+              {
+                detail: e
+                  ? () => {
+                      element.delayingPaint = false;
+                    }
+                  : doRender,
+              },
+            ],
           };
         } else {
-          element.style.display = "none";
+          element.delayingPaint = true;
           doRender();
         }
       }

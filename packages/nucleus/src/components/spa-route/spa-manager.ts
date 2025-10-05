@@ -24,7 +24,7 @@ export const SpaManager = Nucleus({
     data: Object as unknown as ConstructorType<RouteData>,
     router: Object as unknown as ConstructorType<typeof router>,
     // private
-    doingTransition: { type: Boolean, attr: false },
+    executingTransition: { type: Boolean, attr: false },
     transitioningElements: Set as ConstructorType<Set<Node>>,
     transitionTimeoutId: {
       type: Number as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
@@ -46,7 +46,7 @@ export const SpaManager = Nucleus({
       return {
         routeCallbacks: [],
         transitioningElements: new Set() as Set<Node>,
-        doingTransition: false,
+        executingTransition: false,
       };
     },
     runCallbacks: (element, doTransition: boolean) => {
@@ -100,14 +100,14 @@ export const SpaManager = Nucleus({
     if (isMoving) return;
     router.off(MATCH_ALL, routeChanged!);
   })
-  .onPropSet("doingTransition", ({ transitionTimeout, runCallbacks }) => ({
+  .onPropSet("executingTransition", ({ transitionTimeout, runCallbacks }) => ({
     transitionTimeoutId: setTimeout(() => {
       runCallbacks(false);
       // TODO need to infer types from defaultValue
       // this should not be null if defaultValue is set to number
     }, transitionTimeout!),
   }))
-  .onPropUnset("doingTransition", ({ transitionTimeoutId }) => {
+  .onPropUnset("executingTransition", ({ transitionTimeoutId }) => {
     if (transitionTimeoutId) {
       clearTimeout(transitionTimeoutId);
     }
@@ -115,12 +115,12 @@ export const SpaManager = Nucleus({
   })
   .onEvent("spa-route-will-update", (element, e) => {
     e.stopPropagation();
-    const { transitioningElements, doingTransition } = element;
+    const { transitioningElements, executingTransition } = element;
     if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
       e.preventDefault();
       transitioningElements?.add(e.target as Node);
-      if (!doingTransition) {
-        return { doingTransition: true, hasRendered: true };
+      if (!executingTransition) {
+        return { executingTransition: true, hasRendered: true };
       }
     } else {
       return { hasRendered: true };
