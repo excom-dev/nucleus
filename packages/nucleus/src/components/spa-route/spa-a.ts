@@ -39,7 +39,7 @@ export const SpaA = Nucleus.compose([
           move === "back" && next?.url
             ? urlMatchesHref(next.url, href)
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
-            move === "forward" && previous?.url
+            ["forward", "new"].includes(move) && previous?.url
             ? urlMatchesHref(previous.url, href)
             : false,
       };

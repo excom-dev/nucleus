@@ -1,5 +1,5 @@
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { router, RouteData } from "./router";
+import { router, Route, RouteData } from "./router";
 import { bindParamsToString } from "../../common";
 import { ConstructorType, Nucleus } from "../../nucleus";
 
@@ -16,7 +16,9 @@ export const SpaRoute = Nucleus.compose([
       resetBackScroll: Boolean,
       preserveForwardScroll: Boolean,
       // state
+      wasActive: Boolean,
       data: Object as unknown as ConstructorType<RouteData>,
+      routeObject: Object as unknown as ConstructorType<Route>,
       // private
       routeParams: Object as unknown as ConstructorType<RouteData["params"]>,
     },
@@ -29,6 +31,7 @@ export const SpaRoute = Nucleus.compose([
     routeChanged: (
       {
         routeHref,
+        routeObject,
         matchNested,
         resetBackScroll,
         preserveForwardScroll,
@@ -44,6 +47,16 @@ export const SpaRoute = Nucleus.compose([
         },
         {
           isActive: !!routeData.match,
+          wasActive:
+            // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
+            routeData.move === "back" && routeData.next?.url
+              ? router.matchRoute(routeData.next.url, routeObject)?.match?.[0]
+              : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
+              ["forward", "new"].includes(routeData.move) &&
+                routeData.previous?.url
+              ? router.matchRoute(routeData.previous.url, routeObject)
+                  ?.match?.[0]
+              : false,
           data: !!routeData.match
             ? {
                 // router data
@@ -63,19 +76,24 @@ export const SpaRoute = Nucleus.compose([
   })
   .onDisconnected(({ routeHref, routeChanged }) => {
     if (routeHref) {
-      router.off(routeHref, routeChanged!);
+      return { routeObject: router.off(routeHref, routeChanged!) };
     }
   })
   .onPropChanged(
     "routeHref",
     ({ routeHref, matchNested, routeChanged }, previous) => {
       // if routeHref is set after element is connected, re-register the route
+      let routeObject;
       if (previous.routeHref || "matchNested" in previous) {
-        router.off((previous.routeHref || routeHref)!, routeChanged);
+        routeObject = router.off(
+          (previous.routeHref || routeHref)!,
+          routeChanged
+        );
       }
       if (routeHref) {
-        router.on(routeHref, routeChanged!, { matchNested });
+        routeObject = router.on(routeHref, routeChanged!, { matchNested });
       }
+      return { routeObject };
     }
   )
   .onEventDefault(

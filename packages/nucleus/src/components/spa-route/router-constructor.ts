@@ -21,9 +21,9 @@ export interface RouteOpts {
   matchNested?: boolean;
 }
 
-type RouteHandler = (data: RouteData) => void;
+export type RouteHandler = (data: RouteData) => void;
 
-interface Route {
+export interface Route {
   key: string | RegExp;
   regex: RegExp;
   paramNames: string[];
@@ -119,18 +119,19 @@ export class Router {
   }
 
   public on(key: string | RegExp, handler: RouteHandler, opts = {}) {
+    let routeObj;
     if (
       key &&
       handler &&
       !this.routes.some((r) => r.key === key && r.handler === handler)
     ) {
-      const route = buildRoute(key, handler, opts);
-      this.routes.push(route);
+      routeObj = buildRoute(key, handler, opts);
+      this.routes.push(routeObj);
       // immediately call handler so it gets current info
-      this.locationChanged([route]);
+      this.locationChanged([routeObj]);
     }
 
-    return this;
+    return routeObj;
   }
 
   public off(key: string | RegExp, handler: RouteHandler) {
@@ -138,7 +139,19 @@ export class Router {
       (r) => !(r.key === key && r.handler === handler)
     );
 
-    return this;
+    return null;
+  }
+
+  public matchRoute(pathname: string, route: Route) {
+    const { regex, paramNames } = route;
+    const match = pathname.match(regex);
+    return {
+      match,
+      params:
+        match && match.length > 0
+          ? this.collectRouteParams(match, paramNames)
+          : null,
+    };
   }
 
   private beforePushState() {
@@ -189,16 +202,6 @@ export class Router {
     );
   }
 
-  private matchRoute(pathname, route) {
-    const { regex, paramNames } = route;
-    const match = pathname.match(regex);
-    return {
-      match,
-      params:
-        match?.length > 0 ? this.collectRouteParams(match, paramNames) : null,
-    };
-  }
-
   private collectRouteParams(match: string[], paramNames: string[]) {
     try {
       return match.slice(1, match.length).reduce((params, value, index) => {
@@ -242,7 +245,10 @@ function buildRoute(
   };
 }
 
-const randomUUID = () => crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 10);
+const randomUUID = () =>
+  crypto.randomUUID
+    ? crypto.randomUUID()
+    : Math.random().toString(36).substring(2, 10);
 
 function buildState(merge: Partial<State> = {}) {
   return {

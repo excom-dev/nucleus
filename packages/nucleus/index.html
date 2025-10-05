@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vite + TS</title>
   <link rel="stylesheet" href="src/index.css">
+  <script type="module" src="src/index"></script>
 </head>
 
 <body>
-  <script type="module" src="src/index"></script>
   <style>
     html {
       background: black;
@@ -85,9 +85,8 @@
         <custom-el></custom-el>
         <event-trigger target-ref=":previous" trigger-emits="custom-el-event">Trigger test</event-trigger>
 
-        <script type="module">
-          import { Nucleus } from "./src/nucleus";
-          Nucleus({
+        <script type="application/javascript">
+          window.Nucleus({
             tag: 'custom-el',
           }).onEventDefault("custom-el-event", (_, event) => {
             console.log('Default handler ran', event.defaultPrevented);
@@ -103,8 +102,7 @@
       <template>
         Effector return value test:
         <custom-el2></custom-el2>
-        <script type="module">
-          import { Nucleus } from "./src/nucleus";
+        <script type="application/javascript">
           (() => {
             const el2 = document.querySelector('custom-el2')
             el2.addEventListener('custom-el2-connected', () => {
@@ -112,7 +110,7 @@
               console.log("one", el2.shouldReturnOne());
               console.log("many", el2.shouldReturnMany());
             });
-            Nucleus({
+            window.Nucleus({
               tag: 'custom-el2',
             }).defineEffectors(({
               shouldReturnNone: () => ({}),
@@ -144,10 +142,9 @@
     </div>
   </spa-manager>
 
-  <script type="module">
-    import { Nucleus } from "./src/nucleus";
+  <script type="application/javascript">
     document.addEventListener("DOMContentLoaded", () => {
-      Nucleus({
+      window.Nucleus({
         tag: 'random-el',
         props: {
           routeHref: "string",
@@ -264,9 +261,8 @@
       }
     }
   </style>
-  <script type="module">
-    import { Nucleus } from "./src/nucleus";
-    Nucleus({
+  <script type="application/javascript">
+    window.Nucleus({
       tag: 'present-element',
       props: {
         // options

@@ -4,29 +4,90 @@
   position: fixed;
   z-index: 1;
   overflow-y: scroll;
-  border-radius: 10px 10px 0px 0px;
-  /* clip path needed to prevent children from overflowing over border-radius */
-  clip-path: inset(0 0 0 0 round 10px 10px 0 0);
-  bottom: 0;
   background-color: #f7f7f7;
   overscroll-behavior-y: contain;
+  transition-property: transform;
+  transition-timing-function: var(--n-ease-out);
+  transition-duration: var(--n-timing-standard);
+  &:not([anchor-side]),
+  &[anchor-side="bottom"] {
+    border-radius: 10px 10px 0px 0px;
+    transform: translateY(var(--action-sheet-closed));
+    left: 0;
+    right: 0;
+    bottom: 0;
+    &[is-open="0"] {
+      transform: translateY(var(--action-sheet-open-full));
+    }
+    &[is-open="1"] {
+      transform: translateY(var(--action-sheet-open-half));
+    }
+    &[is-open="2"] {
+      transform: translateY(var(--action-sheet-open-peek));
+    }
+  }
+  &[anchor-side="top"] {
+    border-radius: 0px 0px 10px 10px;
+    transform: translateY(calc(var(--action-sheet-closed) * -1));
+    left: 0;
+    right: 0;
+    top: 0;
+    &[is-open="0"] {
+      transform: translateY(calc(var(--action-sheet-open-full) * -1));
+    }
+    &[is-open="1"] {
+      transform: translateY(calc(var(--action-sheet-open-half) * -1));
+    }
+    &[is-open="2"] {
+      transform: translateY(calc(var(--action-sheet-open-peek) * -1));
+    }
+  }
+  &[anchor-side="left"] {
+    border-radius: 0px 10px 10px 0px;
+    transform: translateX(calc(var(--action-sheet-closed) * -1));
+    top: 0;
+    bottom: 0;
+    left: 0;
+    &[is-open="0"] {
+      transform: translateX(calc(var(--action-sheet-open-full) * -1));
+    }
+    &[is-open="1"] {
+      transform: translateX(calc(var(--action-sheet-open-half) * -1));
+    }
+    &[is-open="2"] {
+      transform: translateX(calc(var(--action-sheet-open-peek) * -1));
+    }
+  }
+  &[anchor-side="right"] {
+    border-radius: 10px 0px 0px 10px;
+    transform: translateX(var(--action-sheet-closed));
+    top: 0;
+    bottom: 0;
+    right: 0;
+    &[is-open="0"] {
+      transform: translateX(var(--action-sheet-open-full));
+    }
+    &[is-open="1"] {
+      transform: translateX(var(--action-sheet-open-half));
+    }
+    &[is-open="2"] {
+      transform: translateX(var(--action-sheet-open-peek));
+    }
+  }
 }
 
 @layer {
   action-sheet:not(.unstyled) {
-    --action-sheet-closed: translateY(101%);
-    --action-sheet-open-full: translateY(0%);
-    --action-sheet-open-half: translateY(50%);
-    --action-sheet-open-peek: translateY(80%);
+    --action-sheet-closed: 101%;
+    --action-sheet-open-full: 0%;
+    --action-sheet-open-half: 50%;
+    --action-sheet-open-peek: 80%;
     @mixin action-sheet;
-    left: 0;
-    right: 0;
-    z-index: 1000;
-    transition: transform var(--n-timing-standard) var(--n-ease-out);
+    z-index: 2;
     /* important - ensures height calculation is accurate */
     box-sizing: border-box;
+    /* transform-origin: bottom; */
     /* need to ensure the action-sheet is not visible, in the case of intersection observers on children */
-    transform: var(--action-sheet-closed);
     /*
       TODO determine how to transition display:none better...
       removed discrete transition of display:none because it relies
@@ -34,15 +95,6 @@
       having initial state of [is-open] will animate open on first
       render, which is not desired.
     */
-    &[is-open="0"] {
-      transform: var(--action-sheet-open-full);
-    }
-    &[is-open="1"] {
-      transform: var(--action-sheet-open-half);
-    }
-    &[is-open="2"] {
-      transform: var(--action-sheet-open-peek);
-    }
   }
   .action-sheet {
     @mixin action-sheet;
