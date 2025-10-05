@@ -17,8 +17,8 @@ const happyDomScopeHack = (element: Element | Document) => {
 
 if (!document.startViewTransition) {
   // @ts-ignore
-  document.startViewTransition = (callback: () => void) => {
-    callback();
+  document.startViewTransition = ({ update }) => {
+    update();
     return {
       ready: Promise.resolve(),
       finished: Promise.resolve(),
@@ -178,7 +178,7 @@ describe("spa-route / spa-a", () => {
 
     // go back
     spaABack.dispatchEvent(new Event("click"));
-    // this two lines needed to properly simulate back navigation within router due to lack of support in happy-dom 
+    // this two lines needed to properly simulate back navigation within router due to lack of support in happy-dom
     history.state.id = spaManager.router?.chronologicalStates.slice(-2)[0].id;
     window.dispatchEvent(new Event("popstate"));
 

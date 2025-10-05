@@ -42,13 +42,13 @@ export function formToJson(form) {
   const formEntries = [
     ...formData.entries(),
     // include unchecked checkboxes
-    ...[...form.querySelectorAll("input[type='checkbox']:not([value]):not(:checked)")].map(
+    ...[...form.querySelectorAll("input[name][type='checkbox']:not([value]):not(:checked)")].map(
       (input) => [input.name, input.checked ? input.value : "off"]
     ),
   ];
   const arrayPaths = {};
   formEntries.forEach(([key, value]) => {
-    if (key.includes("[]")) {
+    if (key?.includes("[]")) {
       if (isNumber(arrayPaths[key])) {
         arrayPaths[key] += 1;
       } else {
@@ -64,7 +64,7 @@ export function formToJson(form) {
         value
       );
       pathval.setPathValue(json, arrayKey, parsedValue);
-    } else {
+    } else if (key) {
       const parsedValue = parseFormInputValue(
         form,
         form.querySelector(`[name="${key}"]`),

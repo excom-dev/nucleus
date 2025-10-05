@@ -1,0 +1,6 @@
+include-content,
+spa-route {
+  &[delaying-paint] {
+    display: none !important;
+  }
+}

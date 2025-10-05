@@ -57,12 +57,15 @@ export const RenderContentBase = Nucleus.compose([
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,
+      // dispatch the make-update event once this event is heard
+      renderedOn: String,
       // hybrid
       isActive: Boolean,
       // public state
       isLoading: Boolean,
       didLoad: Boolean,
       isError: Boolean,
+      delayingPaint: Boolean,
       // private state
       templatePromise: Promise,
       templateContent: HTMLTemplateElement,
@@ -142,24 +145,42 @@ export const RenderContentBase = Nucleus.compose([
       ],
     }),
 
-    fireRenderEvent: (element) => {
-      return (
-        element.isActive && {
-          emit: [
-            "make-update",
-            {
-              detail: () =>
-                element.renderChildren([
-                  element.persistContent
-                    ? element.templateContent
-                    : element.templateContent?.cloneNode(true),
-                ]),
-            },
-          ],
+    fireRenderEvent: (element, e?: Event) => {
+      if (element.isActive) {
+        const doRender = () =>
+          element.renderChildren([
+            element.persistContent
+              ? element.templateContent
+              : element.templateContent?.cloneNode(true),
+          ]);
+        if (!element.renderedOn || e) {
+          return {
+            emit: [
+              "make-update",
+              {
+                detail: e
+                  ? () => {
+                      element.delayingPaint = false;
+                    }
+                  : doRender,
+              },
+            ],
+          };
+        } else {
+          element.delayingPaint = true;
+          doRender();
         }
-      );
+      }
     },
   })
+  .onPropChanged("renderedOn", ({ renderedOn, fireRenderEvent }, previous) => [
+    previous.renderedOn && {
+      removeListener: [previous.renderedOn, fireRenderEvent],
+    },
+    renderedOn && {
+      addListener: [renderedOn, fireRenderEvent],
+    },
+  ])
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],
   }))

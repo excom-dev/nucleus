@@ -24,6 +24,7 @@ export const SpaManager = Nucleus({
     data: Object as unknown as ConstructorType<RouteData>,
     router: Object as unknown as ConstructorType<typeof router>,
     // private
+    executingTransition: { type: Boolean, attr: false },
     transitioningElements: Set as ConstructorType<Set<Node>>,
     transitionTimeoutId: {
       type: Number as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
@@ -41,17 +42,29 @@ export const SpaManager = Nucleus({
         };
       }
     },
-    runCallbacks: ({ routeCallbacks }, doTransition: boolean) => {
-      const cbs = () => routeCallbacks!.forEach((cb) => cb());
-      const cleanup = {
+    doCleanup: () => {
+      return {
         routeCallbacks: [],
         transitioningElements: new Set() as Set<Node>,
-        isTransitioning: false,
+        executingTransition: false,
       };
+    },
+    runCallbacks: (element, doTransition: boolean) => {
+      const { routeCallbacks, doCleanup, data } = element;
+      const cbs = () => routeCallbacks!.forEach((cb) => cb());
       if (doTransition) {
-        const viewTransition = document.startViewTransition(cbs);
+        element.isTransitioning = true;
+        const viewTransition = document.startViewTransition({
+          update: () => {
+            cbs();
+            doCleanup();
+          },
+          types: [data?.move],
+        });
+        viewTransition.finished.then(() => {
+          element.isTransitioning = false;
+        });
         return {
-          ...cleanup,
           emit: [
             "spa-manager-transition",
             { detail: { transition: viewTransition } },
@@ -59,7 +72,7 @@ export const SpaManager = Nucleus({
         };
       } else {
         cbs();
-        return cleanup;
+        doCleanup();
       }
     },
     routeChanged: ({ activeUrl }, routeData: RouteData) => ({
@@ -87,14 +100,14 @@ export const SpaManager = Nucleus({
     if (isMoving) return;
     router.off(MATCH_ALL, routeChanged!);
   })
-  .onPropSet("isTransitioning", ({ transitionTimeout, runCallbacks }) => ({
+  .onPropSet("executingTransition", ({ transitionTimeout, runCallbacks }) => ({
     transitionTimeoutId: setTimeout(() => {
       runCallbacks(false);
       // TODO need to infer types from defaultValue
       // this should not be null if defaultValue is set to number
     }, transitionTimeout!),
   }))
-  .onPropUnset("isTransitioning", ({ transitionTimeoutId }) => {
+  .onPropUnset("executingTransition", ({ transitionTimeoutId }) => {
     if (transitionTimeoutId) {
       clearTimeout(transitionTimeoutId);
     }
@@ -102,12 +115,12 @@ export const SpaManager = Nucleus({
   })
   .onEvent("spa-route-will-update", (element, e) => {
     e.stopPropagation();
-    const { transitioningElements, isTransitioning } = element;
+    const { transitioningElements, executingTransition } = element;
     if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
       e.preventDefault();
       transitioningElements?.add(e.target as Node);
-      if (!isTransitioning) {
-        return { isTransitioning: true, hasRendered: true };
+      if (!executingTransition) {
+        return { executingTransition: true, hasRendered: true };
       }
     } else {
       return { hasRendered: true };
