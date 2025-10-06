@@ -64,17 +64,18 @@ export const FetchElementBase = Nucleus.compose([
       isSuccess: false,
       isError: false,
     }),
-    setCancelledState: () => [
-      {
-        doAbort: [],
-      },
-      {
-        fetchPromise: null,
-        isLoading: false,
-        isSuccess: false,
-        isError: false,
-      },
-    ],
+    setCancelledState: ({ fetchPromise }) =>
+      fetchPromise && [
+        {
+          doAbort: [],
+        },
+        {
+          fetchPromise: null,
+          isLoading: false,
+          isSuccess: false,
+          isError: false,
+        },
+      ],
     setSuccessState: (_, data: any) => [
       {
         fetchPromise: null,
