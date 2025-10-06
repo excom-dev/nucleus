@@ -731,15 +731,15 @@ MapboxView.onConnected((el) => {
       queueTask(mapInstance, (m) => {
         const style = m.getStyle();
         if (style && style.layers) {
-          console.log(
-            "Available layers:",
-            style.layers.map((layer) => ({
-              id: layer.id,
-              type: layer.type,
-              visibility:
-                m.getLayoutProperty(layer.id, "visibility") || "visible",
-            }))
-          );
+          // console.log(
+          //   "Available layers:",
+          //   style.layers.map((layer) => ({
+          //     id: layer.id,
+          //     type: layer.type,
+          //     visibility:
+          //       m.getLayoutProperty(layer.id, "visibility") || "visible",
+          //   }))
+          // );
         }
       });
     }
