@@ -1,3 +1,5 @@
-quark-sheet:not(.unstyled) {
-  display: none;
+@layer {
+  quark-sheet:not(.unstyled) {
+    display: none;
+  }
 }

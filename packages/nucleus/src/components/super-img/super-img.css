@@ -1,3 +1,5 @@
-super-img:not(.unstyled) {
-  display: block;
+@layer {
+  super-img:not(.unstyled) {
+    display: block;
+  }
 }
