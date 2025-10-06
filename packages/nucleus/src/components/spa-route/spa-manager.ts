@@ -58,6 +58,11 @@ export const SpaManager = Nucleus({
           update: () => {
             cbs();
             doCleanup();
+            // return new Promise((resolve) => {
+            //   setTimeout(() => {
+            //     resolve(true);
+            //   }, 17);
+            // });
           },
           types: [data?.move],
         });

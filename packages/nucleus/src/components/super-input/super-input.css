@@ -73,7 +73,7 @@
         text-align: center;
         left: var(--slider-after-left, 0);
         content: var(--slider-after-content, "");
-        top: var(--slider-after-top, 8px);
+        bottom: var(--slider-after-bottom, 40px);
         transform: var(--slider-after-transform, translate(-50%, 0));
       }
     }
