@@ -21,7 +21,7 @@ export const SpaManager = Nucleus({
       defaultValue: () => 2000,
     },
     overscrollBehaviorX: String,
-    overscrollThreshold: {
+    overscrollXThreshold: {
       type: Number,
       defaultValue: () => 40,
     },
@@ -66,7 +66,8 @@ export const SpaManager = Nucleus({
     runCallbacks: (element, doTransition: boolean) => {
       const { routeCallbacks, doCleanup, data } = element;
       const cbs = () => routeCallbacks!.forEach((cb) => cb());
-      if (doTransition) {
+      // skip transition if browser has its own transition
+      if (doTransition && !data?.event?.hasUAVisualTransition) {
         element.isTransitioning = true;
         const viewTransition = document.startViewTransition({
           update: () => {
@@ -100,12 +101,12 @@ export const SpaManager = Nucleus({
       data: routeData,
       ...(routeData.move && { emit: ["spa-manager-" + routeData.move] }),
     }),
-    handleTouchStart: ({ overscrollThreshold }, e: TouchEvent) => {
+    handleTouchStart: ({ overscrollXThreshold }, e: TouchEvent) => {
       if (e.touches.length === 1) {
         const touch = e.touches[0];
         if (
-          touch.clientX < overscrollThreshold ||
-          touch.clientX > window.innerWidth - overscrollThreshold
+          touch.clientX < overscrollXThreshold ||
+          touch.clientX > window.innerWidth - overscrollXThreshold
         ) {
           return {
             swipeTracker: {
@@ -118,7 +119,7 @@ export const SpaManager = Nucleus({
       }
     },
     handleTouchMove: (
-      { swipeTracker, overscrollBehaviorX, overscrollThreshold },
+      { swipeTracker, overscrollBehaviorX, overscrollXThreshold },
       e: TouchEvent
     ) => {
       if (!swipeTracker) return null;
@@ -141,10 +142,10 @@ export const SpaManager = Nucleus({
       }
       if (shouldNavigate) {
         router[
-          diffX > 0 && touch.clientX > overscrollThreshold
+          diffX > 0 && touch.clientX > overscrollXThreshold
             ? "back"
             : diffX < 0 &&
-              touch.clientX < window.innerWidth - overscrollThreshold
+              touch.clientX < window.innerWidth - overscrollXThreshold
             ? "forward"
             : "none"
         ]();

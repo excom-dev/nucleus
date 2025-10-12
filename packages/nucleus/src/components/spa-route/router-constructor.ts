@@ -13,7 +13,8 @@ export interface RouteData {
   all: State[];
   params: Record<string, string> | null;
   match: Array<any> | null;
-  move: Router["move"];
+  move: Router["moveData"]["move"];
+  event: Router["moveData"]["event"];
   route: Route;
 }
 
@@ -37,23 +38,37 @@ export interface Route {
 export class Router {
   protected routes: Route[] = [];
   protected chronologicalStates: State[] = [buildState({ isInitial: true })];
-  protected move: null | "new" | "back" | "forward" = null;
+  protected moveData: {
+    move: null | "new" | "back" | "forward";
+    event?: PopStateEvent;
+  } = {
+    move: null,
+  };
   protected lastPopStateId: string | null = null;
   private handlePopState: (e: PopStateEvent) => void;
 
   constructor() {
     this.routes = [];
-    this.handlePopState = () => {
+    this.handlePopState = (e: PopStateEvent) => {
       if (this.lastPopStateId) {
         const lastPopStateIndex = this.getStateIndex(this.lastPopStateId);
         const currentStateIndex = this.getStateIndex(history.state?.id);
         if (lastPopStateIndex < currentStateIndex) {
-          this.move = "forward";
+          this.moveData = {
+            move: "forward",
+            event: e,
+          };
         } else if (lastPopStateIndex > currentStateIndex) {
-          this.move = "back";
+          this.moveData = {
+            move: "back",
+            event: e,
+          };
         }
       } else {
-        this.move = "back";
+        this.moveData = {
+          move: "back",
+          event: e,
+        };
       }
       // history state id
       // will default to initial state id if no recognized id is present
@@ -73,7 +88,10 @@ export class Router {
     this.beforePushState();
     const state = buildState({ url });
     this.chronologicalStates.push(state);
-    this.move = "new";
+    this.moveData = {
+      move: "new",
+      event: undefined,
+    };
     history.pushState({ id: state.id }, title, url);
 
     this.locationChanged();
@@ -110,7 +128,8 @@ export class Router {
           all: this.chronologicalStates,
           params,
           match,
-          move: this.move,
+          move: this.moveData.move,
+          event: this.moveData.event,
           route,
         };
         route.handler(data);
