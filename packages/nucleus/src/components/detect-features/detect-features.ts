@@ -1,7 +1,7 @@
 import { Nucleus } from "../../nucleus";
 
-export const SupportedApis = Nucleus({
-  tag: "supported-apis",
+export const DetectFeatures = Nucleus({
+  tag: "detect-features",
   props: {
     // state
     fullSupport: DOMTokenList,

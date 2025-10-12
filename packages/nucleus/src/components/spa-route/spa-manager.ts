@@ -4,6 +4,10 @@ import { router, RouteData } from "./router";
 
 const MATCH_ALL = new RegExp(".*");
 
+const clamp = (value, min, max) => {
+  return Math.min(Math.max(Math.round(value), min), max);
+};
+
 export const SpaManager = Nucleus({
   tag: "spa-manager",
   props: {
@@ -14,7 +18,12 @@ export const SpaManager = Nucleus({
       type: Number,
       // timeout in case of unexpected, uncaught failure
       // set high to avoid hitting it for slow template loads
-      defaultValue: () => 3000,
+      defaultValue: () => 2000,
+    },
+    overscrollBehaviorX: String,
+    overscrollThreshold: {
+      type: Number,
+      defaultValue: () => 40,
     },
     // state
     lastMove: String,
@@ -32,6 +41,11 @@ export const SpaManager = Nucleus({
     },
     routeCallbacks: Array as typeof Array<() => void>,
     attemptTransitionDebounced: Function,
+    swipeTracker: Object as unknown as ConstructorType<{
+      identifier: number;
+      startX: number;
+      startY: number;
+    }>,
   },
 })
   .defineMethods({
@@ -86,6 +100,62 @@ export const SpaManager = Nucleus({
       data: routeData,
       ...(routeData.move && { emit: ["spa-manager-" + routeData.move] }),
     }),
+    handleTouchStart: ({ overscrollThreshold }, e: TouchEvent) => {
+      if (e.touches.length === 1) {
+        const touch = e.touches[0];
+        if (
+          touch.clientX < overscrollThreshold ||
+          touch.clientX > window.innerWidth - overscrollThreshold
+        ) {
+          return {
+            swipeTracker: {
+              identifier: touch.identifier,
+              startX: clamp(touch.clientX, 0, window.innerWidth),
+              startY: clamp(touch.clientY, 0, window.innerHeight),
+            },
+          };
+        }
+      }
+    },
+    handleTouchMove: (
+      { swipeTracker, overscrollBehaviorX, overscrollThreshold },
+      e: TouchEvent
+    ) => {
+      if (!swipeTracker) return null;
+      const touch = Array.from(e.touches).find(
+        ({ identifier }) => identifier === swipeTracker.identifier
+      );
+      if (!touch) return null;
+
+      const diffX = touch.clientX - swipeTracker.startX;
+      const diffY = touch.clientY - swipeTracker.startY;
+      const Y_TOLERANCE = 0.4;
+      const shouldPrevent =
+        Math.abs(diffX) >= 2 &&
+        Math.abs(diffX) >= Math.round(diffY * Y_TOLERANCE);
+      const shouldNavigate =
+        shouldPrevent && overscrollBehaviorX === "navigate";
+
+      if (shouldPrevent) {
+        e.preventDefault();
+      }
+      if (shouldNavigate) {
+        router[
+          diffX > 0 && touch.clientX > overscrollThreshold
+            ? "back"
+            : diffX < 0 &&
+              touch.clientX < window.innerWidth - overscrollThreshold
+            ? "forward"
+            : "none"
+        ]();
+        return { swipeTracker: null };
+      }
+    },
+    handleTouchEnd: () => {
+      return {
+        swipeTracker: null,
+      };
+    },
   })
   .onConstructed(({ attemptTransition }) => ({
     router,
@@ -105,6 +175,32 @@ export const SpaManager = Nucleus({
     if (isMoving) return;
     router.off(MATCH_ALL, routeChanged!);
   })
+  .onPropChanged(
+    "overscrollBehaviorX",
+    ({
+      overscrollBehaviorX,
+      handleTouchStart,
+      handleTouchMove,
+      handleTouchEnd,
+    }) => {
+      // do nothing if device is not touch
+      if (!("ontouchstart" in window || navigator.maxTouchPoints > 0))
+        return null;
+
+      const shouldListen = ["none", "navigate"].includes(
+        overscrollBehaviorX as string
+      );
+      const opts = { target: document, passive: false };
+      return {
+        toggleListeners: [
+          ["touchstart", handleTouchStart, shouldListen, opts],
+          ["touchmove", handleTouchMove, shouldListen, opts],
+          ["touchend", handleTouchEnd, shouldListen, opts],
+          ["touchcancel", handleTouchEnd, shouldListen, opts],
+        ],
+      };
+    }
+  )
   .onPropSet("executingTransition", ({ transitionTimeout, runCallbacks }) => ({
     transitionTimeoutId: setTimeout(() => {
       runCallbacks(false);

@@ -1,0 +1,30 @@
+@layer {
+  present-element:not(.unstyled) {
+    display: block;
+    margin-top: 10px;
+    padding: 10px;
+    background-color: #111;
+    font-family: monospace;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 100px;
+    color: #7cacf8;
+    font-size: 20px;
+    .d-tag {
+      color: #7cacf8;
+    }
+    .d-attr-key {
+      color: #a8c7fa;
+    }
+    .d-attr-value {
+      color: #fe8d59;
+    }
+    .d-json {
+      color: white;
+    }
+  }
+}

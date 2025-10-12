@@ -1,8 +1,12 @@
 import { CommonLogger } from "../common";
 import type NucleusElement from "./nucleus-element";
 import type TNucleusInternal from "./nucleus-internal";
-import type { RuntimeConfig, EmitArgs, NativeNElement } from "./types";
-type EArgs = EmitArgs<HTMLElement>;
+import type {
+  RuntimeConfig,
+  EmitArgs,
+  NativeNElement,
+  SuperAddEventListenerOptions,
+} from "./types";
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
@@ -33,7 +37,7 @@ export const getNamespace = (
 export const buildEventType = (
   type: string,
   ctr: typeof TNucleusInternal | undefined,
-  opts = { _broadcast: false }
+  opts: OptsWithInternal = { _broadcast: false }
 ): string => {
   const config = ctr?.runtimeConfig as RuntimeConfig;
   if (!opts._broadcast && config?.events?.[type]?.prefixWithTag) {
@@ -46,28 +50,39 @@ export const buildEventType = (
 
 export const BROADCAST_CHANNEL = new EventTarget();
 
+interface OptsWithInternal extends SuperAddEventListenerOptions {
+  _broadcast?: boolean;
+}
+
 const CommonElement = {
-  addListener(_type, fn, _opts = { _broadcast: false }) {
+  addListener(_type, fn, _opts: OptsWithInternal = { _broadcast: false }) {
     const { element, ctr } = getNamespace(this);
     const type = buildEventType(_type, ctr, _opts);
 
     // @ts-ignore - TODO clean up this inconsistent _parent args approach
-    const { _broadcast, ...opts } = _opts;
+    const { _broadcast, target, ...opts } = _opts;
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
       : element._n_.eventListeners;
     const foundIndex = findExistingListenerIndex(listenerArray, type, fn);
-    const host = _broadcast ? BROADCAST_CHANNEL : element;
+    const host = _broadcast ? BROADCAST_CHANNEL : target || element;
     if (foundIndex < 0) {
       // if listener doesn't exist, add it
       host.addEventListener.apply(host, [type, fn, opts]);
-      // @ts-ignore add typing here
-      listenerArray.push([type, fn, opts]);
+      listenerArray.push([
+        type,
+        fn,
+        // @ts-ignore add typing here
+        {
+          ...opts,
+          ...(target ? { target: new WeakRef(target) } : {}),
+        },
+      ]);
     }
     // do nothing if same instance of listener already exists
   },
 
-  addBroadcastListener(type, fn, opts = {}) {
+  addBroadcastListener(type, fn, opts: SuperAddEventListenerOptions = {}) {
     CommonElement.addListener.apply(this, [
       type,
       fn,
@@ -75,7 +90,7 @@ const CommonElement = {
     ]);
   },
 
-  removeListener(_type, fn, _opts = { _broadcast: false }) {
+  removeListener(_type, fn, _opts: OptsWithInternal = { _broadcast: false }) {
     const { element, ctr } = getNamespace(this);
     const type = buildEventType(_type, ctr, _opts);
 
@@ -88,7 +103,8 @@ const CommonElement = {
     if (foundIndex > -1) {
       const listenerArgsToRemove = listenerArray[foundIndex];
       if (!_broadcast) {
-        element.removeEventListener.apply(element, listenerArgsToRemove);
+        const host = _opts.target || element;
+        host.removeEventListener.apply(host, listenerArgsToRemove);
         element._n_.eventListeners = element._n_.eventListeners.filter(
           ([t, f]) =>
             !(t === listenerArgsToRemove[0] && f === listenerArgsToRemove[1])
@@ -106,7 +122,7 @@ const CommonElement = {
     }
   },
 
-  removeBroadcastListener(type, fn, opts = {}) {
+  removeBroadcastListener(type, fn, opts: SuperAddEventListenerOptions = {}) {
     CommonElement.removeListener.apply(this, [
       type,
       fn,
@@ -114,13 +130,15 @@ const CommonElement = {
     ]);
   },
 
-  addListeners(...args) {
+  addListeners(...args: [string, Function, OptsWithInternal][]) {
     args.forEach(([type, listener, options]) =>
       CommonElement.addListener.apply(this, [type, listener, options])
     );
   },
 
-  addBroadcastListeners(...args) {
+  addBroadcastListeners(
+    ...args: [string, Function, SuperAddEventListenerOptions][]
+  ) {
     args.forEach(([type, listener, options]) =>
       CommonElement.addListener.apply(this, [
         type,
@@ -130,11 +148,13 @@ const CommonElement = {
     );
   },
 
-  removeListeners(...args) {
+  removeListeners(...args: [string, Function, OptsWithInternal][]) {
     args.forEach((params) => CommonElement.removeListener.apply(this, params));
   },
 
-  removeBroadcastListeners(...args) {
+  removeBroadcastListeners(
+    ...args: [string, Function, SuperAddEventListenerOptions][]
+  ) {
     args.forEach(([type, listener, options]) =>
       CommonElement.removeListeners.apply(this, [
         type,
@@ -144,14 +164,16 @@ const CommonElement = {
     );
   },
 
-  toggleListeners(...args) {
+  toggleListeners(...args: [string, Function, boolean, OptsWithInternal][]) {
     args.forEach(([type, listener, toggle, options]) => {
       const action = toggle ? "addListener" : "removeListener";
       CommonElement[action].apply(this, [type, listener, options]);
     });
   },
 
-  toggleBroadcastListeners(...args) {
+  toggleBroadcastListeners(
+    ...args: [string, Function, boolean, SuperAddEventListenerOptions][]
+  ) {
     args.forEach(([type, listener, toggle, options]) => {
       const action = toggle ? "addListener" : "removeListener";
       CommonElement[action].apply(this, [
@@ -165,9 +187,22 @@ const CommonElement = {
   removeAllListeners(opts = { _broadcast: false }) {
     const { element } = getNamespace(this);
     if (!opts?._broadcast) {
-      element._n_.eventListeners?.forEach((params) =>
-        CommonElement.removeListener.apply(element, params)
-      );
+      element._n_.eventListeners
+        ?.filter((params) =>
+          params?.[2]?.target ? !!(params[2].target as WeakRef).deref() : true
+        )
+        ?.forEach((params) =>
+          CommonElement.removeListener.apply(element, [
+            params[0],
+            params[1],
+            {
+              ...params[2],
+              ...(params[2]?.target
+                ? { target: (params[2].target as WeakRef).deref() }
+                : {}),
+            },
+          ])
+        );
     } else {
       element._n_.broadcastListeners?.forEach((params) =>
         CommonElement.removeListener.apply(element, params)
@@ -183,9 +218,22 @@ const CommonElement = {
     const { element } = getNamespace(this);
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
-      element._n_.eventListeners?.forEach((params) =>
-        CommonElement.removeListener.apply(element, params)
-      );
+      element._n_.eventListeners
+        ?.filter((params) =>
+          params?.[2]?.target ? !!(params[2].target as WeakRef).deref() : true
+        )
+        ?.forEach((params) =>
+          CommonElement.removeListener.apply(element, [
+            params[0],
+            params[1],
+            {
+              ...params[2],
+              ...(params[2]?.target
+                ? { target: (params[2].target as WeakRef).deref() }
+                : {}),
+            },
+          ])
+        );
     } else {
       element._n_.disconnectedBroadcastListeners =
         element._n_.broadcastListeners || [];
@@ -209,8 +257,25 @@ const CommonElement = {
     if (!opts?._broadcast) {
       element._n_.disconnectedEventListeners
         // currently, "once" listeners are not reconnected, due to infeasibility of tracking whether they have already been called
-        ?.filter((params) => !params?.[2]?.once)
-        ?.forEach((params) => CommonElement.addListener.apply(element, params));
+        ?.filter(
+          (params) =>
+            !params?.[2]?.once &&
+            (params?.[2]?.target
+              ? !!(params[2].target as WeakRef).deref()
+              : true)
+        )
+        ?.forEach((params) =>
+          CommonElement.addListener.apply(element, [
+            params[0],
+            params[1],
+            {
+              ...params[2],
+              ...(params[2]?.target
+                ? { target: (params[2].target as WeakRef).deref() }
+                : {}),
+            },
+          ])
+        );
       element._n_.disconnectedEventListeners = [];
     } else {
       element._n_.disconnectedBroadcastListeners
@@ -232,8 +297,8 @@ const CommonElement = {
   },
 
   emit(
-    _type: EArgs[0],
-    eventInitObj: EArgs[1] = {},
+    _type: EmitArgs[0],
+    eventInitObj: EmitArgs[1] = {},
     opts = { _broadcast: false }
   ) {
     const { target, ...eventInit } = eventInitObj;

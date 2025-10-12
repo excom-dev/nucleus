@@ -1,5 +1,4 @@
 import { buildContent, selectTemplate } from "./dom";
-import { CommonLogger } from "./logger";
 import { pathJoin } from "./utils";
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};

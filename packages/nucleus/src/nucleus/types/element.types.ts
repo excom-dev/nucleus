@@ -7,7 +7,7 @@ export interface NativeNElement extends HTMLElement {
   _n_: {
     element: NativeNElement;
     ctr?: typeof NucleusInternal;
-    debug: NucleusInternal["debug"];
+    debug?: NucleusInternal["debug"];
     eventListeners: NucleusInternal["eventListeners"];
     disconnectedEventListeners: NucleusInternal["disconnectedEventListeners"];
     broadcastListeners: NucleusInternal["broadcastListeners"];
@@ -24,11 +24,14 @@ export type NEvent<
   target: T;
 };
 
+export interface SuperAddEventListenerOptions extends AddEventListenerOptions {
+  target?: EventTarget;
+}
+
 export type EventListenerArgs<Fn = EventListener> = [
   string,
-  // TODO type as EventListener | Effector
   Fn,
-  AddEventListenerOptions?
+  SuperAddEventListenerOptions?
 ];
 
 export type NCustomEventInit = CustomEventInit & {
@@ -51,7 +54,7 @@ export interface TCommonElementListeners {
     name: EventName,
     // TODO type as EventListener | Effector
     listener: (event: PickGlobalEvent<EventName>) => any,
-    opts?: AddEventListenerOptions
+    opts?: SuperAddEventListenerOptions
   ): void;
   addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
@@ -61,15 +64,17 @@ export interface TCommonElementListeners {
   removeListener(
     // Just passing Function here, since declaring anything more
     // specific seems to be unnecessary
-    ...args: [string, Function]
+    ...args: [string, Function, SuperAddEventListenerOptions?]
   ): void;
-  removeBroadcastListener(...args: [string, Function]): void;
+  removeBroadcastListener(
+    ...args: [string, Function, AddEventListenerOptions?]
+  ): void;
   addListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
-      AddEventListenerOptions?
+      SuperAddEventListenerOptions?
     ][]
   ): void;
   addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
@@ -79,15 +84,19 @@ export interface TCommonElementListeners {
       AddEventListenerOptions?
     ][]
   ): void;
-  removeListeners(...args: [string, Function][]): void;
-  removeBroadcastListeners(...args: [string, Function][]): void;
+  removeListeners(
+    ...args: [string, Function, SuperAddEventListenerOptions?][]
+  ): void;
+  removeBroadcastListeners(
+    ...args: [string, Function, AddEventListenerOptions?][]
+  ): void;
   toggleListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
       // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
-      AddEventListenerOptions?
+      SuperAddEventListenerOptions?
     ][]
   ): void;
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
@@ -119,16 +128,15 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
 export type MapPropType<
   T extends abstract new (...args: any) => any,
   DefaultValue extends (...args: any) => any = () => null
-> =
-  T extends typeof String
-    ? string | ReturnType<DefaultValue>
-    : T extends typeof Number
-    ? number | ReturnType<DefaultValue>
-    : T extends typeof Boolean
-    ? boolean
-    : T extends typeof DOMTokenList
-    ? string[] | ReturnType<DefaultValue>
-    : InstanceType<T> | ReturnType<DefaultValue>;
+> = T extends typeof String
+  ? string | ReturnType<DefaultValue>
+  : T extends typeof Number
+  ? number | ReturnType<DefaultValue>
+  : T extends typeof Boolean
+  ? boolean
+  : T extends typeof DOMTokenList
+  ? string[] | ReturnType<DefaultValue>
+  : InstanceType<T> | ReturnType<DefaultValue>;
 
 export type PropTypeKey =
   | typeof String

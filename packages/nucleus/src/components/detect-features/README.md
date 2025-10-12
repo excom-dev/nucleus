@@ -1,10 +1,10 @@
 ```html
-<supported-apis
+<detect-features
     full-support="geolocation clipboard authentication"
     partial-support="pushnotifications serviceworker"
     no-support="bluetooth"
     granted-permissions="geolocation clipboard">
-</supported-apis>
+</detect-features>
 <main>
     Rest of app
 </main>
@@ -12,7 +12,7 @@
 
 
 ```css
-supported-apis:not([full-support*="geolocation"]) + .message {
+detect-features:not([full-support*="geolocation"]) + .message {
     content: "Geolocation not supported!";
 }
 

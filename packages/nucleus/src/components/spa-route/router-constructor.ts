@@ -86,7 +86,7 @@ export class Router {
     history.back();
   }
   public forward() {
-    history.back();
+    history.forward();
   }
 
   private locationChanged(routes = this.routes) {
