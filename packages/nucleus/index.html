@@ -83,7 +83,7 @@
       <template>
         Custom Event test:
         <custom-el></custom-el>
-        <event-trigger target-ref=":previous" trigger-emits="custom-el-event">Trigger test</event-trigger>
+        <event-trigger target-ref="spa-route:has(:scope) custom-el" trigger-emits="custom-el-event">Trigger test</event-trigger>
 
         <script type="application/javascript">
           window.Nucleus({

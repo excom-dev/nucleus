@@ -121,4 +121,79 @@ describe("utils", () => {
     expect(dom.Converter.getPropName("my-prop-abc")).to.equal("myPropAbc");
     expect(dom.Converter.getPropName("my-tokens")).to.equal("myTokens");
   });
+
+  it("selectOne/selectAll: uses root if provided", () => {
+    document.body.innerHTML = `
+      <section>
+        <div><span>hello</span><span>world</span></div>
+      </section>
+    `;
+    expect(dom.selectOne("span", { root: "section" })?.innerText).to.equal(
+      "hello"
+    );
+    expect(dom.selectAll("span", { root: "section" })?.length).to.be.equal(2);
+  });
+
+  it("selectOne/selectAll: uses scope if provided", () => {
+    document.body.innerHTML = `
+      <main>
+        <section id="section-0">
+          <div>
+            <a id="a-0">foo</a>
+          </div>
+          <div>
+            <a id="a-1">bar</a>
+          </div>
+        </section>
+        <section id="section-1">
+          <div>
+            <a id="a-2">baz</a>
+          </div>
+          <div>
+            <a id="a-3">qux</a>
+          </div>
+        </section>
+      </main>
+    `;
+    const a2 = document.querySelector("#a-2")!;
+    expect(
+      dom.selectOne("section:has(:scope)", { root: "main", scope: a2 })?.id
+    ).to.equal("section-1");
+    // no root, should default to document
+    expect(dom.selectOne("section:has(:scope)", { scope: a2 })?.id).to.equal(
+      "section-1"
+    );
+    // should clean up temp attr
+    expect(
+      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id"))
+    ).to.be.false;
+
+    // selectAll
+    expect(
+      dom.selectAll("section:has(:scope)", { root: "main", scope: a2 })?.length
+    ).to.be.equal(1);
+    // no root, should default to document
+    expect(
+      dom.selectAll("section:has(:scope)", { scope: a2 })?.length
+    ).to.be.equal(1);
+    // should clean up temp attr
+    expect(
+      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id"))
+    ).to.be.false;
+
+    // should handle complex selectors
+    expect(
+      dom
+        .selectAll("section:has(:scope), section:has(+section :scope) a#a-0", {
+          scope: a2,
+        })
+        ?.map((e) => e.id)
+    ).to.deep.equal(["a-0", "section-1"]);
+
+    // when root and scope are the same, should not replace :scope
+    const section = document.querySelector("#section-1")!;
+    expect(
+      dom.selectOne(":scope #a-2", { root: "#section-1", scope: section })?.id
+    ).to.equal("a-2");
+  });
 });

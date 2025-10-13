@@ -1,6 +1,6 @@
 import { Nucleus, ConstructorType } from "../../nucleus";
 import mapboxgl, { MarkerOptions } from "mapbox-gl";
-import { selectRef } from "../../common";
+import { selectOne } from "../../common";
 import {
   deleteUndefined,
   parseCoordsFromTokens,
@@ -71,10 +71,9 @@ export const MapboxViewMarker = Nucleus({
   },
   setMapElement: (element) => {
     if (!element.mapElement) {
-      const mapElement = selectRef(
-        element,
-        element.mapRef || "mapbox-view"
-      ) as HTMLMapboxViewElement;
+      const mapElement = selectOne(element.mapRef || "mapbox-view", {
+        scope: element,
+      }) as HTMLMapboxViewElement;
       if (mapElement) {
         setTimeout(
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),

@@ -99,35 +99,72 @@ export const replaceNonTemplateChildren = (
   return didChangeChildren;
 };
 
-export const selectRef = (scope: Element | Document, _ref: string) => {
-  if (scope && _ref) {
-    const ref = _ref.trim();
-    if (ref === ":previous" && !(scope instanceof Document)) {
-      // TODO determine better long-term solution here, and remove this non-standard :previous hack.
-      // selecting previous elements using standard CSS selectors doesn't appear compatible with either
-      // .querySelector or .closest, since these methods limit the selection scope to either up or down,
-      // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
-      // :has(+ :scope)
-      return scope.previousElementSibling;
-    }
-    return (
-      ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
-    ).querySelector(ref);
-  } else {
-    throw new Error(
-      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
-    );
-  }
+const getRootNode = (scope?: Element): Node => {
+  return scope?.getRootNode() ?? document;
 };
-export const selectRef2 = (scope: Element | Document, _ref: string) => {
-  if (scope && _ref) {
-    const ref = _ref.trim();
-    return scope.querySelector(ref);
-  } else {
-    throw new Error(
-      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
-    );
+const getRoot = (root?: string, scope?: Element): Element | Document | null => {
+  // @ts-ignore
+  if (!root) return getRootNode(scope) || null;
+  // @ts-ignore
+  if (!scope) return getRootNode(scope)?.querySelector?.(root) || null;
+  return scope?.closest?.(root) || null;
+};
+
+export const _select = (
+  _selector: string,
+  {
+    root,
+    scope,
+    fn,
+  }: {
+    root?: string;
+    scope?: Element;
+    fn: "querySelector" | "querySelectorAll";
   }
+): Node | Node[] | null => {
+  const _root = getRoot(root, scope);
+  if (!_root) return null;
+
+  let selector = _selector;
+  let tempAttr = "";
+  if (scope && _root !== scope) {
+    // if root and scope are the same, we should not replace :scope. Let the native querySelector handle it.
+    // e.g. myElement.querySelector(":scope > *") should not be replaced with myElement.querySelector("[n-util-select-id-...] > *")
+    // because it will not be found
+    tempAttr = `n-util-select-id-${Math.random()
+      .toString(36)
+      .substring(2, 11)}`;
+    scope.setAttribute(tempAttr, "");
+    selector = selector.replace(/:scope/g, `[${tempAttr}]`);
+  }
+  // @ts-ignore
+  const result = _root[fn](selector);
+  if (scope && _root !== scope) {
+    scope.removeAttribute(tempAttr);
+  }
+  return fn === "querySelector" ? result : [...result];
+};
+
+export const selectOne = (
+  selector: string,
+  opts: { root?: string; scope?: Element } = {}
+) => {
+  return _select(selector, {
+    root: opts.root,
+    scope: opts.scope,
+    fn: "querySelector",
+  });
+};
+
+export const selectAll = (
+  selector: string,
+  opts: { root?: string; scope?: Element } = {}
+) => {
+  return _select(selector, {
+    root: opts.root,
+    scope: opts.scope,
+    fn: "querySelectorAll",
+  });
 };
 
 const wrapContent = (content: Node) => {
@@ -145,13 +182,6 @@ export const buildContent = (
   ) as Element;
   const numberOfChildren = content.children?.length;
   return numberOfChildren === 1 ? content.children?.[0] : wrapContent(content);
-};
-
-export const selectTemplate = (templateRef: string, scope: Element) => {
-  return (
-    (selectRef(scope || document.body, templateRef) as HTMLTemplateElement)
-      ?.content ?? null
-  );
 };
 
 export const attributesToEntries = (

@@ -2,7 +2,7 @@
   "name": "@excom-dev/nucleus",
   "version": "0.2.99",
   "engines": {
-    "node": ">=22.5.0"
+    "node": ">=24"
   },
   "scripts": {
     "dev": "npx vite --host",
@@ -23,7 +23,7 @@
   "devDependencies": {
     "@types/dom-view-transitions": "^1.0.5",
     "@vitejs/plugin-react": "^4.3.1",
-    "happy-dom": "^18.0.1",
+    "happy-dom": "20.0.0",
     "postcss": "^8.5.3",
     "postcss-mixins": "^11.0.3",
     "typescript": "^5.9.2",
