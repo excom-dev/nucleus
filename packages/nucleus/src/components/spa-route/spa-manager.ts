@@ -26,6 +26,7 @@ export const SpaManager = Nucleus.compose([
         type: Number,
         defaultValue: () => 40,
       },
+      maxStates: Number,
       // state
       lastMove: String,
       activeUrl: String,
@@ -89,8 +90,8 @@ export const SpaManager = Nucleus.compose([
             },
             types: [data?.move ? "route-" + data.move : []].concat(
               data?.move === "back"
-                ? data?.next?.transitionTypes || []
-                : data?.active?.transitionTypes || []
+                ? data?.next?.ttypes || []
+                : data?.active?.ttypes || []
             ),
           });
           viewTransition.finished.then(() => {
@@ -131,7 +132,7 @@ export const SpaManager = Nucleus.compose([
         }
       },
       handleTouchMove: (
-        { swipeTracker, overscrollBehaviorX, overscrollXThreshold },
+        { swipeTracker, overscrollBehaviorX, overscrollXThreshold, router },
         e: TouchEvent
       ) => {
         if (!swipeTracker) return null;
@@ -153,7 +154,7 @@ export const SpaManager = Nucleus.compose([
           e.preventDefault();
         }
         if (shouldNavigate) {
-          router[
+          router![
             diffX > 0 && touch.clientX > overscrollXThreshold
               ? "back"
               : diffX < 0 &&
@@ -210,6 +211,9 @@ export const SpaManager = Nucleus.compose([
         };
       }
     )
+    .onPropChanged("maxStates", ({ maxStates, router }) => {
+      router!.MAX_STATES = maxStates ?? router!.DEFAULT_MAX_STATES;
+    })
     .onPropSet(
       "executingTransition",
       ({ transitionTimeout, runCallbacks }) => ({

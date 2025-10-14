@@ -5,7 +5,7 @@ export const isPojo = (obj: unknown): boolean => {
   if (!obj || typeof obj !== "object") return false;
   const proto = Object.getPrototypeOf(obj);
   return proto === Object.prototype || proto === null;
-}
+};
 
 export const deepMerge = <T1 extends object, T2 extends object>(
   target: T1,
@@ -71,5 +71,32 @@ export const deepClone = <T>(obj: T): T => {
   if (Array.isArray(obj)) {
     return obj.map(deepClone) as T;
   }
-  return Object.fromEntries(Object.entries(obj).map(([key, value]) => [key, deepClone(value)])) as T;
+  return Object.fromEntries(
+    Object.entries(obj).map(([key, value]) => [key, deepClone(value)])
+  ) as T;
+};
+
+export const requestIdleCb = (
+  cb: (arg?: { didTimeout: boolean; timeRemaining: () => number }) => void,
+  fallbackDelay: number = 1
+) => {
+  if (window.requestIdleCallback) {
+    return window.requestIdleCallback(cb);
+  } else {
+    const start = Date.now();
+    return setTimeout(() => {
+      cb({
+        didTimeout: false,
+        timeRemaining: () => Math.max(0, 50 - (Date.now() - start)),
+      });
+    }, fallbackDelay);
+  }
+};
+
+export const cancelIdleCb = (id: number) => {
+  if (window.cancelIdleCallback) {
+    window.cancelIdleCallback(id);
+  } else {
+    clearTimeout(id);
+  }
 };

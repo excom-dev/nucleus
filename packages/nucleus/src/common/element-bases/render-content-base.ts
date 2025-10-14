@@ -5,6 +5,7 @@ import {
   resolveTemplateContent,
 } from "../index";
 import { AbortControllerBase } from "./abort-controller-base";
+import { requestIdleCb } from "../utils";
 
 /*
  * RenderContentBase is a Nucleus super class that handles rendering
@@ -124,11 +125,8 @@ export const RenderContentBase = Nucleus.compose([
             attemptLoad();
           }
         };
-        if (window.requestIdleCallback) {
-          requestIdleCallback(cb);
-        } else {
-          setTimeout(cb, 0);
-        }
+        // fallback: wait until after next paint (roughly 16ms) to pre-fetch
+        requestIdleCb(cb, 17);
       }
     },
     startRendering: ({ didLoad }) => [
