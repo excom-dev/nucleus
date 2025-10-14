@@ -43,7 +43,8 @@ export const SpaManager = Nucleus.compose([
         >,
         attr: false,
       },
-      routeCallbacks: Array as typeof Array<() => void>,
+      unrenderCallbacks: Array as typeof Array<() => void>,
+      renderCallbacks: Array as typeof Array<() => void>,
       attemptTransitionDebounced: Function,
       swipeTracker: Object as unknown as ConstructorType<{
         identifier: number;
@@ -67,20 +68,23 @@ export const SpaManager = Nucleus.compose([
       },
       doCleanup: () => {
         return {
-          routeCallbacks: [],
+          unrenderCallbacks: [],
+          renderCallbacks: [],
           transitioningElements: new Set() as Set<Node>,
           executingTransition: false,
         };
       },
       runCallbacks: (element, doTransition: boolean) => {
-        const { routeCallbacks, doCleanup, data } = element;
-        const cbs = () => routeCallbacks!.forEach((cb) => cb());
+        const { unrenderCallbacks, renderCallbacks, doCleanup, data } = element;
+        const unrenderCbs = () => unrenderCallbacks!.forEach((cb) => cb());
+        const renderCbs = () => renderCallbacks!.forEach((cb) => cb());
         // skip transition if browser has its own transition
         if (doTransition && !data?.event?.hasUAVisualTransition) {
           element.isTransitioning = true;
           const viewTransition = document.startViewTransition({
             update: () => {
-              cbs();
+              unrenderCbs();
+              renderCbs();
               doCleanup();
               // return new Promise((resolve) => {
               //   setTimeout(() => {
@@ -104,7 +108,8 @@ export const SpaManager = Nucleus.compose([
             ],
           };
         } else {
-          cbs();
+          unrenderCbs();
+          renderCbs();
           doCleanup();
         }
       },
@@ -174,7 +179,8 @@ export const SpaManager = Nucleus.compose([
     .onConstructed(({ attemptTransition }) => ({
       router,
       transitioningElements: new Set(),
-      routeCallbacks: [],
+      unrenderCallbacks: [],
+      renderCallbacks: [],
       attemptTransitionDebounced: debounce(
         // debounced to allow all routes to finish emitting events
         1,
@@ -252,16 +258,31 @@ export const SpaManager = Nucleus.compose([
       };
     })
     .onEvent(
-      "spa-route-make-update",
+      "spa-route-start-unrender",
       (
-        { transitioningElements, routeCallbacks, attemptTransitionDebounced },
+        { transitioningElements, unrenderCallbacks, attemptTransitionDebounced },
         e
       ) => {
         e.stopPropagation();
         if (transitioningElements?.has(e.target as Node)) {
           e.preventDefault();
           transitioningElements?.delete(e.target as Node);
-          routeCallbacks?.push(e.detail);
+          unrenderCallbacks?.push(e.detail);
+          attemptTransitionDebounced?.();
+        }
+      }
+    )
+    .onEvent(
+      "spa-route-start-render",
+      (
+        { transitioningElements, renderCallbacks, attemptTransitionDebounced },
+        e
+      ) => {
+        e.stopPropagation();
+        if (transitioningElements?.has(e.target as Node)) {
+          e.preventDefault();
+          transitioningElements?.delete(e.target as Node);
+          renderCallbacks?.push(e.detail);
           attemptTransitionDebounced?.();
         }
       }

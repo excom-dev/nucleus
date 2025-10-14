@@ -18,14 +18,14 @@ import { requestIdleCb } from "../utils";
  * Notes:
  * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
  * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
- * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
+ * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the start-unrender/render events, so listeners can preventDefault() and call it at their own discretion.
  * - Lifecycle:
  *    - Only makes request if request is not being (or already been) made.
  *    - Once request returns, checks if isActive. If so, it renders the template content.
  *    - When isActive is set, render content if it's already been fetched, if not, trigger loading.
  *    - When isActive is unset, unrender content.
  *    - If templateRef is changed, it will reset the state, abort existing request (if one exists), and start loading the new template (if it's eligible).
- *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
+ *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `start-render` event with a detail function that will render the content.
  */
 
 export const RenderContentBase = Nucleus.compose([
@@ -36,7 +36,10 @@ export const RenderContentBase = Nucleus.compose([
       ["will-update"]: {
         prefixWithTag: true,
       },
-      ["make-update"]: {
+      ["start-unrender"]: {
+        prefixWithTag: true,
+      },
+      ["start-render"]: {
         prefixWithTag: true,
       },
       ["did-render"]: {
@@ -58,7 +61,7 @@ export const RenderContentBase = Nucleus.compose([
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,
-      // dispatch the make-update event once this event is heard
+      // once this event is heard, resolve promise in start-render event detail
       renderedOn: String,
       // hybrid
       isActive: Boolean,
@@ -139,7 +142,7 @@ export const RenderContentBase = Nucleus.compose([
         // necessary to emit them in order, for listening parents to behave
         // correctly.
         ["will-update"],
-        ["make-update", { detail: () => unrenderChildren([]) }],
+        ["start-unrender", { detail: () => unrenderChildren([]) }],
       ],
     }),
 
@@ -154,7 +157,7 @@ export const RenderContentBase = Nucleus.compose([
         if (!element.renderedOn || e) {
           return {
             emit: [
-              "make-update",
+              "start-render",
               {
                 detail: e
                   ? () => {
@@ -241,6 +244,9 @@ export const RenderContentBase = Nucleus.compose([
   .onPropSet("isActive", () => ({
     startRendering: [],
   }))
-  .onEventDefault("make-update", (_, { detail }) => {
+  .onEventDefault("start-unrender", (_, { detail }) => {
+    detail();
+  })
+  .onEventDefault("start-render", (_, { detail }) => {
     detail();
   });
