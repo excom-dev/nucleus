@@ -7,6 +7,11 @@ import postcssMixins from "postcss-mixins";
 export default defineConfig(({ mode }) => ({
   test: {
     setupFiles: ["./src/common/test/setup.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json", "json-summary", "html"],
+      reportsDirectory: "./coverage",
+    },
   },
   css: {
     postcss: {

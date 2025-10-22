@@ -21,3 +21,10 @@ jobs:
       - run: npm install  # Should be npm ci for production builds
       - run: npm run build
       - run: npm test
+
+      - name: Run tests with coverage
+        run: npm run coverage
+
+      - name: Coverage PR Comment
+        uses: davelosert/vitest-coverage-report-action@v2
+        if: github.event_name == 'pull_request'
