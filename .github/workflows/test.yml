@@ -10,6 +10,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: packages/nucleus
@@ -20,8 +23,6 @@ jobs:
           node-version: "24"
       - run: npm install  # Should be npm ci for production builds
       - run: npm run build
-      - run: npm test
-
       - name: Run tests with coverage
         run: npm run coverage
 
