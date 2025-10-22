@@ -28,3 +28,8 @@ jobs:
       - name: Coverage PR Comment
         uses: davelosert/vitest-coverage-report-action@v2
         if: github.event_name == 'pull_request'
+        with:
+          vite-config-path: ./vite.config.ts
+          working-directory: ./packages/nucleus
+          json-summary-path: ./coverage/coverage-summary.json
+          json-final-path: ./coverage/coverage-final.json
