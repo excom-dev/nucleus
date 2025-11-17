@@ -1,4 +1,4 @@
-import { Nucleus } from "../../nucleus";
+import { Nucleus, ConstructorType } from "../../nucleus";
 import {
   CommonLogger,
   replaceNonTemplateChildren,
@@ -18,15 +18,21 @@ import { requestIdleCb } from "../utils";
  * Notes:
  * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
  * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
- * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the start-unrender/render events, so listeners can preventDefault() and call it at their own discretion.
+ * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
  * - Lifecycle:
  *    - Only makes request if request is not being (or already been) made.
  *    - Once request returns, checks if isActive. If so, it renders the template content.
  *    - When isActive is set, render content if it's already been fetched, if not, trigger loading.
  *    - When isActive is unset, unrender content.
  *    - If templateRef is changed, it will reset the state, abort existing request (if one exists), and start loading the new template (if it's eligible).
- *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `start-render` event with a detail function that will render the content.
+ *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
  */
+
+interface RenderPromiseObject {
+  promise: Promise<void>;
+  resolve: (value: void) => void;
+  reject: (reason?: any) => void;
+}
 
 export const RenderContentBase = Nucleus.compose([
   AbortControllerBase,
@@ -34,12 +40,6 @@ export const RenderContentBase = Nucleus.compose([
     tag: "noop-tag",
     events: {
       ["will-update"]: {
-        prefixWithTag: true,
-      },
-      ["start-unrender"]: {
-        prefixWithTag: true,
-      },
-      ["start-render"]: {
         prefixWithTag: true,
       },
       ["did-render"]: {
@@ -61,7 +61,7 @@ export const RenderContentBase = Nucleus.compose([
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,
-      // once this event is heard, resolve promise in start-render event detail
+      // dispatch the make-update event once this event is heard
       renderedOn: String,
       // hybrid
       isActive: Boolean,
@@ -73,20 +73,34 @@ export const RenderContentBase = Nucleus.compose([
       // private state
       templatePromise: Promise,
       templateContent: HTMLTemplateElement,
+      renderPromiseObject:
+        Object as unknown as ConstructorType<RenderPromiseObject>,
       // defined by subclasses
       getRef: Function,
     },
   }),
 ])
   .defineMethods({
-    renderChildren: (element, children: Node[] = []) => {
-      if (replaceNonTemplateChildren(element, children)) {
-        return { emits: [["element-rendered-children"], ["did-render"]] };
+    renderChildren: (element) => {
+      const children = [
+        element.persistContent
+          ? element.templateContent
+          : element.templateContent?.cloneNode(true),
+      ];
+      if (replaceNonTemplateChildren(element, children as Node[])) {
+        return [
+          !element.renderedOn && { resolveRenderPromise: [] },
+          {
+            emits: [["element-rendered-children"], ["did-render"]],
+          },
+        ];
       }
     },
-    unrenderChildren: (element, children: Node[] = []) => {
-      if (replaceNonTemplateChildren(element, children)) {
-        return { emits: [["element-unrendered-children"], ["did-unrender"]] };
+    unrenderChildren: (element) => {
+      if (replaceNonTemplateChildren(element, [])) {
+        return {
+          emits: [["element-unrendered-children"], ["did-unrender"]],
+        };
       }
     },
     attemptLoad: (element) => {
@@ -128,60 +142,28 @@ export const RenderContentBase = Nucleus.compose([
             attemptLoad();
           }
         };
-        // fallback: wait until after next paint (roughly 16ms) to pre-fetch
+        // fallback: wait for next frame paint before fetching
         requestIdleCb(cb, 17);
       }
     },
-    startRendering: ({ didLoad }) => [
-      { emit: ["will-update"] },
-      didLoad ? { fireRenderEvent: [] } : { attemptLoad: [] },
-    ],
-    startUnrendering: ({ unrenderChildren }) => ({
-      emits: [
-        // even though these events are emitted synchronously, it's still
-        // necessary to emit them in order, for listening parents to behave
-        // correctly.
-        ["will-update"],
-        ["start-unrender", { detail: () => unrenderChildren([]) }],
-      ],
-    }),
-
-    fireRenderEvent: (element, e?: Event) => {
-      if (element.isActive) {
-        const doRender = () =>
-          element.renderChildren([
-            element.persistContent
-              ? element.templateContent
-              : element.templateContent?.cloneNode(true),
-          ]);
-        if (!element.renderedOn || e) {
-          return {
-            emit: [
-              "start-render",
-              {
-                detail: e
-                  ? () => {
-                      element.delayingPaint = false;
-                    }
-                  : doRender,
-              },
-            ],
-          };
-        } else {
-          element.delayingPaint = true;
-          doRender();
-        }
-      }
+    resolveRenderPromise: ({ renderPromiseObject }) => {
+      renderPromiseObject!.resolve();
+      return {
+        renderPromiseObject: null,
+      };
     },
   })
-  .onPropChanged("renderedOn", ({ renderedOn, fireRenderEvent }, previous) => [
-    previous.renderedOn && {
-      removeListener: [previous.renderedOn, fireRenderEvent],
-    },
-    renderedOn && {
-      addListener: [renderedOn, fireRenderEvent],
-    },
-  ])
+  .onPropChanged(
+    "renderedOn",
+    ({ renderedOn, resolveRenderPromise }, previous) => [
+      previous.renderedOn && {
+        removeListener: [previous.renderedOn, resolveRenderPromise],
+      },
+      renderedOn && {
+        addListener: [renderedOn, resolveRenderPromise],
+      },
+    ]
+  )
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],
   }))
@@ -205,7 +187,7 @@ export const RenderContentBase = Nucleus.compose([
     // if isActive, start loading immediately, otherwise attempt pre-fetch
     isActive ? { attemptLoad: [] } : { attemptPreFetch: [] },
   ])
-  .onPromiseResolved("templatePromise", (_, result) => [
+  .onPromiseResolved("templatePromise", ({ isActive }, result) => [
     {
       templateContent: result.templatePromise,
       templatePromise: null,
@@ -213,7 +195,7 @@ export const RenderContentBase = Nucleus.compose([
       didLoad: true,
       isError: false,
     },
-    { fireRenderEvent: [] },
+    isActive && { renderChildren: [] },
   ])
   .onPromiseRejected("templatePromise", (_, result) => {
     if (result.templatePromise?.name !== "AbortError") {
@@ -238,15 +220,56 @@ export const RenderContentBase = Nucleus.compose([
       isError: false,
     },
   ])
-  .onPropUnset("isActive", () => ({
-    startUnrendering: [],
+  .onPropUnset("isActive", ({ unrenderChildren }) => ({
+    emits: [
+      // even though these events are emitted synchronously, it's still
+      // necessary to emit them in order, for listening parents to behave
+      // correctly.
+      [
+        "will-update",
+        {
+          // do not return promise, as this operation is sync
+          detail: unrenderChildren,
+        },
+      ],
+    ],
   }))
-  .onPropSet("isActive", () => ({
-    startRendering: [],
-  }))
-  .onEventDefault("start-unrender", (_, { detail }) => {
+  .onPropSet("isActive", (element) => {
+    const { didLoad, attemptLoad, renderChildren, renderedOn } =
+      element;
+    const renderPromiseObject = {} as unknown as RenderPromiseObject;
+    renderPromiseObject.promise = new Promise((resolve, reject) => {
+      renderPromiseObject.resolve = resolve;
+      renderPromiseObject.reject = reject;
+    });
+    if (renderedOn) {
+      renderPromiseObject!.promise.then(() => {
+        element.delayingPaint = false;
+      });
+    }
+    return [
+      renderedOn && { delayingPaint: true },
+      { renderPromiseObject },
+      {
+        emit: [
+          "will-update",
+          {
+            detail: () => {
+              if (!didLoad) {
+                attemptLoad();
+              } else {
+                renderChildren();
+              }
+              return renderPromiseObject.promise;
+            },
+          },
+        ],
+      },
+    ];
+  })
+  .onEventDefault("will-update", (_, { detail }) => {
     detail();
   })
-  .onEventDefault("start-render", (_, { detail }) => {
-    detail();
+  .onError((element, error) => {
+    CommonLogger.error(element, error);
   });

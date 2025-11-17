@@ -229,6 +229,7 @@ export interface Lifecycles<T> {
   connected: T[];
   adopted: T[];
   disconnected: T[];
+  error: T[];
   promiseResolved: T[];
   promiseRejected: T[];
   promiseCancelled: T[];

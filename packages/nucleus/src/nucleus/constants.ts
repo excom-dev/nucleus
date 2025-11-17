@@ -49,6 +49,7 @@ export const PROTECTED_PROP_NAMES = [
   "connected",
   "constructed",
   "adopted",
+  "error",
   "propSet",
   "propUnset",
   "promiseResolved",

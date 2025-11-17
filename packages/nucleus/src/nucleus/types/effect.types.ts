@@ -83,7 +83,9 @@ export type Effector<
   ? (
       element: El,
       ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
-    ) => ValidateEffectorResult<Result, EffectSpec>
+    ) => any
+      // todo replace with below
+      // ValidateEffectorResult<Result, EffectSpec>
   : never;
 
 export interface EffectorOptions<
