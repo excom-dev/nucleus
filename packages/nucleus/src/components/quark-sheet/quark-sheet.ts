@@ -1,5 +1,5 @@
 import { Nucleus, ConstructorType } from "../../nucleus";
-import Quark from "../../quark";
+import Quark from "../../../../quark";
 import { resolveModuleReference, CommonLogger, fetchPlainText } from "../../common";
 
 type Mod = Record<string, any>;

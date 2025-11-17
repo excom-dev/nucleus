@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { patchCssModules } from "vite-css-modules";
 import postcssMixins from "postcss-mixins";
+import { resolve } from "path";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -19,6 +20,11 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [patchCssModules(), react()],
+  resolve: {
+    alias: [
+      { find: "@excom-dev/quark", replacement: resolve(__dirname, "../quark/src/index.ts") },
+    ],
+  },
   server: {
     port: 3001, // must be a port other than 5173
     host: true,

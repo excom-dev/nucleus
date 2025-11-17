@@ -1,0 +1,25 @@
+{
+  "name": "@excom-dev/toolkit",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "npx vite --host",
+    "build": "npx vite build",
+    "build:watch": "npx vite build --watch",
+    "watch": "npx vite build --watch",
+    "preview": "npx vite preview",
+    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'",
+    "test": "vitest",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^6.2.6",
+    "vitest": "^2.1.1"
+  }
+}

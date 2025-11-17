@@ -1,5 +1,4 @@
 export * from './nucleus';
-export * from './quark';
 import "./components/action-sheet/define";
 import "./components/content-carousel/define";
 import "./components/content-drawer/define";

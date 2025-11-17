@@ -1,0 +1,17 @@
+{
+  "name": "@excom-dev/quark",
+  "version": "0.1.0",
+  "description": "Quark",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "@excom-dev/common": "workspace:^0.1.0"
+  },
+  "author": "",
+  "license": "MIT"
+}
