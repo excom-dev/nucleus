@@ -43,6 +43,23 @@ const elMatchesDebug = (el) => {
   }
 };
 
+export const setDebugLifecycleSignature = (
+  fn: any,
+  lifecycleName: string,
+  nameArray: string[]
+) => {
+  fn._logSignature = `on${
+    lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
+  }(${nameArray.map((name) => `"${name}"`).join(", ")})`;
+};
+
+export const setDebugMethodSignature = (
+  fn: any,
+  methodName: string,
+) => {
+  fn._logSignature = `${methodName}(...)`;
+};
+
 export const logEffect = (
   element: Element,
   effect: Record<string, any>,
@@ -73,27 +90,31 @@ export const logLockStart = (element: Element, opts?: any) => {
     console.log(
       Array(nInternalInstance.debug!.lockLevels.length)
         .map(() => "")
-        .join("    "),
-      lockLevelId,
-      "START (n-debug)",
-      [
-        ...bm.handlers,
-        ...nInternalInstance.ctr.runtimeConfig.lifecycles.event,
-        ...nInternalInstance.ctr.runtimeConfig.lifecycles.eventDefault,
-        ...nInternalInstance.ctr.runtimeConfig.lifecycles.broadcast,
-        // @ts-ignore
-      ].find((entries) => entries[1]?._effectorSrc === opts?.trigger)?.[0],
-      [opts?.trigger],
+        .join("    ") +
+        "%c" +
+        lockLevelId +
+        " %c" +
+        element.localName +
+        (opts?.trigger?._logSignature
+          ? "." + opts?.trigger?._logSignature
+          : ""),
+      "color: gray;",
+      "color: yellow;",
+      "\n   ",
       nInternalInstance.debug!.effects[
         nInternalInstance.debug!.effects.length - 1
       ].effect,
-      bm.queuedHandlers.map((h) => h[0].join(",")),
-      "  old vals:",
-      bm.notifs,
-      "  new vals:",
-      Object.fromEntries(
-        Object.entries(bm.notifs).map(([key]) => [key, element[key]])
-      )
+      "    ",
+      [
+        {
+          fnRef: [opts?.trigger],
+          oldProps: bm.notifs,
+          newProps: Object.fromEntries(
+            Object.entries(bm.notifs).map(([key]) => [key, element[key]])
+          ),
+          queuedHandlers: [...bm.queuedHandlers],
+        },
+      ]
     );
   }
 };
@@ -103,17 +124,15 @@ export const logLockEnd = (element: Element) => {
   const shouldLog = nInternalInstance && elMatchesDebug(element);
   if (shouldLog) {
     initDebug(element);
-    const bm = nInternalInstance.batchManager;
     const lockLevelLength = nInternalInstance.debug!.lockLevels.length;
     const lockLevelId = nInternalInstance.debug!.lockLevels.pop();
     console.log(
-      Array(lockLevelLength)
-        .map(() => "")
-        .join("    "),
-      lockLevelId,
-      "END (n-debug)",
-      `  remaining handlers:`,
-      [...bm.queuedHandlers]
+      "%c" +
+        Array(lockLevelLength)
+          .map(() => "")
+          .join("    ") +
+        lockLevelId,
+      "color: gray;"
     );
   }
 };

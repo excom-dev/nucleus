@@ -27,7 +27,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    sourcemap: true,
+    // sourcemap: true,
     emptyOutDir: false,
     outDir: "./dist",
     minify: mode === "production",

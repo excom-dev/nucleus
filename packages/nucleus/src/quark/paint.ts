@@ -2,13 +2,19 @@ import type { PaintFn } from "./types";
 import { QuarkLogger } from "./utils";
 
 let callbacksToRun: Array<() => void> = [];
-export const reqFrame = (cb: () => void) => {
+let commitTimeout;
+
+export const reqCommit = (cb: () => void) => {
   if (!callbacksToRun.includes(cb)) {
     callbacksToRun.push(cb);
-    return requestAnimationFrame(() => {
-      cb?.();
-      callbacksToRun = callbacksToRun.filter((c) => c !== cb);
-    });
+    if (!commitTimeout) {
+      commitTimeout = setTimeout(() => {
+        const cbs = [...callbacksToRun];
+        callbacksToRun = [];
+        commitTimeout = null;
+        cbs.forEach((cb) => cb());
+      }, 0);
+    }
   }
 };
 
@@ -44,5 +50,5 @@ const paint = () =>
 
 export const schedulePaint = (action: PaintFn, priority: number = 1) => {
   PAINT_QUEUES[priority].add(action);
-  reqFrame(paint);
+  reqCommit(paint);
 };

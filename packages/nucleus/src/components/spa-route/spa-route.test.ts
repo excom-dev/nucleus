@@ -121,7 +121,7 @@ describe("spa-route / spa-a", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.success as any);
-    const runCallbacksSpy = vi.spyOn(spaManager, "runCallbacks");
+    const runCallbacksSpy = vi.spyOn(spaManager, "updateRoutes");
     const transitionSpy = vi.spyOn(document, "startViewTransition");
 
     // load route A
@@ -152,6 +152,7 @@ describe("spa-route / spa-a", () => {
     await waitForEvent(spaManager, "spa-manager-push", () => {
       spaAB.dispatchEvent(new Event("click"));
     });
+    await new Promise((resolve) => setTimeout(resolve, 2));
     expect(fetchSpy).toHaveBeenCalledWith("/b/123.html", expect.any(Object));
     // check that transition manager was called with "render"
     await waitForEvent(spaRouteB, "element-rendered-children");

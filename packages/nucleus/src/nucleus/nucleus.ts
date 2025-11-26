@@ -165,6 +165,10 @@ function returnType<CustomTypes, Props, Conf>() {
     static offAdopted: OffLifecycle;
     static onDisconnected: OnLifecycle;
     static offDisconnected: OffLifecycle;
+    static onError: (
+      fn: Effector<CustomElement, EffectSpec, [Error]>
+    ) => NLifecycleReturn;
+    static offError: OffLifecycle;
     static onPropSet: OnPropSet;
     static offPropSet: OffProp;
     static onPropUnset: OnPropUnset;

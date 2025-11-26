@@ -4,6 +4,7 @@ import { bindParamsToString } from "../../common";
 import { router, Route } from "../../common/router";
 import { urlMatchesHref } from "./utils";
 import { Nucleus } from "../../nucleus";
+import { CommonLogger } from "../../common/logger";
 
 export const SpaA = Nucleus.compose([
   ListenerElementBase,
@@ -31,13 +32,27 @@ export const SpaA = Nucleus.compose([
       documentTitle,
       transitionTypes,
     }) => {
-      if (routeHref) {
+      if (routeAction === "back" && router.canGoBack()) {
+        router.back();
+      } else if (routeAction === "forward" && router.canGoForward()) {
+        router.forward();
+      } else if (routeHref) {
+        // if cannot go back or forward, fallback to push if route-href is set
         const href = bindParamsToString(routeHref, "param", attributes);
         router[routeAction === "replace" ? "replaceState" : "pushState"]({
           url: href,
           title: documentTitle ?? undefined,
-          transitionTypes: transitionTypes ?? undefined,
+          ttypes: transitionTypes ?? undefined,
         });
+      } else {
+        CommonLogger.error(
+          "spa-a",
+          routeAction === "back"
+            ? "Cannot go back"
+            : routeAction === "forward"
+            ? "Cannot go forward"
+            : "No route-href provided"
+        );
       }
     },
     routeChanged: ({ routeHref, attributes }, { move, previous, next }) => {

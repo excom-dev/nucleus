@@ -1,18 +1,20 @@
 import hashObject from "object-hash";
+import { CommonLogger } from "./logger";
+import { requestIdleCb } from "./utils";
 
 export interface State {
   id: string;
   url: string;
   title?: string;
-  isInitial?: boolean;
+  isInit?: boolean;
   scrollX?: number;
   scrollY?: number;
-  transitionTypes?: string[];
+  ttypes?: string[];
 }
 
 export interface ChangeStateOptions {
   url: string;
-  transitionTypes?: string[];
+  ttypes?: string[];
   title?: string;
   scrollY?: number;
   scrollX?: number;
@@ -95,7 +97,9 @@ export class Route {
  * Router
  */
 export class Router {
-  protected MAX_STATES = 50;
+  // If the average data-heavy state is 0.2kb, this is 5mb in sessionStorage
+  public DEFAULT_MAX_STATES = 25000;
+  public MAX_STATES = 25000;
   protected routes: Route[] = [];
   protected states: State[];
   protected currentTempData: {
@@ -108,7 +112,7 @@ export class Router {
   private handlePopState: (e: PopStateEvent) => void;
 
   constructor() {
-    const sessionData = this.getSessionData();
+    const sessionData = this.getInitSessionData();
     this.states = sessionData.states;
     this.currentTempData = sessionData.currentTempData;
     this.currentStateId = sessionData.currentStateId;
@@ -196,11 +200,27 @@ export class Router {
     history.replaceState(history.state, title ?? document.title, url);
     this.locationChanged();
   }
-  public back() {
-    history.back();
+  public canGoBack() {
+    const activeStateIndex = this.getStateIndex(history.state?.id);
+    if (activeStateIndex > 0) {
+      return true;
+    } else {
+      const activeState = this.getActiveState(activeStateIndex);
+      // in the case where we have no states left
+      // (exceeded MAX_STATES, but zero state is not initial, we can still go back, albeit without any metadata)
+      return !activeState.isInit;
+    }
   }
-  public forward() {
-    history.forward();
+  public canGoForward() {
+    const activeStateIndex = this.getStateIndex(history.state?.id);
+    const nextState = this.getNextState(activeStateIndex);
+    return !!nextState;
+  }
+  public back(stateIndex = -1) {
+    history.go(stateIndex);
+  }
+  public forward(stateIndex = 1) {
+    history.go(stateIndex);
   }
 
   private locationChanged(routes = this.routes) {
@@ -261,8 +281,14 @@ export class Router {
   private beforePushState() {
     const index = this.getStateIndex(history.state?.id);
     const currentState = this.getActiveState(index);
-    currentState.scrollY = window.scrollY;
-    currentState.scrollX = window.scrollX;
+    if (window.scrollY) {
+      // if not zero, store scrollY
+      currentState.scrollY = window.scrollY;
+    }
+    if (window.scrollX) {
+      // if not zero, store scrollX
+      currentState.scrollX = window.scrollX;
+    }
     // if there were any states after the current one, remove them (e.g. went back, then click on new state)
     this.setSessionData({
       states: this.states.slice(0, index + 1),
@@ -325,22 +351,38 @@ export class Router {
       };
     };
   }) {
-    this.states = (states ?? this.states).slice(0, this.MAX_STATES);
+    this.states = (states ?? this.states).slice(-this.MAX_STATES);
     this.currentStateId = currentStateId ?? this.currentStateId;
     this.currentTempData = currentTempData ?? this.currentTempData;
-    sessionStorage.setItem(
-      "router-data",
-      JSON.stringify({
-        states: this.states,
-        currentStateId: this.currentStateId,
-        currentTempData: this.currentTempData,
-      })
-    );
+    requestIdleCb(() => {
+      // no need to write synchronously
+      try {
+        sessionStorage.setItem(
+          "__spa_router_data__",
+          JSON.stringify({
+            states: this.states,
+            currentStateId: this.currentStateId,
+            currentTempData: this.currentTempData,
+          })
+        );
+      } catch (e) {
+        CommonLogger.error("Error setting session data", e);
+      }
+    }, 17);
   }
-  private getSessionData() {
+  private getInitSessionData() {
+    let sessionStorageData;
+    try {
+      sessionStorageData = JSON.parse(
+        sessionStorage.getItem("__spa_router_data__") || "null"
+      );
+    } catch (e) {
+      CommonLogger.error("Error getting session data", e);
+    }
     return (
-      JSON.parse(sessionStorage.getItem("router-data") || "null") || {
-        states: [buildState({ isInitial: true })],
+      // if sessionStorageData is present, use it, else fresh state
+      sessionStorageData || {
+        states: [buildState({ isInit: true })],
         currentStateId: null,
         currentTempData: {
           move: null,
@@ -357,8 +399,8 @@ function buildState(obj: Partial<State> = {}): State {
     obj.title && { title: obj.title },
     obj.scrollY && { scrollY: obj.scrollY },
     obj.scrollX && { scrollX: obj.scrollX },
-    obj.isInitial && { isInitial: obj.isInitial },
-    obj.transitionTypes && { transitionTypes: obj.transitionTypes }
+    obj.isInit && { isInit: obj.isInit },
+    obj.ttypes && obj.ttypes?.length > 0 && { ttypes: obj.ttypes }
   );
   newState.id = hashObject(newState);
   return newState as State;

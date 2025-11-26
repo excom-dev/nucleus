@@ -1,4 +1,10 @@
-import { ExecHandlerFn, Converter, toArray, unique } from "../common";
+import {
+  ExecHandlerFn,
+  Converter,
+  toArray,
+  unique,
+  importDev,
+} from "../common";
 import { NucleusError } from "./nucleus-error";
 import type {
   default as NucleusInternal,
@@ -6,6 +12,9 @@ import type {
 } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
 import { isChildEffect } from "./utils";
+
+// START DEV UTILS - ONLY IMPORTED IN DEV MODE
+const devUtils = importDev();
 
 interface TLifecycleConfig {
   key: string;
@@ -44,6 +53,14 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     batchNames: () => ["isAdopted"],
     effectorOptions: () => ({
       validateInput: ([element]) => element.isAdopted && [element],
+    }),
+  },
+  {
+    key: "error",
+    isBatched: true,
+    batchNames: () => ["message:error"],
+    effectorOptions: () => ({
+      validateInput: ([element, notifs]) => [element, notifs["message:error"]],
     }),
   },
   {
@@ -235,6 +252,7 @@ export const registerLifecycle = (
   fn: AnyFunction
 ) => {
   const nameArray = unique(toArray(nameArg));
+  devUtils?.then((m) => m?.setDebugLifecycleSignature(fn, lifecycleName, nameArray));
   ctr.builtConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };
