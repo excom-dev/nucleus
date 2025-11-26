@@ -10,14 +10,30 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     defaults:
       run:
         working-directory: packages/nucleus
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "22.5.1"
+          node-version: "24"
       - run: npm install  # Should be npm ci for production builds
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
       - run: npm run build
-      - run: npm test
+      - name: Run tests with coverage
+        run: npm run coverage
+
+      - name: Coverage PR Comment
+        uses: davelosert/vitest-coverage-report-action@v2
+        if: github.event_name == 'pull_request'
+        with:
+          vite-config-path: ./vite.config.ts
+          working-directory: ./packages/nucleus
+          json-summary-path: ./coverage/coverage-summary.json
+          json-final-path: ./coverage/coverage-final.json

@@ -18,9 +18,9 @@ jobs:
         working-directory: packages/nucleus
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: "22.5.1"
+          node-version: "24"
       - run: npm install  # Should be npm ci for production builds
       - run: npm run build
       - run: npm test
