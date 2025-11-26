@@ -1,5 +1,7 @@
-import { selectRef2 } from "../../common";
+import { selectOne } from "../../common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
+import { scrollElement } from "../../common/scroll";
+import { isNumber } from "../../common/utils";
 import { Nucleus } from "../../nucleus";
 
 export const ScrollIntoView = Nucleus.compose([
@@ -9,10 +11,14 @@ export const ScrollIntoView = Nucleus.compose([
     props: {
       // options
       targetRef: String,
-      selectorScope: String,
-      scrollBehavior: { type: String, defaultValue: () => "smooth" },
-      scrollBlock: { type: String, defaultValue: () => "end" },
-      scrollInline: { type: String, defaultValue: () => "end" },
+      targetRoot: String,
+      scrollAlign: {
+        type: DOMTokenList,
+        defaultValue: () => ["nearest", "start"],
+      },
+      scrollOffset: { type: DOMTokenList, defaultValue: () => ["0", "0"] },
+      scrollBehavior: { type: String, defaultValue: () => "auto" },
+      ifNeeded: Boolean,
     },
   }),
 ])
@@ -20,21 +26,32 @@ export const ScrollIntoView = Nucleus.compose([
     actionHandler: (element) => {
       const target = (
         element.targetRef
-          ? selectRef2(
-              (element.selectorScope
-                ? element.closest(element.selectorScope)
-                : (element.getRootNode() as Document))!,
-              element.targetRef
-            )
+          ? selectOne(element.targetRef, {
+              root: element.targetRoot || undefined,
+              scope: element,
+            })
           : element
       ) as HTMLElement;
       requestAnimationFrame(() => {
         // wait until after next paint to scroll
         setTimeout(() => {
-          target.scrollIntoView({
+          const scrollInline = element.scrollAlign[0];
+          const scrollBlock = element.scrollAlign[1];
+          const offsetX = Number(element.scrollOffset[0]);
+          const offsetY = Number(element.scrollOffset[1]);
+          scrollElement(target, {
+            block:
+              scrollBlock && scrollBlock !== "none"
+                ? (scrollBlock as ScrollLogicalPosition)
+                : undefined,
+            inline:
+              scrollInline && scrollInline !== "none"
+                ? (scrollInline as ScrollLogicalPosition)
+                : undefined,
+            offsetInline: isNumber(offsetX) ? offsetX : undefined,
+            offsetBlock: isNumber(offsetY) ? offsetY : undefined,
             behavior: element.scrollBehavior as ScrollBehavior,
-            block: element.scrollBlock as ScrollLogicalPosition,
-            inline: element.scrollInline as ScrollLogicalPosition,
+            onlyIfNeeded: element.ifNeeded,
           });
         }, 0);
       });

@@ -103,8 +103,8 @@ export const RenderContentBase = Nucleus.compose([
             isError: false,
             templatePromise: resolveTemplateContent(
               templateRef ? getRef?.() : ":scope > template",
-              templateRef ? undefined : element,
               {
+                scope: element,
                 bypassCache: bypassCache,
                 reqInit: { signal: abortController.signal },
               }

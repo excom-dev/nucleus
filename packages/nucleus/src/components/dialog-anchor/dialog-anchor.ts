@@ -1,5 +1,5 @@
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
-import { selectRef } from "../../common";
+import { selectOne } from "../../common";
 import { Nucleus } from "../../nucleus";
 
 export const DialogAnchor = Nucleus.compose([
@@ -11,13 +11,19 @@ export const DialogAnchor = Nucleus.compose([
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self
       targetRef: String,
+      targetRoot: String,
       isModal: Boolean,
     },
   }),
 ])
   .defineMethods({
     actionHandler: (element) => {
-      let dialog = selectRef(element, element.targetRef || ":previous");
+      let dialog =
+        element.targetRef &&
+        selectOne(element.targetRef, {
+          root: element.targetRoot || undefined,
+          scope: element,
+        });
       if (!(dialog instanceof HTMLDialogElement)) {
         dialog = element.closest("dialog");
       }

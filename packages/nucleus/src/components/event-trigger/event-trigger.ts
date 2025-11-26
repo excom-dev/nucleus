@@ -1,6 +1,6 @@
 import {
   attributesToObject,
-  selectRef2,
+  selectOne,
   dashToCamel,
   attributesToEntries,
   Converter,
@@ -30,13 +30,14 @@ export const EventTrigger = Nucleus.compose([
       // otherwise, the event will emit from self
       // options
       targetRef: String,
+      targetRoot: String,
       formRef: String,
+      formRoot: String,
       mutateTarget: Boolean,
       triggerEmits: DOMTokenList,
       notBubbles: Boolean,
       notCancelable: Boolean,
       notComposed: Boolean,
-      selectorScope: String,
     },
   }),
 ])
@@ -44,12 +45,10 @@ export const EventTrigger = Nucleus.compose([
     actionHandler: (element) => {
       const target = (
         element.targetRef
-          ? selectRef2(
-              (element.selectorScope
-                ? element.closest(element.selectorScope)
-                : (element.getRootNode() as Document))!,
-              element.targetRef
-            )
+          ? selectOne(element.targetRef, {
+              root: element.targetRoot || undefined,
+              scope: element,
+            })
           : element
       ) as HTMLElement;
       if (
@@ -58,7 +57,12 @@ export const EventTrigger = Nucleus.compose([
         target !== element
       ) {
         const formData = element.formRef
-          ? formToJson(element.querySelector(element.formRef))
+          ? formToJson(
+              selectOne(element.formRef, {
+                root: element.formRoot || undefined,
+                scope: element,
+              })
+            )
           : {};
         [
           ...Object.entries(formData || {}),
@@ -74,7 +78,12 @@ export const EventTrigger = Nucleus.compose([
       } else if (element.triggerEmits?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
           element.formRef
-            ? formToJson(element.querySelector(element.formRef))
+            ? formToJson(
+                selectOne(element.formRef, {
+                  root: element.formRoot || undefined,
+                  scope: element,
+                })
+              )
             : {};
         const detailObj = {
           ...(detail || {}),

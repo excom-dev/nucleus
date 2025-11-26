@@ -95,7 +95,6 @@ describe("spa-route / spa-a", () => {
         <spa-a route-href="/a"></spa-a>
         <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
         <template id="rt"><p></p></template>
-        <spa-a go-back></spa-a>
     `;
     const spaManager = document.querySelector(
       "spa-manager"
@@ -114,9 +113,6 @@ describe("spa-route / spa-a", () => {
     ) as HTMLSpaAElement;
     const spaAB = document.querySelector(
       "spa-a:nth-of-type(2)"
-    ) as HTMLSpaAElement;
-    const spaABack = document.querySelector(
-      "spa-a:nth-of-type(3)"
     ) as HTMLSpaAElement;
     happyDomScopeHack(document);
     happyDomScopeHack(spaRouteB2);
@@ -151,10 +147,9 @@ describe("spa-route / spa-a", () => {
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(true);
     expect(spaAB.isActive).toBe(false);
-    expect(spaABack.isActive).toBe(false);
 
     // switch to route B / B2
-    await waitForEvent(spaManager, "spa-manager-new", () => {
+    await waitForEvent(spaManager, "spa-manager-push", () => {
       spaAB.dispatchEvent(new Event("click"));
     });
     expect(fetchSpy).toHaveBeenCalledWith("/b/123.html", expect.any(Object));
@@ -162,7 +157,7 @@ describe("spa-route / spa-a", () => {
     await waitForEvent(spaRouteB, "element-rendered-children");
     expect(runCallbacksSpy).toHaveBeenCalledTimes(1);
     expect(transitionSpy).toHaveBeenCalledTimes(1);
-    expect(spaManager.lastMove).toBe("new");
+    expect(spaManager.lastMove).toBe("push");
     expect(spaManager.activeUrl).toBe("/b/123");
     expect(spaRouteB.isLoading).toBe(false);
     expect(spaRouteB.isActive).toBe(true);
@@ -174,12 +169,12 @@ describe("spa-route / spa-a", () => {
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
-    expect(spaABack.isActive).toBe(false);
 
-    // go back
-    spaABack.dispatchEvent(new Event("click"));
+
+    // Simulate user back
+    history.back();
     // this two lines needed to properly simulate back navigation within router due to lack of support in happy-dom
-    history.state.id = spaManager.router?.chronologicalStates.slice(-2)[0].id;
+    history.state.id = spaManager.router?.states.slice(-2)[0].id;
     window.dispatchEvent(new Event("popstate"));
 
     await waitForEvent(spaRouteA, "element-rendered-children");
@@ -195,7 +190,25 @@ describe("spa-route / spa-a", () => {
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(true);
     expect(spaAB.isActive).toBe(false);
-    expect(spaABack.isActive).toBe(false);
+
+    // Simulate user forward
+    history.forward();
+    // this two lines needed to properly simulate forward navigation within router due to lack of support in happy-dom
+    history.state.id = spaManager.router?.states.slice(-1)[0].id;
+    window.dispatchEvent(new Event("popstate"));
+
+    await waitForEvent(spaRouteB, "element-rendered-children");
+
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(3);
+    expect(transitionSpy).toHaveBeenCalledTimes(3);
+    expect(spaManager.lastMove).toBe("forward");
+    expect(spaManager.activeUrl).toBe("/b/123");
+    expect(spaRouteA.isActive).toBe(false);
+    expect(spaRouteB.isActive).toBe(true);
+    expect(spaRouteB2.isActive).toBe(true);
+    // anchor is-active should be correct
+    expect(spaAA.isActive).toBe(false);
+    expect(spaAB.isActive).toBe(true);
 
     vi.restoreAllMocks();
   });

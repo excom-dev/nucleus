@@ -34,8 +34,8 @@ importers:
         specifier: ^4.3.1
         version: 4.5.2(vite@6.3.5(@types/node@20.19.1)(sugarss@4.0.1(postcss@8.5.5)))
       happy-dom:
-        specifier: ^18.0.1
-        version: 18.0.1
+        specifier: 20.0.0
+        version: 20.0.0
       postcss:
         specifier: ^8.5.3
         version: 8.5.5
@@ -53,7 +53,7 @@ importers:
         version: 1.8.7(postcss@8.5.5)(rollup@4.43.0)(vite@6.3.5(@types/node@20.19.1)(sugarss@4.0.1(postcss@8.5.5)))
       vitest:
         specifier: ^2.1.1
-        version: 2.1.9(@types/node@20.19.1)(happy-dom@18.0.1)(sugarss@4.0.1(postcss@8.5.5))
+        version: 2.1.9(@types/node@20.19.1)(happy-dom@20.0.0)(sugarss@4.0.1(postcss@8.5.5))
 
 packages:
 
@@ -785,8 +785,8 @@ packages:
   grid-index@1.1.0:
     resolution: {integrity: sha512-HZRwumpOGUrHyxO5bqKZL0B0GlUpwtCAzZ42sgxUPniu33R1LSFH5yrIcBCHjkctCAh3mtWKcKd9J4vDDdeVHA==}
 
-  happy-dom@18.0.1:
-    resolution: {integrity: sha512-qn+rKOW7KWpVTtgIUi6RVmTBZJSe2k0Db0vh1f7CWrWclkkc7/Q+FrOfkZIb2eiErLyqu5AXEzE7XthO9JVxRA==}
+  happy-dom@20.0.0:
+    resolution: {integrity: sha512-GkWnwIFxVGCf2raNrxImLo397RdGhLapj5cT3R2PT7FwL62Ze1DROhzmYW7+J3p9105DYMVenEejEbnq5wA37w==}
     engines: {node: '>=20.0.0'}
 
   icss-utils@5.1.0:
@@ -1780,7 +1780,7 @@ snapshots:
 
   grid-index@1.1.0: {}
 
-  happy-dom@18.0.1:
+  happy-dom@20.0.0:
     dependencies:
       '@types/node': 20.19.1
       '@types/whatwg-mimetype': 3.0.2
@@ -2094,7 +2094,7 @@ snapshots:
       fsevents: 2.3.3
       sugarss: 4.0.1(postcss@8.5.5)
 
-  vitest@2.1.9(@types/node@20.19.1)(happy-dom@18.0.1)(sugarss@4.0.1(postcss@8.5.5)):
+  vitest@2.1.9(@types/node@20.19.1)(happy-dom@20.0.0)(sugarss@4.0.1(postcss@8.5.5)):
     dependencies:
       '@vitest/expect': 2.1.9
       '@vitest/mocker': 2.1.9(vite@5.4.19(@types/node@20.19.1)(sugarss@4.0.1(postcss@8.5.5)))
@@ -2118,7 +2118,7 @@ snapshots:
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 20.19.1
-      happy-dom: 18.0.1
+      happy-dom: 20.0.0
     transitivePeerDependencies:
       - less
       - lightningcss

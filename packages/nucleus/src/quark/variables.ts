@@ -149,7 +149,9 @@ export const resolveVariable = ({
       async (result, templateRef, keyProperty): Promise<ExpressionResult> => {
         const templateHtml = await resolveTemplateContent(
           templateRef || ":scope > template",
-          templateRef ? undefined : element
+          {
+            scope: element,
+          }
           // template needs cloning, otherwise it will be removed from the DOM
         );
         const isArray = Array.isArray(result);

@@ -14,7 +14,7 @@ describe("dialog-anchor", () => {
         <dialog>
             <dialog-anchor id="b"></dialog-anchor>
         </dialog>
-        <dialog-anchor is-modal id="a"></dialog-anchor>
+        <dialog-anchor is-modal target-ref="dialog:has(+:scope)" id="a"></dialog-anchor>
     `;
     const dialogAnchor1 = document.querySelector("#a") as HTMLDialogAnchorElement;
     const dialogAnchor2 = document.querySelector("#b") as HTMLDialogAnchorElement;

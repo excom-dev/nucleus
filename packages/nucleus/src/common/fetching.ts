@@ -1,5 +1,4 @@
-import { buildContent, selectTemplate } from "./dom";
-import { CommonLogger } from "./logger";
+import { buildContent, selectOne } from "./dom";
 import { pathJoin } from "./utils";
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
@@ -19,11 +18,11 @@ export const fetchTemplate = async (
 
 export const resolveTemplateContent = async (
   templateRef: string,
-  scope: Node | Document = document,
   options?: {
+    scope?: Element;
     skipCloning?: boolean;
     bypassCache?: boolean;
-    reqInit: RequestInit;
+    reqInit?: RequestInit;
   }
 ) => {
   let templateContent: DocumentFragment | null;
@@ -44,19 +43,26 @@ export const resolveTemplateContent = async (
     }
   } else {
     // else select from DOM
-    const _scope = scope as Element;
-    if (!_scope.querySelector) {
+    const scope = (options?.scope || document) as Element;
+    if (!scope.querySelector) {
       throw new Error(
         "resolveTemplateContent requires a scope with querySelector"
       );
     }
-    templateContent = selectTemplate(templateRef, _scope);
+    templateContent =
+      (
+        selectOne(templateRef, {
+          scope,
+        }) as HTMLTemplateElement
+      )?.content ?? null;
   }
   if (!templateContent) {
     throw new Error(`Template not found: ${templateRef}`);
   }
-  return buildContent(templateContent, options);
+  return buildContent(templateContent, {
+    skipCloning: options?.skipCloning,
+  });
 };
 
 export const resolveModuleReference = async (ref: string) =>
-  await import(/* @vite-ignore */pathJoin([window.location.origin, ref]));
+  await import(/* @vite-ignore */ pathJoin([window.location.origin, ref]));
