@@ -24,6 +24,10 @@ import {
   isBuiltInElement,
 } from "./utils";
 
+// START DEV UTILS - ONLY IMPORTED IN DEV MODE
+const devUtils = importDev();
+// END DEV UTILS
+
 export default class NucleusInternal {
   static builtConfig: BuiltConfig;
   static runtimeConfig: RuntimeConfig;
@@ -69,6 +73,7 @@ export default class NucleusInternal {
   static defineMethods(methods: Record<string, AnyFunction>) {
     const entries = Object.entries(methods);
     entries.forEach(([name, fn]) => {
+      devUtils?.then((m) => m?.setDebugMethodSignature(fn, name));
       if (typeof fn !== "function") {
         throw new Error(`Method ${name} is not a function`);
       }
@@ -96,6 +101,12 @@ export default class NucleusInternal {
   }
   static offAdopted(fn) {
     return unregisterLifecycle(this, "adopted", [], fn);
+  }
+  static onError(fn) {
+    return registerLifecycle(this, "error", [], fn);
+  }
+  static offError(fn) {
+    return unregisterLifecycle(this, "error", [], fn);
   }
   static onEffect(names, fn) {
     return registerLifecycle(this, "effect", names, fn);

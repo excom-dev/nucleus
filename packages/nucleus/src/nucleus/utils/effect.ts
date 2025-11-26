@@ -86,10 +86,19 @@ export function effector<
           r = undefined;
         }
       };
-      if (el?._n_?.batch) {
-        el._n_.batch(exec);
-      } else {
-        exec();
+      try {
+        if (el?._n_?.batch) {
+          el._n_.batch(exec);
+        } else {
+          exec();
+        }
+      } catch (error) {
+        // if error lifecycle handler, notify, else throw
+        if (el?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0) {
+          el._n_.batchManager.notify("message:error", error);
+        } else {
+          throw error;
+        }
       }
       return r;
     });

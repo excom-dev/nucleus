@@ -158,6 +158,7 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
     connected: optsConfig.lifecycles?.connected || [],
     adopted: optsConfig.lifecycles?.adopted || [],
     disconnected: optsConfig.lifecycles?.disconnected || [],
+    error: optsConfig.lifecycles?.error || [],
     promiseResolved: optsConfig.lifecycles?.promiseResolved || [],
     promiseRejected: optsConfig.lifecycles?.promiseRejected || [],
     promiseCancelled: optsConfig.lifecycles?.promiseCancelled || [],
@@ -302,6 +303,7 @@ export const compose = <T extends any[]>(inheriting: [...T]) => {
               ...acc.lifecycles.disconnected,
               ...conf.lifecycles.disconnected,
             ],
+            error: [...acc.lifecycles.error, ...conf.lifecycles.error],
             promiseResolved: [
               ...acc.lifecycles.promiseResolved,
               ...conf.lifecycles.promiseResolved,

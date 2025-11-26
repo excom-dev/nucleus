@@ -11,7 +11,7 @@ import type {
   QuarkListenerConfig,
 } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
-import { reqFrame } from "./paint";
+import { reqCommit } from "./paint";
 
 declare global {
   interface Quark {
@@ -56,14 +56,13 @@ export default class Quark {
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
   _runRules = () => {
-    // passing this cb to reqFrame, combined with setTimeout(0) ensures that a new quark
-    // run is triggered after the current paint (requestAnimationFrame) is complete.
+    // passing this cb to reqCommit, combined with setTimeout(0) ensures that a new quark run is triggered after the current paint is complete.
     setTimeout(() => {
       this.run(this.ELEMENTS_TO_MATCH);
       this.ELEMENTS_TO_MATCH.clear();
     }, 0);
   };
-  runRules = () => reqFrame(this._runRules);
+  runRules = () => reqCommit(this._runRules);
   queueRunRules = ({
     element,
     attribute,

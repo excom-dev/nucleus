@@ -1,6 +1,7 @@
 import { bindParamsToString } from "../../common";
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { Nucleus } from "../../nucleus";
+import { requestIdleCb } from "../../common/utils";
 
 export const IncludeContent = Nucleus.compose([
   RenderContentBase,
@@ -82,11 +83,8 @@ export const IncludeContent = Nucleus.compose([
           el.isActive = true;
         }
       };
-      if (window.requestIdleCallback) {
-        requestIdleCallback(cb);
-      } else {
-        setTimeout(cb, 0);
-      }
+      // fallback: wait until after next paint (roughly 16ms) to load
+      requestIdleCb(cb, 17);
     }
   })
   .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
