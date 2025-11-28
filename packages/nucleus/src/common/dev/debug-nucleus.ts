@@ -33,11 +33,11 @@ window.debugElement = (element: Element) => ({
   ...(element._n_?.debug || {}),
 });
 
+const DEBUG_STR = new URLSearchParams(window.location.search).get("nq-debug");
 const elMatchesDebug = (el) => {
   // TODO temp hack until browser ext. with debugging
-  const debugStr = new URLSearchParams(window.location.search).get("nq-debug");
-  if (debugStr) {
-    return el.matches(debugStr);
+  if (DEBUG_STR) {
+    return el.matches(DEBUG_STR);
   } else {
     return el.hasAttribute("n-debug") || false;
   }
