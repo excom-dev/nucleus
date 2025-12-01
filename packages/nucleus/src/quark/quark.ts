@@ -11,7 +11,6 @@ import type {
   QuarkListenerConfig,
 } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
-import { reqCommit } from "./paint";
 
 declare global {
   interface Quark {
@@ -55,14 +54,20 @@ export default class Quark {
   provisionListeners: ((e: CustomEvent) => void)[] = [];
   ELEMENTS_TO_MATCH: MutationMap = new Map();
   allAttrs: string[] = [];
-  _runRules = () => {
-    // passing this cb to reqCommit, combined with setTimeout(0) ensures that a new quark run is triggered after the current paint is complete.
-    setTimeout(() => {
-      this.run(this.ELEMENTS_TO_MATCH);
-      this.ELEMENTS_TO_MATCH.clear();
-    }, 0);
+  // `isRunningRules` is for debouncing
+  isRunningRules = false;
+  runRules = () => {
+    const mapToRun = new Map(this.ELEMENTS_TO_MATCH);
+    this.ELEMENTS_TO_MATCH.clear();
+    mapToRun.forEach((_, element) => {
+      if (!element.isConnected) {
+        mapToRun.delete(element);
+      }
+    });
+    if (mapToRun.size) {
+      this.run(mapToRun);
+    }
   };
-  runRules = () => reqCommit(this._runRules);
   queueRunRules = ({
     element,
     attribute,
@@ -75,7 +80,16 @@ export default class Quark {
     } else {
       this.ELEMENTS_TO_MATCH.set(element, new Set([attribute]));
     }
-    this.runRules();
+    if (!this.isRunningRules) {
+      this.isRunningRules = true;
+      // todo: clean up - double setTimeout(0) ensures that a new quark run is triggered after the current paint is complete.
+      setTimeout(() => {
+        setTimeout(() => {
+          this.runRules();
+          this.isRunningRules = false;
+        }, 0);
+      }, 0);
+    }
   };
   constructor({
     src,

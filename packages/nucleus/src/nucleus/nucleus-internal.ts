@@ -467,8 +467,11 @@ export default class NucleusInternal {
   }
   batch(fn: AnyFunction) {
     const doLock = !this.batchManager.isLocked;
-    if (doLock) this.batchManager.lock();
-    fn();
-    if (doLock) this.batchManager.unlock();
+    try {
+      if (doLock) this.batchManager.lock();
+      fn();
+    } finally {
+      if (doLock) this.batchManager.unlock();
+    }
   }
 }

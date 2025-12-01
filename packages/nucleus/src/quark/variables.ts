@@ -26,7 +26,7 @@ const setLoopData = (
   if (index !== undefined) elementInternal.setLoopIndex(index);
   if (item !== undefined) elementInternal.setLoopItem(item);
   if (typeof hash === "string") elementInternal.setLoopHash(hash);
-  if (typeof key === "string") elementInternal.setLoopKey(key);
+  if (key !== undefined) elementInternal.setLoopKey(key);
   return el;
 };
 

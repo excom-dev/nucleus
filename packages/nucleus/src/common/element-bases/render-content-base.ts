@@ -25,7 +25,7 @@ import { requestIdleCb } from "../utils";
  *    - When isActive is set, render content if it's already been fetched, if not, trigger loading.
  *    - When isActive is unset, unrender content.
  *    - If templateRef is changed, it will reset the state, abort existing request (if one exists), and start loading the new template (if it's eligible).
- *    - When loading or synchronously rendering, it will emit `will-update` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
+ *    - When loading or synchronously rendering, it will emit `render` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
  */
 
 interface RenderPromiseObject {
@@ -39,7 +39,10 @@ export const RenderContentBase = Nucleus.compose([
   Nucleus({
     tag: "noop-tag",
     events: {
-      ["will-update"]: {
+      ["render"]: {
+        prefixWithTag: true,
+      },
+      ["unrender"]: {
         prefixWithTag: true,
       },
       ["did-render"]: {
@@ -147,7 +150,8 @@ export const RenderContentBase = Nucleus.compose([
       }
     },
     resolveRenderPromise: ({ renderPromiseObject }) => {
-      renderPromiseObject!.resolve();
+      // this method may be called multiple times, since renderedOn event may be emitted multiple times
+      renderPromiseObject?.resolve();
       return {
         renderPromiseObject: null,
       };
@@ -221,22 +225,19 @@ export const RenderContentBase = Nucleus.compose([
     },
   ])
   .onPropUnset("isActive", ({ unrenderChildren }) => ({
-    emits: [
+    emit: [
       // even though these events are emitted synchronously, it's still
       // necessary to emit them in order, for listening parents to behave
       // correctly.
-      [
-        "will-update",
-        {
-          // do not return promise, as this operation is sync
-          detail: unrenderChildren,
-        },
-      ],
+      "unrender",
+      {
+        // do not return promise, as this operation is sync
+        detail: unrenderChildren,
+      },
     ],
   }))
   .onPropSet("isActive", (element) => {
-    const { didLoad, attemptLoad, renderChildren, renderedOn } =
-      element;
+    const { didLoad, attemptLoad, renderChildren, renderedOn } = element;
     const renderPromiseObject = {} as unknown as RenderPromiseObject;
     renderPromiseObject.promise = new Promise((resolve, reject) => {
       renderPromiseObject.resolve = resolve;
@@ -252,7 +253,7 @@ export const RenderContentBase = Nucleus.compose([
       { renderPromiseObject },
       {
         emit: [
-          "will-update",
+          "render",
           {
             detail: () => {
               if (!didLoad) {
@@ -267,7 +268,10 @@ export const RenderContentBase = Nucleus.compose([
       },
     ];
   })
-  .onEventDefault("will-update", (_, { detail }) => {
+  .onEventDefault("render", (_, { detail }) => {
+    detail();
+  })
+  .onEventDefault("unrender", (_, { detail }) => {
     detail();
   })
   .onError((element, error) => {
