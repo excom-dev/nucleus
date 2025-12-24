@@ -1,5 +1,5 @@
 export type * from "./types";
-import { tc } from "../common";
+import { tc } from "../../../nucleus/src/common";
 import {
   buildSelectorLine,
   parseCssSelector,

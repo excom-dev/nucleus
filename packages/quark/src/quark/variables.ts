@@ -4,7 +4,7 @@ import {
   isPojo,
   isPrimitive,
   resolveTemplateContent,
-} from "../common";
+} from "../../../nucleus/src/common";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { ExpressionResult, QuarkOptions } from "./types";

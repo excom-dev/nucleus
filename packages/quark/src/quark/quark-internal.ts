@@ -1,5 +1,5 @@
 import hashObject from "object-hash";
-import { isNullish } from "../common";
+import { isNullish } from "../../../nucleus/src/common";
 import type { UtilFn } from "./types";
 
 export interface TQuarkElement extends HTMLElement {

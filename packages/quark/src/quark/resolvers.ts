@@ -3,8 +3,8 @@ import {
   objToAttrs,
   Queue,
   replaceNonTemplateChildren,
-} from "../common";
-import { importDev } from "../common/dev";
+} from "../../../nucleus/src/common";
+import { importDev } from "../../../nucleus/src/common/dev";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
