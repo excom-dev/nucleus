@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { urlMatchesHref } from "./utils";
-import { waitForEvent } from "../../common/test/test-utils";
+import { waitForEvent } from "@excom-dev/common/test/test-utils";
 import "./define";
 
 const happyDomScopeHack = (element: Element | Document) => {

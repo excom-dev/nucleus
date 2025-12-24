@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { waitForEvent } from "../../common/test/test-utils";
+import { waitForEvent } from "@excom-dev/common/test/test-utils";
 import "./define";
-import { createElement } from "../../common";
+import { createElement } from "@excom-dev/common";
 
 const fetchStubs = {
   success: () => {

@@ -5,10 +5,10 @@ import {
   getTrackListeners,
   trackListeners,
   waitForEvent,
-} from "../common/test/test-utils";
+} from "@excom-dev/common/test/test-utils";
 import { Nucleus } from "./nucleus";
-import { createElement } from "../common";
-import { wait } from "../common/utils";
+import { createElement } from "@excom-dev/common";
+import { wait } from "@excom-dev/common/utils";
 
 const TestElement = Nucleus({
   tag: "test-element",

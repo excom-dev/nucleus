@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
-import { wait } from "../../common";
+import { wait } from "@excom-dev/common";
 
 if (!navigator.vibrate) {
   // @ts-ignore

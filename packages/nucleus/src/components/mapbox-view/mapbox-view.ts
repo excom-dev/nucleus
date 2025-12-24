@@ -8,7 +8,7 @@ import {
   parseCoordsFromTokens,
   queueTask,
 } from "./utils";
-import { createElement } from "../../common";
+import { createElement } from "@excom-dev/common";
 import type { MapInstance, LayersConfig } from "./types";
 
 export const MapboxView = Nucleus({

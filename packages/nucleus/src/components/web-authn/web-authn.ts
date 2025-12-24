@@ -2,9 +2,9 @@ import {
   startAuthentication,
   startRegistration,
 } from "@simplewebauthn/browser";
-import { bindParamsToString, deepMerge } from "../../common";
+import { bindParamsToString, deepMerge } from "@excom-dev/common";
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
-import { formToJson } from "../../common/form";
+import { formToJson } from "@excom-dev/common/form";
 import { Nucleus } from "../../nucleus";
 
 export const WebAuthn = Nucleus.compose([

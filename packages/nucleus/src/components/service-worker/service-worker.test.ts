@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterAll, beforeAll, afterEach } from "vitest";
 import "./define";
-import { wait } from "../../common/utils";
+import { wait } from "@excom-dev/common/utils";
 
 function serviceWorkerMock() {
   const listeners = {};

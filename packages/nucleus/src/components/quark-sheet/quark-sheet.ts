@@ -1,6 +1,6 @@
 import { Nucleus, ConstructorType } from "../../nucleus";
-import Quark from "../../../../quark";
-import { resolveModuleReference, CommonLogger, fetchPlainText } from "../../common";
+import Quark from "@excom-dev/quark";
+import { resolveModuleReference, CommonLogger, fetchPlainText } from "@excom-dev/common";
 
 type Mod = Record<string, any>;
 

@@ -1,4 +1,4 @@
-import { CommonLogger } from "../common";
+import { CommonLogger } from "@excom-dev/common";
 import type NucleusElement from "./nucleus-element";
 import type TNucleusInternal from "./nucleus-internal";
 import type {

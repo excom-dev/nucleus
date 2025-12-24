@@ -3,7 +3,7 @@ import {
   CommonLogger,
   replaceNonTemplateChildren,
   resolveTemplateContent,
-} from "../index";
+} from "@excom-dev/common/index";
 import { AbortControllerBase } from "./abort-controller-base";
 import { requestIdleCb } from "../utils";
 

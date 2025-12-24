@@ -1,4 +1,4 @@
-import { CommonLogger } from "../logger";
+import { CommonLogger } from "@excom-dev/common/logger";
 import type NucleusInternal from "../../nucleus/nucleus-internal";
 
 declare global {

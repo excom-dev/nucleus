@@ -4,10 +4,10 @@ import {
   isNullish,
   isPojo,
   isPrimitiveConstructor,
-} from "../../common";
+} from "@excom-dev/common";
 import { importDev } from "../../common/dev";
-import { getAttr, setAttr } from "../../common/dom";
-import { deepClone, unique } from "../../common/utils";
+import { getAttr, setAttr } from "@excom-dev/common/dom";
+import { deepClone, unique } from "@excom-dev/common/utils";
 import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,

@@ -1,4 +1,4 @@
-import { isNumber } from "../../common";
+import { isNumber } from "@excom-dev/common";
 import type { MapInstance } from "./types";
 export const EASINGS = {
   // start slow and gradually increase speed

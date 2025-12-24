@@ -1,4 +1,4 @@
-import { bindParamsToString } from "../../common";
+import { bindParamsToString } from "@excom-dev/common";
 import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { Nucleus } from "../../nucleus";
 import { requestIdleCb } from "../../common/utils";

@@ -5,9 +5,9 @@ import {
   attributesToEntries,
   Converter,
   setAttr,
-} from "../../common";
+} from "@excom-dev/common";
 import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
-import { formToJson } from "../../common/form";
+import { formToJson } from "@excom-dev/common/form";
 import { Nucleus } from "../../nucleus";
 
 const attrFormatters = {

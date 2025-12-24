@@ -1,4 +1,4 @@
-import { CommonLogger } from "../logger";
+import { CommonLogger } from "@excom-dev/common/logger";
 import { AbortControllerBase } from "./abort-controller-base";
 import { ConstructorType, Nucleus } from "../../nucleus";
 

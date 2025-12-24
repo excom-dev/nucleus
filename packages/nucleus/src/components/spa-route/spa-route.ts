@@ -1,7 +1,8 @@
-import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { RouteElementBase } from "../../common/element-bases/route-element-base";
-import { RouteData } from "../../common/router";
-import { bindParamsToString } from "../../common";
+import { RenderContentBase } from "@excom-dev/common/element-bases/render-content-base";
+import { RouteElementBase } from "@excom-dev/common/element-bases/route-element-base";
+import { RouteData } from "@excom-dev/common/router";
+import { bindParamsToString } from "@excom-dev/common";
+
 import { ConstructorType, Nucleus } from "../../nucleus";
 
 export const SpaRoute = Nucleus.compose([

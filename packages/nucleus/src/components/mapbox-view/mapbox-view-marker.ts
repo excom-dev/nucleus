@@ -1,6 +1,6 @@
 import { Nucleus, ConstructorType } from "../../nucleus";
 import mapboxgl, { MarkerOptions } from "mapbox-gl";
-import { selectOne } from "../../common";
+import { selectOne } from "@excom-dev/common";
 import {
   deleteUndefined,
   parseCoordsFromTokens,

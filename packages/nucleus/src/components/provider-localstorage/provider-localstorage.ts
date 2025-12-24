@@ -1,4 +1,4 @@
-import { CommonLogger } from "../../common";
+import { CommonLogger } from "@excom-dev/common";
 import { Nucleus } from "../../nucleus";
 
 export const ProviderLocalstorage = Nucleus({

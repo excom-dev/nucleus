@@ -1,7 +1,7 @@
-import { selectOne } from "../../common";
-import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
-import { scrollElement } from "../../common/scroll";
-import { isNumber } from "../../common/utils";
+import { selectOne } from "@excom-dev/common";
+import { ListenerElementBase } from "@excom-dev/common/element-bases/listener-element-base";
+import { scrollElement } from "@excom-dev/common/scroll";
+import { isNumber } from "@excom-dev/common/utils";
 import { Nucleus } from "../../nucleus";
 
 export const ScrollIntoView = Nucleus.compose([

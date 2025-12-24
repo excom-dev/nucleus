@@ -1,4 +1,4 @@
-import { camelToDash } from "../common";
+import { camelToDash } from "@excom-dev/common";
 import CommonElement from "./common-element";
 import { EffectMethods } from "./effect-methods";
 import type { DefaultConfig } from "./types";
