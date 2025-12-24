@@ -15,8 +15,7 @@
     {
       "packageName": "@excom-dev/toolkit",
       "projectFolder": "packages/toolkit"
-    }
-    ,
+    },
     {
       "packageName": "@excom-dev/quark",
       "projectFolder": "packages/quark"
