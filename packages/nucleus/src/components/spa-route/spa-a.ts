@@ -1,11 +1,11 @@
-import { ListenerElementBase } from "@excom-dev/common/element-bases/listener-element-base";
-import { RouteElementBase } from "@excom-dev/common/element-bases/route-element-base";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
+import { RouteElementBase } from "../../common/element-bases/route-element-base";
 import { bindParamsToString } from "@excom-dev/common";
 import { router, Route } from "@excom-dev/common/router";
 
 import { urlMatchesHref } from "./utils";
 import { Nucleus } from "../../nucleus";
-import { CommonLogger } from "../../common/logger";
+import { CommonLogger } from "@excom-dev/common/logger";
 
 export const SpaA = Nucleus.compose([
   ListenerElementBase,

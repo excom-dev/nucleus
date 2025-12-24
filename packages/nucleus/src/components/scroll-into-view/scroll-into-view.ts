@@ -1,5 +1,5 @@
-import { selectOne } from "@excom-dev/common";
-import { ListenerElementBase } from "@excom-dev/common/element-bases/listener-element-base";
+import { selectOne } from "@excom-dev/common/dom";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { scrollElement } from "@excom-dev/common/scroll";
 import { isNumber } from "@excom-dev/common/utils";
 import { Nucleus } from "../../nucleus";

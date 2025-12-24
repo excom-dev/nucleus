@@ -21,8 +21,8 @@
     "object-hash": "^3.0.0",
     "pathval": "^2.0.0",
     "throttle-debounce": "^5.0.2",
-    "@excom-dev/quark": "workspace:^0.1.0",
-    "@excom-dev/common": "workspace:^0.1.0"
+    "@excom-dev/quark": "workspace:^0.3.0",
+    "@excom-dev/common": "workspace:^0.3.0"
   },
   "devDependencies": {
     "@types/dom-view-transitions": "^1.0.5",

@@ -1,4 +1,6 @@
-import { bindParamsToString, deepMerge } from "@excom-dev/common";
+import { deepMerge } from "@excom-dev/common";
+import { bindParamsToString } from "@excom-dev/common/dom";
+
 import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
 import { Nucleus } from "../../nucleus";
 

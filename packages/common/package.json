@@ -11,15 +11,26 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
-    "./*": "./dist/*.js",
-    "./*.js": "./dist/*.js"
+    "./*": {
+      "import": "./dist/*.js",
+      "default": "./dist/*.js"
+    },
+    "./*.js": {
+      "import": "./dist/*.js",
+      "default": "./dist/*.js"
+    }
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "echo \"No tests configured\" && exit 0"
   },
+  "dependencies": {
+    "object-hash": "^3.0.0",
+    "pathval": "^2.0.0"
+  },
   "devDependencies": {
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "vitest": "^4.0.1"
   },
   "author": "",
   "license": "MIT"

@@ -20,5 +20,4 @@ import "@excom-dev/nucleus/src/components/spa-route/define";
 import "@excom-dev/nucleus/src/components/super-form/define";
 import "@excom-dev/nucleus/src/components/super-img/define";
 import "@excom-dev/nucleus/src/components/super-input/define";
-import "@excom-dev/nucleus/src/components/supported-apis/define";
 import "@excom-dev/nucleus/src/components/web-authn/define";

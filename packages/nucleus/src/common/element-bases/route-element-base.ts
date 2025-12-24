@@ -1,4 +1,4 @@
-import { router, Route } from "../router";
+import { router, Route } from "@excom-dev/common/router";
 import { Nucleus } from "../../nucleus";
 
 export const RouteElementBase = Nucleus({

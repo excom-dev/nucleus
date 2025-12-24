@@ -5,7 +5,7 @@ import {
   resolveTemplateContent,
 } from "@excom-dev/common/index";
 import { AbortControllerBase } from "./abort-controller-base";
-import { requestIdleCb } from "../utils";
+import { requestIdleCb } from "@excom-dev/common/utils";
 
 /*
  * RenderContentBase is a Nucleus super class that handles rendering
