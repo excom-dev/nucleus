@@ -1,4 +1,4 @@
-import { isNumber, LogManager } from "../../../nucleus/src/common";
+import { isNumber, LogManager } from "@excom-dev/common";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,

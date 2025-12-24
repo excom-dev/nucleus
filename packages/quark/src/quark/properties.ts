@@ -1,5 +1,6 @@
 export type * from "./types";
 import { extractVarNames, parseExpression } from "./lexer";
+import type { LexedBlocks } from "./types";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { resolveField } from "./resolvers";
 import type Rule from "./rule";
@@ -9,7 +10,7 @@ import { QuarkLogger } from "./utils";
 export class Property {
   key: string;
   value: string;
-  parsedValue: string[];
+  parsedValue: LexedBlocks;
   referencedVars: Variable[];
   parent: Rule;
   mustWatch: boolean;

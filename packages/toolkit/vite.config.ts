@@ -1,21 +1,25 @@
 import { defineConfig } from "vite";
+import path from "path";
 
-// https://vitejs.dev/config/
 export default defineConfig({
   server: {
     port: 5173,
     host: true,
-    watch: {
-      // Watch files in node_modules/@excom-dev (workspace packages)
-      ignored: ['!**/node_modules/@excom-dev/**']
-    },
+    // leave default ignored (node_modules), or explicitly:
+    watch: { ignored: ['**/node_modules/**'] },
   },
-  optimizeDeps: {
-    // Force Vite to include workspace dependencies for HMR
-    exclude: ['@excom-dev/nucleus']
-  },
+  // If you DO want to prebundle specific workspace pkgs for HMR, list them here:
+  // optimizeDeps: { include: ['@excom-dev/nucleus'] },
   build: {
     sourcemap: true,
     outDir: "./dist",
+    lib: {
+      entry: path.resolve(__dirname, 'elements.ts'),
+      name: 'toolkit',
+      fileName: (format) => `toolkit.${format}.js`
+    },
+    rollupOptions: {
+      external: ['@excom-dev/nucleus']
+    }
   },
 });

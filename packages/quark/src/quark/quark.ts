@@ -1,4 +1,4 @@
-export type * from "./types";
+export * from "./types";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
@@ -18,17 +18,17 @@ declare global {
     findRules: (selectorOrId: string | number) => Rule[];
   }
 }
-if (import.meta.env.DEV) {
+if ((import.meta as any).env?.DEV) {
   // @ts-ignore TODO remove eventually
-  // window.Quark = {
+  // (window as any).Quark = {
   //   sheets: [],
   //   findRules: (selectorOrId: string | number) => {
-  //     return window.Quark.sheets.flatMap((q) =>
-  //       q.rules.filter((r) => {
+  //     return (window as any).Quark.sheets.flatMap((q: any) =>
+  //       q.rules.filter((r: any) => {
   //         const isNumber = typeof selectorOrId === "number";
   //         return isNumber
   //           ? r.id === selectorOrId
-  //           : r.selector.split(" ")?.slice(-1)?.[0]?.includes(selectorOrId);
+  //           : String(r.selector).split(" ").slice(-1)[0].includes(String(selectorOrId));
   //       })
   //     );
   //   },
@@ -112,13 +112,13 @@ export default class Quark {
       ...options,
     };
     const lexed = lexer(this.src);
-    for (let i = 0; i < lexed.length; i += 2) {
-      new Rule({
-        quarkInstance: this,
-        selector: lexed[i] as string,
-        block: lexed[i + 1] as LexedBlocks,
-      });
-    }
+      for (let i = 0; i < lexed.length; i += 2) {
+        new Rule({
+          quarkInstance: this,
+          selector: lexed[i] as string,
+          block: lexed[i + 1] as LexedBlocks,
+        });
+      }
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {

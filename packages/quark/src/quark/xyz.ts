@@ -1,4 +1,4 @@
-const { parse } = require("scss-parser");
+import { parse } from "scss-parser";
 
 const quark = `
 provider-geolocation[is-success] {
@@ -131,7 +131,7 @@ provider-geolocation[is-success] {
                 }
               }
             }
-            .sighting-navigator {
+              /* placeholder for runtime-only require removed to keep template string content valid */
               active: $calculatedStatus === "CURRENT";
               h1 {
                 content: "Active Sighting - " + $specie.alias; 

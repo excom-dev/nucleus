@@ -1,5 +1,5 @@
 export type * from "./types";
-import { tc } from "../../../nucleus/src/common";
+import { tc } from "@excom-dev/common";
 import {
   buildSelectorLine,
   parseCssSelector,
