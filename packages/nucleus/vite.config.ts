@@ -7,7 +7,7 @@ import { resolve } from "path";
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
   test: {
-    setupFiles: ["./src/common/test/setup.ts"],
+    setupFiles: ["./src/test/setup.ts"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "json-summary", "html"],
