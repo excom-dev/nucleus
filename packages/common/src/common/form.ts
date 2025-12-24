@@ -13,13 +13,13 @@ export function parseFormInputValue(
     }
     if (input.type === "checkbox") {
       if (typeof value === "string" && !["on", "off"].includes(value)) {
-        return [...root.querySelectorAll(`[name="${key}"]:checked`)].map(
+        return Array.from(root.querySelectorAll(`[name="${key}"]:checked`)).map(
           (input) => {
-            return input.value;
+            return (input as HTMLInputElement).value;
           }
         );
       } else {
-        return input.checked;
+        return (input as HTMLInputElement).checked;
       }
     }
     if (input.type === "radio") {
@@ -27,7 +27,7 @@ export function parseFormInputValue(
       return _input?.checked ? value : null;
     }
     if (input instanceof HTMLSelectElement && input.multiple) {
-      return [...input.options]
+      return Array.from(input.options)
         .filter((option) => option.selected)
         .map((option) => option.value);
     }
@@ -42,8 +42,8 @@ export function formToJson(form) {
   const formEntries = [
     ...formData.entries(),
     // include unchecked checkboxes
-    ...[...form.querySelectorAll("input[name][type='checkbox']:not([value]):not(:checked)")].map(
-      (input) => [input.name, input.checked ? input.value : "off"]
+    ...Array.from(form.querySelectorAll("input[name][type='checkbox']:not([value]):not(:checked)")).map(
+      (input) => [ (input as HTMLInputElement).name, (input as HTMLInputElement).checked ? (input as HTMLInputElement).value : "off" ]
     ),
   ];
   const arrayPaths = {};
@@ -55,11 +55,12 @@ export function formToJson(form) {
         arrayPaths[key] = 0;
       }
       const arrayKey = key.replace("[]", `[${arrayPaths[key]}]`);
+      const found = Array.from(form.querySelectorAll(`[name="${key}"]`)).find(
+        (i) => (i as HTMLInputElement).value === value
+      ) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined;
       const parsedValue = parseFormInputValue(
         form,
-        [...form.querySelectorAll(`[name="${key}"]`)].find(
-          (i) => i?.value === value
-        ),
+        found,
         key,
         value
       );

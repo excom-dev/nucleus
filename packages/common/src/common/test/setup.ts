@@ -1,3 +1,3 @@
-globalThis.DOMTokenList = class {};
+(globalThis as any).DOMTokenList = class {};
 
-globalThis.ServiceWorkerContainer = class {};
+(globalThis as any).ServiceWorkerContainer = class {};

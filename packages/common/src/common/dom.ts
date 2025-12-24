@@ -31,8 +31,8 @@ export const getChildren = (element: Element) => {
       ? element.children?.[0]
       : null;
   const otherChildren = templateChild
-    ? [...element.children].slice(1)
-    : [...element.children];
+    ? Array.from(element.children).slice(1)
+    : Array.from(element.children);
   return {
     templateChild,
     otherChildren,

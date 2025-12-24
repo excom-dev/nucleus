@@ -11,7 +11,7 @@ export class LogManager {
   formatArgs: (args: any[]) => any[];
   constructor(opts: LogManagerOpts) {
     this.namespace = opts.namespace;
-    const LOG_LEVEL = parseInt(import.meta.env.VITE_LOG_LEVEL);
+    const LOG_LEVEL = parseInt((import.meta as any).env.VITE_LOG_LEVEL);
     this.level = opts.level ?? isNumber(LOG_LEVEL) ? LOG_LEVEL : 1;
     this.formatArgs = opts.formatArgs || ((args) => args);
   }

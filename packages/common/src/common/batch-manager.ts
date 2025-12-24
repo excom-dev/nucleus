@@ -30,12 +30,12 @@ export class BatchManager {
     execHandlerCtx,
     clearNotifs,
   }: {
-    handlers: BatchHandlers;
+    handlers: ReadonlyArray<BatchHandler>;
     execHandlerCtx?: WeakRef<any>;
     execHandler?: ExecHandlerFn;
     clearNotifs?: ClearNotifsFn;
   }) {
-    this.handlers = handlers;
+    this.handlers = Array.from(handlers) as BatchHandlers;
     this.notifs = {};
     this.execHandlerCtx = execHandlerCtx ? new WeakRef(execHandlerCtx) : undefined;
     this.execHandler = execHandler || defaultExecHandler;

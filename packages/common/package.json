@@ -1,9 +1,19 @@
 {
   "name": "@excom-dev/common",
   "version": "0.1.0",
+  "type": "module",
   "description": "Common",
   "main": "dist/index.js",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./*": "./dist/*.js",
+    "./*.js": "./dist/*.js"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "echo \"No tests configured\" && exit 0"
