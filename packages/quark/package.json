@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/quark",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Quark",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

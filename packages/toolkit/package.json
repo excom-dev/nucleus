@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/toolkit",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "engines": {
     "node": ">=22.5.0"
   },
