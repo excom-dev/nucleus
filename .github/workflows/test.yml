@@ -21,6 +21,22 @@ jobs:
           node-version: "24"
       
       # Install dependencies and build the project using Rush
+      - name: Cache PNPM store
+        uses: actions/cache@v5
+        with:
+          path: ~/.pnpm-store
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Cache Rush build cache
+        uses: actions/cache@v5
+        with:
+          path: ./common/temp
+          key: ${{ runner.os }}-rush-cache-${{ hashFiles('rush.json') }}
+          restore-keys: |
+            ${{ runner.os }}-rush-cache-
+
       - run: npm install -g @microsoft/rush
       - run: rush install
       - run: rush update
