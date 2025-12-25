@@ -28,17 +28,6 @@ jobs:
       - name: Verify PNPM Store
         run: ls -la ~/.pnpm-store
 
-      - name: Cache PNPM store
-        uses: actions/cache@v5
-        with:
-          path: ~/.pnpm-store
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
-          restore-keys: |
-            ${{ runner.os }}-pnpm-store-
-          save-always: true
-        env:
-          ACTIONS_STEP_DEBUG: true
-
       - name: Cache Rush build cache
         uses: actions/cache@v5
         with:
@@ -47,6 +36,14 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-rush-cache-
 
+      - name: Cache pnpm
+        uses: actions/cache@v5
+        with:
+          path: |
+            common/temp/pnpm-store
+            ~/.cache/Cypress   
+          key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+      
       - run: npm install -g @microsoft/rush
       - run: rush install
       - run: rush update
