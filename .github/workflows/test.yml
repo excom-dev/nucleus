@@ -25,9 +25,6 @@ jobs:
         with:
           version: 7.26.3
 
-      - name: Verify PNPM Store
-        run: ls -la ~/.pnpm-store
-
       - name: Cache Rush build cache
         uses: actions/cache@v5
         with:
