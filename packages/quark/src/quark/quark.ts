@@ -17,6 +17,12 @@ declare global {
     sheets: Quark[];
     findRules: (selectorOrId: string | number) => Rule[];
   }
+  interface Window {
+    Quark?: {
+      [key: string]: any;
+      sheets?: any[];
+    };
+  }
 }
 if ((import.meta as any).env?.DEV) {
   // @ts-ignore TODO remove eventually

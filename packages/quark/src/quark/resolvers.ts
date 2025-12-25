@@ -279,3 +279,9 @@ function heatmapDebug({ element, hash, key, value, options }: ContextField) {
     }
   });
 }
+
+declare global {
+  interface ImportMeta {
+    env: Record<string, string | boolean>;
+  }
+}
