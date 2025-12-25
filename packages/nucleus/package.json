@@ -31,6 +31,7 @@
     "happy-dom": "20.0.0",
     "postcss": "^8.5.3",
     "postcss-mixins": "^11.0.3",
+    "postcss-preset-env": "^10.5.0",
     "typescript": "^5.9.2",
     "vite": "^6.2.6",
     "vite-css-modules": "^1.8.4",

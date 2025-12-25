@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import path from "path";
+import postcssPresetEnv from "postcss-preset-env";
 
 export default defineConfig({
   server: {
@@ -21,5 +22,18 @@ export default defineConfig({
     rollupOptions: {
       external: ['@excom-dev/nucleus']
     }
+  },
+  css: {
+    postcss: {
+      plugins: [
+        postcssPresetEnv({
+          stage: 3,
+          features: {
+            "nesting-rules": true,
+          },
+          warnForUnsupportedFeatures: false, // Suppress warnings
+        }),
+      ],
+    },
   },
 });

@@ -34,7 +34,8 @@
     "happy-dom": "^20.0.11",
     "typescript": "^5.9.2",
     "vite": "^6.2.6",
-    "vitest": "^4.0.1"
+    "vitest": "^4.0.1",
+    "postcss-preset-env": "^10.5.0"
   },
   "author": "",
   "license": "MIT"

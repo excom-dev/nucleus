@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import postcssPresetEnv from "postcss-preset-env";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -10,5 +11,18 @@ export default defineConfig({
       reportsDirectory: "./coverage",
     },
     environment: "happy-dom",
+  },
+  css: {
+    postcss: {
+      plugins: [
+        postcssPresetEnv({
+          stage: 3,
+          features: {
+            "nesting-rules": true,
+          },
+          warnForUnsupportedFeatures: false, // Suppress warnings
+        }),
+      ],
+    },
   },
 });

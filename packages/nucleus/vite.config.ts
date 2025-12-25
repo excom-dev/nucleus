@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { patchCssModules } from "vite-css-modules";
 import postcssMixins from "postcss-mixins";
+import postcssPresetEnv from "postcss-preset-env";
 import { resolve } from "path";
 
 // https://vitejs.dev/config/
@@ -16,7 +17,16 @@ export default defineConfig(({ mode }) => ({
   },
   css: {
     postcss: {
-      plugins: [postcssMixins],
+      plugins: [
+        postcssMixins,
+        postcssPresetEnv({
+          stage: 3,
+          features: {
+            "nesting-rules": true,
+          },
+          warnForUnsupportedFeatures: false, // Suppress warnings
+        }),
+      ],
     },
   },
   plugins: [patchCssModules(), react()],
