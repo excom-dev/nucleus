@@ -54,5 +54,6 @@ export default defineConfig(({ mode }) => ({
         entryFileNames: "index.js",
       },
     },
+    chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB
   },
 }));
