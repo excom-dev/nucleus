@@ -4,7 +4,7 @@ import {
   Queue,
   replaceNonTemplateChildren,
 } from "@excom-dev/common";
-import { importDev } from "./dev";
+// import { importDev } from "./dev";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
@@ -128,12 +128,12 @@ export const FIELD_RESOLVERS = {
         resultFns
       );
     }
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return resultFns;
   },
   variable: (args: ContextField) => {
     const result = resolveExpression(args);
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
   // all attrs and content set async in schedulePaint()
@@ -157,7 +157,7 @@ export const FIELD_RESOLVERS = {
         elementInternal.setAttr(hash, k, val);
       });
     });
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
   ariaset: (args: ContextField) => {
@@ -180,7 +180,7 @@ export const FIELD_RESOLVERS = {
         elementInternal.setAttr(hash, k, val);
       });
     });
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
   class: (args: ContextField) => {
@@ -198,7 +198,7 @@ export const FIELD_RESOLVERS = {
         });
       }
     });
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
   attribute: (args: ContextField) => {
@@ -208,7 +208,7 @@ export const FIELD_RESOLVERS = {
     schedulePaint(() => {
       elementInternal.setAttr(hash, key, result);
     });
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
   content: (args: ContextField) => {
@@ -264,21 +264,21 @@ export const FIELD_RESOLVERS = {
         }, 0);
       }
     }
-    heatmapDebug(args);
+    // heatmapDebug(args);
     return result;
   },
 };
 
-function heatmapDebug({ element, hash, key, value, options }: ContextField) {
-  importDev((m) => {
-    if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
-      if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
-        m.incrementNumberOfPaints(element);
-      }
-      m.appendToAttribute(element, "q-debug", `${key}=${value};`);
-    }
-  });
-}
+// function heatmapDebug({ element, hash, key, value, options }: ContextField) {
+//   importDev((m) => {
+//     if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
+//       if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
+//         m.incrementNumberOfPaints(element);
+//       }
+//       m.appendToAttribute(element, "q-debug", `${key}=${value};`);
+//     }
+//   });
+// }
 
 declare global {
   interface ImportMeta {
