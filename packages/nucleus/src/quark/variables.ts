@@ -26,7 +26,7 @@ const setLoopData = (
   if (index !== undefined) elementInternal.setLoopIndex(index);
   if (item !== undefined) elementInternal.setLoopItem(item);
   if (typeof hash === "string") elementInternal.setLoopHash(hash);
-  if (typeof key === "string") elementInternal.setLoopKey(key);
+  if (key !== undefined) elementInternal.setLoopKey(key);
   return el;
 };
 
@@ -65,7 +65,7 @@ export const resolveVariable = ({
   variable: string | string[];
   options: QuarkOptions;
 }) => {
-  const hostInternal = getQuarkInternal(options.rule?.quarkInstance.host);
+  const hostInternal = getQuarkInternal(options.rule?.quarkInstance.host.deref());
   const { dfault, ...others } = hostInternal.getModules(
     options.rule?.quarkInstance.hash
   );
@@ -185,7 +185,7 @@ export const resolveVariable = ({
                 if (!existingChild) {
                   // if key is not found, create new element
                   const newChild = setLoopData(
-                    templateHtml.cloneNode(true),
+                    document.importNode(templateHtml, true) as Element,
                     resultIndex,
                     resultItem,
                     // use hash for key if key property is not provided

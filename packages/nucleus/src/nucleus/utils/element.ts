@@ -206,6 +206,7 @@ export const createRuntimeConfig = (
     ...(lifecycles?.connected || []),
     ...(lifecycles?.adopted || []),
     ...(lifecycles?.disconnected || []),
+    ...(lifecycles?.error || []),
     ...(lifecycles?.effect || []),
     ...(lifecycles?.propUnset || []),
     ...(lifecycles?.propSet || []),

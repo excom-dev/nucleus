@@ -56,6 +56,21 @@ export const SpaManager = Nucleus.compose([
     },
   })
     .defineMethods({
+      pushRouteCallback: (element, e, routeCallbacks) => {
+        e.stopPropagation();
+        if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
+          e.preventDefault();
+          return [
+            { routeCallbacks },
+            // if no existing callbacks, this is the first cb. fire event
+            !element.routeCallbacks?.length && {
+              emit: ["spa-manager-will-transition"],
+            },
+          ];
+        } else {
+          return { hasRendered: true };
+        }
+      },
       doCleanup: () => ({
         executingTransition: false,
       }),
@@ -219,23 +234,14 @@ export const SpaManager = Nucleus.compose([
         isTransitioning: false,
       };
     })
-    .onEvent("spa-route-will-update", (element, e) => {
-      e.stopPropagation();
-      if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
-        e.preventDefault();
-        return [
-          {
-            routeCallbacks: [...(element.routeCallbacks || []), e.detail],
-          },
-          // if no existing callbacks, this is the first cb. fire event
-          !element.routeCallbacks?.length && {
-            emit: ["spa-manager-will-transition"],
-          },
-        ];
-      } else {
-        return { hasRendered: true };
-      }
-    })
+    .onEvent("spa-route-render", (element, e) => ({
+      // push render last, so it runs after the unrender callbacks
+      pushRouteCallback: [e, [...(element.routeCallbacks || []), e.detail]],
+    }))
+    .onEvent("spa-route-unrender", (element, e) => ({
+      // push unrender first, so it runs before the render callbacks
+      pushRouteCallback: [e, [e.detail, ...(element.routeCallbacks || [])]],
+    }))
     .onEventDefault("spa-manager-will-transition", () => ({
       hasRendered: true,
       executingTransition: true,

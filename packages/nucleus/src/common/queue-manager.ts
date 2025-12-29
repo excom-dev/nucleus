@@ -43,6 +43,11 @@ export class Queue {
       initialValue: opts?.initialValue,
       forgetOldValue: opts?.forgetOldValue ?? false,
     };
+    // need to wipe these to prevent memory leaks
+    // @ts-ignore
+    this.state = undefined;
+    // @ts-ignore
+    this.previousState = undefined;
     return this._changeState({ status: "pending", value: opts?.initialValue });
   }
 
