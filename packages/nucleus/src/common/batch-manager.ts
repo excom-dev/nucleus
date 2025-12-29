@@ -31,13 +31,13 @@ export class BatchManager {
     clearNotifs,
   }: {
     handlers: BatchHandlers;
-    execHandlerCtx?: any;
+    execHandlerCtx?: WeakRef<any>;
     execHandler?: ExecHandlerFn;
     clearNotifs?: ClearNotifsFn;
   }) {
     this.handlers = handlers;
     this.notifs = {};
-    this.execHandlerCtx = new WeakRef(execHandlerCtx);
+    this.execHandlerCtx = execHandlerCtx ? new WeakRef(execHandlerCtx) : undefined;
     this.execHandler = execHandler || defaultExecHandler;
     this.clearNotifs = clearNotifs || ((_) => ({}));
   }
@@ -68,7 +68,7 @@ export class BatchManager {
       const handler = this.queuedHandlers.shift();
       if (handler) {
         const execHandler = handler[2] || this.execHandler;
-        execHandler.call(this.execHandlerCtx.deref(), handler, this.notifs);
+        execHandler.call(this.execHandlerCtx?.deref(), handler, this.notifs);
       }
     }
     if (this.queuedHandlers.length === 0) {

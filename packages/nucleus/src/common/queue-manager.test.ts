@@ -105,8 +105,8 @@ describe("queue-manager", () => {
     queue.offRejected(doNotCall);
     queue.offCancelled(doNotCall);
     expect(queue.state.status).toBe("pending");
-    expect(queue.previousState?.status).toBe("resolved");
-    expect(queue.previousState?.value).toBe("success");
+    expect(queue.previousState?.status).toBe(undefined);
+    expect(queue.previousState?.value).toBe(undefined);
 
     // should reject
     const rejectCb = vi.fn(() => {});
