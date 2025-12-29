@@ -36,7 +36,6 @@ export default class NucleusInternal {
 
   static NucleusElement: typeof NucleusElementType;
 
-  element: NucleusElementType;
   ctr: typeof NucleusInternal;
 
   eventListeners: EventListenerArgs[] = [];
@@ -229,6 +228,13 @@ export default class NucleusInternal {
         });
       }
     });
+  }
+  private _element: WeakRef<Element>;
+  get element(): Element {
+    return this._element.deref();
+  }
+  set element(v: Element) {
+    this._element = new WeakRef(v);
   }
 
   /* --- PROTECTED: INSTANCE LIFECYCLE CALLBACKS --- */
@@ -450,7 +456,7 @@ export default class NucleusInternal {
                 }
                 templateElements.forEach((templateElement) => {
                   if (templateElement instanceof HTMLTemplateElement) {
-                    const content = templateElement.content.cloneNode(true);
+                    const content = document.importNode(templateElement, true) as Element;
                     shadowDom.append(content);
                   }
                 });
@@ -467,8 +473,11 @@ export default class NucleusInternal {
   }
   batch(fn: AnyFunction) {
     const doLock = !this.batchManager.isLocked;
-    if (doLock) this.batchManager.lock();
-    fn();
-    if (doLock) this.batchManager.unlock();
+    try {
+      if (doLock) this.batchManager.lock();
+      fn();
+    } finally {
+      if (doLock) this.batchManager.unlock();
+    }
   }
 }

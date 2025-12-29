@@ -66,3 +66,16 @@ export const resolveTemplateContent = async (
 
 export const resolveModuleReference = async (ref: string) =>
   await import(/* @vite-ignore */ pathJoin([window.location.origin, ref]));
+
+const PLAIN_TEXTS: { [url: string]: Promise<string> } = {};
+export const fetchPlainText = async (
+  url: string,
+  options?: { reqInit?: RequestInit }
+) => {
+  if (!PLAIN_TEXTS[url]) {
+    PLAIN_TEXTS[url] = fetch(url, options?.reqInit || {}).then((res) =>
+      res.text()
+    );
+  }
+  return PLAIN_TEXTS[url];
+};

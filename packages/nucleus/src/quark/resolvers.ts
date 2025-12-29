@@ -113,10 +113,20 @@ export const FIELD_RESOLVERS = {
       );
     if (key.startsWith("on-")) {
       const eventType = key.replace("on-", "");
-      elementInternal.setOrderedListeners(hash, args.options.rule?.id, eventType, resultFns);
+      elementInternal.setOrderedListeners(
+        hash,
+        args.options.rule?.id,
+        eventType,
+        resultFns
+      );
     } else if (key.startsWith("off-")) {
       const eventType = key.replace("off-", "");
-      elementInternal.removeListeners(hash, args.options.rule?.id, eventType, resultFns);
+      elementInternal.removeListeners(
+        hash,
+        args.options.rule?.id,
+        eventType,
+        resultFns
+      );
     }
     heatmapDebug(args);
     return resultFns;
@@ -217,8 +227,10 @@ export const FIELD_RESOLVERS = {
             const res = state.value as ExpressionResult;
             // iterate() and dangerousHtml() will return type
             // {type: "nodes" | "dangerous", value: Node[] | string, renderCb: () => void}
-            if (Array.isArray(res) || res?.type === "nodes") {
-              const nodeArray = Array.isArray(res) ? res : res.value;
+            // developers can return their own NodeList if they wish to render something special
+            if (res?.type === "nodes" || res instanceof NodeList) {
+              const nodeArray =
+                res?.type === "nodes" ? res.value : Array.from(res);
               schedulePaint(() => {
                 replaceNonTemplateChildren(element, nodeArray);
                 if (nodeArray.length) {
@@ -230,7 +242,12 @@ export const FIELD_RESOLVERS = {
                 element.innerHTML = res.value as string;
                 res?.after?.();
               }, 0);
+            } else if (![undefined, null].includes(res)) {
+              schedulePaint(() => {
+                element.textContent = res + "";
+              }, 0);
             }
+            // do nothing if result is nullish
           })
           .onRejected((state) => {
             QuarkLogger.error({

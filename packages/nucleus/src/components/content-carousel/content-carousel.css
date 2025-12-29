@@ -9,7 +9,7 @@
     /* Variables */
     --content-carousel-slide-animation-duration: var(--n-timing-standard);
 
-    event-trigger[trigger-emits="content-carousel-back"] {
+    .content-carousel-button-back {
       position: absolute;
       top: calc(50% - 12.5px);
       left: 0;
@@ -18,7 +18,7 @@
       cursor: pointer;
       z-index: 3;
     }
-    event-trigger[trigger-emits="content-carousel-next"] {
+    .content-carousel-button-next {
       position: absolute;
       top: calc(50% - 12.5px);
       right: 0;

@@ -1,7 +1,7 @@
 @layer {
   data-table:not(.unstyled) {
     display: table;
-    table-layout: fixed;
+    table-layout: auto;
     width: 100%;
     border-collapse: collapse;
     border: 2px solid black;
