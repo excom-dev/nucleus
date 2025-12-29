@@ -20,19 +20,19 @@ declare global {
 }
 if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
-  window.Quark = {
-    sheets: [],
-    findRules: (selectorOrId: string | number) => {
-      return window.Quark.sheets.flatMap((q) =>
-        q.rules.filter((r) => {
-          const isNumber = typeof selectorOrId === "number";
-          return isNumber
-            ? r.id === selectorOrId
-            : r.selector.split(" ")?.slice(-1)?.[0]?.includes(selectorOrId);
-        })
-      );
-    },
-  };
+  // window.Quark = {
+  //   sheets: [],
+  //   findRules: (selectorOrId: string | number) => {
+  //     return window.Quark.sheets.flatMap((q) =>
+  //       q.rules.filter((r) => {
+  //         const isNumber = typeof selectorOrId === "number";
+  //         return isNumber
+  //           ? r.id === selectorOrId
+  //           : r.selector.split(" ")?.slice(-1)?.[0]?.includes(selectorOrId);
+  //       })
+  //     );
+  //   },
+  // };
 }
 
 export const DEFAULT_OPTIONS = {
@@ -44,7 +44,7 @@ let quarkIdTotal = 0;
 export default class Quark {
   id: number;
   rules: Rule[] = [];
-  host: HTMLElement;
+  host: WeakRef<HTMLElement>;
   listenerConfig: QuarkListenerConfig;
   src: string;
   hash: string;
@@ -137,7 +137,7 @@ export default class Quark {
         options.properties.find((p) => p.parent === rule)
       ) {
         rule.run(mutationMap, {
-          host: this.host,
+          host: this.host.deref(),
           options: {
             runId,
             ...this.options,
@@ -155,7 +155,7 @@ export default class Quark {
   }
 
   runAll(options: QuarkOptions = {}) {
-    this.runElement(this.host, ["RUN_ALL"], { ...options, isFirstRun: true });
+    this.runElement(this.host.deref(), ["RUN_ALL"], { ...options, isFirstRun: true });
   }
 
   register({
@@ -166,10 +166,10 @@ export default class Quark {
     modules?: { [key: string]: Vars };
   }) {
     if (!this.isRegistered) {
-      this.host = getQuarkHost(sheetElement.parentElement);
+      this.host = new WeakRef(getQuarkHost(sheetElement.parentElement));
       this.listenerConfig = [
         [
-          this.host,
+          this.host.deref(),
           "element-rendered-children",
           (e) =>
             this.queueRunRules({
@@ -178,7 +178,7 @@ export default class Quark {
             }),
         ],
         [
-          this.host,
+          this.host.deref(),
           "element-rendered-self",
           (e) =>
             this.queueRunRules({
@@ -188,7 +188,7 @@ export default class Quark {
         ],
         [
           // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
-          this.host.getRootNode(),
+          this.host.deref().getRootNode(),
           "nucleus-provision",
           (e) =>
             this.provisionListeners.forEach((cb) => {
@@ -197,14 +197,14 @@ export default class Quark {
         ],
       ];
       sheetElement.setAttribute("q-id", this.hash);
-      const elementInternal = getQuarkInternal(this.host);
+      const elementInternal = getQuarkInternal(this.host.deref());
       elementInternal.addModules(this.hash, modules);
       window.Quark?.sheets.push(this);
       this.runAll();
       if (this.options.observe) {
         this.allAttrs = this.reduceAttrs();
         this.observer = observe(
-          this.host,
+          this.host.deref(),
           this.allAttrs,
           this.queueRunRules,
           this.listenerConfig
@@ -264,11 +264,11 @@ export default class Quark {
         el.matches(providerSelector) &&
         // if provider element contains or is the host element,
         // then it will contain the child
-        (el === this.host ||
-          el.contains(this.host) ||
+        (el === this.host.deref() ||
+          el.contains(this.host.deref()) ||
           // if provider element is a child of the host,
           // ensure it matches or contains the rule selector
-          (this.host.contains(el) &&
+          (this.host.deref().contains(el) &&
             (el.matches(ruleSelector) || el.querySelector(ruleSelector))))
       ) {
         cb(el, this.options);

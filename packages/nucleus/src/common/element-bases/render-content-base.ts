@@ -88,7 +88,7 @@ export const RenderContentBase = Nucleus.compose([
       const children = [
         element.persistContent
           ? element.templateContent
-          : element.templateContent?.cloneNode(true),
+          : document.importNode(element.templateContent, true) as Element,
       ];
       if (replaceNonTemplateChildren(element, children as Node[])) {
         return [
@@ -101,9 +101,12 @@ export const RenderContentBase = Nucleus.compose([
     },
     unrenderChildren: (element) => {
       if (replaceNonTemplateChildren(element, [])) {
-        return {
-          emits: [["element-unrendered-children"], ["did-unrender"]],
-        };
+        return [
+          !element.persistContent && { templateContent: null, didLoad: false },
+          {
+            emits: [["element-unrendered-children"], ["did-unrender"]],
+          },
+        ];
       }
     },
     attemptLoad: (element) => {

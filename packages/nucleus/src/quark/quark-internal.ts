@@ -40,7 +40,7 @@ export class QuarkInternal {
     };
   } = {};
   constructor(element: HTMLElement) {
-    this.element = element;
+    this.element = new WeakRef(element);
     // @ts-ignore
     element._q_ = this;
   }
@@ -182,9 +182,9 @@ export class QuarkInternal {
     const instance = this.getInstance(quarkHash);
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
     const shouldRemove = isNullish(_val);
-    const oldVal = this.element.getAttribute(name);
+    const oldVal = this.element.deref().getAttribute(name);
     if (_val !== oldVal) {
-      this.element[shouldRemove ? "removeAttribute" : "setAttribute"](
+      this.element.deref()[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
         _val as string
       );
@@ -237,7 +237,7 @@ export class QuarkInternal {
     const listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     fnList.forEach((fn) => {
       if (fn) {
-        this.element.removeEventListener(eventType, fn);
+        this.element.deref().removeEventListener(eventType, fn);
         listenerArray[listenerArray.indexOf(fn)] = undefined;
       }
     });
@@ -254,7 +254,7 @@ export class QuarkInternal {
     if (listenerArray.length === 0) {
       fnList.forEach((fn) => {
         if (fn) {
-          this.element.addEventListener(eventType, fn);
+          this.element.deref().addEventListener(eventType, fn);
         }
         listenerArray.push(fn);
       });
@@ -266,16 +266,16 @@ export class QuarkInternal {
           if (!isSameListener) {
             // if the function is different, remove the old listener and add the new one
             if (existingListener) {
-              this.element.removeEventListener(eventType, existingListener);
+              this.element.deref().removeEventListener(eventType, existingListener);
             }
             if (fn) {
-              this.element.addEventListener(eventType, fn);
+              this.element.deref().addEventListener(eventType, fn);
             }
             listenerArray[index] = fn;
           }
         } else {
           // if the function is undefined, remove the listener
-          this.element.removeEventListener(eventType, listenerArray[index]);
+          this.element.deref().removeEventListener(eventType, listenerArray[index]);
           listenerArray[index] = undefined;
         }
       });

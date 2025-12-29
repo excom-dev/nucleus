@@ -178,7 +178,7 @@ export const buildContent = (
   options?: { skipCloning?: boolean }
 ) => {
   const content = (
-    options?.skipCloning ? _content : _content.cloneNode(true)
+    options?.skipCloning ? _content : document.importNode(_content, true) as Element
   ) as Element;
   const numberOfChildren = content.children?.length;
   return numberOfChildren === 1 ? content.children?.[0] : wrapContent(content);

@@ -1,6 +1,6 @@
 import { Nucleus, ConstructorType } from "../../nucleus";
 import Quark from "../../quark";
-import { resolveModuleReference, CommonLogger } from "../../common";
+import { resolveModuleReference, CommonLogger, fetchPlainText } from "../../common";
 
 type Mod = Record<string, any>;
 
@@ -46,7 +46,7 @@ export const QuarkSheet = Nucleus({
   /* If src url, start fetch */
   .onPropSet("srcUrl", ({ srcUrl }) => {
     return {
-      srcPromise: fetch(srcUrl, {}).then((res) => res.text()),
+      srcPromise: fetchPlainText(srcUrl),
     };
   })
   /* When srcPromise resolved, remove srcPromise property and set srcText */
