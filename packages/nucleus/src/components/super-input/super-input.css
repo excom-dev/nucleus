@@ -2,6 +2,7 @@
   super-input:not(.unstyled) {
     &:has(input[type="range"]) {
       --slider-thumb-size: 44px;
+      --slider-height: calc(var(--slider-thumb-size) + 36px);
       --slider-width: 100%;
       --slider-width-offset: 1px;
       /* Default values in case attr() syntax not supported */
@@ -18,33 +19,36 @@
       box-sizing: border-box;
       font-size: var(--slider-font-size, 16px);
       font-weight: var(--slider-font-weight, 700);
+      height: var(--slider-height, 100%);
       width: var(--slider-width, 100%);
-      padding-top: var(--slider-padding-top, 50px);
       --slider-zero: calc(var(--slider-value) - var(--slider-min, 0));
       --slider-range: calc(var(--slider-max, 100) - var(--slider-min, 0));
       /* (zero / range) * width; */
       --slider-number-raw: calc(
-        calc(var(--slider-zero) / var(--slider-range)) * calc(var(--slider-width) - var(--slider-thumb-size))
+        calc(var(--slider-zero) / var(--slider-range)) *
+          calc(var(--slider-width) - var(--slider-thumb-size))
       );
       /* ::after content left */
       --slider-after-left: calc(
         var(--slider-number-raw) + calc(var(--slider-thumb-size) / 2)
       );
       --slider-after-content: attr(current-value);
+      input,
+      &::before {
+        position: absolute;
+        bottom: calc(var(--slider-thumb-size) / 2);
+      }
       &::before {
         /* width is percentage taken from the current-value attribute */
         content: "";
-        position: absolute;
         box-sizing: border-box;
         width: calc(var(--slider-number-raw) + var(--slider-width-offset));
-        top: calc(var(--slider-padding-top, 50px) + 13px);
         left: 0;
         height: var(--slider-before-height, 2px);
         background: var(--slider-before-background, blue);
         z-index: 3;
       }
       input {
-        position: relative;
         box-sizing: border-box;
         margin: 0;
         width: 100%;
@@ -71,9 +75,9 @@
         display: block;
         box-sizing: border-box;
         text-align: center;
+        top: var(--slider-after-top, 0);
         left: var(--slider-after-left, 0);
         content: var(--slider-after-content, "");
-        bottom: var(--slider-after-bottom, 40px);
         transform: var(--slider-after-transform, translate(-50%, 0));
       }
     }
