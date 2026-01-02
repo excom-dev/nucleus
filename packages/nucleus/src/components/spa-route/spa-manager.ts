@@ -160,18 +160,30 @@ export const SpaManager = Nucleus.compose([
           Math.abs(diffX) >= Math.round(diffY * Y_TOLERANCE);
         const shouldNavigate =
           shouldPrevent && overscrollBehaviorX === "navigate";
+        const draggedRight =
+          // went right
+          diffX > 0 &&
+          // started before threshold
+          swipeTracker.startX < overscrollXThreshold &&
+          // ended after threshold
+          touch.clientX > overscrollXThreshold;
+        const draggedLeft =
+          // dragged left
+          diffX < 0 &&
+          // started before threshold
+          swipeTracker.startX > window.innerWidth - overscrollXThreshold &&
+          // ended after threshold
+          touch.clientX < window.innerWidth - overscrollXThreshold;
 
         if (shouldPrevent) {
           e.preventDefault();
         }
-        if (shouldNavigate) {
-          const method =
-            diffX > 0 && touch.clientX > overscrollXThreshold
-              ? "back"
-              : diffX < 0 &&
-                touch.clientX < window.innerWidth - overscrollXThreshold
-              ? "forward"
-              : undefined;
+        if (shouldNavigate && (draggedRight || draggedLeft)) {
+          const method = draggedRight
+            ? "back"
+            : draggedLeft
+            ? "forward"
+            : undefined;
           if (method) {
             router![method]();
             return { swipeTracker: null };
