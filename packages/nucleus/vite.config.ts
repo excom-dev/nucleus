@@ -30,11 +30,6 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [patchCssModules(), react()],
-  resolve: {
-    alias: [
-      { find: "@excom-dev/quark", replacement: resolve(__dirname, "../quark/src/index.ts") },
-    ],
-  },
   server: {
     port: 3001, // must be a port other than 5173
     host: true,
