@@ -5,7 +5,7 @@ import {
   isPojo,
   isPrimitiveConstructor,
 } from "@excom-dev/common";
-import { importDev } from "../../common/dev";
+import { importDev } from "@excom-dev/common/dev";
 import { getAttr, setAttr } from "@excom-dev/common/dom";
 import { deepClone, unique } from "@excom-dev/common/utils";
 import {

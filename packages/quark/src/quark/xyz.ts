@@ -131,6 +131,7 @@ provider-geolocation[is-success] {
                 }
               }
             }
+            /*   .sighting-navigator { */
               /* placeholder for runtime-only require removed to keep template string content valid */
               active: $calculatedStatus === "CURRENT";
               h1 {

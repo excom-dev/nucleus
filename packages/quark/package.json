@@ -10,12 +10,10 @@
   },
   "dependencies": {
     "object-hash": "^3.0.0",
-    "scss-parser": "^1.0.4",
-    "typescript": "^5.9.2",
-    "vite": "^4.0.0",
     "@excom-dev/common": "workspace:^0.3.0"
   },
   "devDependencies": {
+    "vite": "^4.0.0",
     "typescript": "^5.9.2"
   },
   "author": "",

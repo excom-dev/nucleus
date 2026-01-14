@@ -8,7 +8,6 @@
     "dev": "npx vite --host",
     "build": "npx vite build",
     "build:watch": "npx vite build --watch",
-    "watch": "npx vite build --watch",
     "preview": "npx vite preview",
     "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'",
     "test": "vitest",

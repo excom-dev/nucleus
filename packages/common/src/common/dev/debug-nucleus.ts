@@ -1,5 +1,7 @@
 import { CommonLogger } from "@excom-dev/common/logger";
-import type NucleusInternal from "../../nucleus/nucleus-internal";
+
+// TODO lost this typing
+type NucleusInternal = any;
 
 declare global {
   interface Window {
@@ -53,10 +55,7 @@ export const setDebugLifecycleSignature = (
   }(${nameArray.map((name) => `"${name}"`).join(", ")})`;
 };
 
-export const setDebugMethodSignature = (
-  fn: any,
-  methodName: string,
-) => {
+export const setDebugMethodSignature = (fn: any, methodName: string) => {
   fn._logSignature = `${methodName}(...)`;
 };
 
@@ -139,6 +138,7 @@ export const logLockEnd = (element: Element) => {
 
 export const warnNonDashedAttrs = (internalCtr: NucleusInternal["ctr"]) => {
   const getNonDashedAttrs = Object.values(internalCtr.builtConfig.props)
+    // @ts-ignore
     .map((p) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
@@ -154,6 +154,7 @@ export const warnNonDashedAttrs = (internalCtr: NucleusInternal["ctr"]) => {
 
 export const warnDataAndAriaAttrs = (internalCtr: NucleusInternal["ctr"]) => {
   const getDataAndAriaAttrs = Object.values(internalCtr.builtConfig.props)
+    // @ts-ignore
     .map((p) => p.attr)
     .filter(
       (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
