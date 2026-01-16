@@ -2,7 +2,6 @@
 @import "./base.css";
 @import "../shared/form.css";
 @import "../shared/anchor.css";
-@import "../shared/renderer.css";
 
 @import "../../components/action-sheet/action-sheet.css";
 @import "../../components/content-carousel/content-carousel.css";

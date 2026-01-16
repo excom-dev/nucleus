@@ -3,3 +3,7 @@
     display: block;
   }
 }
+spa-route [delaying-paint] {
+  /* ensure this is always applied */
+  display: none !important;
+}
