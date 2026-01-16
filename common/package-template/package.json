@@ -1,0 +1,30 @@
+{
+  "name": "@excom-dev/{{PACKAGE_NAME}}",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npx vite --host",
+    "build": "npx vite build",
+    "build:watch": "npx vite build --watch",
+    "preview": "npx vite preview",
+    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'",
+    "test": "vitest",
+    "coverage": "vitest run --coverage"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/dom-view-transitions": "^1.0.5",
+    "@vitejs/plugin-react": "^4.3.1",
+    "@vitest/coverage-v8": "^4.0.1",
+    "happy-dom": "20.0.0",
+    "postcss": "^8.5.3",
+    "postcss-mixins": "^11.0.3",
+    "postcss-preset-env": "^10.5.0",
+    "typescript": "^5.9.2",
+    "vite": "^6.2.6",
+    "vite-css-modules": "^1.8.4",
+    "vitest": "^4.0.1"
+  }
+}

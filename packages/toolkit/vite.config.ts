@@ -48,8 +48,6 @@ export default defineConfig(({ mode }) => ({
         chunkFileNames: "chunks/[name].[hash].js",
         entryFileNames: "index.js",
       },
-      // ???
-      external: ["@excom-dev/nucleus"],
     },
     chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB
   },

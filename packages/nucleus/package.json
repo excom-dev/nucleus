@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/nucleus",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "main": "src/index.ts",
   "module": "src/index.ts",
   "types": "src/index.ts",
