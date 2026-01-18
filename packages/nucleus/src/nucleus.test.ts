@@ -5,7 +5,7 @@ import {
   getTrackListeners,
   trackListeners,
   waitForEvent,
-} from "@excom-dev/common/test/test-utils";
+} from "@excom-dev/common/test-utils";
 import { Nucleus } from "./nucleus";
 import { createElement } from "@excom-dev/common";
 import { wait } from "@excom-dev/common";

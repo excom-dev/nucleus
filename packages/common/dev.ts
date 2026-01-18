@@ -13,8 +13,8 @@ export const importDev = (
       });
       Promise.all(
         // @ts-ignore
-        Object.values(import.meta.glob(["./*", , "!./index"])).map((mod) =>
-          (mod as any)()
+        Object.values(import.meta.glob(["./debug-nucleus", "./painting"])).map(
+          (mod) => (mod as any)()
         )
       ).then((modules) => {
         res(Object.assign({}, ...modules));

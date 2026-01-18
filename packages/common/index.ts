@@ -9,5 +9,5 @@ export * from "./router";
 export * from "./scroll";
 export * from "./form";
 export * from "./close-watcher-polyfill";
-export * from "./dev/index";
+export * from "./dev";
 export default {}

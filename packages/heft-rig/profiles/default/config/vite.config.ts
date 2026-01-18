@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => {
   return {
     test: {
       environment: "happy-dom",
+      setupFiles: ["./setup.ts"],
       coverage: {
         provider: "v8",
         reporter: ["text", "json", "json-summary", "html"],
