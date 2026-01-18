@@ -1,5 +1,5 @@
 import { CommonLogger } from "@excom-dev/common/logger";
-import { AbortControllerBase } from "./abort-controller-base";
+import { AbortControllerBase } from "@excom-dev/element-base-abort-controller";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 type FetchResponse = {
@@ -163,3 +163,4 @@ async function doFetch(
     }
   }
 }
+

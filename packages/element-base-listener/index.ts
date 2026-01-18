@@ -118,3 +118,4 @@ function matchesPathname(element: any) {
     element.pathnameFilter.includes(location.pathname)
   );
 }
+

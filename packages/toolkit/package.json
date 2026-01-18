@@ -15,11 +15,14 @@
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.1.2",
+    "@excom-dev/element-base-fetch": "workspace:^0.0.1",
+    "@excom-dev/element-base-listener": "workspace:^0.0.1",
+    "@excom-dev/element-base-render-content": "workspace:^0.0.1",
+    "@excom-dev/element-base-route": "workspace:^0.0.1",
     "input-format": "^0.3.10",
     "mapbox-gl": "^3.9.2",
     "object-hash": "^3.0.0",
     "pathval": "^2.0.0",
-    "throttle-debounce": "^5.0.2",
     "@excom-dev/nucleus": "workspace:^0.3.0",
     "@excom-dev/quark": "workspace:^0.3.0",
     "@excom-dev/common": "workspace:^0.3.0"

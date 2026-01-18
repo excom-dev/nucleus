@@ -23,6 +23,30 @@
     {
       "packageName": "@excom-dev/common",
       "projectFolder": "packages/common"
+    },
+    {
+      "packageName": "@excom-dev/heft-rig",
+      "projectFolder": "packages/heft-rig"
+    },
+    {
+      "packageName": "@excom-dev/element-base-abort-controller",
+      "projectFolder": "packages/element-base-abort-controller"
+    },
+    {
+      "packageName": "@excom-dev/element-base-fetch",
+      "projectFolder": "packages/element-base-fetch"
+    },
+    {
+      "packageName": "@excom-dev/element-base-listener",
+      "projectFolder": "packages/element-base-listener"
+    },
+    {
+      "packageName": "@excom-dev/element-base-render-content",
+      "projectFolder": "packages/element-base-render-content"
+    },
+    {
+      "packageName": "@excom-dev/element-base-route",
+      "projectFolder": "packages/element-base-route"
     }
   ]
 }

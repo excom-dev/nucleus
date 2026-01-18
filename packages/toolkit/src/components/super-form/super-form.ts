@@ -4,7 +4,7 @@ import {
   jsonToSearchParams,
   mergeSearchParamsIntoUrl,
 } from "@excom-dev/common";
-import { FetchElementBase } from "../../common/element-bases/fetch-element-base";
+import { FetchElementBase } from "@excom-dev/element-base-fetch";
 import { formToJson } from "@excom-dev/common/form";
 import { Nucleus } from "@excom-dev/nucleus";
 

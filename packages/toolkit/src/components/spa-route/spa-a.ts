@@ -1,5 +1,5 @@
-import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
-import { RouteElementBase } from "../../common/element-bases/route-element-base";
+import { ListenerElementBase } from "@excom-dev/element-base-listener";
+import { RouteElementBase } from "@excom-dev/element-base-route";
 import { bindParamsToString } from "@excom-dev/common";
 import { router, Route } from "@excom-dev/common/router";
 

@@ -55,3 +55,4 @@ export const RouteElementBase = Nucleus({
       router.on(routeInstance);
     }
   });
+

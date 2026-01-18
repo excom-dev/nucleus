@@ -1,0 +1,32 @@
+{
+  "name": "@excom-dev/element-base-listener",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Listener element base for Nucleus elements.",
+  "main": "index.ts",
+  "module": "index.ts",
+  "types": "index.ts",
+  "exports": {
+    ".": {
+      "import": "./index.ts",
+      "types": "./index.ts",
+      "default": "./index.ts"
+    }
+  },
+  "scripts": {
+    "build": "heft build",
+    "test": "heft test",
+    "clean": "heft clean"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "throttle-debounce": "^5.0.2"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*",
+    "@rushstack/heft": "^1.1.7",
+    "@rushstack/heft-typescript-plugin": "^1.1.7",
+    "typescript": "^5.9.2"
+  }
+}
+

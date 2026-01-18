@@ -1,5 +1,5 @@
-import { RenderContentBase } from "../../common/element-bases/render-content-base";
-import { RouteElementBase } from "../../common/element-bases/route-element-base";
+import { RenderContentBase } from "@excom-dev/element-base-render-content";
+import { RouteElementBase } from "@excom-dev/element-base-route";
 import { RouteData } from "@excom-dev/common/router";
 import { bindParamsToString } from "@excom-dev/common";
 

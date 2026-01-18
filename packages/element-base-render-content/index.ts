@@ -4,7 +4,7 @@ import {
   replaceNonTemplateChildren,
   resolveTemplateContent,
 } from "@excom-dev/common/index";
-import { AbortControllerBase } from "./abort-controller-base";
+import { AbortControllerBase } from "@excom-dev/element-base-abort-controller";
 import { requestIdleCb } from "@excom-dev/common/utils";
 
 /*
@@ -280,3 +280,4 @@ export const RenderContentBase = Nucleus.compose([
   .onError((element, error) => {
     CommonLogger.error(element, error);
   });
+
