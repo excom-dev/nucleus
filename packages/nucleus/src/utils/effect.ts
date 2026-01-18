@@ -6,7 +6,7 @@ import {
   toArray,
   wait,
 } from "@excom-dev/common";
-import { importDev } from "@excom-dev/common/dev";
+import { importDev } from "@excom-dev/common";
 import CommonElement from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";

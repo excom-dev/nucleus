@@ -4,12 +4,26 @@
     "module": "ESNext",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "moduleResolution": "bundler",
-    "downlevelIteration": true,
-    "skipLibCheck": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
-    "allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
-    "allowJs": true,
-    "strict": false
-  }
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strictNullChecks": true,
+    "noCheck": true,
+    "skipLibCheck": true,
+    /* TODO, RESET THIS */
+    "strict": false,
+    /* TODO, RESET THIS */
+    "noEmitOnError": false,
+  },
+  "include": ["index.ts"],
+  "exclude": ["dist", "node_modules"]
 }

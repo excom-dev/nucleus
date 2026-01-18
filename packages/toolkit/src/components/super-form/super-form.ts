@@ -5,7 +5,7 @@ import {
   mergeSearchParamsIntoUrl,
 } from "@excom-dev/common";
 import { FetchElementBase } from "@excom-dev/element-base-fetch";
-import { formToJson } from "@excom-dev/common/form";
+import { formToJson } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const SuperForm = Nucleus.compose([

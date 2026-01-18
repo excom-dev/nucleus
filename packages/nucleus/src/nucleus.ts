@@ -1,4 +1,4 @@
-import * as DOM from "@excom-dev/common/dom";
+import * as DOM from "@excom-dev/common";
 import {
   default as NElement,
   default as NucleusElement,

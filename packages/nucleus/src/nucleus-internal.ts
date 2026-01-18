@@ -1,7 +1,7 @@
 import { Converter, createElement } from "@excom-dev/common";
-import { importDev } from "@excom-dev/common/dev";
-import { BatchHandlers, BatchManager } from "@excom-dev/common/batch-manager";
-import { QueueManager } from "@excom-dev/common/queue-manager";
+import { importDev } from "@excom-dev/common";
+import { BatchHandlers, BatchManager } from "@excom-dev/common";
+import { QueueManager } from "@excom-dev/common";
 import CommonElement from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
 import {

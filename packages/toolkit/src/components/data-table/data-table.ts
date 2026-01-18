@@ -1,6 +1,6 @@
 import { Nucleus } from "@excom-dev/nucleus";
 import type { DataTh } from "./data-th";
-import { replaceNonTemplateChildren, getChildren } from "@excom-dev/common/dom";
+import { replaceNonTemplateChildren, getChildren } from "@excom-dev/common";
 
 type TDataThElement = typeof DataTh.Element;
 

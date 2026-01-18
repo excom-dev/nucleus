@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "vitest";
 import "./define";
-import { wait } from "@excom-dev/common/utils";
+import { wait } from "@excom-dev/common";
 
 describe("content-drawer", () => {
   afterEach(() => {

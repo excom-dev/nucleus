@@ -1,5 +1,5 @@
 import { Nucleus } from "@excom-dev/nucleus";
-import CloseWatcher from "@excom-dev/common/close-watcher-polyfill";
+import CloseWatcher from "@excom-dev/common";
 
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",

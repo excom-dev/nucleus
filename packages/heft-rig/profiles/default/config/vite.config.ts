@@ -74,11 +74,12 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         external,
         output: {
-          assetFileNames: (assetInfo) =>
-            assetInfo.name?.endsWith(".css")
-              ? "index.css"
-              : "[ext]/[name][extname]",
-          entryFileNames: "index.js",
+        assetFileNames: (assetInfo) =>
+          assetInfo.name?.endsWith(".css")
+            ? "index.css"
+            : "[name][extname]",
+        entryFileNames: "[name].js",
+        chunkFileNames: "[name].js",
         },
       },
       chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB

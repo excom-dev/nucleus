@@ -5,16 +5,20 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "test": "echo \"No tests configured\" && exit 0"
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
     "object-hash": "^3.0.0",
     "@excom-dev/common": "workspace:^0.3.0"
   },
   "devDependencies": {
-    "vite": "^4.0.0",
-    "typescript": "^5.9.2"
+    "@excom-dev/heft-rig": "workspace:*"
   },
   "author": "",
   "license": "ISC"

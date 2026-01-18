@@ -4,7 +4,7 @@ import {
   Queue,
   replaceNonTemplateChildren,
 } from "@excom-dev/common";
-import { importDev } from "@excom-dev/common/dev";
+import { importDev } from "@excom-dev/common";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";

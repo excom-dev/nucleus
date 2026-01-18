@@ -1,4 +1,4 @@
-import { CommonLogger } from "@excom-dev/common/logger";
+import { CommonLogger } from "@excom-dev/common";
 
 // TODO lost this typing
 type NucleusInternal = any;

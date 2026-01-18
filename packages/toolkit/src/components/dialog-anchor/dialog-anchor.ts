@@ -1,5 +1,5 @@
 import { ListenerElementBase } from "@excom-dev/element-base-listener";
-import { selectOne } from "@excom-dev/common/dom";
+import { selectOne } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const DialogAnchor = Nucleus.compose([

@@ -4,7 +4,7 @@ import {
   toArray,
   unique,
 } from "@excom-dev/common";
-import { importDev } from "@excom-dev/common/dev";
+import { importDev } from "@excom-dev/common";
 import { NucleusError } from "./nucleus-error";
 import type {
   default as NucleusInternal,

@@ -1,7 +1,7 @@
 import { bindParamsToString } from "@excom-dev/common";
 import { RenderContentBase } from "@excom-dev/element-base-render-content";
 import { Nucleus } from "@excom-dev/nucleus";
-import { requestIdleCb } from "@excom-dev/common/utils";
+import { requestIdleCb } from "@excom-dev/common";
 
 export const IncludeContent = Nucleus.compose([
   RenderContentBase,

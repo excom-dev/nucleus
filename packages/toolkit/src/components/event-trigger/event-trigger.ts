@@ -7,7 +7,7 @@ import {
   setAttr,
 } from "@excom-dev/common";
 import { ListenerElementBase } from "@excom-dev/element-base-listener";
-import { formToJson } from "@excom-dev/common/form";
+import { formToJson } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
 const attrFormatters = {

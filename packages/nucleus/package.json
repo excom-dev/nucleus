@@ -1,20 +1,20 @@
 {
   "name": "@excom-dev/nucleus",
   "version": "0.3.7",
-  "main": "src/index.ts",
-  "module": "src/index.ts",
-  "types": "src/index.ts",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "dev": "npx vite --host",
-    "build": "npx vite build",
-    "build:watch": "npx vite build --watch",
-    "preview": "npx vite preview",
-    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'",
-    "test": "vitest",
-    "coverage": "vitest run --coverage"
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "^13.1.2",
@@ -27,17 +27,7 @@
     "@excom-dev/common": "workspace:^0.3.0"
   },
   "devDependencies": {
-    "@types/dom-view-transitions": "^1.0.5",
-    "@vitejs/plugin-react": "^4.3.1",
-    "@vitest/coverage-v8": "^4.0.1",
-    "happy-dom": "20.0.0",
-    "postcss": "^8.5.3",
-    "postcss-mixins": "^11.0.3",
-    "postcss-preset-env": "^10.5.0",
-    "typescript": "^5.9.2",
-    "vite": "^6.2.6",
-    "vite-css-modules": "^1.8.4",
-    "vitest": "^4.0.1"
+    "@excom-dev/heft-rig": "workspace:*"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

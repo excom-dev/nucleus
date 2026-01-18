@@ -8,7 +8,7 @@ import {
 } from "@excom-dev/common/test/test-utils";
 import { Nucleus } from "./nucleus";
 import { createElement } from "@excom-dev/common";
-import { wait } from "@excom-dev/common/utils";
+import { wait } from "@excom-dev/common";
 
 const TestElement = Nucleus({
   tag: "test-element",
