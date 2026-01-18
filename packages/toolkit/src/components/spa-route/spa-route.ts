@@ -1,13 +1,13 @@
-import { RenderContentBase } from "@excom-dev/element-base-render-content";
-import { RouteElementBase } from "@excom-dev/element-base-route";
+import { RenderableElement } from "@excom-dev/renderable-element";
+import { RoutableElement } from "@excom-dev/routable-element";
 import { RouteData } from "@excom-dev/common";
 import { bindParamsToString } from "@excom-dev/common";
 
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 export const SpaRoute = Nucleus.compose([
-  RenderContentBase,
-  RouteElementBase,
+  RenderableElement,
+  RoutableElement,
   Nucleus({
     tag: "spa-route",
     props: {

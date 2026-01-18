@@ -1,13 +1,13 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
 import { router, RouteData } from "@excom-dev/common";
-import { RouteElementBase } from "@excom-dev/element-base-route";
+import { RoutableElement } from "@excom-dev/routable-element";
 
 const clamp = (value, min, max) => {
   return Math.min(Math.max(Math.round(value), min), max);
 };
 
 export const SpaManager = Nucleus.compose([
-  RouteElementBase,
+  RoutableElement,
   Nucleus({
     tag: "spa-manager",
     props: {
@@ -49,7 +49,7 @@ export const SpaManager = Nucleus.compose([
         startY: number;
       }>,
       routeHref: {
-        // overriding RouteElementBase
+        // overriding RoutableElement
         type: RegExp,
         attr: false,
       },
@@ -201,7 +201,7 @@ export const SpaManager = Nucleus.compose([
       routeCallbacks: [],
     }))
     .onConnected(
-      // runs RouteElementBase logic
+      // runs RoutableElement logic
       ({ wasMounted }) => !wasMounted && { routeHref: new RegExp(".*") }
     )
     .onPropChanged(

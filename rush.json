@@ -29,24 +29,24 @@
       "projectFolder": "packages/heft-rig"
     },
     {
-      "packageName": "@excom-dev/element-base-abort-controller",
-      "projectFolder": "packages/element-base-abort-controller"
+      "packageName": "@excom-dev/abortable-element",
+      "projectFolder": "packages/abortable-element"
     },
     {
-      "packageName": "@excom-dev/element-base-fetch",
-      "projectFolder": "packages/element-base-fetch"
+      "packageName": "@excom-dev/fetchable-element",
+      "projectFolder": "packages/fetchable-element"
     },
     {
-      "packageName": "@excom-dev/element-base-listener",
-      "projectFolder": "packages/element-base-listener"
+      "packageName": "@excom-dev/listenable-element",
+      "projectFolder": "packages/listenable-element"
     },
     {
-      "packageName": "@excom-dev/element-base-render-content",
-      "projectFolder": "packages/element-base-render-content"
+      "packageName": "@excom-dev/renderable-element",
+      "projectFolder": "packages/renderable-element"
     },
     {
-      "packageName": "@excom-dev/element-base-route",
-      "projectFolder": "packages/element-base-route"
+      "packageName": "@excom-dev/routable-element",
+      "projectFolder": "packages/routable-element"
     }
   ]
 }

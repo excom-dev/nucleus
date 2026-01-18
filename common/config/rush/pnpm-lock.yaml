@@ -23,7 +23,7 @@ importers:
         specifier: workspace:*
         version: link:../heft-rig
 
-  ../../packages/element-base-abort-controller:
+  ../../packages/abortable-element:
     dependencies:
       '@excom-dev/nucleus':
         specifier: workspace:^0.3.0
@@ -33,14 +33,14 @@ importers:
         specifier: workspace:*
         version: link:../heft-rig
 
-  ../../packages/element-base-fetch:
+  ../../packages/fetchable-element:
     dependencies:
       '@excom-dev/common':
         specifier: workspace:^0.3.0
         version: link:../common
-      '@excom-dev/element-base-abort-controller':
+      '@excom-dev/abortable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-abort-controller
+        version: link:../abortable-element
       '@excom-dev/nucleus':
         specifier: workspace:^0.3.0
         version: link:../nucleus
@@ -49,7 +49,7 @@ importers:
         specifier: workspace:*
         version: link:../heft-rig
 
-  ../../packages/element-base-listener:
+  ../../packages/listenable-element:
     dependencies:
       '@excom-dev/nucleus':
         specifier: workspace:^0.3.0
@@ -62,14 +62,14 @@ importers:
         specifier: workspace:*
         version: link:../heft-rig
 
-  ../../packages/element-base-render-content:
+  ../../packages/renderable-element:
     dependencies:
       '@excom-dev/common':
         specifier: workspace:^0.3.0
         version: link:../common
-      '@excom-dev/element-base-abort-controller':
+      '@excom-dev/abortable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-abort-controller
+        version: link:../abortable-element
       '@excom-dev/nucleus':
         specifier: workspace:^0.3.0
         version: link:../nucleus
@@ -78,7 +78,7 @@ importers:
         specifier: workspace:*
         version: link:../heft-rig
 
-  ../../packages/element-base-route:
+  ../../packages/routable-element:
     dependencies:
       '@excom-dev/common':
         specifier: workspace:^0.3.0
@@ -183,18 +183,18 @@ importers:
       '@excom-dev/common':
         specifier: workspace:^0.3.0
         version: link:../common
-      '@excom-dev/element-base-fetch':
+      '@excom-dev/fetchable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-fetch
-      '@excom-dev/element-base-listener':
+        version: link:../fetchable-element
+      '@excom-dev/listenable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-listener
-      '@excom-dev/element-base-render-content':
+        version: link:../listenable-element
+      '@excom-dev/renderable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-render-content
-      '@excom-dev/element-base-route':
+        version: link:../renderable-element
+      '@excom-dev/routable-element':
         specifier: workspace:^0.0.1
-        version: link:../element-base-route
+        version: link:../routable-element
       '@excom-dev/nucleus':
         specifier: workspace:^0.3.0
         version: link:../nucleus

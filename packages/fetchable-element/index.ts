@@ -1,5 +1,5 @@
 import { CommonLogger } from "@excom-dev/common";
-import { AbortControllerBase } from "@excom-dev/element-base-abort-controller";
+import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 type FetchResponse = {
@@ -14,8 +14,8 @@ type FetchResponse = {
   body: unknown;
 };
 
-export const FetchElementBase = Nucleus.compose([
-  AbortControllerBase,
+export const FetchableElement = Nucleus.compose([
+  AbortableElement,
   Nucleus({
     tag: "noop-tag",
     events: {

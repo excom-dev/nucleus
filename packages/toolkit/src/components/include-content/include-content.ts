@@ -1,10 +1,10 @@
 import { bindParamsToString } from "@excom-dev/common";
-import { RenderContentBase } from "@excom-dev/element-base-render-content";
+import { RenderableElement } from "@excom-dev/renderable-element";
 import { Nucleus } from "@excom-dev/nucleus";
 import { requestIdleCb } from "@excom-dev/common";
 
 export const IncludeContent = Nucleus.compose([
-  RenderContentBase,
+  RenderableElement,
   Nucleus({
     tag: "include-content",
     props: {

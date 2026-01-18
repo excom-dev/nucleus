@@ -3,12 +3,12 @@ import {
   startRegistration,
 } from "@simplewebauthn/browser";
 import { bindParamsToString, deepMerge } from "@excom-dev/common";
-import { FetchElementBase } from "@excom-dev/element-base-fetch";
+import { FetchableElement } from "@excom-dev/fetchable-element";
 import { formToJson } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const WebAuthn = Nucleus.compose([
-  FetchElementBase,
+  FetchableElement,
   Nucleus({
     tag: "web-authn",
     props: {

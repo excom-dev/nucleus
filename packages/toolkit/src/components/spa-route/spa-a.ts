@@ -1,5 +1,5 @@
-import { ListenerElementBase } from "@excom-dev/element-base-listener";
-import { RouteElementBase } from "@excom-dev/element-base-route";
+import { ListenableElement } from "@excom-dev/listenable-element";
+import { RoutableElement } from "@excom-dev/routable-element";
 import { bindParamsToString } from "@excom-dev/common";
 import { router, Route } from "@excom-dev/common";
 
@@ -8,8 +8,8 @@ import { Nucleus } from "@excom-dev/nucleus";
 import { CommonLogger } from "@excom-dev/common";
 
 export const SpaA = Nucleus.compose([
-  ListenerElementBase,
-  RouteElementBase,
+  ListenableElement,
+  RoutableElement,
   Nucleus({
     tag: "spa-a",
     props: {

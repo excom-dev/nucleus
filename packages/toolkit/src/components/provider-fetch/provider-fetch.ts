@@ -1,11 +1,11 @@
 import { deepMerge } from "@excom-dev/common";
 import { bindParamsToString } from "@excom-dev/common";
 
-import { FetchElementBase } from "@excom-dev/element-base-fetch";
+import { FetchableElement } from "@excom-dev/fetchable-element";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const ProviderFetch = Nucleus.compose([
-  FetchElementBase,
+  FetchableElement,
   Nucleus({
     tag: "provider-fetch",
     props: {

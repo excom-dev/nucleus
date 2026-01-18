@@ -1,7 +1,7 @@
 import { Nucleus } from "@excom-dev/nucleus";
 import { debounce } from "throttle-debounce";
 
-export const ListenerElementBase = Nucleus({
+export const ListenableElement = Nucleus({
   tag: "noop-tag",
   props: {
     // options

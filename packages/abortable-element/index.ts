@@ -1,6 +1,6 @@
 import { Nucleus } from "@excom-dev/nucleus";
 
-export const AbortControllerBase = Nucleus({
+export const AbortableElement = Nucleus({
   tag: "noop-tag",
   props: {
     // private state

@@ -1,8 +1,8 @@
 {
-  "name": "@excom-dev/element-base-abort-controller",
+  "name": "@excom-dev/routable-element",
   "version": "0.0.1",
   "type": "module",
-  "description": "AbortController base for Nucleus elements.",
+  "description": "Route element base for Nucleus elements.",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -20,6 +20,7 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
+    "@excom-dev/common": "workspace:^0.3.0",
     "@excom-dev/nucleus": "workspace:^0.3.0"
   },
   "devDependencies": {

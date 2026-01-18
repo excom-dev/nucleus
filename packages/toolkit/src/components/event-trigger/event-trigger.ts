@@ -6,7 +6,7 @@ import {
   Converter,
   setAttr,
 } from "@excom-dev/common";
-import { ListenerElementBase } from "@excom-dev/element-base-listener";
+import { ListenableElement } from "@excom-dev/listenable-element";
 import { formToJson } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
@@ -22,7 +22,7 @@ const attrFormatters = {
 };
 
 export const EventTrigger = Nucleus.compose([
-  ListenerElementBase,
+  ListenableElement,
   Nucleus({
     tag: "event-trigger",
     props: {

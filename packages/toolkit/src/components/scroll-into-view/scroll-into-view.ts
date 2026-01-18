@@ -1,11 +1,11 @@
 import { selectOne } from "@excom-dev/common";
-import { ListenerElementBase } from "@excom-dev/element-base-listener";
+import { ListenableElement } from "@excom-dev/listenable-element";
 import { scrollElement } from "@excom-dev/common";
 import { isNumber } from "@excom-dev/common";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const ScrollIntoView = Nucleus.compose([
-  ListenerElementBase,
+  ListenableElement,
   Nucleus({
     tag: "scroll-into-view",
     props: {

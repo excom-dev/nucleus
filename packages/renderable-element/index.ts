@@ -4,11 +4,11 @@ import {
   replaceNonTemplateChildren,
   resolveTemplateContent,
 } from "@excom-dev/common";
-import { AbortControllerBase } from "@excom-dev/element-base-abort-controller";
+import { AbortableElement } from "@excom-dev/abortable-element";
 import { requestIdleCb } from "@excom-dev/common";
 
 /*
- * RenderContentBase is a Nucleus super class that handles rendering
+ * RenderableElement is a Nucleus super class that handles rendering
  * content based on a template reference and manages the state of loading,
  * error, and rendering children.
  *
@@ -34,8 +34,8 @@ interface RenderPromiseObject {
   reject: (reason?: any) => void;
 }
 
-export const RenderContentBase = Nucleus.compose([
-  AbortControllerBase,
+export const RenderableElement = Nucleus.compose([
+  AbortableElement,
   Nucleus({
     tag: "noop-tag",
     events: {
