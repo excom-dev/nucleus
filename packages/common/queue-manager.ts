@@ -1,4 +1,4 @@
-import { toArray } from "./index";
+import { toArray } from "./utils";
 
 type QueueName = string;
 type QueueStatus =
