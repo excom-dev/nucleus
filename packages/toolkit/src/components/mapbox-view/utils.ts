@@ -1,5 +1,8 @@
 import { isNumber } from "@excom-dev/common";
 import type { MapInstance } from "./types";
+import { MAPBOX } from "./import-mapbox";
+import type { TMapboxgl } from "./types";
+
 export const EASINGS = {
   // start slow and gradually increase speed
   ["ease-in-cubic"]: function (t) {
@@ -64,16 +67,17 @@ export const parseNumsFromTokens = (
   return undefined;
 };
 
+
 export const queueTask = (
   mapInstance?: MapInstance | null,
-  task?: (m: MapInstance) => any
+  task?: (m: MapInstance, mapboxgl: TMapboxgl) => any
 ) => {
   if (mapInstance) {
     if (mapInstance._loaded) {
-      task?.(mapInstance);
+      task?.(mapInstance, MAPBOX!);
     } else {
       mapInstance.on("load", () => {
-        task?.(mapInstance);
+        task?.(mapInstance, MAPBOX!);
       });
     }
   }

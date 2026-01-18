@@ -1,5 +1,4 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
-import mapboxgl, { MarkerOptions } from "mapbox-gl";
 import { selectOne } from "@excom-dev/common";
 import {
   deleteUndefined,
@@ -7,16 +6,17 @@ import {
   queueTask,
   parseNumsFromTokens,
 } from "./utils";
+import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./types";
+import type { MapboxView } from "./mapbox-view";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-
-type TMapboxgl = typeof mapboxgl;
+type TMapElement = typeof MapboxView.Element;
 export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
     mapElement:
-      HTMLElement as unknown as ConstructorType<HTMLMapboxViewElement>,
+      HTMLElement as unknown as ConstructorType<TMapElement>,
     mapInstance: Object,
     markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,
@@ -73,7 +73,7 @@ export const MapboxViewMarker = Nucleus({
     if (!element.mapElement) {
       const mapElement = selectOne(element.mapRef || "mapbox-view", {
         scope: element,
-      }) as HTMLMapboxViewElement;
+      }) as TMapElement;
       if (mapElement) {
         setTimeout(
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
@@ -85,12 +85,9 @@ export const MapboxViewMarker = Nucleus({
       }
     }
   },
-  setMapAndMarker: (
-    element,
-    mapInstance: HTMLMapboxViewElement["mapInstance"]
-  ) => ({
+  setMapAndMarker: (element, mapInstance: MapInstance, mb: TMapboxgl) => ({
     mapInstance,
-    markerInstance: new mapboxgl.Marker(markerOpts(element)),
+    markerInstance: new mb.Marker(markerOpts(element)),
   }),
   blurCallback: () => ({
     emit: ["mapbox-view-marker-blur"],
@@ -109,7 +106,7 @@ export const MapboxViewMarker = Nucleus({
 
 type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
-const markerOpts = (element: PartialProps): MarkerOptions => {
+const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
   return deleteUndefined({
     element: element.pinTag
       ? document.createElement(element.pinTag)

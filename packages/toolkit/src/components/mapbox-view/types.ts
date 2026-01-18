@@ -1,6 +1,7 @@
 import type mapboxgl from "mapbox-gl";
 
 export type TMapboxgl = typeof mapboxgl;
+export type TMapboxglMarkerOptions = mapboxgl.MarkerOptions;
 export type MapInstance = InstanceType<TMapboxgl["Map"]>;
 
 export interface LayerSource {

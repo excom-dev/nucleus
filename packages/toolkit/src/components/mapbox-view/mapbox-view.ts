@@ -1,7 +1,5 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import mapboxgl, { CameraOptions, AnimationOptions } from "mapbox-gl";
 import type { MapTouchEvent } from "mapbox-gl";
-import css from "mapbox-gl/dist/mapbox-gl.css?inline";
 import {
   deleteUndefined,
   EASINGS,
@@ -9,7 +7,8 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "@excom-dev/common";
-import type { MapInstance, LayersConfig } from "./types";
+import type { MapInstance, LayersConfig, TMapboxgl } from "./types";
+import { importMapbox, importMapboxCss } from "./import-mapbox";
 
 export const MapboxView = Nucleus({
   tag: "mapbox-view",
@@ -18,6 +17,7 @@ export const MapboxView = Nucleus({
     shadow: "open",
   },
   props: {
+    mapboxPromise: Promise as ConstructorType<Promise<TMapboxgl>>,
     containerElement: HTMLElement,
     mapInstance: Object as unknown as ConstructorType<MapInstance>,
     accessToken: String,
@@ -113,6 +113,7 @@ export const MapboxView = Nucleus({
 });
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
+type TMapElement = typeof MapboxView.Element;
 
 const centerCameraOpts = (
   el: PartialProps | HTMLMapboxViewElement
@@ -151,7 +152,7 @@ const activeCameraOpts = (
     bearing: el.activeBearing ?? undefined,
   });
 };
-const shouldAnimate = (el: PartialProps | HTMLMapboxViewElement): boolean => {
+const shouldAnimate = (el: PartialProps | TMapElement): boolean => {
   return !!(
     typeof el.camAnimation === "string" ||
     el.camAnimationDuration ||
@@ -175,7 +176,7 @@ const animateCameraOpts = (
     essential: el.camAnimationEssential || undefined,
   });
 };
-const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
+const checkMapMoved = (el: PartialProps | TMapElement): boolean => {
   if (!el.mapInstance) return false;
   const opts = centerCameraOpts(el);
   const camCoords = el.mapInstance?.getCenter();
@@ -204,7 +205,10 @@ const checkMapMoved = (el: PartialProps | HTMLMapboxViewElement): boolean => {
 
 MapboxView.onConnected((el) => {
   if (el.isMoving) return;
-  const style = createElement("style", { textContent: css });
+  const style = createElement("style", {});
+  importMapboxCss().then((css) => {
+    style.textContent = css;
+  });
   const div = createElement("div", {
     style: "height: 100%; width: 100%;",
     id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
@@ -243,25 +247,34 @@ MapboxView.onConnected((el) => {
         // Clear the container to ensure it's empty
         el.containerElement.innerHTML = "";
 
-        mapboxgl.accessToken = el.accessToken;
-        const mapInstance = new mapboxgl.Map({
-          container: el.containerElement,
-          style: el.mapStyle || undefined,
-          ...centerCameraOpts(el),
-        });
-        mapInstance.on("movestart", () => {
-          // eagerly presume map will move
-          el.calcIsMoved(true);
-        });
-        mapInstance.on("moveend", () => {
-          // final determination if map moved
-          el.calcIsMoved();
-        });
         return {
-          // TODO support dark mode
-          mapInstance,
+          mapboxPromise: importMapbox(),
         };
       }
+    }
+  })
+  .onPromiseResolved("mapboxPromise", (el, result) => {
+    const mapbox = result.mapboxPromise as unknown as TMapboxgl;
+    if (mapbox) {
+      mapbox.accessToken = el.accessToken;
+      const mapInstance = new mapbox.Map({
+        container: el.containerElement,
+        style: el.mapStyle || undefined,
+        ...centerCameraOpts(el),
+      });
+      mapInstance.on("movestart", () => {
+        // eagerly presume map will move
+        el.calcIsMoved(true);
+      });
+      mapInstance.on("moveend", () => {
+        // final determination if map moved
+        el.calcIsMoved();
+      });
+      return {
+        mapboxPromise: null,
+        // TODO support dark mode
+        mapInstance,
+      };
     }
   })
   .onPropChanged("mapStyle", ({ mapInstance, mapStyle }) => {
