@@ -29,15 +29,13 @@ export default defineConfig(({ mode }) => ({
       ],
     },
   },
-  plugins: [patchCssModules(), react()],
-  server: {
-    port: 3001, // must be a port other than 5173
-    host: true,
-    watch: {
-      usePolling: true,
-    },
-  },
   build: {
+    lib: {
+      entry: './src/index.ts',
+      name: 'Nucleus',
+      fileName: 'index',
+      formats: ['es', 'cjs'],
+    },
     sourcemap: true,
     emptyOutDir: false,
     outDir: "./dist",

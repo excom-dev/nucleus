@@ -1,6 +1,6 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
 import { router, RouteData } from "@excom-dev/common/router";
-import { RouteElementBase } from "@excom-dev/common/element-bases/route-element-base";
+import { RouteElementBase } from "../../common/element-bases/route-element-base";
 
 const clamp = (value, min, max) => {
   return Math.min(Math.max(Math.round(value), min), max);

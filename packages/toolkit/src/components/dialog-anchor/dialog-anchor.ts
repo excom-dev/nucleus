@@ -1,4 +1,4 @@
-import { ListenerElementBase } from "@excom-dev/common/element-bases/listener-element-base";
+import { ListenerElementBase } from "../../common/element-bases/listener-element-base";
 import { selectOne } from "@excom-dev/common/dom";
 import { Nucleus } from "@excom-dev/nucleus";
 

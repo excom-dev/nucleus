@@ -1,5 +1,5 @@
 import { bindParamsToString } from "@excom-dev/common";
-import { RenderContentBase } from "@excom-dev/common/element-bases/render-content-base";
+import { RenderContentBase } from "../../common/element-bases/render-content-base";
 import { Nucleus } from "@excom-dev/nucleus";
 import { requestIdleCb } from "@excom-dev/common/utils";
 
