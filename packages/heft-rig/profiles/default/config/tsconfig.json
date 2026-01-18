@@ -8,10 +8,20 @@
     "declarationMap": true,
     "sourceMap": true,
     "outDir": "dist",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strictNullChecks": true,
     "noCheck": true,
     "skipLibCheck": true,
+    /* TODO, RESET THIS */
     "strict": false,
-    "noEmitOnError": false
+    /* TODO, RESET THIS */
+    "noEmitOnError": false,
   }
 }
-
