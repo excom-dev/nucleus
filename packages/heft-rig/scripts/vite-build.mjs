@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build } from "vite";
@@ -14,10 +14,33 @@ const configFile = path.resolve(
   "profiles/default/config/vite.config.ts"
 );
 
-await build({
-  configFile,
-  root: packageRoot,
-});
+const entries = [];
+for (const file of readdirSync(packageRoot, { withFileTypes: true })) {
+  if (!file.isFile()) continue;
+  if (file.name.endsWith(".d.ts")) continue;
+  if (file.name.endsWith(".test.ts") || file.name.endsWith(".spec.ts"))
+    continue;
+  if (file.name.endsWith(".test.css") || file.name.endsWith(".spec.css"))
+    continue;
+  if (file.name.endsWith("test-utils.ts")) continue;
+  if (!file.name.endsWith(".ts") && !file.name.endsWith(".css")) continue;
+  const name = file.name.replace(/\.(ts|css)$/, "");
+  const type = file.name.endsWith(".css") ? "css" : "ts";
+  entries.push({ name, type, path: path.resolve(packageRoot, file.name) });
+}
+
+let isFirst = true;
+for (const entry of entries) {
+  process.env.RIG_ENTRY = entry.path;
+  process.env.RIG_ENTRY_NAME = entry.name;
+  process.env.RIG_ENTRY_TYPE = entry.type;
+  process.env.RIG_EMPTY_OUT_DIR = isFirst ? "true" : "false";
+  await build({
+    configFile,
+    root: packageRoot,
+  });
+  isFirst = false;
+}
 
 const tsconfigPath = path.resolve(packageRoot, "tsconfig.json");
 if (existsSync(tsconfigPath)) {

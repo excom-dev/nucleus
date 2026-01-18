@@ -5,17 +5,6 @@ import { defineConfig } from "vite";
 import { patchCssModules } from "vite-css-modules";
 
 export default defineConfig(({ mode }) => {
-  const jsEntry = resolve(process.cwd(), "index.ts");
-  const cssEntry = resolve(process.cwd(), "index.css");
-  const hasJsEntry = existsSync(jsEntry);
-  const hasCssEntry = existsSync(cssEntry);
-  const entry =
-    hasJsEntry && hasCssEntry
-      ? { index: jsEntry, styles: cssEntry }
-      : hasCssEntry
-        ? cssEntry
-        : jsEntry;
-
   const pkgPath = resolve(process.cwd(), "package.json");
   const external: string[] = [];
   if (existsSync(pkgPath)) {
@@ -25,6 +14,13 @@ export default defineConfig(({ mode }) => {
       ...Object.keys(pkg.peerDependencies || {})
     );
   }
+
+  const entryPath = process.env.RIG_ENTRY;
+  const entryName = process.env.RIG_ENTRY_NAME || "index";
+  const entryType = process.env.RIG_ENTRY_TYPE || "ts";
+  const isCssEntry = entryType === "css";
+  const input = entryPath && isCssEntry ? entryPath : undefined;
+  const emptyOutDir = process.env.RIG_EMPTY_OUT_DIR === "true";
 
   return {
     test: {
@@ -62,25 +58,30 @@ export default defineConfig(({ mode }) => {
     build: {
       cssCodeSplit: true,
       sourcemap: true,
-      emptyOutDir: true,
+      emptyOutDir,
       outDir: "./dist",
       minify: mode === "production",
-      lib: hasJsEntry
-        ? {
-            entry,
-            formats: ["es"],
-            fileName: "index",
-          }
-        : undefined,
+      lib:
+        entryPath && !isCssEntry
+          ? {
+              entry: entryPath,
+              formats: ["es"],
+              fileName: entryName,
+            }
+          : undefined,
       rollupOptions: {
+        input,
         external,
+        preserveEntrySignatures: "exports-only",
         output: {
-        assetFileNames: (assetInfo) =>
-          assetInfo.name?.endsWith(".css")
-            ? "index.css"
-            : "[name][extname]",
-        entryFileNames: "[name].js",
-        chunkFileNames: "[name].js",
+          format: "es",
+          assetFileNames: (assetInfo) =>
+            assetInfo.name?.endsWith(".css")
+              ? `${entryName}.css`
+              : "[name][extname]",
+          entryFileNames: "[name].js",
+          chunkFileNames: "[name].js",
+          manualChunks: () => null,
         },
       },
       chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB
