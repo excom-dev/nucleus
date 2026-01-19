@@ -1,6 +1,6 @@
 import hashObject from "object-hash";
 import { CommonLogger } from "./logger";
-import { requestIdleCb } from "./utils";
+import { requestIdleCb } from "./idle-cb";
 
 export interface State {
   id: string;

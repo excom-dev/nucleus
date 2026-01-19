@@ -10,4 +10,5 @@ export * from "./scroll";
 export * from "./form";
 export * from "./close-watcher-polyfill";
 export * from "./dev";
+export * from "./idle-cb";
 export default {}
