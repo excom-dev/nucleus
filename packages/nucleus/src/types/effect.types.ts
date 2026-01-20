@@ -15,9 +15,12 @@ type _CommonElementOtherSignatures = {
     | Parameters<TCommonElementOther[Key]>
     | IgnoredEffectorResult;
 };
-interface CommonElementOtherSignatures extends _CommonElementOtherSignatures {}
 
-interface MetaProps {
+// This type MUST be exported to allow the compiler to allow proper d.ts compilation by other packages
+export interface CommonElementOtherSignatures extends _CommonElementOtherSignatures {}
+
+// This type MUST be exported to allow the compiler to allow proper d.ts compilation by other packages
+export interface MetaProps {
   returns?: unknown;
 }
 

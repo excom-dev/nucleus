@@ -80,7 +80,6 @@ export const Nucleus: NucleusFactory & NucleusStatics = <
 Nucleus.DOM = DOM;
 Nucleus.compose = compose;
 
-
 if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
   window.Nucleus = Nucleus;
