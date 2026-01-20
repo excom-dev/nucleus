@@ -1,5 +1,4 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import type { MapTouchEvent } from "mapbox-gl";
 import {
   deleteUndefined,
   EASINGS,
@@ -7,7 +6,7 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "@excom-dev/uikit-utils";
-import type { MapInstance, LayersConfig, TMapboxgl } from "./types";
+import type { MapInstance, LayersConfig, TMapboxgl, MapTouchEvent } from "./types";
 import { importMapbox, importMapboxCss } from "./import-mapbox";
 
 type MapboxViewComponent = ReturnType<typeof Nucleus>;

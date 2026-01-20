@@ -1,4 +1,3 @@
-import type mapboxgl from "mapbox-gl";
 import { TMapboxgl } from "./types";
 
 export let MAPBOX: TMapboxgl | undefined = undefined;

@@ -1,7 +1,9 @@
 import type mapboxgl from "mapbox-gl";
+import type { MapTouchEvent } from "mapbox-gl";
 
 export type TMapboxgl = typeof mapboxgl;
 export type TMapboxglMarkerOptions = mapboxgl.MarkerOptions;
+export type TMapTouchEvent = MapTouchEvent;
 export type MapInstance = InstanceType<TMapboxgl["Map"]>;
 
 export interface LayerSource {

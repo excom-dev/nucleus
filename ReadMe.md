@@ -9,3 +9,11 @@ Click [here](https://github.com/excom-dev/monorepo/pkgs/npm/nucleus) to get to t
 Rush-related files are hidden in editor settings.
     "**/.rush": true,
     "**/rush_logs": true
+
+
+To run specific packages:
+`node common/scripts/install-run-rush.js build --to @excom-dev/nucleus`
+Without rebuilding deps
+`node common/scripts/install-run-rush.js build --only @excom-dev/nucleus`
+
+run `rebuild` to force
