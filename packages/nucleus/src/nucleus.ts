@@ -45,13 +45,6 @@ type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
 type RenderRootForConfig<Conf extends OptsConfig> =
   PickRenderRootTag<Conf> extends HTMLElement ? PickRenderRootTag<Conf> : never;
 
-type PropsWithRenderRoot<
-  CustomTypes,
-  Conf extends OptsConfig
-> = PropsFromConfig<CustomTypes, Conf> & {
-  renderRoot: RenderRootForConfig<Conf>;
-};
-
 type NucleusFactory = <
   _CustomTypes,
   _OptsConfig extends OptsConfig = OptsConfig
@@ -70,7 +63,7 @@ type NucleusStatics = {
 };
 
 // @ts-expect-error forced to lie about the return type
-const Nucleus: NucleusFactory & NucleusStatics = <
+export const Nucleus: NucleusFactory & NucleusStatics = <
   _CustomTypes,
   _OptsConfig extends OptsConfig = OptsConfig
 >(
@@ -86,6 +79,7 @@ const Nucleus: NucleusFactory & NucleusStatics = <
 
 Nucleus.DOM = DOM;
 Nucleus.compose = compose;
+
 
 if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
