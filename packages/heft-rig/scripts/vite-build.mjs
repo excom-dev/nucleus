@@ -43,8 +43,8 @@ for (const entry of entries) {
 }
 
 const tsconfigPath = path.resolve(packageRoot, "tsconfig.json");
-const binSuffix = process.platform === "win32" ? ".cmd" : "";
-const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
+  const binSuffix = process.platform === "win32" ? ".cmd" : "";
+  const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
 const outDir = path.resolve(packageRoot, "dist");
 
 const tempTsconfigPath = path.resolve(
