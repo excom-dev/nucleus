@@ -7,11 +7,12 @@ import {
   parseNumsFromTokens,
 } from "./utils";
 import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./types";
-import type { MapboxView } from "./mapbox-view";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-type TMapElement = typeof MapboxView.Element;
-export const MapboxViewMarker = Nucleus({
+type TMapElement = HTMLElement;
+type MapboxViewMarkerComponent = ReturnType<typeof Nucleus>;
+
+export const MapboxViewMarker: MapboxViewMarkerComponent = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,

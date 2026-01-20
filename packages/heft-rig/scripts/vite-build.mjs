@@ -43,21 +43,79 @@ for (const entry of entries) {
 }
 
 const tsconfigPath = path.resolve(packageRoot, "tsconfig.json");
-if (existsSync(tsconfigPath)) {
-  const binSuffix = process.platform === "win32" ? ".cmd" : "";
-  const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
+const binSuffix = process.platform === "win32" ? ".cmd" : "";
+const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
+const outDir = path.resolve(packageRoot, "dist");
 
+const tempTsconfigPath = path.resolve(
+  packageRoot,
+  ".heft-rig-tsconfig.json"
+);
+const hasTsconfig = existsSync(tsconfigPath);
+if (!hasTsconfig) {
+  const tempConfig = {
+    compilerOptions: {
+      declaration: true,
+      declarationMap: true,
+      emitDeclarationOnly: true,
+      noEmitOnError: false,
+      noCheck: true,
+      outDir: "./dist",
+      rootDir: ".",
+      module: "ESNext",
+      target: "ES2021",
+      moduleResolution: "Bundler",
+      jsx: "preserve",
+      lib: ["ES2021", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
+      skipLibCheck: true,
+    },
+    include: ["**/*.ts", "**/*.tsx"],
+    exclude: [
+      "dist",
+      "node_modules",
+      "**/*.test.ts",
+      "**/*.spec.ts",
+      "**/*.test.tsx",
+      "**/*.spec.tsx",
+      "**/*.test.css",
+      "**/*.spec.css",
+      "**/test-utils.ts",
+    ],
+  };
   execFileSync(
-    tscPath,
+    process.execPath,
     [
-      "-p",
-      tsconfigPath,
-      "--declaration",
-      "--emitDeclarationOnly",
-      "--outDir",
-      path.resolve(packageRoot, "dist"),
+      "-e",
+      `require('node:fs').writeFileSync(${JSON.stringify(
+        tempTsconfigPath
+      )}, JSON.stringify(${JSON.stringify(tempConfig)}, null, 2));`,
     ],
     { stdio: "inherit" }
   );
+}
+
+try {
+  execFileSync(
+    tscPath,
+    ["-p", hasTsconfig ? tsconfigPath : tempTsconfigPath, "--outDir", outDir],
+    { stdio: "inherit" }
+  );
+} finally {
+  if (!hasTsconfig) {
+    try {
+      execFileSync(
+        process.execPath,
+        [
+          "-e",
+          `require('node:fs').unlinkSync(${JSON.stringify(
+            tempTsconfigPath
+          )});`,
+        ],
+        { stdio: "inherit" }
+      );
+    } catch {
+      // ignore cleanup failures
+    }
+  }
 }
 

@@ -22,44 +22,83 @@ import type {
 } from "./types";
 import { compose } from "./utils/element";
 
-export const Nucleus = <
+type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
+  {
+    [Name in keyof Conf["props"]]: Conf["props"][Name] extends OptsPropConfig
+      ? Conf["props"][Name]["type"] extends Constructor
+        ? Conf["props"][Name]["defaultValue"] extends Function
+          ? MapPropType<
+              Conf["props"][Name]["type"],
+              Conf["props"][Name]["defaultValue"]
+            >
+          : MapPropType<Conf["props"][Name]["type"]>
+        : never
+      : Conf["props"][Name] extends Constructor
+      ? MapPropType<Conf["props"][Name]>
+      : never;
+  },
+  keyof CustomTypes
+> &
+  DefaultProps &
+  CustomTypes;
+
+type RenderRootForConfig<Conf extends OptsConfig> =
+  PickRenderRootTag<Conf> extends HTMLElement ? PickRenderRootTag<Conf> : never;
+
+type PropsWithRenderRoot<
+  CustomTypes,
+  Conf extends OptsConfig
+> = PropsFromConfig<CustomTypes, Conf> & {
+  renderRoot: RenderRootForConfig<Conf>;
+};
+
+type NucleusFactory = <
+  _CustomTypes,
+  _OptsConfig extends OptsConfig = OptsConfig
+>(
+  optsConfig: _OptsConfig
+) => ReturnType<
+  typeof buildProps<
+    _CustomTypes extends {} ? _CustomTypes : {},
+    typeof optsConfig
+  >
+>;
+
+type NucleusStatics = {
+  DOM: typeof DOM;
+  compose: typeof compose;
+};
+
+// @ts-expect-error forced to lie about the return type
+const Nucleus: NucleusFactory & NucleusStatics = <
   _CustomTypes,
   _OptsConfig extends OptsConfig = OptsConfig
 >(
   optsConfig: _OptsConfig
 ) => {
-  type CustomTypes = _CustomTypes extends {} ? _CustomTypes : {};
-  // OptsConfig
-  type Conf = typeof optsConfig;
-  // Props
-  type P = Conf["props"];
-  type Props = Omit<
-    {
-      [Name in keyof P]: P[Name] extends OptsPropConfig
-        ? P[Name]["type"] extends Constructor
-          ? P[Name]["defaultValue"] extends Function
-            ? MapPropType<P[Name]["type"], P[Name]["defaultValue"]>
-            : MapPropType<P[Name]["type"]>
-          : never
-        : P[Name] extends Constructor
-        ? MapPropType<P[Name]>
-        : never;
-    },
-    keyof CustomTypes
-  > &
-    DefaultProps &
-    CustomTypes;
-  // Elements
-
   // Nucleus init
   class NucleusElement extends NElement {}
   class NucleusInternal extends NInternal {}
   NucleusInternal.setup(optsConfig, NucleusElement);
 
-  type RenderRootElement = PickRenderRootTag<Conf>;
-  type RenderRoot = RenderRootElement extends HTMLElement
-    ? RenderRootElement
-    : never;
+  return NucleusInternal;
+};
+
+Nucleus.DOM = DOM;
+Nucleus.compose = compose;
+
+if (import.meta.env.DEV) {
+  // @ts-ignore TODO remove eventually
+  window.Nucleus = Nucleus;
+}
+
+function buildProps<_CustomTypes, Conf extends OptsConfig = OptsConfig>() {
+  // Props
+  type CustomTypes = _CustomTypes extends {} ? _CustomTypes : {};
+  // OptsConfig
+  type Props = PropsFromConfig<CustomTypes, Conf>;
+  type RenderRootElement = RenderRootForConfig<Conf>;
+  type RenderRoot = RenderRootElement;
   type NLifecycleReturn = ReturnType<
     typeof returnType<
       CustomTypes,
@@ -69,16 +108,7 @@ export const Nucleus = <
       Conf
     >
   >;
-
-  return NucleusInternal as unknown as NLifecycleReturn;
-};
-
-Nucleus.DOM = DOM;
-Nucleus.compose = compose;
-
-if (import.meta.env.DEV) {
-  // @ts-ignore TODO remove eventually
-  window.Nucleus = Nucleus;
+  return null as unknown as NLifecycleReturn;
 }
 
 function returnType<CustomTypes, Props, Conf>() {

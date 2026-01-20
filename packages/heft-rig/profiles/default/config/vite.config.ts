@@ -66,7 +66,8 @@ export default defineConfig(({ mode }) => {
       sourcemap: true,
       emptyOutDir,
       outDir: "./dist",
-      minify: mode === "production",
+      // Always minify JS output for build artifacts.
+      minify: isCssEntry ? false : "esbuild",
       lib:
         entryPath && !isCssEntry
           ? {

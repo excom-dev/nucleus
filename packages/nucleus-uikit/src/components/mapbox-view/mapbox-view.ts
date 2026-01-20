@@ -10,7 +10,9 @@ import { createElement } from "@excom-dev/uikit-utils";
 import type { MapInstance, LayersConfig, TMapboxgl } from "./types";
 import { importMapbox, importMapboxCss } from "./import-mapbox";
 
-export const MapboxView = Nucleus({
+type MapboxViewComponent = ReturnType<typeof Nucleus>;
+
+export const MapboxView: MapboxViewComponent = Nucleus({
   tag: "mapbox-view",
   renderRoot: {
     tag: "div",
