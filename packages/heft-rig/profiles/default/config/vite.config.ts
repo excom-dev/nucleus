@@ -3,12 +3,15 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { patchCssModules } from "vite-css-modules";
+import postcssMixins from "postcss-mixins";
 
 export default defineConfig(({ mode }) => {
   const pkgPath = resolve(process.cwd(), "package.json");
   const external: string[] = [];
+  let isMonolithicBundle = false;
   if (existsSync(pkgPath)) {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
+    isMonolithicBundle = pkg?.name === "@excom-dev/nucleus-uikit";
     external.push(
       ...Object.keys(pkg.dependencies || {}),
       ...Object.keys(pkg.peerDependencies || {})
@@ -21,6 +24,8 @@ export default defineConfig(({ mode }) => {
   const isCssEntry = entryType === "css";
   const input = entryPath && isCssEntry ? entryPath : undefined;
   const emptyOutDir = process.env.RIG_EMPTY_OUT_DIR === "true";
+  const shouldInlineDeps = isMonolithicBundle && !isCssEntry;
+  const shouldDisableCssSplit = shouldInlineDeps;
 
   return {
     test: {
@@ -35,6 +40,7 @@ export default defineConfig(({ mode }) => {
     css: {
       postcss: {
         plugins: [
+          postcssMixins,
           postcssPresetEnv({
             stage: 3,
             features: {
@@ -56,7 +62,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: {
-      cssCodeSplit: true,
+      cssCodeSplit: !shouldDisableCssSplit,
       sourcemap: true,
       emptyOutDir,
       outDir: "./dist",
@@ -71,17 +77,18 @@ export default defineConfig(({ mode }) => {
           : undefined,
       rollupOptions: {
         input,
-        external,
+        external: shouldInlineDeps ? [] : external,
         preserveEntrySignatures: "exports-only",
         output: {
           format: "es",
+          inlineDynamicImports: shouldInlineDeps,
           assetFileNames: (assetInfo) =>
             assetInfo.name?.endsWith(".css")
               ? `${entryName}.css`
               : "[name][extname]",
           entryFileNames: "[name].js",
           chunkFileNames: "[name].js",
-          manualChunks: () => null,
+          manualChunks: shouldInlineDeps ? undefined : () => null,
         },
       },
       chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB

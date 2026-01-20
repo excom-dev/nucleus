@@ -1,7 +1,7 @@
 import { execWhenReady, isPojo, tc, toArray, wait } from "@excom-dev/uikit-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { importDevtools } from "@excom-dev/uikit-devtools";
-import CommonElement from "../uikit-utils-element";
+import CommonElement from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
 import type NucleusElement from "../nucleus-element";
