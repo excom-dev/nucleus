@@ -15,7 +15,9 @@
   },
   "dependencies": {
     "object-hash": "^3.0.0",
-    "@excom-dev/common": "workspace:^0.3.0"
+    "@excom-dev/uikit-utils": "workspace:^0.3.0",
+    "@excom-dev/uikit-devtools": "workspace:^0.0.1",
+    "@excom-dev/uikit-logger": "workspace:^0.0.1"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"

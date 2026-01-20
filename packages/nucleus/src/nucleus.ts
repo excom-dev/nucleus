@@ -1,4 +1,4 @@
-import * as DOM from "@excom-dev/common";
+import * as DOM from "@excom-dev/uikit-utils";
 import {
   default as NElement,
   default as NucleusElement,

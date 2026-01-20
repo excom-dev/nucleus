@@ -1,0 +1,55 @@
+{
+  "name": "@excom-dev/nucleus-uikit",
+  "version": "0.3.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "description": "Toolkit",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./index.css": {
+      "import": "./dist/index.css",
+      "default": "./dist/index.css"
+    }
+  },
+  "scripts": {
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^13.1.2",
+    "@excom-dev/uikit-shims": "workspace:^0.0.1",
+    "@excom-dev/fetchable-element": "workspace:^0.0.1",
+    "@excom-dev/listenable-element": "workspace:^0.0.1",
+    "@excom-dev/renderable-element": "workspace:^0.0.1",
+    "@excom-dev/routable-element": "workspace:^0.0.1",
+    "@excom-dev/uikit-logger": "workspace:^0.0.1",
+    "@excom-dev/uikit-router": "workspace:^0.0.1",
+    "@excom-dev/uikit-scroller": "workspace:^0.0.1",
+    "input-format": "^0.3.10",
+    "mapbox-gl": "^3.9.2",
+    "pathval": "^2.0.0",
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "@excom-dev/quark": "workspace:^0.3.0",
+    "@excom-dev/uikit-utils": "workspace:^0.3.0"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  }
+}

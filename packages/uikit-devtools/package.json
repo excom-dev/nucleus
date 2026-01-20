@@ -1,0 +1,29 @@
+{
+  "name": "@excom-dev/uikit-devtools",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "UIKit devtools helpers.",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/uikit-logger": "workspace:^0.0.1"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  }
+}
+

@@ -52,7 +52,7 @@ jobs:
 
       - name: Run tests with coverage for common
         run: npm run coverage
-        working-directory: ./packages/common
+        working-directory: ./packages/uikit-utils
 
       - name: Coverage PR Comment for nucleus
         uses: davelosert/vitest-coverage-report-action@v2
@@ -68,6 +68,6 @@ jobs:
         if: github.event_name == 'pull_request'
         with:
           vite-config-path: ./vite.config.ts
-          working-directory: ./packages/common
+          working-directory: ./packages/uikit-utils
           json-summary-path: ./coverage/coverage-summary.json
           json-final-path: ./coverage/coverage-final.json

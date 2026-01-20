@@ -1,7 +1,7 @@
-import { Converter, createElement } from "@excom-dev/common";
-import { importDev } from "@excom-dev/common";
-import { BatchHandlers, BatchManager } from "@excom-dev/common";
-import { QueueManager } from "@excom-dev/common";
+import { Converter, createElement } from "@excom-dev/uikit-utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
+import { QueueManager } from "@excom-dev/uikit-utils";
 import CommonElement from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
 import {
@@ -26,7 +26,7 @@ import {
 } from "./utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDev();
+const devUtils = importDevtools();
 // END DEV UTILS
 
 export default class NucleusInternal {
@@ -188,7 +188,7 @@ export default class NucleusInternal {
     NucleusElement: typeof NucleusElementType
   ) {
     this.builtConfig = createBuiltConfig(optsConfig);
-    importDev((m) => {
+    importDevtools((m) => {
       m.warnNonDashedAttrs(this);
       m.warnDataAndAriaAttrs(this);
     });

@@ -3,8 +3,8 @@ import {
   Converter,
   toArray,
   unique,
-} from "@excom-dev/common";
-import { importDev } from "@excom-dev/common";
+} from "@excom-dev/uikit-utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
 import { NucleusError } from "./nucleus-error";
 import type {
   default as NucleusInternal,
@@ -14,7 +14,7 @@ import { AnyFunction, EffectorOptions } from "./types";
 import { isChildEffect } from "./utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDev();
+const devUtils = importDevtools();
 
 interface TLifecycleConfig {
   key: string;

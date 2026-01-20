@@ -4,7 +4,7 @@ import {
   isPojo,
   isPrimitive,
   resolveTemplateContent,
-} from "@excom-dev/common";
+} from "@excom-dev/uikit-utils";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import type Rule from "./rule";
 import type { ExpressionResult, QuarkOptions } from "./types";

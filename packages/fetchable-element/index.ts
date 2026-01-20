@@ -1,4 +1,4 @@
-import { CommonLogger } from "@excom-dev/common";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
@@ -87,7 +87,7 @@ export const FetchableElement = Nucleus.compose([
       { emit: ["success", { detail: data }] },
     ],
     setErrorState: ({ localName }, data: any) => {
-      CommonLogger.error(`Element error: ${localName} - `, data);
+      UIKitLogger.error(`Element error: ${localName} - `, data);
       return [
         {
           fetchPromise: null,
@@ -156,10 +156,10 @@ async function doFetch(
         message: error.message,
         stack: error.stack,
       };
-      CommonLogger.error("Element error: ", error);
+      UIKitLogger.error("Element error: ", error);
       throw errorData;
     } else {
-      CommonLogger.debug("Fetch request was aborted");
+      UIKitLogger.debug("Fetch request was aborted");
     }
   }
 }

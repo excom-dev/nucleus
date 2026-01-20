@@ -1,11 +1,11 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
 import {
-  CommonLogger,
   replaceNonTemplateChildren,
   resolveTemplateContent,
-} from "@excom-dev/common";
+} from "@excom-dev/uikit-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { AbortableElement } from "@excom-dev/abortable-element";
-import { requestIdleCb } from "@excom-dev/common";
+import { requestIdleCb } from "@excom-dev/uikit-shims";
 
 /*
  * RenderableElement is a Nucleus super class that handles rendering
@@ -206,7 +206,7 @@ export const RenderableElement = Nucleus.compose([
   ])
   .onPromiseRejected("templatePromise", (_, result) => {
     if (result.templatePromise?.name !== "AbortError") {
-      CommonLogger.error("error: ", result);
+      UIKitLogger.error("error: ", result);
       return {
         templatePromise: null,
         isLoading: false,
@@ -215,7 +215,7 @@ export const RenderableElement = Nucleus.compose([
         emit: ["error"],
       };
     } else {
-      CommonLogger.debug("templatePromise was aborted");
+      UIKitLogger.debug("templatePromise was aborted");
     }
   })
   .onPromiseCancelled("templatePromise", () => [
@@ -278,6 +278,6 @@ export const RenderableElement = Nucleus.compose([
     detail();
   })
   .onError((element, error) => {
-    CommonLogger.error(element, error);
+    UIKitLogger.error(element, error);
   });
 

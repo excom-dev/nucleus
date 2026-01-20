@@ -13,16 +13,36 @@
       "projectFolder": "packages/nucleus"
     },
     {
-      "packageName": "@excom-dev/toolkit",
-      "projectFolder": "packages/toolkit"
+      "packageName": "@excom-dev/nucleus-uikit",
+      "projectFolder": "packages/nucleus-uikit"
     },
     {
       "packageName": "@excom-dev/quark",
       "projectFolder": "packages/quark"
     },
     {
-      "packageName": "@excom-dev/common",
-      "projectFolder": "packages/common"
+      "packageName": "@excom-dev/uikit-utils",
+      "projectFolder": "packages/uikit-utils"
+    },
+    {
+      "packageName": "@excom-dev/uikit-router",
+      "projectFolder": "packages/uikit-router"
+    },
+    {
+      "packageName": "@excom-dev/uikit-logger",
+      "projectFolder": "packages/uikit-logger"
+    },
+    {
+      "packageName": "@excom-dev/uikit-devtools",
+      "projectFolder": "packages/uikit-devtools"
+    },
+    {
+      "packageName": "@excom-dev/uikit-scroller",
+      "projectFolder": "packages/uikit-scroller"
+    },
+    {
+      "packageName": "@excom-dev/uikit-shims",
+      "projectFolder": "packages/uikit-shims"
     },
     {
       "packageName": "@excom-dev/heft-rig",

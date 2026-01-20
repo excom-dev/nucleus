@@ -4,10 +4,10 @@ import {
   isNullish,
   isPojo,
   isPrimitiveConstructor,
-} from "@excom-dev/common";
-import { importDev } from "@excom-dev/common";
-import { getAttr, setAttr } from "@excom-dev/common";
-import { deepClone, unique } from "@excom-dev/common";
+} from "@excom-dev/uikit-utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import { getAttr, setAttr } from "@excom-dev/uikit-utils";
+import { deepClone, unique } from "@excom-dev/uikit-utils";
 import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
@@ -127,7 +127,7 @@ export const createPropConfig = (
   if (!isDefault && PROTECTED_ATTR_NAMES.some((n) => n.test(result.attr))) {
     throw new NucleusError(`Cannot use protected attr: "${result.attr}"`);
   }
-  importDev((m) => m.warnConflictingProp(name));
+  importDevtools((m) => m.warnConflictingProp(name));
   return result;
 };
 

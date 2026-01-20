@@ -3,8 +3,8 @@ import {
   objToAttrs,
   Queue,
   replaceNonTemplateChildren,
-} from "@excom-dev/common";
-import { importDev } from "@excom-dev/common";
+} from "@excom-dev/uikit-utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
 import { extractVarNames } from "./lexer";
 import { schedulePaint } from "./paint";
 import { getQuarkInternal } from "./quark-internal";
@@ -270,7 +270,7 @@ export const FIELD_RESOLVERS = {
 };
 
 function heatmapDebug({ element, hash, key, value, options }: ContextField) {
-  importDev((m) => {
+  importDevtools((m) => {
     if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
       if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
         m.incrementNumberOfPaints(element);

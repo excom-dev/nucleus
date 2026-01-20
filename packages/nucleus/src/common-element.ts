@@ -1,4 +1,4 @@
-import { CommonLogger } from "@excom-dev/common";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 import type NucleusElement from "./nucleus-element";
 import type TNucleusInternal from "./nucleus-internal";
 import type {
@@ -318,7 +318,7 @@ const CommonElement = {
       ...eventInit,
     });
     if (!element.isConnected) {
-      CommonLogger.warn(
+      UIKitLogger.warn(
         `CommonElement.emit: Element is not connected: "${
           element.localName
         }". Dispatched ${

@@ -1,5 +1,5 @@
 export type * from "./types";
-import { tc } from "@excom-dev/common";
+import { tc } from "@excom-dev/uikit-utils";
 import {
   buildSelectorLine,
   parseCssSelector,

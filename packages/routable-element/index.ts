@@ -1,4 +1,4 @@
-import { router, Route } from "@excom-dev/common";
+import { uikitRouter, UIKitRoute } from "@excom-dev/uikit-router";
 import { Nucleus } from "@excom-dev/nucleus";
 
 export const RoutableElement = Nucleus({
@@ -7,7 +7,7 @@ export const RoutableElement = Nucleus({
     routeHref: String,
     matchNested: Boolean,
     // private state
-    routeInstance: Route,
+    routeInstance: UIKitRoute,
   },
 })
   .defineMethods({
@@ -21,7 +21,9 @@ export const RoutableElement = Nucleus({
       return (
         wasMounted &&
         routeHref && {
-          routeInstance: new Route(routeHref, routeChanged, { matchNested }),
+          routeInstance: new UIKitRoute(routeHref, routeChanged, {
+            matchNested,
+          }),
         }
       );
     }
@@ -42,17 +44,19 @@ export const RoutableElement = Nucleus({
         routeInstance = null;
       }
       if (routeHref) {
-        routeInstance = new Route(routeHref, routeChanged, { matchNested });
+        routeInstance = new UIKitRoute(routeHref, routeChanged, {
+          matchNested,
+        });
       }
       return { routeInstance };
     }
   )
   .onPropChanged("routeInstance", ({ routeInstance }, previous) => {
     if (previous?.routeInstance) {
-      router.off(previous.routeInstance);
+      uikitRouter.off(previous.routeInstance);
     }
     if (routeInstance) {
-      router.on(routeInstance);
+      uikitRouter.on(routeInstance);
     }
   });
 

@@ -1,4 +1,5 @@
-import { isNumber, LogManager } from "@excom-dev/common";
+import { isNumber } from "@excom-dev/uikit-utils";
+import { UIKitLogManager } from "@excom-dev/uikit-logger";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
@@ -40,7 +41,7 @@ interface QuarkLog {
   options?: Record<string, unknown>;
   [key: string]: unknown;
 }
-export const QuarkLogger = new LogManager({
+export const QuarkLogger = new UIKitLogManager({
   namespace: "Quark",
   formatArgs: ([
     name,

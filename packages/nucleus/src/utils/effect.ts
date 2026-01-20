@@ -1,13 +1,7 @@
-import {
-  CommonLogger,
-  execWhenReady,
-  isPojo,
-  tc,
-  toArray,
-  wait,
-} from "@excom-dev/common";
-import { importDev } from "@excom-dev/common";
-import CommonElement from "../common-element";
+import { execWhenReady, isPojo, tc, toArray, wait } from "@excom-dev/uikit-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import CommonElement from "../uikit-utils-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
 import type NucleusElement from "../nucleus-element";
@@ -16,7 +10,7 @@ import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
 import type { IgnoredEffectorResult } from "../constants";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDev();
+const devUtils = importDevtools();
 // END DEV UTILS
 
 export function effector<
@@ -37,7 +31,7 @@ export function effector<
 ) {
   // @ts-ignore
   if (functionToWrap?._effectorSrc) {
-    CommonLogger.warn(
+    UIKitLogger.warn(
       `Function \`${functionToWrap.name}\` is already an effector.`
     );
     return functionToWrap as unknown as typeof wrapper;

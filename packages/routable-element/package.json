@@ -20,8 +20,8 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@excom-dev/common": "workspace:^0.3.0",
-    "@excom-dev/nucleus": "workspace:^0.3.0"
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "@excom-dev/uikit-router": "workspace:^0.0.1"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"
