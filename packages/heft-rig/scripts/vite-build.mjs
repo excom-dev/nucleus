@@ -2,6 +2,7 @@ import { existsSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { build } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
+import { buildExports } from "./build-exports.mjs";
 
 const packageRoot = process.cwd();
 
@@ -63,6 +64,9 @@ if (existsSync(path.resolve(packageRoot, "dist"))) {
   rmSync(path.resolve(packageRoot, "dist"), { recursive: true });
 }
 await Promise.all(builds.map(runBuild));
+
+// run build-exports.js
+buildExports(packageRoot);
 
 async function runBuild(info) {
   return build(

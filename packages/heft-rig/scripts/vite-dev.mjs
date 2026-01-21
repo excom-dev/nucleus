@@ -18,3 +18,10 @@ execFileSync(vitePath, ["--config", configFile, "--host"], {
   cwd: process.cwd(),
 });
 
+// await build(
+//   createRigViteConfig({
+//     mode: info.mode,
+//     root: packageRoot,
+//     entry: info.entry,
+//   })
+// );

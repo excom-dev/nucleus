@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
+import dts from "vite-plugin-dts";
 
 /**
  * @param {{
@@ -21,7 +22,7 @@ export function createRigViteConfig({ mode, root, entry }) {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
     externalDependencies.push(
       ...Object.keys(pkg.dependencies || {}),
-      ...Object.keys(pkg.peerDependencies || {})
+      ...Object.keys(pkg.peerDependencies || {}),
     );
   }
 
@@ -53,10 +54,9 @@ const cssConfig = {
 };
 
 function getConfig(mode, entry, externalDependencies) {
-  console.log("running build config for", mode, entry, externalDependencies);
   const configs = {
-    css: cssConfig,
-    dev: {
+    dev: () => ({
+      css: cssConfig,
       server: {
         port: 3001, // must be a port other than 5173
         host: true,
@@ -66,8 +66,8 @@ function getConfig(mode, entry, externalDependencies) {
           ignored: ["**/node_modules/**"],
         },
       },
-    },
-    test: {
+    }),
+    test: () => ({
       test: {
         environment: "happy-dom",
         setupFiles: ["./setup.ts"],
@@ -77,8 +77,9 @@ function getConfig(mode, entry, externalDependencies) {
           reportsDirectory: "./coverage",
         },
       },
-    },
-    "build-js": {
+    }),
+    "build-js": () => ({
+      // plugins: [dts()],
       build: {
         ...baseBuildConfig,
         minify: false,
@@ -100,8 +101,8 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
-    "build-js-min": {
+    }),
+    "build-js-min": () => ({
       plugins: [minifyEs()],
       build: {
         ...baseBuildConfig,
@@ -124,8 +125,8 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
-    "build-js-bundle": {
+    }),
+    "build-js-bundle": () => ({
       build: {
         ...baseBuildConfig,
         minify: true,
@@ -144,8 +145,8 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
-    "build-css": {
+    }),
+    "build-css": () => ({
       css: cssConfig,
       build: {
         ...baseBuildConfig,
@@ -158,8 +159,8 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
-    "build-css-min": {
+    }),
+    "build-css-min": () => ({
       css: cssConfig,
       build: {
         ...baseBuildConfig,
@@ -172,8 +173,8 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
-    "build-css-bundle": {
+    }),
+    "build-css-bundle": () => ({
       css: cssConfig,
       build: {
         ...baseBuildConfig,
@@ -187,9 +188,9 @@ function getConfig(mode, entry, externalDependencies) {
           },
         },
       },
-    },
+    }),
   };
-  return configs[mode];
+  return configs[mode]();
 }
 
 function minifyEs() {
