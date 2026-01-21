@@ -3,7 +3,7 @@ import { extractVarNames, parseExpression } from "./lexer";
 import type { LexedBlocks } from "./types";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { resolveField } from "./resolvers";
-import type Rule from "./rule";
+import type { Rule } from "./rule";
 import type { QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 
@@ -44,7 +44,7 @@ export class Property {
             sheetId: this.parent.quarkInstance.id,
             ruleId: this.parent.id,
             element: [[el]],
-            options
+            options,
           });
           this.parent.quarkInstance.runElement(el, ["DATA"], {
             ...options,
@@ -103,7 +103,11 @@ export class Variable extends Property {
   notifySubscribers(element: HTMLElement, result: any, options: QuarkOptions) {
     // check if self is an async variable that just resolved and if there are any subscriptions
     // do not kick off full async run if this is the first run on an element and data exists
-    if (result !== null && this.subscriptions.length > 0 && !options.isFirstRun) {
+    if (
+      result !== null &&
+      this.subscriptions.length > 0 &&
+      !options.isFirstRun
+    ) {
       // should isAsyncRun be passed to all subscribers? because it is...
       // Does not trigger subscribers if it's a first run on an element, because result will always be
       // null on first run, because the variable is not set yet

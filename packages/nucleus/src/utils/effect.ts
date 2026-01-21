@@ -1,10 +1,10 @@
 import { execWhenReady, isPojo, tc, toArray, wait } from "@excom-dev/uikit-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { importDevtools } from "@excom-dev/uikit-devtools";
-import CommonElement from "../common-element";
+import { CommonElement } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
-import type NucleusElement from "../nucleus-element";
+import type { NucleusElement as NucleusElementType } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
 import type { IgnoredEffectorResult } from "../constants";
@@ -242,7 +242,7 @@ export const processEffectorResult = (
                 );
               }
               processEffectorResult(
-                element[key] as NucleusElement,
+                element[key] as NucleusElementType,
                 value,
                 element,
                 opts

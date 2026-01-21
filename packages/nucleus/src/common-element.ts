@@ -1,6 +1,6 @@
 import { UIKitLogger } from "@excom-dev/uikit-logger";
-import type NucleusElement from "./nucleus-element";
-import type TNucleusInternal from "./nucleus-internal";
+import type { NucleusElement as NucleusElementType } from "./nucleus-element";
+import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
 import type {
   RuntimeConfig,
   EmitArgs,
@@ -13,7 +13,7 @@ const findExistingListenerIndex = (listenerArray, type, fn) => {
 };
 
 export const getNamespace = (
-  _element: NativeNElement | HTMLElement | NucleusElement
+  _element: NativeNElement | HTMLElement | NucleusElementType
 ): NativeNElement["_n_"] => {
   const element = _element as NativeNElement;
   if (!element._n_) {
@@ -36,7 +36,7 @@ export const getNamespace = (
 
 export const buildEventType = (
   type: string,
-  ctr: typeof TNucleusInternal | undefined,
+  ctr: typeof NucleusInternalType | undefined,
   opts: OptsWithInternal = { _broadcast: false }
 ): string => {
   const config = ctr?.runtimeConfig as RuntimeConfig;
@@ -189,7 +189,7 @@ const CommonElement = {
     if (!opts?._broadcast) {
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef).deref() : true
+          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -198,7 +198,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef).deref() }
+                ? { target: (params[2].target as WeakRef<any>).deref() }
                 : {}),
             },
           ])
@@ -220,7 +220,7 @@ const CommonElement = {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef).deref() : true
+          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -229,7 +229,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef).deref() }
+                ? { target: (params[2].target as WeakRef<any>).deref() }
                 : {}),
             },
           ])
@@ -261,7 +261,7 @@ const CommonElement = {
           (params) =>
             !params?.[2]?.once &&
             (params?.[2]?.target
-              ? !!(params[2].target as WeakRef).deref()
+              ? !!(params[2].target as WeakRef<any>).deref()
               : true)
         )
         ?.forEach((params) =>
@@ -271,7 +271,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef).deref() }
+                ? { target: (params[2].target as WeakRef<any>).deref() }
                 : {}),
             },
           ])
@@ -351,4 +351,4 @@ const CommonElement = {
   },
 };
 
-export default CommonElement;
+export { CommonElement };

@@ -11,9 +11,41 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./batch-manager": {
+      "import": "./dist/batch-manager.js",
+      "default": "./dist/batch-manager.js"
+    },
+    "./common": {
+      "import": "./dist/common.js",
+      "default": "./dist/common.js"
+    },
+    "./dom": {
+      "import": "./dist/dom.js",
+      "default": "./dist/dom.js"
+    },
+    "./fetching": {
+      "import": "./dist/fetching.js",
+      "default": "./dist/fetching.js"
+    },
+    "./form": {
+      "import": "./dist/form.js",
+      "default": "./dist/form.js"
+    },
     "./load-dependency": {
       "import": "./dist/load-dependency.js",
       "default": "./dist/load-dependency.js"
+    },
+    "./queue-manager": {
+      "import": "./dist/queue-manager.js",
+      "default": "./dist/queue-manager.js"
+    },
+    "./test-utils": {
+      "import": "./dist/test-utils.js",
+      "default": "./dist/test-utils.js"
+    },
+    "./url": {
+      "import": "./dist/url.js",
+      "default": "./dist/url.js"
     }
   },
   "scripts": {

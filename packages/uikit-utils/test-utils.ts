@@ -1,5 +1,3 @@
-import { vi } from "vitest";
-
 const _waitFor = ({
   triggerFn,
   waitExtra,
@@ -66,7 +64,7 @@ const getViNamespace = (element) => {
   return element._vi_;
 };
 
-export const trackListeners = (element) => {
+export const trackListeners = (vi, element) => {
   const nativeAdd = element.addEventListener;
   const nativeRemove = element.removeEventListener;
   const viNamespace = getViNamespace(element);

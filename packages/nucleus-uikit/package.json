@@ -21,6 +21,10 @@
     "./index.css": {
       "import": "./dist/index.css",
       "default": "./dist/index.css"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "default": "./dist/index.umd.min.js"
     }
   },
   "scripts": {

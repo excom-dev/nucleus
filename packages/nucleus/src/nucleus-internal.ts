@@ -2,14 +2,14 @@ import { Converter, createElement } from "@excom-dev/uikit-utils";
 import { importDevtools } from "@excom-dev/uikit-devtools";
 import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
 import { QueueManager } from "@excom-dev/uikit-utils";
-import CommonElement from "./common-element";
+import { CommonElement } from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
 import {
   LifecycleConfigs,
   registerLifecycle,
   unregisterLifecycle,
 } from "./lifecycle-configs";
-import type NucleusElementType from "./nucleus-element";
+import type { NucleusElement as NucleusElementType } from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
@@ -29,7 +29,7 @@ import {
 const devUtils = importDevtools();
 // END DEV UTILS
 
-export default class NucleusInternal {
+export class NucleusInternal {
   static builtConfig: BuiltConfig;
   static runtimeConfig: RuntimeConfig;
   static batchLinkFns: AnyFunction[];

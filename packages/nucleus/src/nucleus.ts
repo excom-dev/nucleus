@@ -1,9 +1,8 @@
 import * as DOM from "@excom-dev/uikit-utils";
 import {
-  default as NElement,
-  default as NucleusElement,
+  NucleusElement as NElement,
 } from "./nucleus-element";
-import NInternal from "./nucleus-internal";
+import { NucleusInternal as NInternal } from "./nucleus-internal";
 import type {
   AnyFunction,
   DefaultProps,
@@ -107,7 +106,7 @@ function buildProps<_CustomTypes, Conf extends OptsConfig = OptsConfig>() {
 function returnType<CustomTypes, Props, Conf>() {
   // Attempting to improve type perf with BaseNative & BaseEffect<PropsWithoutEffectors>
   // instead of BaseEffect<CustomElement>
-  type CustomElement = NucleusElement & Props;
+  type CustomElement = (typeof NElement) & Props;
   type EffectSpec = Effect<Props>;
   type PropEnum = keyof Props;
   type NLifecycleReturn = typeof NucleusType;

@@ -1,6 +1,6 @@
-import type NucleusInternalType from "./nucleus-internal";
+import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
 
-export default class NucleusElement extends HTMLElement {
+export class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
   static NucleusInternal: typeof NucleusInternalType;
   _n_: NucleusInternalType;

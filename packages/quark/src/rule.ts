@@ -7,13 +7,13 @@ import {
   squeezeExceptStrings,
 } from "./lexer";
 import { Attribute, Listener, Variable } from "./properties";
-import type Quark from "./quark";
+import type {Quark} from "./quark";
 import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 
 let quarkRuleIdCounter = 0;
 
-export default class Rule {
+export class Rule {
   // for debugging
   id: number;
   numberOfRuns: number = 0;

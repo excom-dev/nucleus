@@ -1,5 +1,5 @@
 import { buildContent, selectOne } from "./dom";
-import { pathJoin } from "./utils";
+import { pathJoin } from "./common";
 
 const TEMPLATES: { [templateRef: string]: Promise<DocumentFragment> } = {};
 

@@ -1,5 +1,5 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
-import Quark from "@excom-dev/quark";
+import { Quark } from "@excom-dev/quark";
 import { resolveModuleReference, fetchPlainText } from "@excom-dev/uikit-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 

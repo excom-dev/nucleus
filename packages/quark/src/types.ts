@@ -1,5 +1,5 @@
 import type { Variable, Attribute, Listener } from "./properties";
-import type Rule from "./rule";
+import type { Rule } from "./rule";
 import type { TQuarkElement } from "./quark-element";
 export type UtilFn = (e: any) => any;
 
@@ -7,7 +7,7 @@ export type Block = Record<string, string | null>;
 
 export type LexedBlocks = Array<string | LexedBlocks>;
 
-export type Vars = Record<string, any>
+export type Vars = Record<string, any>;
 
 export interface AST {
   type: string;

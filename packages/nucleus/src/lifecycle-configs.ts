@@ -7,8 +7,7 @@ import {
 import { importDevtools } from "@excom-dev/uikit-devtools";
 import { NucleusError } from "./nucleus-error";
 import type {
-  default as NucleusInternal,
-  default as TNucleusInternal,
+  NucleusInternal as NucleusInternalType,
 } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
 import { isChildEffect } from "./utils";
@@ -21,7 +20,7 @@ interface TLifecycleConfig {
   isBatched: boolean;
   batchPrefix?: string;
   triggerFn?: (
-    instance: TNucleusInternal,
+    instance: NucleusInternalType,
     batchPrefix: string,
     name: string
   ) => void;
@@ -246,7 +245,7 @@ function validatePromiseArgs(batchPrefix: string) {
 }
 
 export const registerLifecycle = (
-  ctr: typeof NucleusInternal,
+  ctr: typeof NucleusInternalType,
   lifecycleName: TLifecycleConfig["key"],
   nameArg: string | string[],
   fn: AnyFunction
@@ -258,7 +257,7 @@ export const registerLifecycle = (
 };
 
 export const unregisterLifecycle = (
-  ctr: typeof NucleusInternal,
+  ctr: typeof NucleusInternalType,
   lifecycleName: TLifecycleConfig["key"],
   nameArg: string | string[],
   fn: AnyFunction

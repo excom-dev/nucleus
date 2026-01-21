@@ -1,5 +1,5 @@
 import { Nucleus } from "@excom-dev/nucleus";
-import CloseWatcher from "@excom-dev/uikit-shims";
+import { CloseWatcher } from "@excom-dev/uikit-shims";
 
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",

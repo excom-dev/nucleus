@@ -131,4 +131,4 @@ document.addEventListener("keydown", (e) => {
   }, 0);
 });
 
-export default CloseWatcher;
+export { CloseWatcher };

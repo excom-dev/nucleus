@@ -5,8 +5,8 @@ import {
   isPrimitive,
   resolveTemplateContent,
 } from "@excom-dev/uikit-utils";
-import { getQuarkInternal, TQuarkElement } from "./quark-internal";
-import type Rule from "./rule";
+import { getQuarkInternal } from "./quark-internal";
+import type { Rule } from "./rule";
 import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 

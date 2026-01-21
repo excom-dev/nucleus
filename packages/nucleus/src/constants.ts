@@ -1,5 +1,5 @@
 import { camelToDash } from "@excom-dev/uikit-utils";
-import CommonElement from "./common-element";
+import { CommonElement } from "./common-element";
 import { EffectMethods } from "./effect-methods";
 import type { DefaultConfig } from "./types";
 

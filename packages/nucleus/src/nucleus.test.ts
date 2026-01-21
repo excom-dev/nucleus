@@ -7,8 +7,7 @@ import {
   waitForEvent,
 } from "@excom-dev/uikit-utils/test-utils";
 import { Nucleus } from "./nucleus";
-import { createElement } from "@excom-dev/uikit-utils";
-import { wait } from "@excom-dev/uikit-utils";
+import { createElement, wait } from "@excom-dev/uikit-utils";
 
 const TestElement = Nucleus({
   tag: "test-element",
@@ -250,7 +249,7 @@ describe("Nucleus", () => {
     });
 
     const testElement = document.createElement("test-element");
-    trackListeners(testElement);
+    trackListeners(vi, testElement);
 
     expect(constructed[0][1]).toHaveBeenCalledTimes(1);
     expect(testElement.myNumber).toBe(null);

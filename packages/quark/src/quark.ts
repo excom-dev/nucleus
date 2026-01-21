@@ -2,7 +2,7 @@ export * from "./types";
 import { lexer } from "./lexer";
 import { observe, unobserve } from "./observer";
 import { getQuarkInternal } from "./quark-internal";
-import Rule from "./rule";
+import { Rule } from "./rule";
 import type {
   LexedBlocks,
   MutationMap,
@@ -34,7 +34,10 @@ if ((import.meta as any).env?.DEV) {
   //         const isNumber = typeof selectorOrId === "number";
   //         return isNumber
   //           ? r.id === selectorOrId
-  //           : String(r.selector).split(" ").slice(-1)[0].includes(String(selectorOrId));
+  //           : String(r.selector)
+  //               .split(" ")
+  //               .slice(-1)[0]
+  //               .includes(String(selectorOrId));
   //       })
   //     );
   //   },
@@ -47,7 +50,7 @@ export const DEFAULT_OPTIONS = {
 };
 
 let quarkIdTotal = 0;
-export default class Quark {
+export class Quark {
   id: number;
   rules: Rule[] = [];
   host: WeakRef<HTMLElement>;
@@ -118,13 +121,13 @@ export default class Quark {
       ...options,
     };
     const lexed = lexer(this.src);
-      for (let i = 0; i < lexed.length; i += 2) {
-        new Rule({
-          quarkInstance: this,
-          selector: lexed[i] as string,
-          block: lexed[i + 1] as LexedBlocks,
-        });
-      }
+    for (let i = 0; i < lexed.length; i += 2) {
+      new Rule({
+        quarkInstance: this,
+        selector: lexed[i] as string,
+        block: lexed[i + 1] as LexedBlocks,
+      });
+    }
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
