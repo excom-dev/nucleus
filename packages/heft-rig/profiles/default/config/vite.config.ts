@@ -1,32 +1,39 @@
 import postcssPresetEnv from "postcss-preset-env";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import { patchCssModules } from "vite-css-modules";
 import postcssMixins from "postcss-mixins";
+import { transform } from "esbuild";
 
 export default defineConfig(({ mode }) => {
+  const entryPath = process.env.RIG_ENTRY;
+  const entryName = process.env.RIG_ENTRY_NAME || "index";
+  const entryType = process.env.RIG_ENTRY_TYPE || "ts";
+  const isCssEntry = entryType === "css";
+
   const pkgPath = resolve(process.cwd(), "package.json");
   const external: string[] = [];
-  let isMonolithicBundle = false;
+  const isUMDBuild = mode === "umd" && !isCssEntry;
   if (existsSync(pkgPath)) {
     const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
-    isMonolithicBundle = pkg?.name === "@excom-dev/nucleus-uikit";
     external.push(
       ...Object.keys(pkg.dependencies || {}),
       ...Object.keys(pkg.peerDependencies || {})
     );
   }
 
-  const entryPath = process.env.RIG_ENTRY;
-  const entryName = process.env.RIG_ENTRY_NAME || "index";
-  const entryType = process.env.RIG_ENTRY_TYPE || "ts";
-  const isCssEntry = entryType === "css";
   const input = entryPath && isCssEntry ? entryPath : undefined;
   const emptyOutDir = process.env.RIG_EMPTY_OUT_DIR === "true";
-  const shouldInlineDeps = isMonolithicBundle && !isCssEntry;
-  const shouldDisableCssSplit = shouldInlineDeps;
-
+  const shouldDisableCssSplit = isUMDBuild;
+  console.log("entryName--->", entryName);
+  console.log("entryPath--->", entryPath);
+  console.log("entryType--->", entryType);
+  console.log("isCssEntry--->", isCssEntry);
+  console.log("input--->", input);
+  console.log("emptyOutDir--->", emptyOutDir);
+  console.log("isUMDBuild--->", isUMDBuild);
+  console.log("shouldDisableCssSplit--->", shouldDisableCssSplit);
   return {
     test: {
       environment: "happy-dom",
@@ -51,7 +58,6 @@ export default defineConfig(({ mode }) => {
         ],
       },
     },
-    plugins: [patchCssModules()],
     server: {
       port: 3001, // must be a port other than 5173
       host: true,
@@ -61,39 +67,63 @@ export default defineConfig(({ mode }) => {
         ignored: ["**/node_modules/**"],
       },
     },
+    plugins: [minifyEs()],
     build: {
       cssCodeSplit: !shouldDisableCssSplit,
       sourcemap: true,
-      emptyOutDir,
+      emptyOutDir: false,
       outDir: "./dist",
       // Always minify JS output for build artifacts.
-      minify: isCssEntry ? false : "esbuild",
+      minify: false,
       lib:
         entryPath && !isCssEntry
           ? {
               entry: entryPath,
-              formats: ["es"],
-              fileName: entryName,
+              formats: isUMDBuild ? ["umd"] : ["es", "esm"],
+              name: entryName,
+              fileName: (format) =>
+                ({
+                  es: `${entryName}.js`,
+                  esm: `${entryName}.min.js`,
+                  umd: `${entryName}.umd.min.js`,
+                })[format],
             }
           : undefined,
       rollupOptions: {
         input,
-        external: shouldInlineDeps ? [] : external,
+        external: isUMDBuild ? [] : external,
         preserveEntrySignatures: "exports-only",
         output: {
-          format: "es",
-          inlineDynamicImports: shouldInlineDeps,
+          // should be false only for umd
+          inlineDynamicImports: isUMDBuild,
           assetFileNames: (assetInfo) =>
             assetInfo.name?.endsWith(".css")
               ? `${entryName}.css`
               : "[name][extname]",
-          entryFileNames: "[name].js",
           chunkFileNames: "[name].js",
-          manualChunks: shouldInlineDeps ? undefined : () => null,
+          // entryFileNames: "[name].[format].js",
+          // chunkFileNames: "[name].js",
+          manualChunks: isUMDBuild ? undefined : () => null,
         },
       },
-      chunkSizeWarningLimit: 5000, // Increase the limit to 1000 kB
     },
   };
 });
 
+function minifyEs() {
+  // ... your other Vite config ...
+  return {
+    name: "post-build-minifier",
+    apply: "build",
+    async writeBundle(options, bundle) {
+      for (const file of Object.keys(bundle)) {
+        if (file.endsWith(".min.js")) {
+          const filePath = `${options.dir}/${file}`;
+          const code = readFileSync(filePath, "utf-8");
+          const result = await transform(code, { minify: true });
+          writeFileSync(filePath, result.code, "utf-8");
+        }
+      }
+    },
+  };
+}

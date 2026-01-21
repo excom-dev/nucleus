@@ -6,8 +6,8 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "@excom-dev/uikit-utils";
-import type { MapInstance, LayersConfig, TMapboxgl, MapTouchEvent } from "./types";
-import { importMapbox, importMapboxCss } from "./import-mapbox";
+import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./types";
+import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 type MapboxViewComponent = ReturnType<typeof Nucleus>;
 
@@ -55,7 +55,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
 }).defineMethods({
   holdMousedownCb: (
     { isDragging, clickholdMs, emitClickhold },
-    e: MapTouchEvent
+    e: TMapTouchEvent
   ) => {
     return (
       !isDragging &&
@@ -81,7 +81,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
       isDragging: false,
     };
   },
-  mapClickedCb: (_, e: MapTouchEvent) => ({
+  mapClickedCb: (_, e: TMapTouchEvent) => ({
     broadcast: ["mapbox-view-clicked", { detail: e }],
   }),
   emitClickhold: (_, lngLat) => {
@@ -114,11 +114,11 @@ export const MapboxView: MapboxViewComponent = Nucleus({
 });
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
-type TMapElement = typeof MapboxView.Element;
+type TMapboxViewElement = typeof MapboxView.Element;
 
 const centerCameraOpts = (
-  el: PartialProps | HTMLMapboxViewElement
-): CameraOptions => {
+  el: PartialProps | TMapboxViewElement
+): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   // Parse and validate maxBounds: must be an array of 4 finite numbers
   let maxBounds: [[number, number], [number, number]] | undefined = undefined;
@@ -142,8 +142,8 @@ const centerCameraOpts = (
   });
 };
 const activeCameraOpts = (
-  el: PartialProps | HTMLMapboxViewElement
-): CameraOptions => {
+  el: PartialProps | TMapboxViewElement
+): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
     parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   return deleteUndefined({
@@ -153,7 +153,7 @@ const activeCameraOpts = (
     bearing: el.activeBearing ?? undefined,
   });
 };
-const shouldAnimate = (el: PartialProps | TMapElement): boolean => {
+const shouldAnimate = (el: PartialProps | TMapboxViewElement): boolean => {
   return !!(
     typeof el.camAnimation === "string" ||
     el.camAnimationDuration ||
@@ -162,8 +162,8 @@ const shouldAnimate = (el: PartialProps | TMapElement): boolean => {
   );
 };
 const animateCameraOpts = (
-  el: PartialProps | HTMLMapboxViewElement
-): AnimationOptions => {
+  el: PartialProps | TMapboxViewElement
+): TAnimationOptions => {
   return deleteUndefined({
     // even if cam-animate="", will animate default
     animate: shouldAnimate(el),
@@ -177,7 +177,7 @@ const animateCameraOpts = (
     essential: el.camAnimationEssential || undefined,
   });
 };
-const checkMapMoved = (el: PartialProps | TMapElement): boolean => {
+const checkMapMoved = (el: PartialProps | TMapboxViewElement): boolean => {
   if (!el.mapInstance) return false;
   const opts = centerCameraOpts(el);
   const camCoords = el.mapInstance?.getCenter();
@@ -206,9 +206,9 @@ const checkMapMoved = (el: PartialProps | TMapElement): boolean => {
 
 MapboxView.onConnected((el) => {
   if (el.isMoving) return;
-  const style = createElement("style", {});
-  importMapboxCss().then((css) => {
-    style.textContent = css;
+  const cssLink = createElement("link", {
+    rel: "stylesheet",
+    href: "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.css",
   });
   const div = createElement("div", {
     style: "height: 100%; width: 100%;",
@@ -228,7 +228,7 @@ MapboxView.onConnected((el) => {
 
   return {
     renderRoot: {
-      append: [style, div],
+      append: [cssLink, div],
     },
     containerElement: div,
   };
@@ -249,7 +249,7 @@ MapboxView.onConnected((el) => {
         el.containerElement.innerHTML = "";
 
         return {
-          mapboxPromise: importMapbox(),
+          mapboxPromise: loadDependency<TMapboxgl>("umd", "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js", "mapboxgl"),
         };
       }
     }

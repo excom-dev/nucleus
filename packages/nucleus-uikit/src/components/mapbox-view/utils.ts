@@ -1,6 +1,5 @@
 import { isNumber } from "@excom-dev/uikit-utils";
 import type { MapInstance } from "./types";
-import { MAPBOX } from "./import-mapbox";
 import type { TMapboxgl } from "./types";
 
 export const EASINGS = {
@@ -74,10 +73,10 @@ export const queueTask = (
 ) => {
   if (mapInstance) {
     if (mapInstance._loaded) {
-      task?.(mapInstance, MAPBOX!);
+      task?.(mapInstance, window["mapboxgl"]!);
     } else {
       mapInstance.on("load", () => {
-        task?.(mapInstance, MAPBOX!);
+        task?.(mapInstance, window["mapboxgl"]!);
       });
     }
   }

@@ -35,87 +35,96 @@ for (const entry of entries) {
   process.env.RIG_ENTRY_NAME = entry.name;
   process.env.RIG_ENTRY_TYPE = entry.type;
   process.env.RIG_EMPTY_OUT_DIR = isFirst ? "true" : "false";
+  // delete dist directory
+  if (existsSync(path.resolve(packageRoot, "dist"))) {
+    rmdirSync(path.resolve(packageRoot, "dist"), { recursive: true, force: true });
+  }
   await build({
     configFile,
     root: packageRoot,
   });
+  await build({
+    configFile,
+    root: packageRoot,
+    mode: "umd",
+  });
   isFirst = false;
 }
 
-const tsconfigPath = path.resolve(packageRoot, "tsconfig.json");
-  const binSuffix = process.platform === "win32" ? ".cmd" : "";
-  const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
-const outDir = path.resolve(packageRoot, "dist");
+// const tsconfigPath = path.resolve(packageRoot, "tsconfig.json");
+//   const binSuffix = process.platform === "win32" ? ".cmd" : "";
+//   const tscPath = path.resolve(rigRoot, "node_modules/.bin/tsc" + binSuffix);
+// const outDir = path.resolve(packageRoot, "dist");
 
-const tempTsconfigPath = path.resolve(
-  packageRoot,
-  ".heft-rig-tsconfig.json"
-);
-const hasTsconfig = existsSync(tsconfigPath);
-if (!hasTsconfig) {
-  const tempConfig = {
-    compilerOptions: {
-      declaration: true,
-      declarationMap: true,
-      emitDeclarationOnly: true,
-      noEmitOnError: false,
-      noCheck: true,
-      outDir: "./dist",
-      rootDir: ".",
-      module: "ESNext",
-      target: "ES2021",
-      moduleResolution: "Bundler",
-      jsx: "preserve",
-      lib: ["ES2021", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
-      skipLibCheck: true,
-    },
-    include: ["**/*.ts", "**/*.tsx"],
-    exclude: [
-      "dist",
-      "node_modules",
-      "**/*.test.ts",
-      "**/*.spec.ts",
-      "**/*.test.tsx",
-      "**/*.spec.tsx",
-      "**/*.test.css",
-      "**/*.spec.css",
-      "**/test-utils.ts",
-    ],
-  };
-  execFileSync(
-    process.execPath,
-    [
-      "-e",
-      `require('node:fs').writeFileSync(${JSON.stringify(
-        tempTsconfigPath
-      )}, JSON.stringify(${JSON.stringify(tempConfig)}, null, 2));`,
-    ],
-    { stdio: "inherit" }
-  );
-}
+// const tempTsconfigPath = path.resolve(
+//   packageRoot,
+//   ".heft-rig-tsconfig.json"
+// );
+// const hasTsconfig = existsSync(tsconfigPath);
+// if (!hasTsconfig) {
+//   const tempConfig = {
+//     compilerOptions: {
+//       declaration: true,
+//       declarationMap: true,
+//       emitDeclarationOnly: true,
+//       noEmitOnError: false,
+//       noCheck: true,
+//       outDir: "./dist",
+//       rootDir: ".",
+//       module: "ESNext",
+//       target: "ES2021",
+//       moduleResolution: "Bundler",
+//       jsx: "preserve",
+//       lib: ["ES2021", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
+//       skipLibCheck: true,
+//     },
+//     include: ["**/*.ts", "**/*.tsx"],
+//     exclude: [
+//       "dist",
+//       "node_modules",
+//       "**/*.test.ts",
+//       "**/*.spec.ts",
+//       "**/*.test.tsx",
+//       "**/*.spec.tsx",
+//       "**/*.test.css",
+//       "**/*.spec.css",
+//       "**/test-utils.ts",
+//     ],
+//   };
+//   execFileSync(
+//     process.execPath,
+//     [
+//       "-e",
+//       `require('node:fs').writeFileSync(${JSON.stringify(
+//         tempTsconfigPath
+//       )}, JSON.stringify(${JSON.stringify(tempConfig)}, null, 2));`,
+//     ],
+//     { stdio: "inherit" }
+//   );
+// }
 
-try {
-  execFileSync(
-    tscPath,
-    ["-p", hasTsconfig ? tsconfigPath : tempTsconfigPath, "--outDir", outDir],
-    { stdio: "inherit" }
-  );
-} finally {
-  if (!hasTsconfig) {
-    try {
-      execFileSync(
-        process.execPath,
-        [
-          "-e",
-          `require('node:fs').unlinkSync(${JSON.stringify(
-            tempTsconfigPath
-          )});`,
-        ],
-        { stdio: "inherit" }
-      );
-    } catch {
-      // ignore cleanup failures
-    }
-  }
-}
+// try {
+//   execFileSync(
+//     tscPath,
+//     ["-p", hasTsconfig ? tsconfigPath : tempTsconfigPath, "--outDir", outDir],
+//     { stdio: "inherit" }
+//   );
+// } finally {
+//   if (!hasTsconfig) {
+//     try {
+//       execFileSync(
+//         process.execPath,
+//         [
+//           "-e",
+//           `require('node:fs').unlinkSync(${JSON.stringify(
+//             tempTsconfigPath
+//           )});`,
+//         ],
+//         { stdio: "inherit" }
+//       );
+//     } catch {
+//       // ignore cleanup failures
+//     }
+//   }
+// }
 
