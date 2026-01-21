@@ -33,5 +33,31 @@
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"
+  },
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./typing-refactor": {
+      "import": "./dist/typing-refactor.js",
+      "types": "./dist/typing-refactor.d.ts"
+    },
+    "./typing-refactor.min": {
+      "import": "./dist/typing-refactor.min.js",
+      "types": "./dist/typing-refactor.d.ts"
+    },
+    "./typing-refactor.umd.min": {
+      "import": "./dist/typing-refactor.umd.min.js",
+      "types": "./dist/typing-refactor.d.ts"
+    }
   }
 }

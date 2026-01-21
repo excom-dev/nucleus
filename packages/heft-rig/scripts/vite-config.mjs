@@ -79,7 +79,7 @@ function getConfig(mode, entry, externalDependencies) {
       },
     }),
     "build-js": () => ({
-      // plugins: [dts()],
+      plugins: [dts()],
       build: {
         ...baseBuildConfig,
         minify: false,

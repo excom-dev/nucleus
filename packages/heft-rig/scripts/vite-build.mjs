@@ -3,6 +3,7 @@ import path from "node:path";
 import { build } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 import { buildExports } from "./build-exports.mjs";
+import { applyExports } from "./apply-exports.mjs";
 
 const packageRoot = process.cwd();
 
@@ -67,6 +68,7 @@ await Promise.all(builds.map(runBuild));
 
 // run build-exports.js
 buildExports(packageRoot);
+applyExports(packageRoot);
 
 async function runBuild(info) {
   return build(

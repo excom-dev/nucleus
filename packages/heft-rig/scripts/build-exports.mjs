@@ -13,10 +13,12 @@ export function buildExports(packageRoot = process.cwd()) {
     const name = path.basename(file, ".js");
     const key = name === "index" ? "." : `./${name}`;
 
+    const fileBaseName = file.split(".")[0];
+
     exportsMap[key] = {
       import: `./dist/${file}`,
-      types: `./dist/${name}.d.ts`,
-    };
+      types: `./dist/${fileBaseName}.d.ts`,
+    }; 
   }
 
   fs.writeFileSync(out, JSON.stringify(exportsMap, null, 2));
