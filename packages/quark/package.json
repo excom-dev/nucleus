@@ -23,5 +23,19 @@
     "@excom-dev/heft-rig": "workspace:*"
   },
   "author": "",
-  "license": "ISC"
+  "license": "ISC",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    }
+  }
 }

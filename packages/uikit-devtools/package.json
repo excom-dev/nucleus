@@ -7,10 +7,41 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./debug-nucleus": {
+      "import": "./dist/debug-nucleus.js",
+      "types": "./dist/debug-nucleus.d.ts"
+    },
+    "./debug-nucleus.min": {
+      "import": "./dist/debug-nucleus.min.js",
+      "types": "./dist/debug-nucleus.d.ts"
+    },
+    "./debug-nucleus.umd.min": {
+      "import": "./dist/debug-nucleus.umd.min.js",
+      "types": "./dist/debug-nucleus.d.ts"
+    },
     ".": {
       "import": "./dist/index.js",
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./painting": {
+      "import": "./dist/painting.js",
+      "types": "./dist/painting.d.ts"
+    },
+    "./painting.min": {
+      "import": "./dist/painting.min.js",
+      "types": "./dist/painting.d.ts"
+    },
+    "./painting.umd.min": {
+      "import": "./dist/painting.umd.min.js",
+      "types": "./dist/painting.d.ts"
     }
   },
   "scripts": {
@@ -26,4 +57,3 @@
     "@excom-dev/heft-rig": "workspace:*"
   }
 }
-

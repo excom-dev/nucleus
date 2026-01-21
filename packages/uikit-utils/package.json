@@ -7,45 +7,125 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
-    ".": {
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    },
     "./batch-manager": {
       "import": "./dist/batch-manager.js",
-      "default": "./dist/batch-manager.js"
+      "types": "./dist/batch-manager.d.ts"
+    },
+    "./batch-manager.min": {
+      "import": "./dist/batch-manager.min.js",
+      "types": "./dist/batch-manager.d.ts"
+    },
+    "./batch-manager.umd.min": {
+      "import": "./dist/batch-manager.umd.min.js",
+      "types": "./dist/batch-manager.d.ts"
     },
     "./common": {
       "import": "./dist/common.js",
-      "default": "./dist/common.js"
+      "types": "./dist/common.d.ts"
+    },
+    "./common.min": {
+      "import": "./dist/common.min.js",
+      "types": "./dist/common.d.ts"
+    },
+    "./common.umd.min": {
+      "import": "./dist/common.umd.min.js",
+      "types": "./dist/common.d.ts"
     },
     "./dom": {
       "import": "./dist/dom.js",
-      "default": "./dist/dom.js"
+      "types": "./dist/dom.d.ts"
+    },
+    "./dom.min": {
+      "import": "./dist/dom.min.js",
+      "types": "./dist/dom.d.ts"
+    },
+    "./dom.umd.min": {
+      "import": "./dist/dom.umd.min.js",
+      "types": "./dist/dom.d.ts"
     },
     "./fetching": {
       "import": "./dist/fetching.js",
-      "default": "./dist/fetching.js"
+      "types": "./dist/fetching.d.ts"
+    },
+    "./fetching.min": {
+      "import": "./dist/fetching.min.js",
+      "types": "./dist/fetching.d.ts"
+    },
+    "./fetching.umd.min": {
+      "import": "./dist/fetching.umd.min.js",
+      "types": "./dist/fetching.d.ts"
     },
     "./form": {
       "import": "./dist/form.js",
-      "default": "./dist/form.js"
+      "types": "./dist/form.d.ts"
+    },
+    "./form.min": {
+      "import": "./dist/form.min.js",
+      "types": "./dist/form.d.ts"
+    },
+    "./form.umd.min": {
+      "import": "./dist/form.umd.min.js",
+      "types": "./dist/form.d.ts"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
     },
     "./load-dependency": {
       "import": "./dist/load-dependency.js",
-      "default": "./dist/load-dependency.js"
+      "types": "./dist/load-dependency.d.ts"
+    },
+    "./load-dependency.min": {
+      "import": "./dist/load-dependency.min.js",
+      "types": "./dist/load-dependency.d.ts"
+    },
+    "./load-dependency.umd.min": {
+      "import": "./dist/load-dependency.umd.min.js",
+      "types": "./dist/load-dependency.d.ts"
     },
     "./queue-manager": {
       "import": "./dist/queue-manager.js",
-      "default": "./dist/queue-manager.js"
+      "types": "./dist/queue-manager.d.ts"
+    },
+    "./queue-manager.min": {
+      "import": "./dist/queue-manager.min.js",
+      "types": "./dist/queue-manager.d.ts"
+    },
+    "./queue-manager.umd.min": {
+      "import": "./dist/queue-manager.umd.min.js",
+      "types": "./dist/queue-manager.d.ts"
     },
     "./test-utils": {
       "import": "./dist/test-utils.js",
-      "default": "./dist/test-utils.js"
+      "types": "./dist/test-utils.d.ts"
+    },
+    "./test-utils.min": {
+      "import": "./dist/test-utils.min.js",
+      "types": "./dist/test-utils.d.ts"
+    },
+    "./test-utils.umd.min": {
+      "import": "./dist/test-utils.umd.min.js",
+      "types": "./dist/test-utils.d.ts"
     },
     "./url": {
       "import": "./dist/url.js",
-      "default": "./dist/url.js"
+      "types": "./dist/url.d.ts"
+    },
+    "./url.min": {
+      "import": "./dist/url.min.js",
+      "types": "./dist/url.d.ts"
+    },
+    "./url.umd.min": {
+      "import": "./dist/url.umd.min.js",
+      "types": "./dist/url.d.ts"
     }
   },
   "scripts": {

@@ -12,19 +12,15 @@
   "exports": {
     ".": {
       "import": "./dist/index.js",
-      "default": "./dist/index.js"
+      "types": "./dist/index.d.ts"
     },
-    "./index": {
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
     },
-    "./index.css": {
-      "import": "./dist/index.css",
-      "default": "./dist/index.css"
-    },
-    "./dist/index.umd.min.js": {
+    "./index.umd.min": {
       "import": "./dist/index.umd.min.js",
-      "default": "./dist/index.umd.min.js"
+      "types": "./dist/index.d.ts"
     }
   },
   "scripts": {

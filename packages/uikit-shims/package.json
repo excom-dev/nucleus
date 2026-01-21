@@ -7,10 +7,41 @@
   "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
+    "./close-watcher-polyfill": {
+      "import": "./dist/close-watcher-polyfill.js",
+      "types": "./dist/close-watcher-polyfill.d.ts"
+    },
+    "./close-watcher-polyfill.min": {
+      "import": "./dist/close-watcher-polyfill.min.js",
+      "types": "./dist/close-watcher-polyfill.d.ts"
+    },
+    "./close-watcher-polyfill.umd.min": {
+      "import": "./dist/close-watcher-polyfill.umd.min.js",
+      "types": "./dist/close-watcher-polyfill.d.ts"
+    },
+    "./idle-cb": {
+      "import": "./dist/idle-cb.js",
+      "types": "./dist/idle-cb.d.ts"
+    },
+    "./idle-cb.min": {
+      "import": "./dist/idle-cb.min.js",
+      "types": "./dist/idle-cb.d.ts"
+    },
+    "./idle-cb.umd.min": {
+      "import": "./dist/idle-cb.umd.min.js",
+      "types": "./dist/idle-cb.d.ts"
+    },
     ".": {
       "import": "./dist/index.js",
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
     }
   },
   "scripts": {
@@ -23,4 +54,3 @@
     "@excom-dev/heft-rig": "workspace:*"
   }
 }
-
