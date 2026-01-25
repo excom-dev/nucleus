@@ -1,6 +1,9 @@
 {
   "name": "@excom-dev/heft-rig",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
   "private": true,
   "description": "Shared Heft rig for element base packages.",
   "license": "MIT",
@@ -12,9 +15,11 @@
     "@rushstack/heft-typescript-plugin": "^1.1.7"
   },
   "devDependencies": {
+    "@microsoft/api-extractor": "^7.55.5",
     "@rushstack/heft": "^1.1.7",
     "@types/dom-view-transitions": "^1.0.5",
     "@vitest/coverage-v8": "^4.0.1",
+    "esbuild": "^0.24.0",
     "happy-dom": "20.0.0",
     "postcss": "^8.5.3",
     "postcss-mixins": "^11.0.3",
@@ -23,13 +28,11 @@
     "typescript": "^5.9.2",
     "vite": "^7.3.1",
     "vite-css-modules": "^1.8.4",
-    "vitest": "^4.0.1",
-    "esbuild": "^0.24.0",
-    "vite-plugin-dts": "^4.5.4"
+    "vite-plugin-dts": "^4.5.4",
+    "vitest": "^4.0.1"
   },
   "files": [
     "profiles/**",
     "scripts/**"
   ]
 }
-

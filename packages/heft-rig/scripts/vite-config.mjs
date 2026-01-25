@@ -1,6 +1,7 @@
 import postcssPresetEnv from "postcss-preset-env";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { resolve, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
@@ -16,6 +17,7 @@ import dts from "vite-plugin-dts";
  * @returns {import("vite").UserConfig}
  */
 export function createRigViteConfig({ mode, root, entry }) {
+  const rigRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const pkgPath = resolve(root, "package.json");
   const externalDependencies = [];
   if (existsSync(pkgPath)) {
@@ -25,11 +27,10 @@ export function createRigViteConfig({ mode, root, entry }) {
       ...Object.keys(pkg.peerDependencies || {}),
     );
   }
-
   return {
     root,
     configFile: false,
-    ...getConfig(mode, entry, externalDependencies),
+    ...getConfig(mode, entry, externalDependencies, rigRoot, root),
   };
 }
 
@@ -53,7 +54,7 @@ const cssConfig = {
   },
 };
 
-function getConfig(mode, entry, externalDependencies) {
+function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
   const configs = {
     dev: () => ({
       css: cssConfig,
@@ -79,7 +80,40 @@ function getConfig(mode, entry, externalDependencies) {
       },
     }),
     "build-js": () => ({
-      plugins: [dts()],
+      plugins: [
+        dts({
+          root: packageRoot,
+          entryRoot: packageRoot,
+          include: ["**/*.ts"],
+          exclude: [
+            "**/*.test.ts",
+            "**/*.spec.ts",
+            "**/test/**",
+            "**/tests/**",
+            "dist/**",
+            "node_modules/**",
+          ],
+          outDir: "dist",
+          rollupTypes: false,
+          insertTypesEntry: false,
+          tsconfigPath: resolve(
+            rigRoot,
+            "profiles/default/config/tsconfig.json"
+          ),
+          compilerOptions: {
+            noEmit: false,
+            declaration: true,
+            emitDeclarationOnly: true,
+          },
+          beforeWriteFile(filePath, content) {
+            if (!filePath.endsWith(".d.ts")) {
+              return null;
+            }
+            const adjusted = content.replace(/(['"])\.\/src\//g, "$1../src/");
+            return adjusted === content ? null : { filePath, content: adjusted };
+          },
+        }),
+      ],
       build: {
         ...baseBuildConfig,
         minify: false,

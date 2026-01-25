@@ -1,12 +1,12 @@
 {
   "name": "@excom-dev/nucleus",
   "version": "0.3.7",
-  "main": "dist/index.js",
-  "module": "dist/index.js",
-  "types": "dist/index.d.ts",
   "engines": {
     "node": ">=24"
   },
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",

@@ -28,7 +28,7 @@ import { requestIdleCb } from "@excom-dev/uikit-shims";
  *    - When loading or synchronously rendering, it will emit `render` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
  */
 
-interface RenderPromiseObject {
+export interface RenderPromiseObject {
   promise: Promise<void>;
   resolve: (value: void) => void;
   reject: (reason?: any) => void;

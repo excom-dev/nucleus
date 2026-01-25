@@ -18,19 +18,19 @@ type InferPropType<C> = C extends StringConstructor
   ? Function
   : never;
 
-export type InferProps<S extends Record<string, PropCtor>> = {
+type InferProps<S extends Record<string, PropCtor>> = {
   [K in keyof S]: InferPropType<S[K]>;
 };
 
 declare const __elementOf: unique symbol;
 
-export type ElementOf<S extends Record<string, PropCtor>> = NucleusElement &
+type ElementOf<S extends Record<string, PropCtor>> = NucleusElement &
   InferProps<S> & { readonly [__elementOf]?: S };
 
-export type ElementCtor<S extends Record<string, PropCtor>> =
+type ElementCtor<S extends Record<string, PropCtor>> =
   new () => ElementOf<S>;
 
-export interface ElementBuilder<S extends Record<string, PropCtor>> {
+interface ElementBuilder<S extends Record<string, PropCtor>> {
   Element: ElementCtor<S>;
   Props: S;
   defineMethods: <
@@ -79,7 +79,7 @@ class NucleusElement extends HTMLElement {
     isMoving: boolean;
 }
 
-export function Nucleus<S extends Record<string, PropCtor>>(
+export function _Nucleus<S extends Record<string, PropCtor>>(
   config: BuildConfig<S>
 ): ElementBuilder<S> {
   type Props = InferProps<S>;
@@ -137,11 +137,11 @@ export function Nucleus<S extends Record<string, PropCtor>>(
 
 // x.name = 1;
 
-export type AnyFunction<Args extends any[] = any[], R = any> = (
+type AnyFunction<Args extends any[] = any[], R = any> = (
   ...args: Args
 ) => R;
 type CA = unknown[] | void;
-export type Effector<
+type Effector<
   El = any,
   EffectSpec = {},
   CustomArgs extends CA = void

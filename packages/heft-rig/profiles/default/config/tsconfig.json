@@ -7,6 +7,7 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
+    "stripInternal": true,
     "outDir": "dist",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
@@ -24,7 +25,8 @@
     "strict": false,
     /* TODO, RESET THIS */
     "noEmitOnError": false,
+    "baseUrl": "."
   },
-  "include": ["index.ts"],
+  "include": ["**/*.ts"],
   "exclude": ["dist", "node_modules"]
 }

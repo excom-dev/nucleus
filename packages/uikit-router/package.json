@@ -1,6 +1,9 @@
 {
   "name": "@excom-dev/uikit-router",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "description": "UIKit router utilities.",
   "main": "dist/index.js",

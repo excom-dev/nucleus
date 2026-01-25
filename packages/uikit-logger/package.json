@@ -1,6 +1,9 @@
 {
   "name": "@excom-dev/uikit-logger",
   "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
   "type": "module",
   "description": "UIKit logging utilities.",
   "main": "dist/index.js",
