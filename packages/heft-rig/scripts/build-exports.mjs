@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
+const EXPORTED_EXTENSIONS = [".js", ".map", ".d.ts", ".css"];
+
 export function buildExports(packageRoot = process.cwd()) {
   const dist = path.resolve(packageRoot, "dist");
   const out = path.resolve(packageRoot, "dist/exports.generated.json");
@@ -8,17 +10,36 @@ export function buildExports(packageRoot = process.cwd()) {
   const exportsMap = {};
 
   for (const file of fs.readdirSync(dist)) {
-    if (!file.endsWith(".js")) continue;
+    if (!EXPORTED_EXTENSIONS.some(ext => file.endsWith(ext))) continue;
+    const baseName = path.basename(file, ".js");
 
-    const name = path.basename(file, ".js");
-    const key = name === "index" ? "." : `./${name}`;
 
-    const fileBaseName = file.split(".")[0];
+    const typesObj = (file.endsWith(".js") ? {types: `./dist/${baseName.split(".")[0]}.d.ts`} : {})
 
-    exportsMap[key] = {
-      import: `./dist/${file}`,
-      types: `./dist/${fileBaseName}.d.ts`,
-    }; 
+    const possibleExportPaths = ["", "dist/"]
+
+    possibleExportPaths.forEach(possibleExportPath => {
+      const key = `./${possibleExportPath}${baseName}`;
+      if (file.endsWith(".js") && baseName === "index") {
+        exportsMap["."] = {
+          import: `./dist/${file}`,
+         ...typesObj,
+        };
+      }
+  
+      exportsMap[key] = {
+        import: `./dist/${file}`,
+        ...typesObj,
+      }; 
+  
+      if (file.endsWith(".js")) {
+        exportsMap[`${key}.js`] = {
+          import: `./dist/${file}`,
+          ...typesObj,
+        };
+      }
+  
+    });
   }
 
   fs.writeFileSync(out, JSON.stringify(exportsMap, null, 2));
