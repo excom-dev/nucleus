@@ -1,1 +1,5 @@
-export * from './include-content';
+import { IncludeContent } from "./include-content";
+
+IncludeContent.define();
+
+export { IncludeContent };

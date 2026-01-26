@@ -1,1 +1,5 @@
-export * from './provider-gql';
+import { ProviderGql } from "./provider-gql";
+
+ProviderGql.define();
+
+export { ProviderGql };

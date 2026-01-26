@@ -1,1 +1,5 @@
-export * from "./present-element";
+import { PresentElement } from "./present-element";
+
+PresentElement.define();
+
+export { PresentElement };

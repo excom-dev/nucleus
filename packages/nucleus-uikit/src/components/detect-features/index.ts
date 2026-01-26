@@ -1,1 +1,5 @@
-export * from "./detect-features";
+import { DetectFeatures } from "./detect-features";
+
+DetectFeatures.define();
+
+export { DetectFeatures };

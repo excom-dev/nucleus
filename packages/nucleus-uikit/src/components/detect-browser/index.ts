@@ -1,1 +1,5 @@
-export * from "./detect-browser";
+import { DetectBrowser } from "./detect-browser";
+
+DetectBrowser.define();
+
+export { DetectBrowser };
