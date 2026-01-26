@@ -17,14 +17,8 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "^13.1.2",
     "@excom-dev/uikit-devtools": "workspace:^0.0.1",
     "@excom-dev/uikit-logger": "workspace:^0.0.1",
-    "input-format": "^0.3.10",
-    "mapbox-gl": "^3.9.2",
-    "object-hash": "^3.0.0",
-    "pathval": "^2.0.0",
-    "throttle-debounce": "^5.0.2",
     "@excom-dev/quark": "workspace:^0.3.0",
     "@excom-dev/uikit-utils": "workspace:^0.3.0"
   },

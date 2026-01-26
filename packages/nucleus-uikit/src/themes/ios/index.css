@@ -3,21 +3,20 @@
 @import "../shared/form.css";
 @import "../shared/anchor.css";
 
-@import "../../components/action-sheet/action-sheet.css";
-@import "../../components/content-carousel/content-carousel.css";
-@import "../../components/content-drawer/content-drawer.css";
-@import "../../components/content-tabs/content-tabs.css";
-/* @import "../../components/provider-fetch/provider-fetch.css"; */
-@import "../../components/data-table/data-table.css";
-/* @import "../../components/provider-gql/provider-gql.css"; */
-@import "../../components/include-content/include-content.css";
-@import "../../components/mapbox-view/mapbox-view.css";
-@import "../../components/pop-over/pop-over.css";
-@import "../../components/present-element/present-element.css";
-@import "../../components/quark-sheet/quark-sheet.css";
-@import "../../components/scroll-into-view/scroll-into-view.css";
-@import "../../components/spa-route/spa-route.css";
-/* @import "../../components/super-form/super-form.css"; */
-@import "../../components/super-img/super-img.css";
-@import "../../components/super-input/super-input.css";
-/* @import "../../components/detect-features/detect-features.css"; */
+@import "@excom-dev/action-sheet/action-sheet.css";
+@import "@excom-dev/content-carousel/content-carousel.css";
+@import "@excom-dev/content-drawer/content-drawer.css";
+@import "@excom-dev/content-tabs/content-tabs.css";
+/* @import "@excom-dev/provider-fetch/provider-fetch.css"; */
+@import "@excom-dev/data-table/data-table.css";
+@import "@excom-dev/include-content/include-content.css";
+@import "@excom-dev/mapbox-view/mapbox-view.css";
+@import "@excom-dev/pop-over/pop-over.css";
+@import "@excom-dev/present-element/present-element.css";
+@import "@excom-dev/quark-sheet/quark-sheet.css";
+@import "@excom-dev/scroll-into-view/scroll-into-view.css";
+@import "@excom-dev/spa-route/spa-route.css";
+/* @import "@excom-dev/super-form/super-form.css"; */
+@import "@excom-dev/super-img/super-img.css";
+@import "@excom-dev/super-input/super-input.css";
+/* @import "@excom-dev/detect-features/detect-features.css"; */
