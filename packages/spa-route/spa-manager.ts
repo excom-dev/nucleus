@@ -1,6 +1,9 @@
 import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
 import { uikitRouter, type UIKitRouteData } from "@excom-dev/uikit-router";
 import { RoutableElement } from "@excom-dev/routable-element";
+import type { SpaRoute as TSpaRoute } from "./spa-route";
+
+type THTMLSpaRouteElement = InstanceType<typeof TSpaRoute.Element>;
 
 const clamp = (value, min, max) => {
   return Math.min(Math.max(Math.round(value), min), max);
@@ -58,7 +61,7 @@ export const SpaManager = Nucleus.compose([
     .defineMethods({
       pushRouteCallback: (element, e, routeCallbacks) => {
         e.stopPropagation();
-        if (shouldTransition(element, e.target as HTMLSpaRouteElement)) {
+        if (shouldTransition(element, e.target as THTMLSpaRouteElement)) {
           e.preventDefault();
           return [
             { routeCallbacks },
@@ -98,11 +101,11 @@ export const SpaManager = Nucleus.compose([
           element.isTransitioning = true;
           const viewTransition = document.startViewTransition({
             update: runUpdate,
-            types: [data?.move ? "route-" + data.move : []].concat(
+            types: [data?.move ? "route-" + data.move : undefined].concat(
               data?.move === "back"
                 ? data?.next?.ttypes || []
                 : data?.active?.ttypes || []
-            ),
+            ).filter((type): type is string => type !== undefined),
           });
           viewTransition.finished.then(() => {
             doCleanup();
@@ -273,8 +276,8 @@ const prefersReducedMotion =
 
 function shouldTransition(
   // TODO how is this TS working? It's a "circular reference"...
-  manager: HTMLSpaManagerElement,
-  route: HTMLSpaRouteElement
+  manager: typeof SpaManager.Element,
+  route: THTMLSpaRouteElement
 ): boolean {
   return (
     !!document.startViewTransition &&

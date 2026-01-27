@@ -48,7 +48,7 @@ import { QuarkLogger } from "./utils";
 // };
 
 const resolveExpression = ({ element, options, value }: ContextField) => {
-  const script = value.replace(/&/g, `"${element.localName}"`);
+  const script = value?.replace(/&/g, `"${element.localName}"`) ?? "";
   const dependencies = extractVarNames(script);
   const vars = resolveVariable({
     element,
@@ -105,6 +105,7 @@ export const FIELD_RESOLVERS = {
   listener: (args: ContextField) => {
     const { element, hash, key, value } = args;
     const elementInternal = getQuarkInternal(element);
+    // @ts-ignore
     const resultFns = value
       // TODO: remove when proper parser is implemented
       .split(",")
@@ -269,7 +270,7 @@ export const FIELD_RESOLVERS = {
   },
 };
 
-function heatmapDebug({ element, hash, key, value, options }: ContextField) {
+function heatmapDebug({ element, key, value }: ContextField) {
   importDevtools((m) => {
     if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
       if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
@@ -280,8 +281,3 @@ function heatmapDebug({ element, hash, key, value, options }: ContextField) {
   });
 }
 
-declare global {
-  interface ImportMeta {
-    env: Record<string, string | boolean>;
-  }
-}

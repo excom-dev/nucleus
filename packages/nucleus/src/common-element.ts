@@ -12,6 +12,13 @@ const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
 };
 
+export const deref = <T extends HTMLElement | Node | EventTarget>(
+  el: T | WeakRef<T>,
+): T | undefined => {
+  return el instanceof WeakRef ? el.deref() : el;
+};
+
+
 export const getNamespace = (
   _element: NativeNElement | HTMLElement | NucleusElementType
 ): NativeNElement["_n_"] => {
@@ -189,7 +196,7 @@ const CommonElement = {
     if (!opts?._broadcast) {
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
+          params?.[2]?.target ? !!deref(params[2].target) : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -198,7 +205,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
+                ? { target: deref(params[2].target) }
                 : {}),
             },
           ])
@@ -220,7 +227,7 @@ const CommonElement = {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
+          params?.[2]?.target ? !!deref(params[2].target) : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -229,7 +236,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
+                ? { target: deref(params[2].target) }
                 : {}),
             },
           ])
@@ -261,7 +268,7 @@ const CommonElement = {
           (params) =>
             !params?.[2]?.once &&
             (params?.[2]?.target
-              ? !!(params[2].target as WeakRef<any>).deref()
+              ? !!deref(params[2].target)
               : true)
         )
         ?.forEach((params) =>
@@ -271,7 +278,7 @@ const CommonElement = {
             {
               ...params[2],
               ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
+                ? { target: deref(params[2].target) }
                 : {}),
             },
           ])

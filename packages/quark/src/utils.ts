@@ -18,7 +18,7 @@ export const stringToHash = (str: string, seed: number = 0): string => {
 };
 
 export const getQuarkHost = (el: Element | null): HTMLElement =>
-  ((["HTML", "HEAD", "BODY"].includes(el?.tagName) ? document.body : el) ??
+  ((["HTML", "HEAD", "BODY"].includes(el?.tagName as string) ? document.body : el) ??
     document.body) as HTMLElement;
 
 export const getQuarkMin = (sheet: string) => {

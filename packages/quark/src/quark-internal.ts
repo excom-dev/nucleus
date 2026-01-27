@@ -142,7 +142,8 @@ export class QuarkInternal {
     ruleId: number,
     type: "variable" | "listener" | "attribute",
     key: string,
-    value?: string,
+    // unused
+    _value?: string,
   ) {
     const instance = this.getInstance(quarkHash);
     if (type === "variable") {

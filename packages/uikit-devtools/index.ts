@@ -18,7 +18,7 @@ export const importDevtools = (
         )
       ).then((modules) => {
         res(Object.assign({}, ...modules));
-      });
+      }).catch(rej);
     }
     if (fn) {
       promise.then((obj) => fn(obj));

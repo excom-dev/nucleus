@@ -47,7 +47,7 @@ export const SuperInput = Nucleus({
         e.preventDefault();
         return {
           inputElement: {
-            value: formatValue(val, e.selectionEnd, textFormat),
+            value: formatValue(val, target.selectionEnd ?? 0, textFormat),
           },
         };
       }

@@ -41,7 +41,7 @@ export const NetworkStatus = Nucleus({
   },
 })
   .defineMethods({
-    setNetworkData: ({ isOnline, networkConnection, data }, argData = {}) => {
+    setNetworkData: ({ isOnline, networkConnection, data }, argData: { isOnline?: boolean } | undefined = {}) => {
       const _isOnline = argData.isOnline ?? isOnline;
       const isOnlineChanged = isOnline !== _isOnline;
       const _connectionType = networkConnection?.type;

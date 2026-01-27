@@ -3,7 +3,7 @@ import { isNumber } from "./common";
 
 export function parseFormInputValue(
   root,
-  input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement,
+  input: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined,
   key,
   value
 ) {

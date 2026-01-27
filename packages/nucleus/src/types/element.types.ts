@@ -1,4 +1,4 @@
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import type { NucleusInternal as NucleusInternalType } from "../nucleus-internal";
 import { AnyFunction, PickGlobalElement } from "./shared.types";
 import { Effector } from "./effect.types";
 

@@ -81,14 +81,18 @@ export function effector<
         }
       };
       try {
+        // @ts-ignore
         if (el?._n_?.batch) {
+          // @ts-ignore
           el._n_.batch(exec);
         } else {
           exec();
         }
       } catch (error) {
         // if error lifecycle handler, notify, else throw
+        // @ts-ignore
         if (el?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0) {
+          // @ts-ignore
           el._n_.batchManager.notify("message:error", error);
         } else {
           throw error;

@@ -56,7 +56,8 @@ export class UIKitRoute {
     this.paramNames = [];
     if (typeof key === "string") {
       const expression = key
-        .replace(/([:*])(\w+)/g, (full, dots, name) => {
+      .replace(/([:*])(\w+)/g, (_full, _dots, name) => {
+          // _full and _dots are unused
           this.paramNames.push(name);
           return "([^/]+)";
         })

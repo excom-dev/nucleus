@@ -1,4 +1,4 @@
-const closeWatcherStack = [];
+const closeWatcherStack: CloseWatcher[] = [];
 class CloseWatcher extends EventTarget {
   #isActive = true;
   #firingCancelEvent = false;

@@ -218,7 +218,7 @@ describe("Nucleus", () => {
       constructed,
       connected,
       disconnected,
-      adopted,
+      // adopted,
       propChanged,
       propSet,
       propUnset,

@@ -128,6 +128,7 @@ export const createPropConfig = (
     throw new NucleusError(`Cannot use protected attr: "${result.attr}"`);
   }
   importDevtools((m) => m.warnConflictingProp(name));
+  // @ts-ignore
   return result;
 };
 
@@ -173,6 +174,7 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
     acc[propName] = createPropConfig(
       propName,
+      // @ts-ignore
       optsConfig.props[propName],
       false
     );

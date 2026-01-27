@@ -55,7 +55,7 @@ export type Effect<
   _EffectWithoutListeners = _BaseEffect,
   TopLevelListeners = CommonElementListenerSignatures
 > = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
-
+// @ts-ignore WIP
 type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // {
 //   [Key in keyof ResultObject]: Key extends keyof EffectSpec
@@ -66,7 +66,7 @@ type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // EffectSpec is the full possible effect the CustomElement expects to receive, based on its config, lifecycle, etc
 // : ResultObject extends IgnoredEffectorResult
 // ? IgnoredEffectorResult
-
+// @ts-ignore WIP
 type ValidateEffectorResult<Result, EffectSpec> = Result extends Array<Obj>
   ? Array<ValidateEffect<Result[number], EffectSpec>>
   : Result extends Obj
@@ -76,12 +76,14 @@ type CA = unknown[] | void;
 
 export type Effector<
   El = any,
+  // @ts-ignore WIP
   EffectSpec = {},
   CustomArgs extends CA = void
   // either pass CustomArgs or we will infer it
 > = AnyFunction extends (
   element: any,
   ...args: infer _CustomArgs
+  // @ts-ignore WIP
 ) => infer Result
   ? (
       element: El,

@@ -1,4 +1,4 @@
-type PropCtor =
+export type PropCtor =
   | StringConstructor
   | NumberConstructor
   | BooleanConstructor
@@ -6,7 +6,7 @@ type PropCtor =
   | FunctionConstructor
   | any;
 
-type InferPropType<C> = C extends StringConstructor
+export type InferPropType<C> = C extends StringConstructor
   ? string
   : C extends NumberConstructor
   ? number
@@ -18,19 +18,19 @@ type InferPropType<C> = C extends StringConstructor
   ? Function
   : never;
 
-type InferProps<S extends Record<string, PropCtor>> = {
+export type InferProps<S extends Record<string, PropCtor>> = {
   [K in keyof S]: InferPropType<S[K]>;
 };
 
 declare const __elementOf: unique symbol;
 
-type ElementOf<S extends Record<string, PropCtor>> = NucleusElement &
+export type ElementOf<S extends Record<string, PropCtor>> = NucleusElement &
   InferProps<S> & { readonly [__elementOf]?: S };
 
-type ElementCtor<S extends Record<string, PropCtor>> =
+export type ElementCtor<S extends Record<string, PropCtor>> =
   new () => ElementOf<S>;
 
-interface ElementBuilder<S extends Record<string, PropCtor>> {
+export interface ElementBuilder<S extends Record<string, PropCtor>> {
   Element: ElementCtor<S>;
   Props: S;
   defineMethods: <
@@ -69,15 +69,16 @@ interface ElementBuilder<S extends Record<string, PropCtor>> {
   onEventDefault(name: string, fn: (el: ElementOf<S>) => any): this;
 }
 
-type BuildConfig<S extends Record<string, PropCtor>> = {
+export type BuildConfig<S extends Record<string, PropCtor>> = {
   tag: string;
   props: S;
   define?: boolean;
 };
 
-class NucleusElement extends HTMLElement {
+export class NucleusElement extends HTMLElement {
     isMoving: boolean;
 }
+
 
 export function _Nucleus<S extends Record<string, PropCtor>>(
   config: BuildConfig<S>
@@ -111,12 +112,13 @@ export function _Nucleus<S extends Record<string, PropCtor>>(
     }
   }
 
-  const builder: ElementBuilder<S> = {
+  const builder = {
     Element: El as unknown as ElementCtor<S>,
   };
 
-  return builder;
+  return builder as ElementBuilder<S>;
 }
+
 
 // import { BuildElement } from "@excom-dev/nucleus/test";
 
@@ -143,12 +145,14 @@ type AnyFunction<Args extends any[] = any[], R = any> = (
 type CA = unknown[] | void;
 type Effector<
   El = any,
+  // @ts-ignore WIP
   EffectSpec = {},
   CustomArgs extends CA = void
   // either pass CustomArgs or we will infer it
 > = AnyFunction extends (
   element: any,
   ...args: infer _CustomArgs
+  // @ts-ignore WIP
 ) => infer Result
   ? (
       element: El,
