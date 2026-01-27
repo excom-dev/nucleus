@@ -14,34 +14,45 @@ jobs:
   sast-scans:
     name: SAST Scans
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./packages/nucleus
 
     steps:
 
       - name: Checkout Sources
-        uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: packages/nucleus/package-lock.json
+          node-version: "24"
 
-      - name: Install Dependencies
-        run: npm ci
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061
+        with:
+          version: 10
 
-      - name: Build Package
-        run: npm run build
+      - name: Cache Rush build cache
+        uses: actions/cache@v5
+        with:
+          path: ./common/temp
+          key: ${{ runner.os }}-rush-cache-${{ hashFiles('rush.json') }}
+          restore-keys: |
+            ${{ runner.os }}-rush-cache-
 
-      # ======================================================
+      - name: Cache pnpm
+        uses: actions/cache@v5
+        with:
+          path: |
+            common/temp/pnpm-store
+            ~/.cache/Cypress
+          key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+
+      - run: npm install -g @microsoft/rush
+      - run: rush install
+      - run: rush update
+      - run: rush build
 
       - name: Generate CycloneDX SBOM
         run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
+        working-directory: ./packages/nucleus
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
@@ -49,19 +60,67 @@ jobs:
           name: sbom-cyclonedx.json
           path: packages/nucleus/bom.json
 
-      # ======================================================
-
-      - name: Grype Dependency Scanner (Report)
-        id: scan
+      - name: Grype Dependency Scanner (Report) - nucleus
+        id: scan-nucleus
         uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
         with:
           path: "./packages/nucleus"
-          fail-build: false # to always generate the report, then again a scan that might fail
-          severity-cutoff: critical # only fail on critical vulnerabilities
+          fail-build: false
+          severity-cutoff: critical
         timeout-minutes: 10
 
-      - name: Upload Grype SARIF Results
+      - name: Upload Grype SARIF Results - nucleus
         uses: actions/upload-artifact@v4
-        with: # Yep, you can open this file in your IDE: Just drag and drop it into IntelliJ IDEA or Visual Studio Code
-          name: grype-scan-results.sarif
-          path: ${{ steps.scan.outputs.sarif }}
+        with:
+          name: grype-scan-results-nucleus.sarif
+          path: ${{ steps.scan-nucleus.outputs.sarif }}
+
+      - name: Generate CycloneDX SBOM - common
+        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
+        working-directory: ./packages/common
+
+      - name: Upload SBOM as Artifact - common
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx-common.json
+          path: packages/common/bom.json
+
+      - name: Grype Dependency Scanner (Report) - common
+        id: scan-common
+        uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
+        with:
+          path: "./packages/common"
+          fail-build: false
+          severity-cutoff: critical
+        timeout-minutes: 10
+
+      - name: Upload Grype SARIF Results - common
+        uses: actions/upload-artifact@v4
+        with:
+          name: grype-scan-results-common.sarif
+          path: ${{ steps.scan-common.outputs.sarif }}
+
+      - name: Generate CycloneDX SBOM - quark
+        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
+        working-directory: ./packages/quark
+
+      - name: Upload SBOM as Artifact - quark
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx-quark.json
+          path: packages/quark/bom.json
+
+      - name: Grype Dependency Scanner (Report) - quark
+        id: scan-quark
+        uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
+        with:
+          path: "./packages/quark"
+          fail-build: false
+          severity-cutoff: critical
+        timeout-minutes: 10
+
+      - name: Upload Grype SARIF Results - quark
+        uses: actions/upload-artifact@v4
+        with:
+          name: grype-scan-results-quark.sarif
+          path: ${{ steps.scan-quark.outputs.sarif }}

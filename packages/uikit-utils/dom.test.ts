@@ -128,7 +128,7 @@ describe("utils", () => {
         <div><span>hello</span><span>world</span></div>
       </section>
     `;
-    expect(dom.selectOne("span", { root: "section" })?.innerText).to.equal(
+    expect(dom.selectOne("span", { root: "section" })?.textContent).to.equal(
       "hello"
     );
     expect(dom.selectAll("span", { root: "section" })?.length).to.be.equal(2);

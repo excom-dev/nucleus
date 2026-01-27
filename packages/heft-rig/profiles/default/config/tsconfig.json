@@ -21,7 +21,6 @@
     "moduleDetection": "force",
     "noEmit": true,
     "strictNullChecks": true,
-    "noCheck": true,
     "skipLibCheck": true,
     /* TODO, RESET THIS */
     "strict": false,

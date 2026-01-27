@@ -31,8 +31,8 @@ export const getChildren = (element: Element) => {
       ? element.children?.[0]
       : null;
   const otherChildren = templateChild
-    ? Array.from(element.children).slice(1)
-    : Array.from(element.children);
+    ? [...element.children].slice(1)
+    : [...element.children];
   return {
     templateChild,
     otherChildren,
@@ -141,7 +141,7 @@ export const buildContent = (
   options?: { skipCloning?: boolean }
 ) => {
   const content = (
-    options?.skipCloning ? _content : document.importNode(_content, true) as Element
+    options?.skipCloning ? _content : document.importNode(_content, true) as unknown as Element
   ) as Element;
   const numberOfChildren = content.children?.length;
   return numberOfChildren === 1 ? content.children?.[0] : wrapContent(content);
