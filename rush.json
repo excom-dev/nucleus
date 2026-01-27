@@ -21,6 +21,10 @@
       "projectFolder": "packages/quark"
     },
     {
+      "packageName": "@excom-dev/hash-object",
+      "projectFolder": "packages/hash-object"
+    },
+    {
       "packageName": "@excom-dev/uikit-utils",
       "projectFolder": "packages/uikit-utils"
     },

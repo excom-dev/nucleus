@@ -1,4 +1,4 @@
-import hashObject from "object-hash";
+import { hashObject } from "@excom-dev/hash-object";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { requestIdleCb } from "@excom-dev/uikit-shims";
 
