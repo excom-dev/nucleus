@@ -5,7 +5,7 @@ import {
   parseCoordsFromTokens,
   queueTask,
   parseNumsFromTokens,
-} from "./utils";
+} from "./src/utils";
 import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./src/types";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349

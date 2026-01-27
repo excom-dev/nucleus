@@ -4,7 +4,7 @@ import {
   EASINGS,
   parseCoordsFromTokens,
   queueTask,
-} from "./utils";
+} from "./src/utils";
 import { createElement } from "@excom-dev/uikit-utils";
 import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./src/types";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
