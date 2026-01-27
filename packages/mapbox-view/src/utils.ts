@@ -1,6 +1,6 @@
 import { isNumber } from "@excom-dev/uikit-utils";
-import type { MapInstance } from "./types";
-import type { TMapboxgl } from "./types";
+import type { MapInstance } from "./src/types";
+import type { TMapboxgl } from "./src/types";
 
 export const EASINGS = {
   // start slow and gradually increase speed

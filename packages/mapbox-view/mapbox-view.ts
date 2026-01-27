@@ -6,7 +6,7 @@ import {
   queueTask,
 } from "./utils";
 import { createElement } from "@excom-dev/uikit-utils";
-import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./types";
+import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./src/types";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 type MapboxViewComponent = ReturnType<typeof Nucleus>;

@@ -2,8 +2,7 @@ import { ListenableElement } from "@excom-dev/listenable-element";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { bindParamsToString } from "@excom-dev/uikit-utils";
 import { uikitRouter, UIKitRoute } from "@excom-dev/uikit-router";
-
-import { urlMatchesHref } from "./utils";
+import { urlMatchesHref } from "./src/utils";
 import { Nucleus } from "@excom-dev/nucleus";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 

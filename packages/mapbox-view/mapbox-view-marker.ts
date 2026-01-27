@@ -6,7 +6,7 @@ import {
   queueTask,
   parseNumsFromTokens,
 } from "./utils";
-import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./types";
+import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./src/types";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 type TMapElement = HTMLElement;

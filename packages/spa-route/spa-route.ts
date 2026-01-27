@@ -2,7 +2,6 @@ import { RenderableElement } from "@excom-dev/renderable-element";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitRouteData } from "@excom-dev/uikit-router";
 import { bindParamsToString } from "@excom-dev/uikit-utils";
-
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 export const SpaRoute = Nucleus.compose([
