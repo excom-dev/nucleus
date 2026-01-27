@@ -28,7 +28,7 @@ export interface QuarkOptions {
   isAsyncRun?: boolean;
 }
 
-export type QuarkListenerConfig = [Node, string, (e: CustomEvent) => void][];
+export type QuarkListenerConfig = [Node | WeakRef<Node>, string, (e: CustomEvent) => void][];
 
 export interface QuarkArgs {
   host: HTMLElement;

@@ -230,11 +230,11 @@ export class NucleusInternal {
       }
     });
   }
-  private _element: WeakRef<Element>;
-  get element(): Element {
-    return this._element.deref();
+  private _element: WeakRef<NucleusElementType>;
+  get element(): NucleusElementType {
+    return this._element.deref()!;
   }
-  set element(v: Element) {
+  set element(v: NucleusElementType) {
     this._element = new WeakRef(v);
   }
 

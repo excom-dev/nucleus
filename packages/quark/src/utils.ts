@@ -62,3 +62,9 @@ export const QuarkLogger = new UIKitLogManager({
     `  |  (${name})`,
   ],
 });
+
+export const deref = <T extends HTMLElement | Node>(
+  el: T | WeakRef<T>,
+): T | undefined => {
+  return el instanceof WeakRef ? el.deref() : el;
+};

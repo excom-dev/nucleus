@@ -1,14 +1,16 @@
 import { hashObject } from "@excom-dev/hash-object";
 import { isNullish } from "@excom-dev/uikit-utils";
 import type { UtilFn } from "./types";
+import { deref, QuarkLogger } from "./utils";
 
 export interface TQuarkElement extends HTMLElement {
   _q_: typeof QuarkInternal;
 }
 
 export const getQuarkInternal = (
-  element?: HTMLElement,
+  _el,
 ): InstanceType<typeof QuarkInternal> => {
+  let element = deref(_el);
   if (element) {
     // @ts-ignore
     if (!element._q_) {
@@ -17,6 +19,8 @@ export const getQuarkInternal = (
     // @ts-ignore
     return element._q_;
   }
+  // lie to everything else...
+  return QuarkLogger.error("Quark: Element not found") as unknown as InstanceType<typeof QuarkInternal>;
 };
 
 export class QuarkInternal {
@@ -186,7 +190,7 @@ export class QuarkInternal {
     if (_val !== oldVal) {
       elementRef[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
-        _val as string
+        _val as string,
       );
       instance.attributes[name] = true;
     }
