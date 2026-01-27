@@ -226,6 +226,15 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
         },
       },
     }),
+    preview: () => ({
+      build: {
+        outDir: "./dist",
+      },
+      preview: {
+        port: 4173,
+        host: true,
+      },
+    }),
   };
   return configs[mode]();
 }
