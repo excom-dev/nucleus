@@ -11,14 +11,14 @@ const SORTER_MAP = {
   asc: {
     string: (a: string, b: string) => a.localeCompare(b),
     number: (a: string, b: string) =>
-      determineSortNumber(Number(a) - Number(b)),
+      determineSortNumber(parseFloat(a) - parseFloat(b)),
     date: (a: string, b: string) =>
       determineSortNumber(new Date(b).getTime() - new Date(a).getTime()),
   },
   desc: {
     string: (a: string, b: string) => b.localeCompare(a),
     number: (a: string, b: string) =>
-      determineSortNumber(Number(b) - Number(a)),
+      determineSortNumber(parseFloat(b) - parseFloat(a)),
     date: (a: string, b: string) =>
       determineSortNumber(new Date(a).getTime() - new Date(b).getTime()),
   },

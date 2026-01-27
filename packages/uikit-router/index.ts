@@ -368,7 +368,7 @@ export class UIKitRouter {
       } catch (e) {
         UIKitLogger.error("Error setting session data", e);
       }
-    }, 17);
+    }, 0);
   }
   private getInitSessionData() {
     let sessionStorageData;
