@@ -63,7 +63,7 @@ type DefineMethodsEffector<
   FnObj extends Record<string, AnyFunction>,
   K extends keyof FnObj,
 > = FnObj[K] extends (element: CE, ...args: infer R) => infer Ret
-  ? (element: CE, ...args: R) => Ret
+  ? (element: CE & DefineMethodsSignatures<FnObj>, ...args: R) => Ret
   : never;
 
 export interface ElementBuilder<
