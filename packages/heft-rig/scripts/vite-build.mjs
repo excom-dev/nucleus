@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
@@ -66,10 +66,16 @@ export async function runFullBuild(packageRoot = process.cwd()) {
   applyExports(packageRoot);
 }
 
-const isMain =
-  process.argv[1] &&
-  path.resolve(process.argv[1]) ===
-    path.resolve(fileURLToPath(import.meta.url));
+const isMain = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
+    const thisFile = fileURLToPath(import.meta.url);
+    return realpathSync(resolvedArg) === realpathSync(thisFile);
+  } catch {
+    return false;
+  }
+})();
 if (isMain) {
   await runFullBuild();
 }

@@ -1,7 +1,9 @@
 import postcssPresetEnv from "postcss-preset-env";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import atImport from "postcss-import";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
@@ -41,9 +43,21 @@ const baseBuildConfig = {
   outDir: "./dist",
 };
 
+const nodeResolve = createRequire(import.meta.url);
+
 const cssConfig = {
   postcss: {
     plugins: [
+      atImport({
+        resolve(id, basedir) {
+          if (id.startsWith(".") || id.startsWith("/")) return undefined;
+          try {
+            return nodeResolve.resolve(id, { paths: [basedir] });
+          } catch {
+            return undefined;
+          }
+        },
+      }),
       postcssMixins,
       postcssPresetEnv({
         stage: 3,
