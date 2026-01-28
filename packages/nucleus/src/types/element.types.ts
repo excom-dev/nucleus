@@ -1,5 +1,5 @@
 import type { NucleusInternal as NucleusInternalType } from "../nucleus-internal";
-import { AnyFunction, PickGlobalElement } from "./shared.types";
+import { AnyFunction, Constructor, PickGlobalElement } from "./shared.types";
 import { Effector } from "./effect.types";
 
 export interface NativeNElement extends HTMLElement {
@@ -172,6 +172,8 @@ export interface OptsPropConfig {
 export type PropConfig = Required<OptsPropConfig>;
 
 export type DefaultProps = {
+  isMounted: boolean;
+  isMoving: boolean;
   isAdopted: boolean;
   wasMounted: boolean;
 };
@@ -248,8 +250,29 @@ export type ConfigRenderRoot = {
   defaultSlots?: boolean;
 };
 
-interface EventsConfig {
+export interface EventsConfig {
   [eventType: string]: {
     prefixWithTag?: boolean;
   };
 }
+
+
+export type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
+  {
+    [Name in keyof Conf["props"]]: Conf["props"][Name] extends OptsPropConfig
+      ? Conf["props"][Name]["type"] extends Constructor
+        ? Conf["props"][Name]["defaultValue"] extends Function
+          ? MapPropType<
+              Conf["props"][Name]["type"],
+              Conf["props"][Name]["defaultValue"]
+            >
+          : MapPropType<Conf["props"][Name]["type"]>
+        : never
+      : Conf["props"][Name] extends Constructor
+      ? MapPropType<Conf["props"][Name]>
+      : never;
+  },
+  keyof CustomTypes
+> &
+  DefaultProps &
+  CustomTypes;

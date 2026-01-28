@@ -7,8 +7,7 @@ type _CommonElementListenerSignatures = {
     | Parameters<TCommonElementListeners[Key]>
     | IgnoredEffectorResult;
 };
-export interface CommonElementListenerSignatures
-  extends _CommonElementListenerSignatures {}
+export interface CommonElementListenerSignatures extends _CommonElementListenerSignatures {}
 
 type _CommonElementOtherSignatures = {
   [Key in keyof TCommonElementOther]?:
@@ -32,7 +31,7 @@ export type BaseEffect<Props> = CommonElementOtherSignatures &
 export type ChildEffect<
   Props,
   BottomOfEffect = never,
-  C = GuaranteedFields<Props>
+  C = GuaranteedFields<Props>,
 > = {
   [Key in keyof C as C[Key] extends HTMLElement ? Key : never]?:
     | (C[Key] extends HTMLElement
@@ -53,7 +52,7 @@ export type Effect<
   // _BottomOfEffect = _BaseEffect & ChildEffect<Props>,
   // _EffectWithoutListeners = _BaseEffect & ChildEffect<Props, _BottomOfEffect>,
   _EffectWithoutListeners = _BaseEffect,
-  TopLevelListeners = CommonElementListenerSignatures
+  TopLevelListeners = CommonElementListenerSignatures,
 > = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
 // @ts-ignore WIP
 type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
@@ -67,18 +66,19 @@ type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // : ResultObject extends IgnoredEffectorResult
 // ? IgnoredEffectorResult
 // @ts-ignore WIP
-type ValidateEffectorResult<Result, EffectSpec> = Result extends Array<Obj>
-  ? Array<ValidateEffect<Result[number], EffectSpec>>
-  : Result extends Obj
-  ? ValidateEffect<Result, EffectSpec>
-  : never;
+type ValidateEffectorResult<Result, EffectSpec> =
+  Result extends Array<Obj>
+    ? Array<ValidateEffect<Result[number], EffectSpec>>
+    : Result extends Obj
+      ? ValidateEffect<Result, EffectSpec>
+      : never;
 type CA = unknown[] | void;
 
 export type Effector<
   El = any,
   // @ts-ignore WIP
   EffectSpec = {},
-  CustomArgs extends CA = void
+  CustomArgs extends CA = void,
   // either pass CustomArgs or we will infer it
 > = AnyFunction extends (
   element: any,
@@ -88,14 +88,13 @@ export type Effector<
   ? (
       element: El,
       ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
-    ) => any
-      // todo replace with below
-      // ValidateEffectorResult<Result, EffectSpec>
+    ) => any // todo replace with below
+    // ValidateEffectorResult<Result, EffectSpec>
   : never;
 
 export interface EffectorOptions<
   InputValidator = (...args: any) => false | unknown[],
-  OutputValidator = (...args: any) => boolean
+  OutputValidator = (...args: any) => boolean,
 > {
   delayNextTask?: boolean;
   validateInput?: InputValidator;

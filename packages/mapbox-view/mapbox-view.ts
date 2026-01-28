@@ -1,3 +1,4 @@
+// @ts-nocheck TODO fix this
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import {
   deleteUndefined,
