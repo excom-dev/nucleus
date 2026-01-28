@@ -82,7 +82,7 @@ export const SpaManager = Nucleus.compose([
         const runUpdate = () => {
           const promises = routeCallbacks!
             .map((cb) => cb())
-            .filter((p) => p instanceof Promise);
+            .filter((p: any) => p instanceof Promise);
           return new Promise((resolve) => {
             if (!promises.length) {
               resolve(true);
