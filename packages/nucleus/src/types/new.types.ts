@@ -42,6 +42,30 @@ export type CustomElement<Props> = NucleusElement &
 
 export type ElementCtor<Props> = new () => CustomElement<Props>;
 
+/** Method signatures derived from a defineMethods FnObj. Used so effectors receive
+ * element typed with all methods (enabling method-to-method calls). */
+export type DefineMethodsSignatures<FnObj extends Record<string, AnyFunction>> = {
+  [Name in keyof FnObj]: <
+    RestArgs extends any[] = Parameters<FnObj[Name]> extends [
+      any,
+      ...infer Rest,
+    ]
+      ? Rest
+      : never,
+  >(
+    ...args: RestArgs
+  ) => ReturnType<FnObj[Name]> extends { returns: infer T } ? T : never;
+};
+
+/** Effector type for defineMethods: same as FnObj[K] but element is CE & methods. */
+type DefineMethodsEffector<
+  CE,
+  FnObj extends Record<string, AnyFunction>,
+  K extends keyof FnObj,
+> = FnObj[K] extends (element: CE, ...args: infer R) => infer Ret
+  ? (element: CE, ...args: R) => Ret
+  : never;
+
 export interface ElementBuilder<
   P extends PropsConfigObj,
   CT,
@@ -53,23 +77,9 @@ export interface ElementBuilder<
 > {
   Element: ElementCtor<Props>;
   Props: Props;
-  defineMethods: <
-    FnObj extends Record<string, Effector<CE, EffectSpec>>,
-    MethodSignatures = {
-      [Name in keyof FnObj]: <
-        RestArgs extends any[] = Parameters<FnObj[Name]> extends [
-          any,
-          ...infer Rest,
-        ]
-          ? Rest
-          : never,
-      >(
-        ...args: RestArgs
-      ) => ReturnType<FnObj[Name]> extends { returns: infer T } ? T : never;
-    },
-  >(
-    methods: FnObj,
-  ) => ElementBuilder<P, CT & MethodSignatures>;
+  defineMethods: <FnObj extends Record<string, Effector<CE, EffectSpec>>>(
+    methods: { [K in keyof FnObj]: DefineMethodsEffector<CE, FnObj, K> },
+  ) => ElementBuilder<P, CT & DefineMethodsSignatures<FnObj>>;
   onConstructed(fn: Effector<CE, EffectSpec>): this;
   offConstructed(fn: AnyFunction): this;
   onConnected(fn: Effector<CE, EffectSpec>): this;
