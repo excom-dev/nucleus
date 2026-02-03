@@ -13,7 +13,7 @@ import {
   NullField,
 } from "./shared.types";
 import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
-import { NucleusElement } from "../nucleus-element";
+import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { Effector, Effect } from "./effect.types";
 
 export type PropsConfigObj = Record<
@@ -39,7 +39,7 @@ export type _PropsFromConfig<P extends PropsConfigObj, CT> = CT extends {}
 
 declare const __customElement: unique symbol;
 
-export type CustomElement<Props> = NucleusElement &
+export type CustomElement<Props> = TNucleusElement &
   Props & { readonly [__customElement]?: Props };
 
 export type ElementCtor<Props> = new () => CustomElement<Props>;

@@ -1,9 +1,9 @@
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import type { NucleusInternal as TNucleusInternal } from "./nucleus-internal";
 
 export class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
-  static NucleusInternal: typeof NucleusInternalType;
-  _n_: NucleusInternalType;
+  static NucleusInternal: typeof TNucleusInternal;
+  _n_: TNucleusInternal;
   isMounted: boolean;
   isAdopted: boolean;
   wasMounted: boolean;

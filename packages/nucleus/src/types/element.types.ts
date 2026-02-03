@@ -1,4 +1,4 @@
-import type { NucleusInternal as NucleusInternalType } from "../nucleus-internal";
+import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
 import { AnyFunction, Constructor, PickGlobalElement } from "./shared.types";
 import { Effector } from "./effect.types";
 
@@ -6,12 +6,12 @@ export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
   _n_: {
     element: NativeNElement;
-    ctr?: typeof NucleusInternalType;
-    debug?: NucleusInternalType["debug"];
-    eventListeners: NucleusInternalType["eventListeners"];
-    disconnectedEventListeners: NucleusInternalType["disconnectedEventListeners"];
-    broadcastListeners: NucleusInternalType["broadcastListeners"];
-    disconnectedBroadcastListeners: NucleusInternalType["disconnectedBroadcastListeners"];
+    ctr?: typeof TNucleusInternal;
+    debug?: TNucleusInternal["debug"];
+    eventListeners: TNucleusInternal["eventListeners"];
+    disconnectedEventListeners: TNucleusInternal["disconnectedEventListeners"];
+    broadcastListeners: TNucleusInternal["broadcastListeners"];
+    disconnectedBroadcastListeners: TNucleusInternal["disconnectedBroadcastListeners"];
   };
 }
 

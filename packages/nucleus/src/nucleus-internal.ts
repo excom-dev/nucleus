@@ -9,7 +9,7 @@ import {
   registerLifecycle,
   unregisterLifecycle,
 } from "./lifecycle-configs";
-import type { NucleusElement as NucleusElementType } from "./nucleus-element";
+import type { NucleusElement as TNucleusElement } from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
@@ -35,7 +35,7 @@ export class NucleusInternal {
   static batchLinkFns: AnyFunction[];
   static batchHandlers: BatchHandlers;
 
-  static NucleusElement: typeof NucleusElementType;
+  static CustomElement: typeof TNucleusElement;
 
   ctr: typeof NucleusInternal;
 
@@ -65,9 +65,9 @@ export class NucleusInternal {
     if (!customElements.get(tag)) {
       this.runtimeConfig = createRuntimeConfig(this.builtConfig);
       // @ts-ignore
-      this.NucleusElement.observedAttributes = this.getObservedAttrs();
+      this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
-      customElements.define(tag, this.NucleusElement, options);
+      customElements.define(tag, this.CustomElement, options);
     }
   }
   static defineMethods(methods: Record<string, AnyFunction>) {
@@ -185,7 +185,7 @@ export class NucleusInternal {
   /* --- PROTECTED: STATIC ELEMENT DEFINITION --- */
   static setup(
     optsConfig: OptsConfig,
-    NucleusElement: typeof NucleusElementType
+    CustomElement: typeof TNucleusElement
   ) {
     this.builtConfig = createBuiltConfig(optsConfig);
     importDevtools((m) => {
@@ -193,8 +193,8 @@ export class NucleusInternal {
       m.warnDataAndAriaAttrs(this);
     });
     // setup element and associate
-    NucleusElement.NucleusInternal = this;
-    this.NucleusElement = NucleusElement;
+    CustomElement.NucleusInternal = this;
+    this.CustomElement = CustomElement;
   }
   private static getObservedAttrs() {
     return Object.values(this.runtimeConfig.props ?? {})
@@ -230,16 +230,16 @@ export class NucleusInternal {
       }
     });
   }
-  private _element: WeakRef<NucleusElementType>;
-  get element(): NucleusElementType {
+  private _element: WeakRef<TNucleusElement>;
+  get element(): TNucleusElement {
     return this._element.deref()!;
   }
-  set element(v: NucleusElementType) {
+  set element(v: TNucleusElement) {
     this._element = new WeakRef(v);
   }
 
   /* --- PROTECTED: INSTANCE LIFECYCLE CALLBACKS --- */
-  constructor(element: NucleusElementType) {
+  constructor(element: TNucleusElement) {
     this.element = element;
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
     // defineProps should be called before methods are defined,

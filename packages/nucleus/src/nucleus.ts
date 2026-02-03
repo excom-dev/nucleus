@@ -1,6 +1,6 @@
 import * as DOM from "@excom-dev/uikit-utils";
-import { NucleusElement as NElement } from "./nucleus-element";
-import { NucleusInternal as NInternal } from "./nucleus-internal";
+import { NucleusElement } from "./nucleus-element";
+import { NucleusInternal } from "./nucleus-internal";
 import { compose } from "./utils/element";
 import { OptsConfig, ElementBuilder } from "./types";
 
@@ -16,12 +16,15 @@ export function Nucleus<CustomTypes, Conf extends OptsConfig>(
   optsConfig: Conf,
 ) {
   // Nucleus init
-  class NucleusElement extends NElement {}
-  class NucleusInternal extends NInternal {}
-  NucleusInternal.setup(optsConfig, NucleusElement);
+  class CustomElement extends NucleusElement {}
+  class CustomInternal extends NucleusInternal {}
+  CustomInternal.setup(optsConfig, CustomElement);
 
-  return NucleusInternal as unknown as ElementBuilder<Conf["props"], CustomTypes>
-};
+  return CustomInternal as unknown as ElementBuilder<
+    Conf["props"],
+    CustomTypes
+  >;
+}
 
 Nucleus.DOM = DOM as any;
 Nucleus.compose = compose as any;

@@ -60,6 +60,7 @@ export const PROTECTED_PROP_NAMES = [
   "event",
   "eventDefault",
   "NucleusElement",
+  "CustomElement",
   // NucleusElement instance properties
   "element",
   "ctr",

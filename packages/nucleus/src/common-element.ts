@@ -1,6 +1,6 @@
 import { UIKitLogger } from "@excom-dev/uikit-logger";
-import type { NucleusElement as NucleusElementType } from "./nucleus-element";
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import type { NucleusElement as TNucleusElement } from "./nucleus-element";
+import type { NucleusInternal as TNucleusInternal } from "./nucleus-internal";
 import type {
   RuntimeConfig,
   EmitArgs,
@@ -20,7 +20,7 @@ export const deref = <T extends HTMLElement | Node | EventTarget>(
 
 
 export const getNamespace = (
-  _element: NativeNElement | HTMLElement | NucleusElementType
+  _element: NativeNElement | HTMLElement | TNucleusElement
 ): NativeNElement["_n_"] => {
   const element = _element as NativeNElement;
   if (!element._n_) {
@@ -43,7 +43,7 @@ export const getNamespace = (
 
 export const buildEventType = (
   type: string,
-  ctr: typeof NucleusInternalType | undefined,
+  ctr: typeof TNucleusInternal | undefined,
   opts: OptsWithInternal = { _broadcast: false }
 ): string => {
   const config = ctr?.runtimeConfig as RuntimeConfig;

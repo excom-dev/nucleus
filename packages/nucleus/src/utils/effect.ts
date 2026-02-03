@@ -4,7 +4,7 @@ import { importDevtools } from "@excom-dev/uikit-devtools";
 import { CommonElement } from "../common-element";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
-import type { NucleusElement as NucleusElementType } from "../nucleus-element";
+import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
 import type { IgnoredEffectorResult } from "../constants";
@@ -246,7 +246,7 @@ export const processEffectorResult = (
                 );
               }
               processEffectorResult(
-                element[key] as NucleusElementType,
+                element[key] as TNucleusElement,
                 value,
                 element,
                 opts

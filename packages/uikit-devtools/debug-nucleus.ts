@@ -1,7 +1,7 @@
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 // TODO lost this typing
-type NucleusInternal = any;
+type TNucleusInternal = any;
 
 declare global {
   interface Window {
@@ -9,7 +9,7 @@ declare global {
     debugElement: (element: Element) => Record<string, any>;
   }
   interface Element {
-    _n_?: NucleusInternal;
+    _n_?: TNucleusInternal;
   }
 }
 
@@ -136,7 +136,7 @@ export const logLockEnd = (element: Element) => {
   }
 };
 
-export const warnNonDashedAttrs = (internalCtr: NucleusInternal["ctr"]) => {
+export const warnNonDashedAttrs = (internalCtr: TNucleusInternal["ctr"]) => {
   const getNonDashedAttrs = Object.values(internalCtr.builtConfig.props)
     // @ts-ignore
     .map((p) => p.attr)
@@ -152,7 +152,7 @@ export const warnNonDashedAttrs = (internalCtr: NucleusInternal["ctr"]) => {
   }
 };
 
-export const warnDataAndAriaAttrs = (internalCtr: NucleusInternal["ctr"]) => {
+export const warnDataAndAriaAttrs = (internalCtr: TNucleusInternal["ctr"]) => {
   const getDataAndAriaAttrs = Object.values(internalCtr.builtConfig.props)
     // @ts-ignore
     .map((p) => p.attr)
