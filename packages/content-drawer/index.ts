@@ -8,9 +8,9 @@ export { ContentDrawer, ContentDrawerOverlay };
 
 type T_HTMLContentDrawerElement = typeof ContentDrawer.CustomElement
 type T_HTMLContentDrawerOverlayElement = typeof ContentDrawerOverlay.CustomElement
-export interface HTMLContentDrawerElement extends T_HTMLContentDrawerElement {}
-export interface HTMLContentDrawerOverlayElement extends T_HTMLContentDrawerOverlayElement {}
 declare global {
+  interface HTMLContentDrawerElement extends T_HTMLContentDrawerElement {}
+  interface HTMLContentDrawerOverlayElement extends T_HTMLContentDrawerOverlayElement {}
   interface Window {
     HTMLContentDrawerElement: HTMLContentDrawerElement;
     HTMLContentDrawerOverlayElement: HTMLContentDrawerOverlayElement;
@@ -20,3 +20,4 @@ declare global {
     "content-drawer-overlay": HTMLContentDrawerOverlayElement;
   }
 }
+export type { HTMLContentDrawerElement, HTMLContentDrawerOverlayElement };

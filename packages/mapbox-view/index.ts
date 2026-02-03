@@ -6,11 +6,11 @@ MapboxViewMarker.define();
 
 export { MapboxView, MapboxViewMarker };
 
+type T_HTMLMapboxViewElement = typeof MapboxView.CustomElement
+type T_HTMLMapboxViewMarkerElement = typeof MapboxViewMarker.CustomElement
 declare global {
-  type TMapboxViewElement = typeof MapboxView.CustomElement;
-  type TMapboxViewMarkerElement = typeof MapboxViewMarker.CustomElement;
-  interface HTMLMapboxViewElement extends TMapboxViewElement {}
-  interface HTMLMapboxViewMarkerElement extends TMapboxViewMarkerElement {}
+  interface HTMLMapboxViewElement extends T_HTMLMapboxViewElement {}
+  interface HTMLMapboxViewMarkerElement extends T_HTMLMapboxViewMarkerElement {}
   interface Window {
     HTMLMapboxViewElement: HTMLMapboxViewElement;
     HTMLMapboxViewMarkerElement: HTMLMapboxViewMarkerElement;

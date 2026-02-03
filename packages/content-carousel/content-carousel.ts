@@ -1,7 +1,4 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import type { ContentCarouselSlide as TContentCarouselSlide } from "./content-carousel-slide";
-
-type THTMLContentCarouselSlideElement = InstanceType<typeof TContentCarouselSlide.CustomElement>;
 
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",
@@ -25,14 +22,17 @@ export const ContentCarousel = Nucleus({
     getActiveSlide: (element) => ({
       returns:
         element.querySelector("content-carousel-slide[is-active]") ||
-        element.querySelector("content-carousel-slide"),
+        (element.querySelector(
+          "content-carousel-slide",
+          // Forced to define type, as inferrence creates bizarre circular type issue
+        ) as unknown as HTMLContentCarouselSlideElement | null),
     }),
   })
   .onPropChanged(
     "autoPlay",
     (
       { autoPlay, autoPlayIntervalId, intervalCallback, autoPlayStopped },
-      previous
+      previous,
     ) => {
       if (previous.autoPlay && autoPlayIntervalId) {
         clearInterval(autoPlayIntervalId);
@@ -43,13 +43,13 @@ export const ContentCarousel = Nucleus({
             ? setInterval(intervalCallback, autoPlay * 1000)
             : null,
       };
-    }
+    },
   )
   .onDisconnected(
     ({ autoPlay }) =>
       autoPlay && {
         autoPlayStopped: true,
-      }
+      },
   )
   .onPropSet("autoPlayStopped", ({ autoPlayIntervalId }) => {
     if (autoPlayIntervalId || autoPlayIntervalId === 0) {
@@ -68,7 +68,7 @@ function handleCarouselMove({ getActiveSlide, autoPlay }, e) {
   const isClick = e.type !== "content-carousel-next-auto";
   const isBack = e.type === "content-carousel-back";
   const activeSlide =
-    getActiveSlide() as THTMLContentCarouselSlideElement | null;
+    getActiveSlide() as HTMLContentCarouselSlideElement | null;
   const nextSlide = findSlide(activeSlide, isBack);
   nextSlide?.setAttribute?.("is-active", "");
   activeSlide?.removeAttribute("is-active");
@@ -84,9 +84,9 @@ function handleCarouselMove({ getActiveSlide, autoPlay }, e) {
 }
 
 function findSlide(
-  currentSlide: THTMLContentCarouselSlideElement | null,
-  isPrevious: boolean
-): THTMLContentCarouselSlideElement | null {
+  currentSlide: HTMLContentCarouselSlideElement | null,
+  isPrevious: boolean,
+): HTMLContentCarouselSlideElement | null {
   if (!currentSlide) return null;
   const siblingToSelect = isPrevious
     ? "previousElementSibling"
@@ -95,7 +95,7 @@ function findSlide(
     currentSlide[siblingToSelect]?.tagName === "CONTENT-CAROUSEL-SLIDE"
       ? currentSlide[siblingToSelect]
       : currentSlide.parentElement?.querySelector(
-          `content-carousel-slide:${isPrevious ? "last" : "first"}-of-type`
+          `content-carousel-slide:${isPrevious ? "last" : "first"}-of-type`,
         );
-  return nextSlide as THTMLContentCarouselSlideElement;
+  return nextSlide as HTMLContentCarouselSlideElement;
 }

@@ -6,11 +6,11 @@ DataTh.define();
 
 export { DataTable, DataTh };
 
+type T_HTMLDataTableElement = typeof DataTable.CustomElement
+type T_HTMLDataThElement = typeof DataTh.CustomElement
 declare global {
-  type TDataTableElement = typeof DataTable.CustomElement;
-  type TDataThElement = typeof DataTh.CustomElement;
-  interface HTMLDataTableElement extends TDataTableElement {}
-  interface HTMLDataThElement extends TDataThElement {}
+  interface HTMLDataTableElement extends T_HTMLDataTableElement {}
+  interface HTMLDataThElement extends T_HTMLDataThElement {}
   interface Window {
     HTMLDataTableElement: HTMLDataTableElement;
     HTMLDataThElement: HTMLDataThElement;
