@@ -1,5 +1,5 @@
 // MUST ONLY EVER IMPORT mapbox-gl as `type`, as we do not want to bundle this...
-import type mapboxglDefault from "mapbox-gl/dist/mapbox-gl.d.ts";
+import type mapboxglDefault from "mapbox-gl";
 
 export type TMapboxgl = typeof mapboxglDefault;
 export type TMapboxglMarkerOptions = mapboxgl.MarkerOptions;

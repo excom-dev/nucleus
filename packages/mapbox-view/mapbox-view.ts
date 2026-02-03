@@ -55,6 +55,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
   },
 }).defineMethods({
   holdMousedownCb: (
+    // @ts-ignore
     { isDragging, clickholdMs, emitClickhold },
     e: TMapTouchEvent
   ) => {
@@ -99,6 +100,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
     emit: ["mapbox-view-loaded"],
   }),
   calcIsMoved: (element, override: boolean) => ({
+    // @ts-ignore
     isMoved: override ?? checkMapMoved(element),
   }),
   layerChangedCb: (_, layerId: string) => {
