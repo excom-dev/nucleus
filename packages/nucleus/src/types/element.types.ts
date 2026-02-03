@@ -16,12 +16,12 @@ export interface NativeNElement extends HTMLElement {
 }
 
 export type NEvent<
-  CT = unknown,
-  T = unknown,
+  CT,
+  T,
   E extends Event = CustomEvent,
 > = Omit<E, "currentTarget" | "target"> & {
-  currentTarget: CT extends unknown ? EventTarget | null : CT;
-  target: T extends unknown ? EventTarget | null : T;
+  currentTarget: CT;
+  target: T;
 };
 
 export interface SuperAddEventListenerOptions extends AddEventListenerOptions {

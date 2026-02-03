@@ -31,7 +31,7 @@ export const QuarkSheet = Nucleus({
   /* If no src url, check for inline quark text */
   .onConnected(
     ({ srcUrl, textContent }) =>
-      !srcUrl && textContent?.trim() && { srcText: textContent }
+      !srcUrl && textContent?.trim() && { srcText: textContent },
   )
   .onConnected((element) => {
     // if element was reconnected, it will have a quarkInstance, so we need to re-register it against new parent
@@ -72,7 +72,7 @@ export const QuarkSheet = Nucleus({
         isLoading: true,
         isSuccess: false,
         isError: false,
-      }
+      },
   )
   /* If either promise fails, change states to error */
   .onPromiseRejected("srcPromise", handleRejection)
@@ -112,7 +112,9 @@ export const QuarkSheet = Nucleus({
   .onPropSet("quarkInstance", (element) => {
     element.quarkInstance?.register({
       sheetElement: element,
-      modules: { dfault: element.moduleObject },
+      ...(element.moduleObject
+        ? { modules: { dfault: element.moduleObject } }
+        : {}),
     });
   })
   .onPropSet("isError", () => ({ emit: ["quark-sheet-error"] }))

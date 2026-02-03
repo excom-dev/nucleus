@@ -15,14 +15,14 @@ import type { MapboxView as TMapboxView } from "./mapbox-view";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 
-type TMapElement = InstanceType<typeof TMapboxView.CustomElement>;
+type T_HTMLMapboxViewMarkerElement = typeof TMapboxView.CustomElement;
 
 export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
-    mapElement: HTMLElement as unknown as ConstructorType<TMapElement>,
-    mapInstance: Object,
+    mapElement: HTMLElement as unknown as ConstructorType<T_HTMLMapboxViewMarkerElement>,
+    mapInstance: Object as unknown as ConstructorType<MapInstance>,
     markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,
     pinTag: String,
@@ -78,7 +78,7 @@ export const MapboxViewMarker = Nucleus({
     if (!element.mapElement) {
       const mapElement = selectOne(element.mapRef || "mapbox-view", {
         scope: element,
-      }) as TMapElement;
+      }) as T_HTMLMapboxViewMarkerElement;
       if (mapElement) {
         setTimeout(
           // @ts-ignore TODO defineMethods types
@@ -156,7 +156,7 @@ MapboxViewMarker.onConnected(
     ["pinCoords", "markerInstance"],
     ({ pinCoords, markerInstance, mapInstance, markerElement }) => {
       const coords = parseCoordsFromTokens(pinCoords);
-      if (markerInstance && coords) {
+      if (markerInstance && coords && mapInstance) {
         markerInstance.setLngLat(coords);
         markerInstance.addTo(mapInstance);
         return (

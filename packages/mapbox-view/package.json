@@ -101,18 +101,6 @@
     "./dist/index.umd.min.js.map": {
       "import": "./dist/index.umd.min.js.map"
     },
-    "./mapbox-view-marker.d.ts": {
-      "import": "./dist/mapbox-view-marker.d.ts"
-    },
-    "./dist/mapbox-view-marker.d.ts": {
-      "import": "./dist/mapbox-view-marker.d.ts"
-    },
-    "./mapbox-view-marker.d.ts.map": {
-      "import": "./dist/mapbox-view-marker.d.ts.map"
-    },
-    "./dist/mapbox-view-marker.d.ts.map": {
-      "import": "./dist/mapbox-view-marker.d.ts.map"
-    },
     "./mapbox-view-marker": {
       "import": "./dist/mapbox-view-marker.js",
       "types": "./dist/mapbox-view-marker.d.ts"

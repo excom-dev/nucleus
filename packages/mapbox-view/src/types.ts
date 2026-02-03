@@ -1,12 +1,11 @@
 // MUST ONLY EVER IMPORT mapbox-gl as `type`, as we do not want to bundle this...
-import type mapboxgl from "mapbox-gl/dist/mapbox-gl.d.ts";
-import type { CameraOptions, MapTouchEvent, AnimationOptions } from "mapbox-gl/dist/mapbox-gl.d.ts";
+import type mapboxglDefault from "mapbox-gl/dist/mapbox-gl.d.ts";
 
-export type TMapboxgl = typeof mapboxgl;
+export type TMapboxgl = typeof mapboxglDefault;
 export type TMapboxglMarkerOptions = mapboxgl.MarkerOptions;
-export type TMapTouchEvent = MapTouchEvent;
-export type TCameraOptions = CameraOptions;
-export type TAnimationOptions = AnimationOptions;
+export type TMapTouchEvent = mapboxgl.MapTouchEvent;
+export type TCameraOptions = mapboxgl.CameraOptions;
+export type TAnimationOptions = mapboxgl.AnimationOptions;
 export type MapInstance = InstanceType<TMapboxgl["Map"]>;
 
 export interface LayerSource {
