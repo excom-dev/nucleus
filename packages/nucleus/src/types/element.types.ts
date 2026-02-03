@@ -18,10 +18,10 @@ export interface NativeNElement extends HTMLElement {
 export type NEvent<
   CT = unknown,
   T = unknown,
-  E extends Event = CustomEvent
+  E extends Event = CustomEvent,
 > = Omit<E, "currentTarget" | "target"> & {
-  currentTarget: CT;
-  target: T;
+  currentTarget: CT extends unknown ? EventTarget | null : CT;
+  target: T extends unknown ? EventTarget | null : T;
 };
 
 export interface SuperAddEventListenerOptions extends AddEventListenerOptions {
@@ -31,7 +31,7 @@ export interface SuperAddEventListenerOptions extends AddEventListenerOptions {
 export type EventListenerArgs<Fn = EventListener> = [
   string,
   Fn,
-  SuperAddEventListenerOptions?
+  SuperAddEventListenerOptions?,
 ];
 
 export type NCustomEventInit = CustomEventInit & {
@@ -54,12 +54,12 @@ export interface TCommonElementListeners {
     name: EventName,
     // TODO type as EventListener | Effector
     listener: (event: PickGlobalEvent<EventName>) => any,
-    opts?: SuperAddEventListenerOptions
+    opts?: SuperAddEventListenerOptions,
   ): void;
   addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
     listener: (event: PickGlobalEvent<EventName>) => any,
-    opts?: AddEventListenerOptions
+    opts?: AddEventListenerOptions,
   ): void;
   removeListener(
     // Just passing Function here, since declaring anything more
@@ -74,14 +74,14 @@ export interface TCommonElementListeners {
       EventName,
       // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
-      SuperAddEventListenerOptions?
+      SuperAddEventListenerOptions?,
     ][]
   ): void;
   addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
       (event: PickGlobalEvent<EventName>) => any,
-      AddEventListenerOptions?
+      AddEventListenerOptions?,
     ][]
   ): void;
   removeListeners(
@@ -96,7 +96,7 @@ export interface TCommonElementListeners {
       // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
-      SuperAddEventListenerOptions?
+      SuperAddEventListenerOptions?,
     ][]
   ): void;
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
@@ -104,7 +104,7 @@ export interface TCommonElementListeners {
       EventName,
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
-      AddEventListenerOptions?
+      AddEventListenerOptions?,
     ][]
   ): void;
 }
@@ -127,16 +127,16 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
 
 export type MapPropType<
   T extends abstract new (...args: any) => any,
-  DefaultValue extends (...args: any) => any = () => null
+  DefaultValue extends (...args: any) => any = () => null,
 > = T extends typeof String
   ? string | ReturnType<DefaultValue>
   : T extends typeof Number
-  ? number | ReturnType<DefaultValue>
-  : T extends typeof Boolean
-  ? boolean
-  : T extends typeof DOMTokenList
-  ? string[] | ReturnType<DefaultValue>
-  : InstanceType<T> | ReturnType<DefaultValue>;
+    ? number | ReturnType<DefaultValue>
+    : T extends typeof Boolean
+      ? boolean
+      : T extends typeof DOMTokenList
+        ? string[] | ReturnType<DefaultValue>
+        : InstanceType<T> | ReturnType<DefaultValue>;
 
 export type PropTypeKey =
   | typeof String
@@ -153,13 +153,13 @@ export interface OptsPropConfig {
   get?: (
     element: HTMLElement,
     props: Record<string, unknown>,
-    propConfig: PropConfig
+    propConfig: PropConfig,
   ) => unknown;
   set?: (
     element: HTMLElement,
     props: Record<string, unknown>,
     propConfig: PropConfig,
-    value: unknown
+    value: unknown,
   ) => void;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
@@ -256,7 +256,6 @@ export interface EventsConfig {
   };
 }
 
-
 export type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
   {
     [Name in keyof Conf["props"]]: Conf["props"][Name] extends OptsPropConfig
@@ -269,8 +268,8 @@ export type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
           : MapPropType<Conf["props"][Name]["type"]>
         : never
       : Conf["props"][Name] extends Constructor
-      ? MapPropType<Conf["props"][Name]>
-      : never;
+        ? MapPropType<Conf["props"][Name]>
+        : never;
   },
   keyof CustomTypes
 > &

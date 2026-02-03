@@ -55,7 +55,9 @@ export type Effect<
   TopLevelListeners = CommonElementListenerSignatures,
 > = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
 // @ts-ignore WIP
-type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
+type ValidateEffect<CE, ResultObject, EffectSpec> = any
+// TODO
+//EffectSpec;
 // {
 //   [Key in keyof ResultObject]: Key extends keyof EffectSpec
 //     ? EffectSpec[Key]
@@ -66,11 +68,11 @@ type ValidateEffect<ResultObject, EffectSpec> = EffectSpec;
 // : ResultObject extends IgnoredEffectorResult
 // ? IgnoredEffectorResult
 // @ts-ignore WIP
-type ValidateEffectorResult<Result, EffectSpec> =
+type ValidateEffectorResult<CE, Result, EffectSpec> =
   Result extends Array<Obj>
-    ? Array<ValidateEffect<Result[number], EffectSpec>>
+    ? Array<ValidateEffect<CE, Result[number], EffectSpec>>
     : Result extends Obj
-      ? ValidateEffect<Result, EffectSpec>
+      ? ValidateEffect<CE, Result, EffectSpec>
       : never;
 type CA = unknown[] | void;
 
@@ -83,13 +85,11 @@ export type Effector<
 > = AnyFunction extends (
   element: any,
   ...args: infer _CustomArgs
-  // @ts-ignore WIP
 ) => infer Result
   ? (
       element: El,
       ...args: CustomArgs extends void ? _CustomArgs : CustomArgs
-    ) => any // todo replace with below
-    // ValidateEffectorResult<Result, EffectSpec>
+    ) => ValidateEffectorResult<El, Result, EffectSpec>
   : never;
 
 export interface EffectorOptions<

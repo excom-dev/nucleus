@@ -13,7 +13,9 @@ export const PresentElement = Nucleus({
   },
 })
   .defineMethods({
+    // @ts-ignore TODO defineMethods types
     findTargetElement: ({ targetRef, setTargetElement }) => {
+      if (!targetRef) return;
       const targetElement = document.querySelector(targetRef);
       if (targetElement) {
         return {
@@ -45,6 +47,7 @@ export const PresentElement = Nucleus({
       };
     },
     renderTarget: ({ targetElement, showProperties }) => {
+      if (!targetElement) return;
       const json = showProperties?.length
         ? JSON.stringify(
             showProperties.reduce((acc, prop) => {

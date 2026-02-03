@@ -2,8 +2,8 @@ import { Nucleus } from "@excom-dev/nucleus";
 import type { ContentTabHeader } from "./content-tab-header";
 import type { ContentTabBody } from "./content-tab-body";
 
-type HeaderInstance = typeof ContentTabHeader.Element;
-type BodyInstance = typeof ContentTabBody.Element;
+type TContentTabHeader = InstanceType<typeof ContentTabHeader.Element>;
+type TContentTabBody = InstanceType<typeof ContentTabBody.Element>;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
@@ -13,18 +13,18 @@ export const ContentTabs = Nucleus({
   },
 }).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
   e.stopPropagation();
-  const headerToActivate = (e.target! as HTMLElement).closest(
-    "content-tab-header"
-  ) as HeaderInstance;
+  const headerToActivate = e.target?.closest(
+    "content-tab-header",
+  ) as unknown as TContentTabHeader;
   if (headerToActivate.parentElement) {
     const allChildren = [...headerToActivate.parentElement.children] as Array<
-      HeaderInstance | BodyInstance
+      TContentTabHeader | TContentTabBody
     >;
     const allHeaders = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-HEADER"
+      (child) => child.tagName === "CONTENT-TAB-HEADER",
     );
     const allBodies = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-BODY"
+      (child) => child.tagName === "CONTENT-TAB-BODY",
     );
     const indexToActivate = allHeaders.indexOf(headerToActivate);
     const bodyToActivate = allBodies[indexToActivate];
@@ -33,10 +33,10 @@ export const ContentTabs = Nucleus({
       bodyToActivate.isOpen = !bodyToActivate.isOpen;
     } else {
       const headersToDeactivate = allHeaders.filter(
-        (child) => child !== headerToActivate
+        (child) => child !== headerToActivate,
       );
       const bodiesToDeactivate = allBodies.filter(
-        (child) => child !== bodyToActivate
+        (child) => child !== bodyToActivate,
       );
       headerToActivate.isOpen = true;
       bodyToActivate.isOpen = true;

@@ -26,7 +26,8 @@ export function Nucleus<CustomTypes, Conf extends OptsConfig>(
 Nucleus.DOM = DOM as any;
 Nucleus.compose = compose as any;
 
-// if (import.meta.env.DEV) {
+// @ts-ignore
+if (import.meta.env.DEV) {
   // @ts-ignore TODO remove eventually
-  // window.Nucleus = Nucleus;
-// }
+  window.Nucleus = Nucleus;
+}

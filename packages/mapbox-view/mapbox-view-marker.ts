@@ -6,21 +6,22 @@ import {
   queueTask,
   parseNumsFromTokens,
 } from "./src/utils";
-import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./src/types";
+import type {
+  MapInstance,
+  TMapboxgl,
+  TMapboxglMarkerOptions,
+} from "./src/types";
 import type { MapboxView as TMapboxView } from "./mapbox-view";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 
 type TMapElement = InstanceType<typeof TMapboxView.Element>;
 
-type MapboxViewMarkerComponent = ReturnType<typeof Nucleus>;
-
-export const MapboxViewMarker: MapboxViewMarkerComponent = Nucleus({
+export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
-    mapElement:
-      HTMLElement as unknown as ConstructorType<TMapElement>,
+    mapElement: HTMLElement as unknown as ConstructorType<TMapElement>,
     mapInstance: Object,
     markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,
@@ -80,8 +81,9 @@ export const MapboxViewMarker: MapboxViewMarkerComponent = Nucleus({
       }) as TMapElement;
       if (mapElement) {
         setTimeout(
+          // @ts-ignore TODO defineMethods types
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
-          0
+          0,
         );
         return {
           mapElement,
@@ -132,7 +134,7 @@ MapboxViewMarker.onConnected(
   ({ isMoving }) =>
     !isMoving && {
       setMapElement: [],
-    }
+    },
 )
   .onPropSet("mapRef", () => ({
     setMapElement: [],
@@ -163,7 +165,7 @@ MapboxViewMarker.onConnected(
           }
         );
       }
-    }
+    },
   )
   .onPropChanged(
     ["markerInstance", "pinClass"],
@@ -176,7 +178,7 @@ MapboxViewMarker.onConnected(
         }
         pinClass?.split(" ")?.forEach((c) => markerInstance.addClassName(c));
       }
-    }
+    },
   )
   .onPropChanged(
     ["markerElement", "pinDataText"],
@@ -188,7 +190,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    }
+    },
   )
   .onPropChanged(
     ["markerElement", "pinDataPopoverText"],
@@ -200,7 +202,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    }
+    },
   )
   .onPropChanged(
     ["markerElement", "focusEvents"],
@@ -221,7 +223,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    }
+    },
   )
   .onEvent("mapbox-view-marker-focus-trigger", (_, e) => {
     e.stopPropagation();

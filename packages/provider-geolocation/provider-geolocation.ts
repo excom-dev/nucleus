@@ -72,7 +72,9 @@ export const ProviderGeolocation = Nucleus({
       geoTimeout,
       maximumAge,
       watchPosition,
+      // @ts-ignore TODO defineMethods types
       handlePosition,
+      // @ts-ignore TODO defineMethods types
       handleError,
     }) => {
       let newWatchId: number | void | null = null;
