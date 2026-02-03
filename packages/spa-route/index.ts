@@ -9,9 +9,9 @@ SpaA.define();
 export { SpaManager, SpaRoute, SpaA };
 
 declare global {
-  type TSpaManagerElement = typeof SpaManager.Element;
-  type TSpaRouteElement = typeof SpaRoute.Element;
-  type TSpaAElement = typeof SpaA.Element;
+  type TSpaManagerElement = typeof SpaManager.CustomElement;
+  type TSpaRouteElement = typeof SpaRoute.CustomElement;
+  type TSpaAElement = typeof SpaA.CustomElement;
 
   interface HTMLSpaManagerElement extends TSpaManagerElement {}
   interface HTMLSpaRouteElement extends TSpaRouteElement {}

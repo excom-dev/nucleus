@@ -3,7 +3,7 @@ import { uikitRouter, type UIKitRouteData } from "@excom-dev/uikit-router";
 import { RoutableElement } from "@excom-dev/routable-element";
 import type { SpaRoute as TSpaRoute } from "./spa-route";
 
-type THTMLSpaRouteElement = InstanceType<typeof TSpaRoute.Element>;
+type THTMLSpaRouteElement = InstanceType<typeof TSpaRoute.CustomElement>;
 
 const clamp = (value, min, max) => {
   return Math.min(Math.max(Math.round(value), min), max);
@@ -279,7 +279,7 @@ const prefersReducedMotion =
 
 function shouldTransition(
   // TODO how is this TS working? It's a "circular reference"...
-  manager: typeof SpaManager.Element,
+  manager: typeof SpaManager.CustomElement,
   route: THTMLSpaRouteElement,
 ): boolean {
   return (

@@ -1,7 +1,7 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import type { ContentCarouselSlide as TContentCarouselSlide } from "./content-carousel-slide";
 
-type THTMLContentCarouselSlideElement = InstanceType<typeof TContentCarouselSlide.Element>;
+type THTMLContentCarouselSlideElement = InstanceType<typeof TContentCarouselSlide.CustomElement>;
 
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",

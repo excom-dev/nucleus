@@ -5,7 +5,7 @@ SuperImg.define();
 export { SuperImg };
 
 declare global {
-  type TSuperImgElement = typeof SuperImg.Element;
+  type TSuperImgElement = typeof SuperImg.CustomElement;
   interface HTMLSuperImgElement extends TSuperImgElement {}
   interface Window {
     HTMLSuperImgElement: HTMLSuperImgElement;

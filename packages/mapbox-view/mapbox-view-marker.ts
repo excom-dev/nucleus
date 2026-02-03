@@ -15,7 +15,7 @@ import type { MapboxView as TMapboxView } from "./mapbox-view";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 
-type TMapElement = InstanceType<typeof TMapboxView.Element>;
+type TMapElement = InstanceType<typeof TMapboxView.CustomElement>;
 
 export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",

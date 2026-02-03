@@ -42,8 +42,6 @@ declare const __customElement: unique symbol;
 export type CustomElement<Props> = TNucleusElement &
   Props & { readonly [__customElement]?: Props };
 
-export type ElementCtor<Props> = new () => CustomElement<Props>;
-
 export interface ElementBuilder<
   P extends PropsConfigObj,
   CT,
@@ -52,8 +50,7 @@ export interface ElementBuilder<
   CE = CustomElement<Props>,
   EffectSpec = Effect<Props>,
 > {
-  Element: ElementCtor<Props>;
-  Props: Props;
+  CustomElement: CE;
   defineMethods: <
     FnObj extends Record<string, Effector<CE, EffectSpec>>,
     MethodSignatures = {

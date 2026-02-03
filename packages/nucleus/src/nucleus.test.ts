@@ -67,7 +67,7 @@ const TestElement = Nucleus({
 
 TestElement.define();
 declare global {
-  type TTestElementElement = typeof TestElement.Element;
+  type TTestElementElement = typeof TestElement.CustomElement;
   interface HTMLTestElementElement extends TTestElementElement {}
   interface Window {
     HTMLTestElementElement: HTMLTestElementElement;

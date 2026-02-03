@@ -5,7 +5,7 @@ import {
   getChildren,
 } from "@excom-dev/uikit-utils";
 
-type TDataThElement = typeof DataTh.Element;
+type TDataThElement = typeof DataTh.CustomElement;
 
 const determineSortNumber = (input: number) =>
   input === 0 ? 0 : input > 0 ? 1 : -1;

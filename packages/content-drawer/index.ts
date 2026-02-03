@@ -6,17 +6,17 @@ ContentDrawerOverlay.define();
 
 export { ContentDrawer, ContentDrawerOverlay };
 
-type ContentDrawerElement = typeof ContentDrawer.Element
-type ContentDrawerOverlayElement = typeof ContentDrawerOverlay.Element
-export interface HTMLContentDrawerElement extends ContentDrawerElement {}
-export interface HTMLContentDrawerOverlayElement extends ContentDrawerOverlayElement {}
+type T_HTMLContentDrawerElement = typeof ContentDrawer.CustomElement
+type T_HTMLContentDrawerOverlayElement = typeof ContentDrawerOverlay.CustomElement
+export interface HTMLContentDrawerElement extends T_HTMLContentDrawerElement {}
+export interface HTMLContentDrawerOverlayElement extends T_HTMLContentDrawerOverlayElement {}
 declare global {
   interface Window {
     HTMLContentDrawerElement: HTMLContentDrawerElement;
     HTMLContentDrawerOverlayElement: HTMLContentDrawerOverlayElement;
   }
   interface HTMLElementTagNameMap {
-    "content-drawer": InstanceType<HTMLContentDrawerElement>;
-    "content-drawer-overlay": InstanceType<HTMLContentDrawerOverlayElement>;
+    "content-drawer": HTMLContentDrawerElement;
+    "content-drawer-overlay": HTMLContentDrawerOverlayElement;
   }
 }

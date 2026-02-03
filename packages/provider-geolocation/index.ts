@@ -5,7 +5,7 @@ ProviderGeolocation.define();
 export { ProviderGeolocation };
 
 declare global {
-  type TProviderGeolocationElement = typeof ProviderGeolocation.Element;
+  type TProviderGeolocationElement = typeof ProviderGeolocation.CustomElement;
   interface HTMLProviderGeolocationElement extends TProviderGeolocationElement {}
   interface Window {
     HTMLProviderGeolocationElement: HTMLProviderGeolocationElement;

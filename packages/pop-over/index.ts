@@ -5,7 +5,7 @@ PopOver.define();
 export { PopOver };
 
 declare global {
-  type TPopOverElement = typeof PopOver.Element;
+  type TPopOverElement = typeof PopOver.CustomElement;
   interface HTMLPopOverElement extends TPopOverElement {}
   interface Window {
     HTMLPopOverElement: HTMLPopOverElement;

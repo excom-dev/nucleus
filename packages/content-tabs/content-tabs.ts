@@ -2,8 +2,8 @@ import { Nucleus } from "@excom-dev/nucleus";
 import type { ContentTabHeader } from "./content-tab-header";
 import type { ContentTabBody } from "./content-tab-body";
 
-type TContentTabHeader = InstanceType<typeof ContentTabHeader.Element>;
-type TContentTabBody = InstanceType<typeof ContentTabBody.Element>;
+type TContentTabHeader = InstanceType<typeof ContentTabHeader.CustomElement>;
+type TContentTabBody = InstanceType<typeof ContentTabBody.CustomElement>;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",

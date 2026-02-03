@@ -115,7 +115,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
 });
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
-type TMapboxViewElement = typeof MapboxView.Element;
+type TMapboxViewElement = typeof MapboxView.CustomElement;
 
 const centerCameraOpts = (
   el: PartialProps | TMapboxViewElement

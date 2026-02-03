@@ -9,9 +9,9 @@ ContentTabHeader.define();
 export { ContentTabs, ContentTabBody, ContentTabHeader };
 
 declare global {
-  type TContentTabsElement = typeof ContentTabs.Element;
-  type TContentTabBodyElement = typeof ContentTabBody.Element;
-  type TContentTabHeaderElement = typeof ContentTabHeader.Element;
+  type TContentTabsElement = typeof ContentTabs.CustomElement;
+  type TContentTabBodyElement = typeof ContentTabBody.CustomElement;
+  type TContentTabHeaderElement = typeof ContentTabHeader.CustomElement;
   interface HTMLContentTabsElement extends TContentTabsElement {}
   interface HTMLContentTabBodyElement extends TContentTabBodyElement {}
   interface HTMLContentTabHeaderElement extends TContentTabHeaderElement {}
