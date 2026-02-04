@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { urlMatchesHref } from "./src/utils";
 import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+import "./index";
 
 const happyDomScopeHack = (element: Element | Document) => {
   const _oldQS = element.querySelector;

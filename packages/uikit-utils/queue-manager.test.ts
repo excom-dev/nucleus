@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { vi, describe, it, expect } from "vitest";
 import { QueueManager } from "./queue-manager";
-import { wait } from "./utils";
+import { wait } from "./common";
 
 const doNotCall = vi.fn(() => {
   // This should not be called

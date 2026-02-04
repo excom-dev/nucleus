@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from "vitest";
-import "./define";
+import "./index";
 
 describe("content-tabs", () => {
   afterEach(() => {

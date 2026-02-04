@@ -8,7 +8,7 @@ import {
   vi,
   afterAll,
 } from "vitest";
-import "./define";
+import "./index";
 
 describe("network-status", () => {
   afterEach(() => {

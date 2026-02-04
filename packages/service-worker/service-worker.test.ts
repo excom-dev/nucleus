@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterAll, beforeAll, afterEach } from "vitest";
-import "./define";
+import "./index";
 import { wait } from "@excom-dev/uikit-utils";
 
 function serviceWorkerMock() {
