@@ -1,5 +1,5 @@
 import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
-import { AnyFunction, Constructor, PickGlobalElement } from "./shared.types";
+import { AnyFunction, PickGlobalElement } from "./shared.types";
 import { Effector } from "./effect.types";
 
 export interface NativeNElement extends HTMLElement {
@@ -50,9 +50,7 @@ export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
 
 export interface TCommonElementListeners {
   addListener<EventName extends keyof GlobalEventMap | string>(
-    // TODO use NEvent instead of EventListener args
     name: EventName,
-    // TODO type as EventListener | Effector
     listener: (event: PickGlobalEvent<EventName>) => any,
     opts?: SuperAddEventListenerOptions,
   ): void;
@@ -72,7 +70,6 @@ export interface TCommonElementListeners {
   addListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
       SuperAddEventListenerOptions?,
     ][]
@@ -93,7 +90,6 @@ export interface TCommonElementListeners {
   toggleListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
       SuperAddEventListenerOptions?,
@@ -256,22 +252,3 @@ export interface EventsConfig {
   };
 }
 
-export type PropsFromConfig<CustomTypes, Conf extends OptsConfig> = Omit<
-  {
-    [Name in keyof Conf["props"]]: Conf["props"][Name] extends OptsPropConfig
-      ? Conf["props"][Name]["type"] extends Constructor
-        ? Conf["props"][Name]["defaultValue"] extends Function
-          ? MapPropType<
-              Conf["props"][Name]["type"],
-              Conf["props"][Name]["defaultValue"]
-            >
-          : MapPropType<Conf["props"][Name]["type"]>
-        : never
-      : Conf["props"][Name] extends Constructor
-        ? MapPropType<Conf["props"][Name]>
-        : never;
-  },
-  keyof CustomTypes
-> &
-  DefaultProps &
-  CustomTypes;

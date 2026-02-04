@@ -69,8 +69,8 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
     try {
       return Function(
         `"use strict"; const {${Object.keys(scope).join(
-          ","
-        )}} = this; return(${script})`
+          ",",
+        )}} = this; return(${script})`,
       ).bind(scope)();
     } catch (error) {
       QuarkLogger.error({
@@ -110,7 +110,7 @@ export const FIELD_RESOLVERS = {
       // TODO: remove when proper parser is implemented
       .split(",")
       .map((expressionString) =>
-        resolveExpression({ ...args, value: expressionString.trim() })
+        resolveExpression({ ...args, value: expressionString.trim() }),
       );
     if (key.startsWith("on-")) {
       const eventType = key.replace("on-", "");
@@ -118,7 +118,7 @@ export const FIELD_RESOLVERS = {
         hash,
         args.options.rule?.id,
         eventType,
-        resultFns
+        resultFns,
       );
     } else if (key.startsWith("off-")) {
       const eventType = key.replace("off-", "");
@@ -126,7 +126,7 @@ export const FIELD_RESOLVERS = {
         hash,
         args.options.rule?.id,
         eventType,
-        resultFns
+        resultFns,
       );
     }
     heatmapDebug(args);
@@ -148,10 +148,9 @@ export const FIELD_RESOLVERS = {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
       Object.entries({
         ...Object.fromEntries(
-          // @ts-ignore shut up
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("data-") && [k, null])
-            .filter(Boolean)
+            .filter(Boolean) as [string, null][],
         ),
         ...result,
       }).forEach(([k, val]) => {
@@ -171,10 +170,9 @@ export const FIELD_RESOLVERS = {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
       Object.entries({
         ...Object.fromEntries(
-          // @ts-ignore shut up
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("aria-") && [k, null])
-            .filter(Boolean)
+            .filter(Boolean) as [string, null][],
         ),
         ...result,
       }).forEach(([k, val]) => {
@@ -280,4 +278,3 @@ function heatmapDebug({ element, key, value }: ContextField) {
     }
   });
 }
-

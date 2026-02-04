@@ -64,7 +64,6 @@ export class NucleusInternal {
   ) {
     if (!customElements.get(tag)) {
       this.runtimeConfig = createRuntimeConfig(this.builtConfig);
-      // @ts-ignore
       this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
       customElements.define(tag, this.CustomElement, options);
@@ -199,7 +198,7 @@ export class NucleusInternal {
   private static getObservedAttrs() {
     return Object.values(this.runtimeConfig.props ?? {})
       .filter((propConfig) => propConfig.notify === "attr" && propConfig.attr)
-      .map((propConfig) => propConfig.attr);
+      .map((propConfig) => propConfig.attr as string);
   }
   private static buildBatching() {
     const linkTracker = {};

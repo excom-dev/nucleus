@@ -4,7 +4,7 @@ import "./define";
 import { wait } from "@excom-dev/uikit-utils";
 
 if (!navigator.vibrate) {
-  // @ts-ignore
+  // @ts-ignore shim
   navigator.vibrate = () => {};
 }
 

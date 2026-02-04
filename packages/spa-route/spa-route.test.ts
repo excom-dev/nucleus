@@ -16,7 +16,7 @@ const happyDomScopeHack = (element: Element | Document) => {
 };
 
 if (!document.startViewTransition) {
-  // @ts-ignore
+  // @ts-ignore shim
   document.startViewTransition = ({ update }) => {
     update();
     return {

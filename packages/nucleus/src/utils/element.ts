@@ -23,7 +23,6 @@ import type {
   OptsConfig,
   OptsPropConfig,
   PropConfig,
-  PropTypeKey,
   RuntimeConfig,
 } from "../types";
 import { effector } from "./effect";
@@ -34,7 +33,7 @@ export const isBuiltInElement = (el: HTMLElement): boolean =>
 const defaultGetProp = (
   element: HTMLElement,
   props: Record<string, unknown>,
-  propConfig: PropConfig
+  propConfig: PropConfig,
 ) => {
   if (
     (props.hasOwnProperty(propConfig.prop) && propConfig.attr) ||
@@ -57,7 +56,7 @@ const defaultGetProp = (
   } else {
     return (
       Converter.type(propConfig.type).attr.convert(
-        getAttr(element, propConfig.attr as string)
+        getAttr(element, propConfig.attr as string),
       ) ?? propConfig.defaultValue()
     );
   }
@@ -67,7 +66,7 @@ const defaultSetProp = (
   element: HTMLElement,
   props: Record<string, unknown>,
   propConfig: PropConfig,
-  value: unknown
+  value: unknown,
 ) => {
   const name = propConfig.prop;
   const attrName = propConfig.attr;
@@ -75,7 +74,7 @@ const defaultSetProp = (
     setAttr(
       element,
       attrName,
-      Converter.type(propConfig.type).prop.convert(value)
+      Converter.type(propConfig.type).prop.convert(value),
     );
   } else {
     props[name] = value;
@@ -97,15 +96,15 @@ const defaultSetProp = (
 
 export const createPropConfig = (
   name: string,
-  conf: PropTypeKey | OptsPropConfig,
-  isDefault: boolean = false
+  conf: OptsConfig["props"][string],
+  isDefault: boolean = false,
 ): PropConfig => {
   const configuredObject = (
     isPojo(conf) ? conf : { type: conf }
   ) as OptsPropConfig;
   if (!configuredObject.type) {
     throw new NucleusError(
-      "Incorrect property config: " + JSON.stringify(name)
+      "Incorrect property config: " + JSON.stringify(name),
     );
   }
   const result = {
@@ -115,7 +114,7 @@ export const createPropConfig = (
       : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
-    notify: false,
+    notify: false as const,
     get: defaultGetProp,
     set: defaultSetProp,
     ...configuredObject,
@@ -128,16 +127,16 @@ export const createPropConfig = (
     throw new NucleusError(`Cannot use protected attr: "${result.attr}"`);
   }
   importDevtools((m) => m.warnConflictingProp(name));
-  // @ts-ignore
+
   return result;
 };
 
 export const initRenderRootConfig = (
-  renderRootConfig?: OptsConfig["renderRoot"]
+  renderRootConfig?: OptsConfig["renderRoot"],
 ): RuntimeConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
     const isShadow = ["open", "closed"].includes(
-      renderRootConfig.shadow as string
+      renderRootConfig.shadow as string,
     );
     return {
       tag: renderRootConfig.tag || "div",
@@ -174,16 +173,16 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
     acc[propName] = createPropConfig(
       propName,
-      // @ts-ignore
+
       optsConfig.props[propName],
-      false
+      false,
     );
     return acc;
   }, {}),
 });
 
 export const createRuntimeConfig = (
-  builtConfig: BuiltConfig
+  builtConfig: BuiltConfig,
 ): RuntimeConfig => {
   const lifecycles = Object.fromEntries(
     Object.entries({
@@ -202,7 +201,7 @@ export const createRuntimeConfig = (
         const opts: EffectorOptions = conf?.effectorOptions?.(nameArray) || {};
         return [batchNames, effector(fn, opts)];
       }),
-    ])
+    ]),
   ) as unknown as RuntimeConfig["lifecycles"];
   const allPropNames = [
     ...(lifecycles?.connected || []),
@@ -223,11 +222,11 @@ export const createRuntimeConfig = (
           acc[propName] = createPropConfig(
             propName,
             DEFAULT_CONFIG.props[propName],
-            true
+            true,
           );
           if (
             builtConfig.reflectDefaultProps?.includes(
-              propName as DefaultPropName
+              propName as DefaultPropName,
             )
           ) {
             acc[propName].attr = camelToDash(propName);
@@ -242,7 +241,7 @@ export const createRuntimeConfig = (
             value.notify ||
             (allPropNames.includes(key) ? buildPropNotify(value) : false),
         },
-      ])
+      ]),
     ),
     methods: builtConfig.methods.map(([name, fn]) => [name, effector(fn)]),
     lifecycles,
@@ -255,17 +254,17 @@ function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
     : "prop";
 }
 
-type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [
+export type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [
   infer F extends { CustomTypes: any },
-  ...infer R extends { CustomTypes: any }[]
+  ...infer R extends { CustomTypes: any }[],
 ]
   ? F["CustomTypes"] & MergeCustomTypes<R>
   : {};
 
 // Extract and merge "Config"
-type MergeConfig<T extends { Config: any }[]> = T extends [
+export type MergeConfig<T extends { Config: any }[]> = T extends [
   infer F extends { Config: any },
-  ...infer R extends { Config: any }[]
+  ...infer R extends { Config: any }[],
 ]
   ? F["Config"] & MergeConfig<R>
   : {};
@@ -274,72 +273,75 @@ export const compose = <T extends any[]>(inheriting: [...T]) => {
   return Nucleus<MergeCustomTypes<T>, MergeConfig<T>>(
     inheriting
       .map(({ builtConfig }) => deepClone(builtConfig))
-      .reduce((acc: BuiltConfig, conf: BuiltConfig) => {
-        if (!acc) return conf;
-        return {
-          ...acc,
-          ...conf,
-          events: {
-            ...acc.events,
-            ...conf.events,
-          },
-          broadcasts: {
-            ...acc.broadcasts,
-            ...conf.broadcasts,
-          },
-          props: {
-            ...acc.props,
-            ...conf.props,
-          },
-          methods: [...acc.methods, ...conf.methods],
-          lifecycles: {
-            constructed: [
-              ...acc.lifecycles.constructed,
-              ...conf.lifecycles.constructed,
-            ],
-            connected: [
-              ...acc.lifecycles.connected,
-              ...conf.lifecycles.connected,
-            ],
-            adopted: [...acc.lifecycles.adopted, ...conf.lifecycles.adopted],
-            disconnected: [
-              ...acc.lifecycles.disconnected,
-              ...conf.lifecycles.disconnected,
-            ],
-            error: [...acc.lifecycles.error, ...conf.lifecycles.error],
-            promiseResolved: [
-              ...acc.lifecycles.promiseResolved,
-              ...conf.lifecycles.promiseResolved,
-            ],
-            promiseRejected: [
-              ...acc.lifecycles.promiseRejected,
-              ...conf.lifecycles.promiseRejected,
-            ],
-            promiseCancelled: [
-              ...acc.lifecycles.promiseCancelled,
-              ...conf.lifecycles.promiseCancelled,
-            ],
-            broadcast: [
-              ...acc.lifecycles.broadcast,
-              ...conf.lifecycles.broadcast,
-            ],
-            event: [...acc.lifecycles.event, ...conf.lifecycles.event],
-            eventDefault: [
-              ...acc.lifecycles.eventDefault,
-              ...conf.lifecycles.eventDefault,
-            ],
-            effect: [...acc.lifecycles.effect, ...conf.lifecycles.effect],
-            propUnset: [
-              ...acc.lifecycles.propUnset,
-              ...conf.lifecycles.propUnset,
-            ],
-            propSet: [...acc.lifecycles.propSet, ...conf.lifecycles.propSet],
-            propChanged: [
-              ...acc.lifecycles.propChanged,
-              ...conf.lifecycles.propChanged,
-            ],
-          },
-        };
-      }, null as unknown as BuiltConfig)
+      .reduce(
+        (acc: BuiltConfig, conf: BuiltConfig) => {
+          if (!acc) return conf;
+          return {
+            ...acc,
+            ...conf,
+            events: {
+              ...acc.events,
+              ...conf.events,
+            },
+            broadcasts: {
+              ...acc.broadcasts,
+              ...conf.broadcasts,
+            },
+            props: {
+              ...acc.props,
+              ...conf.props,
+            },
+            methods: [...acc.methods, ...conf.methods],
+            lifecycles: {
+              constructed: [
+                ...acc.lifecycles.constructed,
+                ...conf.lifecycles.constructed,
+              ],
+              connected: [
+                ...acc.lifecycles.connected,
+                ...conf.lifecycles.connected,
+              ],
+              adopted: [...acc.lifecycles.adopted, ...conf.lifecycles.adopted],
+              disconnected: [
+                ...acc.lifecycles.disconnected,
+                ...conf.lifecycles.disconnected,
+              ],
+              error: [...acc.lifecycles.error, ...conf.lifecycles.error],
+              promiseResolved: [
+                ...acc.lifecycles.promiseResolved,
+                ...conf.lifecycles.promiseResolved,
+              ],
+              promiseRejected: [
+                ...acc.lifecycles.promiseRejected,
+                ...conf.lifecycles.promiseRejected,
+              ],
+              promiseCancelled: [
+                ...acc.lifecycles.promiseCancelled,
+                ...conf.lifecycles.promiseCancelled,
+              ],
+              broadcast: [
+                ...acc.lifecycles.broadcast,
+                ...conf.lifecycles.broadcast,
+              ],
+              event: [...acc.lifecycles.event, ...conf.lifecycles.event],
+              eventDefault: [
+                ...acc.lifecycles.eventDefault,
+                ...conf.lifecycles.eventDefault,
+              ],
+              effect: [...acc.lifecycles.effect, ...conf.lifecycles.effect],
+              propUnset: [
+                ...acc.lifecycles.propUnset,
+                ...conf.lifecycles.propUnset,
+              ],
+              propSet: [...acc.lifecycles.propSet, ...conf.lifecycles.propSet],
+              propChanged: [
+                ...acc.lifecycles.propChanged,
+                ...conf.lifecycles.propChanged,
+              ],
+            },
+          };
+        },
+        null as unknown as BuiltConfig,
+      ),
   );
 };

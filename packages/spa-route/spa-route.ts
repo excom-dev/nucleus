@@ -39,6 +39,7 @@ export const SpaRoute = Nucleus.compose([
       },
       routeData: UIKitRouteData
     ) => {
+      if (!routeInstance) return;
       return [
         {
           // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
@@ -75,6 +76,7 @@ export const SpaRoute = Nucleus.compose([
   .onEventDefault(
     "element-rendered-children",
     ({ data, resetBackScroll, preserveForwardScroll, scrollBehavior }) => {
+      if (!data) return;
       if (data?.move === "back" && !resetBackScroll) {
         window.scrollTo(data.active.scrollX || 0, data.active.scrollY || 0);
       }

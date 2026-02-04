@@ -21,16 +21,15 @@ export function Nucleus<CustomTypes, Conf extends OptsConfig>(
   CustomInternal.setup(optsConfig, CustomElement);
 
   return CustomInternal as unknown as ElementBuilder<
-    Conf["props"],
+    Conf,
     CustomTypes
   >;
 }
 
-Nucleus.DOM = DOM as any;
-Nucleus.compose = compose as any;
+Nucleus.DOM = DOM;
+Nucleus.compose = compose;
 
-// @ts-ignore
 if (import.meta.env.DEV) {
-  // @ts-ignore TODO remove eventually
+  // @ts-ignore remove in favor of devtools and/or umd approach
   window.Nucleus = Nucleus;
 }

@@ -32,7 +32,6 @@ export const SuperInput = Nucleus({
     // state
     hasValue: Boolean,
     currentValue: String,
-    // TODO htmlinputelement breaks typing
     inputElement: HTMLInputElement,
   },
 })

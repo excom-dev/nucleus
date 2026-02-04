@@ -175,11 +175,9 @@ describe("Nucleus: test-element", () => {
     const { connected, propChanged, propSet, propUnset } =
       TestElement.builtConfig.lifecycles;
     const p = createElement("p");
-    // @ts-ignore
     connected[0][1].mockImplementation(() => ({
       pTag: p,
     }));
-    // @ts-ignore
     propSet[4][1].mockImplementation(() => ({
       pTag: {
         autofocus: true,

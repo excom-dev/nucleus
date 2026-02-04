@@ -154,8 +154,16 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
                 if (!filePath.endsWith(".d.ts")) {
                   return null;
                 }
+                // Rewrite import paths: ./src/* -> ../src/* for files in dist/
+                // This handles the case where source files import from ./src/
+                // but generated .d.ts files in dist/ need ../src/
+                // Matches:
+                //   - import ... from "./src/..."
+                //   - import ... from './src/...'
+                //   - export * from "./src/..."
+                //   - export ... from "./src/..."
                 const adjusted = content.replace(
-                  /(['"])\.\/src\//g,
+                  /((?:import|export)(?:\s+.*?)?\s+from\s+['"])(\.\/src\/)/g,
                   "$1../src/",
                 );
                 return adjusted === content

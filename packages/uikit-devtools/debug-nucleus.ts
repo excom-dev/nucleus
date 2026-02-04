@@ -138,8 +138,7 @@ export const logLockEnd = (element: Element) => {
 
 export const warnNonDashedAttrs = (internalCtr: TNucleusInternal["ctr"]) => {
   const getNonDashedAttrs = Object.values(internalCtr.builtConfig.props)
-    // @ts-ignore
-    .map((p) => p.attr)
+    .map((p: any) => p.attr)
     .filter((attr) => attr && !attr.includes("-"));
   if (getNonDashedAttrs.length > 0) {
     UIKitLogger.warn(
@@ -154,8 +153,7 @@ export const warnNonDashedAttrs = (internalCtr: TNucleusInternal["ctr"]) => {
 
 export const warnDataAndAriaAttrs = (internalCtr: TNucleusInternal["ctr"]) => {
   const getDataAndAriaAttrs = Object.values(internalCtr.builtConfig.props)
-    // @ts-ignore
-    .map((p) => p.attr)
+    .map((p: any) => p.attr)
     .filter(
       (attr) => attr && (attr.startsWith("data-") || attr.startsWith("aria-"))
     );

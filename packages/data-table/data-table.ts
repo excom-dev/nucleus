@@ -41,7 +41,6 @@ export const DataTable = Nucleus({
     dataTbody: HTMLElement,
   },
 })
-  // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
     const activeDataTh = element.querySelector(
       "data-th[sort-by]",

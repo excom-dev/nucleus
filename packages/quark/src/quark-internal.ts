@@ -4,23 +4,21 @@ import type { UtilFn } from "./types";
 import { deref, QuarkLogger } from "./utils";
 
 export interface TQuarkElement extends HTMLElement {
-  _q_: typeof QuarkInternal;
+  _q_: QuarkInternal;
 }
 
-export const getQuarkInternal = (
-  _el,
-): InstanceType<typeof QuarkInternal> => {
+export const getQuarkInternal = (_el): InstanceType<typeof QuarkInternal> => {
   let element = deref(_el);
   if (element) {
-    // @ts-ignore
     if (!element._q_) {
       new QuarkInternal(element);
     }
-    // @ts-ignore
     return element._q_;
   }
   // lie to everything else...
-  return QuarkLogger.error("Quark: Element not found") as unknown as InstanceType<typeof QuarkInternal>;
+  return QuarkLogger.error(
+    "Quark: Element not found",
+  ) as unknown as InstanceType<typeof QuarkInternal>;
 };
 
 export class QuarkInternal {
@@ -43,10 +41,12 @@ export class QuarkInternal {
       };
     };
   } = {};
-  constructor(element: HTMLElement) {
-    this.element = new WeakRef(element);
-    // @ts-ignore
-    element._q_ = this;
+  constructor(_element: HTMLElement) {
+    const element = _element as unknown as TQuarkElement;
+    if (!element._q_) {
+      this.element = new WeakRef(element);
+      element._q_ = this;
+    }
   }
   getLoopItem() {
     return this.loop.item;

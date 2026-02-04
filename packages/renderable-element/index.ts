@@ -74,7 +74,7 @@ export const RenderableElement = Nucleus.compose([
       isError: Boolean,
       delayingPaint: Boolean,
       // private state
-      templatePromise: Promise,
+      templatePromise: Promise as unknown as ConstructorType<Promise<HTMLTemplateElement>>,
       templateContent: HTMLTemplateElement,
       renderPromiseObject:
         Object as unknown as ConstructorType<RenderPromiseObject>,
@@ -85,6 +85,7 @@ export const RenderableElement = Nucleus.compose([
 ])
   .defineMethods({
     renderChildren: (element) => {
+      if (!element.templateContent) return;
       const children = [
         element.persistContent
           ? element.templateContent
@@ -136,6 +137,7 @@ export const RenderableElement = Nucleus.compose([
           },
       ];
     },
+    // @ts-ignore TODO defineMethods
     attemptPreFetch: ({ preFetch, isActive, attemptLoad }) => {
       // if pre-fetch is eager or empty attr || or if the element is active,
       if (["eager", ""].includes(preFetch as string) || isActive)

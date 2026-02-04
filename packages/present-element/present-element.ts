@@ -13,7 +13,7 @@ export const PresentElement = Nucleus({
   },
 })
   .defineMethods({
-    // @ts-ignore TODO defineMethods types
+    // @ts-ignore TODO defineMethods
     findTargetElement: ({ targetRef, setTargetElement }) => {
       if (!targetRef) return;
       const targetElement = document.querySelector(targetRef);

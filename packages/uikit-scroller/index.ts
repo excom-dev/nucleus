@@ -1,4 +1,4 @@
-// TODO replace with a reliable library; these functions were vibecoded
+// TODO replace with a battle-tested library; most of this was vibecoded
 
 type Axis = "y" | "x";
 type ScrollBehaviorOption = "auto" | "smooth" | "instant";

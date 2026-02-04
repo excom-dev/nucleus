@@ -65,7 +65,6 @@ export class BatchManager {
   }
   flushHandlers() {
     while (this.queuedHandlers.length > 0 && !this.isLocked) {
-      // @ts-ignore
       const handler = this.queuedHandlers.shift();
       if (handler) {
         const execHandler = handler[2] || this.execHandler;

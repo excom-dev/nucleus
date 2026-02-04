@@ -50,9 +50,7 @@ export const QuarkLogger = new UIKitLogManager({
     method !== "run" ? "    " : "",
     `${(runId || " ").padEnd(8)}  | `,
     `${(method || "").padEnd(15)}  | `,
-    // @ts-ignore
     isNumber(sheetId) ? `sheet: ${sheetId}  | ` : "",
-    // @ts-ignore
     isNumber(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
     "options: ",
     [options],

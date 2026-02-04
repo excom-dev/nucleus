@@ -61,7 +61,7 @@ export const EventTrigger = Nucleus.compose([
               selectOne(element.formRef, {
                 root: element.formRoot || undefined,
                 scope: element,
-              })
+              }),
             )
           : {};
         [
@@ -69,7 +69,7 @@ export const EventTrigger = Nucleus.compose([
           ...attributesToEntries(
             element.attributes,
             "attr-",
-            attrFormatters.mutate
+            attrFormatters.mutate,
           ),
         ].forEach(([key, value]) => {
           const v = Converter.type(typeof value)?.prop.convert(value);
@@ -82,7 +82,7 @@ export const EventTrigger = Nucleus.compose([
                 selectOne(element.formRef, {
                   root: element.formRoot || undefined,
                   scope: element,
-                })
+                }),
               )
             : {};
         const detailObj = {
@@ -90,7 +90,7 @@ export const EventTrigger = Nucleus.compose([
           ...attributesToObject(
             element.attributes,
             "detail-",
-            attrFormatters.event
+            attrFormatters.event,
           ),
         };
         return element.triggerEmits?.map((eventName) => {
@@ -119,5 +119,5 @@ export const EventTrigger = Nucleus.compose([
       !triggerOn?.length &&
       !triggerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
-      }
+      },
   );

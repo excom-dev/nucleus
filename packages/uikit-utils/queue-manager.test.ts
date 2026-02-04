@@ -65,7 +65,6 @@ describe("queue-manager", () => {
 
     queue.resolve("success");
     expect(resolveCb).toHaveBeenCalledTimes(1);
-    // @ts-ignore
     expect(resolveCb.mock?.calls[0][0]).toEqual({
       status: "resolved",
       value: "success",
@@ -81,17 +80,14 @@ describe("queue-manager", () => {
     const newResolvedCallback = vi.fn(() => {});
     queue.onResolved(newResolvedCallback);
     expect(newResolvedCallback).toHaveBeenCalledTimes(1);
-    // @ts-ignore
     expect(newResolvedCallback.mock?.calls[0][0]).toEqual({
       status: "resolved",
       value: "success",
     });
-    // @ts-ignore
     expect(newResolvedCallback.mock?.calls[0][1]).toEqual({
       status: "pending",
       value: "foo",
     });
-    // @ts-ignore
     expect(newResolvedCallback.mock?.calls[0][2]).toEqual({
       name: "testQueue",
       initialValue: "foo",
@@ -116,12 +112,10 @@ describe("queue-manager", () => {
 
     queue.reject(new Error("fail"));
     expect(rejectCb).toHaveBeenCalledTimes(1);
-    // @ts-ignore
     expect(rejectCb.mock?.calls[0][0]).toEqual({
       status: "rejected",
       value: new Error("fail"),
     });
-    // @ts-ignore
     expect(rejectCb.mock?.calls[0][1].value).toBe("foo");
     expect(queue.state.status).toBe("rejected");
     expect(queue.state.value.message).toBe("fail");
@@ -144,7 +138,6 @@ describe("queue-manager", () => {
     );
     expect(resolveCb2).toHaveBeenCalledTimes(0);
     await wait(1);
-    // @ts-ignore
     expect(resolveCb2.mock?.calls[0][0]).toEqual({
       status: "resolved",
       value: "final success",
@@ -170,7 +163,6 @@ describe("queue-manager", () => {
     );
     expect(rejectCb2).toHaveBeenCalledTimes(0);
     await wait(1);
-    // @ts-ignore
     expect(rejectCb2.mock?.calls[0][0]).toEqual({
       status: "rejected",
       value: new Error("final fail"),
@@ -198,7 +190,6 @@ describe("queue-manager", () => {
     queue.cancel(new Error("cancelled"));
     expect(cancelCb2).toHaveBeenCalledTimes(1);
     await wait(1);
-    // @ts-ignore
     expect(cancelCb2.mock?.calls[0][0]).toEqual({
       status: "cancelled",
       value: new Error("cancelled"),
@@ -215,7 +206,6 @@ describe("queue-manager", () => {
     queue.onceResolved(onceResolvedCb);
     queue.resolve("once success");
     expect(onceResolvedCb).toHaveBeenCalledTimes(1);
-    // @ts-ignore
     expect(onceResolvedCb.mock?.calls[0][0]).toEqual({
       status: "resolved",
       value: "once success",
@@ -235,7 +225,6 @@ describe("queue-manager", () => {
     queue.onCancelled(cancelCb);
     queue.cancel(new Error("cancelled"));
     expect(cancelCb).toHaveBeenCalledTimes(1);
-    // @ts-ignore
     expect(cancelCb.mock?.calls[0][0]).toEqual({
       status: "cancelled",
       value: new Error("cancelled"),

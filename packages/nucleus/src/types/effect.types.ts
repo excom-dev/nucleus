@@ -54,11 +54,11 @@ export type Effect<
   _EffectWithoutListeners = _BaseEffect,
   TopLevelListeners = CommonElementListenerSignatures,
 > = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
-// @ts-ignore WIP
-type ValidateEffect<CE, ResultObject, EffectSpec> = any
-// TODO
-//EffectSpec;
-// {
+
+type ValidateEffect<_CE, _ResultObject, _EffectSpec> = any
+// TODO validate return type
+// = EffectSpec;
+// = {
 //   [Key in keyof ResultObject]: Key extends keyof EffectSpec
 //     ? EffectSpec[Key]
 //     : never;
@@ -67,7 +67,6 @@ type ValidateEffect<CE, ResultObject, EffectSpec> = any
 // EffectSpec is the full possible effect the CustomElement expects to receive, based on its config, lifecycle, etc
 // : ResultObject extends IgnoredEffectorResult
 // ? IgnoredEffectorResult
-// @ts-ignore WIP
 type ValidateEffectorResult<CE, Result, EffectSpec> =
   Result extends Array<Obj>
     ? Array<ValidateEffect<CE, Result[number], EffectSpec>>
@@ -78,7 +77,6 @@ type CA = unknown[] | void;
 
 export type Effector<
   El = any,
-  // @ts-ignore WIP
   EffectSpec = {},
   CustomArgs extends CA = void,
   // either pass CustomArgs or we will infer it

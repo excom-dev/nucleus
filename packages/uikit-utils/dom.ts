@@ -3,7 +3,7 @@ import { isNumber } from "./common";
 export const createElement = (
   tagName,
   props = {},
-  children: HTMLElement[] = []
+  children: HTMLElement[] = [],
 ) => {
   const element = document.createElement(tagName);
   Object.entries(props).forEach(([key, value]) => {
@@ -46,7 +46,7 @@ export const getChildren = (element: Element) => {
 // TODO optimize this function. Very heavy.
 export const replaceNonTemplateChildren = (
   element: Element,
-  newChildren: Node[] = []
+  newChildren: Node[] = [],
 ) => {
   let didChangeChildren = false;
   if (newChildren.length > 0) {
@@ -61,10 +61,9 @@ export const replaceNonTemplateChildren = (
             newChild instanceof HTMLElement
           ) {
             // if new child is already a sibling of old child, swap it in (placeholder div required to temporarily preserve integrity of childlist)
-            // @ts-ignore performance hack - if el is nucleus element, give element a chance to optimize the move
+            // performance hack - if el is nucleus element, give element a chance to optimize the move
             newChild.replaceWith(document.createElement("div"));
             oldChild.replaceWith(newChild);
-            // @ts-ignore
             didChangeChildren = true;
           } else {
             // otherwise, replace old child with new child
@@ -99,37 +98,6 @@ export const replaceNonTemplateChildren = (
   return didChangeChildren;
 };
 
-export const selectRef = (scope: Element | Document, _ref: string) => {
-  if (scope && _ref) {
-    const ref = _ref.trim();
-    if (ref === ":previous" && !(scope instanceof Document)) {
-      // TODO determine better long-term solution here, and remove this non-standard :previous hack.
-      // selecting previous elements using standard CSS selectors doesn't appear compatible with either
-      // .querySelector or .closest, since these methods limit the selection scope to either up or down,
-      // when a standard CSS "previous sibling selector" would need to do both. Example of such a selector:
-      // :has(+ :scope)
-      return scope.previousElementSibling;
-    }
-    return (
-      ref.includes(":scope") ? scope : (scope.getRootNode() as Document)
-    ).querySelector(ref);
-  } else {
-    throw new Error(
-      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
-    );
-  }
-};
-export const selectRef2 = (scope: Element | Document, _ref: string) => {
-  if (scope && _ref) {
-    const ref = _ref.trim();
-    return scope.querySelector(ref);
-  } else {
-    throw new Error(
-      "selectRef requires a scope and a ref. Scope must be an Element or Document, and ref must be a string."
-    );
-  }
-};
-
 const wrapContent = (content: Node) => {
   const wrapper = document.createElement("div");
   wrapper.appendChild(content);
@@ -138,27 +106,25 @@ const wrapContent = (content: Node) => {
 
 export const buildContent = (
   _content: DocumentFragment,
-  options?: { skipCloning?: boolean }
+  options?: { skipCloning?: boolean },
 ) => {
   const content = (
-    options?.skipCloning ? _content : document.importNode(_content, true) as unknown as Element
+    options?.skipCloning
+      ? _content
+      : (document.importNode(_content, true) as unknown as Element)
   ) as Element;
   const numberOfChildren = content.children?.length;
   return numberOfChildren === 1 ? content.children?.[0] : wrapContent(content);
-};
-
-export const selectTemplate = (templateRef: string, scope: Element) => {
-  return (
-    (selectRef(scope || document.body, templateRef) as HTMLTemplateElement)
-      ?.content ?? null
-  );
 };
 
 const getRootNode = (scope?: Element | Document | null): Document | null => {
   return (scope as any)?.getRootNode?.() ?? document;
 };
 
-const getRoot = (root?: string, scope?: Element | null): Element | Document | null => {
+const getRoot = (
+  root?: string,
+  scope?: Element | null,
+): Element | Document | null => {
   if (!root) return getRootNode(scope) || null;
   if (!scope) return getRootNode(scope)?.querySelector?.(root) || null;
   return scope.closest?.(root) || null;
@@ -166,7 +132,15 @@ const getRoot = (root?: string, scope?: Element | null): Element | Document | nu
 
 export const _select = (
   _selector: string,
-  { root, scope, fn }: { root?: string; scope?: Element; fn: "querySelector" | "querySelectorAll" }
+  {
+    root,
+    scope,
+    fn,
+  }: {
+    root?: string;
+    scope?: Element;
+    fn: "querySelector" | "querySelectorAll";
+  },
 ): HTMLElement | HTMLElement[] | null => {
   const _root = getRoot(root, scope);
   if (!_root) return null;
@@ -177,42 +151,59 @@ export const _select = (
     scope.setAttribute(tempAttr, "");
     selector = selector.replace(/:scope/g, `[${tempAttr}]`);
   }
-  // @ts-ignore - index by fn
   const result = (_root as any)[fn](selector);
   if (scope && _root !== scope) {
     scope.removeAttribute(tempAttr);
   }
-  return fn === "querySelector" ? (result as HTMLElement | null) : Array.from(result as NodeListOf<HTMLElement>);
+  return fn === "querySelector"
+    ? (result as HTMLElement | null)
+    : Array.from(result as NodeListOf<HTMLElement>);
 };
 
-export const selectOne = (selector: string, opts: { root?: string; scope?: Element } = {}) => {
-  return _select(selector, { root: opts.root, scope: opts.scope, fn: "querySelector" }) as HTMLElement | null;
+export const selectOne = (
+  selector: string,
+  opts: { root?: string; scope?: Element } = {},
+) => {
+  return _select(selector, {
+    root: opts.root,
+    scope: opts.scope,
+    fn: "querySelector",
+  }) as HTMLElement | null;
 };
 
-export const selectAll = (selector: string, opts: { root?: string; scope?: Element } = {}) => {
-  return _select(selector, { root: opts.root, scope: opts.scope, fn: "querySelectorAll" }) as HTMLElement[];
+export const selectAll = (
+  selector: string,
+  opts: { root?: string; scope?: Element } = {},
+) => {
+  return _select(selector, {
+    root: opts.root,
+    scope: opts.scope,
+    fn: "querySelectorAll",
+  }) as HTMLElement[];
 };
 
 export const attributesToEntries = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
-  attrFormatter?: (attr: Attr) => [string, string]
+  attrFormatter?: (attr: Attr) => [string, string],
 ): [string, string][] =>
   Object.values(attributes)
     .filter(
-      (a) => a?.name && (!attrNamespace || a.name.startsWith(attrNamespace))
+      (a) => a?.name && (!attrNamespace || a.name.startsWith(attrNamespace)),
     )
     .map((a) =>
-      attrFormatter ? attrFormatter(a) : ([a.name, a.value] as [string, string])
+      attrFormatter
+        ? attrFormatter(a)
+        : ([a.name, a.value] as [string, string]),
     );
 
 export const attributesToObject = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
-  attrFormatter?: (attr: Attr) => [string, string]
+  attrFormatter?: (attr: Attr) => [string, string],
 ): Record<string, string> => {
   return Object.fromEntries(
-    attributesToEntries(attributes, attrNamespace, attrFormatter)
+    attributesToEntries(attributes, attrNamespace, attrFormatter),
   );
 };
 // e.g. "/users/:id" -> "/users/123"
@@ -220,7 +211,7 @@ export const bindParamsToString = (
   str: string,
   attrNamespace: string,
   _attributes: NamedNodeMap | Record<string, string>,
-  options: { preserveMissing?: boolean } = { preserveMissing: false }
+  options: { preserveMissing?: boolean } = { preserveMissing: false },
 ) => {
   const attrs =
     _attributes instanceof NamedNodeMap
@@ -228,7 +219,7 @@ export const bindParamsToString = (
       : _attributes;
   return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
     const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
-      p1
+      p1,
     )}`;
     return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
   });
@@ -295,7 +286,6 @@ export const Converter = {
       convert: (attrValue: AttrValue) => {
         if (isNullish(attrValue)) return null;
         // TODO perhaps polyfill DOMTokenList instead of array?
-        // @ts-ignore
         return attrValue
           .split(" ")
           .map((t) => t.trim())
@@ -319,7 +309,7 @@ export const Converter = {
   getAttrName: (propName: string) => camelToDash(propName),
   getPropName: (attrName: string) => dashToCamel(attrName),
   type: <T>(
-    type: T
+    type: T,
   ): T extends AttrType ? (typeof Converter)["string"] : void => {
     switch (type) {
       case String:
@@ -343,7 +333,7 @@ export const Converter = {
 export const setAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string,
-  value: unknown
+  value: unknown,
 ) => {
   const shouldRemove = isNullish(value);
   if (elementOrNamedNodeMap instanceof HTMLElement) {
@@ -353,7 +343,7 @@ export const setAttr = (
     if (value !== oldVal) {
       element[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
-        value as string
+        value as string,
       );
     }
   } else {
@@ -375,7 +365,7 @@ export const setAttr = (
 
 export const getAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-  name: string
+  name: string,
 ) => {
   if (elementOrNamedNodeMap instanceof HTMLElement) {
     return elementOrNamedNodeMap.getAttribute(name);
@@ -385,15 +375,13 @@ export const getAttr = (
   }
 };
 
-export const isNullish = (value: unknown): boolean =>
+export const isNullish = <T>(value: T): value is T & (null | undefined) =>
   [null, undefined].includes(value as any);
 
 export const isPrimitive = (value: unknown): boolean =>
-  // @ts-ignore
-  ["string", "number", "boolean", "tokens"].includes(value);
+  ["string", "number", "boolean", "tokens"].includes(value as any);
 
 export const isPrimitiveConstructor = (value: AttrType | any): boolean =>
-  // @ts-ignore
   [String, Number, Boolean, DOMTokenList].includes(value);
 
 export const dashToCamel = (str: string): string =>
@@ -407,19 +395,19 @@ const bulkConvertVal = (val: unknown) => {
   return Array.isArray(val)
     ? val.length + ""
     : val === true
-    ? ""
-    : val === false
-    ? null
-    : isNullish(val)
-    ? null
-    : val + "";
+      ? ""
+      : val === false
+        ? null
+        : isNullish(val)
+          ? null
+          : val + "";
 };
 
 const bulkBuildAttrs = (
   result: Obj,
   key: string,
   value: Obj,
-  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
+  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean },
 ): void => {
   const method = lowerCase ? "toLowerCase" : "toString";
   if (value?.constructor === Object) {
@@ -436,7 +424,7 @@ export const objToAttrs = (
   options: {
     lowerCase?: boolean;
     prefix?: string;
-  } = { lowerCase: true, prefix: "" }
+  } = { lowerCase: true, prefix: "" },
 ): Obj => {
   const props = {};
   Object.entries(obj).forEach(([key, val]) => {

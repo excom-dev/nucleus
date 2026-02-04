@@ -9,15 +9,18 @@ import { NucleusError } from "../nucleus-error";
 import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
 import type { IgnoredEffectorResult } from "../constants";
 
+type AnyElement = TNucleusElement | Element;
+
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 const devUtils = importDevtools();
 // END DEV UTILS
 
+type _EffectorFn = AnyFunction & { _effectorSrc?: AnyFunction };
 export function effector<
   // `El` is too expensive to type here (should extend NucleusElement)
   El,
   // `T` is too expensive to type here (should extend Effector<any, any>)
-  T extends AnyFunction,
+  T extends _EffectorFn,
   InputValidator extends (args: Parameters<T>) => false | unknown[],
   // `s` is too expensive to type here (should extend BaseEffect<El>)
   OutputValidator extends (args: Parameters<T>, s: unknown) => boolean
@@ -29,7 +32,6 @@ export function effector<
     validateOutput,
   }: EffectorOptions<InputValidator, OutputValidator> = {}
 ) {
-  // @ts-ignore
   if (functionToWrap?._effectorSrc) {
     UIKitLogger.warn(
       `Function \`${functionToWrap.name}\` is already an effector.`
@@ -81,19 +83,15 @@ export function effector<
         }
       };
       try {
-        // @ts-ignore
-        if (el?._n_?.batch) {
-          // @ts-ignore
-          el._n_.batch(exec);
+        if ((el as unknown as AnyElement)?._n_?.batch) {
+          (el as unknown as AnyElement)?._n_.batch(exec);
         } else {
           exec();
         }
       } catch (error) {
         // if error lifecycle handler, notify, else throw
-        // @ts-ignore
-        if (el?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0) {
-          // @ts-ignore
-          el._n_.batchManager.notify("message:error", error);
+        if ((el as unknown as AnyElement)?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0) {
+          (el as unknown as AnyElement)?._n_.batchManager.notify("message:error", error);
         } else {
           throw error;
         }

@@ -12,7 +12,6 @@ describe("utils", () => {
 
   it("effector", () => {
     const div = document.createElement("div");
-    // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDiv = utils
       .effector((_, param) => ({
         textContent: "Hello World",

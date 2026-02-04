@@ -82,7 +82,7 @@ export const MapboxViewMarker = Nucleus({
       }) as T_HTMLMapboxViewMarkerElement;
       if (mapElement) {
         setTimeout(
-          // @ts-ignore TODO defineMethods types
+          // @ts-ignore TODO defineMethods
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
           0,
         );

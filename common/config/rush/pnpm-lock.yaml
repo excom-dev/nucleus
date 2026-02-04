@@ -277,9 +277,6 @@ importers:
 
   ../../packages/nucleus:
     dependencies:
-      '@excom-dev/quark':
-        specifier: workspace:^0.3.0
-        version: link:../quark
       '@excom-dev/uikit-devtools':
         specifier: workspace:^0.0.1
         version: link:../uikit-devtools

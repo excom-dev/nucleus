@@ -23,4 +23,4 @@
 ```
 
 TODO:
-1. Relative configuration that pushes content over rather than going over top
+1. Position:relative styling that moves content over rather than displaying on top

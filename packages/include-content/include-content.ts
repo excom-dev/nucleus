@@ -48,6 +48,7 @@ export const IncludeContent = Nucleus.compose([
         return {
           observer: watchElementWithIntersectionObserver(
             element,
+            // @ts-ignore TODO defineMethods
             element.determineActive,
             {
               root: element.observerRoot
@@ -58,7 +59,6 @@ export const IncludeContent = Nucleus.compose([
               rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
               threshold: element.observerThreshold ?? undefined,
               // intersection observer spec v2, typescript not updated yet
-              // @ts-ignore
               delay: element.observerDelay ?? 0,
             }
           ),
@@ -112,7 +112,8 @@ export const IncludeContent = Nucleus.compose([
 function watchElementWithIntersectionObserver(
   element: HTMLElement,
   callback: (entry: IntersectionObserverEntry) => void,
-  options: IntersectionObserverInit = {}
+  // TODO: adding type `IntersectionObserverInit` here causes a circular dependency...?
+  options = {}
 ) {
   const observer = new IntersectionObserver((entries) => {
     entries.forEach(callback);

@@ -112,7 +112,6 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // @ts-ignore
   const closeWatcher = closeWatcherStack.at(-1);
   if (!closeWatcher) {
     return;

@@ -181,7 +181,6 @@ describe("super-form", () => {
         },
       })
     );
-    // @ts-ignore
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(
       expect.objectContaining(formJson)
     );
@@ -220,7 +219,6 @@ describe("super-form", () => {
     expect(fetchSpy.mock.calls[0][1]?.headers?.["Content-Type"]).toEqual(
       "application/json"
     );
-    // @ts-ignore
     expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(
       expect.objectContaining(formJson)
     );

@@ -66,7 +66,7 @@ const CommonElement = {
     const { element, ctr } = getNamespace(this);
     const type = buildEventType(_type, ctr, _opts);
 
-    // @ts-ignore - TODO clean up this inconsistent _parent args approach
+    // TODO clean up this inconsistent _parent args approach
     const { _broadcast, target, ...opts } = _opts;
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
@@ -79,7 +79,7 @@ const CommonElement = {
       listenerArray.push([
         type,
         fn,
-        // @ts-ignore add typing here
+        // @ts-ignore fix weakref typing here
         {
           ...opts,
           ...(target ? { target: new WeakRef(target) } : {}),
