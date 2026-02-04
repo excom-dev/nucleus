@@ -99,9 +99,15 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
 
       const isIndividualPackage = packageRoot.includes("packages");
 
+      const testAliases = buildWorkspaceAliases(packageRoot);
+      testAliases.push({
+        find: "@vitest/coverage-v8",
+        replacement: resolve(rigRoot, "node_modules/@vitest/coverage-v8"),
+      });
       return {
         resolve: {
           preserveSymlinks: true,
+          alias: testAliases,
         },
         test: {
           projects: isIndividualPackage ? undefined : ['packages/*'],
@@ -335,4 +341,54 @@ function shouldGenerateDeclarations(entryFile, packageRoot) {
   }
 
   return true; // Default to generating declarations
+}
+
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function findRushRoot(startDir) {
+  let current = startDir;
+  while (true) {
+    if (existsSync(resolve(current, "rush.json"))) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      return null;
+    }
+    current = parent;
+  }
+}
+
+function buildWorkspaceAliases(packageRoot) {
+  // `buildWorkspaceAliases` aliases dependencies to their source files, not the dist files
+  // used only for `test` mode
+  const rushRoot = findRushRoot(packageRoot);
+  if (!rushRoot) {
+    return [];
+  }
+  const rushPath = resolve(rushRoot, "rush.json");
+  const rushConfig = JSON.parse(readFileSync(rushPath, "utf-8"));
+  const aliases = [];
+  for (const project of rushConfig.projects || []) {
+    const { packageName, projectFolder } = project || {};
+    if (typeof packageName !== "string" || typeof projectFolder !== "string") {
+      continue;
+    }
+    const projectRoot = resolve(rushRoot, projectFolder);
+    const indexPath = resolve(projectRoot, "index.ts");
+    if (existsSync(indexPath)) {
+      aliases.push({
+        find: new RegExp(`^${escapeRegExp(packageName)}$`),
+        replacement: indexPath,
+      });
+    }
+    aliases.push({
+      find: new RegExp(`^${escapeRegExp(packageName)}\\/(.+)$`),
+      replacement: `${projectRoot}/$1`,
+    });
+  }
+  return aliases;
 }

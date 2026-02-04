@@ -24,6 +24,20 @@
       "incremental": false,
       "watchForChanges": false,
       "disableBuildCache": true
+    },
+    {
+      "commandKind": "bulk",
+      "name": "coverage",
+      "summary": "Run package tests with coverage",
+      "description": "Runs each project's coverage script using the shared Vitest config.",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
     }
     // {
     //   /**

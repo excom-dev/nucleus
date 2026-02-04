@@ -9,7 +9,8 @@
   "license": "MIT",
   "scripts": {
     "build": "node -e \"console.log('heft-rig: no build output')\"",
-    "test": "node -e \"console.log('heft-rig: no tests')\""
+    "test": "node -e \"console.log('heft-rig: no tests')\"",
+    "coverage": "node -e \"console.log('heft-rig: no tests')\""
   },
   "dependencies": {
     "@rushstack/heft-typescript-plugin": "^1.1.7",
