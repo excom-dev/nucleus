@@ -1,5 +1,5 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import type { ContentCarouselSlide } from "./content-carousel-slide";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 type T_HTMLContentCarouselSlideElement =
   typeof ContentCarouselSlide.CustomElement;

@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -11,6 +11,29 @@ const prettierPath = path.resolve(
   rigRoot,
   "node_modules/.bin/prettier" + binSuffix,
 );
+const eslintPath = path.resolve(
+  rigRoot,
+  "node_modules/.bin/eslint" + binSuffix,
+);
+const eslintConfigPath = path.join(
+  rigRoot,
+  "profiles/default/config/eslint.config.cjs",
+);
+
+function lintFix({ extensions }) {
+  return execFile(
+    eslintPath,
+    [
+      "--config",
+      eslintConfigPath,
+      "--fix",
+      "--no-error-on-unmatched-pattern",
+      `*.{${extensions.join(",")}}`,
+      `src/**/*.{${extensions.join(",")}}`,
+    ],
+    { stdio: "inherit" },
+  );
+}
 
 function format({ configPath, extensions }) {
   return execFile(
@@ -27,16 +50,17 @@ function format({ configPath, extensions }) {
   );
 }
 
+await lintFix({
+  extensions: ["ts", "tsx", "js", "jsx", "mjs", "cjs"],
+});
+
 await Promise.all([
   format({
     configPath: path.join(rigRoot, "profiles/default/config/.prettierrc"),
     extensions: ["ts", "tsx", "js", "json", "css", "scss", "md"],
   }),
   format({
-    configPath: path.join(
-      rigRoot,
-      "profiles/default/config/.html.prettierrc",
-    ),
+    configPath: path.join(rigRoot, "profiles/default/config/.html.prettierrc"),
     extensions: ["html"],
   }),
 ]);
