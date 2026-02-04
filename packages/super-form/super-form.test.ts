@@ -8,6 +8,7 @@ import {
 import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { createElement } from "@excom-dev/uikit-utils";
 import "./index";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 const fetchStubs = {
   success: () => {
@@ -206,7 +207,7 @@ describe("super-form", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.error as any);
-
+    UIKitLogger.suppress();
     await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }));
     });
@@ -229,6 +230,7 @@ describe("super-form", () => {
       JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || ""),
     ).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-error");
+    UIKitLogger.unsuppress();
     expect(superForm.isLoading).toBe(false);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(true);

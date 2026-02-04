@@ -1,6 +1,7 @@
 import { describe, it, expect, afterEach, afterAll } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
 import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 const vi = (globalThis as any).vi;
 
@@ -90,11 +91,13 @@ describe("quark-sheet", () => {
     expect(qi2.unregister).toHaveBeenCalled();
 
     // should fail if bad url
+    UIKitLogger.suppress();
     quarkSheet.defaultModule = "/my-module-bad";
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
     await waitForEvent(quarkSheet, "quark-sheet-error");
+    UIKitLogger.unsuppress();
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(true);

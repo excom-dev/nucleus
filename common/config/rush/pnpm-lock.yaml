@@ -440,6 +440,9 @@ importers:
       '@excom-dev/heft-rig':
         specifier: workspace:*
         version: link:../heft-rig
+      '@excom-dev/uikit-logger':
+        specifier: workspace:^0.0.1
+        version: link:../uikit-logger
 
   ../../packages/provider-geolocation:
     dependencies:
@@ -612,6 +615,9 @@ importers:
       '@excom-dev/heft-rig':
         specifier: workspace:*
         version: link:../heft-rig
+      '@excom-dev/uikit-logger':
+        specifier: workspace:^0.0.1
+        version: link:../uikit-logger
 
   ../../packages/super-img:
     dependencies:
