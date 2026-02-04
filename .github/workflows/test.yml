@@ -43,43 +43,10 @@ jobs:
             ~/.cache/Cypress   
           key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
       
-      - run: npm install -g @microsoft/rush
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+
       - run: rush install
       - run: rush update
       - run: rush build
-
-      - name: Detect changed packages
-        id: changed-packages
-        shell: bash
-        run: |
-          base_sha="${{ github.event.pull_request.base.sha }}"
-          head_sha="${{ github.sha }}"
-          if [ -z "$base_sha" ]; then
-            base_sha=$(git rev-parse HEAD~1)
-          fi
-          changed_files=$(git diff --name-only "$base_sha" "$head_sha")
-          printf "%s\n" "$changed_files" | node - <<'NODE' >> "$GITHUB_OUTPUT"
-          const fs = require("fs");
-          const input = fs.readFileSync(0, "utf8").trim();
-          const changedFiles = input ? input.split("\n") : [];
-          const rush = JSON.parse(fs.readFileSync("rush.json", "utf8"));
-          const changed = new Set();
-          for (const file of changedFiles) {
-            for (const project of rush.projects || []) {
-              const folder = project.projectFolder;
-              if (folder && file.startsWith(folder + "/")) {
-                changed.add(project.packageName);
-              }
-            }
-          }
-          const list = Array.from(changed);
-          const coverageArgs = list.map((name) => `--to ${name}`).join(" ");
-          console.log(`has_changes=${list.length > 0}`);
-          console.log(`changed_projects=${list.join(",")}`);
-          console.log(`changed_projects_json=${JSON.stringify(list)}`);
-          console.log(`coverage_args=${coverageArgs}`);
-          NODE
-
-      - name: Run coverage for changed packages
-        if: steps.changed-packages.outputs.has_changes == 'true'
-        run: rush coverage ${{ steps.changed-packages.outputs.coverage_args }}
+      - run: rush test

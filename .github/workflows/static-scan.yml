@@ -10,15 +10,58 @@ permissions:
 
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      has_changes: ${{ steps.matrix.outputs.has_changes }}
+      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+
+      - name: Identify Changed Projects
+        id: changed
+        uses: advancedcsg-open/actions-rush-changed-projects@v1
+
+      - name: Build matrix data
+        id: matrix
+        shell: bash
+        run: |
+          echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE' >> "$GITHUB_OUTPUT"
+          const fs = require("fs");
+          const input = fs.readFileSync(0, "utf8").trim();
+          const changedProjects = input ? JSON.parse(input) : [];
+          const rush = JSON.parse(fs.readFileSync("rush.json", "utf8"));
+          const matrix = [];
+          for (const name of changedProjects) {
+            const project = (rush.projects || []).find((p) => p.packageName === name);
+            if (project?.projectFolder) {
+              matrix.push({ packageName: name, projectFolder: project.projectFolder });
+            }
+          }
+          console.log(`has_changes=${matrix.length > 0}`);
+          console.log(`matrix_json=${JSON.stringify(matrix)}`);
+          NODE
 
   sast-scans:
     name: SAST Scans
     runs-on: ubuntu-latest
-
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.detect-changes.outputs.matrix_json) }}
     steps:
 
       - name: Checkout Sources
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
@@ -45,82 +88,33 @@ jobs:
             ~/.cache/Cypress
           key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
 
-      - run: npm install -g @microsoft/rush
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
       - run: rush install
       - run: rush update
-      - run: rush build
+      - run: rush build --to ${{ matrix.packageName }}
 
       - name: Generate CycloneDX SBOM
         run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
-        working-directory: ./packages/nucleus
+        working-directory: ./${{ matrix.projectFolder }}
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sbom-cyclonedx.json
-          path: packages/nucleus/bom.json
+          name: sbom-cyclonedx-${{ matrix.packageName }}.json
+          path: ${{ matrix.projectFolder }}/bom.json
 
-      - name: Grype Dependency Scanner (Report) - nucleus
-        id: scan-nucleus
+      - name: Grype Dependency Scanner (Report)
+        id: scan-package
         uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
         with:
-          path: "./packages/nucleus"
+          path: ./${{ matrix.projectFolder }}
           fail-build: false
           severity-cutoff: critical
         timeout-minutes: 10
 
-      - name: Upload Grype SARIF Results - nucleus
+      - name: Upload Grype SARIF Results
         uses: actions/upload-artifact@v4
         with:
-          name: grype-scan-results-nucleus.sarif
-          path: ${{ steps.scan-nucleus.outputs.sarif }}
-
-      - name: Generate CycloneDX SBOM - common
-        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
-        working-directory: ./packages/common
-
-      - name: Upload SBOM as Artifact - common
-        uses: actions/upload-artifact@v4
-        with:
-          name: sbom-cyclonedx-common.json
-          path: packages/common/bom.json
-
-      - name: Grype Dependency Scanner (Report) - common
-        id: scan-common
-        uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
-        with:
-          path: "./packages/common"
-          fail-build: false
-          severity-cutoff: critical
-        timeout-minutes: 10
-
-      - name: Upload Grype SARIF Results - common
-        uses: actions/upload-artifact@v4
-        with:
-          name: grype-scan-results-common.sarif
-          path: ${{ steps.scan-common.outputs.sarif }}
-
-      - name: Generate CycloneDX SBOM - quark
-        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
-        working-directory: ./packages/quark
-
-      - name: Upload SBOM as Artifact - quark
-        uses: actions/upload-artifact@v4
-        with:
-          name: sbom-cyclonedx-quark.json
-          path: packages/quark/bom.json
-
-      - name: Grype Dependency Scanner (Report) - quark
-        id: scan-quark
-        uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
-        with:
-          path: "./packages/quark"
-          fail-build: false
-          severity-cutoff: critical
-        timeout-minutes: 10
-
-      - name: Upload Grype SARIF Results - quark
-        uses: actions/upload-artifact@v4
-        with:
-          name: grype-scan-results-quark.sarif
-          path: ${{ steps.scan-quark.outputs.sarif }}
+          name: grype-scan-results-${{ matrix.packageName }}.sarif
+          path: ${{ steps.scan-package.outputs.sarif }}
