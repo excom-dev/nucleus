@@ -1,5 +1,5 @@
 {
   "extends": "@excom-dev/heft-rig/profiles/default/config/tsconfig.json",
-  "include": ["**/*.ts"],
+  "include": ["./*.ts"],
   "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
 }

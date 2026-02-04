@@ -51,6 +51,7 @@ export interface ElementBuilder<
   EffectSpec = Effect<Props>,
 > {
   CustomElement: CE;
+  Props: Props;
   defineMethods: <
     FnObj extends Record<string, Effector<CE, EffectSpec>>,
     MethodSignatures = {

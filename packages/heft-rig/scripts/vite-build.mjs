@@ -20,7 +20,7 @@ export async function runFullBuild(packageRoot = process.cwd()) {
       !file.name.endsWith(".test.ts") &&
       !file.name.endsWith(".spec.ts") &&
       !file.name.endsWith(".test.css") &&
-      !file.name.endsWith(".spec.css")
+      !file.name.endsWith(".spec.css"),
   );
 
   const builds = files
@@ -57,9 +57,9 @@ export async function runFullBuild(packageRoot = process.cwd()) {
           mode: info.mode,
           root: packageRoot,
           entry: info.entry,
-        })
-      )
-    )
+        }),
+      ),
+    ),
   );
 
   buildExports(packageRoot);

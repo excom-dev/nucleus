@@ -30,6 +30,5 @@
     "noEmitOnError": false,
     "baseUrl": "."
   },
-  "include": ["**/*.ts"],
   "exclude": ["**/dist/**", "**/node_modules/**"]
 }

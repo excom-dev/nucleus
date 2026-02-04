@@ -9,7 +9,6 @@ import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
 // import { analyzer } from 'vite-bundle-analyzer'
 
-
 /**
  * @param {{
  *   mode: string;
@@ -70,6 +69,53 @@ const cssConfig = {
   },
 };
 
+/**
+ * Reads and resolves tsconfig.json, checking if declaration is enabled
+ * Respects the extends property and local overrides
+ */
+function shouldGenerateDeclarations(entryFile, packageRoot) {
+  // In the future, this will need to handle more than just index.ts.
+  // The orchestrator process will likely need to run a separate dts generation process.
+  if (!entryFile.endsWith("index.ts")) return false;
+  const tsconfigPath = resolve(packageRoot, "./tsconfig.json");
+  if (!existsSync(tsconfigPath)) {
+    return true; // Default to generating declarations if no tsconfig
+  }
+
+  const tsconfigContent = readFileSync(tsconfigPath, "utf-8");
+  const tsconfig = JSON.parse(tsconfigContent);
+
+  // Check if declaration is explicitly set to false in local config
+  // This takes precedence over any extended config
+  if (tsconfig.compilerOptions?.declaration === false) {
+    return false;
+  }
+
+  // If declaration is explicitly true, generate declarations
+  if (tsconfig.compilerOptions?.declaration === true) {
+    return true;
+  }
+
+  // If extends is present and declaration is not set locally, check extended config
+  if (tsconfig.extends && tsconfig.compilerOptions?.declaration === undefined) {
+    const nodeRequire = createRequire(import.meta.url);
+    try {
+      const extendedPath = nodeRequire.resolve(tsconfig.extends, {
+        paths: [packageRoot],
+      });
+      const extendedContent = readFileSync(extendedPath, "utf-8");
+      const extendedConfig = JSON.parse(extendedContent);
+      // Respect the extended config's declaration setting
+      return extendedConfig.compilerOptions?.declaration !== false;
+    } catch (e) {
+      // If we can't resolve the extended config, default to generating declarations
+      return true;
+    }
+  }
+
+  return true; // Default to generating declarations
+}
+
 function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
   const configs = {
     dev: () => ({
@@ -96,35 +142,29 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
       },
     }),
     "build-js": () => ({
-      plugins: [
-        dts({
-          root: packageRoot,
-          entryRoot: packageRoot,
-          include: ["./*.ts"],
-          exclude: [
-            "**/*.test.ts",
-            "**/*.spec.ts",
-            "**/test/**",
-            "**/tests/**",
-            "dist/**",
-            "node_modules/**",
-          ],
-          outDir: "dist",
-          rollupTypes: false,
-          insertTypesEntry: false,
-          tsconfigPath: resolve(
-            packageRoot,
-            "./tsconfig.json"
-          ),
-          beforeWriteFile(filePath, content) {
-            if (!filePath.endsWith(".d.ts")) {
-              return null;
-            }
-            const adjusted = content.replace(/(['"])\.\/src\//g, "$1../src/");
-            return adjusted === content ? null : { filePath, content: adjusted };
-          },
-        }),
-      ],
+      plugins: shouldGenerateDeclarations(entry.path, packageRoot)
+        ? [
+            dts({
+              root: packageRoot,
+              entryRoot: packageRoot,
+              rollupTypes: false,
+              insertTypesEntry: false,
+              tsconfigPath: resolve(packageRoot, "./tsconfig.json"),
+              beforeWriteFile(filePath, content) {
+                if (!filePath.endsWith(".d.ts")) {
+                  return null;
+                }
+                const adjusted = content.replace(
+                  /(['"])\.\/src\//g,
+                  "$1../src/",
+                );
+                return adjusted === content
+                  ? null
+                  : { filePath, content: adjusted };
+              },
+            }),
+          ]
+        : [],
       build: {
         ...baseBuildConfig,
         minify: false,
