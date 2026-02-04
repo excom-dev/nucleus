@@ -20,9 +20,7 @@ export const ContentCarousel = Nucleus({
   },
 })
   .defineMethods({
-    intervalCallback: () => ({
-      emit: ["content-carousel-next-auto"],
-    }),
+    intervalCallback: () => ({ emit: ["content-carousel-next-auto"] }),
     getActiveSlide: (element) => ({
       returns: (element.querySelector("content-carousel-slide[is-active]") ||
         element.querySelector(

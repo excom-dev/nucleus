@@ -1,4 +1,9 @@
-import { afterEach, describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import "./index";
 
@@ -59,7 +64,7 @@ describe("content-carousel", () => {
     expect(carousel.getActiveSlide()).not.to.equal(secondSlide);
     expect(
       (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement)
-        .isActive
+        .isActive,
     ).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
     expect(secondSlide.isActive).to.be.true;
@@ -73,12 +78,8 @@ describe("content-carousel", () => {
       </content-carousel>
     `;
     const carousel = document.querySelector("content-carousel")!;
-    const firstSlide = carousel.querySelectorAll(
-      "content-carousel-slide"
-    )[0]!;
-    const secondSlide = carousel.querySelectorAll(
-      "content-carousel-slide"
-    )[1]!;
+    const firstSlide = carousel.querySelectorAll("content-carousel-slide")[0]!;
+    const secondSlide = carousel.querySelectorAll("content-carousel-slide")[1]!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
     await wait(105); // Wait for auto-play to change slide
     expect(carousel.getActiveSlide()).to.equal(secondSlide);

@@ -6,4 +6,4 @@ export const ContentCarouselSlide = Nucleus({
     // options and public state
     isActive: Boolean,
   },
-})
+});
