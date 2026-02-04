@@ -2,7 +2,7 @@
   "name": "@excom-dev/quark",
   "version": "0.3.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13.0"
   },
   "description": "Quark",
   "main": "dist/index.js",

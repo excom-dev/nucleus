@@ -2,7 +2,7 @@
   "name": "@excom-dev/dialog-anchor",
   "version": "0.0.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13.0"
   },
   "type": "module",
   "description": "dialog-anchor component",

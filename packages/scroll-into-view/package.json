@@ -2,7 +2,7 @@
   "name": "@excom-dev/scroll-into-view",
   "version": "0.0.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13.0"
   },
   "type": "module",
   "description": "scroll-into-view component",
