@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { vi, describe, it, expect } from "vitest";
+import { vi, describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import { QueueManager } from "./queue-manager";
 import { wait } from "./common";
 

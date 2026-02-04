@@ -7,7 +7,7 @@ import {
   beforeAll,
   vi,
   afterAll,
-} from "vitest";
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
 
 describe("network-status", () => {

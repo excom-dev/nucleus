@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterAll, beforeAll, afterEach } from "vitest";
+import { describe, it, expect, afterAll, beforeAll, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
 import { wait } from "@excom-dev/uikit-utils";
 

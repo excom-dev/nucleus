@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "@excom-dev/heft-rig/node_modules/vitest";
 import {
   clearTrackListeners,
   getTrackListeners,

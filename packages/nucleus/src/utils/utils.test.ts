@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import * as utils from ".";
 
 describe("utils", () => {

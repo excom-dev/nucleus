@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
 
 describe("content-tabs", () => {
