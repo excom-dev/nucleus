@@ -9,7 +9,7 @@ describe("content-drawer", () => {
   });
   it("has opens, closes and toggles from events", () => {
     document.body.innerHTML = `<content-drawer></content-drawer>`;
-    const contentDrawer = document.querySelector("content-drawer");
+    const contentDrawer = document.querySelector("content-drawer")!;
     expect(contentDrawer.isOpen).to.be.false;
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
@@ -45,7 +45,7 @@ describe("content-drawer", () => {
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
 
-    contentDrawer.closeWatcher.dispatchEvent(new Event("close"));
+    contentDrawer.closeWatcher?.dispatchEvent(new Event("close"));
     expect(closeWatcherSpy).toHaveBeenCalled();
     expect(contentDrawer.isOpen).to.be.false;
     closeWatcherSpy.mockRestore();
@@ -112,8 +112,8 @@ describe("content-drawer", () => {
       <content-drawer></content-drawer>
       <content-drawer-overlay></content-drawer-overlay>
     `;
-    const contentDrawer = document.querySelector("content-drawer");
-    const overlay = document.querySelector("content-drawer-overlay");
+    const contentDrawer = document.querySelector("content-drawer")!;
+    const overlay = document.querySelector("content-drawer-overlay")!;
     expect(contentDrawer.isOpen).to.be.false;
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;

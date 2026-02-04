@@ -12,9 +12,7 @@
     "test": "node -e \"console.log('heft-rig: no tests')\""
   },
   "dependencies": {
-    "@rushstack/heft-typescript-plugin": "^1.1.7"
-  },
-  "devDependencies": {
+    "@rushstack/heft-typescript-plugin": "^1.1.7",
     "@microsoft/api-extractor": "^7.55.5",
     "@rushstack/heft": "^1.1.7",
     "@types/dom-view-transitions": "^1.0.5",

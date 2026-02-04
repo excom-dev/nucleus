@@ -20,7 +20,8 @@
     "@excom-dev/nucleus": "workspace:^0.3.0"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:*",
+    "@excom-dev/uikit-utils": "workspace:^0.3.0"
   },
   "exports": {
     "./index.d.ts": {

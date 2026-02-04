@@ -6,6 +6,7 @@ import type {
   MapPropType,
   PropConfig,
   NEvent,
+  BuiltConfig,
 } from "./element.types";
 import {
   AnyFunction,
@@ -55,6 +56,7 @@ export interface ElementBuilder<
   Props: Props;
   Config: Conf;
   CustomTypes: CT;
+  builtConfig: BuiltConfig;
   defineMethods: <
     FnObj extends Record<string, Effector<CE, Effect<Props>>>,
     MethodSignatures = {

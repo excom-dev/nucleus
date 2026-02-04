@@ -161,16 +161,15 @@ importers:
 
   ../../packages/heft-rig:
     dependencies:
-      '@rushstack/heft-typescript-plugin':
-        specifier: ^1.1.7
-        version: 1.1.7(@rushstack/heft@1.1.7(@types/node@20.19.27))(@types/node@20.19.27)
-    devDependencies:
       '@microsoft/api-extractor':
         specifier: ^7.55.5
         version: 7.55.5(@types/node@20.19.27)
       '@rushstack/heft':
         specifier: ^1.1.7
         version: 1.1.7(@types/node@20.19.27)
+      '@rushstack/heft-typescript-plugin':
+        specifier: ^1.1.7
+        version: 1.1.7(@rushstack/heft@1.1.7(@types/node@20.19.27))(@types/node@20.19.27)
       '@types/dom-view-transitions':
         specifier: ^1.0.5
         version: 1.0.6
@@ -566,6 +565,9 @@ importers:
       '@excom-dev/heft-rig':
         specifier: workspace:*
         version: link:../heft-rig
+      '@excom-dev/uikit-utils':
+        specifier: workspace:^0.3.0
+        version: link:../uikit-utils
 
   ../../packages/spa-route:
     dependencies:

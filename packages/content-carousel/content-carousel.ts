@@ -24,12 +24,11 @@ export const ContentCarousel = Nucleus({
       emit: ["content-carousel-next-auto"],
     }),
     getActiveSlide: (element) => ({
-      returns:
-        element.querySelector("content-carousel-slide[is-active]") ||
-        (element.querySelector(
+      returns: (element.querySelector("content-carousel-slide[is-active]") ||
+        element.querySelector(
           "content-carousel-slide",
           // Forced to define type, as inferrence creates bizarre circular type issue
-        ) as unknown as T_HTMLContentCarouselSlideElement | null),
+        )) as unknown as T_HTMLContentCarouselSlideElement | null,
     }),
   })
   .onPropChanged(

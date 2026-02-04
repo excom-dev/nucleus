@@ -44,10 +44,10 @@ describe("service-worker", () => {
 
   it("relays events from service worker", async () => {
     document.body.innerHTML = `<service-worker relay-events></service-worker>`;
-    const sw = document.querySelector("service-worker");
+    const sw = document.querySelector("service-worker")!;
     let message = "";
-    sw.addEventListener("message", (e: CustomEvent) => {
-      message = e.detail;
+    sw.addEventListener("message", (e) => {
+      message = (e as CustomEvent).detail;
     });
     const event = new MessageEvent("message", { data: "hello" });
     navigator.serviceWorker.dispatchEvent(event);
@@ -56,10 +56,10 @@ describe("service-worker", () => {
 
   it("relays configured events from service worker", async () => {
     document.body.innerHTML = `<service-worker relay-events="controllerchange"></service-worker>`;
-    const sw = document.querySelector("service-worker");
+    const sw = document.querySelector("service-worker")!;
     let message = "";
-    sw.addEventListener("message", (e: CustomEvent) => {
-      message = e.detail;
+    sw.addEventListener("message", (e) => {
+      message = (e as CustomEvent).detail;
     });
     const event = new MessageEvent("testevent", { data: "hello" });
     navigator.serviceWorker.dispatchEvent(event);
@@ -68,10 +68,10 @@ describe("service-worker", () => {
 
   it("removes relayed events when relay-events is removed", async () => {
     document.body.innerHTML = `<service-worker relay-events></service-worker>`;
-    const sw = document.querySelector("service-worker");
+    const sw = document.querySelector("service-worker")!;
     let message = "";
-    sw.addEventListener("message", (e: CustomEvent) => {
-      message = e.detail;
+    sw.addEventListener("message", (e) => {
+      message = (e as CustomEvent).detail;
     });
     sw.removeAttribute("relay-events");
     const event = new MessageEvent("message", { data: "hello" });
@@ -81,10 +81,10 @@ describe("service-worker", () => {
 
   it("relayed event listeners when element is disconnected", async () => {
     document.body.innerHTML = `<service-worker relay-events></service-worker>`;
-    const sw = document.querySelector("service-worker");
+    const sw = document.querySelector("service-worker")!;
     let message = {};
-    sw.addEventListener("message", (e: MessageEvent) => {
-      message = e.data;
+    sw.addEventListener("message", (e) => {
+      message = (e as MessageEvent).data;
     });
     document.body.removeChild(sw);
     const event = new MessageEvent("message", { data: "hello" });

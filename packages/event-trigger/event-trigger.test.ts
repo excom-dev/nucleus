@@ -106,7 +106,7 @@ describe("event-trigger", () => {
     expect(cb).toHaveBeenCalledTimes(11);
     div.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(11);
-    eventTrigger.selectorFilter = [];
+    eventTrigger.selectorFilter = "";
 
     // prevents default and stops propagation
     eventTrigger.preventDefault = true;

@@ -32,7 +32,7 @@ describe("network-status", () => {
       downlink: 10,
       rtt: 50,
     });
-    navigator.connection = mockNetworkConnection;
+    (navigator as any).connection = mockNetworkConnection;
 
     const networkStatus = document.createElement("network-status");
     document.body.appendChild(networkStatus);
@@ -69,10 +69,10 @@ describe("network-status", () => {
     expect(networkStatus.data?.lastOffline).toBeDefined();
 
     // Simulate network change
-    mockNetworkConnection.type = "wifi";
-    mockNetworkConnection.effectiveType = null;
-    mockNetworkConnection.downlink = 20;
-    mockNetworkConnection.rtt = 100;
+    (mockNetworkConnection as any).type = "wifi";
+    (mockNetworkConnection as any).effectiveType = null;
+    (mockNetworkConnection as any).downlink = 20;
+    (mockNetworkConnection as any).rtt = 100;
     mockNetworkConnection.dispatchEvent(new Event("change"));
     expect(networkStatus.isOnline).toBe(true);
     expect(networkStatus.connectionType).toBe("wifi");
@@ -82,7 +82,7 @@ describe("network-status", () => {
     expect(networkStatus.data?.lastOnline).toBeDefined();
     expect(networkStatus.data?.lastOffline).toBeDefined();
 
-    navigator.connection = _c;
+    (navigator as any).connection = _c;
   });
 
   afterAll(() => {

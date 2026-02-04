@@ -100,8 +100,14 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
       const isIndividualPackage = packageRoot.includes("packages");
 
       return {
+        resolve: {
+          preserveSymlinks: true,
+        },
         test: {
           projects: isIndividualPackage ? undefined : ['packages/*'],
+          include: ["**/*.test.ts"],
+          globals: true,
+          passWithNoTests: true,
           environment: "happy-dom",
           setupFiles: setupFiles,
           coverage: {
