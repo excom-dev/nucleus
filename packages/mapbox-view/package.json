@@ -31,12 +31,6 @@
     "./dist/index.d.ts": {
       "import": "./dist/index.d.ts"
     },
-    "./index.d.ts.map": {
-      "import": "./dist/index.d.ts.map"
-    },
-    "./dist/index.d.ts.map": {
-      "import": "./dist/index.d.ts.map"
-    },
     ".": {
       "import": "./dist/index.js",
       "types": "./dist/index.d.ts"
@@ -178,12 +172,6 @@
     },
     "./dist/mapbox-view.d.ts": {
       "import": "./dist/mapbox-view.d.ts"
-    },
-    "./mapbox-view.d.ts.map": {
-      "import": "./dist/mapbox-view.d.ts.map"
-    },
-    "./dist/mapbox-view.d.ts.map": {
-      "import": "./dist/mapbox-view.d.ts.map"
     },
     "./mapbox-view": {
       "import": "./dist/mapbox-view.js",

@@ -100,7 +100,7 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
         dts({
           root: packageRoot,
           entryRoot: packageRoot,
-          include: ["**/*.ts"],
+          include: ["./*.ts"],
           exclude: [
             "**/*.test.ts",
             "**/*.spec.ts",
@@ -113,14 +113,9 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
           rollupTypes: false,
           insertTypesEntry: false,
           tsconfigPath: resolve(
-            rigRoot,
-            "profiles/default/config/tsconfig.json"
+            packageRoot,
+            "./tsconfig.json"
           ),
-          compilerOptions: {
-            noEmit: false,
-            declaration: true,
-            emitDeclarationOnly: true,
-          },
           beforeWriteFile(filePath, content) {
             if (!filePath.endsWith(".d.ts")) {
               return null;

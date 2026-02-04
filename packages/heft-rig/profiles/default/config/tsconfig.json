@@ -19,10 +19,11 @@
     "noFallthroughCasesInSwitch": true,
     "useDefineForClassFields": true,
     "moduleDetection": "force",
-    "noEmit": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
     "strictNullChecks": true,
     "skipLibCheck": true,
-    "types": ["./vite-env.d.ts", "**/vite-env.d.ts"],
+    "types": ["@excom-dev/heft-rig/profiles/default/config/vite-env.d.ts"],
     /* TODO, RESET THIS */
     "strict": false,
     /* TODO, RESET THIS */
