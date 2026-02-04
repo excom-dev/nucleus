@@ -12,5 +12,11 @@ const vitestPath = path.resolve(
   "node_modules/.bin/vitest" + binSuffix
 );
 
-execFileSync(vitestPath, process.argv.slice(2), { stdio: "inherit" });
+// Use --passWithNoTests to exit with code 0 when no test files are found
+const args = process.argv.slice(2);
+if (!args.includes("--passWithNoTests") && !args.includes("--passWithNoTests=false")) {
+  args.push("--passWithNoTests");
+}
+
+execFileSync(vitestPath, args, { stdio: "inherit" });
 

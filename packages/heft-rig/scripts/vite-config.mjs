@@ -130,17 +130,32 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
         },
       },
     }),
-    test: () => ({
-      test: {
-        environment: "happy-dom",
-        setupFiles: ["./setup.ts"],
-        coverage: {
-          provider: "v8",
-          reporter: ["text", "json", "json-summary", "html"],
-          reportsDirectory: "./coverage",
+    test: () => {
+      // Try to find setup.ts in common locations
+      const possibleSetupPaths = [
+        resolve(packageRoot, "./test/setup.ts"),
+      ];
+      const setupFile = possibleSetupPaths.find((p) => existsSync(p));
+      
+      // Always include the default setup file from heft-rig
+      const defaultSetupFile = resolve(rigRoot, "profiles/default/config/setup.ts");
+      const setupFiles = [defaultSetupFile];
+      if (setupFile && setupFile !== defaultSetupFile) {
+        setupFiles.push(setupFile);
+      }
+      
+      return {
+        test: {
+          environment: "happy-dom",
+          setupFiles: setupFiles,
+          coverage: {
+            provider: "v8",
+            reporter: ["text", "json", "json-summary", "html"],
+            reportsDirectory: "./coverage",
+          },
         },
-      },
-    }),
+      };
+    },
     "build-js": () => ({
       plugins: shouldGenerateDeclarations(entry.path, packageRoot)
         ? [
