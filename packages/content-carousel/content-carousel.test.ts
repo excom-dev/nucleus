@@ -1,7 +1,6 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
+import { afterEach, describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import "./index";
-import { wait } from "@excom-dev/uikit-utils";
 
 describe("content-carousel-slide", () => {
   afterEach(() => {

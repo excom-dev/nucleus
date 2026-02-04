@@ -1,8 +1,12 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { createElement } from "@excom-dev/uikit-utils";
+import "./index";
 
 describe("data-table", () => {
   afterEach(() => {
@@ -46,7 +50,7 @@ describe("data-table", () => {
     ths[0].dispatchEvent(
       new CustomEvent("click", {
         bubbles: true,
-      })
+      }),
     );
     expect(ths[0].sortBy).toBe("asc");
     await waitForEvent(table, "data-table-render");
@@ -57,7 +61,7 @@ describe("data-table", () => {
     ths[1].dispatchEvent(
       new CustomEvent("click", {
         bubbles: true,
-      })
+      }),
     );
     expect(ths[1].sortBy).toBe("asc");
     await waitForEvent(table, "data-table-render");
@@ -68,7 +72,7 @@ describe("data-table", () => {
     ths[1].dispatchEvent(
       new CustomEvent("click", {
         bubbles: true,
-      })
+      }),
     );
     expect(ths[1].sortBy).toBe("desc");
     await waitForEvent(table, "data-table-render");
@@ -79,7 +83,7 @@ describe("data-table", () => {
     ths[2].dispatchEvent(
       new CustomEvent("click", {
         bubbles: true,
-      })
+      }),
     );
     expect(ths[2].sortBy).toBe("asc");
     await waitForEvent(table, "data-table-render");
@@ -89,7 +93,7 @@ describe("data-table", () => {
     ths[2].dispatchEvent(
       new CustomEvent("click", {
         bubbles: true,
-      })
+      }),
     );
     expect(ths[2].sortBy).toBe("desc");
     await waitForEvent(table, "data-table-render");

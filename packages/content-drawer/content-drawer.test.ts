@@ -1,7 +1,12 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import "./index";
-import { wait } from "@excom-dev/uikit-utils";
 
 describe("content-drawer", () => {
   afterEach(() => {
@@ -71,21 +76,23 @@ describe("content-drawer", () => {
     document.body.appendChild(contentDrawer);
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
+    // @ts-expect-error
     const destroySpy = vi.spyOn(contentDrawer.closeWatcher, "destroy");
     const bodyRemoveHandlerSpy = vi.spyOn(document.body, "removeEventListener");
     const closeWatcherRemoveHandlerSpy = vi.spyOn(
+      // @ts-expect-error
       contentDrawer.closeWatcher,
-      "removeEventListener"
+      "removeEventListener",
     );
     contentDrawer.remove();
     await wait(0);
     expect(bodyRemoveHandlerSpy).toHaveBeenCalledWith(
       "mouseup",
-      contentDrawer.handleDocumentClick
+      contentDrawer.handleDocumentClick,
     );
     expect(closeWatcherRemoveHandlerSpy).toHaveBeenCalledWith(
       "close",
-      contentDrawer.handleClose
+      contentDrawer.handleClose,
     );
     expect(contentDrawer.closeWatcher).toBeNull();
     expect(destroySpy).toHaveBeenCalled();

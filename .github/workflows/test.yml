@@ -49,4 +49,4 @@ jobs:
       - run: rush install
       - run: rush update
       - run: rush build
-      - run: rush test
+      - run: rush coverage

@@ -1,13 +1,20 @@
-// @vitest-environment happy-dom
-import { afterAll, afterEach, describe, expect, it, vi } from "@excom-dev/heft-rig/node_modules/vitest";
+import {
+  afterAll,
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import {
   clearTrackListeners,
   getTrackListeners,
   trackListeners,
   waitForEvent,
-} from "@excom-dev/uikit-utils/test-utils";
+  wait
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { Nucleus } from "./nucleus";
-import { createElement, wait } from "@excom-dev/uikit-utils";
+import { createElement } from "@excom-dev/uikit-utils";
 
 const TestElement = Nucleus({
   tag: "test-element",
@@ -366,7 +373,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
 
@@ -381,7 +388,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     document.body.removeEventListener("test-element-event-other", listener1);
@@ -402,7 +409,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     expect(listener2).toHaveBeenCalledTimes(1);
@@ -436,7 +443,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      0
+      0,
     );
     expect(testElement.pTag!.autofocus).toBe(true);
 
@@ -461,7 +468,7 @@ describe("Nucleus", () => {
       testElement.dispatchEvent(
         new CustomEvent("test-element-event-bar", {
           detail: { myString: "baz" },
-        })
+        }),
       );
     });
     expect(listener4).toHaveBeenCalledTimes(1);
@@ -560,10 +567,10 @@ describe("Nucleus", () => {
         testElement.dispatchEvent(
           new CustomEvent("test-element-event-dynamic", {
             detail: { myString: "baz" },
-          })
+          }),
         );
       },
-      1
+      1,
     );
     expect(disconnected[0][1]).toHaveBeenCalledTimes(1);
     expect(testElement.wasMounted).toBe(true);

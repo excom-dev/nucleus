@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
 

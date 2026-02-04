@@ -1,4 +1,4 @@
-import { Nucleus } from "@excom-dev/nucleus";
+import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
 import { CloseWatcher } from "@excom-dev/uikit-shims";
 
 export const ContentDrawer = Nucleus({
@@ -11,7 +11,7 @@ export const ContentDrawer = Nucleus({
     // hybrid
     isOpen: Boolean,
     // private state
-    closeWatcher: Object,
+    closeWatcher: Object as unknown as ConstructorType<CloseWatcher>,
   },
 })
   .defineMethods({

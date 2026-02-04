@@ -1,7 +1,6 @@
-// @vitest-environment happy-dom
 import { describe, it, expect, afterEach, afterAll } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 const vi = (globalThis as any).vi;
 
