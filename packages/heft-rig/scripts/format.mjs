@@ -57,11 +57,11 @@ await lintFix({
 await Promise.all([
   format({
     configPath: path.join(rigRoot, "profiles/default/config/.prettierrc"),
-    extensions: ["ts", "tsx", "js", "json", "css", "scss", "md"],
+    extensions: ["ts", "tsx", "js", "json", "css", "scss"],
   }),
   format({
     configPath: path.join(rigRoot, "profiles/default/config/.html.prettierrc"),
-    extensions: ["html"],
+    extensions: ["html", "md"],
   }),
 ]);
 
