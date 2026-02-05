@@ -1,12 +1,15 @@
 import type { BROADCAST_CHANNEL } from "../common-element";
+import type { NucleusElement as TNucleusElement } from "../nucleus-element";
+import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
+import { Effect, Effector } from "./effect.types";
 import type {
-  PropTypeKey,
-  OptsPropConfig,
-  OptsConfig,
-  MapPropType,
-  PropConfig,
-  NEvent,
   BuiltConfig,
+  MapPropType,
+  NEvent,
+  OptsConfig,
+  OptsPropConfig,
+  PropConfig,
+  PropTypeKey,
 } from "./element.types";
 import {
   AnyFunction,
@@ -14,9 +17,6 @@ import {
   GuaranteedField,
   NullField,
 } from "./shared.types";
-import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
-import type { NucleusElement as TNucleusElement } from "../nucleus-element";
-import { Effector, Effect } from "./effect.types";
 
 export type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
 
@@ -72,7 +72,7 @@ export interface ElementBuilder<
       ) => ReturnType<FnObj[Name]> extends { returns: infer T } ? T : never;
     },
   >(
-    methods: FnObj,
+    methods: FnObj
   ) => ElementBuilder<Conf, CT & MethodSignatures>;
   onConstructed(fn: Effector<CE, Effect<Props>>): this;
   offConstructed(fn: AnyFunction): this;
@@ -86,37 +86,37 @@ export interface ElementBuilder<
   offError(fn: AnyFunction): this;
   onPropSet<Name extends keyof Props & keyof CE>(
     name: Name,
-    fn: Effector<GuaranteedField<CE, Name>, Effect<Props>, [Partial<Props>]>,
+    fn: Effector<GuaranteedField<CE, Name>, Effect<Props>, [Partial<Props>]>
   ): this;
   offPropSet(name: keyof Props, fn: AnyFunction): this;
   onPropUnset<Name extends keyof Props & keyof CE>(
     name: Name,
-    fn: Effector<NullField<CE, Name>, Effect<Props>, [Partial<Props>]>,
+    fn: Effector<NullField<CE, Name>, Effect<Props>, [Partial<Props>]>
   ): this;
   offPropUnset(name: keyof Props, fn: AnyFunction): this;
   onPropChanged(
     name: keyof Props | (keyof Props)[],
-    fn: Effector<CE, Effect<Props>, [Partial<Props>]>,
+    fn: Effector<CE, Effect<Props>, [Partial<Props>]>
   ): this;
   offPropChanged(name: keyof Props, fn: AnyFunction): this;
   onEffect(
     name: (keyof Props)[],
-    fn: Effector<CE, Effect<Props>, [Partial<Props>]>,
+    fn: Effector<CE, Effect<Props>, [Partial<Props>]>
   ): this;
   offEffect(name: (keyof Props)[], fn: AnyFunction): this;
   onPromiseResolved<Name extends keyof Props>(
     name: Name,
-    fn: Effector<CE, Effect<Props>, [Record<Name, UnwrapPromise<Props[Name]>>]>,
+    fn: Effector<CE, Effect<Props>, [Record<Name, UnwrapPromise<Props[Name]>>]>
   ): this;
   offPromiseResolved(name: keyof Props, fn: AnyFunction): this;
   onPromiseRejected<Name extends keyof Props>(
     name: Name,
-    fn: Effector<CE, Effect<Props>, [Record<Name, Error>]>,
+    fn: Effector<CE, Effect<Props>, [Record<Name, Error>]>
   ): this;
   offPromiseRejected(name: keyof Props, fn: AnyFunction): this;
   onPromiseCancelled(
     name: keyof Props,
-    fn: Effector<CE, Effect<Props>, [Partial<Props>]>,
+    fn: Effector<CE, Effect<Props>, [Partial<Props>]>
   ): this;
   offPromiseCancelled(name: keyof Props, fn: AnyFunction): this;
   onBroadcast(
@@ -131,17 +131,17 @@ export interface ElementBuilder<
           CustomEvent
         >,
       ]
-    >,
+    >
   ): this;
   offBroadcast(name: string, fn: AnyFunction): this;
   onEvent(
     name: string,
-    fn: Effector<CE, Effect<Props>, [NEvent<CE, Element | null, CustomEvent>]>,
+    fn: Effector<CE, Effect<Props>, [NEvent<CE, Element | null, CustomEvent>]>
   ): this;
   offEvent(name: string, fn: AnyFunction): this;
   onEventDefault(
     name: string,
-    fn: Effector<CE, Effect<Props>, [NEvent<Element | null, CE, CustomEvent>]>,
+    fn: Effector<CE, Effect<Props>, [NEvent<Element | null, CE, CustomEvent>]>
   ): this;
   offEventDefault(name: string, fn: AnyFunction): this;
   define: typeof TNucleusInternal.define;

@@ -1,6 +1,6 @@
+import type { IgnoredEffectorResult } from "../constants";
 import { TCommonElementListeners, TCommonElementOther } from "./element.types";
 import { AnyFunction, GuaranteedFields, Obj } from "./shared.types";
-import type { IgnoredEffectorResult } from "../constants";
 
 type _CommonElementListenerSignatures = {
   [Key in keyof TCommonElementListeners]?:
@@ -55,7 +55,7 @@ export type Effect<
   TopLevelListeners = CommonElementListenerSignatures,
 > = (_EffectWithoutListeners & TopLevelListeners) | IgnoredEffectorResult;
 
-type ValidateEffect<_CE, _ResultObject, _EffectSpec> = any
+type ValidateEffect<_CE, _ResultObject, _EffectSpec> = any;
 // TODO validate return type
 // = EffectSpec;
 // = {

@@ -1,13 +1,19 @@
-import { execWhenReady, isPojo, tc, toArray, wait } from "@excom-dev/uikit-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
-import { importDevtools } from "@excom-dev/uikit-devtools";
 import { CommonElement } from "../common-element";
+import type { IgnoredEffectorResult } from "../constants";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
 import { EffectMethods } from "../effect-methods";
 import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
-import type { PropConfig, EffectorOptions, Obj, AnyFunction } from "../types";
-import type { IgnoredEffectorResult } from "../constants";
+import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
+import {
+  execWhenReady,
+  isPojo,
+  tc,
+  toArray,
+  wait,
+} from "@excom-dev/uikit-utils";
 
 type AnyElement = TNucleusElement | Element;
 
@@ -23,7 +29,7 @@ export function effector<
   T extends _EffectorFn,
   InputValidator extends (args: Parameters<T>) => false | unknown[],
   // `s` is too expensive to type here (should extend BaseEffect<El>)
-  OutputValidator extends (args: Parameters<T>, s: unknown) => boolean
+  OutputValidator extends (args: Parameters<T>, s: unknown) => boolean,
 >(
   functionToWrap: T,
   {
@@ -90,8 +96,14 @@ export function effector<
         }
       } catch (error) {
         // if error lifecycle handler, notify, else throw
-        if ((el as unknown as AnyElement)?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0) {
-          (el as unknown as AnyElement)?._n_.batchManager.notify("message:error", error);
+        if (
+          (el as unknown as AnyElement)?._n_?.ctr?.runtimeConfig?.lifecycles
+            ?.error?.length > 0
+        ) {
+          (el as unknown as AnyElement)?._n_.batchManager.notify(
+            "message:error",
+            error
+          );
         } else {
           throw error;
         }
@@ -170,8 +182,8 @@ export const processEffectorResult = (
             key.startsWith("emit") || key.startsWith("broadcast")
               ? "fire"
               : key.startsWith("remove")
-              ? "remove"
-              : "add";
+                ? "remove"
+                : "add";
           tasks.events[mutationKey].push(() =>
             CommonElement[key].apply(element, value)
           );

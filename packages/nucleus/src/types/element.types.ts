@@ -1,6 +1,6 @@
 import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
-import { AnyFunction, PickGlobalElement } from "./shared.types";
 import { Effector } from "./effect.types";
+import { AnyFunction, PickGlobalElement } from "./shared.types";
 
 export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
@@ -15,11 +15,10 @@ export interface NativeNElement extends HTMLElement {
   };
 }
 
-export type NEvent<
-  CT,
-  T,
-  E extends Event = CustomEvent,
-> = Omit<E, "currentTarget" | "target"> & {
+export type NEvent<CT, T, E extends Event = CustomEvent> = Omit<
+  E,
+  "currentTarget" | "target"
+> & {
   currentTarget: CT;
   target: T;
 };
@@ -52,12 +51,12 @@ export interface TCommonElementListeners {
   addListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
     listener: (event: PickGlobalEvent<EventName>) => any,
-    opts?: SuperAddEventListenerOptions,
+    opts?: SuperAddEventListenerOptions
   ): void;
   addBroadcastListener<EventName extends keyof GlobalEventMap | string>(
     name: EventName,
     listener: (event: PickGlobalEvent<EventName>) => any,
-    opts?: AddEventListenerOptions,
+    opts?: AddEventListenerOptions
   ): void;
   removeListener(
     // Just passing Function here, since declaring anything more
@@ -149,13 +148,13 @@ export interface OptsPropConfig {
   get?: (
     element: HTMLElement,
     props: Record<string, unknown>,
-    propConfig: PropConfig,
+    propConfig: PropConfig
   ) => unknown;
   set?: (
     element: HTMLElement,
     props: Record<string, unknown>,
     propConfig: PropConfig,
-    value: unknown,
+    value: unknown
   ) => void;
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
@@ -251,4 +250,3 @@ export interface EventsConfig {
     prefixWithTag?: boolean;
   };
 }
-

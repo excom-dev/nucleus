@@ -1,8 +1,8 @@
-import * as DOM from "@excom-dev/uikit-utils";
 import { NucleusElement } from "./nucleus-element";
 import { NucleusInternal } from "./nucleus-internal";
+import { ElementBuilder, OptsConfig } from "./types";
 import { compose } from "./utils/element";
-import { OptsConfig, ElementBuilder } from "./types";
+import * as DOM from "@excom-dev/uikit-utils";
 
 // type RenderRootForConfig<Conf extends OptsConfig> =
 //   PickRenderRootTag<Conf> extends HTMLElement ? PickRenderRootTag<Conf> : never;
@@ -13,17 +13,14 @@ import { OptsConfig, ElementBuilder } from "./types";
 // };
 
 export function Nucleus<CustomTypes, Conf extends OptsConfig>(
-  optsConfig: Conf,
+  optsConfig: Conf
 ) {
   // Nucleus init
   class CustomElement extends NucleusElement {}
   class CustomInternal extends NucleusInternal {}
   CustomInternal.setup(optsConfig, CustomElement);
 
-  return CustomInternal as unknown as ElementBuilder<
-    Conf,
-    CustomTypes
-  >;
+  return CustomInternal as unknown as ElementBuilder<Conf, CustomTypes>;
 }
 
 Nucleus.DOM = DOM;

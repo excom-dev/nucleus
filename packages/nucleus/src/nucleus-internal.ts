@@ -1,7 +1,3 @@
-import { Converter, createElement } from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
-import { QueueManager } from "@excom-dev/uikit-utils";
 import { CommonElement } from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
 import {
@@ -24,6 +20,10 @@ import {
   createRuntimeConfig,
   isBuiltInElement,
 } from "./utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import { Converter, createElement } from "@excom-dev/uikit-utils";
+import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
+import { QueueManager } from "@excom-dev/uikit-utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 const devUtils = importDevtools();
@@ -182,10 +182,7 @@ export class NucleusInternal {
   }
 
   /* --- PROTECTED: STATIC ELEMENT DEFINITION --- */
-  static setup(
-    optsConfig: OptsConfig,
-    CustomElement: typeof TNucleusElement
-  ) {
+  static setup(optsConfig: OptsConfig, CustomElement: typeof TNucleusElement) {
     this.builtConfig = createBuiltConfig(optsConfig);
     importDevtools((m) => {
       m.warnNonDashedAttrs(this);
@@ -456,7 +453,10 @@ export class NucleusInternal {
                 }
                 templateElements.forEach((templateElement) => {
                   if (templateElement instanceof HTMLTemplateElement) {
-                    const content = document.importNode(templateElement, true) as Element;
+                    const content = document.importNode(
+                      templateElement,
+                      true
+                    ) as Element;
                     shadowDom.append(content);
                   }
                 });

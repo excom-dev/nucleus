@@ -31,7 +31,11 @@ export class NucleusElement extends HTMLElement {
   disconnectedCallback() {
     this._n_.disconnectedCallback();
   }
-  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
+  attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null
+  ) {
     this._n_.attributeChangedCallback(name, oldValue, newValue);
   }
 }

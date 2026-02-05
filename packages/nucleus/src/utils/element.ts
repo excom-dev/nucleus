@@ -1,14 +1,4 @@
 import {
-  camelToDash,
-  Converter,
-  isNullish,
-  isPojo,
-  isPrimitiveConstructor,
-} from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { getAttr, setAttr } from "@excom-dev/uikit-utils";
-import { deepClone, unique } from "@excom-dev/uikit-utils";
-import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
   PROTECTED_PROP_NAMES,
@@ -26,6 +16,16 @@ import type {
   RuntimeConfig,
 } from "../types";
 import { effector } from "./effect";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import {
+  camelToDash,
+  Converter,
+  isNullish,
+  isPojo,
+  isPrimitiveConstructor,
+} from "@excom-dev/uikit-utils";
+import { getAttr, setAttr } from "@excom-dev/uikit-utils";
+import { deepClone, unique } from "@excom-dev/uikit-utils";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -33,7 +33,7 @@ export const isBuiltInElement = (el: HTMLElement): boolean =>
 const defaultGetProp = (
   element: HTMLElement,
   props: Record<string, unknown>,
-  propConfig: PropConfig,
+  propConfig: PropConfig
 ) => {
   if (
     (props.hasOwnProperty(propConfig.prop) && propConfig.attr) ||
@@ -56,7 +56,7 @@ const defaultGetProp = (
   } else {
     return (
       Converter.type(propConfig.type).attr.convert(
-        getAttr(element, propConfig.attr as string),
+        getAttr(element, propConfig.attr as string)
       ) ?? propConfig.defaultValue()
     );
   }
@@ -66,7 +66,7 @@ const defaultSetProp = (
   element: HTMLElement,
   props: Record<string, unknown>,
   propConfig: PropConfig,
-  value: unknown,
+  value: unknown
 ) => {
   const name = propConfig.prop;
   const attrName = propConfig.attr;
@@ -74,7 +74,7 @@ const defaultSetProp = (
     setAttr(
       element,
       attrName,
-      Converter.type(propConfig.type).prop.convert(value),
+      Converter.type(propConfig.type).prop.convert(value)
     );
   } else {
     props[name] = value;
@@ -97,14 +97,14 @@ const defaultSetProp = (
 export const createPropConfig = (
   name: string,
   conf: OptsConfig["props"][string],
-  isDefault: boolean = false,
+  isDefault: boolean = false
 ): PropConfig => {
   const configuredObject = (
     isPojo(conf) ? conf : { type: conf }
   ) as OptsPropConfig;
   if (!configuredObject.type) {
     throw new NucleusError(
-      "Incorrect property config: " + JSON.stringify(name),
+      "Incorrect property config: " + JSON.stringify(name)
     );
   }
   const result = {
@@ -132,11 +132,11 @@ export const createPropConfig = (
 };
 
 export const initRenderRootConfig = (
-  renderRootConfig?: OptsConfig["renderRoot"],
+  renderRootConfig?: OptsConfig["renderRoot"]
 ): RuntimeConfig["renderRoot"] | undefined => {
   if (renderRootConfig) {
     const isShadow = ["open", "closed"].includes(
-      renderRootConfig.shadow as string,
+      renderRootConfig.shadow as string
     );
     return {
       tag: renderRootConfig.tag || "div",
@@ -175,14 +175,14 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
       propName,
 
       optsConfig.props[propName],
-      false,
+      false
     );
     return acc;
   }, {}),
 });
 
 export const createRuntimeConfig = (
-  builtConfig: BuiltConfig,
+  builtConfig: BuiltConfig
 ): RuntimeConfig => {
   const lifecycles = Object.fromEntries(
     Object.entries({
@@ -201,7 +201,7 @@ export const createRuntimeConfig = (
         const opts: EffectorOptions = conf?.effectorOptions?.(nameArray) || {};
         return [batchNames, effector(fn, opts)];
       }),
-    ]),
+    ])
   ) as unknown as RuntimeConfig["lifecycles"];
   const allPropNames = [
     ...(lifecycles?.connected || []),
@@ -222,11 +222,11 @@ export const createRuntimeConfig = (
           acc[propName] = createPropConfig(
             propName,
             DEFAULT_CONFIG.props[propName],
-            true,
+            true
           );
           if (
             builtConfig.reflectDefaultProps?.includes(
-              propName as DefaultPropName,
+              propName as DefaultPropName
             )
           ) {
             acc[propName].attr = camelToDash(propName);
@@ -241,7 +241,7 @@ export const createRuntimeConfig = (
             value.notify ||
             (allPropNames.includes(key) ? buildPropNotify(value) : false),
         },
-      ]),
+      ])
     ),
     methods: builtConfig.methods.map(([name, fn]) => [name, effector(fn)]),
     lifecycles,
@@ -341,7 +341,7 @@ export const compose = <T extends any[]>(inheriting: [...T]) => {
             },
           };
         },
-        null as unknown as BuiltConfig,
-      ),
+        null as unknown as BuiltConfig
+      )
   );
 };

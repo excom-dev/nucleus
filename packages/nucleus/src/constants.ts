@@ -1,7 +1,7 @@
-import { camelToDash } from "@excom-dev/uikit-utils";
 import { CommonElement } from "./common-element";
 import { EffectMethods } from "./effect-methods";
 import type { DefaultConfig } from "./types";
+import { camelToDash } from "@excom-dev/uikit-utils";
 
 const ALWAYS_IGNORE = [undefined, NaN, 0n];
 export const IGNORED_STR_VALUES = [false, 0, ...ALWAYS_IGNORE];
