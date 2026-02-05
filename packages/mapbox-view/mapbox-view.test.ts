@@ -41,7 +41,7 @@ describe("mapbox-view utils", () => {
     expect(on).toHaveBeenCalled();
     expect(pendingTask).toHaveBeenCalledWith(
       pendingMap,
-      (window as any).mapboxgl,
+      (window as any).mapboxgl
     );
   });
 });

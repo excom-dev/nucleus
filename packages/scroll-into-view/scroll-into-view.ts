@@ -1,8 +1,8 @@
-import { selectOne } from "@excom-dev/uikit-utils";
 import { ListenableElement } from "@excom-dev/listenable-element";
-import { scrollElementIntoView } from "@excom-dev/uikit-scroller";
-import { isNumber } from "@excom-dev/uikit-utils";
 import { Nucleus } from "@excom-dev/nucleus";
+import { scrollElementIntoView } from "@excom-dev/uikit-scroller";
+import { selectOne } from "@excom-dev/uikit-utils";
+import { isNumber } from "@excom-dev/uikit-utils";
 
 export const ScrollIntoView = Nucleus.compose([
   ListenableElement,

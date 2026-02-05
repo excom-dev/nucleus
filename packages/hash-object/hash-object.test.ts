@@ -1,6 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
-
 import { hashObject } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("hashObject", () => {
   it("returns deterministic hashes", () => {
@@ -18,7 +17,7 @@ describe("hashObject", () => {
     const hash2 = hashObject(obj2);
     expect(hash1).toBe(hash2);
     expect(hash1).not.toBe(
-      hashObject({ a: 1, b: "two", c: [{ d: 3 }, { e: 5 }] }),
+      hashObject({ a: 1, b: "two", c: [{ d: 3 }, { e: 5 }] })
     );
   });
 

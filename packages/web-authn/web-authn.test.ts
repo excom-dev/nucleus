@@ -1,3 +1,4 @@
+import "./index";
 import {
   afterEach,
   describe,
@@ -5,7 +6,6 @@ import {
   it,
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
-import "./index";
 
 describe("web-authn", () => {
   afterEach(() => {
@@ -20,7 +20,7 @@ describe("web-authn", () => {
 
     const form = el.querySelector("form")!;
     form.dispatchEvent(
-      new Event("submit", { cancelable: true, bubbles: true }),
+      new Event("submit", { cancelable: true, bubbles: true })
     );
 
     expect(errorSpy).toHaveBeenCalled();

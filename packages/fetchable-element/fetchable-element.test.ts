@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { FetchableElement } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("FetchableElement", () => {
   it("defines a custom element tag", () => {

@@ -64,7 +64,7 @@ describe("content-carousel", () => {
     expect(carousel.getActiveSlide()).not.to.equal(secondSlide);
     expect(
       (secondSlide.nextElementSibling as HTMLContentCarouselSlideElement)
-        .isActive,
+        .isActive
     ).to.be.true;
     carousel.dispatchEvent(new CustomEvent("content-carousel-back"));
     expect(secondSlide.isActive).to.be.true;

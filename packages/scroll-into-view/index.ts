@@ -4,7 +4,7 @@ ScrollIntoView.define();
 
 export { ScrollIntoView };
 
-type T_HTMLScrollIntoViewElement = typeof ScrollIntoView.CustomElement
+type T_HTMLScrollIntoViewElement = typeof ScrollIntoView.CustomElement;
 declare global {
   interface HTMLScrollIntoViewElement extends T_HTMLScrollIntoViewElement {}
   interface Window {

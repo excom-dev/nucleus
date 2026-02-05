@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from "@excom-dev/heft-rig/node_modules/vitest";
 import { UIKitLogManager } from "./index";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("UIKitLogManager", () => {
   it("logs based on level", () => {

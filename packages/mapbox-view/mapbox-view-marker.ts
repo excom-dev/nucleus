@@ -11,7 +11,7 @@ import {
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
-import { ConstructorType,Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { selectOne } from "@excom-dev/uikit-utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
@@ -85,7 +85,7 @@ export const MapboxViewMarker = Nucleus({
         setTimeout(
           // @ts-ignore TODO defineMethods
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
-          0,
+          0
         );
         return {
           mapElement,
@@ -136,7 +136,7 @@ MapboxViewMarker.onConnected(
   ({ isMoving }) =>
     !isMoving && {
       setMapElement: [],
-    },
+    }
 )
   .onPropSet("mapRef", () => ({
     setMapElement: [],
@@ -167,7 +167,7 @@ MapboxViewMarker.onConnected(
           }
         );
       }
-    },
+    }
   )
   .onPropChanged(
     ["markerInstance", "pinClass"],
@@ -180,7 +180,7 @@ MapboxViewMarker.onConnected(
         }
         pinClass?.split(" ")?.forEach((c) => markerInstance.addClassName(c));
       }
-    },
+    }
   )
   .onPropChanged(
     ["markerElement", "pinDataText"],
@@ -192,7 +192,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    },
+    }
   )
   .onPropChanged(
     ["markerElement", "pinDataPopoverText"],
@@ -204,7 +204,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    },
+    }
   )
   .onPropChanged(
     ["markerElement", "focusEvents"],
@@ -225,7 +225,7 @@ MapboxViewMarker.onConnected(
           },
         };
       }
-    },
+    }
   )
   .onEvent("mapbox-view-marker-focus-trigger", (_, e) => {
     e.stopPropagation();

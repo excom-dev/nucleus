@@ -1,7 +1,7 @@
-import { hashObject } from "@excom-dev/hash-object";
-import { isNullish } from "@excom-dev/uikit-utils";
 import type { UtilFn } from "./types";
 import { deref, QuarkLogger } from "./utils";
+import { hashObject } from "@excom-dev/hash-object";
+import { isNullish } from "@excom-dev/uikit-utils";
 
 export interface TQuarkElement extends HTMLElement {
   _q_: QuarkInternal;
@@ -17,7 +17,7 @@ export const getQuarkInternal = (_el): InstanceType<typeof QuarkInternal> => {
   }
   // lie to everything else...
   return QuarkLogger.error(
-    "Quark: Element not found",
+    "Quark: Element not found"
   ) as unknown as InstanceType<typeof QuarkInternal>;
 };
 
@@ -143,7 +143,7 @@ export class QuarkInternal {
     type: "variable" | "listener" | "attribute",
     key: string,
     // unused
-    _value?: string,
+    _value?: string
   ) {
     const instance = this.getInstance(quarkHash);
     if (type === "variable") {
@@ -180,7 +180,7 @@ export class QuarkInternal {
   setAttr(
     quarkHash: string,
     name: string,
-    value: string | null | undefined | unknown | boolean,
+    value: string | null | undefined | unknown | boolean
   ) {
     const elementRef = this.element.deref();
     if (!elementRef) return;
@@ -191,7 +191,7 @@ export class QuarkInternal {
     if (_val !== oldVal) {
       elementRef[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
-        _val as string,
+        _val as string
       );
       instance.attributes[name] = true;
     }

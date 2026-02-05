@@ -1,3 +1,4 @@
+import "./index";
 import {
   afterEach,
   describe,
@@ -6,7 +7,6 @@ import {
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
 import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import "./index";
 
 describe("content-drawer", () => {
   afterEach(() => {
@@ -82,17 +82,17 @@ describe("content-drawer", () => {
     const closeWatcherRemoveHandlerSpy = vi.spyOn(
       // @ts-expect-error
       contentDrawer.closeWatcher,
-      "removeEventListener",
+      "removeEventListener"
     );
     contentDrawer.remove();
     await wait(0);
     expect(bodyRemoveHandlerSpy).toHaveBeenCalledWith(
       "mouseup",
-      contentDrawer.handleDocumentClick,
+      contentDrawer.handleDocumentClick
     );
     expect(closeWatcherRemoveHandlerSpy).toHaveBeenCalledWith(
       "close",
-      contentDrawer.handleClose,
+      contentDrawer.handleClose
     );
     expect(contentDrawer.closeWatcher).toBeNull();
     expect(destroySpy).toHaveBeenCalled();

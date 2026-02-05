@@ -1,4 +1,4 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { CloseWatcher } from "@excom-dev/uikit-shims";
 
 export const ContentDrawer = Nucleus({
@@ -64,11 +64,7 @@ export const ContentDrawer = Nucleus({
     };
   });
 
-function destroyWatchers({
-  closeWatcher,
-  handleClose,
-  handleDocumentClick,
-}) {
+function destroyWatchers({ closeWatcher, handleClose, handleDocumentClick }) {
   // clean up document event listener
   document.body.removeEventListener("mouseup", handleDocumentClick);
   if (closeWatcher) {

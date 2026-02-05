@@ -1,38 +1,37 @@
 @layer {
-    event-trigger,
-    dialog-anchor,
-    scroll-into-view,
-    spa-a {
-      &:not(.unstyled) {
-        &[trigger-on*="click"],
-        &[trigger-on*="mouse"],
-        &:not([trigger-on]):not([trigger-on-lifecycle]) {
-          cursor: pointer;
-        }
-        &.button {
-          appearance: auto;
-          writing-mode: horizontal-tb !important;
-          text-rendering: auto;
-          letter-spacing: normal;
-          word-spacing: normal;
-          line-height: normal;
-          text-transform: none;
-          text-indent: 0px;
-          text-shadow: none;
-          text-align: center;
-          align-items: flex-start;
-          margin: 0em;
-          padding: 1px 6px;
-          border-width: 2px;
-          border-style: outset;
-          border-color: buttonborder;
-          border-image: initial;
-          user-select: none;
-          &:active {
-            background: #aaa;
-          }
+  event-trigger,
+  dialog-anchor,
+  scroll-into-view,
+  spa-a {
+    &:not(.unstyled) {
+      &[trigger-on*="click"],
+      &[trigger-on*="mouse"],
+      &:not([trigger-on]):not([trigger-on-lifecycle]) {
+        cursor: pointer;
+      }
+      &.button {
+        appearance: auto;
+        writing-mode: horizontal-tb !important;
+        text-rendering: auto;
+        letter-spacing: normal;
+        word-spacing: normal;
+        line-height: normal;
+        text-transform: none;
+        text-indent: 0px;
+        text-shadow: none;
+        text-align: center;
+        align-items: flex-start;
+        margin: 0em;
+        padding: 1px 6px;
+        border-width: 2px;
+        border-style: outset;
+        border-color: buttonborder;
+        border-image: initial;
+        user-select: none;
+        &:active {
+          background: #aaa;
         }
       }
     }
   }
-  
+}

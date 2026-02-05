@@ -1,5 +1,5 @@
-import type { LexedBlocks } from "./types";
 import { ATTRIBUTE_BLACKLIST_REGEXES } from "./constants";
+import type { LexedBlocks } from "./types";
 
 export function lexer(scssString: string): LexedBlocks {
   const blocks: LexedBlocks = [];

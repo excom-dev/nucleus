@@ -1,6 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
-
 import { deref, minifyQuark, stringToHash } from "./src/utils";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("quark utils", () => {
   it("hashes strings deterministically", () => {

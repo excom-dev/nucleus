@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { RoutableElement } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("RoutableElement", () => {
   it("throws when routeChanged is not implemented", () => {

@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from "@excom-dev/heft-rig/node_modules/vitest";
 import { RenderableElement } from "./index";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("RenderableElement", () => {
   it("resolves render promise handlers", () => {

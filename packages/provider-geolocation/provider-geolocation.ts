@@ -92,7 +92,7 @@ export const ProviderGeolocation = Nucleus({
           newWatchId = navigator.geolocation[
             watchPosition ? "watchPosition" : "getCurrentPosition"
           ](handlePosition, handleError, {
-            maximumAge: watchPosition ? 0 : maximumAge ?? 60000,
+            maximumAge: watchPosition ? 0 : (maximumAge ?? 60000),
             timeout: geoTimeout,
             enableHighAccuracy: highAccuracy ?? false,
           });

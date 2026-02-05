@@ -4,7 +4,7 @@ SuperInput.define();
 
 export { SuperInput };
 
-type T_HTMLSuperInputElement = typeof SuperInput.CustomElement
+type T_HTMLSuperInputElement = typeof SuperInput.CustomElement;
 declare global {
   interface HTMLSuperInputElement extends T_HTMLSuperInputElement {}
   interface Window {

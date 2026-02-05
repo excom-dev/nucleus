@@ -1,11 +1,11 @@
-import {
-  vi,
-  describe,
-  it,
-  expect,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import { QueueManager } from "./queue-manager";
 import { wait } from "./common";
+import { QueueManager } from "./queue-manager";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 const doNotCall = vi.fn(() => {
   // This should not be called
@@ -33,10 +33,10 @@ describe("queue-manager", () => {
     expect(queueManager.getQueue("testQueue").state.value).toBeUndefined();
     expect(queueManager.getQueue("testQueue").config.name).toBe("testQueue");
     expect(
-      queueManager.getQueue("testQueue").config.initialValue,
+      queueManager.getQueue("testQueue").config.initialValue
     ).toBeUndefined();
     expect(queueManager.getQueue("testQueue").config.forgetOldValue).toBe(
-      false,
+      false
     );
 
     // getQueue (existing queue)
@@ -77,7 +77,7 @@ describe("queue-manager", () => {
         value: "success",
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
     expect(queue.state.value).toBe("success");
@@ -103,7 +103,7 @@ describe("queue-manager", () => {
         name: "testQueue",
         initialValue: "foo",
         forgetOldValue: false,
-      },
+      }
     );
     queue.offResolved(newResolvedCallback);
 
@@ -130,7 +130,7 @@ describe("queue-manager", () => {
         value: new Error("fail"),
       },
       expect.objectContaining({ value: "foo" }),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("rejected");
     expect(queue.state.value.message).toBe("fail");
@@ -149,7 +149,7 @@ describe("queue-manager", () => {
         setTimeout(() => {
           resolve("final success");
         }, 1);
-      }),
+      })
     );
     expect(resolveCb2).toHaveBeenCalledTimes(0);
     await wait(1);
@@ -159,7 +159,7 @@ describe("queue-manager", () => {
         value: "final success",
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
     expect(queue.state.value).toBe("final success");
@@ -178,7 +178,7 @@ describe("queue-manager", () => {
         setTimeout(() => {
           reject(new Error("final fail"));
         }, 1);
-      }),
+      })
     );
     expect(rejectCb2).toHaveBeenCalledTimes(0);
     await wait(1);
@@ -188,7 +188,7 @@ describe("queue-manager", () => {
         value: new Error("final fail"),
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("rejected");
     expect(queue.state.value.message).toBe("final fail");
@@ -207,7 +207,7 @@ describe("queue-manager", () => {
         setTimeout(() => {
           resolve("actually not");
         }, 1);
-      }),
+      })
     );
     expect(cancelCb2).toHaveBeenCalledTimes(0);
     queue.cancel(new Error("cancelled"));
@@ -219,7 +219,7 @@ describe("queue-manager", () => {
         value: new Error("cancelled"),
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("cancelled");
     expect(queue.state.value.message).toBe("cancelled");
@@ -239,7 +239,7 @@ describe("queue-manager", () => {
         value: "once success",
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
     expect(queue.state.value).toBe("once success");
@@ -262,7 +262,7 @@ describe("queue-manager", () => {
         value: new Error("cancelled"),
       },
       expect.anything(),
-      expect.anything(),
+      expect.anything()
     );
     expect(queue.state.status).toBe("cancelled");
     expect(queue.state.value.message).toBe("cancelled");

@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { AbortableElement } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("AbortableElement", () => {
   it("aborts and returns a fresh controller", () => {

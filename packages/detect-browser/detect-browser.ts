@@ -1,4 +1,4 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 export type BrowserInfo = {
   browserName: string | null;

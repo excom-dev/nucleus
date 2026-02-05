@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { UIKitRoute } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("UIKitRoute", () => {
   it("matches routes with params", () => {

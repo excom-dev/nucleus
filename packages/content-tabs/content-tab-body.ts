@@ -6,4 +6,4 @@ export const ContentTabBody = Nucleus({
     // hybrid
     isOpen: Boolean,
   },
-})
+});

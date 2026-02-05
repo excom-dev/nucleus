@@ -1,10 +1,9 @@
 import { Nucleus } from "@excom-dev/nucleus";
-
 // TODO swap this library for something lighter.
 import {
   format as formatInput,
-  parseDigit,
   parse as parseInput,
+  parseDigit,
   templateFormatter,
   templateParser,
 } from "input-format";

@@ -4,7 +4,7 @@ SuperForm.define();
 
 export { SuperForm };
 
-type T_HTMLSuperFormElement = typeof SuperForm.CustomElement
+type T_HTMLSuperFormElement = typeof SuperForm.CustomElement;
 declare global {
   interface HTMLSuperFormElement extends T_HTMLSuperFormElement {}
   interface Window {

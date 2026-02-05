@@ -1,5 +1,5 @@
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { importDevtools } from "./index";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("importDevtools", () => {
   it("returns undefined when debug is disabled", async () => {

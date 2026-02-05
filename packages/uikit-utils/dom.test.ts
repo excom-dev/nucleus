@@ -1,6 +1,6 @@
-import { describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import * as dom from "./dom";
 import { createElement } from "./dom";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("Converter", () => {
   it("bindParamsToString: works without namespace", () => {
@@ -13,7 +13,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("/test/bar/qux?x=123");
   });
@@ -27,7 +27,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("/test//qux?x=123");
   });
@@ -42,7 +42,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "/test/:foo/:baz?x=123",
       "data",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("/test/bar/qux?x=123");
   });
@@ -57,7 +57,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "/test/:attr/:otherAttr?x=123",
       "my",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("/test/123/456?x=123");
   });
@@ -72,7 +72,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "/test/:fooBar/:fooBar/:baz?x=123",
       "x",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("/test/bar/bar/qux?x=123");
   });
@@ -87,7 +87,7 @@ describe("Converter", () => {
     const result = dom.bindParamsToString(
       "localhost:3000/test:xyz",
       "param",
-      el.attributes,
+      el.attributes
     );
     expect(result).to.equal("localhost:3000/testqux");
   });
@@ -115,13 +115,13 @@ describe("Converter", () => {
     expect(dom.Converter.type("string").attr.convert("")).to.equal("");
     expect(dom.Converter.type("string").attr.convert(null)).to.equal(null);
     expect(dom.Converter.type("string").attr.convert("hello")).to.equal(
-      "hello",
+      "hello"
     );
     expect(dom.Converter.type("tokens").attr.convert("hello")).to.deep.equal([
       "hello",
     ]);
     expect(
-      dom.Converter.type("tokens").attr.convert("hello world"),
+      dom.Converter.type("tokens").attr.convert("hello world")
     ).to.deep.equal(["hello", "world"]);
     expect(dom.Converter.type("tokens").attr.convert(null)).to.equal(null);
     expect(dom.Converter.type("tokens").attr.convert("")).to.deep.equal([]);
@@ -131,15 +131,15 @@ describe("Converter", () => {
     expect(dom.Converter.type("boolean").prop.convert(true)).to.equal("");
     expect(dom.Converter.type("boolean").prop.convert(false)).to.be.null;
     expect(dom.Converter.type("tokens").prop.convert(["hello"])).to.equal(
-      "hello",
+      "hello"
     );
     expect(
-      dom.Converter.type("tokens").prop.convert(["hello", "world"]),
+      dom.Converter.type("tokens").prop.convert(["hello", "world"])
     ).to.equal("hello world");
     expect(dom.Converter.type("number").prop.convert(1)).to.equal("1");
     expect(dom.Converter.type("number").prop.convert(1.1)).to.equal("1.1");
     expect(dom.Converter.type("string").prop.convert("hello")).to.equal(
-      "hello",
+      "hello"
     );
     expect(dom.Converter.type("string").prop.convert(null)).to.equal(null);
     expect(dom.Converter.type("string").prop.convert("")).to.equal("");
@@ -152,13 +152,13 @@ describe("Converter", () => {
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("boolean").prop.convert(true),
+      dom.Converter.type("boolean").prop.convert(true)
     );
     expect(el.getAttribute("auto-play")).to.equal("");
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("boolean").prop.convert(false),
+      dom.Converter.type("boolean").prop.convert(false)
     );
     expect(el.getAttribute("auto-play")).to.be.null;
     dom.setAttr(el, "auto-play", dom.Converter.type("number").prop.convert(1));
@@ -166,25 +166,25 @@ describe("Converter", () => {
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("number").prop.convert(1.1),
+      dom.Converter.type("number").prop.convert(1.1)
     );
     expect(el.getAttribute("auto-play")).to.equal("1.1");
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("string").prop.convert("hello"),
+      dom.Converter.type("string").prop.convert("hello")
     );
     expect(el.getAttribute("auto-play")).to.equal("hello");
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("tokens").prop.convert(["hello"]),
+      dom.Converter.type("tokens").prop.convert(["hello"])
     );
     expect(el.getAttribute("auto-play")).to.equal("hello");
     dom.setAttr(
       el,
       "auto-play",
-      dom.Converter.type("tokens").prop.convert(["hello", "world"]),
+      dom.Converter.type("tokens").prop.convert(["hello", "world"])
     );
     expect(el.getAttribute("auto-play")).to.equal("hello world");
   });
@@ -193,19 +193,19 @@ describe("Converter", () => {
     const el = document.createElement("div");
     el.setAttribute("auto-play", "true");
     expect(
-      dom.Converter.type("boolean").attr.convert(dom.getAttr(el, "auto-play")),
+      dom.Converter.type("boolean").attr.convert(dom.getAttr(el, "auto-play"))
     ).to.be.true;
     el.setAttribute("auto-play", "1");
     expect(
-      dom.Converter.type("number").attr.convert(dom.getAttr(el, "auto-play")),
+      dom.Converter.type("number").attr.convert(dom.getAttr(el, "auto-play"))
     ).to.equal(1);
     el.setAttribute("auto-play", "hello");
     expect(
-      dom.Converter.type("string").attr.convert(dom.getAttr(el, "auto-play")),
+      dom.Converter.type("string").attr.convert(dom.getAttr(el, "auto-play"))
     ).to.equal("hello");
     el.setAttribute("auto-play", "hello world");
     expect(
-      dom.Converter.type("tokens").attr.convert(dom.getAttr(el, "auto-play")),
+      dom.Converter.type("tokens").attr.convert(dom.getAttr(el, "auto-play"))
     ).to.deep.equal(["hello", "world"]);
   });
 
@@ -233,7 +233,7 @@ describe("selectOne/selectAll", () => {
       </section>
     `;
     expect(dom.selectOne("span", { root: "section" })?.textContent).to.equal(
-      "hello",
+      "hello"
     );
     expect(dom.selectAll("span", { root: "section" })?.length).to.be.equal(2);
   });
@@ -261,28 +261,28 @@ describe("selectOne/selectAll", () => {
     `;
     const a2 = document.querySelector("#a-2")!;
     expect(
-      dom.selectOne("section:has(:scope)", { root: "main", scope: a2 })?.id,
+      dom.selectOne("section:has(:scope)", { root: "main", scope: a2 })?.id
     ).to.equal("section-1");
     // no root, should default to document
     expect(dom.selectOne("section:has(:scope)", { scope: a2 })?.id).to.equal(
-      "section-1",
+      "section-1"
     );
     // should clean up temp attr
     expect(
-      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id")),
+      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id"))
     ).to.be.false;
 
     // selectAll
     expect(
-      dom.selectAll("section:has(:scope)", { root: "main", scope: a2 })?.length,
+      dom.selectAll("section:has(:scope)", { root: "main", scope: a2 })?.length
     ).to.be.equal(1);
     // no root, should default to document
     expect(
-      dom.selectAll("section:has(:scope)", { scope: a2 })?.length,
+      dom.selectAll("section:has(:scope)", { scope: a2 })?.length
     ).to.be.equal(1);
     // should clean up temp attr
     expect(
-      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id")),
+      !![...a2.attributes].find((a) => a.name.startsWith("n-util-select-id"))
     ).to.be.false;
 
     // should handle complex selectors
@@ -291,13 +291,13 @@ describe("selectOne/selectAll", () => {
         .selectAll("section:has(:scope), section:has(+section :scope) a#a-0", {
           scope: a2,
         })
-        ?.map((e) => e.id),
+        ?.map((e) => e.id)
     ).to.deep.equal(["a-0", "section-1"]);
 
     // when root and scope are the same, should not replace :scope
     const section = document.querySelector("#section-1")!;
     expect(
-      dom.selectOne(":scope #a-2", { root: "#section-1", scope: section })?.id,
+      dom.selectOne(":scope #a-2", { root: "#section-1", scope: section })?.id
     ).to.equal("a-2");
   });
 });

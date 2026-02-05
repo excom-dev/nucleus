@@ -4,7 +4,7 @@ IncludeContent.define();
 
 export { IncludeContent };
 
-type T_HTMLIncludeContentElement = typeof IncludeContent.CustomElement
+type T_HTMLIncludeContentElement = typeof IncludeContent.CustomElement;
 declare global {
   interface HTMLIncludeContentElement extends T_HTMLIncludeContentElement {}
   interface Window {

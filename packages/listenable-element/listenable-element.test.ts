@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from "@excom-dev/heft-rig/node_modules/vitest";
 import { ListenableElement } from "./index";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("ListenableElement", () => {
   it("invokes actionHandler via handleEvent", () => {

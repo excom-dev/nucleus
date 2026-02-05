@@ -1,5 +1,10 @@
-import { afterEach, describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 import { getNearestScrollableContainer } from "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("getNearestScrollableContainer", () => {
   afterEach(() => {

@@ -6,9 +6,9 @@ import { Rule } from "./rule";
 import type {
   LexedBlocks,
   MutationMap,
+  QuarkListenerConfig,
   QuarkOptions,
   Vars,
-  QuarkListenerConfig,
 } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
 
@@ -29,7 +29,7 @@ const QuarkRegistry: TQuarkRegistry = {
               .split(" ")
               .slice(-1)[0]
               .includes(String(selectorOrId));
-      }),
+      })
     );
   },
 };
@@ -133,7 +133,7 @@ export class Quark {
       sheetId: this.id,
       runId: runId,
       changes: new Map(
-        [...mutationMap].map(([key, set]) => [key, [...set].join(",")]),
+        [...mutationMap].map(([key, set]) => [key, [...set].join(",")])
       ),
     });
     this.rules?.forEach((rule) => {
@@ -177,7 +177,7 @@ export class Quark {
   }) {
     if (!this.isRegistered) {
       // CAREFUL using this variable. Needs to be garbage collectable.
-      const __h = getQuarkHost(sheetElement.parentElement)
+      const __h = getQuarkHost(sheetElement.parentElement);
       this.host = new WeakRef(__h);
       this.listenerConfig = [
         [
@@ -219,7 +219,7 @@ export class Quark {
           this.host,
           this.allAttrs,
           this.queueRunRules,
-          this.listenerConfig,
+          this.listenerConfig
         );
         if (!o) return QuarkLogger.error("Quark: Observer not created");
         this.observer = o;
@@ -245,7 +245,7 @@ export class Quark {
   watchForParentProvision(
     providerSelector: string,
     ruleSelector: string,
-    cb: (el: HTMLElement, options: QuarkOptions) => void,
+    cb: (el: HTMLElement, options: QuarkOptions) => void
   ) {
     this.provisionListeners.push((e: CustomEvent) => {
       const host = this.host.deref();

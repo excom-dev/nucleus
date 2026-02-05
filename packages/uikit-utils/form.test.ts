@@ -1,5 +1,5 @@
-import { describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import { formToJson } from "./form";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 const formHtml = `
   <form action="/api/submit" method="put">

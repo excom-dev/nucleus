@@ -1,6 +1,6 @@
 import { ListenableElement } from "@excom-dev/listenable-element";
-import { selectOne } from "@excom-dev/uikit-utils";
 import { Nucleus } from "@excom-dev/nucleus";
+import { selectOne } from "@excom-dev/uikit-utils";
 
 export const DialogAnchor = Nucleus.compose([
   ListenableElement,

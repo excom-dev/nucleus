@@ -1,7 +1,7 @@
-import { bindParamsToString } from "@excom-dev/uikit-utils";
-import { RenderableElement } from "@excom-dev/renderable-element";
 import { Nucleus } from "@excom-dev/nucleus";
+import { RenderableElement } from "@excom-dev/renderable-element";
 import { requestIdleCb } from "@excom-dev/uikit-shims";
+import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const IncludeContent = Nucleus.compose([
   RenderableElement,

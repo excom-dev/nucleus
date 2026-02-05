@@ -1,9 +1,9 @@
 export type * from "./types";
 import { extractVarNames, parseExpression } from "./lexer";
-import type { LexedBlocks } from "./types";
 import { getQuarkInternal, TQuarkElement } from "./quark-internal";
 import { resolveField } from "./resolvers";
 import type { Rule } from "./rule";
+import type { LexedBlocks } from "./types";
 import type { QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 
@@ -73,8 +73,8 @@ export class Property {
       this instanceof Variable
         ? "variable"
         : this instanceof Attribute
-        ? "attribute"
-        : "listener",
+          ? "attribute"
+          : "listener",
       this.key,
       this.value
     );

@@ -1,5 +1,10 @@
-import { describe, it, expect, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("pop-over", () => {
   afterEach(() => {

@@ -1,7 +1,7 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
-import { uikitRouter, type UIKitRouteData } from "@excom-dev/uikit-router";
-import { RoutableElement } from "@excom-dev/routable-element";
 import type { SpaRoute as TSpaRoute } from "./spa-route";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { RoutableElement } from "@excom-dev/routable-element";
+import { type UIKitRouteData, uikitRouter } from "@excom-dev/uikit-router";
 
 type THTMLSpaRouteElement = typeof TSpaRoute.CustomElement;
 
@@ -107,7 +107,7 @@ export const SpaManager = Nucleus.compose([
             .concat(
               data?.move === "back"
                 ? data?.next?.ttypes || []
-                : data?.active?.ttypes || [],
+                : data?.active?.ttypes || []
             )
             .filter((type): type is string => type !== undefined),
         });
@@ -151,11 +151,11 @@ export const SpaManager = Nucleus.compose([
     },
     handleTouchMove: (
       { swipeTracker, overscrollBehaviorX, overscrollXThreshold, router },
-      e: TouchEvent,
+      e: TouchEvent
     ) => {
       if (!swipeTracker) return null;
       const touch = Array.from(e.touches).find(
-        ({ identifier }) => identifier === swipeTracker.identifier,
+        ({ identifier }) => identifier === swipeTracker.identifier
       );
       if (!touch) return null;
 
@@ -209,7 +209,7 @@ export const SpaManager = Nucleus.compose([
   }))
   .onConnected(
     // runs RoutableElement logic
-    ({ wasMounted }) => !wasMounted && { routeHref: new RegExp(".*") },
+    ({ wasMounted }) => !wasMounted && { routeHref: new RegExp(".*") }
   )
   .onPropChanged(
     "overscrollBehaviorX",
@@ -224,7 +224,7 @@ export const SpaManager = Nucleus.compose([
         return null;
 
       const shouldListen = ["none", "navigate"].includes(
-        overscrollBehaviorX as string,
+        overscrollBehaviorX as string
       );
       const opts = { target: document, passive: false };
       return {
@@ -235,7 +235,7 @@ export const SpaManager = Nucleus.compose([
           ["touchcancel", handleTouchEnd, shouldListen, opts],
         ],
       };
-    },
+    }
   )
   .onPropChanged("maxStates", ({ maxStates, router }) => {
     router!.MAX_STATES = maxStates ?? router!.DEFAULT_MAX_STATES;
@@ -280,7 +280,7 @@ const prefersReducedMotion =
 function shouldTransition(
   // typeof SpaManager.CustomElement
   manager: any,
-  route: THTMLSpaRouteElement,
+  route: THTMLSpaRouteElement
 ): boolean {
   return (
     !!document.startViewTransition &&

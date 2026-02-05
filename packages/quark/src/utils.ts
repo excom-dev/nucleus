@@ -1,5 +1,5 @@
-import { isNumber } from "@excom-dev/uikit-utils";
 import { UIKitLogManager } from "@excom-dev/uikit-logger";
+import { isNumber } from "@excom-dev/uikit-utils";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
@@ -18,8 +18,9 @@ export const stringToHash = (str: string, seed: number = 0): string => {
 };
 
 export const getQuarkHost = (el: Element | null): HTMLElement =>
-  ((["HTML", "HEAD", "BODY"].includes(el?.tagName as string) ? document.body : el) ??
-    document.body) as HTMLElement;
+  ((["HTML", "HEAD", "BODY"].includes(el?.tagName as string)
+    ? document.body
+    : el) ?? document.body) as HTMLElement;
 
 export const getQuarkMin = (sheet: string) => {
   return minifyQuark(sheet ?? "");
@@ -62,7 +63,7 @@ export const QuarkLogger = new UIKitLogManager({
 });
 
 export const deref = <T extends HTMLElement | Node>(
-  el: T | WeakRef<T>,
+  el: T | WeakRef<T>
 ): T | undefined => {
   return el instanceof WeakRef ? el.deref() : el;
 };

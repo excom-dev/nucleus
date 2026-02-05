@@ -1,7 +1,13 @@
-import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
-import "./index";
 
 const fetchStubs = {
   success: () => {

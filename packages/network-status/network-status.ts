@@ -1,4 +1,4 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 interface NetworkConnection {
   readonly type?: string;
@@ -41,7 +41,10 @@ export const NetworkStatus = Nucleus({
   },
 })
   .defineMethods({
-    setNetworkData: ({ isOnline, networkConnection, data }, argData: { isOnline?: boolean } | undefined = {}) => {
+    setNetworkData: (
+      { isOnline, networkConnection, data },
+      argData: { isOnline?: boolean } | undefined = {}
+    ) => {
       const _isOnline = argData.isOnline ?? isOnline;
       const isOnlineChanged = isOnline !== _isOnline;
       const _connectionType = networkConnection?.type;

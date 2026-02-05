@@ -1,7 +1,13 @@
-import { vi, describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import { BatchManager, ExecHandlerFn } from "./batch-manager";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
-const execHandler: ExecHandlerFn = ([deps, fn], notifs) => fn(deps.map((dep) => notifs[dep]));
+const execHandler: ExecHandlerFn = ([deps, fn], notifs) =>
+  fn(deps.map((dep) => notifs[dep]));
 
 const doBatch = (batchManager: BatchManager, cb: () => void) => {
   const doLock = !batchManager.isLocked;

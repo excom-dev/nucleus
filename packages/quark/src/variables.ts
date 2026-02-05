@@ -1,3 +1,7 @@
+import { getQuarkInternal } from "./quark-internal";
+import type { Rule } from "./rule";
+import type { ExpressionResult, QuarkOptions } from "./types";
+import { QuarkLogger } from "./utils";
 import { hashObject } from "@excom-dev/hash-object";
 import {
   getChildren,
@@ -5,10 +9,6 @@ import {
   isPrimitive,
   resolveTemplateContent,
 } from "@excom-dev/uikit-utils";
-import { getQuarkInternal } from "./quark-internal";
-import type { Rule } from "./rule";
-import type { ExpressionResult, QuarkOptions } from "./types";
-import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -19,7 +19,7 @@ const setLoopData = (
   index?: number,
   item?: any,
   hash?: string,
-  key?: string,
+  key?: string
 ) => {
   const elementInternal = getQuarkInternal(el);
   // Always set index, whether number or string (for dicts)
@@ -35,12 +35,12 @@ const setLoopData = (
 const traverseParentRulesForVariable = (
   element: HTMLElement,
   rule: Rule | undefined,
-  variableName: string,
+  variableName: string
 ): any => {
   if (!rule) return {};
   if (variableName) {
     const foundVariable = rule.variables.find(
-      ({ key }) => key === variableName,
+      ({ key }) => key === variableName
     );
     if (foundVariable) {
       // @ts-ignore
@@ -66,10 +66,10 @@ export const resolveVariable = ({
   options: QuarkOptions;
 }) => {
   const hostInternal = getQuarkInternal(
-    options.rule?.quarkInstance.host.deref(),
+    options.rule?.quarkInstance.host.deref()
   );
   const { dfault, ...others } = hostInternal.getModules(
-    options.rule?.quarkInstance.hash,
+    options.rule?.quarkInstance.hash
   );
   const customVars = {
     ...dfault,
@@ -139,7 +139,7 @@ export const resolveVariable = ({
                 element.dispatchEvent(
                   new CustomEvent("element-rendered-children", {
                     bubbles: true,
-                  }),
+                  })
                 );
               }
             },
@@ -153,7 +153,7 @@ export const resolveVariable = ({
           templateRef || ":scope > template",
           {
             scope: element,
-          },
+          }
           // template needs cloning, otherwise it will be removed from the DOM
         );
         const isArray = Array.isArray(result);
@@ -192,7 +192,7 @@ export const resolveVariable = ({
                     resultItem,
                     // use hash for key if key property is not provided
                     !keyProperty ? resultKey : hashObject(resultItem),
-                    resultKey,
+                    resultKey
                   );
                   changedElements.push(newChild);
                   return newChild;
@@ -201,7 +201,7 @@ export const resolveVariable = ({
                     ? resultKey
                     : hashObject(resultItem);
                   const internal = getQuarkInternal(
-                    existingChild as HTMLElement,
+                    existingChild as HTMLElement
                   );
                   let didChange = false;
 
@@ -219,7 +219,7 @@ export const resolveVariable = ({
                       undefined,
                       resultItem,
                       hash,
-                      existingHash === existingKey ? hash : undefined,
+                      existingHash === existingKey ? hash : undefined
                     );
                     didChange = true;
                   }
@@ -229,7 +229,7 @@ export const resolveVariable = ({
                   }
                   return existingChild;
                 }
-              },
+              }
             );
             return {
               type: "nodes",
@@ -240,7 +240,7 @@ export const resolveVariable = ({
                   element.dispatchEvent(
                     new CustomEvent("element-rendered-children", {
                       bubbles: true,
-                    }),
+                    })
                   );
                 } else {
                   // else if not all items changed, emit render event on each changed item
@@ -248,7 +248,7 @@ export const resolveVariable = ({
                     el.dispatchEvent(
                       new CustomEvent("element-rendered-self", {
                         bubbles: true,
-                      }),
+                      })
                     );
                   });
                 }

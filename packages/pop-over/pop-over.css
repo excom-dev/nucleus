@@ -11,7 +11,8 @@
     border-radius: 5px;
     background: lightgray;
 
-    transition: opacity var(--n-timing-standard) var(--n-ease-out),
+    transition:
+      opacity var(--n-timing-standard) var(--n-ease-out),
       transform var(--n-timing-standard) var(--n-ease-out);
     transition-delay: 150ms;
 

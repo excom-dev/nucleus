@@ -1,3 +1,4 @@
+import "./index";
 import {
   afterEach,
   describe,
@@ -5,7 +6,6 @@ import {
   it,
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
-import "./index";
 
 describe("provider-localstorage", () => {
   afterEach(() => {

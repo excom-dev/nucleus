@@ -1,12 +1,12 @@
+import { FetchableElement } from "@excom-dev/fetchable-element";
+import { Nucleus } from "@excom-dev/nucleus";
 import {
   bindParamsToString,
   deepMerge,
   jsonToSearchParams,
   mergeSearchParamsIntoUrl,
 } from "@excom-dev/uikit-utils";
-import { FetchableElement } from "@excom-dev/fetchable-element";
 import { formToJson } from "@excom-dev/uikit-utils";
-import { Nucleus } from "@excom-dev/nucleus";
 
 export const SuperForm = Nucleus.compose([
   FetchableElement,

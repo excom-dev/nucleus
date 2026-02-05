@@ -4,7 +4,7 @@ export type DependencyValue = any;
 export type BatchHandler = readonly [
   readonly DependencyName[],
   Fn,
-  ExecHandlerFn?
+  ExecHandlerFn?,
 ];
 export type BatchHandlers = BatchHandler[];
 export type BatchHandlersInput = ReadonlyArray<BatchHandler>;
@@ -38,7 +38,9 @@ export class BatchManager {
   }) {
     this.handlers = [...handlers];
     this.notifs = {};
-    this.execHandlerCtx = execHandlerCtx ? new WeakRef(execHandlerCtx) : undefined;
+    this.execHandlerCtx = execHandlerCtx
+      ? new WeakRef(execHandlerCtx)
+      : undefined;
     this.execHandler = execHandler || defaultExecHandler;
     this.clearNotifs = clearNotifs || ((_) => ({}));
   }

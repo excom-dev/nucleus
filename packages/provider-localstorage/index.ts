@@ -4,7 +4,8 @@ ProviderLocalstorage.define();
 
 export { ProviderLocalstorage };
 
-type T_HTMLProviderLocalstorageElement = typeof ProviderLocalstorage.CustomElement
+type T_HTMLProviderLocalstorageElement =
+  typeof ProviderLocalstorage.CustomElement;
 declare global {
   interface HTMLProviderLocalstorageElement extends T_HTMLProviderLocalstorageElement {}
   interface Window {

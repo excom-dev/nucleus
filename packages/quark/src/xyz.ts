@@ -135,7 +135,7 @@
 //               /* placeholder for runtime-only require removed to keep template string content valid */
 //               active: $calculatedStatus === "CURRENT";
 //               h1 {
-//                 content: "Active Sighting - " + $specie.alias; 
+//                 content: "Active Sighting - " + $specie.alias;
 //               }
 //               #leave-sighting {
 //                 action: "/api/v1/users/" + $currentUserId;
@@ -208,7 +208,6 @@
 // action-sheet:not([is-open]) > include-content {
 //   is-active: none;
 // }
-
 
 // `.replace(/\s\s/g, "")
 

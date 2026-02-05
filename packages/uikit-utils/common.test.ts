@@ -1,5 +1,5 @@
-import { describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import * as utils from "./common";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("common", () => {
   it("toArray", () => {
@@ -33,7 +33,7 @@ describe("common", () => {
     expect(
       utils.tc(() => {
         throw new Error();
-      }),
+      })
     ).to.be.undefined;
   });
   it("isPojo", () => {

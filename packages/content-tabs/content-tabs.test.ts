@@ -1,10 +1,10 @@
+import "./index";
 import {
   afterEach,
   describe,
   expect,
   it,
 } from "@excom-dev/heft-rig/node_modules/vitest";
-import "./index";
 
 describe("content-tabs", () => {
   afterEach(() => {
@@ -28,14 +28,14 @@ describe("content-tabs", () => {
     expect(tab1.isOpen).to.be.false;
     expect(tab2.isOpen).to.be.false;
     header1.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
+      new CustomEvent("content-tab-header-clicked", { bubbles: true })
     );
     expect(header1.isOpen).to.be.true;
     expect(header2.isOpen).to.be.false;
     expect(tab1.isOpen).to.be.true;
     expect(tab2.isOpen).to.be.false;
     header2.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
+      new CustomEvent("content-tab-header-clicked", { bubbles: true })
     );
     expect(header1.isOpen).to.be.false;
     expect(header2.isOpen).to.be.true;
@@ -61,14 +61,14 @@ describe("content-tabs", () => {
     expect(tab1.isOpen).to.be.false;
     expect(tab2.isOpen).to.be.false;
     header1.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
+      new CustomEvent("content-tab-header-clicked", { bubbles: true })
     );
     expect(header1.isOpen).to.be.true;
     expect(header2.isOpen).to.be.false;
     expect(tab1.isOpen).to.be.true;
     expect(tab2.isOpen).to.be.false;
     header2.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
+      new CustomEvent("content-tab-header-clicked", { bubbles: true })
     );
     expect(header1.isOpen).to.be.true;
     expect(header2.isOpen).to.be.true;

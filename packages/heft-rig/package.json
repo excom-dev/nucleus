@@ -12,7 +12,9 @@
     "test": "node -e \"console.log('heft-rig: no tests')\"",
     "coverage": "node -e \"console.log('heft-rig: no tests')\"",
     "retest": "node -e \"console.log('heft-rig: no retests')\"",
-    "recoverage": "node -e \"console.log('heft-rig: no recoverage')\""
+    "recoverage": "node -e \"console.log('heft-rig: no recoverage')\"",
+    "format": "node -e \"console.log('heft-rig: no format')\"",
+    "reformat": "node -e \"console.log('heft-rig: no reformat')\""
   },
   "dependencies": {
     "@microsoft/api-extractor": "^7.55.5",

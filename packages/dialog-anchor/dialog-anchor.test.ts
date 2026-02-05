@@ -1,5 +1,11 @@
-import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("dialog-anchor", () => {
   afterEach(() => {
@@ -15,9 +21,15 @@ describe("dialog-anchor", () => {
         </dialog>
         <dialog-anchor is-modal target-ref="dialog:has(+:scope)" id="a"></dialog-anchor>
     `;
-    const dialogAnchor1 = document.querySelector("#a") as HTMLDialogAnchorElement;
-    const dialogAnchor2 = document.querySelector("#b") as HTMLDialogAnchorElement;
-    const dialogAnchor3 = document.querySelector("#c") as HTMLDialogAnchorElement;
+    const dialogAnchor1 = document.querySelector(
+      "#a"
+    ) as HTMLDialogAnchorElement;
+    const dialogAnchor2 = document.querySelector(
+      "#b"
+    ) as HTMLDialogAnchorElement;
+    const dialogAnchor3 = document.querySelector(
+      "#c"
+    ) as HTMLDialogAnchorElement;
     const dialog = document.querySelector("dialog")!;
     const showSpy = vi.spyOn(dialog, "show");
     const showModalSpy = vi.spyOn(dialog, "showModal");

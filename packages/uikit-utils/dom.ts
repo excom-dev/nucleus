@@ -3,7 +3,7 @@ import { isNumber } from "./common";
 export const createElement = (
   tagName,
   props = {},
-  children: HTMLElement[] = [],
+  children: HTMLElement[] = []
 ) => {
   const element = document.createElement(tagName);
   Object.entries(props).forEach(([key, value]) => {
@@ -46,7 +46,7 @@ export const getChildren = (element: Element) => {
 // TODO optimize this function. Very heavy.
 export const replaceNonTemplateChildren = (
   element: Element,
-  newChildren: Node[] = [],
+  newChildren: Node[] = []
 ) => {
   let didChangeChildren = false;
   if (newChildren.length > 0) {
@@ -106,7 +106,7 @@ const wrapContent = (content: Node) => {
 
 export const buildContent = (
   _content: DocumentFragment,
-  options?: { skipCloning?: boolean },
+  options?: { skipCloning?: boolean }
 ) => {
   const content = (
     options?.skipCloning
@@ -123,7 +123,7 @@ const getRootNode = (scope?: Element | Document | null): Document | null => {
 
 const getRoot = (
   root?: string,
-  scope?: Element | null,
+  scope?: Element | null
 ): Element | Document | null => {
   if (!root) return getRootNode(scope) || null;
   if (!scope) return getRootNode(scope)?.querySelector?.(root) || null;
@@ -140,7 +140,7 @@ export const _select = (
     root?: string;
     scope?: Element;
     fn: "querySelector" | "querySelectorAll";
-  },
+  }
 ): HTMLElement | HTMLElement[] | null => {
   const _root = getRoot(root, scope);
   if (!_root) return null;
@@ -162,7 +162,7 @@ export const _select = (
 
 export const selectOne = (
   selector: string,
-  opts: { root?: string; scope?: Element } = {},
+  opts: { root?: string; scope?: Element } = {}
 ) => {
   return _select(selector, {
     root: opts.root,
@@ -173,7 +173,7 @@ export const selectOne = (
 
 export const selectAll = (
   selector: string,
-  opts: { root?: string; scope?: Element } = {},
+  opts: { root?: string; scope?: Element } = {}
 ) => {
   return _select(selector, {
     root: opts.root,
@@ -185,25 +185,23 @@ export const selectAll = (
 export const attributesToEntries = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
-  attrFormatter?: (attr: Attr) => [string, string],
+  attrFormatter?: (attr: Attr) => [string, string]
 ): [string, string][] =>
   Object.values(attributes)
     .filter(
-      (a) => a?.name && (!attrNamespace || a.name.startsWith(attrNamespace)),
+      (a) => a?.name && (!attrNamespace || a.name.startsWith(attrNamespace))
     )
     .map((a) =>
-      attrFormatter
-        ? attrFormatter(a)
-        : ([a.name, a.value] as [string, string]),
+      attrFormatter ? attrFormatter(a) : ([a.name, a.value] as [string, string])
     );
 
 export const attributesToObject = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
-  attrFormatter?: (attr: Attr) => [string, string],
+  attrFormatter?: (attr: Attr) => [string, string]
 ): Record<string, string> => {
   return Object.fromEntries(
-    attributesToEntries(attributes, attrNamespace, attrFormatter),
+    attributesToEntries(attributes, attrNamespace, attrFormatter)
   );
 };
 // e.g. "/users/:id" -> "/users/123"
@@ -211,7 +209,7 @@ export const bindParamsToString = (
   str: string,
   attrNamespace: string,
   _attributes: NamedNodeMap | Record<string, string>,
-  options: { preserveMissing?: boolean } = { preserveMissing: false },
+  options: { preserveMissing?: boolean } = { preserveMissing: false }
 ) => {
   const attrs =
     _attributes instanceof NamedNodeMap
@@ -219,7 +217,7 @@ export const bindParamsToString = (
       : _attributes;
   return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
     const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
-      p1,
+      p1
     )}`;
     return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
   });
@@ -309,7 +307,7 @@ export const Converter = {
   getAttrName: (propName: string) => camelToDash(propName),
   getPropName: (attrName: string) => dashToCamel(attrName),
   type: <T>(
-    type: T,
+    type: T
   ): T extends AttrType ? (typeof Converter)["string"] : void => {
     switch (type) {
       case String:
@@ -333,7 +331,7 @@ export const Converter = {
 export const setAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string,
-  value: unknown,
+  value: unknown
 ) => {
   const shouldRemove = isNullish(value);
   if (elementOrNamedNodeMap instanceof HTMLElement) {
@@ -343,7 +341,7 @@ export const setAttr = (
     if (value !== oldVal) {
       element[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
-        value as string,
+        value as string
       );
     }
   } else {
@@ -365,7 +363,7 @@ export const setAttr = (
 
 export const getAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
-  name: string,
+  name: string
 ) => {
   if (elementOrNamedNodeMap instanceof HTMLElement) {
     return elementOrNamedNodeMap.getAttribute(name);
@@ -407,7 +405,7 @@ const bulkBuildAttrs = (
   result: Obj,
   key: string,
   value: Obj,
-  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean },
+  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
 ): void => {
   const method = lowerCase ? "toLowerCase" : "toString";
   if (value?.constructor === Object) {
@@ -424,7 +422,7 @@ export const objToAttrs = (
   options: {
     lowerCase?: boolean;
     prefix?: string;
-  } = { lowerCase: true, prefix: "" },
+  } = { lowerCase: true, prefix: "" }
 ): Obj => {
   const props = {};
   Object.entries(obj).forEach(([key, val]) => {

@@ -4,7 +4,7 @@ let promise;
 // This function will only import modules in development mode
 // If not development mode, those modules will not be included in build
 export const importDevtools = (
-  fn?: (...args: any[]) => any,
+  fn?: (...args: any[]) => any
 ): Promise<any> | void => {
   if (window.location.search?.includes("nq-debug")) {
     if (!promise) {
@@ -13,8 +13,8 @@ export const importDevtools = (
       });
       Promise.all(
         Object.values(import.meta.glob(["./debug-nucleus", "./painting"])).map(
-          (mod) => (mod as any)(),
-        ),
+          (mod) => (mod as any)()
+        )
       )
         .then((modules) => {
           res(Object.assign({}, ...modules));

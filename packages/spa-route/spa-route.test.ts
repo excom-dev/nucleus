@@ -1,7 +1,13 @@
-import { describe, it, expect, vi, afterEach } from "@excom-dev/heft-rig/node_modules/vitest";
-import { urlMatchesHref } from "./src/utils";
-import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import "./index";
+import { urlMatchesHref } from "./src/utils";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 const happyDomScopeHack = (element: Element | Document) => {
   const _oldQS = element.querySelector;
@@ -169,7 +175,6 @@ describe("spa-route / spa-a", () => {
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
-
 
     // Simulate user back
     history.back();

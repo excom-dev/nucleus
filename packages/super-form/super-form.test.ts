@@ -1,3 +1,4 @@
+import "./index";
 import {
   afterEach,
   describe,
@@ -6,9 +7,8 @@ import {
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
 import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import { createElement } from "@excom-dev/uikit-utils";
-import "./index";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { createElement } from "@excom-dev/uikit-utils";
 
 const fetchStubs = {
   success: () => {
@@ -185,11 +185,11 @@ describe("super-form", () => {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
-      }),
+      })
     );
 
     expect(
-      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || ""),
+      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || "")
     ).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-success");
     expect(superForm.isLoading).toBe(false);
@@ -216,18 +216,18 @@ describe("super-form", () => {
     expect(superForm.isError).toBe(false);
     expect(superForm.data).toEqual(null);
     expect(fetchSpy.mock.calls[0][0]).toEqual(
-      "http://localhost:3000/api/submit",
+      "http://localhost:3000/api/submit"
     );
     expect(fetchSpy.mock.calls[0][1]?.method).toEqual("PUT");
     expect(fetchSpy.mock.calls[0][1]?.credentials).toEqual("include");
     expect(fetchSpy.mock.calls[0][1]?.headers?.["Accept"]).toEqual(
-      "application/json",
+      "application/json"
     );
     expect(fetchSpy.mock.calls[0][1]?.headers?.["Content-Type"]).toEqual(
-      "application/json",
+      "application/json"
     );
     expect(
-      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || ""),
+      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || "")
     ).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-error");
     UIKitLogger.unsuppress();
@@ -261,7 +261,7 @@ describe("super-form", () => {
     expect(calledUrl.searchParams.get("test")).toBe("abc");
     expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
     expect(
-      JSON.parse(calledUrl.searchParams.get("languages") as string),
+      JSON.parse(calledUrl.searchParams.get("languages") as string)
     ).toEqual(["english", "spanish"]);
   });
 });

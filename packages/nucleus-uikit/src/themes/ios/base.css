@@ -10,10 +10,10 @@
       interpolate-size: allow-keywords;
       height: 0;
       opacity: 0;
-      transition: height var(--n-timing-fast) var(--n-ease-out),
+      transition:
+        height var(--n-timing-fast) var(--n-ease-out),
         opacity var(--n-timing-fast) var(--n-ease-out),
-        content-visibility var(--n-timing-fast) var(--n-ease-out)
-          allow-discrete;
+        content-visibility var(--n-timing-fast) var(--n-ease-out) allow-discrete;
     }
     &[open]::details-content {
       height: auto;

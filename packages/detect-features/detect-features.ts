@@ -23,5 +23,5 @@ export const DetectFeatures = Nucleus({
         "geolocation" in navigator ? "" : "geolocation",
         "vibrate" in navigator ? "" : "vibrate",
       ],
-    },
+    }
 );

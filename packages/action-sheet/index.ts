@@ -4,7 +4,7 @@ ActionSheet.define();
 
 export { ActionSheet };
 
-type T_HTMLActionSheetElement = typeof ActionSheet.CustomElement
+type T_HTMLActionSheetElement = typeof ActionSheet.CustomElement;
 declare global {
   interface HTMLActionSheetElement extends T_HTMLActionSheetElement {}
   interface Window {

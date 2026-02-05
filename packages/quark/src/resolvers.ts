@@ -1,16 +1,16 @@
+import { extractVarNames } from "./lexer";
+import { schedulePaint } from "./paint";
+import { getQuarkInternal } from "./quark-internal";
+import type { ContextField, ExpressionResult } from "./types";
+import { QuarkLogger } from "./utils";
+import { resolveVariable } from "./variables";
+import { importDevtools } from "@excom-dev/uikit-devtools";
 import {
   isPojo,
   objToAttrs,
   Queue,
   replaceNonTemplateChildren,
 } from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { extractVarNames } from "./lexer";
-import { schedulePaint } from "./paint";
-import { getQuarkInternal } from "./quark-internal";
-import type { ContextField, ExpressionResult } from "./types";
-import { resolveVariable } from "./variables";
-import { QuarkLogger } from "./utils";
 
 // token map
 // const T = {
@@ -69,8 +69,8 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
     try {
       return Function(
         `"use strict"; const {${Object.keys(scope).join(
-          ",",
-        )}} = this; return(${script})`,
+          ","
+        )}} = this; return(${script})`
       ).bind(scope)();
     } catch (error) {
       QuarkLogger.error({
@@ -110,7 +110,7 @@ export const FIELD_RESOLVERS = {
       // TODO: remove when proper parser is implemented
       .split(",")
       .map((expressionString) =>
-        resolveExpression({ ...args, value: expressionString.trim() }),
+        resolveExpression({ ...args, value: expressionString.trim() })
       );
     if (key.startsWith("on-")) {
       const eventType = key.replace("on-", "");
@@ -118,7 +118,7 @@ export const FIELD_RESOLVERS = {
         hash,
         args.options.rule?.id,
         eventType,
-        resultFns,
+        resultFns
       );
     } else if (key.startsWith("off-")) {
       const eventType = key.replace("off-", "");
@@ -126,7 +126,7 @@ export const FIELD_RESOLVERS = {
         hash,
         args.options.rule?.id,
         eventType,
-        resultFns,
+        resultFns
       );
     }
     heatmapDebug(args);
@@ -150,7 +150,7 @@ export const FIELD_RESOLVERS = {
         ...Object.fromEntries(
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("data-") && [k, null])
-            .filter(Boolean) as [string, null][],
+            .filter(Boolean) as [string, null][]
         ),
         ...result,
       }).forEach(([k, val]) => {
@@ -172,7 +172,7 @@ export const FIELD_RESOLVERS = {
         ...Object.fromEntries(
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("aria-") && [k, null])
-            .filter(Boolean) as [string, null][],
+            .filter(Boolean) as [string, null][]
         ),
         ...result,
       }).forEach(([k, val]) => {

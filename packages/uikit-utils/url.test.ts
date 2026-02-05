@@ -1,5 +1,5 @@
-import { describe, it, expect } from "@excom-dev/heft-rig/node_modules/vitest";
 import * as utils from "./url";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("url", () => {
   it("mergeSearchParamsIntoUrl: merges search params into URL", () => {
@@ -14,7 +14,7 @@ describe("url", () => {
     const params = new URLSearchParams({ foo: "bar", baz: "qux" });
     const result = utils.mergeSearchParamsIntoUrl(url, params);
     expect(result).to.equal(
-      "http://example.com/api?existing=param&foo=bar&baz=qux",
+      "http://example.com/api?existing=param&foo=bar&baz=qux"
     );
   });
 
@@ -48,7 +48,7 @@ describe("url", () => {
     const json = { foo: { bar: "baz" }, qux: "quux", arrayKey: [1, 2, 3] };
     const result = utils.jsonToSearchParams(json).toString();
     expect(result).toBe(
-      "foo=%7B%22bar%22%3A%22baz%22%7D&qux=quux&arrayKey=%5B1%2C2%2C3%5D",
+      "foo=%7B%22bar%22%3A%22baz%22%7D&qux=quux&arrayKey=%5B1%2C2%2C3%5D"
     );
   });
 

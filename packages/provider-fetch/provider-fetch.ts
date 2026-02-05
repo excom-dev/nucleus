@@ -1,8 +1,7 @@
-import { deepMerge } from "@excom-dev/uikit-utils";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
-
 import { FetchableElement } from "@excom-dev/fetchable-element";
 import { Nucleus } from "@excom-dev/nucleus";
+import { deepMerge } from "@excom-dev/uikit-utils";
+import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const ProviderFetch = Nucleus.compose([
   FetchableElement,

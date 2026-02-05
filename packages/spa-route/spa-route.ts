@@ -1,8 +1,8 @@
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { RenderableElement } from "@excom-dev/renderable-element";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitRouteData } from "@excom-dev/uikit-router";
 import { bindParamsToString } from "@excom-dev/uikit-utils";
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 export const SpaRoute = Nucleus.compose([
   RenderableElement,
@@ -19,7 +19,9 @@ export const SpaRoute = Nucleus.compose([
       wasActive: Boolean,
       data: Object as unknown as ConstructorType<UIKitRouteData>,
       // private
-      routeParams: Object as unknown as ConstructorType<UIKitRouteData["params"]>,
+      routeParams: Object as unknown as ConstructorType<
+        UIKitRouteData["params"]
+      >,
     },
   }),
 ])
@@ -52,10 +54,10 @@ export const SpaRoute = Nucleus.compose([
             routeData.move === "back" && routeData.next?.url
               ? routeInstance.match(routeData.next.url)?.match?.[0]
               : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
-              ["forward", "push", "replace"].includes(routeData.move!) &&
-                routeData.previous?.url
-              ? routeInstance.match(routeData.previous.url)?.match?.[0]
-              : false,
+                ["forward", "push", "replace"].includes(routeData.move!) &&
+                  routeData.previous?.url
+                ? routeInstance.match(routeData.previous.url)?.match?.[0]
+                : false,
           data: !!routeData.match
             ? {
                 // router data

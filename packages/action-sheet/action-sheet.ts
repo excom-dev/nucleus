@@ -10,7 +10,9 @@ export const ActionSheet = Nucleus({
     // hybrid
     isOpen: Number,
     // private state
-    timeoutId: Object as unknown as ConstructorType<ReturnType<typeof setTimeout>>,
+    timeoutId: Object as unknown as ConstructorType<
+      ReturnType<typeof setTimeout>
+    >,
   },
 })
   .defineMethods({
@@ -55,10 +57,7 @@ export const ActionSheet = Nucleus({
     // !timeoutId necessary since isOpen was changed to a number...
     if (disappearAfter && !timeoutId) {
       return {
-        timeoutId: setTimeout(
-          timeoutCallback,
-          disappearAfter * 1000
-        ),
+        timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),
       };
     }
   })

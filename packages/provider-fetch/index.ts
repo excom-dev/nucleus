@@ -4,7 +4,7 @@ ProviderFetch.define();
 
 export { ProviderFetch };
 
-type T_HTMLProviderFetchElement = typeof ProviderFetch.CustomElement
+type T_HTMLProviderFetchElement = typeof ProviderFetch.CustomElement;
 declare global {
   interface HTMLProviderFetchElement extends T_HTMLProviderFetchElement {}
   interface Window {

@@ -1,5 +1,5 @@
-import * as pathval from "pathval";
 import { isNumber } from "./common";
+import * as pathval from "pathval";
 
 export function parseFormInputValue(
   root,
@@ -42,9 +42,16 @@ export function formToJson(form) {
   const formEntries = [
     ...formData.entries(),
     // include unchecked checkboxes
-    ...Array.from(form.querySelectorAll("input[name][type='checkbox']:not([value]):not(:checked)")).map(
-      (input) => [ (input as HTMLInputElement).name, (input as HTMLInputElement).checked ? (input as HTMLInputElement).value : "off" ]
-    ),
+    ...Array.from(
+      form.querySelectorAll(
+        "input[name][type='checkbox']:not([value]):not(:checked)"
+      )
+    ).map((input) => [
+      (input as HTMLInputElement).name,
+      (input as HTMLInputElement).checked
+        ? (input as HTMLInputElement).value
+        : "off",
+    ]),
   ];
   const arrayPaths = {};
   formEntries.forEach(([key, value]) => {
@@ -57,13 +64,12 @@ export function formToJson(form) {
       const arrayKey = key.replace("[]", `[${arrayPaths[key]}]`);
       const found = Array.from(form.querySelectorAll(`[name="${key}"]`)).find(
         (i) => (i as HTMLInputElement).value === value
-      ) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | undefined;
-      const parsedValue = parseFormInputValue(
-        form,
-        found,
-        key,
-        value
-      );
+      ) as
+        | HTMLInputElement
+        | HTMLSelectElement
+        | HTMLTextAreaElement
+        | undefined;
+      const parsedValue = parseFormInputValue(form, found, key, value);
       pathval.setPathValue(json, arrayKey, parsedValue);
     } else if (key) {
       const parsedValue = parseFormInputValue(

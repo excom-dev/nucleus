@@ -1,13 +1,13 @@
+import "./index";
 import {
-  describe,
-  it,
-  expect,
+  afterAll,
   afterEach,
   beforeAll,
+  describe,
+  expect,
+  it,
   vi,
-  afterAll,
 } from "@excom-dev/heft-rig/node_modules/vitest";
-import "./index";
 
 describe("network-status", () => {
   afterEach(() => {

@@ -79,7 +79,8 @@
       z-index: 2;
       background-color: #000;
       opacity: 0;
-      transition: opacity var(--n-timing-standard) var(--n-ease-out),
+      transition:
+        opacity var(--n-timing-standard) var(--n-ease-out),
         display var(--n-timing-standard) allow-discrete;
     }
 

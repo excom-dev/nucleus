@@ -1,8 +1,8 @@
-import { Nucleus } from "@excom-dev/nucleus";
 import type { DataTh } from "./data-th";
+import { Nucleus } from "@excom-dev/nucleus";
 import {
-  replaceNonTemplateChildren,
   getChildren,
+  replaceNonTemplateChildren,
 } from "@excom-dev/uikit-utils";
 
 type TDataThElement = typeof DataTh.CustomElement;
@@ -43,7 +43,7 @@ export const DataTable = Nucleus({
 })
   .onConnected((element) => {
     const activeDataTh = element.querySelector(
-      "data-th[sort-by]",
+      "data-th[sort-by]"
     ) as unknown as TDataThElement;
     const dataTbody = element.querySelector("data-tbody") as HTMLElement;
 
@@ -69,12 +69,12 @@ export const DataTable = Nucleus({
     const sortBy = (activeDataTh.getAttribute("sort-by") ||
       "desc") as Directions;
     const columnType = activeDataTh.getAttribute(
-      "column-type",
+      "column-type"
     ) as SortableTypes;
     // If it's valid to have nested data tables, then selector will need to change
     // to "> data-thead > data-th"
     const sortedIndex = [...activeDataTh.parentElement!.children].indexOf(
-      activeDataTh,
+      activeDataTh
     );
     // Problem right now is that because data-table isn't a native <table> element, the dome doesn't render a <tbody> element.
     const children = getChildren(dataTbody).otherChildren;
@@ -110,7 +110,7 @@ export const DataTable = Nucleus({
     for (let i = 0; i < rows.length; i++) {
       const row: string[] = [],
         cols = rows[i].querySelectorAll(
-          "data-td, data-th",
+          "data-td, data-th"
         ) as NodeListOf<HTMLElement> | null;
       if (cols) {
         for (let j = 0; j < cols.length; j++) {
@@ -134,7 +134,7 @@ export const DataTable = Nucleus({
     link.setAttribute("target", "_blank");
     link.setAttribute(
       "href",
-      "data:text/csv;charset=utf-8," + encodeURIComponent(csv_string),
+      "data:text/csv;charset=utf-8," + encodeURIComponent(csv_string)
     );
     link.setAttribute("download", filename);
     document.body.appendChild(link);
@@ -155,8 +155,8 @@ export const DataTable = Nucleus({
             : tr.innerText
                 .toLowerCase()
                 .replace(/\t/g, " ")
-                .includes(filterValue.toLowerCase())),
-        ),
+                .includes(filterValue.toLowerCase()))
+        )
       );
     } else {
       trs.forEach((tr) => tr.classList.remove("hidden"));

@@ -1,5 +1,11 @@
-import { describe, it, expect, afterEach, afterAll } from "@excom-dev/heft-rig/node_modules/vitest";
 import "./index";
+import {
+  afterAll,
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 

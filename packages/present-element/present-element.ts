@@ -25,7 +25,10 @@ export const PresentElement = Nucleus({
         // create mutation observer and watch for target element
         const targetFindingObserver = new MutationObserver((mutations) => {
           mutations.forEach((mutation) => {
-            if (mutation.target instanceof Element && mutation.target.matches(targetRef)) {
+            if (
+              mutation.target instanceof Element &&
+              mutation.target.matches(targetRef)
+            ) {
               setTargetElement(mutation.target);
             }
           });
