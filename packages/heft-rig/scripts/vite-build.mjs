@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { readdir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
@@ -12,7 +12,7 @@ import { applyExports } from "./apply-exports.mjs";
  * @param {string} [packageRoot=process.cwd()]
  */
 export async function runFullBuild(packageRoot = process.cwd()) {
-  const files = readdirSync(packageRoot, { withFileTypes: true }).filter(
+  const files = (await readdir(packageRoot, { withFileTypes: true })).filter(
     (file) =>
       file.isFile() &&
       (file.name.endsWith(".ts") || file.name.endsWith(".css")) &&
@@ -47,13 +47,14 @@ export async function runFullBuild(packageRoot = process.cwd()) {
     })
     .filter(Boolean);
 
-  if (existsSync(path.resolve(packageRoot, "dist"))) {
-    rmSync(path.resolve(packageRoot, "dist"), { recursive: true });
-  }
+  await rm(path.resolve(packageRoot, "dist"), {
+    recursive: true,
+    force: true,
+  });
   await Promise.all(
-    builds.map((info) =>
+    builds.map(async (info) =>
       build(
-        createRigViteConfig({
+        await createRigViteConfig({
           mode: info.mode,
           root: packageRoot,
           entry: info.entry,
@@ -62,20 +63,24 @@ export async function runFullBuild(packageRoot = process.cwd()) {
     ),
   );
 
-  buildExports(packageRoot);
-  applyExports(packageRoot);
+  await buildExports(packageRoot);
+  await applyExports(packageRoot);
 }
 
-const isMain = (() => {
+async function isMain() {
   if (!process.argv[1]) return false;
   try {
     const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
     const thisFile = fileURLToPath(import.meta.url);
-    return realpathSync(resolvedArg) === realpathSync(thisFile);
+    const [argRealPath, fileRealPath] = await Promise.all([
+      realpath(resolvedArg),
+      realpath(thisFile),
+    ]);
+    return argRealPath === fileRealPath;
   } catch {
     return false;
   }
-})();
-if (isMain) {
+}
+if (await isMain()) {
   await runFullBuild();
 }

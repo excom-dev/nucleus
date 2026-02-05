@@ -1,22 +1,26 @@
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { realpathSync } from "node:fs";
+import { realpath } from "node:fs/promises";
 import vitestConfig, { runVitest } from "./vitest.mjs";
 
 export default vitestConfig;
 
-const isMain = (() => {
+async function isMain() {
   if (!process.argv[1]) return false;
   try {
     const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
     const thisFile = fileURLToPath(import.meta.url);
-    return realpathSync(resolvedArg) === realpathSync(thisFile);
+    const [argRealPath, fileRealPath] = await Promise.all([
+      realpath(resolvedArg),
+      realpath(thisFile),
+    ]);
+    return argRealPath === fileRealPath;
   } catch {
     return false;
   }
-})();
+}
 
-if (isMain) {
-  runVitest({ extraArgs: ["--coverage"], argv: process.argv.slice(2) });
+if (await isMain()) {
+  await runVitest({ extraArgs: ["--coverage"], argv: process.argv.slice(2) });
 }
 

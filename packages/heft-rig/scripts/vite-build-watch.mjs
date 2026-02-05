@@ -1,4 +1,5 @@
-import { existsSync, watch } from "node:fs";
+import { watch } from "node:fs";
+import { access } from "node:fs/promises";
 import path from "node:path";
 import { runFullBuild } from "./vite-build.mjs";
 
@@ -52,6 +53,15 @@ console.log("[vite-build-watch] Initial build complete. Watching...");
 watchDir(packageRoot, false);
 // Watch src/ (non-recursive to avoid EMFILE in large trees; direct children only)
 const srcDir = path.join(packageRoot, "src");
-if (existsSync(srcDir)) {
+if (await fileExists(srcDir)) {
   watchDir(srcDir, false);
+}
+
+async function fileExists(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
 }

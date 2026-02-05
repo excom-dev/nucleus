@@ -2,7 +2,7 @@ import { createServer } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 
 const packageRoot = process.cwd();
-const config = createRigViteConfig({
+const config = await createRigViteConfig({
   mode: "dev",
   root: packageRoot,
   entry: undefined,

@@ -2,7 +2,7 @@ import { preview } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 
 const packageRoot = process.cwd();
-const config = createRigViteConfig({
+const config = await createRigViteConfig({
   mode: "preview",
   root: packageRoot,
   entry: undefined,
