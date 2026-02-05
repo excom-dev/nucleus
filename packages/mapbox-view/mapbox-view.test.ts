@@ -1,15 +1,15 @@
 import {
-  describe,
-  expect,
-  it,
-  vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import {
   deleteUndefined,
   parseCoordsFromTokens,
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("mapbox-view utils", () => {
   it("parses coordinate tokens with offsets", () => {

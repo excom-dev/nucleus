@@ -1,6 +1,6 @@
-import { isNumber } from "@excom-dev/uikit-utils";
 import type { MapInstance } from "./types";
 import type { TMapboxgl } from "./types";
+import { isNumber } from "@excom-dev/uikit-utils";
 
 export const EASINGS = {
   // start slow and gradually increase speed
@@ -39,7 +39,7 @@ export const deleteUndefined = (obj: Record<string, any>) => {
 };
 export const parseCoordsFromTokens = (
   tokens: string[] | null = [],
-  offsetTokens: string[] | null = []
+  offsetTokens: string[] | null = [],
 ): [number, number] | undefined => {
   if (tokens?.length === 2) {
     const long = Number(tokens[0]);
@@ -57,7 +57,7 @@ export const parseCoordsFromTokens = (
 };
 
 export const parseNumsFromTokens = (
-  tokens: string[] | null = []
+  tokens: string[] | null = [],
 ): number[] | undefined => {
   const parsed = tokens?.map((t) => Number(t));
   if (parsed?.every(isNumber)) {
@@ -66,10 +66,9 @@ export const parseNumsFromTokens = (
   return undefined;
 };
 
-
 export const queueTask = (
   mapInstance?: MapInstance | null,
-  task?: (m: MapInstance, mapboxgl: TMapboxgl) => any
+  task?: (m: MapInstance, mapboxgl: TMapboxgl) => any,
 ) => {
   if (mapInstance) {
     if (mapInstance._loaded) {

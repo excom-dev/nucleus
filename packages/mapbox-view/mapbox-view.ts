@@ -1,13 +1,20 @@
 // @ts-nocheck TODO fix this
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import type {
+  LayersConfig,
+  MapInstance,
+  TAnimationOptions,
+  TCameraOptions,
+  TMapboxgl,
+  TMapTouchEvent,
+} from "./src/types";
 import {
   deleteUndefined,
   EASINGS,
   parseCoordsFromTokens,
   queueTask,
 } from "./src/utils";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { createElement } from "@excom-dev/uikit-utils";
-import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./src/types";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 type MapboxViewComponent = ReturnType<typeof Nucleus>;
@@ -57,14 +64,14 @@ export const MapboxView: MapboxViewComponent = Nucleus({
   holdMousedownCb: (
     // @ts-ignore TODO defineMethods
     { isDragging, clickholdMs, emitClickhold },
-    e: TMapTouchEvent
+    e: TMapTouchEvent,
   ) => {
     return (
       !isDragging &&
       clickholdMs && {
         timerId: setTimeout(
           () => emitClickhold(e.lngLat),
-          clickholdMs
+          clickholdMs,
         ) as unknown as number,
       }
     );
@@ -120,7 +127,7 @@ type PartialProps = Partial<(typeof MapboxView)["Props"]>;
 type TMapboxViewElement = typeof MapboxView.CustomElement;
 
 const centerCameraOpts = (
-  el: PartialProps | TMapboxViewElement
+  el: PartialProps | TMapboxViewElement,
 ): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
   // Parse and validate maxBounds: must be an array of 4 finite numbers
@@ -145,7 +152,7 @@ const centerCameraOpts = (
   });
 };
 const activeCameraOpts = (
-  el: PartialProps | TMapboxViewElement
+  el: PartialProps | TMapboxViewElement,
 ): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
     parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
@@ -165,7 +172,7 @@ const shouldAnimate = (el: PartialProps | TMapboxViewElement): boolean => {
   );
 };
 const animateCameraOpts = (
-  el: PartialProps | TMapboxViewElement
+  el: PartialProps | TMapboxViewElement,
 ): TAnimationOptions => {
   return deleteUndefined({
     // even if cam-animate="", will animate default
@@ -252,7 +259,11 @@ MapboxView.onConnected((el) => {
         el.containerElement.innerHTML = "";
 
         return {
-          mapboxPromise: loadDependency<TMapboxgl>("umd", "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js", "mapboxgl"),
+          mapboxPromise: loadDependency<TMapboxgl>(
+            "umd",
+            "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js",
+            "mapboxgl",
+          ),
         };
       }
     }
@@ -303,10 +314,10 @@ MapboxView.onConnected((el) => {
       if (coords && mapInstance) {
         queueTask(
           mapInstance,
-          (m) => !isMoved && !activeCoords?.length && m.setCenter(coords)
+          (m) => !isMoved && !activeCoords?.length && m.setCenter(coords),
         );
       }
-    }
+    },
   )
   .onPropSet(
     "centerZoom",
@@ -314,10 +325,10 @@ MapboxView.onConnected((el) => {
       if (mapInstance) {
         queueTask(
           mapInstance,
-          (m) => !isMoved && !activeZoom && m.setZoom(centerZoom)
+          (m) => !isMoved && !activeZoom && m.setZoom(centerZoom),
         );
       }
-    }
+    },
   )
   .onPropSet(
     "centerPitch",
@@ -325,10 +336,10 @@ MapboxView.onConnected((el) => {
       if (mapInstance) {
         queueTask(
           mapInstance,
-          (m) => !isMoved && !activePitch && m.setPitch(centerPitch)
+          (m) => !isMoved && !activePitch && m.setPitch(centerPitch),
         );
       }
-    }
+    },
   )
   .onPropSet("centerBearing", (element) => {
     const { centerBearing, activeBearing, isMoved, mapInstance } = element;
@@ -390,7 +401,7 @@ MapboxView.onConnected((el) => {
           mapInstance.on("dragend", holdDragendCb);
         }
       }
-    }
+    },
   )
   .onPropSet("droppedPin", (_, previous) => {
     previous.droppedPin?.remove();
@@ -414,7 +425,7 @@ MapboxView.onConnected((el) => {
           // Check if layer exists
           if (!m.getLayer(activeLayer)) {
             console.warn(
-              `Layer ${activeLayer} does not exist in the map style`
+              `Layer ${activeLayer} does not exist in the map style`,
             );
             return;
           }
@@ -430,7 +441,7 @@ MapboxView.onConnected((el) => {
                 m.setLayoutProperty(
                   layer.id,
                   "visibility",
-                  shouldBeVisible ? "visible" : "none"
+                  shouldBeVisible ? "visible" : "none",
                 );
               }
             });
@@ -460,7 +471,7 @@ MapboxView.onConnected((el) => {
                 m.setLayoutProperty(
                   layer.id,
                   "visibility",
-                  shouldBeVisible ? "visible" : "none"
+                  shouldBeVisible ? "visible" : "none",
                 );
               }
             });
@@ -509,10 +520,10 @@ MapboxView.onConnected((el) => {
                 visibility: layerId === activeLayer ? "visible" : "none",
               },
             });
-          }
+          },
         );
       }
-    }
+    },
   )
   .onPropChanged("activeLayer", ({ mapInstance, layers, activeLayer }) => {
     if (mapInstance && layers) {
@@ -523,7 +534,7 @@ MapboxView.onConnected((el) => {
           mapInstance.setLayoutProperty(
             fullLayerId,
             "visibility",
-            layerId === activeLayer ? "visible" : "none"
+            layerId === activeLayer ? "visible" : "none",
           );
         }
       });
@@ -542,7 +553,7 @@ MapboxView.onConnected((el) => {
                 const shouldBeVisible = visibleLayers?.includes(layer.id);
                 const currentVisibility = m.getLayoutProperty(
                   layer.id,
-                  "visibility"
+                  "visibility",
                 );
                 if (
                   currentVisibility !== (shouldBeVisible ? "visible" : "none")
@@ -550,14 +561,14 @@ MapboxView.onConnected((el) => {
                   m.setLayoutProperty(
                     layer.id,
                     "visibility",
-                    shouldBeVisible ? "visible" : "none"
+                    shouldBeVisible ? "visible" : "none",
                   );
                 }
               }
             } catch (error) {
               console.warn(
                 `Could not set visibility for layer ${layer.id}:`,
-                error
+                error,
               );
             }
           });
@@ -574,7 +585,7 @@ MapboxView.onConnected((el) => {
             // Check if layer exists
             if (!m.getLayer(detail.layerId)) {
               console.warn(
-                `Layer ${detail.layerId} does not exist in the map style`
+                `Layer ${detail.layerId} does not exist in the map style`,
               );
               return;
             }
@@ -588,12 +599,12 @@ MapboxView.onConnected((el) => {
             if (newVisibility === "none") {
               const style = m.getStyle();
               const rasterLayers = style.layers.filter(
-                (layer) => layer.type === "raster"
+                (layer) => layer.type === "raster",
               );
               const visibleRasterLayers = rasterLayers.filter(
                 (layer) =>
                   (m.getLayoutProperty(layer.id, "visibility") || "visible") ===
-                  "visible"
+                  "visible",
               );
 
               if (
@@ -601,7 +612,7 @@ MapboxView.onConnected((el) => {
                 visibleRasterLayers[0]?.id === detail.layerId
               ) {
                 console.warn(
-                  `Cannot hide ${detail.layerId} - at least one base layer must remain visible`
+                  `Cannot hide ${detail.layerId} - at least one base layer must remain visible`,
                 );
                 return;
               }
@@ -614,7 +625,7 @@ MapboxView.onConnected((el) => {
             let newVisible;
             if (newVisibility === "visible") {
               newVisible = [...currentVisible, detail.layerId].filter(
-                (id, index, arr) => arr.indexOf(id) === index
+                (id, index, arr) => arr.indexOf(id) === index,
               );
             } else {
               newVisible = currentVisible.filter((id) => id !== detail.layerId);
@@ -630,7 +641,7 @@ MapboxView.onConnected((el) => {
 
         toggleLayerCb(detail.layerId, detail.visible !== false);
       }
-    }
+    },
   )
   .onEvent(
     "mapbox-view-switch-layer",
@@ -641,7 +652,7 @@ MapboxView.onConnected((el) => {
             // Check if layer exists
             if (!m.getLayer(detail.layerId)) {
               console.warn(
-                `Layer ${detail.layerId} does not exist in the map style`
+                `Layer ${detail.layerId} does not exist in the map style`,
               );
               return;
             }
@@ -657,7 +668,7 @@ MapboxView.onConnected((el) => {
                   m.setLayoutProperty(
                     layer.id,
                     "visibility",
-                    shouldBeVisible ? "visible" : "none"
+                    shouldBeVisible ? "visible" : "none",
                   );
                 }
               });
@@ -681,7 +692,7 @@ MapboxView.onConnected((el) => {
 
         layerChangedCb(detail.layerId);
       }
-    }
+    },
   )
   .onEvent(
     "mapbox-view-show-layer",
@@ -692,7 +703,7 @@ MapboxView.onConnected((el) => {
             // Check if layer exists
             if (!m.getLayer(detail.layerId)) {
               console.warn(
-                `Layer ${detail.layerId} does not exist in the map style`
+                `Layer ${detail.layerId} does not exist in the map style`,
               );
               return;
             }
@@ -711,7 +722,7 @@ MapboxView.onConnected((el) => {
           }
         });
       }
-    }
+    },
   )
   .onEvent(
     "mapbox-view-hide-layer",
@@ -722,7 +733,7 @@ MapboxView.onConnected((el) => {
             // Check if layer exists
             if (!m.getLayer(detail.layerId)) {
               console.warn(
-                `Layer ${detail.layerId} does not exist in the map style`
+                `Layer ${detail.layerId} does not exist in the map style`,
               );
               return;
             }
@@ -733,7 +744,7 @@ MapboxView.onConnected((el) => {
             const currentVisible = visibleLayers || [];
             return {
               visibleLayers: currentVisible.filter(
-                (id) => id !== detail.layerId
+                (id) => id !== detail.layerId,
               ),
             };
           } catch (error) {
@@ -741,7 +752,7 @@ MapboxView.onConnected((el) => {
           }
         });
       }
-    }
+    },
   )
   .onEvent("mapbox-view-list-layers", ({ mapInstance }) => {
     if (mapInstance) {
