@@ -4,11 +4,10 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 import { buildExports } from "./build-exports.mjs";
-import { applyExports } from "./apply-exports.mjs";
 
 /**
  * Run the full Vite build for the current package (or given root).
- * Discovers .ts/.css entry files, runs all build modes, then buildExports + applyExports.
+ * Discovers .ts/.css entry files, runs all build modes, then buildExports.
  * @param {string} [packageRoot=process.cwd()]
  */
 export async function runFullBuild(packageRoot = process.cwd()) {
@@ -64,7 +63,6 @@ export async function runFullBuild(packageRoot = process.cwd()) {
   );
 
   await buildExports(packageRoot);
-  await applyExports(packageRoot);
 }
 
 async function isMain() {

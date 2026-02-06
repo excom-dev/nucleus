@@ -93,6 +93,7 @@ jobs:
       - run: rush install
       - run: rush update
       - run: rush build --to ${{ matrix.packageName }}
+      - run: rush apply-exports
 
       - name: Generate CycloneDX SBOM
         run: npx @cyclonedx/cyclonedx-npm --output-file bom.json

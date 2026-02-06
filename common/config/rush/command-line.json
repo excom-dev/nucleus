@@ -97,6 +97,36 @@
       "incremental": false,
       "watchForChanges": false,
       "disableBuildCache": true
+    },
+    {
+      "commandKind": "bulk",
+      "name": "apply-exports",
+      "summary": "Apply generated exports map",
+      "description": "Applies dist/exports.generated.json to package.json for each project.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node node_modules/@excom-dev/heft-rig/scripts/apply-exports.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "commandKind": "bulk",
+      "name": "reapply-exports",
+      "summary": "Apply exports without caching",
+      "description": "Applies dist/exports.generated.json to package.json without incremental caching.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node node_modules/@excom-dev/heft-rig/scripts/apply-exports.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
     }
     // {
     //   /**

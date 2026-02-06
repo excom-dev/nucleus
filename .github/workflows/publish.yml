@@ -28,6 +28,7 @@ jobs:
       - run: rush install
       - run: rush update
       - run: rush build
+      - run: rush apply-exports
       - name: Publish Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
