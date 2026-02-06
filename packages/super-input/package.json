@@ -1,0 +1,26 @@
+{
+  "name": "@excom-dev/super-input",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "type": "module",
+  "description": "super-input component",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "input-format": "^0.3.10"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  }
+}

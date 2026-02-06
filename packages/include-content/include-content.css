@@ -1,0 +1,22 @@
+@layer {
+  include-content:not(.unstyled) {
+    display: block;
+    &[lazy-load],
+    &[lazy-unload] {
+      min-height: 10px;
+      min-width: 10px;
+    }
+    &:not(.custom-fade) {
+      opacity: 0;
+      transition: opacity 0.1s ease-in;
+      &[did-load][is-active]:has(> *:not(template)) {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+include-content[delaying-paint] {
+  /* ensure this is always applied */
+  display: none !important;
+}

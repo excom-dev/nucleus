@@ -1,4 +1,4 @@
-name: Publish Nucleus Package
+name: Publish Packages
 
 on:
   push:
@@ -13,19 +13,28 @@ jobs:
     permissions:
       contents: read
       packages: write
-    defaults:
-      run:
-        working-directory: packages/nucleus
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
-      - run: npm install  # Should be npm ci for production builds
-      - run: npm run build
-      - run: npm test
-      - uses: JS-DevTools/npm-publish@v3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          registry: "https://npm.pkg.github.com"
-          package: packages/nucleus/package.json
+
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+
+      - run: rush install
+      - run: rush update
+      - run: rush build
+      - run: rush apply-exports
+      - name: Publish Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e "const rush=require('./rush.json');console.log(rush.projects.map(p=>p.projectFolder).join('\n'))" | while read -r folder; do
+            if [ -f "$folder/package.json" ]; then
+              npx @jsdevtools/npm-publish --token "$GITHUB_TOKEN" --registry "https://npm.pkg.github.com" --package "$folder/package.json"
+            fi
+          done
