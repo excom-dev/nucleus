@@ -21,11 +21,11 @@ jobs:
           fetch-depth: 0
 
       - name: Install Rush
-        uses: advancedcsg-open/actions-rush@v1
+        uses: advancedcsg-open/actions-rush@v1.6.4
 
       - name: Identify Changed Projects
         id: changed
-        uses: advancedcsg-open/actions-rush-changed-projects@v1
+        uses: advancedcsg-open/actions-rush-changed-projects@v1.0.7
 
       - name: Build matrix data
         id: matrix
@@ -89,7 +89,7 @@ jobs:
           key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
 
       - name: Install Rush
-        uses: advancedcsg-open/actions-rush@v1
+        uses: advancedcsg-open/actions-rush@v1.6.4
       - run: rush install
       - run: rush update
       - run: rush build --to ${{ matrix.packageName }}
