@@ -10,58 +10,112 @@ permissions:
 
 
 jobs:
+  detect-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      has_changes: ${{ steps.matrix.outputs.has_changes }}
+      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+
+      - name: Identify Changed Projects
+        id: changed
+        uses: advancedcsg-open/actions-rush-changed-projects@v1
+
+      - name: Build matrix data
+        id: matrix
+        shell: bash
+        run: |
+          echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE' >> "$GITHUB_OUTPUT"
+          const fs = require("fs");
+          const input = fs.readFileSync(0, "utf8").trim();
+          const changedProjects = input ? JSON.parse(input) : [];
+          const rush = JSON.parse(fs.readFileSync("rush.json", "utf8"));
+          const matrix = [];
+          for (const name of changedProjects) {
+            const project = (rush.projects || []).find((p) => p.packageName === name);
+            if (project?.projectFolder) {
+              matrix.push({ packageName: name, projectFolder: project.projectFolder });
+            }
+          }
+          console.log(`has_changes=${matrix.length > 0}`);
+          console.log(`matrix_json=${JSON.stringify(matrix)}`);
+          NODE
 
   sast-scans:
     name: SAST Scans
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./packages/nucleus
-
+    needs: detect-changes
+    if: needs.detect-changes.outputs.has_changes == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.detect-changes.outputs.matrix_json) }}
     steps:
 
       - name: Checkout Sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: '24'
-          cache: 'npm'
-          cache-dependency-path: packages/nucleus/package-lock.json
+          node-version: "24"
 
-      - name: Install Dependencies
-        run: npm ci
+      - uses: pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061
+        with:
+          version: 10
 
-      - name: Build Package
-        run: npm run build
+      - name: Cache Rush build cache
+        uses: actions/cache@v5
+        with:
+          path: ./common/temp
+          key: ${{ runner.os }}-rush-cache-${{ hashFiles('rush.json') }}
+          restore-keys: |
+            ${{ runner.os }}-rush-cache-
 
-      # ======================================================
+      - name: Cache pnpm
+        uses: actions/cache@v5
+        with:
+          path: |
+            common/temp/pnpm-store
+            ~/.cache/Cypress
+          key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+      - run: rush install
+      - run: rush update
+      - run: rush build --to ${{ matrix.packageName }}
+      - run: rush apply-exports
 
       - name: Generate CycloneDX SBOM
         run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
+        working-directory: ./${{ matrix.projectFolder }}
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sbom-cyclonedx.json
-          path: packages/nucleus/bom.json
-
-      # ======================================================
+          name: sbom-cyclonedx-${{ matrix.packageName }}.json
+          path: ${{ matrix.projectFolder }}/bom.json
 
       - name: Grype Dependency Scanner (Report)
-        id: scan
+        id: scan-package
         uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
         with:
-          path: "./packages/nucleus"
-          fail-build: false # to always generate the report, then again a scan that might fail
-          severity-cutoff: critical # only fail on critical vulnerabilities
+          path: ./${{ matrix.projectFolder }}
+          fail-build: false
+          severity-cutoff: critical
         timeout-minutes: 10
 
       - name: Upload Grype SARIF Results
         uses: actions/upload-artifact@v4
-        with: # Yep, you can open this file in your IDE: Just drag and drop it into IntelliJ IDEA or Visual Studio Code
-          name: grype-scan-results.sarif
-          path: ${{ steps.scan.outputs.sarif }}
+        with:
+          name: grype-scan-results-${{ matrix.packageName }}.sarif
+          path: ${{ steps.scan-package.outputs.sarif }}

@@ -1,16 +1,14 @@
+import { NucleusError } from "./nucleus-error";
+import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import { AnyFunction, EffectorOptions } from "./types";
+import { isChildEffect } from "./utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
 import {
-  ExecHandlerFn,
   Converter,
+  ExecHandlerFn,
   toArray,
   unique,
 } from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { NucleusError } from "./nucleus-error";
-import type {
-  NucleusInternal as NucleusInternalType,
-} from "./nucleus-internal";
-import { AnyFunction, EffectorOptions } from "./types";
-import { isChildEffect } from "./utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 const devUtils = importDevtools();
@@ -221,10 +219,13 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
 export const LifecycleConfigMap: Record<
   TLifecycleConfig["key"],
   TLifecycleConfig
-> = LifecycleConfigs.reduce((acc, config) => {
-  acc[config.key] = config;
-  return acc;
-}, {} as Record<TLifecycleConfig["key"], TLifecycleConfig>);
+> = LifecycleConfigs.reduce(
+  (acc, config) => {
+    acc[config.key] = config;
+    return acc;
+  },
+  {} as Record<TLifecycleConfig["key"], TLifecycleConfig>
+);
 
 function linkPromiseToBatch(method) {
   return (instance, batchPrefix, name) => {
@@ -251,7 +252,9 @@ export const registerLifecycle = (
   fn: AnyFunction
 ) => {
   const nameArray = unique(toArray(nameArg));
-  devUtils?.then((m) => m?.setDebugLifecycleSignature(fn, lifecycleName, nameArray));
+  devUtils?.then((m) =>
+    m?.setDebugLifecycleSignature(fn, lifecycleName, nameArray)
+  );
   ctr.builtConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };

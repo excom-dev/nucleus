@@ -1,14 +1,4 @@
 import {
-  camelToDash,
-  Converter,
-  isNullish,
-  isPojo,
-  isPrimitiveConstructor,
-} from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { getAttr, setAttr } from "@excom-dev/uikit-utils";
-import { deepClone, unique } from "@excom-dev/uikit-utils";
-import {
   DEFAULT_CONFIG,
   PROTECTED_ATTR_NAMES,
   PROTECTED_PROP_NAMES,
@@ -23,10 +13,19 @@ import type {
   OptsConfig,
   OptsPropConfig,
   PropConfig,
-  PropTypeKey,
   RuntimeConfig,
 } from "../types";
 import { effector } from "./effect";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import {
+  camelToDash,
+  Converter,
+  isNullish,
+  isPojo,
+  isPrimitiveConstructor,
+} from "@excom-dev/uikit-utils";
+import { getAttr, setAttr } from "@excom-dev/uikit-utils";
+import { deepClone, unique } from "@excom-dev/uikit-utils";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -97,7 +96,7 @@ const defaultSetProp = (
 
 export const createPropConfig = (
   name: string,
-  conf: PropTypeKey | OptsPropConfig,
+  conf: OptsConfig["props"][string],
   isDefault: boolean = false
 ): PropConfig => {
   const configuredObject = (
@@ -115,7 +114,7 @@ export const createPropConfig = (
       : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
-    notify: false,
+    notify: false as const,
     get: defaultGetProp,
     set: defaultSetProp,
     ...configuredObject,
@@ -128,6 +127,7 @@ export const createPropConfig = (
     throw new NucleusError(`Cannot use protected attr: "${result.attr}"`);
   }
   importDevtools((m) => m.warnConflictingProp(name));
+
   return result;
 };
 
@@ -173,6 +173,7 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
     acc[propName] = createPropConfig(
       propName,
+
       optsConfig.props[propName],
       false
     );
@@ -253,17 +254,17 @@ function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
     : "prop";
 }
 
-type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [
+export type MergeCustomTypes<T extends { CustomTypes: any }[]> = T extends [
   infer F extends { CustomTypes: any },
-  ...infer R extends { CustomTypes: any }[]
+  ...infer R extends { CustomTypes: any }[],
 ]
   ? F["CustomTypes"] & MergeCustomTypes<R>
   : {};
 
 // Extract and merge "Config"
-type MergeConfig<T extends { Config: any }[]> = T extends [
+export type MergeConfig<T extends { Config: any }[]> = T extends [
   infer F extends { Config: any },
-  ...infer R extends { Config: any }[]
+  ...infer R extends { Config: any }[],
 ]
   ? F["Config"] & MergeConfig<R>
   : {};
@@ -272,72 +273,75 @@ export const compose = <T extends any[]>(inheriting: [...T]) => {
   return Nucleus<MergeCustomTypes<T>, MergeConfig<T>>(
     inheriting
       .map(({ builtConfig }) => deepClone(builtConfig))
-      .reduce((acc: BuiltConfig, conf: BuiltConfig) => {
-        if (!acc) return conf;
-        return {
-          ...acc,
-          ...conf,
-          events: {
-            ...acc.events,
-            ...conf.events,
-          },
-          broadcasts: {
-            ...acc.broadcasts,
-            ...conf.broadcasts,
-          },
-          props: {
-            ...acc.props,
-            ...conf.props,
-          },
-          methods: [...acc.methods, ...conf.methods],
-          lifecycles: {
-            constructed: [
-              ...acc.lifecycles.constructed,
-              ...conf.lifecycles.constructed,
-            ],
-            connected: [
-              ...acc.lifecycles.connected,
-              ...conf.lifecycles.connected,
-            ],
-            adopted: [...acc.lifecycles.adopted, ...conf.lifecycles.adopted],
-            disconnected: [
-              ...acc.lifecycles.disconnected,
-              ...conf.lifecycles.disconnected,
-            ],
-            error: [...acc.lifecycles.error, ...conf.lifecycles.error],
-            promiseResolved: [
-              ...acc.lifecycles.promiseResolved,
-              ...conf.lifecycles.promiseResolved,
-            ],
-            promiseRejected: [
-              ...acc.lifecycles.promiseRejected,
-              ...conf.lifecycles.promiseRejected,
-            ],
-            promiseCancelled: [
-              ...acc.lifecycles.promiseCancelled,
-              ...conf.lifecycles.promiseCancelled,
-            ],
-            broadcast: [
-              ...acc.lifecycles.broadcast,
-              ...conf.lifecycles.broadcast,
-            ],
-            event: [...acc.lifecycles.event, ...conf.lifecycles.event],
-            eventDefault: [
-              ...acc.lifecycles.eventDefault,
-              ...conf.lifecycles.eventDefault,
-            ],
-            effect: [...acc.lifecycles.effect, ...conf.lifecycles.effect],
-            propUnset: [
-              ...acc.lifecycles.propUnset,
-              ...conf.lifecycles.propUnset,
-            ],
-            propSet: [...acc.lifecycles.propSet, ...conf.lifecycles.propSet],
-            propChanged: [
-              ...acc.lifecycles.propChanged,
-              ...conf.lifecycles.propChanged,
-            ],
-          },
-        };
-      }, null as unknown as BuiltConfig)
+      .reduce(
+        (acc: BuiltConfig, conf: BuiltConfig) => {
+          if (!acc) return conf;
+          return {
+            ...acc,
+            ...conf,
+            events: {
+              ...acc.events,
+              ...conf.events,
+            },
+            broadcasts: {
+              ...acc.broadcasts,
+              ...conf.broadcasts,
+            },
+            props: {
+              ...acc.props,
+              ...conf.props,
+            },
+            methods: [...acc.methods, ...conf.methods],
+            lifecycles: {
+              constructed: [
+                ...acc.lifecycles.constructed,
+                ...conf.lifecycles.constructed,
+              ],
+              connected: [
+                ...acc.lifecycles.connected,
+                ...conf.lifecycles.connected,
+              ],
+              adopted: [...acc.lifecycles.adopted, ...conf.lifecycles.adopted],
+              disconnected: [
+                ...acc.lifecycles.disconnected,
+                ...conf.lifecycles.disconnected,
+              ],
+              error: [...acc.lifecycles.error, ...conf.lifecycles.error],
+              promiseResolved: [
+                ...acc.lifecycles.promiseResolved,
+                ...conf.lifecycles.promiseResolved,
+              ],
+              promiseRejected: [
+                ...acc.lifecycles.promiseRejected,
+                ...conf.lifecycles.promiseRejected,
+              ],
+              promiseCancelled: [
+                ...acc.lifecycles.promiseCancelled,
+                ...conf.lifecycles.promiseCancelled,
+              ],
+              broadcast: [
+                ...acc.lifecycles.broadcast,
+                ...conf.lifecycles.broadcast,
+              ],
+              event: [...acc.lifecycles.event, ...conf.lifecycles.event],
+              eventDefault: [
+                ...acc.lifecycles.eventDefault,
+                ...conf.lifecycles.eventDefault,
+              ],
+              effect: [...acc.lifecycles.effect, ...conf.lifecycles.effect],
+              propUnset: [
+                ...acc.lifecycles.propUnset,
+                ...conf.lifecycles.propUnset,
+              ],
+              propSet: [...acc.lifecycles.propSet, ...conf.lifecycles.propSet],
+              propChanged: [
+                ...acc.lifecycles.propChanged,
+                ...conf.lifecycles.propChanged,
+              ],
+            },
+          };
+        },
+        null as unknown as BuiltConfig
+      )
   );
 };

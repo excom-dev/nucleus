@@ -1,6 +1,10 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
-import "./define";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("content-tabs", () => {
   afterEach(() => {
@@ -14,19 +18,11 @@ describe("content-tabs", () => {
         <content-tab-body>Content 1</content-tab-body>
         <content-tab-body>Content 2</content-tab-body>
     </content-tabs>`;
-    const contentTabs = document.querySelector("content-tabs");
-    const header1 = contentTabs.querySelector(
-      "content-tab-header:first-of-type"
-    ) as HTMLContentTabHeaderElement;
-    const header2 = contentTabs.querySelector(
-      "content-tab-header:last-of-type"
-    ) as HTMLContentTabHeaderElement;
-    const tab1 = contentTabs.querySelector(
-      "content-tab-body:first-of-type"
-    ) as HTMLContentTabBodyElement;
-    const tab2 = contentTabs.querySelector(
-      "content-tab-body:last-of-type"
-    ) as HTMLContentTabBodyElement;
+    const contentTabs = document.querySelector("content-tabs")!;
+    const header1 = contentTabs.querySelectorAll("content-tab-header")[0];
+    const header2 = contentTabs.querySelectorAll("content-tab-header")[1];
+    const tab1 = contentTabs.querySelectorAll("content-tab-body")[0];
+    const tab2 = contentTabs.querySelectorAll("content-tab-body")[1];
     expect(header1.isOpen).to.be.false;
     expect(header2.isOpen).to.be.false;
     expect(tab1.isOpen).to.be.false;
@@ -55,19 +51,11 @@ describe("content-tabs", () => {
             <content-tab-body>Content 1</content-tab-body>
             <content-tab-body>Content 2</content-tab-body>
         </content-tabs>`;
-    const contentTabs = document.querySelector("content-tabs");
-    const header1 = contentTabs.querySelector(
-      "content-tab-header:first-of-type"
-    ) as HTMLContentTabHeaderElement;
-    const header2 = contentTabs.querySelector(
-      "content-tab-header:last-of-type"
-    ) as HTMLContentTabHeaderElement;
-    const tab1 = contentTabs.querySelector(
-      "content-tab-body:first-of-type"
-    ) as HTMLContentTabBodyElement;
-    const tab2 = contentTabs.querySelector(
-      "content-tab-body:last-of-type"
-    ) as HTMLContentTabBodyElement;
+    const contentTabs = document.querySelector("content-tabs")!;
+    const header1 = contentTabs.querySelectorAll("content-tab-header")[0];
+    const header2 = contentTabs.querySelectorAll("content-tab-header")[1];
+    const tab1 = contentTabs.querySelectorAll("content-tab-body")[0];
+    const tab2 = contentTabs.querySelectorAll("content-tab-body")[1];
     expect(header1.isOpen).to.be.false;
     expect(header2.isOpen).to.be.false;
     expect(tab1.isOpen).to.be.false;

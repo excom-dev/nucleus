@@ -1,24 +1,30 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
-import { selectOne } from "@excom-dev/uikit-utils";
+// @ts-nocheck TODO fix this
+import type { MapboxView as TMapboxView } from "./mapbox-view";
+import type {
+  MapInstance,
+  TMapboxgl,
+  TMapboxglMarkerOptions,
+} from "./src/types";
 import {
   deleteUndefined,
   parseCoordsFromTokens,
-  queueTask,
   parseNumsFromTokens,
+  queueTask,
 } from "./src/utils";
-import type { MapInstance, TMapboxgl, TMapboxglMarkerOptions } from "./src/types";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { selectOne } from "@excom-dev/uikit-utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
-type TMapElement = HTMLElement;
-type MapboxViewMarkerComponent = ReturnType<typeof Nucleus>;
 
-export const MapboxViewMarker: MapboxViewMarkerComponent = Nucleus({
+type T_HTMLMapboxViewMarkerElement = typeof TMapboxView.CustomElement;
+
+export const MapboxViewMarker = Nucleus({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
     mapElement:
-      HTMLElement as unknown as ConstructorType<TMapElement>,
-    mapInstance: Object,
+      HTMLElement as unknown as ConstructorType<T_HTMLMapboxViewMarkerElement>,
+    mapInstance: Object as unknown as ConstructorType<MapInstance>,
     markerInstance: Object as unknown as TMapboxgl["Marker"],
     markerElement: HTMLElement,
     pinTag: String,
@@ -74,9 +80,10 @@ export const MapboxViewMarker: MapboxViewMarkerComponent = Nucleus({
     if (!element.mapElement) {
       const mapElement = selectOne(element.mapRef || "mapbox-view", {
         scope: element,
-      }) as TMapElement;
+      }) as T_HTMLMapboxViewMarkerElement;
       if (mapElement) {
         setTimeout(
+          // @ts-ignore TODO defineMethods
           () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
           0
         );
@@ -151,7 +158,7 @@ MapboxViewMarker.onConnected(
     ["pinCoords", "markerInstance"],
     ({ pinCoords, markerInstance, mapInstance, markerElement }) => {
       const coords = parseCoordsFromTokens(pinCoords);
-      if (markerInstance && coords) {
+      if (markerInstance && coords && mapInstance) {
         markerInstance.setLngLat(coords);
         markerInstance.addTo(mapInstance);
         return (

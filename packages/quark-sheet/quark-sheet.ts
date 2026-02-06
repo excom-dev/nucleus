@@ -1,7 +1,7 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { Quark } from "@excom-dev/quark";
-import { resolveModuleReference, fetchPlainText } from "@excom-dev/uikit-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { fetchPlainText, resolveModuleReference } from "@excom-dev/uikit-utils";
 
 type Mod = Record<string, any>;
 
@@ -112,7 +112,9 @@ export const QuarkSheet = Nucleus({
   .onPropSet("quarkInstance", (element) => {
     element.quarkInstance?.register({
       sheetElement: element,
-      modules: { dfault: element.moduleObject },
+      ...(element.moduleObject
+        ? { modules: { dfault: element.moduleObject } }
+        : {}),
     });
   })
   .onPropSet("isError", () => ({ emit: ["quark-sheet-error"] }))

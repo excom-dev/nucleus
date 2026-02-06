@@ -1,7 +1,11 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+// import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "./index";
+import {
+  afterEach,
+  describe,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 
 const mockResponse = {
   coords: {
@@ -44,7 +48,6 @@ describe("provider-geolocation", () => {
   it("gets coordinates", async () => {
     // document.body.innerHTML = `<provider-geolocation is-paused></provider-geolocation>`;
     // const providerGeolocation = document.querySelector("provider-geolocation")!;
-
     // test is-paused
     // expect(providerGeolocation.isPaused).toBe(true);
     // expect(providerGeolocation.isRequesting).toBe(false);
@@ -53,9 +56,7 @@ describe("provider-geolocation", () => {
     // expect(providerGeolocation.data).toBe(null);
     // providerGeolocation.isPaused = false;
     // expect(providerGeolocation.isRequesting).toBe(true);
-
     // await waitForEvent(providerGeolocation, "provider-geolocation-success");
-
     // expect(providerGeolocation.isRequesting).toBe(false);
     // expect(providerGeolocation.isSuccess).toBe(true);
     // expect(providerGeolocation.isError).toBe(false);

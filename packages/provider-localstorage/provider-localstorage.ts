@@ -1,5 +1,5 @@
-import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { Nucleus } from "@excom-dev/nucleus";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 export const ProviderLocalstorage = Nucleus({
   tag: "provider-localstorage",

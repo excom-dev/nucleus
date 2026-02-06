@@ -1,12 +1,12 @@
-import fs from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-export function applyExports(packageRoot = process.cwd()) {
+export async function applyExports(packageRoot = process.cwd()) {
   const pkg = JSON.parse(
-    fs.readFileSync(path.resolve(packageRoot, "package.json"), "utf8"),
+    await readFile(path.resolve(packageRoot, "package.json"), "utf8"),
   );
   const exportsMap = JSON.parse(
-    fs.readFileSync(
+    await readFile(
       path.resolve(packageRoot, "dist/exports.generated.json"),
       "utf8",
     ),
@@ -14,7 +14,7 @@ export function applyExports(packageRoot = process.cwd()) {
 
   pkg.exports = exportsMap;
 
-  fs.writeFileSync(
+  await writeFile(
     path.resolve(packageRoot, "package.json"),
     JSON.stringify(pkg, null, 2),
   );

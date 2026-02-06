@@ -1,7 +1,13 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, afterEach, vi } from "vitest";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { createElement } from "@excom-dev/uikit-utils";
 
 const fetchStubs = {
@@ -181,10 +187,10 @@ describe("super-form", () => {
         },
       })
     );
-    // @ts-ignore
-    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(
-      expect.objectContaining(formJson)
-    );
+
+    expect(
+      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || "")
+    ).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-success");
     expect(superForm.isLoading).toBe(false);
     expect(superForm.isSuccess).toBe(true);
@@ -201,7 +207,7 @@ describe("super-form", () => {
     const fetchSpy = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(fetchStubs.error as any);
-
+    UIKitLogger.suppress();
     await waitForEvent(superForm, "super-form-load", () => {
       form.dispatchEvent(new Event("submit", { bubbles: true }));
     });
@@ -220,11 +226,11 @@ describe("super-form", () => {
     expect(fetchSpy.mock.calls[0][1]?.headers?.["Content-Type"]).toEqual(
       "application/json"
     );
-    // @ts-ignore
-    expect(JSON.parse(fetchSpy.mock.calls[0][1].body)).toEqual(
-      expect.objectContaining(formJson)
-    );
+    expect(
+      JSON.parse((fetchSpy.mock.calls[0][1]?.body as string) || "")
+    ).toEqual(expect.objectContaining(formJson));
     await waitForEvent(superForm, "super-form-error");
+    UIKitLogger.unsuppress();
     expect(superForm.isLoading).toBe(false);
     expect(superForm.isSuccess).toBe(false);
     expect(superForm.isError).toBe(true);

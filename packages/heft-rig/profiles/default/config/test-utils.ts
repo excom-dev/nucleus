@@ -42,7 +42,7 @@ export const waitForEvent = (
   target,
   eventName,
   eventTriggerFn?,
-  waitExtra?
+  waitExtra?,
 ) => {
   return _waitFor({
     triggerFn: eventTriggerFn,
@@ -70,7 +70,7 @@ export const trackListeners = (vi, element) => {
   const viNamespace = getViNamespace(element);
   if (viNamespace.addEventListener || viNamespace.removeEventListener) {
     throw new Error(
-      "trackListeners can only be called once per element. Use the returned array to track listeners."
+      "trackListeners can only be called once per element. Use the returned array to track listeners.",
     );
   }
   viNamespace.allListeners = [];
@@ -85,9 +85,9 @@ export const trackListeners = (vi, element) => {
     .mockImplementation((type, cb, opts) => {
       viNamespace.allListeners.splice(
         viNamespace.allListeners.findIndex(
-          (l) => l[0] === type && l[1] === cb && l[2] === opts
+          (l) => l[0] === type && l[1] === cb && l[2] === opts,
         ),
-        1
+        1,
       );
       nativeRemove.call(element, type, cb, opts);
     });
@@ -109,3 +109,10 @@ export const clearTrackListeners = (element) => {
     delete viNamespace.removeEventListenerSpy;
   }
 };
+
+export const wait = (ms: number = 0) =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(true);
+    }, ms);
+  });

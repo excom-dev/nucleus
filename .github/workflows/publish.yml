@@ -1,4 +1,4 @@
-name: Publish Nucleus Package
+name: Publish Packages
 
 on:
   push:
@@ -13,38 +13,28 @@ jobs:
     permissions:
       contents: read
       packages: write
-    defaults:
-      run:
-        working-directory: packages/nucleus
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
-      
-      - run: npm install -g @microsoft/rush
+
+      - name: Install Rush
+        uses: advancedcsg-open/actions-rush@v1
+
       - run: rush install
       - run: rush update
       - run: rush build
-
-      - name: Publish Common Package
-        uses: JS-DevTools/npm-publish@7f8fe47b3bea1be0c3aec2b717c5ec1f3e03410b  # v4.1.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          registry: "https://npm.pkg.github.com"
-          package: packages/uikit-utils/package.json
-
-      - name: Publish Quark Package
-        uses: JS-DevTools/npm-publish@7f8fe47b3bea1be0c3aec2b717c5ec1f3e03410b  # v4.1.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          registry: "https://npm.pkg.github.com"
-          package: packages/quark/package.json
-
-      - name: Publish Nucleus Package
-        uses: JS-DevTools/npm-publish@7f8fe47b3bea1be0c3aec2b717c5ec1f3e03410b  # v4.1.1
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          registry: "https://npm.pkg.github.com"
-          package: packages/nucleus/package.json
+      - run: rush apply-exports
+      - name: Publish Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node -e "const rush=require('./rush.json');console.log(rush.projects.map(p=>p.projectFolder).join('\n'))" | while read -r folder; do
+            if [ -f "$folder/package.json" ]; then
+              npx @jsdevtools/npm-publish --token "$GITHUB_TOKEN" --registry "https://npm.pkg.github.com" --package "$folder/package.json"
+            fi
+          done

@@ -16,6 +16,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v6
         with:
@@ -45,29 +47,75 @@ jobs:
       - run: rush install
       - run: rush update
       - run: rush build
-
-      - name: Run tests with coverage for nucleus
-        run: npm run coverage
-        working-directory: ./packages/nucleus
-
-      - name: Run tests with coverage for common
-        run: npm run coverage
-        working-directory: ./packages/uikit-utils
-
-      - name: Coverage PR Comment for nucleus
-        uses: davelosert/vitest-coverage-report-action@v2
+      - run: rush apply-exports
+      - run: rush coverage
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
         with:
-          vite-config-path: ./vite.config.ts
-          working-directory: ./packages/nucleus
-          json-summary-path: ./coverage/coverage-summary.json
-          json-final-path: ./coverage/coverage-final.json
+          name: coverage-reports
+          path: packages/*/coverage
 
-      - name: Coverage PR Comment for common
-        uses: davelosert/vitest-coverage-report-action@v2
-        if: github.event_name == 'pull_request'
+  coverage-matrix:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'pull_request'
+    outputs:
+      has_results: ${{ steps.matrix.outputs.has_results }}
+      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+    steps:
+      - name: Download coverage reports
+        uses: actions/download-artifact@v4
         with:
-          vite-config-path: ./vite.config.ts
-          working-directory: ./packages/uikit-utils
-          json-summary-path: ./coverage/coverage-summary.json
-          json-final-path: ./coverage/coverage-final.json
+          name: coverage-reports
+          path: coverage-reports
+
+      - name: Find coverage summaries
+        id: coverage-glob
+        uses: tj-actions/glob@v22
+        with:
+          files: coverage-reports/packages/*/coverage/coverage-summary.json
+
+      - name: Build matrix
+        id: matrix
+        shell: bash
+        run: |
+          echo '${{ steps.coverage-glob.outputs.paths }}' | jq -c '
+            if length == 0 then
+              { has_results: false, matrix_json: "[]" }
+            else
+              {
+                has_results: true,
+                matrix_json: (
+                  [ .[] | {
+                      summary_path: .,
+                      final_path: (sub("coverage-summary.json$"; "coverage-final.json")),
+                      package: (split("/") | .[2])
+                    }
+                  ] | tojson
+                )
+              }
+            end
+          ' >> "$GITHUB_OUTPUT"
+
+  coverage-comment:
+    runs-on: ubuntu-latest
+    needs: coverage-matrix
+    if: github.event_name == 'pull_request' && needs.coverage-matrix.outputs.has_results == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.coverage-matrix.outputs.matrix_json) }}
+    steps:
+      - name: Download coverage reports
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports
+          path: coverage-reports
+
+      - name: Coverage PR Comment
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          working-directory: coverage-reports
+          json-summary-path: ${{ matrix.summary_path }}
+          json-final-path: ${{ matrix.final_path }}

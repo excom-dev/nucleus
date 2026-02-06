@@ -1,7 +1,12 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import "./define";
-import { wait } from "@excom-dev/uikit-utils";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 describe("content-drawer", () => {
   afterEach(() => {
@@ -9,7 +14,7 @@ describe("content-drawer", () => {
   });
   it("has opens, closes and toggles from events", () => {
     document.body.innerHTML = `<content-drawer></content-drawer>`;
-    const contentDrawer = document.querySelector("content-drawer");
+    const contentDrawer = document.querySelector("content-drawer")!;
     expect(contentDrawer.isOpen).to.be.false;
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
@@ -45,7 +50,7 @@ describe("content-drawer", () => {
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
 
-    contentDrawer.closeWatcher.dispatchEvent(new Event("close"));
+    contentDrawer.closeWatcher?.dispatchEvent(new Event("close"));
     expect(closeWatcherSpy).toHaveBeenCalled();
     expect(contentDrawer.isOpen).to.be.false;
     closeWatcherSpy.mockRestore();
@@ -71,9 +76,11 @@ describe("content-drawer", () => {
     document.body.appendChild(contentDrawer);
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;
+    // @ts-expect-error
     const destroySpy = vi.spyOn(contentDrawer.closeWatcher, "destroy");
     const bodyRemoveHandlerSpy = vi.spyOn(document.body, "removeEventListener");
     const closeWatcherRemoveHandlerSpy = vi.spyOn(
+      // @ts-expect-error
       contentDrawer.closeWatcher,
       "removeEventListener"
     );
@@ -112,8 +119,8 @@ describe("content-drawer", () => {
       <content-drawer></content-drawer>
       <content-drawer-overlay></content-drawer-overlay>
     `;
-    const contentDrawer = document.querySelector("content-drawer");
-    const overlay = document.querySelector("content-drawer-overlay");
+    const contentDrawer = document.querySelector("content-drawer")!;
+    const overlay = document.querySelector("content-drawer-overlay")!;
     expect(contentDrawer.isOpen).to.be.false;
     contentDrawer.dispatchEvent(new CustomEvent("content-drawer-open"));
     expect(contentDrawer.isOpen).to.be.true;

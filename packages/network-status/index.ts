@@ -4,9 +4,9 @@ NetworkStatus.define();
 
 export { NetworkStatus };
 
+type T_HTMLNetworkStatusElement = typeof NetworkStatus.CustomElement;
 declare global {
-  type TNetworkStatusElement = typeof NetworkStatus.Element;
-  interface HTMLNetworkStatusElement extends TNetworkStatusElement {}
+  interface HTMLNetworkStatusElement extends T_HTMLNetworkStatusElement {}
   interface Window {
     HTMLNetworkStatusElement: HTMLNetworkStatusElement;
   }

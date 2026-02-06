@@ -142,7 +142,7 @@ export function hashObject(value: unknown): string {
       // stable: hash entries then sort by entry-hash
       const entries: { k: any; val: any; hk: string }[] = [];
       v.forEach((val, k) => {
-        const hk = hashMyObject([k, val]); // small reuse for ordering
+        const hk = hashObject([k, val]); // small reuse for ordering
         entries.push({ k, val, hk });
       });
       entries.sort((a, b) => (a.hk < b.hk ? -1 : a.hk > b.hk ? 1 : 0));
@@ -157,7 +157,7 @@ export function hashObject(value: unknown): string {
     if (v instanceof Set) {
       tag(14);
       const items: { v: any; hv: string }[] = [];
-      v.forEach((x) => items.push({ v: x, hv: hashMyObject(x) }));
+      v.forEach((x) => items.push({ v: x, hv: hashObject(x) }));
       items.sort((a, b) => (a.hv < b.hv ? -1 : a.hv > b.hv ? 1 : 0));
       u32(items.length);
       for (const it of items) walk(it.v);

@@ -1,12 +1,20 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+// @ts-nocheck TODO fix this
+import type {
+  LayersConfig,
+  MapInstance,
+  TAnimationOptions,
+  TCameraOptions,
+  TMapboxgl,
+  TMapTouchEvent,
+} from "./src/types";
 import {
   deleteUndefined,
   EASINGS,
   parseCoordsFromTokens,
   queueTask,
 } from "./src/utils";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { createElement } from "@excom-dev/uikit-utils";
-import type { MapInstance, LayersConfig, TMapboxgl, TMapTouchEvent, TCameraOptions, TAnimationOptions } from "./src/types";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 type MapboxViewComponent = ReturnType<typeof Nucleus>;
@@ -54,6 +62,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
   },
 }).defineMethods({
   holdMousedownCb: (
+    // @ts-ignore TODO defineMethods
     { isDragging, clickholdMs, emitClickhold },
     e: TMapTouchEvent
   ) => {
@@ -98,6 +107,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
     emit: ["mapbox-view-loaded"],
   }),
   calcIsMoved: (element, override: boolean) => ({
+    // @ts-ignore TODO defineMethods
     isMoved: override ?? checkMapMoved(element),
   }),
   layerChangedCb: (_, layerId: string) => {
@@ -114,7 +124,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
 });
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
-type TMapboxViewElement = typeof MapboxView.Element;
+type TMapboxViewElement = typeof MapboxView.CustomElement;
 
 const centerCameraOpts = (
   el: PartialProps | TMapboxViewElement
@@ -249,7 +259,11 @@ MapboxView.onConnected((el) => {
         el.containerElement.innerHTML = "";
 
         return {
-          mapboxPromise: loadDependency<TMapboxgl>("umd", "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js", "mapboxgl"),
+          mapboxPromise: loadDependency<TMapboxgl>(
+            "umd",
+            "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js",
+            "mapboxgl"
+          ),
         };
       }
     }

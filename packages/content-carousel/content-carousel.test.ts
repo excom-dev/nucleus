@@ -1,7 +1,11 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
-import "./define";
-import { wait } from "@excom-dev/uikit-utils";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 describe("content-carousel-slide", () => {
   afterEach(() => {
@@ -74,12 +78,8 @@ describe("content-carousel", () => {
       </content-carousel>
     `;
     const carousel = document.querySelector("content-carousel")!;
-    const firstSlide = carousel.querySelector(
-      "content-carousel-slide:first-of-type"
-    )!;
-    const secondSlide = carousel.querySelector(
-      "content-carousel-slide:last-of-type"
-    )!;
+    const firstSlide = carousel.querySelectorAll("content-carousel-slide")[0]!;
+    const secondSlide = carousel.querySelectorAll("content-carousel-slide")[1]!;
     carousel.dispatchEvent(new CustomEvent("content-carousel-next"));
     await wait(105); // Wait for auto-play to change slide
     expect(carousel.getActiveSlide()).to.equal(secondSlide);

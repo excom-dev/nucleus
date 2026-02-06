@@ -1,14 +1,15 @@
 import type { QuarkListenerConfig } from "./rule";
+import { deref, QuarkLogger } from "./utils";
 type CB = (arg: { element: HTMLElement; attribute: string }) => any;
 
 export const observe = (
-  host: HTMLElement,
+  host: HTMLElement | WeakRef<HTMLElement>,
   attributeFilter: string[],
   cb: CB,
   listenerConfig: QuarkListenerConfig
 ) => {
   listenerConfig.forEach(([element, eventName, listener]) => {
-    element.addEventListener(eventName, listener);
+    deref(element)?.addEventListener(eventName, listener);
   });
   const observer = new MutationObserver((mutationRecords: MutationRecord[]) => {
     mutationRecords.forEach((record) => {
@@ -19,7 +20,9 @@ export const observe = (
     });
   });
   if (attributeFilter.length > 0) {
-    observer.observe(host, {
+    const h = deref(host);
+    if (!h) return QuarkLogger.error("Quark: Host not found");
+    observer.observe(h, {
       childList: false,
       subtree: true,
       attributes: true,
@@ -36,7 +39,7 @@ export const unobserve = (
   listenerConfig: QuarkListenerConfig
 ) => {
   listenerConfig.forEach(([element, eventName, listener]) => {
-    element.removeEventListener(eventName, listener);
+    deref(element)?.removeEventListener(eventName, listener);
   });
   observer?.disconnect?.();
 };

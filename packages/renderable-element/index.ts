@@ -1,11 +1,11 @@
-import { Nucleus, ConstructorType } from "@excom-dev/nucleus";
+import { AbortableElement } from "@excom-dev/abortable-element";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { requestIdleCb } from "@excom-dev/uikit-shims";
 import {
   replaceNonTemplateChildren,
   resolveTemplateContent,
 } from "@excom-dev/uikit-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
-import { AbortableElement } from "@excom-dev/abortable-element";
-import { requestIdleCb } from "@excom-dev/uikit-shims";
 
 /*
  * RenderableElement is a Nucleus super class that handles rendering
@@ -74,7 +74,9 @@ export const RenderableElement = Nucleus.compose([
       isError: Boolean,
       delayingPaint: Boolean,
       // private state
-      templatePromise: Promise,
+      templatePromise: Promise as unknown as ConstructorType<
+        Promise<HTMLTemplateElement>
+      >,
       templateContent: HTMLTemplateElement,
       renderPromiseObject:
         Object as unknown as ConstructorType<RenderPromiseObject>,
@@ -85,10 +87,11 @@ export const RenderableElement = Nucleus.compose([
 ])
   .defineMethods({
     renderChildren: (element) => {
+      if (!element.templateContent) return;
       const children = [
         element.persistContent
           ? element.templateContent
-          : document.importNode(element.templateContent, true) as Element,
+          : (document.importNode(element.templateContent, true) as Element),
       ];
       if (replaceNonTemplateChildren(element, children as Node[])) {
         return [
@@ -136,6 +139,7 @@ export const RenderableElement = Nucleus.compose([
           },
       ];
     },
+    // @ts-ignore TODO defineMethods
     attemptPreFetch: ({ preFetch, isActive, attemptLoad }) => {
       // if pre-fetch is eager or empty attr || or if the element is active,
       if (["eager", ""].includes(preFetch as string) || isActive)
@@ -280,4 +284,3 @@ export const RenderableElement = Nucleus.compose([
   .onError((element, error) => {
     UIKitLogger.error(element, error);
   });
-

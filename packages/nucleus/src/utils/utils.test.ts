@@ -1,6 +1,5 @@
-// @vitest-environment happy-dom
-import { describe, it, expect } from "vitest";
 import * as utils from ".";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("utils", () => {
   it("isBuiltInElement", () => {
@@ -12,7 +11,6 @@ describe("utils", () => {
 
   it("effector", () => {
     const div = document.createElement("div");
-    // @ts-ignore - TODO - change effector type to take any element, because it does...
     const mutateDiv = utils
       .effector((_, param) => ({
         textContent: "Hello World",
@@ -25,7 +23,6 @@ describe("utils", () => {
     expect(div.textContent).to.equal("Hello World");
     expect(div.style.color).to.equal("red");
     expect(div.title).to.equal("NEW_TITLE");
-
 
     const mutateDiv2 = utils
       .effector(() => [
@@ -51,23 +48,21 @@ describe("utils", () => {
     expect(div.id).to.equal("other-id");
     expect(div.title).to.equal("my-title");
     const mutateDiv3 = utils
-      .effector(() =>
-        [
-          {
-            textContent: "World!",
-            style: { color: "green" },
-            returns: "NO",
-          },
-          { autofocus: false },
-          {
-            title: "z-title",
-          },
-          { id: "y-id" },
-          {
-            id: "x-id",
-          },
-        ]
-      )
+      .effector(() => [
+        {
+          textContent: "World!",
+          style: { color: "green" },
+          returns: "NO",
+        },
+        { autofocus: false },
+        {
+          title: "z-title",
+        },
+        { id: "y-id" },
+        {
+          id: "x-id",
+        },
+      ])
       .bind(div);
 
     expect(mutateDiv3()).to.equal("NO");

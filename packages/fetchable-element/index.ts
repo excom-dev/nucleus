@@ -1,6 +1,6 @@
-import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 type FetchResponse = {
   bodyUsed: boolean;
@@ -163,4 +163,3 @@ async function doFetch(
     }
   }
 }
-

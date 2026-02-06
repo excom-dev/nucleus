@@ -6,11 +6,12 @@ ContentCarouselSlide.define();
 
 export { ContentCarousel, ContentCarouselSlide };
 
+type T_HTMLContentCarouselElement = typeof ContentCarousel.CustomElement;
+type T_HTMLContentCarouselSlideElement =
+  typeof ContentCarouselSlide.CustomElement;
 declare global {
-  type TContentCarouselElement = typeof ContentCarousel.Element
-  type TContentCarouselSlideElement = typeof ContentCarouselSlide.Element;
-  interface HTMLContentCarouselElement extends TContentCarouselElement {}
-  interface HTMLContentCarouselSlideElement extends TContentCarouselSlideElement {}
+  interface HTMLContentCarouselElement extends T_HTMLContentCarouselElement {}
+  interface HTMLContentCarouselSlideElement extends T_HTMLContentCarouselSlideElement {}
   interface Window {
     HTMLContentCarouselElement: HTMLContentCarouselElement;
     HTMLContentCarouselSlideElement: HTMLContentCarouselSlideElement;
@@ -20,5 +21,4 @@ declare global {
     "content-carousel-slide": HTMLContentCarouselSlideElement;
   }
 }
-
 export type { HTMLContentCarouselElement, HTMLContentCarouselSlideElement };

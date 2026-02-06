@@ -1,9 +1,9 @@
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import type { NucleusInternal as TNucleusInternal } from "./nucleus-internal";
 
 export class NucleusElement extends HTMLElement {
   static observedAttributes: string[] = [];
-  static NucleusInternal: typeof NucleusInternalType;
-  _n_: NucleusInternalType;
+  static NucleusInternal: typeof TNucleusInternal;
+  _n_: TNucleusInternal;
   isMounted: boolean;
   isAdopted: boolean;
   wasMounted: boolean;
@@ -31,7 +31,11 @@ export class NucleusElement extends HTMLElement {
   disconnectedCallback() {
     this._n_.disconnectedCallback();
   }
-  attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
+  attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null
+  ) {
     this._n_.attributeChangedCallback(name, oldValue, newValue);
   }
 }

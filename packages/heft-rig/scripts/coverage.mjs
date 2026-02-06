@@ -1,18 +1,26 @@
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { realpath } from "node:fs/promises";
+import vitestConfig, { runVitest } from "./vitest.mjs";
 
-const rigRoot = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  ".."
-);
-const binSuffix = process.platform === "win32" ? ".cmd" : "";
-const vitestPath = path.resolve(
-  rigRoot,
-  "node_modules/.bin/vitest" + binSuffix
-);
+export default vitestConfig;
 
-execFileSync(vitestPath, ["run", "--coverage", ...process.argv.slice(2)], {
-  stdio: "inherit",
-});
+async function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
+    const thisFile = fileURLToPath(import.meta.url);
+    const [argRealPath, fileRealPath] = await Promise.all([
+      realpath(resolvedArg),
+      realpath(thisFile),
+    ]);
+    return argRealPath === fileRealPath;
+  } catch {
+    return false;
+  }
+}
+
+if (await isMain()) {
+  await runVitest({ extraArgs: ["--coverage"], argv: process.argv.slice(2) });
+}
 

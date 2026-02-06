@@ -1,4 +1,4 @@
-const closeWatcherStack = [];
+const closeWatcherStack: CloseWatcher[] = [];
 class CloseWatcher extends EventTarget {
   #isActive = true;
   #firingCancelEvent = false;
@@ -112,7 +112,6 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // @ts-ignore
   const closeWatcher = closeWatcherStack.at(-1);
   if (!closeWatcher) {
     return;

@@ -4,9 +4,10 @@ export type DependencyValue = any;
 export type BatchHandler = readonly [
   readonly DependencyName[],
   Fn,
-  ExecHandlerFn?
+  ExecHandlerFn?,
 ];
 export type BatchHandlers = BatchHandler[];
+export type BatchHandlersInput = ReadonlyArray<BatchHandler>;
 export type Notifs = Record<DependencyName, DependencyValue>;
 export type ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
 export type ClearNotifsFn = (notifs: Notifs) => Notifs;
@@ -20,7 +21,7 @@ export class BatchManager {
   handlers: BatchHandlers = [];
   queuedHandlers: BatchHandlers = [];
   notifs: Notifs = {};
-  execHandlerCtx?: any;
+  execHandlerCtx?: WeakRef<any>;
   execHandler: ExecHandlerFn;
   clearNotifs: ClearNotifsFn;
 
@@ -30,14 +31,16 @@ export class BatchManager {
     execHandlerCtx,
     clearNotifs,
   }: {
-    handlers: ReadonlyArray<BatchHandler>;
-    execHandlerCtx?: WeakRef<any>;
+    handlers: BatchHandlersInput;
+    execHandlerCtx?: object;
     execHandler?: ExecHandlerFn;
     clearNotifs?: ClearNotifsFn;
   }) {
-    this.handlers = Array.from(handlers) as BatchHandlers;
+    this.handlers = [...handlers];
     this.notifs = {};
-    this.execHandlerCtx = execHandlerCtx ? new WeakRef(execHandlerCtx) : undefined;
+    this.execHandlerCtx = execHandlerCtx
+      ? new WeakRef(execHandlerCtx)
+      : undefined;
     this.execHandler = execHandler || defaultExecHandler;
     this.clearNotifs = clearNotifs || ((_) => ({}));
   }
@@ -64,7 +67,6 @@ export class BatchManager {
   }
   flushHandlers() {
     while (this.queuedHandlers.length > 0 && !this.isLocked) {
-      // @ts-ignore
       const handler = this.queuedHandlers.shift();
       if (handler) {
         const execHandler = handler[2] || this.execHandler;

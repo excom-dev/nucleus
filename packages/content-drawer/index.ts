@@ -6,11 +6,12 @@ ContentDrawerOverlay.define();
 
 export { ContentDrawer, ContentDrawerOverlay };
 
+type T_HTMLContentDrawerElement = typeof ContentDrawer.CustomElement;
+type T_HTMLContentDrawerOverlayElement =
+  typeof ContentDrawerOverlay.CustomElement;
 declare global {
-  type TContentDrawerElement = typeof ContentDrawer.Element;
-  type TContentDrawerOverlayElement = typeof ContentDrawerOverlay.Element;
-  interface HTMLContentDrawerElement extends TContentDrawerElement {}
-  interface HTMLContentDrawerOverlayElement extends TContentDrawerOverlayElement {}
+  interface HTMLContentDrawerElement extends T_HTMLContentDrawerElement {}
+  interface HTMLContentDrawerOverlayElement extends T_HTMLContentDrawerOverlayElement {}
   interface Window {
     HTMLContentDrawerElement: HTMLContentDrawerElement;
     HTMLContentDrawerOverlayElement: HTMLContentDrawerOverlayElement;
@@ -20,5 +21,4 @@ declare global {
     "content-drawer-overlay": HTMLContentDrawerOverlayElement;
   }
 }
-
 export type { HTMLContentDrawerElement, HTMLContentDrawerOverlayElement };

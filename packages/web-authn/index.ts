@@ -4,9 +4,9 @@ WebAuthn.define();
 
 export { WebAuthn };
 
+type T_HTMLWebAuthnElement = typeof WebAuthn.CustomElement;
 declare global {
-  type TWebAuthnElement = typeof WebAuthn.Element;
-  interface HTMLWebAuthnElement extends TWebAuthnElement {}
+  interface HTMLWebAuthnElement extends T_HTMLWebAuthnElement {}
   interface Window {
     HTMLWebAuthnElement: HTMLWebAuthnElement;
   }
@@ -14,4 +14,4 @@ declare global {
     "web-authn": HTMLWebAuthnElement;
   }
 }
-export type { HTMLWebAuthnElement }; 
+export type { HTMLWebAuthnElement };

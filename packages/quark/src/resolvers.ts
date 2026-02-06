@@ -1,16 +1,16 @@
+import { extractVarNames } from "./lexer";
+import { schedulePaint } from "./paint";
+import { getQuarkInternal } from "./quark-internal";
+import type { ContextField, ExpressionResult } from "./types";
+import { QuarkLogger } from "./utils";
+import { resolveVariable } from "./variables";
+import { importDevtools } from "@excom-dev/uikit-devtools";
 import {
   isPojo,
   objToAttrs,
   Queue,
   replaceNonTemplateChildren,
 } from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { extractVarNames } from "./lexer";
-import { schedulePaint } from "./paint";
-import { getQuarkInternal } from "./quark-internal";
-import type { ContextField, ExpressionResult } from "./types";
-import { resolveVariable } from "./variables";
-import { QuarkLogger } from "./utils";
 
 // token map
 // const T = {
@@ -48,7 +48,7 @@ import { QuarkLogger } from "./utils";
 // };
 
 const resolveExpression = ({ element, options, value }: ContextField) => {
-  const script = value.replace(/&/g, `"${element.localName}"`);
+  const script = value?.replace(/&/g, `"${element.localName}"`) ?? "";
   const dependencies = extractVarNames(script);
   const vars = resolveVariable({
     element,
@@ -105,6 +105,7 @@ export const FIELD_RESOLVERS = {
   listener: (args: ContextField) => {
     const { element, hash, key, value } = args;
     const elementInternal = getQuarkInternal(element);
+    // @ts-ignore
     const resultFns = value
       // TODO: remove when proper parser is implemented
       .split(",")
@@ -147,10 +148,9 @@ export const FIELD_RESOLVERS = {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
       Object.entries({
         ...Object.fromEntries(
-          // @ts-ignore shut up
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("data-") && [k, null])
-            .filter(Boolean)
+            .filter(Boolean) as [string, null][]
         ),
         ...result,
       }).forEach(([k, val]) => {
@@ -170,10 +170,9 @@ export const FIELD_RESOLVERS = {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
       Object.entries({
         ...Object.fromEntries(
-          // @ts-ignore shut up
           Object.keys(attrsToRemove)
             .map((k) => k.startsWith("aria-") && [k, null])
-            .filter(Boolean)
+            .filter(Boolean) as [string, null][]
         ),
         ...result,
       }).forEach(([k, val]) => {
@@ -269,7 +268,7 @@ export const FIELD_RESOLVERS = {
   },
 };
 
-function heatmapDebug({ element, hash, key, value, options }: ContextField) {
+function heatmapDebug({ element, key, value }: ContextField) {
   importDevtools((m) => {
     if (import.meta.env.VITE_QUARK_HEATMAP === "true") {
       if (import.meta.env.VITE_QUARK_HEATMAP_REPORT === "SELF") {
@@ -278,10 +277,4 @@ function heatmapDebug({ element, hash, key, value, options }: ContextField) {
       m.appendToAttribute(element, "q-debug", `${key}=${value};`);
     }
   });
-}
-
-declare global {
-  interface ImportMeta {
-    env: Record<string, string | boolean>;
-  }
 }

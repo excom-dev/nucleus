@@ -1,7 +1,3 @@
-import { Converter, createElement } from "@excom-dev/uikit-utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
-import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
-import { QueueManager } from "@excom-dev/uikit-utils";
 import { CommonElement } from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
 import {
@@ -9,7 +5,7 @@ import {
   registerLifecycle,
   unregisterLifecycle,
 } from "./lifecycle-configs";
-import type { NucleusElement as NucleusElementType } from "./nucleus-element";
+import type { NucleusElement as TNucleusElement } from "./nucleus-element";
 import { NucleusError } from "./nucleus-error";
 import type {
   AnyFunction,
@@ -24,6 +20,10 @@ import {
   createRuntimeConfig,
   isBuiltInElement,
 } from "./utils";
+import { importDevtools } from "@excom-dev/uikit-devtools";
+import { Converter, createElement } from "@excom-dev/uikit-utils";
+import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
+import { QueueManager } from "@excom-dev/uikit-utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 const devUtils = importDevtools();
@@ -35,7 +35,7 @@ export class NucleusInternal {
   static batchLinkFns: AnyFunction[];
   static batchHandlers: BatchHandlers;
 
-  static NucleusElement: typeof NucleusElementType;
+  static CustomElement: typeof TNucleusElement;
 
   ctr: typeof NucleusInternal;
 
@@ -64,10 +64,9 @@ export class NucleusInternal {
   ) {
     if (!customElements.get(tag)) {
       this.runtimeConfig = createRuntimeConfig(this.builtConfig);
-      // @ts-ignore
-      this.NucleusElement.observedAttributes = this.getObservedAttrs();
+      this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
-      customElements.define(tag, this.NucleusElement, options);
+      customElements.define(tag, this.CustomElement, options);
     }
   }
   static defineMethods(methods: Record<string, AnyFunction>) {
@@ -183,23 +182,20 @@ export class NucleusInternal {
   }
 
   /* --- PROTECTED: STATIC ELEMENT DEFINITION --- */
-  static setup(
-    optsConfig: OptsConfig,
-    NucleusElement: typeof NucleusElementType
-  ) {
+  static setup(optsConfig: OptsConfig, CustomElement: typeof TNucleusElement) {
     this.builtConfig = createBuiltConfig(optsConfig);
     importDevtools((m) => {
       m.warnNonDashedAttrs(this);
       m.warnDataAndAriaAttrs(this);
     });
     // setup element and associate
-    NucleusElement.NucleusInternal = this;
-    this.NucleusElement = NucleusElement;
+    CustomElement.NucleusInternal = this;
+    this.CustomElement = CustomElement;
   }
   private static getObservedAttrs() {
     return Object.values(this.runtimeConfig.props ?? {})
       .filter((propConfig) => propConfig.notify === "attr" && propConfig.attr)
-      .map((propConfig) => propConfig.attr);
+      .map((propConfig) => propConfig.attr as string);
   }
   private static buildBatching() {
     const linkTracker = {};
@@ -230,16 +226,16 @@ export class NucleusInternal {
       }
     });
   }
-  private _element: WeakRef<Element>;
-  get element(): Element {
-    return this._element.deref();
+  private _element: WeakRef<TNucleusElement>;
+  get element(): TNucleusElement {
+    return this._element.deref()!;
   }
-  set element(v: Element) {
+  set element(v: TNucleusElement) {
     this._element = new WeakRef(v);
   }
 
   /* --- PROTECTED: INSTANCE LIFECYCLE CALLBACKS --- */
-  constructor(element: NucleusElementType) {
+  constructor(element: TNucleusElement) {
     this.element = element;
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
     // defineProps should be called before methods are defined,
@@ -457,7 +453,10 @@ export class NucleusInternal {
                 }
                 templateElements.forEach((templateElement) => {
                   if (templateElement instanceof HTMLTemplateElement) {
-                    const content = document.importNode(templateElement, true) as Element;
+                    const content = document.importNode(
+                      templateElement,
+                      true
+                    ) as Element;
                     shadowDom.append(content);
                   }
                 });

@@ -1,12 +1,12 @@
+import { FetchableElement } from "@excom-dev/fetchable-element";
+import { Nucleus } from "@excom-dev/nucleus";
 import {
   bindParamsToString,
   deepMerge,
   jsonToSearchParams,
   mergeSearchParamsIntoUrl,
 } from "@excom-dev/uikit-utils";
-import { FetchableElement } from "@excom-dev/fetchable-element";
 import { formToJson } from "@excom-dev/uikit-utils";
-import { Nucleus } from "@excom-dev/nucleus";
 
 export const SuperForm = Nucleus.compose([
   FetchableElement,
@@ -43,9 +43,8 @@ export const SuperForm = Nucleus.compose([
       const { detail = {} } = e;
       const form = formElement as HTMLFormElement;
       const json = formToJson(form);
-      // TODO: apparently forms don't support anything but GET and POST methods
-      // so temporarily changing this to pull attribute instead of prop, which will
-      // always be "get" or "post" if unrecognized
+      // TODO: forms don't support anything but GET and POST methods, so temporarily changed
+      // this to check attribute instead of prop, which will always be "get" or "post" if unrecognized
       const method = (form.getAttribute("method") || "get").toUpperCase();
       const _url = bindParamsToString(
         detail?.[0] || form.action,

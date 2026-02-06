@@ -1,10 +1,10 @@
-import { ListenableElement } from "@excom-dev/listenable-element";
-import { RoutableElement } from "@excom-dev/routable-element";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
-import { uikitRouter, UIKitRoute } from "@excom-dev/uikit-router";
 import { urlMatchesHref } from "./src/utils";
+import { ListenableElement } from "@excom-dev/listenable-element";
 import { Nucleus } from "@excom-dev/nucleus";
+import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
+import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const SpaA = Nucleus.compose([
   ListenableElement,
@@ -50,8 +50,8 @@ export const SpaA = Nucleus.compose([
           routeAction === "back"
             ? "Cannot go back"
             : routeAction === "forward"
-            ? "Cannot go forward"
-            : "No route-href provided"
+              ? "Cannot go forward"
+              : "No route-href provided"
         );
       }
     },
@@ -66,9 +66,9 @@ export const SpaA = Nucleus.compose([
           move === "back" && next?.url
             ? urlMatchesHref(next.url, href)
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
-            ["forward", "push", "replace"].includes(move) && previous?.url
-            ? urlMatchesHref(previous.url, href)
-            : false,
+              ["forward", "push", "replace"].includes(move) && previous?.url
+              ? urlMatchesHref(previous.url, href)
+              : false,
       };
     },
   })

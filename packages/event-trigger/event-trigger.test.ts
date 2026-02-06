@@ -1,10 +1,15 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import "./define";
-import { wait } from "@excom-dev/uikit-utils";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 if (!navigator.vibrate) {
-  // @ts-ignore
+  // @ts-ignore shim
   navigator.vibrate = () => {};
 }
 
@@ -106,7 +111,7 @@ describe("event-trigger", () => {
     expect(cb).toHaveBeenCalledTimes(11);
     div.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(11);
-    eventTrigger.selectorFilter = [];
+    eventTrigger.selectorFilter = "";
 
     // prevents default and stops propagation
     eventTrigger.preventDefault = true;
@@ -225,9 +230,9 @@ describe("event-trigger", () => {
     eventTrigger.dispatchEvent(new CustomEvent("my-event"));
     eventTrigger.dispatchEvent(new CustomEvent("my-event"));
     expect(cb).toHaveBeenCalledTimes(0);
-    await wait(105)
+    await wait(105);
     expect(cb).toHaveBeenCalledTimes(3);
-  })
+  });
 
   it("debounces", async () => {
     document.body.innerHTML = `
@@ -274,5 +279,4 @@ describe("event-trigger", () => {
     await wait(0);
     expect(cb).toHaveBeenCalledTimes(3);
   });
-
 });

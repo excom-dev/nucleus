@@ -6,42 +6,36 @@ import { Rule } from "./rule";
 import type {
   LexedBlocks,
   MutationMap,
+  QuarkListenerConfig,
   QuarkOptions,
   Vars,
-  QuarkListenerConfig,
 } from "./types";
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
 
-declare global {
-  interface Quark {
-    sheets: Quark[];
-    findRules: (selectorOrId: string | number) => Rule[];
-  }
-  interface Window {
-    Quark?: {
-      [key: string]: any;
-      sheets?: any[];
-    };
-  }
+interface TQuarkRegistry {
+  sheets: Quark[];
+  findRules: (selectorOrId: string | number) => Rule[];
 }
+
+const QuarkRegistry: TQuarkRegistry = {
+  sheets: [],
+  findRules: (selectorOrId: string | number) => {
+    return QuarkRegistry.sheets.flatMap((q: any) =>
+      q.rules.filter((r: any) => {
+        const isNumber = typeof selectorOrId === "number";
+        return isNumber
+          ? r.id === selectorOrId
+          : String(r.selector)
+              .split(" ")
+              .slice(-1)[0]
+              .includes(String(selectorOrId));
+      })
+    );
+  },
+};
+
 if ((import.meta as any).env?.DEV) {
-  // @ts-ignore TODO remove eventually
-  // (window as any).Quark = {
-  //   sheets: [],
-  //   findRules: (selectorOrId: string | number) => {
-  //     return (window as any).Quark.sheets.flatMap((q: any) =>
-  //       q.rules.filter((r: any) => {
-  //         const isNumber = typeof selectorOrId === "number";
-  //         return isNumber
-  //           ? r.id === selectorOrId
-  //           : String(r.selector)
-  //               .split(" ")
-  //               .slice(-1)[0]
-  //               .includes(String(selectorOrId));
-  //       })
-  //     );
-  //   },
-  // };
+  (window as any).QuarkRegistry = QuarkRegistry;
 }
 
 export const DEFAULT_OPTIONS = {
@@ -85,7 +79,7 @@ export class Quark {
     attribute: string;
   }) => {
     if (this.ELEMENTS_TO_MATCH.has(element)) {
-      this.ELEMENTS_TO_MATCH.get(element).add(attribute);
+      this.ELEMENTS_TO_MATCH.get(element)?.add(attribute);
     } else {
       this.ELEMENTS_TO_MATCH.set(element, new Set([attribute]));
     }
@@ -131,6 +125,8 @@ export class Quark {
   }
 
   run(mutationMap: MutationMap, options: QuarkOptions = {}) {
+    const host = this.host.deref();
+    if (!host) return QuarkLogger.error("Quark: Host not found");
     const runId = options?.runId || generateID();
     QuarkLogger.info({
       method: "run",
@@ -146,7 +142,7 @@ export class Quark {
         options.properties.find((p) => p.parent === rule)
       ) {
         rule.run(mutationMap, {
-          host: this.host.deref(),
+          host,
           options: {
             runId,
             ...this.options,
@@ -164,7 +160,12 @@ export class Quark {
   }
 
   runAll(options: QuarkOptions = {}) {
-    this.runElement(this.host.deref(), ["RUN_ALL"], { ...options, isFirstRun: true });
+    const host = this.host.deref();
+    if (!host) return QuarkLogger.error("Quark: Host not found");
+    this.runElement(host, ["RUN_ALL"], {
+      ...options,
+      isFirstRun: true,
+    });
   }
 
   register({
@@ -175,10 +176,12 @@ export class Quark {
     modules?: { [key: string]: Vars };
   }) {
     if (!this.isRegistered) {
-      this.host = new WeakRef(getQuarkHost(sheetElement.parentElement));
+      // CAREFUL using this variable. Needs to be garbage collectable.
+      const __h = getQuarkHost(sheetElement.parentElement);
+      this.host = new WeakRef(__h);
       this.listenerConfig = [
         [
-          this.host.deref(),
+          this.host,
           "element-rendered-children",
           (e) =>
             this.queueRunRules({
@@ -187,7 +190,7 @@ export class Quark {
             }),
         ],
         [
-          this.host.deref(),
+          this.host,
           "element-rendered-self",
           (e) =>
             this.queueRunRules({
@@ -197,7 +200,7 @@ export class Quark {
         ],
         [
           // provision is the odd one, since current design allows app code to listen for provisions above its quark scope
-          this.host.deref().getRootNode(),
+          new WeakRef(__h.getRootNode()),
           "nucleus-provision",
           (e) =>
             this.provisionListeners.forEach((cb) => {
@@ -206,18 +209,20 @@ export class Quark {
         ],
       ];
       sheetElement.setAttribute("q-id", this.hash);
-      const elementInternal = getQuarkInternal(this.host.deref());
+      const elementInternal = getQuarkInternal(this.host);
       elementInternal.addModules(this.hash, modules);
-      window.Quark?.sheets.push(this);
+      QuarkRegistry.sheets.push(this);
       this.runAll();
       if (this.options.observe) {
         this.allAttrs = this.reduceAttrs();
-        this.observer = observe(
-          this.host.deref(),
+        const o = observe(
+          this.host,
           this.allAttrs,
           this.queueRunRules,
           this.listenerConfig
         );
+        if (!o) return QuarkLogger.error("Quark: Observer not created");
+        this.observer = o;
       }
       this.isRegistered = true;
     } else {
@@ -227,9 +232,9 @@ export class Quark {
 
   unregister() {
     // remove quark from ALL_QUARKS
-    const qi = window.Quark?.sheets.findIndex((q) => q.hash === this.hash);
+    const qi = QuarkRegistry.sheets.findIndex((q) => q.hash === this.hash);
     if (qi > -1) {
-      window.Quark?.sheets.splice(qi, 1);
+      QuarkRegistry.sheets.splice(qi, 1);
     }
     unobserve(this.observer, this.listenerConfig);
     this.observer = null;
@@ -243,6 +248,8 @@ export class Quark {
     cb: (el: HTMLElement, options: QuarkOptions) => void
   ) {
     this.provisionListeners.push((e: CustomEvent) => {
+      const host = this.host.deref();
+      if (!host) return QuarkLogger.error("Quark: Host not found");
       const el = e.target as HTMLElement;
       /* 
         IMPORTANT: Child check (this.host.contains(el) || el.contains(this.host)) is necessary to prevent
@@ -273,11 +280,11 @@ export class Quark {
         el.matches(providerSelector) &&
         // if provider element contains or is the host element,
         // then it will contain the child
-        (el === this.host.deref() ||
-          el.contains(this.host.deref()) ||
+        (el === host ||
+          el.contains(host) ||
           // if provider element is a child of the host,
           // ensure it matches or contains the rule selector
-          (this.host.deref().contains(el) &&
+          (host.contains(el) &&
             (el.matches(ruleSelector) || el.querySelector(ruleSelector))))
       ) {
         cb(el, this.options);

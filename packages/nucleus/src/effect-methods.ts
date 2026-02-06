@@ -2,7 +2,9 @@ import type { NucleusElement as NucleusElementType } from "./nucleus-element";
 
 export const EffectMethods = {
   resolvePromise: function (queueName: string, value?: any) {
-    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(queueName);
+    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(
+      queueName
+    );
     if (queue?.state?.status !== "pending") {
       queue.resolve(value);
     }
@@ -13,7 +15,9 @@ export const EffectMethods = {
     });
   },
   rejectPromise: function (queueName: string, value?: any) {
-    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(queueName);
+    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(
+      queueName
+    );
     if (queue?.state?.status !== "pending") {
       queue.reject(value);
     }
@@ -24,7 +28,9 @@ export const EffectMethods = {
     });
   },
   cancelPromise: function (queueName: string, value?: any) {
-    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(queueName);
+    const queue = (this as NucleusElementType)._n_.queueManager.getQueue(
+      queueName
+    );
     if (queue?.state?.status !== "pending") {
       queue.cancel(value);
     }

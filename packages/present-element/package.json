@@ -2,7 +2,7 @@
   "name": "@excom-dev/present-element",
   "version": "0.0.1",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13.0"
   },
   "type": "module",
   "description": "present-element component",
@@ -11,6 +11,7 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
     "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
@@ -20,173 +21,5 @@
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"
-  },
-  "exports": {
-    "./index.d.ts": {
-      "import": "./dist/index.d.ts"
-    },
-    "./dist/index.d.ts": {
-      "import": "./dist/index.d.ts"
-    },
-    "./index.d.ts.map": {
-      "import": "./dist/index.d.ts.map"
-    },
-    "./dist/index.d.ts.map": {
-      "import": "./dist/index.d.ts.map"
-    },
-    ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.js": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index.js": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.min": {
-      "import": "./dist/index.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.min.js": {
-      "import": "./dist/index.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index.min": {
-      "import": "./dist/index.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index.min.js": {
-      "import": "./dist/index.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.min.js.map": {
-      "import": "./dist/index.min.js.map"
-    },
-    "./dist/index.min.js.map": {
-      "import": "./dist/index.min.js.map"
-    },
-    "./index.umd.min": {
-      "import": "./dist/index.umd.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.umd.min.js": {
-      "import": "./dist/index.umd.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index.umd.min": {
-      "import": "./dist/index.umd.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./dist/index.umd.min.js": {
-      "import": "./dist/index.umd.min.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./index.umd.min.js.map": {
-      "import": "./dist/index.umd.min.js.map"
-    },
-    "./dist/index.umd.min.js.map": {
-      "import": "./dist/index.umd.min.js.map"
-    },
-    "./present-element.bundle.min.css": {
-      "import": "./dist/present-element.bundle.min.css"
-    },
-    "./dist/present-element.bundle.min.css": {
-      "import": "./dist/present-element.bundle.min.css"
-    },
-    "./present-element.css": {
-      "import": "./dist/present-element.css"
-    },
-    "./dist/present-element.css": {
-      "import": "./dist/present-element.css"
-    },
-    "./present-element.d.ts": {
-      "import": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.d.ts": {
-      "import": "./dist/present-element.d.ts"
-    },
-    "./present-element.d.ts.map": {
-      "import": "./dist/present-element.d.ts.map"
-    },
-    "./dist/present-element.d.ts.map": {
-      "import": "./dist/present-element.d.ts.map"
-    },
-    "./present-element": {
-      "import": "./dist/present-element.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.js": {
-      "import": "./dist/present-element.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element": {
-      "import": "./dist/present-element.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.js": {
-      "import": "./dist/present-element.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.min.css": {
-      "import": "./dist/present-element.min.css"
-    },
-    "./dist/present-element.min.css": {
-      "import": "./dist/present-element.min.css"
-    },
-    "./present-element.min": {
-      "import": "./dist/present-element.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.min.js": {
-      "import": "./dist/present-element.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.min": {
-      "import": "./dist/present-element.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.min.js": {
-      "import": "./dist/present-element.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.min.js.map": {
-      "import": "./dist/present-element.min.js.map"
-    },
-    "./dist/present-element.min.js.map": {
-      "import": "./dist/present-element.min.js.map"
-    },
-    "./present-element.umd.min": {
-      "import": "./dist/present-element.umd.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.umd.min.js": {
-      "import": "./dist/present-element.umd.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.umd.min": {
-      "import": "./dist/present-element.umd.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./dist/present-element.umd.min.js": {
-      "import": "./dist/present-element.umd.min.js",
-      "types": "./dist/present-element.d.ts"
-    },
-    "./present-element.umd.min.js.map": {
-      "import": "./dist/present-element.umd.min.js.map"
-    },
-    "./dist/present-element.umd.min.js.map": {
-      "import": "./dist/present-element.umd.min.js.map"
-    }
   }
 }

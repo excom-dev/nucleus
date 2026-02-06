@@ -1,10 +1,9 @@
 import { Nucleus } from "@excom-dev/nucleus";
-
-// TODO swap this library to something lighter.
+// TODO swap this library for something lighter.
 import {
   format as formatInput,
-  parseDigit,
   parse as parseInput,
+  parseDigit,
   templateFormatter,
   templateParser,
 } from "input-format";
@@ -32,7 +31,6 @@ export const SuperInput = Nucleus({
     // state
     hasValue: Boolean,
     currentValue: String,
-    // TODO htmlinputelement breaks typing
     inputElement: HTMLInputElement,
   },
 })
@@ -47,7 +45,7 @@ export const SuperInput = Nucleus({
         e.preventDefault();
         return {
           inputElement: {
-            value: formatValue(val, e.selectionEnd, textFormat),
+            value: formatValue(val, target.selectionEnd ?? 0, textFormat),
           },
         };
       }

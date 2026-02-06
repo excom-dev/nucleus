@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
-    "lib": ["ES2021", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
+    "lib": ["ES2022", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
     "moduleResolution": "bundler",
     "declaration": true,
     "declarationMap": true,
@@ -19,16 +19,15 @@
     "noFallthroughCasesInSwitch": true,
     "useDefineForClassFields": true,
     "moduleDetection": "force",
-    "noEmit": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
     "strictNullChecks": true,
-    "noCheck": true,
     "skipLibCheck": true,
+    "types": ["@excom-dev/heft-rig/profiles/default/config/vite-env.d.ts"],
     /* TODO, RESET THIS */
     "strict": false,
-    /* TODO, RESET THIS */
-    "noEmitOnError": false,
+    "noEmitOnError": true,
     "baseUrl": "."
   },
-  "include": ["**/*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["**/dist/**", "**/node_modules/**"]
 }

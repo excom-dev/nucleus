@@ -1,7 +1,7 @@
-// TODO replace with a reliable library; these functions were vibecoded
+// TODO replace with a battle-tested library; most of this was vibecoded
 
 type Axis = "y" | "x";
-type ScrollBehaviorOption = "auto" | "smooth";
+type ScrollBehaviorOption = "auto" | "smooth" | "instant";
 type Align = "start" | "center" | "end" | "nearest";
 
 interface ScrollAdvancedOptions {
@@ -134,7 +134,7 @@ function computeTargetForAxis(params: {
     const centerEl = startPos + elSize / 2;
     const vpStart = current;
     const vpEnd = current + vpSize;
-    const centerVp = vpStart + vpSize / 2;
+    // const centerVp = vpStart + vpSize / 2;
 
     let target: number;
 
@@ -190,7 +190,7 @@ function computeTargetForAxis(params: {
   const cStart = current;
   const cEnd = current + cSize;
   const elCenter = (elStart + elEnd) / 2;
-  const cCenter = (cStart + cEnd) / 2;
+  // const cCenter = (cStart + cEnd) / 2;
 
   let target: number;
 

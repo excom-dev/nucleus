@@ -4,10 +4,9 @@ QuarkSheet.define();
 
 export { QuarkSheet };
 
-
+type T_HTMLQuarkSheetElement = typeof QuarkSheet.CustomElement;
 declare global {
-  type TQuarkSheetElement = typeof QuarkSheet.Element;
-  interface HTMLQuarkSheetElement extends TQuarkSheetElement {}
+  interface HTMLQuarkSheetElement extends T_HTMLQuarkSheetElement {}
   interface Window {
     HTMLQuarkSheetElement: HTMLQuarkSheetElement;
   }

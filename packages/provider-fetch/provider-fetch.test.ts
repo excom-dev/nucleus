@@ -1,7 +1,13 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 const fetchStubs = {
   success: () => {
@@ -99,6 +105,7 @@ describe("provider-fetch", () => {
       .mockImplementation(fetchStubs.error as any);
     const providerFetch = document.createElement("provider-fetch");
     document.body.appendChild(providerFetch);
+    UIKitLogger.suppress();
     await waitForEvent(providerFetch, "provider-fetch-load", () => {
       providerFetch.setAttribute("api-url", "/api/test");
     });
@@ -117,6 +124,7 @@ describe("provider-fetch", () => {
     expect(providerFetch.data).toEqual(null);
     // wait for fetch to resolve
     await waitForEvent(providerFetch, "provider-fetch-error");
+    UIKitLogger.unsuppress();
     expect(providerFetch.isLoading).toBe(false);
     expect(providerFetch.isSuccess).toBe(false);
     expect(providerFetch.isError).toBe(true);

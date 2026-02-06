@@ -56,7 +56,8 @@ export class UIKitRoute {
     this.paramNames = [];
     if (typeof key === "string") {
       const expression = key
-        .replace(/([:*])(\w+)/g, (full, dots, name) => {
+        .replace(/([:*])(\w+)/g, (_full, _dots, name) => {
+          // _full and _dots are unused
           this.paramNames.push(name);
           return "([^/]+)";
         })
@@ -240,7 +241,7 @@ export class UIKitRouter {
       const next = this.getNextState(activeStateIndex);
       routes.forEach((route) => {
         const { match, params } = route.match(pathname);
-      const data: UIKitRouteData = {
+        const data: UIKitRouteData = {
           previous,
           active,
           next,

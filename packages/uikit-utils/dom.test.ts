@@ -1,10 +1,112 @@
-// @vitest-environment happy-dom
-
-import { describe, it, expect } from "vitest";
 import * as dom from "./dom";
+import { createElement } from "./dom";
+import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
-describe("utils", () => {
-  it("Converter.attr.convert", () => {
+describe("Converter", () => {
+  it("bindParamsToString: works without namespace", () => {
+    const el = createElement("div", {
+      attributes: {
+        foo: "bar",
+        baz: "qux",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "/test/:foo/:baz?x=123",
+      "",
+      el.attributes
+    );
+    expect(result).to.equal("/test/bar/qux?x=123");
+  });
+
+  it("bindParamsToString: works with missing attr", () => {
+    const el = createElement("div", {
+      attributes: {
+        baz: "qux",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "/test/:foo/:baz?x=123",
+      "",
+      el.attributes
+    );
+    expect(result).to.equal("/test//qux?x=123");
+  });
+
+  it("bindParamsToString: works with namespace", () => {
+    const el = createElement("div", {
+      attributes: {
+        "data-foo": "bar",
+        "data-baz": "qux",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "/test/:foo/:baz?x=123",
+      "data",
+      el.attributes
+    );
+    expect(result).to.equal("/test/bar/qux?x=123");
+  });
+
+  it("bindParamsToString: works with custom attributes & camelCasing", () => {
+    const el = createElement("an-element", {
+      attributes: {
+        "my-attr": "123",
+        "my-other-attr": "456",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "/test/:attr/:otherAttr?x=123",
+      "my",
+      el.attributes
+    );
+    expect(result).to.equal("/test/123/456?x=123");
+  });
+
+  it("bindParamsToString: replaces multiple params matching the same attr", () => {
+    const el = createElement("div", {
+      attributes: {
+        "x-foo-bar": "bar",
+        "x-baz": "qux",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "/test/:fooBar/:fooBar/:baz?x=123",
+      "x",
+      el.attributes
+    );
+    expect(result).to.equal("/test/bar/bar/qux?x=123");
+  });
+
+  it("bindParamsToString: should avoid numbers as params", () => {
+    const el = createElement("div", {
+      attributes: {
+        "param-:3000": "bar",
+        "param-xyz": "qux",
+      },
+    });
+    const result = dom.bindParamsToString(
+      "localhost:3000/test:xyz",
+      "param",
+      el.attributes
+    );
+    expect(result).to.equal("localhost:3000/testqux");
+  });
+  it("objToAttrs", () => {
+    let result;
+    result = dom.objToAttrs({ autoPlay: true });
+    expect(result).to.deep.equal({ autoplay: "" });
+    result = dom.objToAttrs({ autoPlay: false });
+    expect(result).to.deep.equal({ autoplay: null });
+    result = dom.objToAttrs({ autoPlay: 1 });
+    expect(result).to.deep.equal({ autoplay: "1" });
+    result = dom.objToAttrs({ autoPlay: 1.1 });
+    expect(result).to.deep.equal({ autoplay: "1.1" });
+    result = dom.objToAttrs({ autoPlay: "hello" });
+    expect(result).to.deep.equal({ autoplay: "hello" });
+    result = dom.objToAttrs({ autoPlay: ["hello", "world"] });
+    expect(result).to.deep.equal({ autoplay: "2" });
+  });
+  it("converts attributes correctly", () => {
     expect(dom.Converter.type("boolean").attr.convert("")).to.be.true;
     expect(dom.Converter.type("boolean").attr.convert(null)).to.be.false;
     expect(dom.Converter.type("number").attr.convert("1")).to.equal(1);
@@ -25,7 +127,7 @@ describe("utils", () => {
     expect(dom.Converter.type("tokens").attr.convert("")).to.deep.equal([]);
   });
 
-  it("Converter.prop.convert", () => {
+  it("converts properties correctly", () => {
     expect(dom.Converter.type("boolean").prop.convert(true)).to.equal("");
     expect(dom.Converter.type("boolean").prop.convert(false)).to.be.null;
     expect(dom.Converter.type("tokens").prop.convert(["hello"])).to.equal(
@@ -45,7 +147,7 @@ describe("utils", () => {
     expect(dom.Converter.type("tokens").prop.convert([])).to.equal("");
   });
 
-  it("setAttr", () => {
+  it("sets attributes correctly", () => {
     const el = document.createElement("div");
     dom.setAttr(
       el,
@@ -87,7 +189,7 @@ describe("utils", () => {
     expect(el.getAttribute("auto-play")).to.equal("hello world");
   });
 
-  it("getAttr", () => {
+  it("gets attributes correctly", () => {
     const el = document.createElement("div");
     el.setAttribute("auto-play", "true");
     expect(
@@ -107,7 +209,7 @@ describe("utils", () => {
     ).to.deep.equal(["hello", "world"]);
   });
 
-  it("Converter.getAttrName", () => {
+  it("gets attribute names correctly", () => {
     expect(dom.Converter.getAttrName("myProp")).to.equal("my-prop");
     expect(dom.Converter.getAttrName("myPropAbc")).to.equal("my-prop-abc");
     expect(dom.Converter.getAttrName("myBOOL")).to.equal("my-b-o-o-l");
@@ -115,26 +217,28 @@ describe("utils", () => {
     expect(dom.Converter.getAttrName("mytokens")).to.equal("mytokens");
   });
 
-  it("Converter.getPropName", () => {
+  it("gets property names correctly", () => {
     expect(dom.Converter.getPropName("my-bool")).to.equal("myBool");
     expect(dom.Converter.getPropName("my-b-o-o-l")).to.equal("myBOOL");
     expect(dom.Converter.getPropName("my-prop-abc")).to.equal("myPropAbc");
     expect(dom.Converter.getPropName("my-tokens")).to.equal("myTokens");
   });
+});
 
-  it("selectOne/selectAll: uses root if provided", () => {
+describe("selectOne/selectAll", () => {
+  it("uses root if provided", () => {
     document.body.innerHTML = `
       <section>
         <div><span>hello</span><span>world</span></div>
       </section>
     `;
-    expect(dom.selectOne("span", { root: "section" })?.innerText).to.equal(
+    expect(dom.selectOne("span", { root: "section" })?.textContent).to.equal(
       "hello"
     );
     expect(dom.selectAll("span", { root: "section" })?.length).to.be.equal(2);
   });
 
-  it("selectOne/selectAll: uses scope if provided", () => {
+  it("uses scope if provided", () => {
     document.body.innerHTML = `
       <main>
         <section id="section-0">

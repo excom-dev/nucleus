@@ -13,7 +13,9 @@ export const PresentElement = Nucleus({
   },
 })
   .defineMethods({
+    // @ts-ignore TODO defineMethods
     findTargetElement: ({ targetRef, setTargetElement }) => {
+      if (!targetRef) return;
       const targetElement = document.querySelector(targetRef);
       if (targetElement) {
         return {
@@ -23,7 +25,10 @@ export const PresentElement = Nucleus({
         // create mutation observer and watch for target element
         const targetFindingObserver = new MutationObserver((mutations) => {
           mutations.forEach((mutation) => {
-            if (mutation.target.matches(targetRef)) {
+            if (
+              mutation.target instanceof Element &&
+              mutation.target.matches(targetRef)
+            ) {
               setTargetElement(mutation.target);
             }
           });
@@ -45,6 +50,7 @@ export const PresentElement = Nucleus({
       };
     },
     renderTarget: ({ targetElement, showProperties }) => {
+      if (!targetElement) return;
       const json = showProperties?.length
         ? JSON.stringify(
             showProperties.reduce((acc, prop) => {

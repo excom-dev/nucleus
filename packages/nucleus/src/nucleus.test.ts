@@ -1,13 +1,21 @@
-// @vitest-environment happy-dom
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { Nucleus } from "./nucleus";
+import {
+  afterAll,
+  afterEach,
+  describe,
+  expect,
+  it,
+  Mock,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
 import {
   clearTrackListeners,
   getTrackListeners,
   trackListeners,
+  wait,
   waitForEvent,
-} from "@excom-dev/uikit-utils/test-utils";
-import { Nucleus } from "./nucleus";
-import { createElement, wait } from "@excom-dev/uikit-utils";
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { createElement } from "@excom-dev/uikit-utils";
 
 const TestElement = Nucleus({
   tag: "test-element",
@@ -67,7 +75,7 @@ const TestElement = Nucleus({
 
 TestElement.define();
 declare global {
-  type TTestElementElement = typeof TestElement.Element;
+  type TTestElementElement = typeof TestElement.CustomElement;
   interface HTMLTestElementElement extends TTestElementElement {}
   interface Window {
     HTMLTestElementElement: HTMLTestElementElement;
@@ -175,12 +183,10 @@ describe("Nucleus: test-element", () => {
     const { connected, propChanged, propSet, propUnset } =
       TestElement.builtConfig.lifecycles;
     const p = createElement("p");
-    // @ts-ignore
-    connected[0][1].mockImplementation(() => ({
+    (connected[0][1] as Mock).mockImplementation(() => ({
       pTag: p,
     }));
-    // @ts-ignore
-    propSet[4][1].mockImplementation(() => ({
+    (propSet[4][1] as Mock).mockImplementation(() => ({
       pTag: {
         autofocus: true,
       },
@@ -218,7 +224,7 @@ describe("Nucleus", () => {
       constructed,
       connected,
       disconnected,
-      adopted,
+      // adopted,
       propChanged,
       propSet,
       propUnset,
@@ -254,7 +260,7 @@ describe("Nucleus", () => {
     expect(constructed[0][1]).toHaveBeenCalledTimes(1);
     expect(testElement.myNumber).toBe(null);
     // connect and check the result
-    connected[0][1].mockImplementation((element) => {
+    (connected[0][1] as Mock).mockImplementation((element) => {
       expect(element.localName).toBe("test-element");
       expect(testElement.myNumber).toBe(null);
       return changeState();
@@ -278,7 +284,7 @@ describe("Nucleus", () => {
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(0);
 
     //   // reset state, check changeData
-    propSet[1][1].mockImplementation(({ myNumber }, previous) => {
+    (propSet[1][1] as Mock).mockImplementation(({ myNumber }, previous) => {
       expect(myNumber).toEqual(0);
       expect(previous.myNumber).toEqual(42);
       return resetState();
@@ -297,7 +303,7 @@ describe("Nucleus", () => {
     expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
 
     // processes array
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       { myString: "123" },
       { myString: "234", myBoolean: true },
     ]);
@@ -316,7 +322,9 @@ describe("Nucleus", () => {
 
     const promise1 = makePromise();
     // processes async array
-    propSet[1][1].mockImplementation(() => ({ myPromise: promise1.promise }));
+    (propSet[1][1] as Mock).mockImplementation(() => ({
+      myPromise: promise1.promise,
+    }));
 
     testElement.myNumber++;
     promise1.resolve("resolved");
@@ -326,7 +334,9 @@ describe("Nucleus", () => {
     expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
 
     const promise2 = makePromise();
-    propSet[1][1].mockImplementation(() => ({ myPromise: promise2.promise }));
+    (propSet[1][1] as Mock).mockImplementation(() => ({
+      myPromise: promise2.promise,
+    }));
     testElement.myNumber++;
     promise2.reject("rejected");
     await wait(1);
@@ -336,10 +346,12 @@ describe("Nucleus", () => {
 
     const promise3 = makePromise();
     const promise4 = makePromise();
-    propChanged[1][1].mockImplementation(() => ({
+    (propChanged[1][1] as Mock).mockImplementation(() => ({
       myPromise: promise3.promise,
     }));
-    propSet[1][1].mockImplementation(() => ({ myPromise: promise4.promise }));
+    (propSet[1][1] as Mock).mockImplementation(() => ({
+      myPromise: promise4.promise,
+    }));
     testElement.myNumber++;
     await wait(1);
     expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
@@ -348,18 +360,18 @@ describe("Nucleus", () => {
 
     // processes promises and fires events
     expect(event[0][1]).toHaveBeenCalledTimes(0);
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       { myString: "baz", emit: ["test-element-event"] },
     ]);
     await waitForEvent(testElement, "test-element-event", () => {
-      testElement.myNumber++;
+      testElement.myNumber!++;
     });
     expect(testElement.myString).toBe("baz");
     expect(event[0][1]).toHaveBeenCalledTimes(1);
 
     // processes events and fires default event handler
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(0);
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       { emit: ["test-element-event-other"] },
     ]);
     await waitForEvent(
@@ -392,7 +404,7 @@ describe("Nucleus", () => {
     const listener2 = vi.fn().mockImplementation((event) => {
       expect(event.target).toBe(testElement.pTag);
     });
-    propSet[1][1].mockImplementation((element) => {
+    (propSet[1][1] as Mock).mockImplementation((element) => {
       const pTag = document.createElement("p");
       element.appendChild(pTag);
       return [{ pTag }, { pTag: { emit: ["test-element-event-other"] } }];
@@ -411,7 +423,7 @@ describe("Nucleus", () => {
     document.body.removeEventListener("test-element-event-other", listener2);
 
     // Fires provision event
-    propSet[1][1].mockImplementation(() => ({
+    (propSet[1][1] as Mock).mockImplementation(() => ({
       data: { randomData: "foobar" },
     }));
     const listener3 = vi.fn().mockImplementation((event) => {
@@ -426,7 +438,7 @@ describe("Nucleus", () => {
     document.body.removeEventListener("nucleus-provision", listener3);
 
     // modifies child element
-    propSet[1][1].mockImplementation(() => {
+    (propSet[1][1] as Mock).mockImplementation(() => {
       return [
         { pTag: { autofocus: true } },
         { pTag: { emit: ["p-modified"] } },
@@ -443,7 +455,7 @@ describe("Nucleus", () => {
     expect(testElement.pTag!.autofocus).toBe(true);
 
     // adds style as object
-    propSet[1][1].mockImplementation(() => ({
+    (propSet[1][1] as Mock).mockImplementation(() => ({
       style: { color: "blue", marginTop: "30px" },
     }));
     testElement.myNumber++;
@@ -455,7 +467,7 @@ describe("Nucleus", () => {
       expect(event.target).toBe(testElement);
       expect(event.detail).toEqual({ myString: "baz" });
     });
-    propSet[1][1].mockImplementation(() => ({
+    (propSet[1][1] as Mock).mockImplementation(() => ({
       addListener: ["test-element-event-bar", listener4],
     }));
     await waitForEvent(testElement, "test-element-event-bar", () => {
@@ -468,7 +480,7 @@ describe("Nucleus", () => {
     });
     expect(listener4).toHaveBeenCalledTimes(1);
     // removes listener
-    propSet[1][1].mockImplementation(() => ({
+    (propSet[1][1] as Mock).mockImplementation(() => ({
       removeListener: ["test-element-event-bar", listener4],
     }));
     await waitForEvent(testElement, "test-element-event-bar", async () => {
@@ -479,7 +491,7 @@ describe("Nucleus", () => {
 
     // CommonElement listeners
     // addListeners
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       {
         addListeners: [
           ["test-element-event-foo", listener4],
@@ -499,7 +511,7 @@ describe("Nucleus", () => {
     expect(listener4).toHaveBeenCalledTimes(3);
 
     // removeListeners
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       {
         removeListeners: [
           ["test-element-event-foo", listener4],
@@ -519,7 +531,7 @@ describe("Nucleus", () => {
     expect(listener4).toHaveBeenCalledTimes(3);
 
     // toggleListeners
-    propSet[1][1].mockImplementation(() => [
+    (propSet[1][1] as Mock).mockImplementation(() => [
       {
         toggleListeners: [
           // this listener will be disconnected in the next test
@@ -574,7 +586,7 @@ describe("Nucleus", () => {
     expect(getTrackListeners(testElement)).toEqual([]); // all listeners should be removed
 
     //   // should keep state and re-attach listeners on reconnected element
-    connected[0][1].mockImplementation(() => {});
+    (connected[0][1] as Mock).mockImplementation(() => {});
     document.body.appendChild(testElement);
     expect(connected[0][1]).toHaveBeenCalledTimes(2);
     expect(testElement.isMounted).toBe(true);
@@ -593,7 +605,7 @@ describe("Nucleus", () => {
     const testElement2 = document.createElement("test-element");
     document.body.appendChild(testElement2);
 
-    broadcast[0][1].mockImplementation((element, event) => {
+    (broadcast[0][1] as Mock).mockImplementation((element, event) => {
       expect(event.type).toBe("test-broadcast");
       expect(event.detail.broadcastMessage).toEqual("foo");
       return [
@@ -604,7 +616,7 @@ describe("Nucleus", () => {
       ];
     });
     // broadcasts and receives broadcast
-    propSet[1][1].mockImplementation((element) => {
+    (propSet[1][1] as Mock).mockImplementation((element) => {
       return {
         broadcast: [
           "test-broadcast",

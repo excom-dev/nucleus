@@ -1,7 +1,11 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { createElement } from "@excom-dev/uikit-utils";
 
 describe("data-table", () => {

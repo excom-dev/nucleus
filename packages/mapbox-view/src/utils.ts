@@ -1,6 +1,6 @@
+import type { MapInstance } from "./types";
+import type { TMapboxgl } from "./types";
 import { isNumber } from "@excom-dev/uikit-utils";
-import type { MapInstance } from "./src/types";
-import type { TMapboxgl } from "./src/types";
 
 export const EASINGS = {
   // start slow and gradually increase speed
@@ -66,17 +66,16 @@ export const parseNumsFromTokens = (
   return undefined;
 };
 
-
 export const queueTask = (
   mapInstance?: MapInstance | null,
   task?: (m: MapInstance, mapboxgl: TMapboxgl) => any
 ) => {
   if (mapInstance) {
     if (mapInstance._loaded) {
-      task?.(mapInstance, window["mapboxgl"]!);
+      task?.(mapInstance, window["mapboxgl"] as unknown as TMapboxgl);
     } else {
       mapInstance.on("load", () => {
-        task?.(mapInstance, window["mapboxgl"]!);
+        task?.(mapInstance, window["mapboxgl"] as unknown as TMapboxgl);
       });
     }
   }

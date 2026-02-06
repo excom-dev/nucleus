@@ -1,81 +1,84 @@
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { readdir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 import { buildExports } from "./build-exports.mjs";
-import { applyExports } from "./apply-exports.mjs";
 
-const packageRoot = process.cwd();
-
-const files = readdirSync(packageRoot, { withFileTypes: true }).filter(
-  (file) =>
-    file.isFile() &&
-    (file.name.endsWith(".ts") || file.name.endsWith(".css")) &&
-    !file.name.endsWith(".d.ts") &&
-    !file.name.endsWith(".test.ts") &&
-    !file.name.endsWith(".spec.ts") &&
-    !file.name.endsWith(".test.css") &&
-    !file.name.endsWith(".spec.css")
-);
-
-const builds = files
-  .flatMap((file) => {
-    const name = file.name.replace(/\.(ts|css)$/, "");
-    const type = file.name.endsWith(".css") ? "css" : "ts";
-    const p = path.resolve(packageRoot, file.name);
-    const entry = {
-      name,
-      type,
-      path: p,
-    };
-    return type === "ts"
-      ? [
-          {
-            mode: "build-js",
-            entry,
-          },
-          {
-            mode: "build-js-min",
-            entry,
-          },
-          {
-            mode: "build-js-bundle",
-            entry,
-          },
-        ]
-      : [
-          {
-            mode: "build-css",
-            entry,
-          },
-          {
-            mode: "build-css-min",
-            entry,
-          },
-          {
-            mode: "build-css-bundle",
-            entry,
-          },
-        ];
-  })
-  .filter(Boolean);
-
-// empty out dir
-if (existsSync(path.resolve(packageRoot, "dist"))) {
-  rmSync(path.resolve(packageRoot, "dist"), { recursive: true });
-}
-await Promise.all(builds.map(runBuild));
-
-// run build-exports.js
-buildExports(packageRoot);
-applyExports(packageRoot);
-
-async function runBuild(info) {
-  return build(
-    createRigViteConfig({
-      mode: info.mode,
-      root: packageRoot,
-      entry: info.entry,
-    })
+/**
+ * Run the full Vite build for the current package (or given root).
+ * Discovers .ts/.css entry files, runs all build modes, then buildExports.
+ * @param {string} [packageRoot=process.cwd()]
+ */
+export async function runFullBuild(packageRoot = process.cwd()) {
+  const files = (await readdir(packageRoot, { withFileTypes: true })).filter(
+    (file) =>
+      file.isFile() &&
+      (file.name.endsWith(".ts") || file.name.endsWith(".css")) &&
+      !file.name.endsWith(".d.ts") &&
+      !file.name.endsWith(".test.ts") &&
+      !file.name.endsWith(".spec.ts") &&
+      !file.name.endsWith(".test.css") &&
+      !file.name.endsWith(".spec.css"),
   );
+
+  const builds = files
+    .flatMap((file) => {
+      const name = file.name.replace(/\.(ts|css)$/, "");
+      const type = file.name.endsWith(".css") ? "css" : "ts";
+      const p = path.resolve(packageRoot, file.name);
+      const entry = {
+        name,
+        type,
+        path: p,
+      };
+      return type === "ts"
+        ? [
+            { mode: "build-js", entry },
+            { mode: "build-js-min", entry },
+            { mode: "build-js-bundle", entry },
+          ]
+        : [
+            { mode: "build-css", entry },
+            { mode: "build-css-min", entry },
+            { mode: "build-css-bundle", entry },
+          ];
+    })
+    .filter(Boolean);
+
+  await rm(path.resolve(packageRoot, "dist"), {
+    recursive: true,
+    force: true,
+  });
+  await Promise.all(
+    builds.map(async (info) =>
+      build(
+        await createRigViteConfig({
+          mode: info.mode,
+          root: packageRoot,
+          entry: info.entry,
+        }),
+      ),
+    ),
+  );
+
+  await buildExports(packageRoot);
+}
+
+async function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
+    const thisFile = fileURLToPath(import.meta.url);
+    const [argRealPath, fileRealPath] = await Promise.all([
+      realpath(resolvedArg),
+      realpath(thisFile),
+    ]);
+    return argRealPath === fileRealPath;
+  } catch {
+    return false;
+  }
+}
+if (await isMain()) {
+  await runFullBuild();
 }

@@ -1,3 +1,7 @@
+import { getQuarkInternal } from "./quark-internal";
+import type { Rule } from "./rule";
+import type { ExpressionResult, QuarkOptions } from "./types";
+import { QuarkLogger } from "./utils";
 import { hashObject } from "@excom-dev/hash-object";
 import {
   getChildren,
@@ -5,10 +9,6 @@ import {
   isPrimitive,
   resolveTemplateContent,
 } from "@excom-dev/uikit-utils";
-import { getQuarkInternal } from "./quark-internal";
-import type { Rule } from "./rule";
-import type { ExpressionResult, QuarkOptions } from "./types";
-import { QuarkLogger } from "./utils";
 
 const pathval = (obj: any, path: string) => {
   return path.split(".").reduce((acc, key) => acc?.[key], obj);
@@ -65,7 +65,9 @@ export const resolveVariable = ({
   variable: string | string[];
   options: QuarkOptions;
 }) => {
-  const hostInternal = getQuarkInternal(options.rule?.quarkInstance.host.deref());
+  const hostInternal = getQuarkInternal(
+    options.rule?.quarkInstance.host.deref()
+  );
   const { dfault, ...others } = hostInternal.getModules(
     options.rule?.quarkInstance.hash
   );
@@ -101,8 +103,8 @@ export const resolveVariable = ({
     data:
       () =>
       (selector: string): unknown | undefined | null =>
-        // @ts-ignore
-        element.closest(selector)?.data,
+        // in [""] notation to make TS happy
+        element.closest(selector)?.["data"],
     attr:
       () =>
       (attrName: string): string | null =>
@@ -110,7 +112,7 @@ export const resolveVariable = ({
     ternary:
       () =>
       (condition: boolean, trueValue: any, falseValue?: any): any =>
-        condition ? trueValue : falseValue ?? null,
+        condition ? trueValue : (falseValue ?? null),
     // debugging
     log:
       () =>

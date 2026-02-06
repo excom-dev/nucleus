@@ -1,25 +1,24 @@
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
-import { AnyFunction, PickGlobalElement } from "./shared.types";
+import type { NucleusInternal as TNucleusInternal } from "../nucleus-internal";
 import { Effector } from "./effect.types";
+import { AnyFunction, PickGlobalElement } from "./shared.types";
 
 export interface NativeNElement extends HTMLElement {
   // mocking _n_ for non-nucleus elements
   _n_: {
     element: NativeNElement;
-    ctr?: typeof NucleusInternalType;
-    debug?: NucleusInternalType["debug"];
-    eventListeners: NucleusInternalType["eventListeners"];
-    disconnectedEventListeners: NucleusInternalType["disconnectedEventListeners"];
-    broadcastListeners: NucleusInternalType["broadcastListeners"];
-    disconnectedBroadcastListeners: NucleusInternalType["disconnectedBroadcastListeners"];
+    ctr?: typeof TNucleusInternal;
+    debug?: TNucleusInternal["debug"];
+    eventListeners: TNucleusInternal["eventListeners"];
+    disconnectedEventListeners: TNucleusInternal["disconnectedEventListeners"];
+    broadcastListeners: TNucleusInternal["broadcastListeners"];
+    disconnectedBroadcastListeners: TNucleusInternal["disconnectedBroadcastListeners"];
   };
 }
 
-export type NEvent<
-  CT = unknown,
-  T = unknown,
-  E extends Event = CustomEvent
-> = Omit<E, "currentTarget" | "target"> & {
+export type NEvent<CT, T, E extends Event = CustomEvent> = Omit<
+  E,
+  "currentTarget" | "target"
+> & {
   currentTarget: CT;
   target: T;
 };
@@ -31,7 +30,7 @@ export interface SuperAddEventListenerOptions extends AddEventListenerOptions {
 export type EventListenerArgs<Fn = EventListener> = [
   string,
   Fn,
-  SuperAddEventListenerOptions?
+  SuperAddEventListenerOptions?,
 ];
 
 export type NCustomEventInit = CustomEventInit & {
@@ -50,9 +49,7 @@ export type PickGlobalEvent<EventName> = EventName extends keyof GlobalEventMap
 
 export interface TCommonElementListeners {
   addListener<EventName extends keyof GlobalEventMap | string>(
-    // TODO use NEvent instead of EventListener args
     name: EventName,
-    // TODO type as EventListener | Effector
     listener: (event: PickGlobalEvent<EventName>) => any,
     opts?: SuperAddEventListenerOptions
   ): void;
@@ -72,16 +69,15 @@ export interface TCommonElementListeners {
   addListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
-      SuperAddEventListenerOptions?
+      SuperAddEventListenerOptions?,
     ][]
   ): void;
   addBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
       (event: PickGlobalEvent<EventName>) => any,
-      AddEventListenerOptions?
+      AddEventListenerOptions?,
     ][]
   ): void;
   removeListeners(
@@ -93,10 +89,9 @@ export interface TCommonElementListeners {
   toggleListeners<EventName extends keyof GlobalEventMap | string>(
     ...args: [
       EventName,
-      // TODO type as EventListener | Effector
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
-      SuperAddEventListenerOptions?
+      SuperAddEventListenerOptions?,
     ][]
   ): void;
   toggleBroadcastListeners<EventName extends keyof GlobalEventMap | string>(
@@ -104,7 +99,7 @@ export interface TCommonElementListeners {
       EventName,
       (event: PickGlobalEvent<EventName>) => any,
       boolean,
-      AddEventListenerOptions?
+      AddEventListenerOptions?,
     ][]
   ): void;
 }
@@ -127,16 +122,16 @@ export type PickRenderRootTag<Conf extends OptsConfig> =
 
 export type MapPropType<
   T extends abstract new (...args: any) => any,
-  DefaultValue extends (...args: any) => any = () => null
+  DefaultValue extends (...args: any) => any = () => null,
 > = T extends typeof String
   ? string | ReturnType<DefaultValue>
   : T extends typeof Number
-  ? number | ReturnType<DefaultValue>
-  : T extends typeof Boolean
-  ? boolean
-  : T extends typeof DOMTokenList
-  ? string[] | ReturnType<DefaultValue>
-  : InstanceType<T> | ReturnType<DefaultValue>;
+    ? number | ReturnType<DefaultValue>
+    : T extends typeof Boolean
+      ? boolean
+      : T extends typeof DOMTokenList
+        ? string[] | ReturnType<DefaultValue>
+        : InstanceType<T> | ReturnType<DefaultValue>;
 
 export type PropTypeKey =
   | typeof String
@@ -172,6 +167,8 @@ export interface OptsPropConfig {
 export type PropConfig = Required<OptsPropConfig>;
 
 export type DefaultProps = {
+  isMounted: boolean;
+  isMoving: boolean;
   isAdopted: boolean;
   wasMounted: boolean;
 };
@@ -248,7 +245,7 @@ export type ConfigRenderRoot = {
   defaultSlots?: boolean;
 };
 
-interface EventsConfig {
+export interface EventsConfig {
   [eventType: string]: {
     prefixWithTag?: boolean;
   };

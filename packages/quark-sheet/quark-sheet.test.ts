@@ -1,7 +1,33 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach, afterAll } from "vitest";
-import "./define";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
+import "./index";
+import {
+  afterAll,
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
+
+const vi = (globalThis as any).vi;
+
+vi.mock("@excom-dev/uikit-utils", async () => {
+  const actual = (await vi.importActual(
+    "@excom-dev/uikit-utils"
+  )) as typeof import("@excom-dev/uikit-utils");
+  return {
+    ...actual,
+    resolveModuleReference: vi.fn(async (ref: string) => {
+      if (ref === "/my-module") {
+        return { default: vi.fn(), fooExport: vi.fn() };
+      }
+      if (ref === "/my-module-bad") {
+        throw new Error("bad module");
+      }
+      return actual.resolveModuleReference(ref);
+    }),
+  };
+});
 
 describe("quark-sheet", () => {
   afterEach(() => {
@@ -56,10 +82,6 @@ describe("quark-sheet", () => {
     vi.stubGlobal("location", {
       origin: "/",
     });
-    vi.mock("/my-module", () => ({
-      default: vi.fn(),
-      fooExport: vi.fn(),
-    }));
     const qi2 = quarkSheet.quarkInstance!;
     vi.spyOn(qi2, "unregister");
     expect(qi).not.toBe(qi2);
@@ -75,11 +97,13 @@ describe("quark-sheet", () => {
     expect(qi2.unregister).toHaveBeenCalled();
 
     // should fail if bad url
+    UIKitLogger.suppress();
     quarkSheet.defaultModule = "/my-module-bad";
     expect(quarkSheet.isLoading).toBe(true);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(false);
     await waitForEvent(quarkSheet, "quark-sheet-error");
+    UIKitLogger.unsuppress();
     expect(quarkSheet.isLoading).toBe(false);
     expect(quarkSheet.isSuccess).toBe(false);
     expect(quarkSheet.isError).toBe(true);

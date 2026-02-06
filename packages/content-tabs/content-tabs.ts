@@ -1,9 +1,9 @@
-import { Nucleus } from "@excom-dev/nucleus";
-import type { ContentTabHeader } from "./content-tab-header";
 import type { ContentTabBody } from "./content-tab-body";
+import type { ContentTabHeader } from "./content-tab-header";
+import { Nucleus } from "@excom-dev/nucleus";
 
-type HeaderInstance = typeof ContentTabHeader.Element;
-type BodyInstance = typeof ContentTabBody.Element;
+type TContentTabHeader = typeof ContentTabHeader.CustomElement;
+type TContentTabBody = typeof ContentTabBody.CustomElement;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
@@ -13,12 +13,12 @@ export const ContentTabs = Nucleus({
   },
 }).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
   e.stopPropagation();
-  const headerToActivate = (e.target! as HTMLElement).closest(
+  const headerToActivate = e.target?.closest(
     "content-tab-header"
-  ) as HeaderInstance;
+  ) as unknown as TContentTabHeader;
   if (headerToActivate.parentElement) {
     const allChildren = [...headerToActivate.parentElement.children] as Array<
-      HeaderInstance | BodyInstance
+      TContentTabHeader | TContentTabBody
     >;
     const allHeaders = allChildren.filter(
       (child) => child.tagName === "CONTENT-TAB-HEADER"

@@ -1,14 +1,14 @@
+import { ListenableElement } from "@excom-dev/listenable-element";
+import { Nucleus } from "@excom-dev/nucleus";
 import {
-  attributesToObject,
-  selectOne,
-  dashToCamel,
   attributesToEntries,
+  attributesToObject,
   Converter,
+  dashToCamel,
+  selectOne,
   setAttr,
 } from "@excom-dev/uikit-utils";
-import { ListenableElement } from "@excom-dev/listenable-element";
 import { formToJson } from "@excom-dev/uikit-utils";
-import { Nucleus } from "@excom-dev/nucleus";
 
 const attrFormatters = {
   event: (attr: Attr): [string, string] => [

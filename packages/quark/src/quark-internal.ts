@@ -1,26 +1,28 @@
+import type { UtilFn } from "./types";
+import { deref, QuarkLogger } from "./utils";
 import { hashObject } from "@excom-dev/hash-object";
 import { isNullish } from "@excom-dev/uikit-utils";
-import type { UtilFn } from "./types";
 
 export interface TQuarkElement extends HTMLElement {
-  _q_: typeof QuarkInternal;
+  _q_: QuarkInternal;
 }
 
-export const getQuarkInternal = (
-  element?: HTMLElement
-): InstanceType<typeof QuarkInternal> => {
+export const getQuarkInternal = (_el): InstanceType<typeof QuarkInternal> => {
+  let element = deref(_el);
   if (element) {
-    // @ts-ignore
     if (!element._q_) {
       new QuarkInternal(element);
     }
-    // @ts-ignore
     return element._q_;
   }
+  // lie to everything else...
+  return QuarkLogger.error(
+    "Quark: Element not found"
+  ) as unknown as InstanceType<typeof QuarkInternal>;
 };
 
 export class QuarkInternal {
-  element: HTMLElement;
+  element: WeakRef<HTMLElement>;
   loop: {
     item?: any;
     index?: any;
@@ -30,7 +32,7 @@ export class QuarkInternal {
   instances: {
     [hash: string]: {
       modules: Record<string, any>;
-      vars: Record<string, [string, any]>;
+      vars: Record<string, [string, any] | null>;
       attributes: Record<string, boolean>;
       rules: {
         [id: number]: {
@@ -39,10 +41,12 @@ export class QuarkInternal {
       };
     };
   } = {};
-  constructor(element: HTMLElement) {
-    this.element = new WeakRef(element);
-    // @ts-ignore
-    element._q_ = this;
+  constructor(_element: HTMLElement) {
+    const element = _element as unknown as TQuarkElement;
+    if (!element._q_) {
+      this.element = new WeakRef(element);
+      element._q_ = this;
+    }
   }
   getLoopItem() {
     return this.loop.item;
@@ -138,7 +142,8 @@ export class QuarkInternal {
     ruleId: number,
     type: "variable" | "listener" | "attribute",
     key: string,
-    value?: string
+    // unused
+    _value?: string
   ) {
     const instance = this.getInstance(quarkHash);
     if (type === "variable") {
@@ -168,23 +173,23 @@ export class QuarkInternal {
       ...modules,
     };
   }
-  getAllAttrs(
-    quarkHash: string
-  ): Record<string, boolean> {
+  getAllAttrs(quarkHash: string): Record<string, boolean> {
     const instance = this.getInstance(quarkHash);
-    return instance.attributes
+    return instance.attributes;
   }
   setAttr(
     quarkHash: string,
     name: string,
     value: string | null | undefined | unknown | boolean
   ) {
+    const elementRef = this.element.deref();
+    if (!elementRef) return;
     const instance = this.getInstance(quarkHash);
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
     const shouldRemove = isNullish(_val);
-    const oldVal = this.element.deref().getAttribute(name);
+    const oldVal = elementRef.getAttribute(name);
     if (_val !== oldVal) {
-      this.element.deref()[shouldRemove ? "removeAttribute" : "setAttribute"](
+      elementRef[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
         _val as string
       );
@@ -234,16 +239,20 @@ export class QuarkInternal {
   }
 
   removeListeners(quarkHash, ruleId, eventType, fnList: EventListener[]) {
+    const elementRef = this.element.deref();
+    if (!elementRef) return;
     const listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     fnList.forEach((fn) => {
       if (fn) {
-        this.element.deref().removeEventListener(eventType, fn);
+        elementRef.removeEventListener(eventType, fn);
         listenerArray[listenerArray.indexOf(fn)] = undefined;
       }
     });
   }
 
   setOrderedListeners(quarkHash, ruleId, eventType, fnList) {
+    const elementRef = this.element.deref();
+    if (!elementRef) return;
     let listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     if (fnList.length !== listenerArray.length) {
       // remove all listeners
@@ -254,7 +263,7 @@ export class QuarkInternal {
     if (listenerArray.length === 0) {
       fnList.forEach((fn) => {
         if (fn) {
-          this.element.deref().addEventListener(eventType, fn);
+          elementRef.addEventListener(eventType, fn);
         }
         listenerArray.push(fn);
       });
@@ -266,16 +275,16 @@ export class QuarkInternal {
           if (!isSameListener) {
             // if the function is different, remove the old listener and add the new one
             if (existingListener) {
-              this.element.deref().removeEventListener(eventType, existingListener);
+              elementRef.removeEventListener(eventType, existingListener);
             }
             if (fn) {
-              this.element.deref().addEventListener(eventType, fn);
+              elementRef.addEventListener(eventType, fn);
             }
             listenerArray[index] = fn;
           }
         } else {
           // if the function is undefined, remove the listener
-          this.element.deref().removeEventListener(eventType, listenerArray[index]);
+          elementRef.removeEventListener(eventType, listenerArray[index]);
           listenerArray[index] = undefined;
         }
       });

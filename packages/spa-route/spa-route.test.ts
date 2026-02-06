@@ -1,8 +1,13 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, vi, afterEach } from "vitest";
+import "./index";
 import { urlMatchesHref } from "./src/utils";
-import { waitForEvent } from "@excom-dev/uikit-utils/test-utils";
-import "./define";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 const happyDomScopeHack = (element: Element | Document) => {
   const _oldQS = element.querySelector;
@@ -16,7 +21,7 @@ const happyDomScopeHack = (element: Element | Document) => {
 };
 
 if (!document.startViewTransition) {
-  // @ts-ignore
+  // @ts-ignore shim
   document.startViewTransition = ({ update }) => {
     update();
     return {
@@ -171,10 +176,10 @@ describe("spa-route / spa-a", () => {
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
 
-
     // Simulate user back
     history.back();
     // this two lines needed to properly simulate back navigation within router due to lack of support in happy-dom
+    // @ts-expect-error
     history.state.id = spaManager.router?.states.slice(-2)[0].id;
     window.dispatchEvent(new Event("popstate"));
 
@@ -195,6 +200,7 @@ describe("spa-route / spa-a", () => {
     // Simulate user forward
     history.forward();
     // this two lines needed to properly simulate forward navigation within router due to lack of support in happy-dom
+    // @ts-expect-error
     history.state.id = spaManager.router?.states.slice(-1)[0].id;
     window.dispatchEvent(new Event("popstate"));
 

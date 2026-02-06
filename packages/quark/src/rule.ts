@@ -1,5 +1,4 @@
 export type * from "./types";
-import { tc } from "@excom-dev/uikit-utils";
 import {
   buildSelectorLine,
   parseCssSelector,
@@ -7,9 +6,10 @@ import {
   squeezeExceptStrings,
 } from "./lexer";
 import { Attribute, Listener, Variable } from "./properties";
-import type {Quark} from "./quark";
+import type { Quark } from "./quark";
 import type { LexedBlocks, MutationMap, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
+import { tc } from "@excom-dev/uikit-utils";
 
 let quarkRuleIdCounter = 0;
 

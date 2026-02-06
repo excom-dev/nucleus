@@ -44,9 +44,9 @@ export class Queue {
       forgetOldValue: opts?.forgetOldValue ?? false,
     };
     // need to wipe these to prevent memory leaks
-    // @ts-ignore
+    // @ts-expect-error - these are set in the subsequent call to _changeState
     this.state = undefined;
-    // @ts-ignore
+    // @ts-expect-error - these are set in the subsequent call to _changeState
     this.previousState = undefined;
     return this._changeState({ status: "pending", value: opts?.initialValue });
   }

@@ -1,6 +1,6 @@
-import type { Variable, Attribute, Listener } from "./properties";
-import type { Rule } from "./rule";
+import type { Attribute, Listener, Variable } from "./properties";
 import type { TQuarkElement } from "./quark-element";
+import type { Rule } from "./rule";
 export type UtilFn = (e: any) => any;
 
 export type Block = Record<string, string | null>;
@@ -28,7 +28,11 @@ export interface QuarkOptions {
   isAsyncRun?: boolean;
 }
 
-export type QuarkListenerConfig = [Node, string, (e: CustomEvent) => void][];
+export type QuarkListenerConfig = [
+  Node | WeakRef<Node>,
+  string,
+  (e: CustomEvent) => void,
+][];
 
 export interface QuarkArgs {
   host: HTMLElement;

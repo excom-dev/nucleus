@@ -1,12 +1,13 @@
 import postcssPresetEnv from "postcss-preset-env";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { access, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import atImport from "postcss-import";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
 // import { analyzer } from 'vite-bundle-analyzer'
-
 
 /**
  * @param {{
@@ -18,12 +19,12 @@ import dts from "vite-plugin-dts";
  * }} options
  * @returns {import("vite").UserConfig}
  */
-export function createRigViteConfig({ mode, root, entry }) {
+export async function createRigViteConfig({ mode, root, entry }) {
   const rigRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const pkgPath = resolve(root, "package.json");
   const externalDependencies = [];
-  if (existsSync(pkgPath)) {
-    const pkg = JSON.parse(readFileSync(pkgPath, "utf-8"));
+  if (await fileExists(pkgPath)) {
+    const pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
     externalDependencies.push(
       ...Object.keys(pkg.dependencies || {}),
       ...Object.keys(pkg.peerDependencies || {}),
@@ -32,7 +33,7 @@ export function createRigViteConfig({ mode, root, entry }) {
   return {
     root,
     configFile: false,
-    ...getConfig(mode, entry, externalDependencies, rigRoot, root),
+    ...(await getConfig(mode, entry, externalDependencies, rigRoot, root)),
   };
 }
 
@@ -41,9 +42,21 @@ const baseBuildConfig = {
   outDir: "./dist",
 };
 
+const nodeResolve = createRequire(import.meta.url);
+
 const cssConfig = {
   postcss: {
     plugins: [
+      atImport({
+        resolve(id, basedir) {
+          if (id.startsWith(".") || id.startsWith("/")) return undefined;
+          try {
+            return nodeResolve.resolve(id, { paths: [basedir] });
+          } catch {
+            return undefined;
+          }
+        },
+      }),
       postcssMixins,
       postcssPresetEnv({
         stage: 3,
@@ -56,7 +69,13 @@ const cssConfig = {
   },
 };
 
-function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
+async function getConfig(
+  mode,
+  entry,
+  externalDependencies,
+  rigRoot,
+  packageRoot,
+) {
   const configs = {
     dev: () => ({
       css: cssConfig,
@@ -70,52 +89,79 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
         },
       },
     }),
-    test: () => ({
-      test: {
-        environment: "happy-dom",
-        setupFiles: ["./setup.ts"],
-        coverage: {
-          provider: "v8",
-          reporter: ["text", "json", "json-summary", "html"],
-          reportsDirectory: "./coverage",
+    test: async () => {
+      // Try to find setup.ts in common locations
+      const possibleSetupPaths = [
+        resolve(packageRoot, "./test/setup.ts"),
+      ];
+      const setupFile = await findExistingPath(possibleSetupPaths);
+      
+      // Always include the default setup file from heft-rig
+      const defaultSetupFile = resolve(packageRoot, "./node_modules/@excom-dev/heft-rig/profiles/default/config/setup.ts");
+      const setupFiles = [defaultSetupFile];
+      if (setupFile && setupFile !== defaultSetupFile) {
+        setupFiles.push(setupFile);
+      }
+
+      const isIndividualPackage = packageRoot.includes("packages");
+
+      const testAliases = await buildWorkspaceAliases(packageRoot);
+      testAliases.push({
+        find: "@vitest/coverage-v8",
+        replacement: resolve(rigRoot, "node_modules/@vitest/coverage-v8"),
+      });
+      return {
+        resolve: {
+          preserveSymlinks: true,
+          alias: testAliases,
         },
-      },
-    }),
-    "build-js": () => ({
-      plugins: [
-        dts({
-          root: packageRoot,
-          entryRoot: packageRoot,
-          include: ["**/*.ts"],
-          exclude: [
-            "**/*.test.ts",
-            "**/*.spec.ts",
-            "**/test/**",
-            "**/tests/**",
-            "dist/**",
-            "node_modules/**",
-          ],
-          outDir: "dist",
-          rollupTypes: false,
-          insertTypesEntry: false,
-          tsconfigPath: resolve(
-            rigRoot,
-            "profiles/default/config/tsconfig.json"
-          ),
-          compilerOptions: {
-            noEmit: false,
-            declaration: true,
-            emitDeclarationOnly: true,
+        test: {
+          projects: isIndividualPackage ? undefined : ['packages/*'],
+          include: ["**/*.test.ts"],
+          globals: true,
+          passWithNoTests: true,
+          environment: "happy-dom",
+          setupFiles: setupFiles,
+          coverage: {
+            provider: "v8",
+            reporter: ["text", "json", "json-summary", "html"],
+            reportsDirectory: "./coverage",
           },
-          beforeWriteFile(filePath, content) {
-            if (!filePath.endsWith(".d.ts")) {
-              return null;
-            }
-            const adjusted = content.replace(/(['"])\.\/src\//g, "$1../src/");
-            return adjusted === content ? null : { filePath, content: adjusted };
-          },
-        }),
-      ],
+        },
+      };
+    },
+    "build-js": async () => ({
+      plugins: (await shouldGenerateDeclarations(entry.path, packageRoot))
+        ? [
+            dts({
+              root: packageRoot,
+              entryRoot: packageRoot,
+              rollupTypes: false,
+              insertTypesEntry: false,
+              tsconfigPath: resolve(packageRoot, "./tsconfig.json"),
+              beforeWriteFile(filePath, content) {
+                if (!filePath.endsWith(".d.ts")) {
+                  return null;
+                }
+                // Rewrite import paths: ./src/* -> ../src/* for files in dist/
+                // This handles the case where source files import from ./src/
+                // but generated .d.ts files in dist/ need ../src/
+                // Matches:
+                //   - import ... from "./src/..."
+                //   - import ... from './src/...'
+                //   - export * from "./src/..."
+                //   - export ... from "./src/..."
+                const adjusted = content.replace(
+                  /((?:import|export)(?:\s+.*?)?\s+from\s+['"])(\.\/src\/)/g,
+                  "$1../src/",
+                );
+                return adjusted === content
+                  ? null
+                  : { filePath, content: adjusted };
+              },
+            }),
+          ]
+        : [],
       build: {
         ...baseBuildConfig,
         minify: false,
@@ -226,8 +272,17 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
         },
       },
     }),
+    preview: () => ({
+      build: {
+        outDir: "./dist",
+      },
+      preview: {
+        port: 4173,
+        host: true,
+      },
+    }),
   };
-  return configs[mode]();
+  return configs[mode] ? await configs[mode]() : undefined;
 }
 
 function minifyEs() {
@@ -238,11 +293,126 @@ function minifyEs() {
       for (const file of Object.keys(bundle)) {
         if (file.endsWith(".min.js")) {
           const filePath = `${options.dir}/${file}`;
-          const code = readFileSync(filePath, "utf-8");
+          const code = await readFile(filePath, "utf-8");
           const result = await transform(code, { minify: true });
-          writeFileSync(filePath, result.code, "utf-8");
+          await writeFile(filePath, result.code, "utf-8");
         }
       }
     },
   };
+}
+
+/**
+ * Reads and resolves tsconfig.json, checking if declaration is enabled
+ * Respects the extends property and local overrides
+ */
+async function shouldGenerateDeclarations(entryFile, packageRoot) {
+  // In the future, this will need to handle more than just index.ts.
+  // The orchestrator process will likely need to run a separate dts generation process.
+  if (!entryFile.endsWith("index.ts")) return false;
+  const tsconfigPath = resolve(packageRoot, "./tsconfig.json");
+  if (!(await fileExists(tsconfigPath))) {
+    return true; // Default to generating declarations if no tsconfig
+  }
+
+  const tsconfigContent = await readFile(tsconfigPath, "utf-8");
+  const tsconfig = JSON.parse(tsconfigContent);
+
+  // Check if declaration is explicitly set to false in local config
+  // This takes precedence over any extended config
+  if (tsconfig.compilerOptions?.declaration === false) {
+    return false;
+  }
+
+  // If declaration is explicitly true, generate declarations
+  if (tsconfig.compilerOptions?.declaration === true) {
+    return true;
+  }
+
+  // If extends is present and declaration is not set locally, check extended config
+  if (tsconfig.extends && tsconfig.compilerOptions?.declaration === undefined) {
+    const nodeRequire = createRequire(import.meta.url);
+    try {
+      const extendedPath = nodeRequire.resolve(tsconfig.extends, {
+        paths: [packageRoot],
+      });
+      const extendedContent = await readFile(extendedPath, "utf-8");
+      const extendedConfig = JSON.parse(extendedContent);
+      // Respect the extended config's declaration setting
+      return extendedConfig.compilerOptions?.declaration !== false;
+    } catch (e) {
+      // If we can't resolve the extended config, default to generating declarations
+      return true;
+    }
+  }
+
+  return true; // Default to generating declarations
+}
+
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+async function findRushRoot(startDir) {
+  let current = startDir;
+  while (true) {
+    if (await fileExists(resolve(current, "rush.json"))) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      return null;
+    }
+    current = parent;
+  }
+}
+
+async function buildWorkspaceAliases(packageRoot) {
+  // `buildWorkspaceAliases` aliases dependencies to their source files, not the dist files
+  // used only for `test` mode
+  const rushRoot = await findRushRoot(packageRoot);
+  if (!rushRoot) {
+    return [];
+  }
+  const rushPath = resolve(rushRoot, "rush.json");
+  const rushConfig = JSON.parse(await readFile(rushPath, "utf-8"));
+  const aliases = [];
+  for (const project of rushConfig.projects || []) {
+    const { packageName, projectFolder } = project || {};
+    if (typeof packageName !== "string" || typeof projectFolder !== "string") {
+      continue;
+    }
+    const projectRoot = resolve(rushRoot, projectFolder);
+    const indexPath = resolve(projectRoot, "index.ts");
+    if (await fileExists(indexPath)) {
+      aliases.push({
+        find: new RegExp(`^${escapeRegExp(packageName)}$`),
+        replacement: indexPath,
+      });
+    }
+    aliases.push({
+      find: new RegExp(`^${escapeRegExp(packageName)}\\/(.+)$`),
+      replacement: `${projectRoot}/$1`,
+    });
+  }
+  return aliases;
+}
+
+async function fileExists(filePath) {
+  try {
+    await access(filePath);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function findExistingPath(paths) {
+  for (const candidate of paths) {
+    if (await fileExists(candidate)) {
+      return candidate;
+    }
+  }
+  return undefined;
 }

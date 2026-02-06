@@ -1,8 +1,11 @@
-import { Nucleus } from "@excom-dev/nucleus";
 import type { DataTh } from "./data-th";
-import { replaceNonTemplateChildren, getChildren } from "@excom-dev/uikit-utils";
+import { Nucleus } from "@excom-dev/nucleus";
+import {
+  getChildren,
+  replaceNonTemplateChildren,
+} from "@excom-dev/uikit-utils";
 
-type TDataThElement = typeof DataTh.Element;
+type TDataThElement = typeof DataTh.CustomElement;
 
 const determineSortNumber = (input: number) =>
   input === 0 ? 0 : input > 0 ? 1 : -1;
@@ -38,11 +41,10 @@ export const DataTable = Nucleus({
     dataTbody: HTMLElement,
   },
 })
-  // TODO get rid of this if .onContentReady or .onContentChanged is implemented
   .onConnected((element) => {
     const activeDataTh = element.querySelector(
       "data-th[sort-by]"
-    ) as TDataThElement;
+    ) as unknown as TDataThElement;
     const dataTbody = element.querySelector("data-tbody") as HTMLElement;
 
     return {

@@ -1,4 +1,4 @@
-import { Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
 export type BrowserInfo = {
   browserName: string | null;
@@ -35,7 +35,7 @@ export const DetectBrowser = Nucleus({
     languageId: String,
     cookiesEnabled: Boolean,
     doNotTrack: String,
-    data: Object,
+    data: Object as unknown as ConstructorType<BrowserInfo>,
   },
 })
   .defineMethods({
@@ -116,7 +116,7 @@ export const DetectBrowser = Nucleus({
           languageIds: nav.languages || null,
           hardwareConcurrency: nav.hardwareConcurrency || null,
           deviceMemory: nav.deviceMemory ?? null,
-        } as BrowserInfo,
+        },
       };
     },
   })

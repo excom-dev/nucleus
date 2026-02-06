@@ -1,5 +1,5 @@
-import { uikitRouter, UIKitRoute } from "@excom-dev/uikit-router";
 import { Nucleus } from "@excom-dev/nucleus";
+import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
 
 export const RoutableElement = Nucleus({
   tag: "noop-tag",
@@ -59,4 +59,3 @@ export const RoutableElement = Nucleus({
       uikitRouter.on(routeInstance);
     }
   });
-

@@ -1,19 +1,25 @@
-import { UIKitLogger } from "@excom-dev/uikit-logger";
-import type { NucleusElement as NucleusElementType } from "./nucleus-element";
-import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
+import type { NucleusElement as TNucleusElement } from "./nucleus-element";
+import type { NucleusInternal as TNucleusInternal } from "./nucleus-internal";
 import type {
-  RuntimeConfig,
   EmitArgs,
   NativeNElement,
+  RuntimeConfig,
   SuperAddEventListenerOptions,
 } from "./types";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
 
 const findExistingListenerIndex = (listenerArray, type, fn) => {
   return listenerArray.findIndex(([t, f]) => t === type && f === fn);
 };
 
+export const deref = <T extends HTMLElement | Node | EventTarget>(
+  el: T | WeakRef<T>
+): T | undefined => {
+  return el instanceof WeakRef ? el.deref() : el;
+};
+
 export const getNamespace = (
-  _element: NativeNElement | HTMLElement | NucleusElementType
+  _element: NativeNElement | HTMLElement | TNucleusElement
 ): NativeNElement["_n_"] => {
   const element = _element as NativeNElement;
   if (!element._n_) {
@@ -36,7 +42,7 @@ export const getNamespace = (
 
 export const buildEventType = (
   type: string,
-  ctr: typeof NucleusInternalType | undefined,
+  ctr: typeof TNucleusInternal | undefined,
   opts: OptsWithInternal = { _broadcast: false }
 ): string => {
   const config = ctr?.runtimeConfig as RuntimeConfig;
@@ -59,7 +65,7 @@ const CommonElement = {
     const { element, ctr } = getNamespace(this);
     const type = buildEventType(_type, ctr, _opts);
 
-    // @ts-ignore - TODO clean up this inconsistent _parent args approach
+    // TODO clean up this inconsistent _parent args approach
     const { _broadcast, target, ...opts } = _opts;
     const listenerArray = _broadcast
       ? element._n_.broadcastListeners
@@ -72,7 +78,7 @@ const CommonElement = {
       listenerArray.push([
         type,
         fn,
-        // @ts-ignore add typing here
+        // @ts-ignore fix weakref typing here
         {
           ...opts,
           ...(target ? { target: new WeakRef(target) } : {}),
@@ -189,7 +195,7 @@ const CommonElement = {
     if (!opts?._broadcast) {
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
+          params?.[2]?.target ? !!deref(params[2].target) : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -197,9 +203,7 @@ const CommonElement = {
             params[1],
             {
               ...params[2],
-              ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
-                : {}),
+              ...(params[2]?.target ? { target: deref(params[2].target) } : {}),
             },
           ])
         );
@@ -220,7 +224,7 @@ const CommonElement = {
       element._n_.disconnectedEventListeners = element._n_.eventListeners || [];
       element._n_.eventListeners
         ?.filter((params) =>
-          params?.[2]?.target ? !!(params[2].target as WeakRef<any>).deref() : true
+          params?.[2]?.target ? !!deref(params[2].target) : true
         )
         ?.forEach((params) =>
           CommonElement.removeListener.apply(element, [
@@ -228,9 +232,7 @@ const CommonElement = {
             params[1],
             {
               ...params[2],
-              ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
-                : {}),
+              ...(params[2]?.target ? { target: deref(params[2].target) } : {}),
             },
           ])
         );
@@ -260,9 +262,7 @@ const CommonElement = {
         ?.filter(
           (params) =>
             !params?.[2]?.once &&
-            (params?.[2]?.target
-              ? !!(params[2].target as WeakRef<any>).deref()
-              : true)
+            (params?.[2]?.target ? !!deref(params[2].target) : true)
         )
         ?.forEach((params) =>
           CommonElement.addListener.apply(element, [
@@ -270,9 +270,7 @@ const CommonElement = {
             params[1],
             {
               ...params[2],
-              ...(params[2]?.target
-                ? { target: (params[2].target as WeakRef<any>).deref() }
-                : {}),
+              ...(params[2]?.target ? { target: deref(params[2].target) } : {}),
             },
           ])
         );

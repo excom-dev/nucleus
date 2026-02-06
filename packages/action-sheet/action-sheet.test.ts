@@ -1,7 +1,11 @@
-// @vitest-environment happy-dom
-import { describe, it, expect, afterEach } from "vitest";
-import "./define";
-import { wait } from "@excom-dev/uikit-utils";
+import "./index";
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+} from "@excom-dev/heft-rig/node_modules/vitest";
+import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 describe("action-sheet", () => {
   afterEach(() => {
@@ -36,8 +40,12 @@ describe("action-sheet", () => {
       <action-sheet singleton-name="foo"></action-sheet>
       <action-sheet singleton-name="foo"></action-sheet>
     `;
-    const actionSheet1 = document.querySelector("action-sheet:first-of-type") as HTMLActionSheetElement;
-    const actionSheet2 = document.querySelector("action-sheet:last-of-type") as HTMLActionSheetElement;
+    const actionSheet1 = document.querySelector(
+      "action-sheet:first-of-type"
+    ) as HTMLActionSheetElement;
+    const actionSheet2 = document.querySelector(
+      "action-sheet:last-of-type"
+    ) as HTMLActionSheetElement;
     expect(actionSheet1.isOpen).toBeNull();
     expect(actionSheet2.isOpen).toBeNull();
     actionSheet1.dispatchEvent(new CustomEvent("action-sheet-open"));
