@@ -21,6 +21,10 @@
       "projectFolder": "packages/quark"
     },
     {
+      "packageName": "@excom-dev/hash-object",
+      "projectFolder": "packages/hash-object"
+    },
+    {
       "packageName": "@excom-dev/uikit-utils",
       "projectFolder": "packages/uikit-utils"
     },
@@ -67,6 +71,106 @@
     {
       "packageName": "@excom-dev/routable-element",
       "projectFolder": "packages/routable-element"
+    },
+    {
+      "packageName": "@excom-dev/action-sheet",
+      "projectFolder": "packages/action-sheet"
+    },
+    {
+      "packageName": "@excom-dev/content-carousel",
+      "projectFolder": "packages/content-carousel"
+    },
+    {
+      "packageName": "@excom-dev/content-drawer",
+      "projectFolder": "packages/content-drawer"
+    },
+    {
+      "packageName": "@excom-dev/content-tabs",
+      "projectFolder": "packages/content-tabs"
+    },
+    {
+      "packageName": "@excom-dev/data-table",
+      "projectFolder": "packages/data-table"
+    },
+    {
+      "packageName": "@excom-dev/detect-browser",
+      "projectFolder": "packages/detect-browser"
+    },
+    {
+      "packageName": "@excom-dev/detect-features",
+      "projectFolder": "packages/detect-features"
+    },
+    {
+      "packageName": "@excom-dev/dialog-anchor",
+      "projectFolder": "packages/dialog-anchor"
+    },
+    {
+      "packageName": "@excom-dev/event-trigger",
+      "projectFolder": "packages/event-trigger"
+    },
+    {
+      "packageName": "@excom-dev/include-content",
+      "projectFolder": "packages/include-content"
+    },
+    {
+      "packageName": "@excom-dev/mapbox-view",
+      "projectFolder": "packages/mapbox-view"
+    },
+    {
+      "packageName": "@excom-dev/network-status",
+      "projectFolder": "packages/network-status"
+    },
+    {
+      "packageName": "@excom-dev/pop-over",
+      "projectFolder": "packages/pop-over"
+    },
+    {
+      "packageName": "@excom-dev/present-element",
+      "projectFolder": "packages/present-element"
+    },
+    {
+      "packageName": "@excom-dev/provider-fetch",
+      "projectFolder": "packages/provider-fetch"
+    },
+    {
+      "packageName": "@excom-dev/provider-geolocation",
+      "projectFolder": "packages/provider-geolocation"
+    },
+    {
+      "packageName": "@excom-dev/provider-localstorage",
+      "projectFolder": "packages/provider-localstorage"
+    },
+    {
+      "packageName": "@excom-dev/quark-sheet",
+      "projectFolder": "packages/quark-sheet"
+    },
+    {
+      "packageName": "@excom-dev/scroll-into-view",
+      "projectFolder": "packages/scroll-into-view"
+    },
+    {
+      "packageName": "@excom-dev/service-worker",
+      "projectFolder": "packages/service-worker"
+    },
+    {
+      "packageName": "@excom-dev/spa-route",
+      "projectFolder": "packages/spa-route"
+    },
+    {
+      "packageName": "@excom-dev/super-form",
+      "projectFolder": "packages/super-form"
+    },
+    {
+      "packageName": "@excom-dev/super-img",
+      "projectFolder": "packages/super-img"
+    },
+    {
+      "packageName": "@excom-dev/super-input",
+      "projectFolder": "packages/super-input"
+    },
+    {
+      "packageName": "@excom-dev/web-authn",
+      "projectFolder": "packages/web-authn"
     }
   ]
 }

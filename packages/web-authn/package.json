@@ -1,0 +1,177 @@
+{
+  "name": "@excom-dev/web-authn",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "description": "web-authn component",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "@excom-dev/fetchable-element": "workspace:^0.0.1",
+    "@excom-dev/uikit-utils": "workspace:^0.3.0",
+    "@simplewebauthn/browser": "^13.1.2"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./web-authn.d.ts": {
+      "import": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.d.ts": {
+      "import": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.d.ts.map": {
+      "import": "./dist/web-authn.d.ts.map"
+    },
+    "./dist/web-authn.d.ts.map": {
+      "import": "./dist/web-authn.d.ts.map"
+    },
+    "./web-authn": {
+      "import": "./dist/web-authn.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.js": {
+      "import": "./dist/web-authn.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn": {
+      "import": "./dist/web-authn.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.js": {
+      "import": "./dist/web-authn.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.min": {
+      "import": "./dist/web-authn.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.min.js": {
+      "import": "./dist/web-authn.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.min": {
+      "import": "./dist/web-authn.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.min.js": {
+      "import": "./dist/web-authn.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.min.js.map": {
+      "import": "./dist/web-authn.min.js.map"
+    },
+    "./dist/web-authn.min.js.map": {
+      "import": "./dist/web-authn.min.js.map"
+    },
+    "./web-authn.umd.min": {
+      "import": "./dist/web-authn.umd.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.umd.min.js": {
+      "import": "./dist/web-authn.umd.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.umd.min": {
+      "import": "./dist/web-authn.umd.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./dist/web-authn.umd.min.js": {
+      "import": "./dist/web-authn.umd.min.js",
+      "types": "./dist/web-authn.d.ts"
+    },
+    "./web-authn.umd.min.js.map": {
+      "import": "./dist/web-authn.umd.min.js.map"
+    },
+    "./dist/web-authn.umd.min.js.map": {
+      "import": "./dist/web-authn.umd.min.js.map"
+    }
+  }
+}

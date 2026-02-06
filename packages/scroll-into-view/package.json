@@ -1,0 +1,195 @@
+{
+  "name": "@excom-dev/scroll-into-view",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "description": "scroll-into-view component",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "@excom-dev/listenable-element": "workspace:^0.0.1",
+    "@excom-dev/uikit-utils": "workspace:^0.3.0",
+    "@excom-dev/uikit-scroller": "workspace:^0.0.1"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./scroll-into-view.bundle.min.css": {
+      "import": "./dist/scroll-into-view.bundle.min.css"
+    },
+    "./dist/scroll-into-view.bundle.min.css": {
+      "import": "./dist/scroll-into-view.bundle.min.css"
+    },
+    "./scroll-into-view.css": {
+      "import": "./dist/scroll-into-view.css"
+    },
+    "./dist/scroll-into-view.css": {
+      "import": "./dist/scroll-into-view.css"
+    },
+    "./scroll-into-view.d.ts": {
+      "import": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.d.ts": {
+      "import": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.d.ts.map": {
+      "import": "./dist/scroll-into-view.d.ts.map"
+    },
+    "./dist/scroll-into-view.d.ts.map": {
+      "import": "./dist/scroll-into-view.d.ts.map"
+    },
+    "./scroll-into-view": {
+      "import": "./dist/scroll-into-view.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.js": {
+      "import": "./dist/scroll-into-view.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view": {
+      "import": "./dist/scroll-into-view.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.js": {
+      "import": "./dist/scroll-into-view.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.min.css": {
+      "import": "./dist/scroll-into-view.min.css"
+    },
+    "./dist/scroll-into-view.min.css": {
+      "import": "./dist/scroll-into-view.min.css"
+    },
+    "./scroll-into-view.min": {
+      "import": "./dist/scroll-into-view.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.min.js": {
+      "import": "./dist/scroll-into-view.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.min": {
+      "import": "./dist/scroll-into-view.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.min.js": {
+      "import": "./dist/scroll-into-view.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.min.js.map": {
+      "import": "./dist/scroll-into-view.min.js.map"
+    },
+    "./dist/scroll-into-view.min.js.map": {
+      "import": "./dist/scroll-into-view.min.js.map"
+    },
+    "./scroll-into-view.umd.min": {
+      "import": "./dist/scroll-into-view.umd.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.umd.min.js": {
+      "import": "./dist/scroll-into-view.umd.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.umd.min": {
+      "import": "./dist/scroll-into-view.umd.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./dist/scroll-into-view.umd.min.js": {
+      "import": "./dist/scroll-into-view.umd.min.js",
+      "types": "./dist/scroll-into-view.d.ts"
+    },
+    "./scroll-into-view.umd.min.js.map": {
+      "import": "./dist/scroll-into-view.umd.min.js.map"
+    },
+    "./dist/scroll-into-view.umd.min.js.map": {
+      "import": "./dist/scroll-into-view.umd.min.js.map"
+    }
+  }
+}

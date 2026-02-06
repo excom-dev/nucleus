@@ -1,4 +1,4 @@
-import hashObject from "object-hash";
+import { hashObject } from "@excom-dev/hash-object";
 import {
   getChildren,
   isPojo,

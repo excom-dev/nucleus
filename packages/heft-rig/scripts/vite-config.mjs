@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
+// import { analyzer } from 'vite-bundle-analyzer'
+
 
 /**
  * @param {{
@@ -140,7 +142,7 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
       plugins: [minifyEs()],
       build: {
         ...baseBuildConfig,
-        minify: true,
+        minify: "esbuild",
         sourcemap: true,
         lib: {
           entry: entry.path,
@@ -161,9 +163,10 @@ function getConfig(mode, entry, externalDependencies, rigRoot, packageRoot) {
       },
     }),
     "build-js-bundle": () => ({
+      // plugins: [analyzer()],
       build: {
         ...baseBuildConfig,
-        minify: true,
+        minify: "esbuild",
         sourcemap: true,
         lib: {
           entry: entry.path,

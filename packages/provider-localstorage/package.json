@@ -1,0 +1,175 @@
+{
+  "name": "@excom-dev/provider-localstorage",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "description": "provider-localstorage component",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/nucleus": "workspace:^0.3.0",
+    "@excom-dev/uikit-logger": "workspace:^0.0.1"
+  },
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:*"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./provider-localstorage.d.ts": {
+      "import": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.d.ts": {
+      "import": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.d.ts.map": {
+      "import": "./dist/provider-localstorage.d.ts.map"
+    },
+    "./dist/provider-localstorage.d.ts.map": {
+      "import": "./dist/provider-localstorage.d.ts.map"
+    },
+    "./provider-localstorage": {
+      "import": "./dist/provider-localstorage.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.js": {
+      "import": "./dist/provider-localstorage.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage": {
+      "import": "./dist/provider-localstorage.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.js": {
+      "import": "./dist/provider-localstorage.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.min": {
+      "import": "./dist/provider-localstorage.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.min.js": {
+      "import": "./dist/provider-localstorage.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.min": {
+      "import": "./dist/provider-localstorage.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.min.js": {
+      "import": "./dist/provider-localstorage.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.min.js.map": {
+      "import": "./dist/provider-localstorage.min.js.map"
+    },
+    "./dist/provider-localstorage.min.js.map": {
+      "import": "./dist/provider-localstorage.min.js.map"
+    },
+    "./provider-localstorage.umd.min": {
+      "import": "./dist/provider-localstorage.umd.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.umd.min.js": {
+      "import": "./dist/provider-localstorage.umd.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.umd.min": {
+      "import": "./dist/provider-localstorage.umd.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./dist/provider-localstorage.umd.min.js": {
+      "import": "./dist/provider-localstorage.umd.min.js",
+      "types": "./dist/provider-localstorage.d.ts"
+    },
+    "./provider-localstorage.umd.min.js.map": {
+      "import": "./dist/provider-localstorage.umd.min.js.map"
+    },
+    "./dist/provider-localstorage.umd.min.js.map": {
+      "import": "./dist/provider-localstorage.umd.min.js.map"
+    }
+  }
+}

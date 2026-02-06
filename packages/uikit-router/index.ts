@@ -1,4 +1,4 @@
-import hashObject from "object-hash";
+import { hashObject } from "@excom-dev/hash-object";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { requestIdleCb } from "@excom-dev/uikit-shims";
 
@@ -368,7 +368,7 @@ export class UIKitRouter {
       } catch (e) {
         UIKitLogger.error("Error setting session data", e);
       }
-    }, 17);
+    }, 0);
   }
   private getInitSessionData() {
     let sessionStorageData;
