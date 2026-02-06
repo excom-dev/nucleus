@@ -43,10 +43,78 @@ jobs:
             ~/.cache/Cypress   
           key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
       
-      - name: Install Rush
-        uses: advancedcsg-open/actions-rush@v1
-
+      - run: npm install -g @microsoft/rush
       - run: rush install
       - run: rush update
       - run: rush build
       - run: rush coverage
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request'
+        with:
+          name: coverage-reports
+          path: packages/*/coverage
+
+  coverage-matrix:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.event_name == 'pull_request'
+    outputs:
+      has_results: ${{ steps.matrix.outputs.has_results }}
+      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+    steps:
+      - name: Download coverage reports
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports
+          path: coverage-reports
+
+      - name: Find coverage summaries
+        id: coverage-glob
+        uses: tj-actions/glob@v22
+        with:
+          files: coverage-reports/packages/*/coverage/coverage-summary.json
+
+      - name: Build matrix
+        id: matrix
+        shell: bash
+        run: |
+          echo '${{ steps.coverage-glob.outputs.paths }}' | jq -c '
+            if length == 0 then
+              { has_results: false, matrix_json: "[]" }
+            else
+              {
+                has_results: true,
+                matrix_json: (
+                  [ .[] | {
+                      summary_path: .,
+                      final_path: (sub("coverage-summary.json$"; "coverage-final.json")),
+                      package: (split("/") | .[2])
+                    }
+                  ] | tojson
+                )
+              }
+            end
+          ' >> "$GITHUB_OUTPUT"
+
+  coverage-comment:
+    runs-on: ubuntu-latest
+    needs: coverage-matrix
+    if: github.event_name == 'pull_request' && needs.coverage-matrix.outputs.has_results == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.coverage-matrix.outputs.matrix_json) }}
+    steps:
+      - name: Download coverage reports
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports
+          path: coverage-reports
+
+      - name: Coverage PR Comment
+        uses: davelosert/vitest-coverage-report-action@v2
+        with:
+          working-directory: coverage-reports
+          json-summary-path: ${{ matrix.summary_path }}
+          json-final-path: ${{ matrix.final_path }}
