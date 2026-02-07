@@ -20,10 +20,10 @@ jobs:
 
       - uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "24.13.0"
 
       - name: Install Rush
-        uses: advancedcsg-open/actions-rush@v1
+        uses: advancedcsg-open/actions-rush@v1.6.4
 
       - run: rush install
       - run: rush update
