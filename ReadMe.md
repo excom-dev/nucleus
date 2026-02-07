@@ -1,6 +1,4 @@
-# Nucleus
-
-[![Test Nucleus Package](https://github.com/excom-dev/monorepo/actions/workflows/test.yml/badge.svg)](https://github.com/excom-dev/monorepo/actions/workflows/test.yml)
-[![Publish Nucleus Package](https://github.com/excom-dev/monorepo/actions/workflows/publish.yml/badge.svg)](https://github.com/excom-dev/monorepo/actions/workflows/publish.yml)
-
-Click [here](https://github.com/excom-dev/monorepo/pkgs/npm/nucleus) to get to the private Github registry with instructions to use npm packages.
+# TODO
+1. Pull in syntax highlighters
+2. PR/precommit hook for formatting
+3. Ensure TS & JS do not look in package exports (dist)

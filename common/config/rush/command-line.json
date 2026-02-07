@@ -11,6 +11,123 @@
    * "rush my-global-command --help".
    */
   "commands": [
+    {
+      "commandKind": "bulk",
+      "name": "test",
+      "summary": "Run package tests with Vitest",
+      "description": "Runs each project's test script using the shared Vitest config.",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "commandKind": "bulk",
+      "name": "retest",
+      "summary": "Run package tests without caching",
+      "description": "Runs each project's test script without incremental caching.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node -e \"require('child_process').execSync('pnpm run test',{stdio:'inherit'})\"",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    },
+    {
+      "commandKind": "bulk",
+      "name": "coverage",
+      "summary": "Run package tests with coverage",
+      "description": "Runs each project's coverage script using the shared Vitest config.",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "commandKind": "bulk",
+      "name": "recoverage",
+      "summary": "Run package coverage without caching",
+      "description": "Runs each project's coverage script without incremental caching.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node -e \"require('child_process').execSync('pnpm run coverage',{stdio:'inherit'})\"",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    },
+    {
+      "commandKind": "bulk",
+      "name": "format",
+      "summary": "Run package code formatting",
+      "description": "Runs each project's code formatting script using the shared formatting config.",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "commandKind": "bulk",
+      "name": "reformat",
+      "summary": "Run package code formatting without caching",
+      "description": "Runs each project's code formatting script without incremental caching.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node -e \"require('child_process').execSync('pnpm run format',{stdio:'inherit'})\"",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    },
+    {
+      "commandKind": "bulk",
+      "name": "apply-exports",
+      "summary": "Apply generated exports map",
+      "description": "Applies dist/exports.generated.json to package.json for each project.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "if [ \"$RUSH_PROJECT_NAME\" = \"@excom-dev/heft-rig\" ]; then exit 0; fi; node node_modules/@excom-dev/heft-rig/scripts/apply-exports.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "commandKind": "bulk",
+      "name": "reapply-exports",
+      "summary": "Apply exports without caching",
+      "description": "Applies dist/exports.generated.json to package.json without incremental caching.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "if [ \"$RUSH_PROJECT_NAME\" = \"@excom-dev/heft-rig\" ]; then exit 0; fi; node node_modules/@excom-dev/heft-rig/scripts/apply-exports.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    }
     // {
     //   /**
     //    * (Required) Determines the type of custom command.

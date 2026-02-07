@@ -1,36 +1,28 @@
 {
   "name": "@excom-dev/nucleus",
-  "version": "0.3.5",
+  "version": "0.3.7",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.13.0"
   },
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "scripts": {
-    "dev": "npx vite --host",
-    "build": "npx vite build",
-    "preview": "npx vite preview",
-    "format": "prettier --write '**/*.{ts,tsx,js,json,html,css,scss,md}'",
-    "test": "vitest",
-    "coverage": "vitest run --coverage"
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@simplewebauthn/browser": "^13.1.2",
-    "input-format": "^0.3.10",
-    "mapbox-gl": "^3.9.2",
-    "object-hash": "^3.0.0",
-    "pathval": "^2.0.0",
-    "throttle-debounce": "^5.0.2"
+    "@excom-dev/uikit-devtools": "workspace:^0.0.1",
+    "@excom-dev/uikit-logger": "workspace:^0.0.1",
+    "@excom-dev/uikit-utils": "workspace:^0.3.0"
   },
   "devDependencies": {
-    "@types/dom-view-transitions": "^1.0.5",
-    "@vitejs/plugin-react": "^4.3.1",
-    "@vitest/coverage-v8": "^4.0.1",
-    "happy-dom": "20.0.0",
-    "postcss": "^8.5.3",
-    "postcss-mixins": "^11.0.3",
-    "typescript": "^5.9.2",
-    "vite": "^6.2.6",
-    "vite-css-modules": "^1.8.4",
-    "vitest": "^4.0.1"
+    "@excom-dev/heft-rig": "workspace:*"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"
