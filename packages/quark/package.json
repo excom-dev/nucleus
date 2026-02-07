@@ -1,12 +1,10 @@
 {
   "name": "@excom-dev/quark",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "engines": {
     "node": ">=24.13.0"
   },
   "description": "Quark",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "scripts": {
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",

@@ -1,5 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { realpath } from "node:fs/promises";
 
 export async function applyExports(packageRoot = process.cwd()) {
   const pkg = JSON.parse(
@@ -18,4 +20,24 @@ export async function applyExports(packageRoot = process.cwd()) {
     path.resolve(packageRoot, "package.json"),
     JSON.stringify(pkg, null, 2),
   );
+}
+
+
+async function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    const resolvedArg = path.resolve(process.cwd(), process.argv[1]);
+    const thisFile = fileURLToPath(import.meta.url);
+    const [argRealPath, fileRealPath] = await Promise.all([
+      realpath(resolvedArg),
+      realpath(thisFile),
+    ]);
+    return argRealPath === fileRealPath;
+  } catch {
+    return false;
+  }
+}
+
+if (await isMain()) {
+  await applyExports();
 }
