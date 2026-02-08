@@ -33,13 +33,10 @@ runs:
           ~/.cache/Cypress
         key: pnpm-cache-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
 
-    - name: Install Rush
-      uses: advancedcsg-open/actions-rush@v1.6.4
-
-    - run: rush install
+    - run: node common/scripts/install-run-rush.js install
       shell: bash
       if: steps.rush-cache.outputs.cache-hit != 'true' || steps.pnpm-cache.outputs.cache-hit != 'true'
 
-    - run: rush update
+    - run: node common/scripts/install-run-rush.js update
       shell: bash
       if: steps.rush-cache.outputs.cache-hit != 'true' || steps.pnpm-cache.outputs.cache-hit != 'true'
