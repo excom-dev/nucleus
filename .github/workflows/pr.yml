@@ -67,27 +67,7 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          shopt -s nullglob
-          shopt -s globstar
-          files=(coverage-reports/**/coverage-summary.json)
-          echo "coverage-files-count=${#files[@]}"
-          echo "coverage-files=${files[*]}"
-          FILES_LIST=$(printf '%s\n' "${files[@]}")
-          JSON_DATA=$(FILES_LIST="$FILES_LIST" node -e '
-          const input = process.env.FILES_LIST || "";
-          const summaries = input ? input.split("\n").filter(Boolean) : [];
-          const matrix = summaries.map((summaryPath) => {
-            const normalized = summaryPath.startsWith("coverage-reports/")
-              ? summaryPath.slice("coverage-reports/".length)
-              : summaryPath;
-            return {
-              summary_path: normalized,
-              final_path: normalized.replace(/coverage-summary\.json$/, "coverage-final.json"),
-              package: normalized.split("/")[0],
-            };
-          });
-          process.stdout.write(JSON.stringify(matrix));
-          ')
+          JSON_DATA=$(node .github/scripts/build-coverage-matrix.mjs coverage-reports)
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
@@ -113,6 +93,7 @@ jobs:
           working-directory: coverage-reports
           json-summary-path: ${{ matrix.summary_path }}
           json-final-path: ${{ matrix.final_path }}
+          comment-title: Coverage Report for ${{ matrix.package }}
   
   detect-changes:
     runs-on: ubuntu-latest
@@ -134,42 +115,7 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          INPUT='${{ steps.changed.outputs.changed-projects }}'
-          JSON_DATA=$(INPUT="$INPUT" node -e '
-          let input = (process.env.INPUT || "").trim();
-          if (
-            (input.startsWith("'") && input.endsWith("'")) ||
-            (input.startsWith('"') && input.endsWith('"'))
-          ) {
-            input = input.slice(1, -1);
-          }
-          input = input.replace(/^'+|'+$/g, "").replace(/^"+|"+$/g, "");
-          let changedProjects = [];
-          if (input) {
-            try {
-              changedProjects = JSON.parse(input);
-              if (typeof changedProjects === "string") {
-                changedProjects = JSON.parse(changedProjects);
-              }
-            } catch (error) {
-              changedProjects = input.split(/\s+/).filter(Boolean);
-            }
-          }
-          const rush = JSON.parse(fs.readFileSync("rush.json", "utf8"));
-          const matrix = [];
-          for (const entry of changedProjects) {
-            const project = (rush.projects || []).find(
-              (p) =>
-                p.packageName === entry ||
-                p.projectName === entry ||
-                p.projectFolder === entry,
-            );
-            if (project?.projectFolder) {
-              matrix.push({ packageName: project.packageName, projectFolder: project.projectFolder });
-            }
-          }
-          process.stdout.write(JSON.stringify(matrix));
-          ')
+          JSON_DATA=$(node .github/scripts/build-changes-matrix.mjs '${{ steps.changed.outputs.changed-projects }}')
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
