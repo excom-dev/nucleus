@@ -10,6 +10,10 @@ while (
   input = input.slice(1, -1).trim();
 }
 
+if (input.includes("[") && input.includes("]")) {
+  input = input.slice(input.indexOf("["), input.lastIndexOf("]") + 1).trim();
+}
+
 let changedProjects = [];
 if (input) {
   try {
