@@ -1,8 +1,6 @@
 name: Static Scans - Monorepo
 # Based on https://christian-schneider.net/blog/12-steps-to-secure-software/
 on:
-  # push:
-  pull_request:
   workflow_dispatch: # to allow running manually
 
 permissions:
