@@ -69,6 +69,8 @@ jobs:
         run: |
           shopt -s nullglob
           files=(coverage-reports/packages/*/coverage/coverage-summary.json)
+          echo "coverage-files-count=${#files[@]}"
+          echo "coverage-files=${files[*]}"
           JSON_DATA=$(printf '%s\n' "${files[@]}" | node - <<'NODE'
           const fs = require("fs");
           const input = fs.readFileSync(0, "utf8").trim();
@@ -81,6 +83,7 @@ jobs:
           process.stdout.write(JSON.stringify(matrix));
           NODE
           )
+          echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
   coverage-comment:
@@ -126,9 +129,16 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          JSON_DATA=$(echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE'
+          INPUT='${{ steps.changed.outputs.changed-projects }}'
+          JSON_DATA=$(printf '%s' "$INPUT" | node - <<'NODE'
           const fs = require("fs");
-          const input = fs.readFileSync(0, "utf8").trim();
+          let input = fs.readFileSync(0, "utf8").trim();
+          if (
+            (input.startsWith("'") && input.endsWith("'")) ||
+            (input.startsWith('"') && input.endsWith('"'))
+          ) {
+            input = input.slice(1, -1);
+          }
           let changedProjects = [];
           if (input) {
             try {
@@ -153,6 +163,7 @@ jobs:
           process.stdout.write(JSON.stringify(matrix));
           NODE
           )
+          echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
   static-scan:
