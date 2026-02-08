@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const inputArg = process.argv.slice(2).join(" ");
+const inputArg = process.env.INPUT_JSON || process.argv.slice(2).join(" ");
 let input = (inputArg || "").trim();
 
 while (
