@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/super-input"
+    }
+  ],
+  "packageName": "@excom-dev/super-input",
+  "email": "joe@excom.dev"
+}

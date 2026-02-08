@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/uikit-scroller"
+    }
+  ],
+  "packageName": "@excom-dev/uikit-scroller",
+  "email": "joe@excom.dev"
+}

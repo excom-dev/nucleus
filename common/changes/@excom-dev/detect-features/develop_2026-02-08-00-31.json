@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/detect-features"
+    }
+  ],
+  "packageName": "@excom-dev/detect-features",
+  "email": "joe@excom.dev"
+}

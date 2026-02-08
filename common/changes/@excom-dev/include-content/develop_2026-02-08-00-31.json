@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/include-content"
+    }
+  ],
+  "packageName": "@excom-dev/include-content",
+  "email": "joe@excom.dev"
+}
