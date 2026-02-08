@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
 export async function applyExports(packageRoot = process.cwd()) {
+  if (packageRoot.replace(/\\/g, "/").endsWith("/packages/heft-rig")) {
+    return;
+  }
   const pkg = JSON.parse(
     await readFile(path.resolve(packageRoot, "package.json"), "utf8"),
   );
