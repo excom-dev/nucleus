@@ -15,6 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
 
   test:
@@ -22,6 +25,9 @@ jobs:
     needs: setup
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
       - run: rush coverage
       - name: Upload coverage reports
@@ -36,6 +42,9 @@ jobs:
     needs: setup
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
       - run: rush build
       - run: rush apply-exports
@@ -114,6 +123,9 @@ jobs:
       has_changes: ${{ steps.matrix.outputs.has_changes }}
       matrix_json: ${{ steps.matrix.outputs.matrix_json }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
 
       - name: Identify Changed Projects
@@ -150,6 +162,9 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.detect-changes.outputs.matrix_json) }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
 
       - name: Generate CycloneDX SBOM
