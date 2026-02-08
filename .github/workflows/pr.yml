@@ -76,11 +76,16 @@ jobs:
           JSON_DATA=$(FILES_LIST="$FILES_LIST" node -e '
           const input = process.env.FILES_LIST || "";
           const summaries = input ? input.split("\n").filter(Boolean) : [];
-          const matrix = summaries.map((summaryPath) => ({
-            summary_path: summaryPath,
-            final_path: summaryPath.replace(/coverage-summary\.json$/, "coverage-final.json"),
-            package: summaryPath.split("/")[2],
-          }));
+          const matrix = summaries.map((summaryPath) => {
+            const normalized = summaryPath.startsWith("coverage-reports/")
+              ? summaryPath.slice("coverage-reports/".length)
+              : summaryPath;
+            return {
+              summary_path: normalized,
+              final_path: normalized.replace(/coverage-summary\.json$/, "coverage-final.json"),
+              package: normalized.split("/")[0],
+            };
+          });
           process.stdout.write(JSON.stringify(matrix));
           ')
           echo "matrix=$JSON_DATA"
@@ -138,6 +143,7 @@ jobs:
           ) {
             input = input.slice(1, -1);
           }
+          input = input.replace(/^'+|'+$/g, "").replace(/^"+|"+$/g, "");
           let changedProjects = [];
           if (input) {
             try {
