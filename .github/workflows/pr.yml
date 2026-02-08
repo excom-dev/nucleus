@@ -55,8 +55,7 @@ jobs:
     timeout-minutes: 2
     if: github.event_name == 'pull_request'
     outputs:
-      has_results: ${{ steps.matrix.outputs.has_results }}
-      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Download coverage reports
         uses: actions/download-artifact@v4
@@ -70,33 +69,29 @@ jobs:
         run: |
           shopt -s nullglob
           files=(coverage-reports/packages/*/coverage/coverage-summary.json)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "has_results=false" >> "$GITHUB_OUTPUT"
-            echo "matrix_json=[]" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          printf '%s\n' "${files[@]}" | node - <<'NODE' >> "$GITHUB_OUTPUT"
+          JSON_DATA=$(printf '%s\n' "${files[@]}" | node - <<'NODE'
           const fs = require("fs");
-          const summaries = fs.readFileSync(0, "utf8").trim().split("\n").filter(Boolean);
+          const input = fs.readFileSync(0, "utf8").trim();
+          const summaries = input ? input.split("\n").filter(Boolean) : [];
           const matrix = summaries.map((summaryPath) => ({
             summary_path: summaryPath,
             final_path: summaryPath.replace(/coverage-summary\.json$/, "coverage-final.json"),
             package: summaryPath.split("/")[2],
           }));
-          console.log("has_results=true");
-          console.log(`matrix_json=${JSON.stringify(matrix)}`);
+          process.stdout.write(JSON.stringify(matrix));
           NODE
+          )
+          echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
   coverage-comment:
     runs-on: ubuntu-latest
     needs: coverage-matrix
     timeout-minutes: 2
-    if: github.event_name == 'pull_request' && needs.coverage-matrix.outputs.has_results == 'true'
+    if: github.event_name == 'pull_request'
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.coverage-matrix.outputs.matrix_json) }}
+        include: ${{ fromJson(needs.coverage-matrix.outputs.matrix) }}
     steps:
       - name: Download coverage reports
         uses: actions/download-artifact@v4
@@ -116,8 +111,7 @@ jobs:
     needs: setup
     timeout-minutes: 2
     outputs:
-      has_changes: ${{ steps.matrix.outputs.has_changes }}
-      matrix_json: ${{ steps.matrix.outputs.matrix_json }}
+      matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -132,7 +126,7 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE' >> "$GITHUB_OUTPUT"
+          JSON_DATA=$(echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE'
           const fs = require("fs");
           const input = fs.readFileSync(0, "utf8").trim();
           let changedProjects = [];
@@ -156,19 +150,19 @@ jobs:
               matrix.push({ packageName: project.packageName, projectFolder: project.projectFolder });
             }
           }
-          console.log(`has_changes=${matrix.length > 0}`);
-          console.log(`matrix_json=${JSON.stringify(matrix)}`);
+          process.stdout.write(JSON.stringify(matrix));
           NODE
+          )
+          echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
   static-scan:
     name: SAST Scans
     runs-on: ubuntu-latest
     needs: [setup, detect-changes]
-    if: needs.detect-changes.outputs.has_changes == 'true'
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJson(needs.detect-changes.outputs.matrix_json) }}
+        include: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v6
         with:
