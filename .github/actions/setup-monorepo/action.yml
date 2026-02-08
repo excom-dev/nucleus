@@ -35,8 +35,3 @@ runs:
 
     - run: node common/scripts/install-run-rush.js install
       shell: bash
-      if: steps.rush-cache.outputs.cache-hit != 'true' || steps.pnpm-cache.outputs.cache-hit != 'true'
-
-    - run: node common/scripts/install-run-rush.js update
-      shell: bash
-      if: steps.rush-cache.outputs.cache-hit != 'true' || steps.pnpm-cache.outputs.cache-hit != 'true'
