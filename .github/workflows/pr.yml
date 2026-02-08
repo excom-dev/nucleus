@@ -68,7 +68,8 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          files=(coverage-reports/packages/*/coverage/coverage-summary.json)
+          shopt -s globstar
+          files=(coverage-reports/**/coverage-summary.json)
           echo "coverage-files-count=${#files[@]}"
           echo "coverage-files=${files[*]}"
           JSON_DATA=$(printf '%s\n' "${files[@]}" | node - <<'NODE'
@@ -143,6 +144,9 @@ jobs:
           if (input) {
             try {
               changedProjects = JSON.parse(input);
+              if (typeof changedProjects === "string") {
+                changedProjects = JSON.parse(changedProjects);
+              }
             } catch (error) {
               changedProjects = input.split(/\s+/).filter(Boolean);
             }
