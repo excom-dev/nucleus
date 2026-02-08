@@ -72,9 +72,9 @@ jobs:
           files=(coverage-reports/**/coverage-summary.json)
           echo "coverage-files-count=${#files[@]}"
           echo "coverage-files=${files[*]}"
-          JSON_DATA=$(printf '%s\n' "${files[@]}" | node - <<'NODE'
-          const fs = require("fs");
-          const input = fs.readFileSync(0, "utf8").trim();
+          FILES_LIST=$(printf '%s\n' "${files[@]}")
+          JSON_DATA=$(FILES_LIST="$FILES_LIST" node -e '
+          const input = process.env.FILES_LIST || "";
           const summaries = input ? input.split("\n").filter(Boolean) : [];
           const matrix = summaries.map((summaryPath) => ({
             summary_path: summaryPath,
@@ -82,8 +82,7 @@ jobs:
             package: summaryPath.split("/")[2],
           }));
           process.stdout.write(JSON.stringify(matrix));
-          NODE
-          )
+          ')
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
@@ -131,9 +130,8 @@ jobs:
         shell: bash
         run: |
           INPUT='${{ steps.changed.outputs.changed-projects }}'
-          JSON_DATA=$(printf '%s' "$INPUT" | node - <<'NODE'
-          const fs = require("fs");
-          let input = fs.readFileSync(0, "utf8").trim();
+          JSON_DATA=$(INPUT="$INPUT" node -e '
+          let input = (process.env.INPUT || "").trim();
           if (
             (input.startsWith("'") && input.endsWith("'")) ||
             (input.startsWith('"') && input.endsWith('"'))
@@ -165,8 +163,7 @@ jobs:
             }
           }
           process.stdout.write(JSON.stringify(matrix));
-          NODE
-          )
+          ')
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
