@@ -64,33 +64,29 @@ jobs:
           name: coverage-reports
           path: coverage-reports
 
-      - name: Find coverage summaries
-        id: coverage-glob
-        uses: tj-actions/glob@v22
-        with:
-          files: coverage-reports/packages/*/coverage/coverage-summary.json
-
       - name: Build matrix
         id: matrix
         shell: bash
         run: |
-          echo '${{ steps.coverage-glob.outputs.paths }}' | jq -c '
-            if length == 0 then
-              { has_results: false, matrix_json: "[]" }
-            else
-              {
-                has_results: true,
-                matrix_json: (
-                  [ .[] | {
-                      summary_path: .,
-                      final_path: (sub("coverage-summary.json$"; "coverage-final.json")),
-                      package: (split("/") | .[2])
-                    }
-                  ] | tojson
-                )
-              }
-            end
-          ' >> "$GITHUB_OUTPUT"
+          shopt -s nullglob
+          files=(coverage-reports/packages/*/coverage/coverage-summary.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "has_results=false" >> "$GITHUB_OUTPUT"
+            echo "matrix_json=[]" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          printf '%s\n' "${files[@]}" | node - <<'NODE' >> "$GITHUB_OUTPUT"
+          const fs = require("fs");
+          const summaries = fs.readFileSync(0, "utf8").trim().split("\n").filter(Boolean);
+          const matrix = summaries.map((summaryPath) => ({
+            summary_path: summaryPath,
+            final_path: summaryPath.replace(/coverage-summary\.json$/, "coverage-final.json"),
+            package: summaryPath.split("/")[2],
+          }));
+          console.log("has_results=true");
+          console.log(`matrix_json=${JSON.stringify(matrix)}`);
+          NODE
 
   coverage-comment:
     runs-on: ubuntu-latest
@@ -139,13 +135,25 @@ jobs:
           echo '${{ steps.changed.outputs.changed-projects }}' | node - <<'NODE' >> "$GITHUB_OUTPUT"
           const fs = require("fs");
           const input = fs.readFileSync(0, "utf8").trim();
-          const changedProjects = input ? JSON.parse(input) : [];
+          let changedProjects = [];
+          if (input) {
+            try {
+              changedProjects = JSON.parse(input);
+            } catch (error) {
+              changedProjects = input.split(/\s+/).filter(Boolean);
+            }
+          }
           const rush = JSON.parse(fs.readFileSync("rush.json", "utf8"));
           const matrix = [];
-          for (const name of changedProjects) {
-            const project = (rush.projects || []).find((p) => p.packageName === name);
+          for (const entry of changedProjects) {
+            const project = (rush.projects || []).find(
+              (p) =>
+                p.packageName === entry ||
+                p.projectName === entry ||
+                p.projectFolder === entry,
+            );
             if (project?.projectFolder) {
-              matrix.push({ packageName: name, projectFolder: project.projectFolder });
+              matrix.push({ packageName: project.packageName, projectFolder: project.projectFolder });
             }
           }
           console.log(`has_changes=${matrix.length > 0}`);
