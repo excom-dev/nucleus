@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/provider-geolocation"
+    }
+  ],
+  "packageName": "@excom-dev/provider-geolocation",
+  "email": "joe@excom.dev"
+}

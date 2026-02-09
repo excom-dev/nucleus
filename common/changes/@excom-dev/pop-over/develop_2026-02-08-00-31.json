@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/pop-over"
+    }
+  ],
+  "packageName": "@excom-dev/pop-over",
+  "email": "joe@excom.dev"
+}

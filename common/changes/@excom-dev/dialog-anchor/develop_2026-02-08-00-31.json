@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/dialog-anchor"
+    }
+  ],
+  "packageName": "@excom-dev/dialog-anchor",
+  "email": "joe@excom.dev"
+}

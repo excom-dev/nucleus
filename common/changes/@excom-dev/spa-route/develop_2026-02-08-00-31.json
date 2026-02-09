@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/spa-route"
+    }
+  ],
+  "packageName": "@excom-dev/spa-route",
+  "email": "joe@excom.dev"
+}

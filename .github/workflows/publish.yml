@@ -17,18 +17,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "24.13.0"
-
-      - name: Install Rush
-        uses: advancedcsg-open/actions-rush@v1.6.4
-
-      - run: rush install
-      - run: rush update
-      - run: rush build
-      - run: rush apply-exports
+      - uses: ./.github/actions/setup-monorepo
+      - run: node common/scripts/install-run-rush.js build
+      - run: node common/scripts/install-run-rush.js apply-exports
       - name: Publish Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

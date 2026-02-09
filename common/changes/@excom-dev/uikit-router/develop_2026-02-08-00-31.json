@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/uikit-router"
+    }
+  ],
+  "packageName": "@excom-dev/uikit-router",
+  "email": "joe@excom.dev"
+}

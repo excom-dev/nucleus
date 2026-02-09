@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/routable-element"
+    }
+  ],
+  "packageName": "@excom-dev/routable-element",
+  "email": "joe@excom.dev"
+}

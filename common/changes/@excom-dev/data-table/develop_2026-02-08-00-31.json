@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/data-table"
+    }
+  ],
+  "packageName": "@excom-dev/data-table",
+  "email": "joe@excom.dev"
+}

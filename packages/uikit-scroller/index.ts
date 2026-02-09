@@ -250,6 +250,14 @@ export function scrollElementIntoView(
 
   const result: { y?: ScrollContainer; x?: ScrollContainer } = {};
   const axes = [inline && "x", block && "y"];
+
+  if (el.checkVisibility() === false) {
+    // Element does not have a bounding client rect (`element.getBoundingClientRect()`), so we cannot scroll it into view.
+    // This is usually because the element is `display: none` or `display: contents`.
+    throw new Error(
+      "scrollElementIntoView: element.checkVisibility() failed. Cannot scroll element into view."
+    );
+  }
   // Y axis
   if (axes.includes("y")) {
     const cy = getNearestScrollableContainer(el, "y");

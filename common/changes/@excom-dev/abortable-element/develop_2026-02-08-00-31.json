@@ -1,0 +1,11 @@
+{
+  "changes": [
+    {
+      "comment": "init",
+      "type": "patch",
+      "packageName": "@excom-dev/abortable-element"
+    }
+  ],
+  "packageName": "@excom-dev/abortable-element",
+  "email": "joe@excom.dev"
+}
