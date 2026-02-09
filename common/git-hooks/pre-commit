@@ -12,7 +12,7 @@ cd "$REPO_ROOT"
 STAGED_FILES_PATH="$(mktemp)"
 git diff --cached --name-status -z > "$STAGED_FILES_PATH"
 
-node common/scripts/install-run-rush.js format
+node common/scripts/install-run-rush.js format --only git:HEAD
 
 # Re-stage only previously staged files, handling renames/deletes.
 if [ -s "$STAGED_FILES_PATH" ]; then
