@@ -98,7 +98,7 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
 
       - name: Generate CycloneDX SBOM
-        run: npx @cyclonedx/cyclonedx-pnpm --output-file bom.json
+        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
