@@ -22,26 +22,52 @@ const marker = "<!-- grype-sarif-summary -->";
 
 const sarif = JSON.parse(fs.readFileSync(sarifPath, "utf8"));
 const results = (sarif.runs || []).flatMap((run) => run.results || []);
-const counts = results.reduce(
+const maxPerLevel = 20;
+const resultsByLevel = results.reduce(
   (acc, result) => {
     const level = result.level || "unknown";
-    acc[level] = (acc[level] || 0) + 1;
+    acc[level] = acc[level] || [];
+    acc[level].push(result);
     return acc;
   },
-  { error: 0, warning: 0, note: 0, unknown: 0 },
+  { error: [], warning: [], note: [], unknown: [] },
 );
 
 const total = results.length;
+const formatResult = (result) => {
+  const rule = result.ruleId || result.rule?.id || "unknown-rule";
+  const message = result.message?.text || result.message?.markdown || "No message";
+  const location = result.locations?.[0]?.physicalLocation;
+  const file = location?.artifactLocation?.uri;
+  const line = location?.region?.startLine;
+  const where = file ? `${file}${line ? `:${line}` : ""}` : "";
+  return where ? `- \`${rule}\` ${message} (${where})` : `- \`${rule}\` ${message}`;
+};
+const formatSection = (icon, label, items) => {
+  if (!items.length) {
+    return [`### ${icon} ${label}`, "_No findings_"].join("\n");
+  }
+  const limited = items.slice(0, maxPerLevel).map(formatResult);
+  const moreCount = items.length - limited.length;
+  if (moreCount > 0) {
+    limited.push(`- _and ${moreCount} more…_`);
+  }
+  return [`### ${icon} ${label} (${items.length})`, ...limited].join("\n");
+};
 const body = [
   marker,
   "## SAST Scan Summary",
   "",
   `Total findings: **${total}**`,
   "",
-  `- Errors: **${counts.error}**`,
-  `- Warnings: **${counts.warning}**`,
-  `- Notes: **${counts.note}**`,
-  `- Unknown: **${counts.unknown}**`,
+  "",
+  formatSection("🔴", "Errors", resultsByLevel.error),
+  "",
+  formatSection("🟠", "Warnings", resultsByLevel.warning),
+  "",
+  formatSection("🔵", "Notes", resultsByLevel.note),
+  "",
+  formatSection("🟣", "Unknown", resultsByLevel.unknown),
 ].join("\n");
 
 async function githubRequest(path, options) {
