@@ -6,28 +6,39 @@ let inputArg = process.env.INPUT_JSON || process.argv.slice(2).join(" ");
 if (inputPath && fs.existsSync(inputPath)) {
   inputArg = fs.readFileSync(inputPath, "utf8");
 }
-let input = (inputArg || "").trim();
-
-while (
-  (input.startsWith("'") && input.endsWith("'")) ||
-  (input.startsWith('"') && input.endsWith('"'))
-) {
-  input = input.slice(1, -1).trim();
-}
-
-if (input.includes("[") && input.includes("]")) {
-  input = input.slice(input.indexOf("["), input.lastIndexOf("]") + 1).trim();
-}
-
+const rawInput = (inputArg || "").trim();
 let changedProjects = [];
-if (input) {
+
+if (rawInput) {
   try {
-    changedProjects = JSON.parse(input);
-    if (typeof changedProjects === "string") {
-      changedProjects = JSON.parse(changedProjects);
+    const parsed = JSON.parse(rawInput);
+    if (Array.isArray(parsed)) {
+      changedProjects = parsed;
+    } else if (typeof parsed === "string") {
+      const parsedAgain = JSON.parse(parsed);
+      if (Array.isArray(parsedAgain)) {
+        changedProjects = parsedAgain;
+      }
     }
   } catch {
-    changedProjects = input.split(/\s+/).filter(Boolean);
+    let input = rawInput;
+    while (
+      (input.startsWith("'") && input.endsWith("'")) ||
+      (input.startsWith('"') && input.endsWith('"'))
+    ) {
+      input = input.slice(1, -1).trim();
+    }
+    if (input.includes("[") && input.includes("]")) {
+      input = input.slice(input.indexOf("["), input.lastIndexOf("]") + 1).trim();
+    }
+    try {
+      const parsed = JSON.parse(input);
+      if (Array.isArray(parsed)) {
+        changedProjects = parsed;
+      }
+    } catch {
+      changedProjects = input.split(/\s+/).filter(Boolean);
+    }
   }
 }
 
@@ -46,4 +57,8 @@ for (const entry of changedProjects) {
   }
 }
 
+process.stderr.write(`changedProjectsCount=${changedProjects.length}\n`);
+process.stderr.write(
+  `changedProjectsFirst=${changedProjects.length ? changedProjects[0] : ""}\n`,
+);
 process.stdout.write(JSON.stringify(matrix));
