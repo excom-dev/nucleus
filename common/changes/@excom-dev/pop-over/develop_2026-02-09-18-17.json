@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/pop-over",
+      "comment": "m",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom-dev/pop-over"
+}

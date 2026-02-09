@@ -17,7 +17,7 @@
     "@excom-dev/nucleus": "workspace:^"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*",
+    "@excom-dev/heft-rig": "workspace:^",
     "@excom-dev/uikit-utils": "workspace:^"
   }
 }

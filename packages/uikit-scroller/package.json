@@ -14,6 +14,6 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   }
 }

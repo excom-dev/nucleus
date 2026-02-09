@@ -18,6 +18,6 @@
     "input-format": "^0.3.10"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   }
 }

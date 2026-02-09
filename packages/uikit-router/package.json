@@ -19,6 +19,6 @@
     "@excom-dev/hash-object": "workspace:^"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   }
 }

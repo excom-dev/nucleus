@@ -19,7 +19,7 @@
     "@excom-dev/uikit-utils": "workspace:^"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

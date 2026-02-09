@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/content-drawer",
+      "comment": "m",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom-dev/content-drawer"
+}

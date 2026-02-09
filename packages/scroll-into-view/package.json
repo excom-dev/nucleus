@@ -20,6 +20,6 @@
     "@excom-dev/uikit-scroller": "workspace:^"
   },
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   }
 }
