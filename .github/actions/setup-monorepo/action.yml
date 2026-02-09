@@ -26,7 +26,7 @@ runs:
       with:
         path: |
           common/temp/install-run
-          ~/.rush
+          ${{ env.HOME }}/.rush
         key: rush-tools-${{ runner.os }}-${{ hashFiles('rush.json') }}
         restore-keys: |
           rush-tools-${{ runner.os }}-
@@ -42,3 +42,12 @@ runs:
 
     - run: node common/scripts/install-run-rush.js install
       shell: bash
+
+    - name: Save Rush toolchain cache
+      if: steps.rush-tools-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v5
+      with:
+        path: |
+          common/temp/install-run
+          ${{ env.HOME }}/.rush
+        key: rush-tools-${{ runner.os }}-${{ hashFiles('rush.json') }}
