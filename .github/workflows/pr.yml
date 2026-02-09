@@ -26,7 +26,7 @@ jobs:
           key: rush-build-cache-${{ runner.os }}-${{ hashFiles('common/config/rush/build-cache.json', 'common/config/rush/pnpm-lock.yaml') }}
           restore-keys: |
             rush-build-cache-${{ runner.os }}-
-      - run: node common/scripts/install-run-rush.js coverage
+      - run: node common/scripts/install-run-rush.js coverage --to git:origin/main
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
@@ -50,8 +50,8 @@ jobs:
           restore-keys: |
             rush-build-cache-${{ runner.os }}-
       - run: node common/scripts/install-run-rush.js change --verify
-      - run: node common/scripts/install-run-rush.js build
-      - run: node common/scripts/install-run-rush.js apply-exports
+      - run: node common/scripts/install-run-rush.js build --to git:origin/main
+      - run: node common/scripts/install-run-rush.js apply-exports --to git:origin/main
 
   coverage-matrix:
     runs-on: ubuntu-latest
