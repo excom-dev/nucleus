@@ -2,6 +2,18 @@
   "name": "@excom-dev/content-carousel",
   "entries": [
     {
+      "version": "1.0.2",
+      "tag": "@excom-dev/content-carousel_v1.0.2",
+      "date": "Mon, 09 Feb 2026 22:45:03 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "test build cache"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.1",
       "tag": "@excom-dev/content-carousel_v1.0.1",
       "date": "Mon, 09 Feb 2026 20:10:16 GMT",
