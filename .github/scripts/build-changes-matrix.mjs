@@ -1,6 +1,11 @@
 import fs from "node:fs";
 
-const inputArg = process.env.INPUT_JSON || process.argv.slice(2).join(" ");
+const inputPath = process.argv[2];
+let inputArg = process.env.INPUT_JSON || process.argv.slice(2).join(" ");
+
+if (inputPath && fs.existsSync(inputPath)) {
+  inputArg = fs.readFileSync(inputPath, "utf8");
+}
 let input = (inputArg || "").trim();
 
 while (

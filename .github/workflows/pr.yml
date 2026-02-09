@@ -85,7 +85,8 @@ jobs:
           working-directory: coverage-reports
           json-summary-path: ${{ matrix.summary_path }}
           json-final-path: ${{ matrix.final_path }}
-          name: Coverage Report for ${{ matrix.package }}
+          name: `\`${{ matrix.package }}\``
+          threshold-icons: "{0: '🔴', 80: '🟠', 90: '🟢'}"
   
   detect-changes:
     runs-on: ubuntu-latest
@@ -106,7 +107,8 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          JSON_DATA=$(INPUT_JSON='${{ steps.changed.outputs.changed-projects }}' node .github/scripts/build-changes-matrix.mjs)
+          echo '${{ steps.changed.outputs.changed-projects }}' > changed-projects.json
+          JSON_DATA=$(node .github/scripts/build-changes-matrix.mjs changed-projects.json)
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
 
