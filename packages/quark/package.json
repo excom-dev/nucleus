@@ -15,10 +15,10 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@excom-dev/hash-object": "workspace:^0.0.1",
-    "@excom-dev/uikit-utils": "workspace:^0.3.0",
-    "@excom-dev/uikit-devtools": "workspace:^0.0.1",
-    "@excom-dev/uikit-logger": "workspace:^0.0.1"
+    "@excom-dev/hash-object": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/uikit-devtools": "workspace:^",
+    "@excom-dev/uikit-logger": "workspace:^"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"

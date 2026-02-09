@@ -6,6 +6,7 @@
   "pnpmVersion": "10.26.2",
 
   "nodeSupportedVersionRange": ">=18.15.0",
+  "ensureConsistentVersions": true,
 
   "projects": [
     {

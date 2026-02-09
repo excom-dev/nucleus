@@ -8,6 +8,7 @@ import {
 
 describe("requestIdleCb", () => {
   it("falls back to setTimeout when requestIdleCallback is missing", () => {
+    // falls back to setTimeout when requestIdleCallback is missing
     vi.useFakeTimers();
     const cb = vi.fn();
     const id = requestIdleCb(cb, 10);

@@ -14,11 +14,11 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@excom-dev/uikit-utils": "workspace:^0.3.0",
-    "@excom-dev/abortable-element": "workspace:^0.0.1",
-    "@excom-dev/nucleus": "workspace:^0.3.0",
-    "@excom-dev/uikit-logger": "workspace:^0.0.1",
-    "@excom-dev/uikit-shims": "workspace:^0.0.1"
+    "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/abortable-element": "workspace:^",
+    "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/uikit-logger": "workspace:^",
+    "@excom-dev/uikit-shims": "workspace:^"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"

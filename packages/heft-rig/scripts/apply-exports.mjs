@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
+// should only be run in the CI
 export async function applyExports(packageRoot = process.cwd()) {
   if (packageRoot.replace(/\\/g, "/").endsWith("/packages/heft-rig")) {
     return;

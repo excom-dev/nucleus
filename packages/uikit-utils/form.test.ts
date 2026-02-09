@@ -89,6 +89,7 @@ const formJson = {
 
 describe("formToJson", () => {
   it("converts form to json correctly", async () => {
+    // converts form to json correctly
     document.body.innerHTML = formHtml;
     const form = document.querySelector("form");
     const json = formToJson(form);

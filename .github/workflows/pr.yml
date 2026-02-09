@@ -35,6 +35,7 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
+      - run: node common/scripts/install-run-rush.js change --verify
       - run: node common/scripts/install-run-rush.js build
       - run: node common/scripts/install-run-rush.js apply-exports
 

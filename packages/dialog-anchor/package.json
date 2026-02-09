@@ -14,9 +14,9 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
-    "@excom-dev/nucleus": "workspace:^0.3.0",
-    "@excom-dev/listenable-element": "workspace:^0.0.1",
-    "@excom-dev/uikit-utils": "workspace:^0.3.0"
+    "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/listenable-element": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:*"
