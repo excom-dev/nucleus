@@ -20,6 +20,17 @@ runs:
         restore-keys: |
           rush-build-cache-${{ runner.os }}-
 
+    - name: Cache Rush toolchain
+      id: rush-tools-cache
+      uses: actions/cache@v5
+      with:
+        path: |
+          common/temp/install-run
+          ~/.rush
+        key: rush-tools-${{ runner.os }}-${{ hashFiles('rush.json') }}
+        restore-keys: |
+          rush-tools-${{ runner.os }}-
+
     - name: Cache pnpm
       id: pnpm-cache
       uses: actions/cache@v5
