@@ -85,7 +85,7 @@ export const NetworkStatus = Nucleus({
     }),
   })
   .onConnected(({ isMoving, handleOnline, handleOffline, handleChange }) => {
-    // if moving, no need to tear down and rebuild everything
+    // if moving, no need to tear down and rebuild everything.
     if (isMoving) return;
 
     // Set up event listeners
