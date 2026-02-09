@@ -31,9 +31,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node common/scripts/install-run-rush.js publish --apply --target-branch main
-      - run: node common/scripts/install-run-rush.js build
+      - run: node common/scripts/install-run-rush.js rebuild
       - run: node common/scripts/install-run-rush.js apply-exports
       - name: Publish Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node common/scripts/install-run-rush.js publish --publish --target-branch main --registry "https://npm.pkg.github.com"
+        run: node common/scripts/install-run-rush.js publish --publish --include-all --registry "https://npm.pkg.github.com"
