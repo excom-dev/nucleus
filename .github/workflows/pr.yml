@@ -107,7 +107,7 @@ jobs:
         id: matrix
         shell: bash
         run: |
-          echo '${{ steps.changed.outputs.changed-projects }}' > changed-projects.json
+          echo ${{ steps.changed.outputs.changed-projects }} > changed-projects.json
           JSON_DATA=$(node .github/scripts/build-changes-matrix.mjs changed-projects.json)
           echo "matrix=$JSON_DATA"
           echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
