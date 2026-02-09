@@ -2,6 +2,18 @@
   "name": "@excom-dev/spa-route",
   "entries": [
     {
+      "version": "1.0.2",
+      "tag": "@excom-dev/spa-route_v1.0.2",
+      "date": "Mon, 09 Feb 2026 23:52:33 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/listenable-element\" to `^1.0.2`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.1",
       "tag": "@excom-dev/spa-route_v1.0.1",
       "date": "Mon, 09 Feb 2026 20:10:16 GMT",

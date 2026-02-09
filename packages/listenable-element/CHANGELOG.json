@@ -2,6 +2,21 @@
   "name": "@excom-dev/listenable-element",
   "entries": [
     {
+      "version": "1.0.2",
+      "tag": "@excom-dev/listenable-element_v1.0.2",
+      "date": "Mon, 09 Feb 2026 23:52:33 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "ci test"
+          },
+          {
+            "comment": "test"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.1",
       "tag": "@excom-dev/listenable-element_v1.0.1",
       "date": "Mon, 09 Feb 2026 20:10:16 GMT",
