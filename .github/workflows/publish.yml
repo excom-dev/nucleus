@@ -24,7 +24,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          node -e "const rush=require('./rush.json');console.log(rush.projects.map(p=>p.projectFolder).join('\n'))" | while read -r folder; do
+          node .github/scripts/list-publish-folders.mjs | while read -r folder; do
             if [ -f "$folder/package.json" ]; then
               npx @jsdevtools/npm-publish --token "$GITHUB_TOKEN" --registry "https://npm.pkg.github.com" --package "$folder/package.json"
             fi
