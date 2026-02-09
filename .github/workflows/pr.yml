@@ -88,38 +88,9 @@ jobs:
   #         name: \`${{ matrix.package }}\`
   #         threshold-icons: "{0: '🔴', 80: '🟠', 90: '🟢'}"
   
-  detect-changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup-monorepo
-
-      - name: Identify Changed Projects
-        id: changed
-        uses: advancedcsg-open/actions-rush-changed-projects@v1.0.7
-
-      - name: Build matrix data
-        id: matrix
-        shell: bash
-        run: |
-          echo ${{ steps.changed.outputs.changed-projects }} > changed-projects.json
-          JSON_DATA=$(node .github/scripts/build-changes-matrix.mjs changed-projects.json)
-          echo "matrix=$JSON_DATA"
-          echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
-
   static-scan:
-    name: SAST Scans
+    name: SAST Scan
     runs-on: ubuntu-latest
-    needs: detect-changes
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.detect-changes.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -127,20 +98,19 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
 
       - name: Generate CycloneDX SBOM
-        run: npx @cyclonedx/cyclonedx-npm --output-file bom.json
-        working-directory: ./${{ matrix.projectFolder }}
+        run: npx @cyclonedx/cyclonedx-pnpm --output-file bom.json
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sbom-cyclonedx-${{ matrix.packageName }}.json
-          path: ${{ matrix.projectFolder }}/bom.json
+          name: sbom-cyclonedx.json
+          path: bom.json
 
       - name: Grype Dependency Scanner (Report)
         id: scan-package
         uses: anchore/scan-action@40a61b52209e9d50e87917c5b901783d546b12d0
         with:
-          path: ./${{ matrix.projectFolder }}
+          sbom: bom.json
           fail-build: false
           severity-cutoff: critical
         timeout-minutes: 10
@@ -148,5 +118,5 @@ jobs:
       - name: Upload Grype SARIF Results
         uses: actions/upload-artifact@v4
         with:
-          name: grype-scan-results-${{ matrix.packageName }}.sarif
+          name: grype-scan-results.sarif
           path: ${{ steps.scan-package.outputs.sarif }}
