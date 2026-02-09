@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/content-carousel",
+      "comment": "test build cache",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/content-carousel"
+}
