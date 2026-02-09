@@ -1,0 +1,33 @@
+{
+  "name": "@excom-dev/uikit-router",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom-dev/uikit-router_v1.0.0",
+      "date": "Mon, 09 Feb 2026 19:21:50 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "init"
+          }
+        ],
+        "major": [
+          {
+            "comment": "m"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-shims\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/hash-object\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

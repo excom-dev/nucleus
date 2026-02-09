@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/event-trigger",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "engines": {
     "node": ">=24.13.0"
   },
@@ -20,5 +20,155 @@
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "exports": {
+    "./event-trigger.d.ts": {
+      "import": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.d.ts": {
+      "import": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.d.ts.map": {
+      "import": "./dist/event-trigger.d.ts.map"
+    },
+    "./dist/event-trigger.d.ts.map": {
+      "import": "./dist/event-trigger.d.ts.map"
+    },
+    "./event-trigger": {
+      "import": "./dist/event-trigger.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.js": {
+      "import": "./dist/event-trigger.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger": {
+      "import": "./dist/event-trigger.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.js": {
+      "import": "./dist/event-trigger.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.min": {
+      "import": "./dist/event-trigger.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.min.js": {
+      "import": "./dist/event-trigger.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.min": {
+      "import": "./dist/event-trigger.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.min.js": {
+      "import": "./dist/event-trigger.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.min.js.map": {
+      "import": "./dist/event-trigger.min.js.map"
+    },
+    "./dist/event-trigger.min.js.map": {
+      "import": "./dist/event-trigger.min.js.map"
+    },
+    "./event-trigger.umd.min": {
+      "import": "./dist/event-trigger.umd.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.umd.min.js": {
+      "import": "./dist/event-trigger.umd.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.umd.min": {
+      "import": "./dist/event-trigger.umd.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./dist/event-trigger.umd.min.js": {
+      "import": "./dist/event-trigger.umd.min.js",
+      "types": "./dist/event-trigger.d.ts"
+    },
+    "./event-trigger.umd.min.js.map": {
+      "import": "./dist/event-trigger.umd.min.js.map"
+    },
+    "./dist/event-trigger.umd.min.js.map": {
+      "import": "./dist/event-trigger.umd.min.js.map"
+    },
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    }
   }
 }

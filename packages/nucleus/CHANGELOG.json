@@ -1,0 +1,33 @@
+{
+  "name": "@excom-dev/nucleus",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom-dev/nucleus_v1.0.0",
+      "date": "Mon, 09 Feb 2026 19:21:50 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "init"
+          }
+        ],
+        "major": [
+          {
+            "comment": "m"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-devtools\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-utils\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

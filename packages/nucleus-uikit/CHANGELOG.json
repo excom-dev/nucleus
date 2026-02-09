@@ -1,0 +1,132 @@
+{
+  "name": "@excom-dev/nucleus-uikit",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.0",
+      "date": "Mon, 09 Feb 2026 19:21:50 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "init"
+          }
+        ],
+        "major": [
+          {
+            "comment": "m"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-shims\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/fetchable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/listenable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/renderable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/routable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-router\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-scroller\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/action-sheet\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/content-carousel\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/content-drawer\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/content-tabs\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/data-table\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/detect-browser\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/detect-features\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/dialog-anchor\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/event-trigger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/include-content\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/mapbox-view\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/network-status\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/pop-over\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/present-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/provider-fetch\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/provider-geolocation\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/provider-localstorage\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/quark-sheet\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/scroll-into-view\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/service-worker\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/spa-route\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/super-form\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/super-img\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/super-input\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/web-authn\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

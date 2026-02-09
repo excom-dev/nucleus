@@ -1,0 +1,27 @@
+{
+  "name": "@excom-dev/detect-features",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom-dev/detect-features_v1.0.0",
+      "date": "Mon, 09 Feb 2026 19:21:50 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "init"
+          }
+        ],
+        "major": [
+          {
+            "comment": "m"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

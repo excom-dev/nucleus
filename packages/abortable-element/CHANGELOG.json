@@ -1,0 +1,27 @@
+{
+  "name": "@excom-dev/abortable-element",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom-dev/abortable-element_v1.0.0",
+      "date": "Mon, 09 Feb 2026 19:21:50 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "init"
+          }
+        ],
+        "major": [
+          {
+            "comment": "major"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}
