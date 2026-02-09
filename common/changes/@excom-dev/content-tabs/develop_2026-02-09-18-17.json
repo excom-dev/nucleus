@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/content-tabs",
+      "comment": "m",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom-dev/content-tabs"
+}

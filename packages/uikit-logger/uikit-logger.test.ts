@@ -8,6 +8,7 @@ import {
 
 describe("UIKitLogManager", () => {
   it("logs based on level", () => {
+    // logs based on level
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const manager = new UIKitLogManager({ namespace: "Test" });
     manager.level = 2;

@@ -15,6 +15,6 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:*"
+    "@excom-dev/heft-rig": "workspace:^"
   }
 }

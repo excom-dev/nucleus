@@ -12,6 +12,7 @@ describe("getNearestScrollableContainer", () => {
   });
 
   it("returns document when no scrollable ancestors exist", () => {
+    // returns document when no scrollable ancestors exist
     const child = document.createElement("div");
     document.body.appendChild(child);
     const result = getNearestScrollableContainer(child);

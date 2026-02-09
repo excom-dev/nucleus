@@ -3,6 +3,7 @@ import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
 
 describe("hashObject", () => {
   it("returns deterministic hashes", () => {
+    // returns deterministic hashes
     const first = hashObject({ a: 1, b: "two" });
     const second = hashObject({ a: 1, b: "two" });
     const different = hashObject({ a: 2, b: "two" });

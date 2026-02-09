@@ -13,150 +13,150 @@ importers:
   ../../packages/abortable-element:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/action-sheet:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-carousel:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-drawer:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-shims':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-shims
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-tabs:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/data-table:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/detect-browser:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/detect-features:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/dialog-anchor:
     dependencies:
       '@excom-dev/listenable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../listenable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/event-trigger:
     dependencies:
       '@excom-dev/listenable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../listenable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/fetchable-element:
     dependencies:
       '@excom-dev/abortable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../abortable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/hash-object:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/heft-rig:
@@ -234,471 +234,471 @@ importers:
   ../../packages/include-content:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/renderable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../renderable-element
       '@excom-dev/uikit-shims':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-shims
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/listenable-element:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       throttle-debounce:
         specifier: ^5.0.2
         version: 5.0.2
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/mapbox-view:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
       mapbox-gl:
         specifier: ^3.9.2
         version: 3.17.0
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/network-status:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/nucleus:
     dependencies:
       '@excom-dev/uikit-devtools':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-devtools
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/nucleus-uikit:
     dependencies:
       '@excom-dev/action-sheet':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../action-sheet
       '@excom-dev/content-carousel':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../content-carousel
       '@excom-dev/content-drawer':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../content-drawer
       '@excom-dev/content-tabs':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../content-tabs
       '@excom-dev/data-table':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../data-table
       '@excom-dev/detect-browser':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../detect-browser
       '@excom-dev/detect-features':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../detect-features
       '@excom-dev/dialog-anchor':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../dialog-anchor
       '@excom-dev/event-trigger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../event-trigger
       '@excom-dev/fetchable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../fetchable-element
       '@excom-dev/include-content':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../include-content
       '@excom-dev/listenable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../listenable-element
       '@excom-dev/mapbox-view':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../mapbox-view
       '@excom-dev/network-status':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../network-status
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/pop-over':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../pop-over
       '@excom-dev/present-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../present-element
       '@excom-dev/provider-fetch':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../provider-fetch
       '@excom-dev/provider-geolocation':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../provider-geolocation
       '@excom-dev/provider-localstorage':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../provider-localstorage
       '@excom-dev/quark':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../quark
       '@excom-dev/quark-sheet':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../quark-sheet
       '@excom-dev/renderable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../renderable-element
       '@excom-dev/routable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../routable-element
       '@excom-dev/scroll-into-view':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../scroll-into-view
       '@excom-dev/service-worker':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../service-worker
       '@excom-dev/spa-route':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../spa-route
       '@excom-dev/super-form':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../super-form
       '@excom-dev/super-img':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../super-img
       '@excom-dev/super-input':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../super-input
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-router':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-router
       '@excom-dev/uikit-scroller':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-scroller
       '@excom-dev/uikit-shims':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-shims
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
       '@excom-dev/web-authn':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../web-authn
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/pop-over:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/present-element:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/provider-fetch:
     dependencies:
       '@excom-dev/fetchable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../fetchable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
 
   ../../packages/provider-geolocation:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/provider-localstorage:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/quark:
     dependencies:
       '@excom-dev/hash-object':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../hash-object
       '@excom-dev/uikit-devtools':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-devtools
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/quark-sheet:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/quark':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../quark
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/renderable-element:
     dependencies:
       '@excom-dev/abortable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../abortable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-shims':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-shims
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/routable-element:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-router':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-router
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/scroll-into-view:
     dependencies:
       '@excom-dev/listenable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../listenable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-scroller':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-scroller
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/service-worker:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
 
   ../../packages/spa-route:
     dependencies:
       '@excom-dev/listenable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../listenable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/renderable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../renderable-element
       '@excom-dev/routable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../routable-element
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-router':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-router
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/super-form:
     dependencies:
       '@excom-dev/fetchable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../fetchable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
 
   ../../packages/super-img:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/super-input:
     dependencies:
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       input-format:
         specifier: ^0.3.10
         version: 0.3.14
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-devtools:
     dependencies:
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-logger:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-router:
     dependencies:
       '@excom-dev/hash-object':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../hash-object
       '@excom-dev/uikit-logger':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-logger
       '@excom-dev/uikit-shims':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../uikit-shims
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-scroller:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-shims:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-utils:
@@ -708,26 +708,26 @@ importers:
         version: 2.0.1
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/web-authn:
     dependencies:
       '@excom-dev/fetchable-element':
-        specifier: workspace:^0.0.1
+        specifier: workspace:^
         version: link:../fetchable-element
       '@excom-dev/nucleus':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../nucleus
       '@excom-dev/uikit-utils':
-        specifier: workspace:^0.3.0
+        specifier: workspace:^
         version: link:../uikit-utils
       '@simplewebauthn/browser':
         specifier: ^13.1.2
         version: 13.2.2
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
 packages:

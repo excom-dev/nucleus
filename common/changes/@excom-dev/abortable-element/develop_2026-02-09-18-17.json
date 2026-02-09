@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/abortable-element",
+      "comment": "major",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom-dev/abortable-element"
+}
