@@ -106,7 +106,7 @@ export const FetchableElement = Nucleus.compose([
       detail.length === 2 && [
         { cancelPromise: ["fetchPromise"] },
         {
-          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy
+          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy!
           setLoadingState: [detail[0], detail[1]],
         },
       ]
