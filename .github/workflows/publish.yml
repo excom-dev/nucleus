@@ -23,9 +23,4 @@ jobs:
       - name: Publish Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          node .github/scripts/list-publish-folders.mjs | while read -r folder; do
-            if [ -f "$folder/package.json" ]; then
-              npx @jsdevtools/npm-publish --token "$GITHUB_TOKEN" --registry "https://npm.pkg.github.com" --package "$folder/package.json"
-            fi
-          done
+        run: node common/scripts/install-run-rush.js publish --apply --publish --include-all --registry "https://npm.pkg.github.com" --npm-auth-token "$GITHUB_TOKEN"
