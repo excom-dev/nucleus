@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/uikit-shims",
+      "comment": "b",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/uikit-shims"
+}

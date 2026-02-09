@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/provider-localstorage",
+      "comment": "b",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/provider-localstorage"
+}
