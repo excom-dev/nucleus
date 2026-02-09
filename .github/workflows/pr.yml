@@ -14,6 +14,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      has_coverage: ${{ steps.coverage_check.outputs.has_coverage }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -27,6 +29,10 @@ jobs:
           restore-keys: |
             rush-build-cache-${{ runner.os }}-
       - run: node common/scripts/install-run-rush.js coverage --to git:origin/main
+      - name: Check coverage output
+        id: coverage_check
+        shell: bash
+        run: node .github/scripts/check-coverage-output.mjs
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
         if: github.event_name == 'pull_request'
@@ -57,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     timeout-minutes: 2
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && needs.test.outputs.has_coverage == 'true'
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
@@ -82,7 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: coverage-matrix
     timeout-minutes: 2
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && needs.test.outputs.has_coverage == 'true'
     strategy:
       fail-fast: false
       matrix:
