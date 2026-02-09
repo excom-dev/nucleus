@@ -27,16 +27,16 @@ jobs:
   #         name: coverage-reports
   #         path: packages/*/coverage
 
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - uses: ./.github/actions/setup-monorepo
-      - run: node common/scripts/install-run-rush.js build
-      - run: node common/scripts/install-run-rush.js apply-exports
+  # build:
+  #   runs-on: ubuntu-latest
+  #   timeout-minutes: 5
+  #   steps:
+  #     - uses: actions/checkout@v6
+  #       with:
+  #         fetch-depth: 0
+  #     - uses: ./.github/actions/setup-monorepo
+  #     - run: node common/scripts/install-run-rush.js build
+  #     - run: node common/scripts/install-run-rush.js apply-exports
 
   # coverage-matrix:
   #   runs-on: ubuntu-latest
