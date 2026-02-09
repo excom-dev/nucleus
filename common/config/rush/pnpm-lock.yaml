@@ -17,7 +17,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/action-sheet:
@@ -30,7 +30,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-carousel:
@@ -43,7 +43,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-drawer:
@@ -59,7 +59,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/content-tabs:
@@ -69,7 +69,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/data-table:
@@ -82,7 +82,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/detect-browser:
@@ -92,7 +92,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/detect-features:
@@ -102,7 +102,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/dialog-anchor:
@@ -118,7 +118,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/event-trigger:
@@ -134,7 +134,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/fetchable-element:
@@ -150,13 +150,13 @@ importers:
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/hash-object:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/heft-rig:
@@ -247,7 +247,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/listenable-element:
@@ -260,7 +260,7 @@ importers:
         version: 5.0.2
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/mapbox-view:
@@ -276,7 +276,7 @@ importers:
         version: 3.17.0
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/network-status:
@@ -286,7 +286,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/nucleus:
@@ -302,7 +302,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/nucleus-uikit:
@@ -417,7 +417,7 @@ importers:
         version: link:../web-authn
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/pop-over:
@@ -427,7 +427,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/present-element:
@@ -437,7 +437,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/provider-fetch:
@@ -453,7 +453,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-logger':
         specifier: workspace:^
@@ -466,7 +466,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/provider-localstorage:
@@ -479,7 +479,7 @@ importers:
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/quark:
@@ -498,7 +498,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/quark-sheet:
@@ -517,7 +517,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/renderable-element:
@@ -539,7 +539,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/routable-element:
@@ -552,7 +552,7 @@ importers:
         version: link:../uikit-router
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/scroll-into-view:
@@ -571,7 +571,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/service-worker:
@@ -581,7 +581,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-utils':
         specifier: workspace:^
@@ -612,7 +612,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/super-form:
@@ -628,7 +628,7 @@ importers:
         version: link:../uikit-utils
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
       '@excom-dev/uikit-logger':
         specifier: workspace:^
@@ -641,7 +641,7 @@ importers:
         version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/super-input:
@@ -654,7 +654,7 @@ importers:
         version: 0.3.14
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-devtools:
@@ -664,13 +664,13 @@ importers:
         version: link:../uikit-logger
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-logger:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-router:
@@ -686,19 +686,19 @@ importers:
         version: link:../uikit-shims
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-scroller:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-shims:
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/uikit-utils:
@@ -708,7 +708,7 @@ importers:
         version: 2.0.1
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
   ../../packages/web-authn:
@@ -727,7 +727,7 @@ importers:
         version: 13.2.2
     devDependencies:
       '@excom-dev/heft-rig':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../heft-rig
 
 packages:
