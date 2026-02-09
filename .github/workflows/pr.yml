@@ -85,7 +85,7 @@ jobs:
           working-directory: coverage-reports
           json-summary-path: ${{ matrix.summary_path }}
           json-final-path: ${{ matrix.final_path }}
-          name: \`${{ matrix.package }}\`
+          name: `${{ matrix.package }}\
           threshold-icons: "{0: '🔴', 80: '🟠', 90: '🟢'}"
   
   static-scan:
