@@ -31,7 +31,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node common/scripts/install-run-rush.js publish --apply --target-branch main
-      - run: node common/scripts/install-run-rush.js build
+      - run: node common/scripts/install-run-rush.js build --verbose
       - run: node common/scripts/install-run-rush.js apply-exports
       - name: Publish Packages
         env:
