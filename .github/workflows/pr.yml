@@ -97,8 +97,11 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
 
+      - name: Link pnpm lockfile
+        run: ln -sf common/config/rush/pnpm-lock.yaml pnpm-lock.yaml
+
       - name: Generate CycloneDX SBOM
-        run: npx @cyclonedx/cyclonedx-npm ./common/config/rush/pnpm-lock.yaml --package-lock-only --output-file bom.json
+        run: pnpm dlx @cyclonedx/cdxgen -t pnpm --no-install-deps --no-babel -o bom.json
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4
