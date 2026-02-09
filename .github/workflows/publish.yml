@@ -11,7 +11,7 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v6
@@ -20,7 +20,15 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
       - run: node common/scripts/install-run-rush.js build
       - run: node common/scripts/install-run-rush.js apply-exports
+      - name: Configure git author
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+      - name: Publish (dry run)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node common/scripts/install-run-rush.js publish
       - name: Publish Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node common/scripts/install-run-rush.js publish --apply --publish --include-all --registry "https://npm.pkg.github.com"
+        run: node common/scripts/install-run-rush.js publish --apply --publish --target-branch main --registry "https://npm.pkg.github.com"
