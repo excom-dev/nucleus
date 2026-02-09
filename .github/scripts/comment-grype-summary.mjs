@@ -56,7 +56,7 @@ const formatSection = (icon, label, items) => {
 };
 const body = [
   marker,
-  "## SAST Scan Summary",
+  "## SAST Scan Summary (entire monorepo)",
   "",
   `Total findings: **${total}**`,
   "",
