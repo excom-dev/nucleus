@@ -41,7 +41,7 @@ export const ListenableElement = Nucleus({
           e.stopPropagation();
         }
         // Used as both boolean and number. If attr is used as boolean,
-        // it will default to 20, since NucleusCore processes [vibrate=""] as 0.
+        // it will default to 20, since NucleusCore processes [vibrate=""] as 0
         if (typeof vibrateMs === "number") {
           navigator.vibrate?.(vibrateMs || 20);
         }
