@@ -2,6 +2,24 @@
   "name": "@excom-dev/nucleus-uikit",
   "entries": [
     {
+      "version": "1.0.6",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.6",
+      "date": "Tue, 10 Feb 2026 01:46:52 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/action-sheet\" to `^1.0.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/content-carousel\" to `^1.0.3`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/network-status\" to `^1.0.3`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.5",
       "tag": "@excom-dev/nucleus-uikit_v1.0.5",
       "date": "Mon, 09 Feb 2026 23:52:33 GMT",

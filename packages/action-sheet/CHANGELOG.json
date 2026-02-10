@@ -2,6 +2,18 @@
   "name": "@excom-dev/action-sheet",
   "entries": [
     {
+      "version": "1.0.4",
+      "tag": "@excom-dev/action-sheet_v1.0.4",
+      "date": "Tue, 10 Feb 2026 01:46:52 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "test caching"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "tag": "@excom-dev/action-sheet_v1.0.3",
       "date": "Mon, 09 Feb 2026 22:45:03 GMT",

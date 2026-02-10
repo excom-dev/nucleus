@@ -2,6 +2,21 @@
   "name": "@excom-dev/network-status",
   "entries": [
     {
+      "version": "1.0.3",
+      "tag": "@excom-dev/network-status_v1.0.3",
+      "date": "Tue, 10 Feb 2026 01:46:52 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "test"
+          },
+          {
+            "comment": "test caching"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.2",
       "tag": "@excom-dev/network-status_v1.0.2",
       "date": "Mon, 09 Feb 2026 23:52:33 GMT",
