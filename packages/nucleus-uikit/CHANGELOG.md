@@ -1,6 +1,11 @@
 # Change Log - @excom-dev/nucleus-uikit
 
-This log was last generated on Tue, 10 Feb 2026 03:09:35 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 04:42:47 GMT and should not be manually modified.
+
+## 1.0.12
+Tue, 10 Feb 2026 04:42:47 GMT
+
+_Version update only_
 
 ## 1.0.11
 Tue, 10 Feb 2026 03:09:35 GMT

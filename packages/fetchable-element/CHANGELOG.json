@@ -2,6 +2,18 @@
   "name": "@excom-dev/fetchable-element",
   "entries": [
     {
+      "version": "1.0.5",
+      "tag": "@excom-dev/fetchable-element_v1.0.5",
+      "date": "Tue, 10 Feb 2026 04:42:47 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "f"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.4",
       "tag": "@excom-dev/fetchable-element_v1.0.4",
       "date": "Tue, 10 Feb 2026 02:40:23 GMT",
