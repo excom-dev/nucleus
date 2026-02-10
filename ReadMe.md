@@ -1,3 +1,6 @@
+# Hidden files
+In .vscode/settings.json, some repetitive/boilerplate files/dirs in each package are hidden.
+
 # TODO
 1. Pull in syntax highlighters
 2. PR/precommit hook for formatting
