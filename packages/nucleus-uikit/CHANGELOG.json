@@ -2,6 +2,18 @@
   "name": "@excom-dev/nucleus-uikit",
   "entries": [
     {
+      "version": "1.0.10",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.10",
+      "date": "Tue, 10 Feb 2026 03:03:33 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/event-trigger\" to `^1.0.6`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.9",
       "tag": "@excom-dev/nucleus-uikit_v1.0.9",
       "date": "Tue, 10 Feb 2026 02:50:12 GMT",
