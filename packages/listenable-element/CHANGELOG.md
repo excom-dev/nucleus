@@ -1,6 +1,13 @@
 # Change Log - @excom-dev/listenable-element
 
-This log was last generated on Mon, 09 Feb 2026 23:52:33 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 02:40:23 GMT and should not be manually modified.
+
+## 1.0.3
+Tue, 10 Feb 2026 02:40:23 GMT
+
+### Patches
+
+- t
 
 ## 1.0.2
 Mon, 09 Feb 2026 23:52:33 GMT

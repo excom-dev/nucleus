@@ -2,6 +2,29 @@
   "name": "@excom-dev/fetchable-element",
   "entries": [
     {
+      "version": "1.0.4",
+      "tag": "@excom-dev/fetchable-element_v1.0.4",
+      "date": "Tue, 10 Feb 2026 02:40:23 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "t"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/abortable-element\" to `^1.0.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-logger\" to `^1.0.2`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "tag": "@excom-dev/fetchable-element_v1.0.3",
       "date": "Mon, 09 Feb 2026 23:16:02 GMT",

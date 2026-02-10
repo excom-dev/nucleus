@@ -2,6 +2,18 @@
   "name": "@excom-dev/uikit-shims",
   "entries": [
     {
+      "version": "1.0.2",
+      "tag": "@excom-dev/uikit-shims_v1.0.2",
+      "date": "Tue, 10 Feb 2026 02:40:23 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "t"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.1",
       "tag": "@excom-dev/uikit-shims_v1.0.1",
       "date": "Mon, 09 Feb 2026 20:10:16 GMT",

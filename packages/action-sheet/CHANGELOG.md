@@ -1,6 +1,13 @@
 # Change Log - @excom-dev/action-sheet
 
-This log was last generated on Tue, 10 Feb 2026 01:46:52 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 02:40:23 GMT and should not be manually modified.
+
+## 1.0.5
+Tue, 10 Feb 2026 02:40:23 GMT
+
+### Patches
+
+- t
 
 ## 1.0.4
 Tue, 10 Feb 2026 01:46:52 GMT

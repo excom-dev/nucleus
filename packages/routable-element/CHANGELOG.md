@@ -1,6 +1,13 @@
 # Change Log - @excom-dev/routable-element
 
-This log was last generated on Mon, 09 Feb 2026 20:10:16 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 02:40:23 GMT and should not be manually modified.
+
+## 1.0.2
+Tue, 10 Feb 2026 02:40:23 GMT
+
+### Patches
+
+- t
 
 ## 1.0.1
 Mon, 09 Feb 2026 20:10:16 GMT

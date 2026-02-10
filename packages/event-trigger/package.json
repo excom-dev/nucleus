@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/event-trigger",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "engines": {
     "node": ">=24.13.0"
   },

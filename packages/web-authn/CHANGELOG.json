@@ -2,6 +2,29 @@
   "name": "@excom-dev/web-authn",
   "entries": [
     {
+      "version": "1.0.4",
+      "tag": "@excom-dev/web-authn_v1.0.4",
+      "date": "Tue, 10 Feb 2026 02:40:23 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "t"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/fetchable-element\" to `^1.0.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-utils\" to `^1.0.2`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "tag": "@excom-dev/web-authn_v1.0.3",
       "date": "Mon, 09 Feb 2026 23:16:02 GMT",
