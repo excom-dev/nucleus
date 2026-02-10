@@ -2,6 +2,18 @@
   "name": "@excom-dev/nucleus-uikit",
   "entries": [
     {
+      "version": "1.0.11",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.11",
+      "date": "Tue, 10 Feb 2026 03:09:35 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/dialog-anchor\" to `^1.0.4`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.10",
       "tag": "@excom-dev/nucleus-uikit_v1.0.10",
       "date": "Tue, 10 Feb 2026 03:03:33 GMT",

@@ -1,6 +1,13 @@
 # Change Log - @excom-dev/dialog-anchor
 
-This log was last generated on Tue, 10 Feb 2026 02:40:23 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 03:09:35 GMT and should not be manually modified.
+
+## 1.0.4
+Tue, 10 Feb 2026 03:09:35 GMT
+
+### Patches
+
+- o
 
 ## 1.0.3
 Tue, 10 Feb 2026 02:40:23 GMT

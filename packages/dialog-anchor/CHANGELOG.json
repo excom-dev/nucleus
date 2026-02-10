@@ -2,6 +2,18 @@
   "name": "@excom-dev/dialog-anchor",
   "entries": [
     {
+      "version": "1.0.4",
+      "tag": "@excom-dev/dialog-anchor_v1.0.4",
+      "date": "Tue, 10 Feb 2026 03:09:35 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "o"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "tag": "@excom-dev/dialog-anchor_v1.0.3",
       "date": "Tue, 10 Feb 2026 02:40:23 GMT",
