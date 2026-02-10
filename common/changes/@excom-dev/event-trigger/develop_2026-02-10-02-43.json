@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/event-trigger",
+      "comment": "test",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/event-trigger"
+}
