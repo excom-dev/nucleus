@@ -11,12 +11,20 @@ export async function applyExports(packageRoot = process.cwd()) {
   const pkg = JSON.parse(
     await readFile(path.resolve(packageRoot, "package.json"), "utf8"),
   );
-  const exportsMap = JSON.parse(
-    await readFile(
-      path.resolve(packageRoot, "dist/exports.generated.json"),
-      "utf8",
-    ),
-  );
+  let exportsMap;
+  try {
+    exportsMap = JSON.parse(
+      await readFile(
+        path.resolve(packageRoot, "dist/exports.generated.json"),
+        "utf8",
+      ),
+    );
+  } catch (error) {
+    if (error && error.code === "ENOENT") {
+      return;
+    }
+    throw error;
+  }
 
   pkg.exports = exportsMap;
 
