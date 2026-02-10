@@ -25,7 +25,7 @@ export const ContentCarousel = Nucleus({
       returns: (element.querySelector("content-carousel-slide[is-active]") ||
         element.querySelector(
           "content-carousel-slide"
-          // Forced to define type, as inferrence creates bizarre circular type issue.
+          // Forced to define type, as inferrence creates bizarre circular type issue
         )) as unknown as T_HTMLContentCarouselSlideElement | null,
     }),
   })
