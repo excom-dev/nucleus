@@ -18,5 +18,173 @@
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./pop-over.bundle.min.css": {
+      "import": "./dist/pop-over.bundle.min.css"
+    },
+    "./dist/pop-over.bundle.min.css": {
+      "import": "./dist/pop-over.bundle.min.css"
+    },
+    "./pop-over.css": {
+      "import": "./dist/pop-over.css"
+    },
+    "./dist/pop-over.css": {
+      "import": "./dist/pop-over.css"
+    },
+    "./pop-over.d.ts": {
+      "import": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.d.ts": {
+      "import": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.d.ts.map": {
+      "import": "./dist/pop-over.d.ts.map"
+    },
+    "./dist/pop-over.d.ts.map": {
+      "import": "./dist/pop-over.d.ts.map"
+    },
+    "./pop-over": {
+      "import": "./dist/pop-over.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.js": {
+      "import": "./dist/pop-over.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over": {
+      "import": "./dist/pop-over.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.js": {
+      "import": "./dist/pop-over.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.min.css": {
+      "import": "./dist/pop-over.min.css"
+    },
+    "./dist/pop-over.min.css": {
+      "import": "./dist/pop-over.min.css"
+    },
+    "./pop-over.min": {
+      "import": "./dist/pop-over.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.min.js": {
+      "import": "./dist/pop-over.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.min": {
+      "import": "./dist/pop-over.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.min.js": {
+      "import": "./dist/pop-over.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.min.js.map": {
+      "import": "./dist/pop-over.min.js.map"
+    },
+    "./dist/pop-over.min.js.map": {
+      "import": "./dist/pop-over.min.js.map"
+    },
+    "./pop-over.umd.min": {
+      "import": "./dist/pop-over.umd.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.umd.min.js": {
+      "import": "./dist/pop-over.umd.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.umd.min": {
+      "import": "./dist/pop-over.umd.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./dist/pop-over.umd.min.js": {
+      "import": "./dist/pop-over.umd.min.js",
+      "types": "./dist/pop-over.d.ts"
+    },
+    "./pop-over.umd.min.js.map": {
+      "import": "./dist/pop-over.umd.min.js.map"
+    },
+    "./dist/pop-over.umd.min.js.map": {
+      "import": "./dist/pop-over.umd.min.js.map"
+    }
   }
 }

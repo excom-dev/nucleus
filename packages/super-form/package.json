@@ -21,5 +21,155 @@
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^",
     "@excom-dev/uikit-logger": "workspace:^"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./super-form.d.ts": {
+      "import": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.d.ts": {
+      "import": "./dist/super-form.d.ts"
+    },
+    "./super-form.d.ts.map": {
+      "import": "./dist/super-form.d.ts.map"
+    },
+    "./dist/super-form.d.ts.map": {
+      "import": "./dist/super-form.d.ts.map"
+    },
+    "./super-form": {
+      "import": "./dist/super-form.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.js": {
+      "import": "./dist/super-form.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form": {
+      "import": "./dist/super-form.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.js": {
+      "import": "./dist/super-form.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.min": {
+      "import": "./dist/super-form.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.min.js": {
+      "import": "./dist/super-form.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.min": {
+      "import": "./dist/super-form.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.min.js": {
+      "import": "./dist/super-form.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.min.js.map": {
+      "import": "./dist/super-form.min.js.map"
+    },
+    "./dist/super-form.min.js.map": {
+      "import": "./dist/super-form.min.js.map"
+    },
+    "./super-form.umd.min": {
+      "import": "./dist/super-form.umd.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.umd.min.js": {
+      "import": "./dist/super-form.umd.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.umd.min": {
+      "import": "./dist/super-form.umd.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./dist/super-form.umd.min.js": {
+      "import": "./dist/super-form.umd.min.js",
+      "types": "./dist/super-form.d.ts"
+    },
+    "./super-form.umd.min.js.map": {
+      "import": "./dist/super-form.umd.min.js.map"
+    },
+    "./dist/super-form.umd.min.js.map": {
+      "import": "./dist/super-form.umd.min.js.map"
+    }
   }
 }

@@ -1,6 +1,13 @@
 # Change Log - @excom-dev/event-trigger
 
-This log was last generated on Mon, 09 Feb 2026 23:52:33 GMT and should not be manually modified.
+This log was last generated on Tue, 10 Feb 2026 02:06:47 GMT and should not be manually modified.
+
+## 1.0.3
+Tue, 10 Feb 2026 02:06:47 GMT
+
+### Patches
+
+- ci
 
 ## 1.0.2
 Mon, 09 Feb 2026 23:52:33 GMT

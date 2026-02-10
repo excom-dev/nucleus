@@ -20,5 +20,155 @@
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "exports": {
+    "./dialog-anchor.d.ts": {
+      "import": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.d.ts": {
+      "import": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.d.ts.map": {
+      "import": "./dist/dialog-anchor.d.ts.map"
+    },
+    "./dist/dialog-anchor.d.ts.map": {
+      "import": "./dist/dialog-anchor.d.ts.map"
+    },
+    "./dialog-anchor": {
+      "import": "./dist/dialog-anchor.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.js": {
+      "import": "./dist/dialog-anchor.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor": {
+      "import": "./dist/dialog-anchor.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.js": {
+      "import": "./dist/dialog-anchor.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.min": {
+      "import": "./dist/dialog-anchor.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.min.js": {
+      "import": "./dist/dialog-anchor.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.min": {
+      "import": "./dist/dialog-anchor.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.min.js": {
+      "import": "./dist/dialog-anchor.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.min.js.map": {
+      "import": "./dist/dialog-anchor.min.js.map"
+    },
+    "./dist/dialog-anchor.min.js.map": {
+      "import": "./dist/dialog-anchor.min.js.map"
+    },
+    "./dialog-anchor.umd.min": {
+      "import": "./dist/dialog-anchor.umd.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.umd.min.js": {
+      "import": "./dist/dialog-anchor.umd.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.umd.min": {
+      "import": "./dist/dialog-anchor.umd.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dist/dialog-anchor.umd.min.js": {
+      "import": "./dist/dialog-anchor.umd.min.js",
+      "types": "./dist/dialog-anchor.d.ts"
+    },
+    "./dialog-anchor.umd.min.js.map": {
+      "import": "./dist/dialog-anchor.umd.min.js.map"
+    },
+    "./dist/dialog-anchor.umd.min.js.map": {
+      "import": "./dist/dialog-anchor.umd.min.js.map"
+    },
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    }
   }
 }

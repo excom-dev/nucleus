@@ -18,5 +18,173 @@
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "exports": {
+    "./index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./dist/index.d.ts": {
+      "import": "./dist/index.d.ts"
+    },
+    "./index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    "./dist/index.d.ts.map": {
+      "import": "./dist/index.d.ts.map"
+    },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.js": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.min.js": {
+      "import": "./dist/index.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./dist/index.min.js.map": {
+      "import": "./dist/index.min.js.map"
+    },
+    "./index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./dist/index.umd.min.js": {
+      "import": "./dist/index.umd.min.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./dist/index.umd.min.js.map": {
+      "import": "./dist/index.umd.min.js.map"
+    },
+    "./super-img.bundle.min.css": {
+      "import": "./dist/super-img.bundle.min.css"
+    },
+    "./dist/super-img.bundle.min.css": {
+      "import": "./dist/super-img.bundle.min.css"
+    },
+    "./super-img.css": {
+      "import": "./dist/super-img.css"
+    },
+    "./dist/super-img.css": {
+      "import": "./dist/super-img.css"
+    },
+    "./super-img.d.ts": {
+      "import": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.d.ts": {
+      "import": "./dist/super-img.d.ts"
+    },
+    "./super-img.d.ts.map": {
+      "import": "./dist/super-img.d.ts.map"
+    },
+    "./dist/super-img.d.ts.map": {
+      "import": "./dist/super-img.d.ts.map"
+    },
+    "./super-img": {
+      "import": "./dist/super-img.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.js": {
+      "import": "./dist/super-img.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img": {
+      "import": "./dist/super-img.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.js": {
+      "import": "./dist/super-img.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.min.css": {
+      "import": "./dist/super-img.min.css"
+    },
+    "./dist/super-img.min.css": {
+      "import": "./dist/super-img.min.css"
+    },
+    "./super-img.min": {
+      "import": "./dist/super-img.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.min.js": {
+      "import": "./dist/super-img.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.min": {
+      "import": "./dist/super-img.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.min.js": {
+      "import": "./dist/super-img.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.min.js.map": {
+      "import": "./dist/super-img.min.js.map"
+    },
+    "./dist/super-img.min.js.map": {
+      "import": "./dist/super-img.min.js.map"
+    },
+    "./super-img.umd.min": {
+      "import": "./dist/super-img.umd.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.umd.min.js": {
+      "import": "./dist/super-img.umd.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.umd.min": {
+      "import": "./dist/super-img.umd.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./dist/super-img.umd.min.js": {
+      "import": "./dist/super-img.umd.min.js",
+      "types": "./dist/super-img.d.ts"
+    },
+    "./super-img.umd.min.js.map": {
+      "import": "./dist/super-img.umd.min.js.map"
+    },
+    "./dist/super-img.umd.min.js.map": {
+      "import": "./dist/super-img.umd.min.js.map"
+    }
   }
 }
