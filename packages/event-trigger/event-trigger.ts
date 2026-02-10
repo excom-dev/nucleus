@@ -27,7 +27,7 @@ export const EventTrigger = Nucleus.compose([
     tag: "event-trigger",
     props: {
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
-      // otherwise, the event will emit from self.
+      // otherwise, the event will emit from self...
       // options
       targetRef: String,
       targetRoot: String,
