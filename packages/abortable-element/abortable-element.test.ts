@@ -12,5 +12,7 @@ describe("AbortableElement", () => {
     expect(initial).toBeInstanceOf(AbortController);
     element.doAbort(element as any, "test");
     expect(initial.signal.aborted).toBe(true);
+    expect(element.abortController).toBeInstanceOf(AbortController);
+    expect(element.abortController).not.toBe(initial);
   });
 });
