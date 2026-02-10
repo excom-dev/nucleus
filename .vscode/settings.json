@@ -7,6 +7,7 @@
     "packages/*/tsconfig.json": true,
     "packages/*/dist": true,
     "packages/*/coverage": true,
+    "packages/*/CHANGELOG.json": true,
   },
   "search.exclude": {
     "**/.rush": true,
@@ -16,5 +17,6 @@
     "packages/*/tsconfig.json": true,
     "packages/*/dist": true,
     "packages/*/coverage": true,
+    "packages/*/CHANGELOG.json": true,
   }
 }
