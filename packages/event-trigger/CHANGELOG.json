@@ -2,6 +2,18 @@
   "name": "@excom-dev/event-trigger",
   "entries": [
     {
+      "version": "1.0.5",
+      "tag": "@excom-dev/event-trigger_v1.0.5",
+      "date": "Tue, 10 Feb 2026 02:50:12 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "test"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.4",
       "tag": "@excom-dev/event-trigger_v1.0.4",
       "date": "Tue, 10 Feb 2026 02:40:23 GMT",
