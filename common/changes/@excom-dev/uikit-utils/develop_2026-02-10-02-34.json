@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/uikit-utils",
+      "comment": "t",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/uikit-utils"
+}
