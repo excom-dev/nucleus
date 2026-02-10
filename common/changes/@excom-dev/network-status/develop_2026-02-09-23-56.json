@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/network-status",
+      "comment": "test",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/network-status"
+}

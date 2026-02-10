@@ -54,7 +54,7 @@ export const ActionSheet = Nucleus({
     };
   })
   .onPropSet("isOpen", ({ disappearAfter, timeoutId, timeoutCallback }) => {
-    // !timeoutId necessary since isOpen was changed to a number.
+    // !timeoutId necessary since isOpen was changed to a number...
     if (disappearAfter && !timeoutId) {
       return {
         timeoutId: setTimeout(timeoutCallback, disappearAfter * 1000),

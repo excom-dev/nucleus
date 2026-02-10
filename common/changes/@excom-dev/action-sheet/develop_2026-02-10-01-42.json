@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/action-sheet",
+      "comment": "test caching",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/action-sheet"
+}
