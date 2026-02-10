@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
       - run: node common/scripts/install-run-rush.js change --verify
-      - run: node common/scripts/install-run-rush.js coverage --impacted-by git:origin/main --verbose
+      - run: node .github/scripts/run-rush-for-changes.mjs coverage --verbose
       - name: Check coverage output
         id: coverage_check
         shell: bash
@@ -47,8 +47,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup-monorepo
       - run: node common/scripts/install-run-rush.js change --verify
-      - run: node common/scripts/install-run-rush.js build --to git:origin/main --verbose
-      - run: node common/scripts/install-run-rush.js apply-exports --to git:origin/main
+      - run: node .github/scripts/run-rush-for-changes.mjs build --verbose
 
   coverage-matrix:
     runs-on: ubuntu-latest
