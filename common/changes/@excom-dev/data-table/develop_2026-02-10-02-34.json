@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/data-table",
+      "comment": "t",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/data-table"
+}
