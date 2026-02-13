@@ -2,8 +2,8 @@
   "changes": [
     {
       "packageName": "@excom-dev/dialog-anchor",
-      "comment": "",
-      "type": "none"
+      "comment": "structure",
+      "type": "patch"
     }
   ],
   "packageName": "@excom-dev/dialog-anchor"

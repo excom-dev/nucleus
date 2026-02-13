@@ -2,8 +2,8 @@
   "changes": [
     {
       "packageName": "@excom-dev/data-table",
-      "comment": "",
-      "type": "none"
+      "comment": "structure",
+      "type": "patch"
     }
   ],
   "packageName": "@excom-dev/data-table"

@@ -2,8 +2,8 @@
   "changes": [
     {
       "packageName": "@excom-dev/content-tabs",
-      "comment": "",
-      "type": "none"
+      "comment": "structure",
+      "type": "patch"
     }
   ],
   "packageName": "@excom-dev/content-tabs"

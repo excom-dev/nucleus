@@ -2,8 +2,8 @@
   "changes": [
     {
       "packageName": "@excom-dev/pop-over",
-      "comment": "",
-      "type": "none"
+      "comment": "structure",
+      "type": "patch"
     }
   ],
   "packageName": "@excom-dev/pop-over"
