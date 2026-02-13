@@ -454,7 +454,7 @@ export class NucleusInternal {
                 templateElements.forEach((templateElement) => {
                   if (templateElement instanceof HTMLTemplateElement) {
                     const content = document.importNode(
-                      templateElement,
+                      templateElement.content as Node,
                       true
                     ) as Element;
                     shadowDom.append(content);

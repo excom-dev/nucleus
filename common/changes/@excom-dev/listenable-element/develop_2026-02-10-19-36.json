@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/listenable-element",
+      "comment": "structure",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/listenable-element"
+}

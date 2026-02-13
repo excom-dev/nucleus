@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/quark",
+      "comment": "structure",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/quark"
+}

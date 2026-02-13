@@ -1,0 +1,22 @@
+{
+  "files.exclude": {
+    "**/.rush": true,
+    "**/rush-logs": true,
+    "packages/*/config": true,
+    "packages/*/node_modules": true,
+    "packages/*/tsconfig.json": true,
+    "packages/*/dist": true,
+    "packages/*/coverage": true,
+    "packages/*/CHANGELOG.json": true,
+  },
+  "search.exclude": {
+    "**/.rush": true,
+    "**/rush-logs": true,
+    "packages/*/config": true,
+    "packages/*/node_modules": true,
+    "packages/*/tsconfig.json": true,
+    "packages/*/dist": true,
+    "packages/*/coverage": true,
+    "packages/*/CHANGELOG.json": true,
+  }
+}

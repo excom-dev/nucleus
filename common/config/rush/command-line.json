@@ -12,8 +12,8 @@
    */
   "commands": [
     {
-      "commandKind": "bulk",
       "name": "test",
+      "commandKind": "bulk",
       "summary": "Run package tests with Vitest",
       "description": "Runs each project's test script using the shared Vitest config.",
       "safeForSimultaneousRushProcesses": false,
@@ -26,8 +26,8 @@
       "disableBuildCache": false
     },
     {
-      "commandKind": "bulk",
       "name": "retest",
+      "commandKind": "bulk",
       "summary": "Run package tests without caching",
       "description": "Runs each project's test script without incremental caching.",
       "safeForSimultaneousRushProcesses": false,
@@ -41,8 +41,23 @@
       "disableBuildCache": true
     },
     {
+      "name": "test:watch",
       "commandKind": "bulk",
+      "summary": "Run package tests with Vitest",
+      "description": "Runs each project's test script using the shared Vitest config.",
+      "shellCommand": "node -e \"require('child_process').execSync('pnpm run test',{stdio:'inherit'})\"",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": true,
+      "disableBuildCache": false
+    },
+    {
       "name": "coverage",
+      "commandKind": "bulk",
       "summary": "Run package tests with coverage",
       "description": "Runs each project's coverage script using the shared Vitest config.",
       "safeForSimultaneousRushProcesses": false,
@@ -55,8 +70,8 @@
       "disableBuildCache": false
     },
     {
-      "commandKind": "bulk",
       "name": "recoverage",
+      "commandKind": "bulk",
       "summary": "Run package coverage without caching",
       "description": "Runs each project's coverage script without incremental caching.",
       "safeForSimultaneousRushProcesses": false,
@@ -70,8 +85,8 @@
       "disableBuildCache": true
     },
     {
-      "commandKind": "bulk",
       "name": "format",
+      "commandKind": "bulk",
       "summary": "Run package code formatting",
       "description": "Runs each project's code formatting script using the shared formatting config.",
       "safeForSimultaneousRushProcesses": false,
@@ -84,8 +99,8 @@
       "disableBuildCache": false
     },
     {
-      "commandKind": "bulk",
       "name": "reformat",
+      "commandKind": "bulk",
       "summary": "Run package code formatting without caching",
       "description": "Runs each project's code formatting script without incremental caching.",
       "safeForSimultaneousRushProcesses": false,
@@ -99,8 +114,8 @@
       "disableBuildCache": true
     },
     {
-      "commandKind": "bulk",
       "name": "apply-exports",
+      "commandKind": "bulk",
       "summary": "Apply generated exports map",
       "description": "Applies dist/exports.generated.json to package.json for each project.",
       "safeForSimultaneousRushProcesses": false,
@@ -114,8 +129,8 @@
       "disableBuildCache": false
     },
     {
-      "commandKind": "bulk",
       "name": "reapply-exports",
+      "commandKind": "bulk",
       "summary": "Apply exports without caching",
       "description": "Applies dist/exports.generated.json to package.json without incremental caching.",
       "safeForSimultaneousRushProcesses": false,
@@ -127,6 +142,13 @@
       "incremental": false,
       "watchForChanges": false,
       "disableBuildCache": true
+    },
+    {
+      "name": "clean",
+      "commandKind": "global",
+      "summary": "Clean package build and coverage output",
+      "description": "Cleans package build and coverage output.",
+      "shellCommand": "rm -rf packages/*/dist packages/*/coverage"
     }
     // {
     //   /**
