@@ -2,6 +2,26 @@
   "name": "@excom-dev/service-worker",
   "entries": [
     {
+      "version": "1.0.3",
+      "tag": "@excom-dev/service-worker_v1.0.3",
+      "date": "Fri, 13 Feb 2026 07:16:51 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "structure"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.3`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-utils\" to `^1.0.3`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.2",
       "tag": "@excom-dev/service-worker_v1.0.2",
       "date": "Tue, 10 Feb 2026 02:40:23 GMT",
