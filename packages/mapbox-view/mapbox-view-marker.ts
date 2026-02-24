@@ -86,7 +86,18 @@ export const MapboxViewMarker = Nucleus({
         // TODO nucleus design change to allow for this
         element.mapElement = mapElement;
         // @ts-ignore TODO defineMethods
-        queueTask(mapElement.mapInstance, element.setMapAndMarker);
+        const trySetup = () =>
+          queueTask(mapElement.mapInstance, element.setMapAndMarker);
+        setTimeout(() => {
+          if (mapElement.mapInstance) {
+            trySetup();
+          } else {
+            // mapInstance not ready yet — wait for map to finish initializing
+            mapElement.addEventListener("mapbox-view-loaded", trySetup, {
+              once: true,
+            });
+          }
+        }, 0);
       }
     }
   },
