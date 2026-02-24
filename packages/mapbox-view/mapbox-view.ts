@@ -110,17 +110,6 @@ export const MapboxView: MapboxViewComponent = Nucleus({
     // @ts-ignore TODO defineMethods
     isMoved: override ?? checkMapMoved(element),
   }),
-  layerChangedCb: (_, layerId: string) => {
-    return {
-      activeLayer: layerId,
-      emit: ["mapbox-view-layer-changed", { detail: { layerId } }],
-    };
-  },
-  toggleLayerCb: (_, layerId: string, visible: boolean) => {
-    return {
-      emit: ["mapbox-view-layer-toggled", { detail: { layerId, visible } }],
-    };
-  },
 });
 
 type PartialProps = Partial<(typeof MapboxView)["Props"]>;
@@ -531,38 +520,6 @@ MapboxView.onConnected((el) => {
       }
     }
   )
-  .onEvent(
-    "mapbox-view-toggle-layer",
-    ({ visibleLayers, toggleLayerCb }, { detail }) => {
-      if (!detail?.layerId) return;
-      const currentVisible = visibleLayers || [];
-      const isCurrentlyVisible = currentVisible.includes(detail.layerId);
-      const newVisible = isCurrentlyVisible
-        ? currentVisible.filter((id) => id !== detail.layerId)
-        : [...currentVisible, detail.layerId];
-      toggleLayerCb(detail.layerId, !isCurrentlyVisible);
-      return { visibleLayers: newVisible };
-    }
-  )
-  .onEvent("mapbox-view-switch-layer", ({ layerChangedCb }, { detail }) => {
-    if (detail?.layerId) {
-      layerChangedCb(detail.layerId);
-    }
-  })
-  .onEvent("mapbox-view-show-layer", ({ visibleLayers }, { detail }) => {
-    if (!detail?.layerId) return;
-    const currentVisible = visibleLayers || [];
-    if (!currentVisible.includes(detail.layerId)) {
-      return { visibleLayers: [...currentVisible, detail.layerId] };
-    }
-  })
-  .onEvent("mapbox-view-hide-layer", ({ visibleLayers }, { detail }) => {
-    if (!detail?.layerId) return;
-    const currentVisible = visibleLayers || [];
-    return {
-      visibleLayers: currentVisible.filter((id) => id !== detail.layerId),
-    };
-  })
   .onDisconnected(({ mapInstance, shadowRoot, isMoving, _compassListener }) => {
     if (isMoving) return;
     if (shadowRoot) {
