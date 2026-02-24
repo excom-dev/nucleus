@@ -145,14 +145,14 @@ export const MapboxView = Nucleus({
     holdMousedownCb: (
       // @ts-ignore TODO defineMethods
       { isDragging, clickholdMs, emitClickhold },
-      e: TMapTouchEvent
+      e: TMapTouchEvent,
     ) => {
       return (
         !isDragging &&
         clickholdMs && {
           timerId: setTimeout(
             () => emitClickhold(e.lngLat),
-            clickholdMs
+            clickholdMs,
           ) as unknown as number,
         }
       );
@@ -194,7 +194,7 @@ export const MapboxView = Nucleus({
     updateCamera: (
       element,
       from: "center" | "active",
-      cb: () => Record<string, any> | any
+      cb: () => Record<string, any> | any,
     ) => {
       if (element.mapInstance) {
         queueTask(element.mapInstance, (m) => {
@@ -261,7 +261,7 @@ export const MapboxView = Nucleus({
           mapboxPromise: loadDependency<TMapboxgl>(
             "umd",
             "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js",
-            "mapboxgl"
+            "mapboxgl",
           ),
         };
       }
@@ -282,6 +282,17 @@ export const MapboxView = Nucleus({
       };
     }
   })
+  .onPropSet(
+    "mapInstance",
+    ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
+      // eagerly presume map will move
+      mapInstance.on("movestart", calcIsMoved);
+      // final determination if map moved
+      mapInstance.on("moveend", calcIsMoved);
+      mapInstance.on("load", loadedCallback);
+      queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
+    },
+  )
   .onPropChanged("mapStyle", ({ mapInstance, mapStyle }) => {
     if (mapInstance && mapStyle) {
       queueTask(mapInstance, (m) => {
@@ -294,17 +305,6 @@ export const MapboxView = Nucleus({
     }
   })
   .onPropSet(
-    "mapInstance",
-    ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
-      // eagerly presume map will move
-      mapInstance.on("movestart", calcIsMoved);
-      // final determination if map moved
-      mapInstance.on("moveend", calcIsMoved);
-      mapInstance.on("load", loadedCallback);
-      queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
-    }
-  )
-  .onPropSet(
     "centerCoords",
     ({ centerCoords, activeCoords, camOffset, isMoved, updateCamera }) => {
       updateCamera(
@@ -313,9 +313,9 @@ export const MapboxView = Nucleus({
           !isMoved &&
           !activeCoords?.length && {
             center: parseCoordsFromTokens(centerCoords, camOffset),
-          }
+          },
       );
-    }
+    },
   )
   .onPropSet("centerZoom", ({ isMoved, activeZoom, centerZoom }) => ({
     updateCamera: [
@@ -377,7 +377,7 @@ export const MapboxView = Nucleus({
           mapInstance.on("dragend", holdDragendCb);
         }
       }
-    }
+    },
   )
   .onPropSet("droppedPin", (_, previous) => {
     previous.droppedPin?.remove();
@@ -393,7 +393,7 @@ export const MapboxView = Nucleus({
           mapInstance.setLayoutProperty(
             fullLayerId,
             "visibility",
-            layerId === activeLayer ? "visible" : "none"
+            layerId === activeLayer ? "visible" : "none",
           );
         }
       });
@@ -410,7 +410,7 @@ export const MapboxView = Nucleus({
             m.setLayoutProperty(
               layer.id,
               "visibility",
-              layer.id === activeLayer ? "visible" : "none"
+              layer.id === activeLayer ? "visible" : "none",
             );
           }
         });
@@ -431,20 +431,20 @@ export const MapboxView = Nucleus({
             const shouldBeVisible = visibleLayers?.includes(layer.id);
             const currentVisibility = m.getLayoutProperty(
               layer.id,
-              "visibility"
+              "visibility",
             );
             if (currentVisibility !== (shouldBeVisible ? "visible" : "none")) {
               m.setLayoutProperty(
                 layer.id,
                 "visibility",
-                shouldBeVisible ? "visible" : "none"
+                shouldBeVisible ? "visible" : "none",
               );
             }
           }
         } catch (error) {
           console.warn(
             `Could not set visibility for layer ${layer.id}:`,
-            error
+            error,
           );
         }
       });
@@ -482,10 +482,10 @@ export const MapboxView = Nucleus({
                 visibility: layerId === activeLayer ? "visible" : "none",
               },
             });
-          }
+          },
         );
       }
-    }
+    },
   )
   .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
     if (isMoving) return;
