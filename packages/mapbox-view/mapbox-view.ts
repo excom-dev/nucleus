@@ -272,23 +272,14 @@ MapboxView.onConnected((el) => {
     const mapbox = result.mapboxPromise as unknown as TMapboxgl;
     if (mapbox) {
       mapbox.accessToken = el.accessToken;
-      const mapInstance = new mapbox.Map({
-        container: el.containerElement,
-        style: el.mapStyle || undefined,
-        ...centerCameraOpts(el),
-      });
-      mapInstance.on("movestart", () => {
-        // eagerly presume map will move
-        el.calcIsMoved(true);
-      });
-      mapInstance.on("moveend", () => {
-        // final determination if map moved
-        el.calcIsMoved();
-      });
       return {
         mapboxPromise: null,
         // TODO support dark mode
-        mapInstance,
+        mapInstance: new mapbox.Map({
+          container: el.containerElement,
+          style: el.mapStyle || undefined,
+          ...centerCameraOpts(el),
+        }),
       };
     }
   })
@@ -304,6 +295,14 @@ MapboxView.onConnected((el) => {
     }
   })
   .onPropSet("mapInstance", ({ mapInstance, loadedCallback, mapClickedCb }) => {
+    mapInstance.on("movestart", () => {
+      // eagerly presume map will move
+      el.calcIsMoved(true);
+    });
+    mapInstance.on("moveend", () => {
+      // final determination if map moved
+      el.calcIsMoved();
+    });
     mapInstance.on("load", () => loadedCallback());
     queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
   })
