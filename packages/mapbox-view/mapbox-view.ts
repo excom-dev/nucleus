@@ -1,4 +1,3 @@
-// @ts-nocheck TODO fix this
 import type {
   LayersConfig,
   MapInstance,
@@ -14,12 +13,92 @@ import {
   queueTask,
 } from "./src/utils";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { createElement } from "@excom-dev/uikit-utils";
+import { createElement, isPojo } from "@excom-dev/uikit-utils";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
-type MapboxViewComponent = ReturnType<typeof Nucleus>;
+const centerCameraOpts = (el: any): TCameraOptions => {
+  const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
+  // Parse and validate maxBounds: must be an array of 4 finite numbers
+  let maxBounds: [[number, number], [number, number]] | undefined = undefined;
+  if (Array.isArray(el.maxBounds) && el.maxBounds.length === 4) {
+    const nums = el.maxBounds.map((v) => Number(v));
+    if (nums.every((v) => typeof v === "number" && isFinite(v))) {
+      maxBounds = [
+        [nums[0], nums[1]], // SW [lng, lat]
+        [nums[2], nums[3]], // NE [lng, lat]
+      ];
+    }
+  }
+  return deleteUndefined({
+    center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
+    zoom: el.centerZoom || 1, // starting zoom
+    pitch: el.centerPitch || 0, // pitch in degrees
+    bearing: el.centerBearing || 0, // bearing in degrees
+    minZoom: el.minZoom ?? 10, // or any default you want
+    maxZoom: el.maxZoom ?? 20,
+    maxBounds,
+  });
+};
+const activeCameraOpts = (el: any): TCameraOptions => {
+  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
+    parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
+  return deleteUndefined({
+    center: coords,
+    zoom: el.activeZoom ?? undefined,
+    pitch: el.activePitch ?? undefined,
+    bearing: el.activeBearing ?? undefined,
+  });
+};
+const shouldAnimate = (el: any): boolean => {
+  return !!(
+    typeof el.camAnimation === "string" ||
+    el.camAnimationDuration ||
+    el.camAnimationOffset?.length ||
+    el.camAnimationEssential
+  );
+};
+const animateCameraOpts = (el: any): TAnimationOptions => {
+  return deleteUndefined({
+    // even if cam-animate="", will animate default
+    animate: shouldAnimate(el),
+    easing:
+      (el.camAnimation && EASINGS[el.camAnimation]) ||
+      EASINGS["ease-out-quint"],
+    duration: el.camAnimationDuration || undefined,
+    offset: (el.camAnimationOffset?.length === 2
+      ? el.camAnimationOffset.map((n) => Number(n))
+      : undefined) as [number, number],
+    essential: el.camAnimationEssential || undefined,
+  });
+};
+const checkMapMoved = (el: any): boolean => {
+  if (!el.mapInstance) return false;
+  const opts = centerCameraOpts(el);
+  const camCoords = el.mapInstance?.getCenter();
+  const coordsTolerance = el.centerCoordsTolerance || 0.0005;
+  const zoomTolerance = el.centerZoomTolerance || 0.5;
+  const pitchTolerance = el.centerPitchTolerance || 0;
+  const bearingTolerance = el.centerBearingTolerance || 0;
 
-export const MapboxView: MapboxViewComponent = Nucleus({
+  if (
+    !opts.center ||
+    opts.zoom === undefined ||
+    opts.pitch === undefined ||
+    opts.bearing === undefined
+  ) {
+    return false;
+  }
+
+  return !(
+    Math.abs(camCoords.lng - opts.center[0]) <= coordsTolerance &&
+    Math.abs(camCoords.lat - opts.center[1]) <= coordsTolerance &&
+    Math.abs(el.mapInstance.getZoom() - opts.zoom) <= zoomTolerance &&
+    Math.abs(el.mapInstance.getPitch() - opts.pitch) <= pitchTolerance &&
+    Math.abs(el.mapInstance.getBearing() - opts.bearing) <= bearingTolerance
+  );
+};
+
+export const MapboxView = Nucleus({
   tag: "mapbox-view",
   renderRoot: {
     tag: "div",
@@ -31,6 +110,7 @@ export const MapboxView: MapboxViewComponent = Nucleus({
     mapInstance: Object as unknown as ConstructorType<MapInstance>,
     accessToken: String,
     mapStyle: String,
+    isAnimated: Boolean,
     isMoved: Boolean,
     centerCoords: DOMTokenList,
     centerCoordsTolerance: Number,
@@ -60,178 +140,108 @@ export const MapboxView: MapboxViewComponent = Nucleus({
     activeLayer: String,
     visibleLayers: DOMTokenList,
   },
-}).defineMethods({
-  holdMousedownCb: (
-    // @ts-ignore TODO defineMethods
-    { isDragging, clickholdMs, emitClickhold },
-    e: TMapTouchEvent
-  ) => {
-    return (
-      !isDragging &&
-      clickholdMs && {
-        timerId: setTimeout(
-          () => emitClickhold(e.lngLat),
-          clickholdMs
-        ) as unknown as number,
-      }
-    );
-  },
-  holdMouseupCb: ({ timerId }) => {
-    if (timerId) clearTimeout(timerId);
-  },
-  holdDragstartCb: ({ timerId }) => {
-    if (timerId) clearTimeout(timerId);
-    return {
-      isDragging: true,
-    };
-  },
-  holdDragendCb: () => {
-    return {
-      isDragging: false,
-    };
-  },
-  mapClickedCb: (_, e: TMapTouchEvent) => ({
-    broadcast: ["mapbox-view-clicked", { detail: e }],
-  }),
-  emitClickhold: (_, lngLat) => {
-    return {
-      emit: [
-        "mapbox-view-clickhold",
-        {
-          detail: lngLat,
-        },
-      ],
-    };
-  },
-  loadedCallback: () => ({
-    emit: ["mapbox-view-loaded"],
-  }),
-  calcIsMoved: (element, override: boolean) => ({
-    // @ts-ignore TODO defineMethods
-    isMoved: override ?? checkMapMoved(element),
-  }),
-});
-
-type PartialProps = Partial<(typeof MapboxView)["Props"]>;
-type TMapboxViewElement = typeof MapboxView.CustomElement;
-
-const centerCameraOpts = (
-  el: PartialProps | TMapboxViewElement
-): TCameraOptions => {
-  const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
-  // Parse and validate maxBounds: must be an array of 4 finite numbers
-  let maxBounds: [[number, number], [number, number]] | undefined = undefined;
-  if (Array.isArray(el.maxBounds) && el.maxBounds.length === 4) {
-    const nums = el.maxBounds.map((v) => Number(v));
-    if (nums.every((v) => typeof v === "number" && isFinite(v))) {
-      maxBounds = [
-        [nums[0], nums[1]], // SW [lng, lat]
-        [nums[2], nums[3]], // NE [lng, lat]
-      ];
-    }
-  }
-  return deleteUndefined({
-    center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
-    zoom: el.centerZoom || 1, // starting zoom
-    pitch: el.centerPitch || 0, // pitch in degrees
-    bearing: el.centerBearing || 0, // bearing in degrees
-    minZoom: el.minZoom ?? 10, // or any default you want
-    maxZoom: el.maxZoom ?? 20,
-    maxBounds,
-  });
-};
-const activeCameraOpts = (
-  el: PartialProps | TMapboxViewElement
-): TCameraOptions => {
-  const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
-    parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
-  return deleteUndefined({
-    center: coords,
-    zoom: el.activeZoom ?? undefined,
-    pitch: el.activePitch ?? undefined,
-    bearing: el.activeBearing ?? undefined,
-  });
-};
-const shouldAnimate = (el: PartialProps | TMapboxViewElement): boolean => {
-  return !!(
-    typeof el.camAnimation === "string" ||
-    el.camAnimationDuration ||
-    el.camAnimationOffset?.length ||
-    el.camAnimationEssential
-  );
-};
-const animateCameraOpts = (
-  el: PartialProps | TMapboxViewElement
-): TAnimationOptions => {
-  return deleteUndefined({
-    // even if cam-animate="", will animate default
-    animate: shouldAnimate(el),
-    easing:
-      (el.camAnimation && EASINGS[el.camAnimation]) ||
-      EASINGS["ease-out-quint"],
-    duration: el.camAnimationDuration || undefined,
-    offset: (el.camAnimationOffset?.length === 2
-      ? el.camAnimationOffset.map((n) => Number(n))
-      : undefined) as [number, number],
-    essential: el.camAnimationEssential || undefined,
-  });
-};
-const checkMapMoved = (el: PartialProps | TMapboxViewElement): boolean => {
-  if (!el.mapInstance) return false;
-  const opts = centerCameraOpts(el);
-  const camCoords = el.mapInstance?.getCenter();
-  const coordsTolerance = el.centerCoordsTolerance || 0.0005;
-  const zoomTolerance = el.centerZoomTolerance || 0.5;
-  const pitchTolerance = el.centerPitchTolerance || 0;
-  const bearingTolerance = el.centerBearingTolerance || 0;
-
-  if (
-    !opts.center ||
-    opts.zoom === undefined ||
-    opts.pitch === undefined ||
-    opts.bearing === undefined
-  ) {
-    return false;
-  }
-
-  return !(
-    Math.abs(camCoords.lng - opts.center[0]) <= coordsTolerance &&
-    Math.abs(camCoords.lat - opts.center[1]) <= coordsTolerance &&
-    Math.abs(el.mapInstance.getZoom() - opts.zoom) <= zoomTolerance &&
-    Math.abs(el.mapInstance.getPitch() - opts.pitch) <= pitchTolerance &&
-    Math.abs(el.mapInstance.getBearing() - opts.bearing) <= bearingTolerance
-  );
-};
-
-MapboxView.onConnected((el) => {
-  if (el.isMoving) return;
-  const cssLink = createElement("link", {
-    rel: "stylesheet",
-    href: "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.css",
-  });
-  const div = createElement("div", {
-    style: "height: 100%; width: 100%;",
-    id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
-  });
-
-  // Check for layers defined in a script slot
-  const layersScript = el.querySelector('script[slot="layers"]');
-  if (layersScript && layersScript.textContent) {
-    try {
-      const layersData = JSON.parse(layersScript.textContent);
-      el.layers = layersData;
-    } catch (error) {
-      console.error("Failed to parse layers JSON:", error);
-    }
-  }
-
-  return {
-    renderRoot: {
-      append: [cssLink, div],
-    },
-    containerElement: div,
-  };
 })
+  .defineMethods({
+    holdMousedownCb: (
+      // @ts-ignore TODO defineMethods
+      { isDragging, clickholdMs, emitClickhold },
+      e: TMapTouchEvent
+    ) => {
+      return (
+        !isDragging &&
+        clickholdMs && {
+          timerId: setTimeout(
+            () => emitClickhold(e.lngLat),
+            clickholdMs
+          ) as unknown as number,
+        }
+      );
+    },
+    holdMouseupCb: ({ timerId }) => {
+      if (timerId) clearTimeout(timerId);
+    },
+    holdDragstartCb: ({ timerId }) => {
+      if (timerId) clearTimeout(timerId);
+      return {
+        isDragging: true,
+      };
+    },
+    holdDragendCb: () => {
+      return {
+        isDragging: false,
+      };
+    },
+    mapClickedCb: (_, e: TMapTouchEvent) => ({
+      broadcast: ["mapbox-view-clicked", { detail: e }],
+    }),
+    emitClickhold: (_, lngLat) => {
+      return {
+        emit: [
+          "mapbox-view-clickhold",
+          {
+            detail: lngLat,
+          },
+        ],
+      };
+    },
+    loadedCallback: () => ({
+      emit: ["mapbox-view-loaded"],
+    }),
+    calcIsMoved: (element, override: boolean) => ({
+      // @ts-ignore TODO defineMethods
+      isMoved: override ?? checkMapMoved(element),
+    }),
+    updateCamera: (
+      element,
+      from: "center" | "active",
+      cb: () => Record<string, any> | any
+    ) => {
+      if (element.mapInstance) {
+        queueTask(element.mapInstance, (m) => {
+          const cbResult = cb();
+          if (cbResult) {
+            const updateObject = isPojo(cbResult) ? cbResult : {};
+            m[element.isAnimated ? "flyTo" : "jumpTo"]({
+              ...(from === "center"
+                ? centerCameraOpts(element)
+                : activeCameraOpts(element)),
+              ...(element.isAnimated ? animateCameraOpts(element) : {}),
+              ...deleteUndefined(updateObject),
+            });
+          }
+        });
+      }
+    },
+  })
+  .onConnected((el) => {
+    if (el.isMoving) return;
+    const cssLink = createElement("link", {
+      rel: "stylesheet",
+      href: "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.css",
+    });
+    const div = createElement("div", {
+      style: "height: 100%; width: 100%;",
+      id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
+    });
+
+    // Check for layers defined in a script slot
+    const layersScript = el.querySelector('script[slot="layers"]');
+    if (layersScript && layersScript.textContent) {
+      try {
+        const layersData = JSON.parse(layersScript.textContent);
+        el.layers = layersData;
+      } catch (error) {
+        console.error("Failed to parse layers JSON:", error);
+      }
+    }
+
+    return {
+      renderRoot: {
+        append: [cssLink, div],
+      },
+      containerElement: div,
+    };
+  })
   .onPropChanged(["accessToken", "containerElement"], (el, previous) => {
     if (el.accessToken && el.containerElement) {
       // If accessToken changed, we need to recreate the map
@@ -286,90 +296,65 @@ MapboxView.onConnected((el) => {
   .onPropSet(
     "mapInstance",
     ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
-      mapInstance.on("movestart", () => {
-        // eagerly presume map will move
-        calcIsMoved(true);
-      });
-      mapInstance.on("moveend", () => {
-        // final determination if map moved
-        calcIsMoved();
-      });
-      mapInstance.on("load", () => loadedCallback());
+      // eagerly presume map will move
+      mapInstance.on("movestart", calcIsMoved);
+      // final determination if map moved
+      mapInstance.on("moveend", calcIsMoved);
+      mapInstance.on("load", loadedCallback);
       queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
     }
   )
   .onPropSet(
     "centerCoords",
-    ({ centerCoords, activeCoords, camOffset, isMoved, mapInstance }) => {
-      const coords = parseCoordsFromTokens(centerCoords, camOffset);
-      if (coords && mapInstance) {
-        queueTask(
-          mapInstance,
-          (m) => !isMoved && !activeCoords?.length && m.setCenter(coords)
-        );
-      }
+    ({ centerCoords, activeCoords, camOffset, isMoved, updateCamera }) => {
+      updateCamera(
+        "center",
+        () =>
+          !isMoved &&
+          !activeCoords?.length && {
+            center: parseCoordsFromTokens(centerCoords, camOffset),
+          }
+      );
     }
   )
-  .onPropSet(
-    "centerZoom",
-    ({ centerZoom, activeZoom, isMoved, mapInstance }) => {
-      if (mapInstance) {
-        queueTask(
-          mapInstance,
-          (m) => !isMoved && !activeZoom && m.setZoom(centerZoom)
-        );
-      }
-    }
-  )
-  .onPropSet(
-    "centerPitch",
-    ({ centerPitch, activePitch, isMoved, mapInstance }) => {
-      if (mapInstance) {
-        queueTask(
-          mapInstance,
-          (m) => !isMoved && !activePitch && m.setPitch(centerPitch)
-        );
-      }
-    }
-  )
-  .onPropSet("centerBearing", (element) => {
-    const { centerBearing, activeBearing, isMoved, mapInstance } = element;
-    if (mapInstance) {
-      queueTask(mapInstance, (m) => {
-        if (!isMoved && !activeBearing) {
-          m.flyTo({
-            ...centerCameraOpts(element),
-            ...animateCameraOpts(element),
-            bearing: centerBearing,
-          });
-        }
-      });
-    }
-  })
-  .onEvent("mapbox-view-recenter", (element) => {
-    if (element.isMoved && element.mapInstance) {
-      queueTask(element.mapInstance, (m) => {
-        m.flyTo({
-          ...centerCameraOpts(element),
-          ...animateCameraOpts(element),
-        });
-        return element.calcIsMoved(false);
-        // eagerly presume map will go back to center
-      });
-    }
-  })
-  .onEvent("mapbox-view-reactive", (element) => {
-    if (element.mapInstance) {
-      queueTask(element.mapInstance, (m) => {
-        m.flyTo({
-          ...activeCameraOpts(element),
-          ...animateCameraOpts(element),
-        });
-        // eagerly presume map is off center
-        return element.calcIsMoved(true);
-      });
-    }
-  })
+  .onPropSet("centerZoom", ({ isMoved, activeZoom, centerZoom }) => ({
+    updateCamera: [
+      "center",
+      () => !isMoved && !activeZoom && { zoom: centerZoom },
+    ],
+  }))
+  .onPropSet("centerPitch", ({ centerPitch, activePitch, isMoved }) => ({
+    updateCamera: [
+      "center",
+      () => !isMoved && !activePitch && { pitch: centerPitch },
+    ],
+  }))
+  .onPropSet("centerBearing", ({ centerBearing, activeBearing, isMoved }) => ({
+    updateCamera: [
+      "center",
+      () => !isMoved && !activeBearing && { bearing: centerBearing },
+    ],
+  }))
+  .onPropChanged("activeZoom", ({ activeZoom }) => [
+    {
+      updateCamera: ["active", () => ({ zoom: activeZoom })],
+    },
+    { calcIsMoved: [true] },
+  ])
+  .onEvent("mapbox-view-recenter", ({ isMoved }) => [
+    { updateCamera: ["center", () => isMoved] },
+    { calcIsMoved: [false] },
+  ])
+  .onEvent("mapbox-view-reactive", () => [
+    { updateCamera: ["active", () => true] },
+    { calcIsMoved: [true] },
+  ])
+  .onEvent("mapbox-view-zoom-in", ({ activeZoom, centerZoom }) => ({
+    activeZoom: (activeZoom ?? centerZoom ?? 1) + 1,
+  }))
+  .onEvent("mapbox-view-zoom-out", ({ activeZoom, centerZoom }) => ({
+    activeZoom: (activeZoom ?? centerZoom ?? 1) - 1,
+  }))
   .onPropChanged(
     ["clickholdMs", "mapInstance"],
     ({
@@ -396,18 +381,6 @@ MapboxView.onConnected((el) => {
   )
   .onPropSet("droppedPin", (_, previous) => {
     previous.droppedPin?.remove();
-  })
-  .onPropChanged("activeZoom", (el) => {
-    if (el.mapInstance) {
-      queueTask(el.mapInstance, (m) => {
-        m.flyTo({
-          ...activeCameraOpts(el),
-          ...animateCameraOpts(el),
-        });
-        // eagerly presume map is off center
-        return el.calcIsMoved(true);
-      });
-    }
   })
   .onPropChanged("activeLayer", ({ mapInstance, layers, activeLayer }) => {
     if (!mapInstance || !activeLayer) return;
@@ -477,12 +450,6 @@ MapboxView.onConnected((el) => {
       });
     });
   })
-  .onEvent("mapbox-view-zoom-in", ({ activeZoom, centerZoom }) => ({
-    activeZoom: (activeZoom ?? centerZoom ?? 1) + 1,
-  }))
-  .onEvent("mapbox-view-zoom-out", ({ activeZoom, centerZoom }) => ({
-    activeZoom: (activeZoom ?? centerZoom ?? 1) - 1,
-  }))
   .onPropChanged(
     ["layers", "mapInstance"],
     ({ layers, mapInstance, activeLayer }) => {
@@ -520,7 +487,7 @@ MapboxView.onConnected((el) => {
       }
     }
   )
-  .onDisconnected(({ mapInstance, shadowRoot, isMoving, _compassListener }) => {
+  .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
     if (isMoving) return;
     if (shadowRoot) {
       shadowRoot.innerHTML = "";

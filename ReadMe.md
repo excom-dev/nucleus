@@ -1,3 +1,8 @@
+# TODO
+1. Pull in syntax highlighters
+2. Automatically rebase main into develop during `publish.yml` so rush `changes` are synced
+
+
 # Package structure
 All JS and CSS files in the root get built into their own entry points. Files in `./src` will not.
 
@@ -21,12 +26,6 @@ All JS and CSS files in the root get built into their own entry points. Files in
 
 # Hidden files
 In .vscode/settings.json, some repetitive/boilerplate files/dirs in each package are hidden.
-
-# TODO
-1. Pull in syntax highlighters
-2. PR/precommit hook for formatting
-3. Ensure TS & JS do not look in package exports (dist)
-
 
 
 # Authoring Rush change logs
