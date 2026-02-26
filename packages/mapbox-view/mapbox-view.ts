@@ -89,12 +89,19 @@ const checkMapMoved = (el: any): boolean => {
     return false;
   }
 
+  const r = el.preserveCamera;
+
   return !(
-    Math.abs(camCoords.lng - opts.center[0]) <= coordsTolerance &&
-    Math.abs(camCoords.lat - opts.center[1]) <= coordsTolerance &&
-    Math.abs(el.mapInstance.getZoom() - opts.zoom) <= zoomTolerance &&
-    Math.abs(el.mapInstance.getPitch() - opts.pitch) <= pitchTolerance &&
-    Math.abs(el.mapInstance.getBearing() - opts.bearing) <= bearingTolerance
+    (r.includes("coords") ||
+      Math.abs(camCoords.lng - opts.center[0]) <= coordsTolerance) &&
+    (r.includes("coords") ||
+      Math.abs(camCoords.lat - opts.center[1]) <= coordsTolerance) &&
+    (r.includes("zoom") ||
+      Math.abs(el.mapInstance.getZoom() - opts.zoom) <= zoomTolerance) &&
+    (r.includes("pitch") ||
+      Math.abs(el.mapInstance.getPitch() - opts.pitch) <= pitchTolerance) &&
+    (r.includes("bearing") ||
+      Math.abs(el.mapInstance.getBearing() - opts.bearing) <= bearingTolerance)
   );
 };
 
@@ -110,6 +117,7 @@ export const MapboxView = Nucleus({
     mapInstance: Object as unknown as ConstructorType<MapInstance>,
     accessToken: String,
     mapStyle: String,
+    isLoaded: Boolean,
     isAnimated: Boolean,
     isMoved: Boolean,
     centerCoords: DOMTokenList,
@@ -124,6 +132,7 @@ export const MapboxView = Nucleus({
     activeZoom: Number,
     activePitch: Number,
     activeBearing: Number,
+    preserveCamera: DOMTokenList,
     minZoom: Number,
     maxZoom: Number,
     maxBounds: DOMTokenList,
@@ -145,14 +154,14 @@ export const MapboxView = Nucleus({
     holdMousedownCb: (
       // @ts-ignore TODO defineMethods
       { isDragging, clickholdMs, emitClickhold },
-      e: TMapTouchEvent,
+      e: TMapTouchEvent
     ) => {
       return (
         !isDragging &&
         clickholdMs && {
           timerId: setTimeout(
             () => emitClickhold(e.lngLat),
-            clickholdMs,
+            clickholdMs
           ) as unknown as number,
         }
       );
@@ -185,29 +194,41 @@ export const MapboxView = Nucleus({
       };
     },
     loadedCallback: () => ({
+      isLoaded: true,
       emit: ["mapbox-view-loaded"],
     }),
     calcIsMoved: (element, override: boolean) => ({
-      // @ts-ignore TODO defineMethods
       isMoved: override ?? checkMapMoved(element),
     }),
     updateCamera: (
       element,
-      from: "center" | "active",
-      cb: () => Record<string, any> | any,
+      destination: "center" | "active",
+      cb?: () => Record<string, any> | any
     ) => {
       if (element.mapInstance) {
         queueTask(element.mapInstance, (m) => {
-          const cbResult = cb();
-          if (cbResult) {
+          const cbResult = cb?.();
+          if (!cb || cbResult) {
             const updateObject = isPojo(cbResult) ? cbResult : {};
-            m[element.isAnimated ? "flyTo" : "jumpTo"]({
-              ...(from === "center"
-                ? centerCameraOpts(element)
-                : activeCameraOpts(element)),
-              ...(element.isAnimated ? animateCameraOpts(element) : {}),
-              ...deleteUndefined(updateObject),
-            });
+            m[element.isAnimated ? "flyTo" : "jumpTo"](
+              deleteUndefined({
+                ...(destination === "center"
+                  ? centerCameraOpts(element)
+                  : activeCameraOpts(element)),
+                // wipe out any properties in the preserveCamera list
+                // ...Object.assign.apply(
+                //   null,
+                //   element.preserveCamera?.map((r) => ({ [r]: undefined })) ||
+                //     [],
+                // ),
+                ...(element.isAnimated ? animateCameraOpts(element) : {}),
+                ...deleteUndefined(updateObject),
+              })
+            );
+            // trying to jump the gun intentionally so attr can be predicted before end of animation
+            return {
+              calcIsMoved: [destination === "active"],
+            };
           }
         });
       }
@@ -261,7 +282,7 @@ export const MapboxView = Nucleus({
           mapboxPromise: loadDependency<TMapboxgl>(
             "umd",
             "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.js",
-            "mapboxgl",
+            "mapboxgl"
           ),
         };
       }
@@ -275,7 +296,7 @@ export const MapboxView = Nucleus({
         mapboxPromise: null,
         // TODO support dark mode
         mapInstance: new mapbox.Map({
-          container: el.containerElement,
+          container: el.containerElement!,
           style: el.mapStyle || undefined,
           ...centerCameraOpts(el),
         }),
@@ -286,12 +307,12 @@ export const MapboxView = Nucleus({
     "mapInstance",
     ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
       // eagerly presume map will move
-      mapInstance.on("movestart", calcIsMoved);
+      mapInstance.on("movestart", () => calcIsMoved());
       // final determination if map moved
-      mapInstance.on("moveend", calcIsMoved);
-      mapInstance.on("load", loadedCallback);
+      mapInstance.on("moveend", () => calcIsMoved());
+      mapInstance.on("load", () => loadedCallback());
       queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
-    },
+    }
   )
   .onPropChanged("mapStyle", ({ mapInstance, mapStyle }) => {
     if (mapInstance && mapStyle) {
@@ -304,51 +325,23 @@ export const MapboxView = Nucleus({
       });
     }
   })
-  .onPropSet(
-    "centerCoords",
-    ({ centerCoords, activeCoords, camOffset, isMoved, updateCamera }) => {
-      updateCamera(
-        "center",
-        () =>
-          !isMoved &&
-          !activeCoords?.length && {
-            center: parseCoordsFromTokens(centerCoords, camOffset),
-          },
-      );
-    },
+  .onPropChanged(
+    ["centerCoords", "centerZoom", "centerPitch", "centerBearing"],
+    ({ isMoved }) => !isMoved && { updateCamera: ["center"] }
   )
-  .onPropSet("centerZoom", ({ isMoved, activeZoom, centerZoom }) => ({
-    updateCamera: [
-      "center",
-      () => !isMoved && !activeZoom && { zoom: centerZoom },
-    ],
+  .onPropChanged(
+    ["activeCoords", "activeZoom", "activePitch", "activeBearing"],
+    () => ({
+      updateCamera: ["active"],
+    })
+  )
+  .onEvent(
+    "mapbox-view-recenter",
+    ({ isMoved }) => isMoved && { updateCamera: ["center"] }
+  )
+  .onEvent("mapbox-view-reactive", () => ({
+    updateCamera: ["active"],
   }))
-  .onPropSet("centerPitch", ({ centerPitch, activePitch, isMoved }) => ({
-    updateCamera: [
-      "center",
-      () => !isMoved && !activePitch && { pitch: centerPitch },
-    ],
-  }))
-  .onPropSet("centerBearing", ({ centerBearing, activeBearing, isMoved }) => ({
-    updateCamera: [
-      "center",
-      () => !isMoved && !activeBearing && { bearing: centerBearing },
-    ],
-  }))
-  .onPropChanged("activeZoom", ({ activeZoom }) => [
-    {
-      updateCamera: ["active", () => ({ zoom: activeZoom })],
-    },
-    { calcIsMoved: [true] },
-  ])
-  .onEvent("mapbox-view-recenter", ({ isMoved }) => [
-    { updateCamera: ["center", () => isMoved] },
-    { calcIsMoved: [false] },
-  ])
-  .onEvent("mapbox-view-reactive", () => [
-    { updateCamera: ["active", () => true] },
-    { calcIsMoved: [true] },
-  ])
   .onEvent("mapbox-view-zoom-in", ({ activeZoom, centerZoom }) => ({
     activeZoom: (activeZoom ?? centerZoom ?? 1) + 1,
   }))
@@ -377,10 +370,10 @@ export const MapboxView = Nucleus({
           mapInstance.on("dragend", holdDragendCb);
         }
       }
-    },
+    }
   )
   .onPropSet("droppedPin", (_, previous) => {
-    previous.droppedPin?.remove();
+    (previous.droppedPin as any)?.remove();
   })
   .onPropChanged("activeLayer", ({ mapInstance, layers, activeLayer }) => {
     if (!mapInstance || !activeLayer) return;
@@ -393,7 +386,7 @@ export const MapboxView = Nucleus({
           mapInstance.setLayoutProperty(
             fullLayerId,
             "visibility",
-            layerId === activeLayer ? "visible" : "none",
+            layerId === activeLayer ? "visible" : "none"
           );
         }
       });
@@ -410,7 +403,7 @@ export const MapboxView = Nucleus({
             m.setLayoutProperty(
               layer.id,
               "visibility",
-              layer.id === activeLayer ? "visible" : "none",
+              layer.id === activeLayer ? "visible" : "none"
             );
           }
         });
@@ -431,20 +424,20 @@ export const MapboxView = Nucleus({
             const shouldBeVisible = visibleLayers?.includes(layer.id);
             const currentVisibility = m.getLayoutProperty(
               layer.id,
-              "visibility",
+              "visibility"
             );
             if (currentVisibility !== (shouldBeVisible ? "visible" : "none")) {
               m.setLayoutProperty(
                 layer.id,
                 "visibility",
-                shouldBeVisible ? "visible" : "none",
+                shouldBeVisible ? "visible" : "none"
               );
             }
           }
         } catch (error) {
           console.warn(
             `Could not set visibility for layer ${layer.id}:`,
-            error,
+            error
           );
         }
       });
@@ -482,10 +475,10 @@ export const MapboxView = Nucleus({
                 visibility: layerId === activeLayer ? "visible" : "none",
               },
             });
-          },
+          }
         );
       }
-    },
+    }
   )
   .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
     if (isMoving) return;

@@ -44,6 +44,7 @@
     "@excom-dev/provider-fetch": "workspace:^",
     "@excom-dev/provider-geolocation": "workspace:^",
     "@excom-dev/provider-localstorage": "workspace:^",
+    "@excom-dev/provider-orientation": "workspace:^",
     "@excom-dev/quark-sheet": "workspace:^",
     "@excom-dev/scroll-into-view": "workspace:^",
     "@excom-dev/service-worker": "workspace:^",
