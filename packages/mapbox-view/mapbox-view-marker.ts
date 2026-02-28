@@ -83,11 +83,19 @@ export const MapboxViewMarker = Nucleus({
       }) as T_HTMLMapboxViewMarkerElement;
       if (mapElement) {
         setTimeout(() => {
-          // bit of a weird one. `setMapAndMarker` must run after the map element is set, but there's no clean way to call `queueTask` here
-          // TODO nucleus design change to allow for this
           element.mapElement = mapElement;
-          // @ts-ignore TODO defineMethods
-          queueTask(mapElement.mapInstance, element.setMapAndMarker);
+          if (mapElement.mapInstance) {
+            // @ts-ignore TODO defineMethods
+            queueTask(mapElement.mapInstance, element.setMapAndMarker);
+          } else {
+            // Map instance not ready yet — wait for it
+            mapElement.addEventListener(
+              "mapbox-view-loaded",
+              // @ts-ignore TODO defineMethods
+              () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
+              { once: true }
+            );
+          }
         }, 0);
       }
     }

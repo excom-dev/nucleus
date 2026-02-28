@@ -89,7 +89,7 @@ const checkMapMoved = (el: any): boolean => {
     return false;
   }
 
-  const r = el.preserveCamera;
+  const r = el.preserveCamera || [];
 
   return !(
     (r.includes("coords") ||
@@ -206,26 +206,34 @@ export const MapboxView = Nucleus({
       cb?: () => Record<string, any> | any
     ) => {
       if (element.mapInstance) {
+        // Skip if camera is already at the destination (within tolerance)
+        if (destination === "center" && !checkMapMoved(element)) return;
         queueTask(element.mapInstance, (m) => {
           const cbResult = cb?.();
           if (!cb || cbResult) {
             const updateObject = isPojo(cbResult) ? cbResult : {};
-            m[element.isAnimated ? "flyTo" : "jumpTo"](
-              deleteUndefined({
-                ...(destination === "center"
-                  ? centerCameraOpts(element)
-                  : activeCameraOpts(element)),
-                // wipe out any properties in the preserveCamera list
-                // ...Object.assign.apply(
-                //   null,
-                //   element.preserveCamera?.map((r) => ({ [r]: undefined })) ||
-                //     [],
-                // ),
+            const cameraOpts = deleteUndefined({
+              ...(destination === "center"
+                ? centerCameraOpts(element)
+                : activeCameraOpts(element)),
+              // wipe out any properties in the preserveCamera list
+              ...Object.fromEntries(
+                (element.preserveCamera || []).map((key: string) => [
+                  key === "coords" ? "center" : key,
+                  undefined,
+                ])
+              ),
+              ...deleteUndefined(updateObject),
+            });
+            if (destination === "center" && element.isAnimated) {
+              // Smooth continuous tracking — easeTo for short incremental updates
+              m.easeTo({ ...cameraOpts, duration: 250 });
+            } else {
+              m[element.isAnimated ? "flyTo" : "jumpTo"]({
+                ...cameraOpts,
                 ...(element.isAnimated ? animateCameraOpts(element) : {}),
-                ...deleteUndefined(updateObject),
-              })
-            );
-            // trying to jump the gun intentionally so attr can be predicted before end of animation
+              });
+            }
             return {
               calcIsMoved: [destination === "active"],
             };
@@ -306,10 +314,9 @@ export const MapboxView = Nucleus({
   .onPropSet(
     "mapInstance",
     ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
-      // eagerly presume map will move
-      mapInstance.on("movestart", () => calcIsMoved());
-      // final determination if map moved
-      mapInstance.on("moveend", () => calcIsMoved());
+      // Only recalculate isMoved for user-initiated events, not programmatic flyTo/easeTo
+      mapInstance.on("movestart", (e: any) => e.originalEvent && calcIsMoved(true));
+      mapInstance.on("moveend", (e: any) => e.originalEvent && calcIsMoved());
       mapInstance.on("load", () => loadedCallback());
       queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
     }
@@ -337,7 +344,7 @@ export const MapboxView = Nucleus({
   )
   .onEvent(
     "mapbox-view-recenter",
-    ({ isMoved }) => isMoved && { updateCamera: ["center"] }
+    ({ isMoved }) => isMoved && { isMoved: false, updateCamera: ["center"] }
   )
   .onEvent("mapbox-view-reactive", () => ({
     updateCamera: ["active"],

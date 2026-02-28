@@ -47,7 +47,6 @@ export const ProviderOrientation = Nucleus({
       // Throttle: Android fires deviceorientationabsolute at 60-200 Hz
       const now = Date.now();
       if (now - lastCompassUpdate < compassThrottleMs) return;
-      lastCompassUpdate = now;
 
       let bearing: number | null = null;
 
@@ -60,7 +59,10 @@ export const ProviderOrientation = Nucleus({
       }
 
       if (bearing !== null) {
-        return { handleSuccess: [{ bearing, alpha: e.alpha ?? undefined }] };
+        return {
+          lastCompassUpdate: now,
+          handleSuccess: [{ bearing, alpha: e.alpha ?? undefined }],
+        };
       }
     },
   })
