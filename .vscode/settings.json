@@ -1,22 +1,58 @@
 {
+  "files.watcherExclude": {
+    "**/.git/**": true,
+    "**/.rush/**": true,
+    "**/rush-logs/**": true,
+
+    "**/node_modules/**": true,
+    "**/common/temp/**": true,
+    "**/common/temp/pnpm-store/**": true,
+    "**/.pnpm-store/**": true,
+
+    "**/dist/**": true,
+    "**/build/**": true,
+    "**/out/**": true,
+    "**/.next/**": true,
+    "**/coverage/**": true,
+    "**/.cache/**": true
+  },
+
+  "search.exclude": {
+    "**/.git/**": true,
+    "**/.rush/**": true,
+    "**/rush-logs/**": true,
+
+    "**/node_modules/**": true,
+    "**/common/temp/**": true,
+    "**/common/temp/pnpm-store/**": true,
+    "**/.pnpm-store/**": true,
+
+    "**/dist/**": true,
+    "**/build/**": true,
+    "**/out/**": true,
+    "**/.next/**": true,
+    "**/coverage/**": true
+  },
+
   "files.exclude": {
     "**/.rush": true,
     "**/rush-logs": true,
-    "packages/*/config": true,
-    "packages/*/node_modules": true,
-    "packages/*/tsconfig.json": true,
-    "packages/*/dist": true,
-    "packages/*/coverage": true,
-    "packages/*/CHANGELOG.json": true,
+    "**/common/temp": true,
+    "**/.pnpm-store": true,
+
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/build": true,
+    "**/out": true,
+    "**/.next": true,
+    "**/coverage": true
   },
-  "search.exclude": {
-    "**/.rush": true,
-    "**/rush-logs": true,
-    "packages/*/config": true,
-    "packages/*/node_modules": true,
-    "packages/*/tsconfig.json": true,
-    "packages/*/dist": true,
-    "packages/*/coverage": true,
-    "packages/*/CHANGELOG.json": true,
-  }
+
+  "search.followSymlinks": false,
+
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "typescript.preferences.includePackageJsonAutoImports": "off",
+  "typescript.tsserver.maxTsServerMemory": 4096,
+
+  // "editor.inlineSuggest.enabled": false
 }
