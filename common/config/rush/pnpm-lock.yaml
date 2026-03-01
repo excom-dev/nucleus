@@ -367,6 +367,9 @@ importers:
       '@excom-dev/provider-localstorage':
         specifier: workspace:^
         version: link:../provider-localstorage
+      '@excom-dev/provider-orientation':
+        specifier: workspace:^
+        version: link:../provider-orientation
       '@excom-dev/quark':
         specifier: workspace:^
         version: link:../quark
@@ -477,6 +480,16 @@ importers:
       '@excom-dev/uikit-logger':
         specifier: workspace:^
         version: link:../uikit-logger
+    devDependencies:
+      '@excom-dev/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+
+  ../../packages/provider-orientation:
+    dependencies:
+      '@excom-dev/nucleus':
+        specifier: workspace:^
+        version: link:../nucleus
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^
