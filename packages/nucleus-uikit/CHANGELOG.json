@@ -2,6 +2,29 @@
   "name": "@excom-dev/nucleus-uikit",
   "entries": [
     {
+      "version": "1.0.14",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.14",
+      "date": "Sun, 01 Mar 2026 18:58:46 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "updates"
+          },
+          {
+            "comment": "f"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/mapbox-view\" to `^1.0.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/provider-orientation\" to `^1.0.4`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.13",
       "tag": "@excom-dev/nucleus-uikit_v1.0.13",
       "date": "Fri, 13 Feb 2026 07:16:51 GMT",
