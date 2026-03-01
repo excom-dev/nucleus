@@ -1,4 +1,3 @@
-// @ts-nocheck TODO fix this
 import type { MapboxView as TMapboxView } from "./mapbox-view";
 import type {
   MapInstance,
@@ -77,27 +76,14 @@ export const MapboxViewMarker = Nucleus({
     return { panToMarker: [], emit: ["mapbox-view-marker-interacted"] };
   },
   setMapElement: (element) => {
-    if (!element.mapElement) {
-      const mapElement = selectOne(element.mapRef || "mapbox-view", {
-        scope: element,
-      }) as T_HTMLMapboxViewMarkerElement;
-      if (mapElement) {
-        setTimeout(() => {
-          element.mapElement = mapElement;
-          if (mapElement.mapInstance) {
-            // @ts-ignore TODO defineMethods
-            queueTask(mapElement.mapInstance, element.setMapAndMarker);
-          } else {
-            // Map instance not ready yet — wait for it
-            mapElement.addEventListener(
-              "mapbox-view-loaded",
-              // @ts-ignore TODO defineMethods
-              () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
-              { once: true }
-            );
-          }
-        }, 0);
-      }
+    const existingMapElement = element.mapElement;
+    const mapElement = selectOne(element.mapRef || "mapbox-view", {
+      scope: element,
+    }) as T_HTMLMapboxViewMarkerElement;
+    if (mapElement && mapElement !== existingMapElement) {
+      return {
+        mapElement,
+      };
     }
   },
   setMapAndMarker: (element, mapInstance: MapInstance, mb: TMapboxgl) => ({
@@ -140,14 +126,17 @@ const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
 };
 
 MapboxViewMarker.onConnected(
-  ({ isMoving }) =>
-    !isMoving && {
-      setMapElement: [],
-    }
+  ({ isMoving, mapRef, setMapElement }) =>
+    // setTimeout to ensure map element is instantiated
+    !isMoving && !mapRef && setTimeout(setMapElement, 0)
 )
-  .onPropSet("mapRef", () => ({
-    setMapElement: [],
-  }))
+  .onPropSet("mapRef", ({ setMapElement }) => {
+    // setTimeout to ensure map element is instantiated
+    setTimeout(setMapElement, 0);
+  })
+  .onPropSet("mapElement", ({ mapElement, setMapAndMarker }) => {
+    queueTask(mapElement.mapInstance, setMapAndMarker);
+  })
   .onDisconnected(({ markerInstance, isMoving }) => {
     if (!isMoving) {
       if (markerInstance) {

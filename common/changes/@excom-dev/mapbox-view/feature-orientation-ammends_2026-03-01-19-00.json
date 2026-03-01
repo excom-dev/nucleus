@@ -2,7 +2,7 @@
   "changes": [
     {
       "packageName": "@excom-dev/mapbox-view",
-      "comment": "f",
+      "comment": "cleanup",
       "type": "patch"
     }
   ],

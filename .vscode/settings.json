@@ -14,7 +14,10 @@
     "**/out/**": true,
     "**/.next/**": true,
     "**/coverage/**": true,
-    "**/.cache/**": true
+    "**/.cache/**": true,
+    "**/CHANGELOG.json": true,
+    "**/packages/*/config": true,
+    "**/packages/*/tsconfig.json": true,
   },
 
   "search.exclude": {
@@ -31,7 +34,10 @@
     "**/build/**": true,
     "**/out/**": true,
     "**/.next/**": true,
-    "**/coverage/**": true
+    "**/coverage/**": true,
+    "**/CHANGELOG.json": true,
+    "**/packages/*/config": true,
+    "**/packages/*/tsconfig.json": true,
   },
 
   "files.exclude": {
@@ -45,7 +51,10 @@
     "**/build": true,
     "**/out": true,
     "**/.next": true,
-    "**/coverage": true
+    "**/coverage": true,
+    "**/CHANGELOG.json": true,
+    "**/packages/*/config": true,
+    "**/packages/*/tsconfig.json": true,
   },
 
   "search.followSymlinks": false,
