@@ -2,6 +2,18 @@
   "name": "@excom-dev/mapbox-view",
   "entries": [
     {
+      "version": "1.0.5",
+      "tag": "@excom-dev/mapbox-view_v1.0.5",
+      "date": "Sun, 01 Mar 2026 20:04:45 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "cleanup"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.4",
       "tag": "@excom-dev/mapbox-view_v1.0.4",
       "date": "Sun, 01 Mar 2026 18:58:46 GMT",
