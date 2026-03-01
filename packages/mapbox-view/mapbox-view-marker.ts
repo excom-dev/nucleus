@@ -82,14 +82,21 @@ export const MapboxViewMarker = Nucleus({
         scope: element,
       }) as T_HTMLMapboxViewMarkerElement;
       if (mapElement) {
-        setTimeout(
-          // @ts-ignore TODO defineMethods
-          () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
-          0
-        );
-        return {
-          mapElement,
-        };
+        setTimeout(() => {
+          element.mapElement = mapElement;
+          if (mapElement.mapInstance) {
+            // @ts-ignore TODO defineMethods
+            queueTask(mapElement.mapInstance, element.setMapAndMarker);
+          } else {
+            // Map instance not ready yet — wait for it
+            mapElement.addEventListener(
+              "mapbox-view-loaded",
+              // @ts-ignore TODO defineMethods
+              () => queueTask(mapElement.mapInstance, element.setMapAndMarker),
+              { once: true }
+            );
+          }
+        }, 0);
       }
     }
   },

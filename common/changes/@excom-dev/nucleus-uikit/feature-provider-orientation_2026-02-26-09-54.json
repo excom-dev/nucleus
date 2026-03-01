@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/nucleus-uikit",
+      "comment": "updates",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/nucleus-uikit"
+}

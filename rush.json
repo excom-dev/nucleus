@@ -174,6 +174,11 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/provider-orientation",
+      "projectFolder": "packages/provider-orientation",
+      "shouldPublish": true
+    },
+    {
       "packageName": "@excom-dev/quark-sheet",
       "projectFolder": "packages/quark-sheet",
       "shouldPublish": true
