@@ -315,8 +315,8 @@ export const MapboxView = Nucleus({
     "mapInstance",
     ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
       // Only recalculate isMoved for user-initiated events, not programmatic flyTo/easeTo
-      mapInstance.on("movestart", (e: any) => e.originalEvent && calcIsMoved(true));
-      mapInstance.on("moveend", (e: any) => e.originalEvent && calcIsMoved());
+      mapInstance.on("movestart", (e) => e.originalEvent && calcIsMoved(true));
+      mapInstance.on("moveend", (e) => e.originalEvent && calcIsMoved());
       mapInstance.on("load", () => loadedCallback());
       queueTask(mapInstance, (m) => m.on("click", mapClickedCb));
     }
@@ -344,7 +344,7 @@ export const MapboxView = Nucleus({
   )
   .onEvent(
     "mapbox-view-recenter",
-    ({ isMoved }) => isMoved && { isMoved: false, updateCamera: ["center"] }
+    ({ isMoved }) => isMoved && { updateCamera: ["center"] }
   )
   .onEvent("mapbox-view-reactive", () => ({
     updateCamera: ["active"],
