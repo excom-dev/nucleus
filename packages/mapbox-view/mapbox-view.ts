@@ -512,12 +512,30 @@ export const MapboxView = Nucleus({
       }
     }
   )
-  .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
+  .onDisconnected(({
+    mapInstance,
+    shadowRoot,
+    isMoving,
+    holdStartCb,
+    holdEndCb,
+    holdDragstartCb,
+    holdDragendCb,
+  }) => {
     if (isMoving) return;
+    if (mapInstance) {
+      // Remove holdstart/end listeners attached by clickhold logic
+      mapInstance.off("mousedown", holdStartCb);
+      mapInstance.off("mouseup", holdEndCb);
+      mapInstance.off("touchstart", holdStartCb);
+      mapInstance.off("touchend", holdEndCb);
+      mapInstance.off("touchmove", holdEndCb);
+      mapInstance.off("touchcancel", holdEndCb);
+      mapInstance.off("dragstart", holdDragstartCb);
+      mapInstance.off("dragend", holdDragendCb);
+      // remove() cleans up built-in listeners (movestart, moveend, load, click)
+      mapInstance.remove();
+    }
     if (shadowRoot) {
       shadowRoot.innerHTML = "";
-    }
-    if (mapInstance) {
-      mapInstance.remove();
     }
   });
