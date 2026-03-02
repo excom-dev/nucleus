@@ -151,11 +151,14 @@ export const MapboxView = Nucleus({
   },
 })
   .defineMethods({
-    holdMousedownCb: (
+    holdStartCb: (
       // @ts-ignore TODO defineMethods
       { isDragging, clickholdMs, emitClickhold },
       e: TMapTouchEvent
     ) => {
+      // For touch events, ignore multi-touch
+      if (e.originalEvent?.touches && e.originalEvent.touches.length !== 1)
+        return;
       return (
         !isDragging &&
         clickholdMs && {
@@ -166,7 +169,7 @@ export const MapboxView = Nucleus({
         }
       );
     },
-    holdMouseupCb: ({ timerId }) => {
+    holdEndCb: ({ timerId }) => {
       if (timerId) clearTimeout(timerId);
     },
     holdDragstartCb: ({ timerId }) => {
@@ -206,8 +209,11 @@ export const MapboxView = Nucleus({
       cb?: () => Record<string, any> | any
     ) => {
       if (element.mapInstance) {
-        // Skip if camera is already at the destination (within tolerance)
-        if (destination === "center" && !checkMapMoved(element)) return;
+        // Skip animation if camera is already at the destination (within tolerance),
+        // but still update isMoved so it correctly reflects the actual state.
+        if (destination === "center" && !checkMapMoved(element)) {
+          return { calcIsMoved: [false] };
+        }
         queueTask(element.mapInstance, (m) => {
           const cbResult = cb?.();
           if (!cb || cbResult) {
@@ -234,11 +240,15 @@ export const MapboxView = Nucleus({
                 ...(element.isAnimated ? animateCameraOpts(element) : {}),
               });
             }
-            return {
-              calcIsMoved: [destination === "active"],
-            };
           }
         });
+        // Return outside queueTask so Nucleus can process the state update.
+        // Previously the return was inside the queueTask callback where it
+        // was silently discarded, causing isMoved to stay stuck after
+        // programmatic camera moves (recenter, bearing updates).
+        return {
+          calcIsMoved: [destination === "active"],
+        };
       }
     },
   })
@@ -360,19 +370,34 @@ export const MapboxView = Nucleus({
     ({
       clickholdMs,
       mapInstance,
-      holdMousedownCb,
-      holdMouseupCb,
+      holdStartCb,
+      holdEndCb,
       holdDragstartCb,
       holdDragendCb,
     }) => {
       if (mapInstance) {
-        mapInstance.off("mousedown", holdMousedownCb);
-        mapInstance.off("mouseup", holdMouseupCb);
+        // Remove previous listeners (mouse + touch)
+        mapInstance.off("mousedown", holdStartCb);
+        mapInstance.off("mouseup", holdEndCb);
+        mapInstance.off("touchstart", holdStartCb);
+        mapInstance.off("touchend", holdEndCb);
+        mapInstance.off("touchmove", holdEndCb);
+        mapInstance.off("touchcancel", holdEndCb);
         mapInstance.off("dragstart", holdDragstartCb);
         mapInstance.off("dragend", holdDragendCb);
         if (clickholdMs) {
-          mapInstance.on("mousedown", holdMousedownCb);
-          mapInstance.on("mouseup", holdMouseupCb);
+          const nav = navigator as any;
+          const isTouch = "ontouchstart" in window || nav.maxTouchPoints > 0;
+          if (isTouch) {
+            mapInstance.on("touchstart", holdStartCb);
+            mapInstance.on("touchend", holdEndCb);
+            mapInstance.on("touchmove", holdEndCb);
+            mapInstance.on("touchcancel", holdEndCb);
+          } else {
+            mapInstance.on("mousedown", holdStartCb);
+            mapInstance.on("mouseup", holdEndCb);
+          }
+          // Drag cancels hold
           mapInstance.on("dragstart", holdDragstartCb);
           mapInstance.on("dragend", holdDragendCb);
         }
@@ -487,12 +512,30 @@ export const MapboxView = Nucleus({
       }
     }
   )
-  .onDisconnected(({ mapInstance, shadowRoot, isMoving }) => {
+  .onDisconnected(({
+    mapInstance,
+    shadowRoot,
+    isMoving,
+    holdStartCb,
+    holdEndCb,
+    holdDragstartCb,
+    holdDragendCb,
+  }) => {
     if (isMoving) return;
+    if (mapInstance) {
+      // Remove holdstart/end listeners attached by clickhold logic
+      mapInstance.off("mousedown", holdStartCb);
+      mapInstance.off("mouseup", holdEndCb);
+      mapInstance.off("touchstart", holdStartCb);
+      mapInstance.off("touchend", holdEndCb);
+      mapInstance.off("touchmove", holdEndCb);
+      mapInstance.off("touchcancel", holdEndCb);
+      mapInstance.off("dragstart", holdDragstartCb);
+      mapInstance.off("dragend", holdDragendCb);
+      // remove() cleans up built-in listeners (movestart, moveend, load, click)
+      mapInstance.remove();
+    }
     if (shadowRoot) {
       shadowRoot.innerHTML = "";
-    }
-    if (mapInstance) {
-      mapInstance.remove();
     }
   });

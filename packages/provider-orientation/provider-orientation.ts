@@ -32,15 +32,40 @@ export const ProviderOrientation = Nucleus({
     handleError: (_, error) => ({
       emit: ["provider-orientation-error", { detail: error }],
     }),
-    makeRequest: () => {
-      const DOE = DeviceOrientationEvent as any;
-      const permissionPromise =
-        typeof DOE.requestPermission === "function"
-          ? DOE.requestPermission()
-          : Promise.resolve("granted");
+    // @ts-ignore TODO fix defineMethods sibling references
+    makeRequest: ({ compassHandler }) => {
+      const DOE =
+        typeof DeviceOrientationEvent !== "undefined"
+          ? (DeviceOrientationEvent as any)
+          : null;
+      if (DOE && typeof DOE.requestPermission === "function") {
+        // iOS: must request permission (async) from a user gesture context
+        return {
+          permissionPromise: DOE.requestPermission(),
+          isRequesting: true,
+        };
+      }
+      // Android / desktop: no permission needed.
+      // Add listener synchronously so it stays within the user gesture
+      // context — some Android browser/PWA combos silently block
+      // deviceorientation listeners registered outside a user gesture.
+      if ("ondeviceorientationabsolute" in window) {
+        window.addEventListener(
+          "deviceorientationabsolute" as any,
+          compassHandler,
+          true
+        );
+      } else {
+        (window as any).addEventListener(
+          "deviceorientation",
+          compassHandler,
+          true
+        );
+      }
       return {
-        permissionPromise,
-        isRequesting: true,
+        isRequesting: false,
+        isSuccess: true,
+        isError: false,
       };
     },
     compassHandler: ({ compassThrottleMs, lastCompassUpdate }, e: any) => {

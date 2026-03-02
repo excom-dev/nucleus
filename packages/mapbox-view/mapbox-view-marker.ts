@@ -135,7 +135,17 @@ MapboxViewMarker.onConnected(
     setTimeout(setMapElement, 0);
   })
   .onPropSet("mapElement", ({ mapElement, setMapAndMarker }) => {
-    queueTask(mapElement.mapInstance, setMapAndMarker);
+    if (mapElement.mapInstance) {
+      queueTask(mapElement.mapInstance, setMapAndMarker);
+    } else {
+      // Map not ready yet (e.g. first load, Mapbox GL still loading).
+      // Wait for the map to finish loading, then initialize the marker.
+      mapElement.addEventListener(
+        "mapbox-view-loaded",
+        () => queueTask(mapElement.mapInstance, setMapAndMarker),
+        { once: true }
+      );
+    }
   })
   .onDisconnected(({ markerInstance, isMoving }) => {
     if (!isMoving) {
