@@ -206,8 +206,11 @@ export const MapboxView = Nucleus({
       cb?: () => Record<string, any> | any
     ) => {
       if (element.mapInstance) {
-        // Skip if camera is already at the destination (within tolerance)
-        if (destination === "center" && !checkMapMoved(element)) return;
+        // Skip animation if camera is already at the destination (within tolerance),
+        // but still update isMoved so it correctly reflects the actual state.
+        if (destination === "center" && !checkMapMoved(element)) {
+          return { isMoved: false };
+        }
         queueTask(element.mapInstance, (m) => {
           const cbResult = cb?.();
           if (!cb || cbResult) {
@@ -234,11 +237,15 @@ export const MapboxView = Nucleus({
                 ...(element.isAnimated ? animateCameraOpts(element) : {}),
               });
             }
-            return {
-              calcIsMoved: [destination === "active"],
-            };
           }
         });
+        // Return outside queueTask so Nucleus can process the state update.
+        // Previously the return was inside the queueTask callback where it
+        // was silently discarded, causing isMoved to stay stuck after
+        // programmatic camera moves (recenter, bearing updates).
+        return {
+          calcIsMoved: [destination === "active"],
+        };
       }
     },
   })
