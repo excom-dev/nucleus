@@ -151,11 +151,14 @@ export const MapboxView = Nucleus({
   },
 })
   .defineMethods({
-    holdMousedownCb: (
+    holdStartCb: (
       // @ts-ignore TODO defineMethods
       { isDragging, clickholdMs, emitClickhold },
       e: TMapTouchEvent
     ) => {
+      // For touch events, ignore multi-touch
+      if (e.originalEvent?.touches && e.originalEvent.touches.length !== 1)
+        return;
       return (
         !isDragging &&
         clickholdMs && {
@@ -166,7 +169,7 @@ export const MapboxView = Nucleus({
         }
       );
     },
-    holdMouseupCb: ({ timerId }) => {
+    holdEndCb: ({ timerId }) => {
       if (timerId) clearTimeout(timerId);
     },
     holdDragstartCb: ({ timerId }) => {
@@ -367,19 +370,31 @@ export const MapboxView = Nucleus({
     ({
       clickholdMs,
       mapInstance,
-      holdMousedownCb,
-      holdMouseupCb,
+      holdStartCb,
+      holdEndCb,
       holdDragstartCb,
       holdDragendCb,
     }) => {
       if (mapInstance) {
-        mapInstance.off("mousedown", holdMousedownCb);
-        mapInstance.off("mouseup", holdMouseupCb);
+        // Remove previous listeners (mouse + touch)
+        mapInstance.off("mousedown", holdStartCb);
+        mapInstance.off("mouseup", holdEndCb);
+        mapInstance.off("touchstart", holdStartCb);
+        mapInstance.off("touchend", holdEndCb);
+        mapInstance.off("touchmove", holdEndCb);
+        mapInstance.off("touchcancel", holdEndCb);
         mapInstance.off("dragstart", holdDragstartCb);
         mapInstance.off("dragend", holdDragendCb);
         if (clickholdMs) {
-          mapInstance.on("mousedown", holdMousedownCb);
-          mapInstance.on("mouseup", holdMouseupCb);
+          // Mouse events
+          mapInstance.on("mousedown", holdStartCb);
+          mapInstance.on("mouseup", holdEndCb);
+          // Touch events
+          mapInstance.on("touchstart", holdStartCb);
+          mapInstance.on("touchend", holdEndCb);
+          mapInstance.on("touchmove", holdEndCb);
+          mapInstance.on("touchcancel", holdEndCb);
+          // Drag cancels hold
           mapInstance.on("dragstart", holdDragstartCb);
           mapInstance.on("dragend", holdDragendCb);
         }
