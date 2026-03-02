@@ -212,7 +212,7 @@ export const MapboxView = Nucleus({
         // Skip animation if camera is already at the destination (within tolerance),
         // but still update isMoved so it correctly reflects the actual state.
         if (destination === "center" && !checkMapMoved(element)) {
-          return { isMoved: false };
+          return { calcIsMoved: [false] };
         }
         queueTask(element.mapInstance, (m) => {
           const cbResult = cb?.();
@@ -386,14 +386,17 @@ export const MapboxView = Nucleus({
         mapInstance.off("dragstart", holdDragstartCb);
         mapInstance.off("dragend", holdDragendCb);
         if (clickholdMs) {
-          // Mouse events
-          mapInstance.on("mousedown", holdStartCb);
-          mapInstance.on("mouseup", holdEndCb);
-          // Touch events
-          mapInstance.on("touchstart", holdStartCb);
-          mapInstance.on("touchend", holdEndCb);
-          mapInstance.on("touchmove", holdEndCb);
-          mapInstance.on("touchcancel", holdEndCb);
+          const nav = navigator as any;
+          const isTouch = "ontouchstart" in window || nav.maxTouchPoints > 0;
+          if (isTouch) {
+            mapInstance.on("touchstart", holdStartCb);
+            mapInstance.on("touchend", holdEndCb);
+            mapInstance.on("touchmove", holdEndCb);
+            mapInstance.on("touchcancel", holdEndCb);
+          } else {
+            mapInstance.on("mousedown", holdStartCb);
+            mapInstance.on("mouseup", holdEndCb);
+          }
           // Drag cancels hold
           mapInstance.on("dragstart", holdDragstartCb);
           mapInstance.on("dragend", holdDragendCb);
