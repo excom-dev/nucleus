@@ -45,7 +45,7 @@ export const ProviderOrientation = Nucleus({
           isRequesting: true,
         };
       }
-      // Android / desktop: no permission needed.
+      // Android / desktop: no permission needed here.
       // Add listener synchronously so it stays within the user gesture
       // context — some Android browser/PWA combos silently block
       // deviceorientation listeners registered outside a user gesture.
