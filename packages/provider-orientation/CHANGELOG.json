@@ -2,6 +2,18 @@
   "name": "@excom-dev/provider-orientation",
   "entries": [
     {
+      "version": "1.0.5",
+      "tag": "@excom-dev/provider-orientation_v1.0.5",
+      "date": "Tue, 03 Mar 2026 12:30:26 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "doc"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.4",
       "tag": "@excom-dev/provider-orientation_v1.0.4",
       "date": "Sun, 01 Mar 2026 18:58:46 GMT",
