@@ -30,9 +30,7 @@ export const EventTrigger = Nucleus.compose([
       // otherwise, the event will emit from self.
       // options
       targetRef: String,
-      targetRoot: String,
       formRef: String,
-      formRoot: String,
       mutateTarget: Boolean,
       triggerEmits: DOMTokenList,
       notBubbles: Boolean,
@@ -46,7 +44,6 @@ export const EventTrigger = Nucleus.compose([
       const target = (
         element.targetRef
           ? selectOne(element.targetRef, {
-              root: element.targetRoot || undefined,
               scope: element,
             })
           : element
@@ -59,7 +56,6 @@ export const EventTrigger = Nucleus.compose([
         const formData = element.formRef
           ? formToJson(
               selectOne(element.formRef, {
-                root: element.formRoot || undefined,
                 scope: element,
               })
             )
@@ -80,7 +76,6 @@ export const EventTrigger = Nucleus.compose([
           element.formRef
             ? formToJson(
                 selectOne(element.formRef, {
-                  root: element.formRoot || undefined,
                   scope: element,
                 })
               )

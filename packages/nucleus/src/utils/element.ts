@@ -35,30 +35,49 @@ const defaultGetProp = (
   props: Record<string, unknown>,
   propConfig: PropConfig
 ) => {
+  const validatePropValue = (
+    value: unknown,
+    { shouldSet = false }: { shouldSet: boolean }
+  ) => {
+    const isTokens = propConfig.type === DOMTokenList;
+    // if the value is invalid or nullish, use the default value
+    const isValid = (v) => !propConfig.isValid || propConfig.isValid(v);
+    if (isNullish(value) || (!isTokens && !isValid(value))) {
+      const defaultValue = propConfig.defaultValue();
+      if (shouldSet) {
+        props[propConfig.prop] = defaultValue;
+      }
+      return defaultValue;
+    }
+    if (isTokens) {
+      return !propConfig.isValid ? value : (value as string[]).filter(isValid);
+    }
+    return value;
+  };
   if (
     (props.hasOwnProperty(propConfig.prop) && propConfig.attr) ||
     !propConfig.attr
   ) {
     /*
       This first condition is used by all props and some attrs.
-      In the case of attrs, this is a half-perf optimization.
+      In the case of attrs, this is a perf optimization, used
+      for only those attrs.
       If the attr is in observedAttributes, we store
       it in props object (in attributeChangedCallback)
+      by passing { shouldSet: true } to validatePropValue,
       and can therefore pull the value directly from there
-      If it's not, we call getAttribute() and parse it.
+      in subsequent reads.
+      If it's not, we call getAttribute() and parse it in
+      in the second condition.
       TODO determine if it's faster to have all attrs notify
       and read them all from props
     */
-    if (isNullish(props[propConfig.prop])) {
-      props[propConfig.prop] = propConfig.defaultValue();
-    }
-    return props[propConfig.prop];
+    return validatePropValue(props[propConfig.prop], { shouldSet: true });
   } else {
-    return (
-      Converter.type(propConfig.type).attr.convert(
-        getAttr(element, propConfig.attr as string)
-      ) ?? propConfig.defaultValue()
+    const val = Converter.type(propConfig.type).attr.convert(
+      getAttr(element, propConfig.attr as string)
     );
+    return validatePropValue(val, { shouldSet: false });
   }
 };
 
@@ -114,6 +133,7 @@ export const createPropConfig = (
       : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
+    isValid: configuredObject.isValid ?? null,
     notify: false as const,
     get: defaultGetProp,
     set: defaultSetProp,

@@ -5,6 +5,7 @@ export const RoutableElement = Nucleus({
   tag: "noop-tag",
   props: {
     routeHref: String,
+    routeRegex: String,
     matchNested: Boolean,
     // private state
     routeInstance: UIKitRoute,
@@ -16,14 +17,26 @@ export const RoutableElement = Nucleus({
     },
   })
   .onConnected(
-    ({ routeHref, routeChanged, matchNested, isMoving, wasMounted }) => {
+    ({
+      routeHref,
+      routeRegex,
+      routeChanged,
+      matchNested,
+      isMoving,
+      wasMounted,
+    }) => {
       if (isMoving) return;
       return (
         wasMounted &&
-        routeHref && {
-          routeInstance: new UIKitRoute(routeHref, routeChanged, {
-            matchNested,
-          }),
+        (routeHref || routeRegex) && {
+          routeInstance: new UIKitRoute(
+            (routeHref || new RegExp(routeRegex!))!,
+            routeChanged,
+            {
+              matchNested,
+            }
+          ),
+          _usedRouteProp: "routeHref",
         }
       );
     }
@@ -37,16 +50,20 @@ export const RoutableElement = Nucleus({
     );
   })
   .onPropChanged(
-    "routeHref",
-    ({ routeHref, routeChanged, matchNested }, previous) => {
+    ["routeHref", "routeRegex"],
+    ({ routeHref, routeRegex, routeChanged, matchNested }, previous) => {
       let routeInstance;
-      if (previous?.routeHref) {
+      if (previous?.routeHref || previous?.routeRegex) {
+        // if previous routeInstance was set, remove it
         routeInstance = null;
       }
-      if (routeHref) {
-        routeInstance = new UIKitRoute(routeHref, routeChanged, {
-          matchNested,
-        });
+      if (routeHref || routeRegex) {
+        // if new route, set a new routeInstance, which will also remove the previous one
+        routeInstance = new UIKitRoute(
+          (routeHref || new RegExp(routeRegex!))!,
+          routeChanged,
+          { matchNested }
+        );
       }
       return { routeInstance };
     }

@@ -75,9 +75,14 @@ export const SpaManager = Nucleus.compose([
         return { hasRendered: true };
       }
     },
-    doCleanup: () => ({
-      executingTransition: false,
-    }),
+    doCleanup: () => [
+      {
+        executingTransition: false,
+      },
+      {
+        emit: ["spa-manager-rendered"],
+      },
+    ],
     updateRoutes: (element, doTransition: boolean) => {
       // @ts-ignore TODO defineMethods
       const { routeCallbacks, doCleanup, data } = element;

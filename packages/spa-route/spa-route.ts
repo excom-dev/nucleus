@@ -15,6 +15,8 @@ export const SpaRoute = Nucleus.compose([
       scrollBehavior: String,
       resetBackScroll: Boolean,
       preserveForwardScroll: Boolean,
+      // if isFallback is true, route matched, but there is another route (ONLY PREVIOUS IN THE DOM) that is active, do not activate
+      isFallback: Boolean,
       // state
       wasActive: Boolean,
       data: Object as unknown as ConstructorType<UIKitRouteData>,
@@ -29,8 +31,9 @@ export const SpaRoute = Nucleus.compose([
     getRef: ({ templateRef, routeParams }) => ({
       returns: bindParamsToString(templateRef || "", "", routeParams || {}),
     }),
-    routeChanged: (
-      {
+    routeChanged: (element, routeData: UIKitRouteData) => {
+      const {
+        isFallback,
         routeHref,
         routeInstance,
         matchNested,
@@ -38,27 +41,35 @@ export const SpaRoute = Nucleus.compose([
         preserveForwardScroll,
         scrollBehavior,
         noTransition,
-      },
-      routeData: UIKitRouteData
-    ) => {
+      } = element;
       if (!routeInstance) return;
+      let isNowActive = !!routeData.match;
+      if (
+        // if isFallback is true, route matched, but there is another route that is active, do not activate
+        isFallback &&
+        isNowActive &&
+        element.matches("spa-manager:has(spa-route[is-active]) spa-route")
+      ) {
+        isNowActive = false;
+      }
       return [
         {
           // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
-          routeParams: routeData.params,
+          routeParams: isNowActive ? routeData.params : null,
         },
         {
-          isActive: !!routeData.match,
-          wasActive:
-            // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
-            routeData.move === "back" && routeData.next?.url
+          isActive: isNowActive,
+          wasActive: !isNowActive
+            ? // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
+              routeData.move === "back" && routeData.next?.url
               ? routeInstance.match(routeData.next.url)?.match?.[0]
               : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
                 ["forward", "push", "replace"].includes(routeData.move!) &&
                   routeData.previous?.url
                 ? routeInstance.match(routeData.previous.url)?.match?.[0]
-                : false,
-          data: !!routeData.match
+                : false
+            : false,
+          data: isNowActive
             ? {
                 // router data
                 ...routeData,

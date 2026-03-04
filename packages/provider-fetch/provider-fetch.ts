@@ -1,7 +1,5 @@
 import { FetchableElement } from "@excom-dev/fetchable-element";
 import { Nucleus } from "@excom-dev/nucleus";
-import { deepMerge } from "@excom-dev/uikit-utils";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const ProviderFetch = Nucleus.compose([
   FetchableElement,
@@ -9,72 +7,25 @@ export const ProviderFetch = Nucleus.compose([
     tag: "provider-fetch",
     props: {
       // options
-      apiUrl: String,
-      apiMethod: String,
       isPaused: Boolean,
     },
   }),
 ])
   .onPropChanged(
     ["apiUrl", "isPaused"],
-    ({ apiUrl, isPaused }) =>
+    ({ apiUrl, isPaused, getFetchArgs }) =>
       apiUrl &&
       !isPaused && {
-        emit: ["trigger"],
+        emit: ["provider-fetch-submit", { detail: [getFetchArgs()] }],
       }
   )
-  // structuring this element's event lifecycle like this
-  // allows for firing the trigger event with fetch args
-  // and catching the load event and modifying the
-  // identically-structured fetch args after their defaults
-  // have already been built
-  .onEvent(
-    "trigger",
-    (
-      {
-        apiUrl,
-        attributes,
-        apiMethod,
-        fetchCacheControl,
-        fetchRedirect,
-        fetchCredentials,
-      },
-      e
-    ) => {
-      e.stopPropagation();
-      const { detail } = e;
-      const url = detail?.[0] || apiUrl;
-      return (
-        url && {
-          emit: [
-            "load",
-            {
-              detail: [
-                bindParamsToString(url, "param", attributes),
-                deepMerge(
-                  {
-                    method: (apiMethod ?? "GET").toUpperCase(),
-                    headers: {
-                      Accept: "application/json",
-                      ...(fetchCacheControl && {
-                        "Cache-Control": fetchCacheControl,
-                      }),
-                    },
-                    ...(["follow", "error", "manual"].includes(
-                      fetchRedirect as string
-                    ) && {
-                      redirect: fetchRedirect,
-                    }),
-                    ...(fetchCredentials
-                      ? { credentials: fetchCredentials }
-                      : { credentials: "include" }),
-                  },
-                  detail?.[1] || {}
-                ),
-              ],
-            },
-          ],
-        }
-      );
-    }
-  );
+  .onEvent("provider-fetch-trigger", ({ getFetchArgs }, e) => {
+    // stop propagation of this event to prevent any parent elements from submitting
+    e.stopPropagation();
+    return {
+      emit: ["provider-fetch-submit", { detail: [getFetchArgs(e.detail)] }],
+    };
+  })
+  .onEventDefault("provider-fetch-submit", (_, { detail }) => ({
+    doFetch: [detail[0], detail[1]],
+  }));

@@ -1,6 +1,14 @@
 import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
+import {
+  bindParamsToString,
+  deepMerge,
+  formToJson,
+  jsonToSearchParams,
+  mergeSearchParamsIntoUrl,
+  selectOne,
+} from "@excom-dev/uikit-utils";
 
 type FetchResponse = {
   bodyUsed: boolean;
@@ -19,7 +27,7 @@ export const FetchableElement = Nucleus.compose([
   Nucleus({
     tag: "noop-tag",
     events: {
-      load: {
+      loading: {
         prefixWithTag: true,
       },
       success: {
@@ -28,13 +36,24 @@ export const FetchableElement = Nucleus.compose([
       error: {
         prefixWithTag: true,
       },
-      trigger: {
-        prefixWithTag: true,
-      },
     },
     props: {
       // options
-      fetchCacheControl: String,
+      formRef: String,
+      apiMethod: String,
+      apiUrl: String,
+      headerAccept: {
+        type: String,
+        defaultValue: () => "application/json",
+      },
+      headerContentType: {
+        type: String,
+        defaultValue: () => "application/json",
+      },
+      headerCacheControl: {
+        type: String,
+        defaultValue: () => null,
+      },
       fetchRedirect: String,
       fetchCredentials: String,
 
@@ -50,12 +69,20 @@ export const FetchableElement = Nucleus.compose([
   }),
 ])
   .defineMethods({
+    doFetch: (_, fetchArgs: [string, RequestInit]) =>
+      fetchArgs.length === 2 && [
+        { cancelPromise: ["fetchPromise"] },
+        {
+          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy
+          setLoadingState: [fetchArgs[0], fetchArgs[1]],
+        },
+      ],
     setLoadingState: (
       { abortController },
       url: string,
       reqInit: RequestInit = {}
     ) => ({
-      fetchPromise: doFetch(url, {
+      fetchPromise: callFetch(url, {
         signal: abortController.signal,
         ...reqInit,
         ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
@@ -63,6 +90,7 @@ export const FetchableElement = Nucleus.compose([
       isLoading: true,
       isSuccess: false,
       isError: false,
+      emit: ["loading"],
     }),
     setCancelledState: ({ fetchPromise }) =>
       fetchPromise && [
@@ -99,18 +127,76 @@ export const FetchableElement = Nucleus.compose([
         { emit: ["error", { detail: data }] },
       ];
     },
+
+    getFormElement: (element) => ({
+      returns: element.formRef
+        ? element.formRef === ":scope form"
+          ? // perf optimization: if default selector (:scope form), use querySelector instead of selectOne (which is global)
+            // selectOne would still work regardless
+            element.querySelector("form")
+          : selectOne(element.formRef, { scope: element })
+        : null,
+    }),
+    getFetchArgs: (
+      {
+        apiMethod,
+        apiUrl,
+        attributes,
+        headerAccept,
+        headerContentType,
+        headerCacheControl,
+        fetchRedirect,
+        fetchCredentials,
+        // @ts-expect-error
+        getFormElement,
+      },
+      customFetchArgs: [string, RequestInit]
+    ) => {
+      const form = getFormElement();
+      const json = form ? formToJson(form) : {};
+      // TODO: forms don't support anything but GET and POST methods, so temporarily changed
+      // this to check attribute instead of prop, which will always be "get" or "post" if unrecognized
+      const method = (
+        customFetchArgs?.[1]?.method ||
+        apiMethod ||
+        form?.getAttribute("method") ||
+        "get"
+      ).toUpperCase();
+
+      const hasBody = method !== "GET";
+
+      const _url = bindParamsToString(
+        customFetchArgs?.[0] || apiUrl || form.action,
+        "param",
+        attributes
+      );
+      const url = hasBody
+        ? _url
+        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
+      return {
+        returns: [
+          // TODO need to merge query params if there are existing ones
+          url,
+          deepMerge(
+            {
+              method,
+              headers: {
+                Accept: headerAccept,
+                "Content-Type": hasBody
+                  ? headerContentType || undefined
+                  : undefined,
+                "Cache-Control": headerCacheControl || undefined,
+              },
+              credentials: fetchCredentials || "include",
+              body: hasBody ? json : undefined,
+              redirect: fetchRedirect || undefined,
+            },
+            customFetchArgs?.[1] || {}
+          ),
+        ],
+      };
+    },
   })
-  .onEventDefault(
-    "load",
-    (_, { detail }) =>
-      detail.length === 2 && [
-        { cancelPromise: ["fetchPromise"] },
-        {
-          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy
-          setLoadingState: [detail[0], detail[1]],
-        },
-      ]
-  )
   .onPromiseCancelled("fetchPromise", () => ({
     setCancelledState: [],
   }))
@@ -124,7 +210,7 @@ export const FetchableElement = Nucleus.compose([
     setCancelledState: [],
   }));
 
-async function doFetch(
+async function callFetch(
   url: string,
   options: RequestInit
 ): Promise<FetchResponse | undefined> {

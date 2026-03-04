@@ -52,4 +52,11 @@ describe("action-sheet", () => {
     expect(actionSheet1.isOpen).toBe(0);
     expect(actionSheet2.isOpen).toBeNull();
   });
+
+  it("is-open will not accept negative numbers", () => {
+    document.body.innerHTML = `<action-sheet></action-sheet>`;
+    const actionSheet = document.querySelector("action-sheet")!;
+    actionSheet.isOpen = -1;
+    expect(actionSheet.isOpen).toBeNull();
+  });
 });

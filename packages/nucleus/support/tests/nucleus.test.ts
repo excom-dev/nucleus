@@ -86,9 +86,6 @@ declare global {
 }
 
 describe("Nucleus: test-element", () => {
-  it("noop", () => {
-    expect(true).toBe(true);
-  });
   afterEach(() => {
     document.body.innerHTML = "";
   });
@@ -214,6 +211,186 @@ describe("Nucleus: test-element", () => {
   });
 });
 
+const TestElement2 = Nucleus({
+  tag: "test-element2",
+  props: {
+    formAction: {
+      type: String,
+      defaultValue: () => "get",
+      isValid: (value: string) =>
+        ["get", "post", "put", "delete", "patch", "options", "head"].includes(
+          value,
+        ),
+    },
+    positiveCounter: {
+      type: Number,
+      defaultValue: () => 1,
+      isValid: (value: number) => value >= 1,
+    },
+    falseBoolean: {
+      type: Boolean,
+      isValid: (value: boolean) => value === false,
+    },
+    mouseEventTokens: {
+      type: DOMTokenList,
+      defaultValue: () => ["click", "mouseover", "mouseout"],
+      isValid: (value: string) =>
+        ["click", "mouseover", "mouseout"].includes(value),
+    },
+    plainObject: {
+      type: Object,
+      defaultValue: () => ({}),
+      isValid: (value: Record<string, any>) =>
+        typeof value === "object" && !Array.isArray(value) && value !== null,
+    },
+    pTag: {
+      type: HTMLParagraphElement,
+      isValid: (value: HTMLParagraphElement) =>
+        value instanceof HTMLParagraphElement,
+    },
+    myPromise: {
+      type: Promise,
+      defaultValue: () => null,
+      // @ts-expect-error
+      isValid: (value: Promise<any>) => !value.customValue,
+    },
+  },
+});
+TestElement2.define();
+declare global {
+  type TTestElement2Element = typeof TestElement2.CustomElement;
+  interface HTMLTestElement2Element extends TTestElement2Element {}
+  interface Window {
+    HTMLTestElement2Element: HTMLTestElement2Element;
+  }
+  interface HTMLElementTagNameMap {
+    "test-element2": HTMLTestElement2Element;
+  }
+}
+describe("Nucleus: test-element2", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  it("uses default values if not set", () => {
+    document.body.innerHTML = `<test-element2><p></p></test-element2>`;
+    const testElement2 = document.querySelector("test-element2")!;
+    expect(testElement2.formAction).toBe("get");
+    expect(testElement2.positiveCounter).toBe(1);
+    expect(testElement2.falseBoolean).toBe(false);
+    expect(testElement2.mouseEventTokens).toEqual([
+      "click",
+      "mouseover",
+      "mouseout",
+    ]);
+    expect(testElement2.plainObject).toEqual({});
+    expect(testElement2.pTag).toBe(null);
+    expect(testElement2.myPromise).toBe(null);
+  });
+
+  it("accepts valid values", () => {
+    document.body.innerHTML = `<test-element2><p></p></test-element2>`;
+    const testElement2 = document.querySelector("test-element2")!;
+    testElement2.formAction = "post";
+    expect(testElement2.formAction).toBe("post");
+    // test false-ish but not nullish
+    testElement2.formAction = "";
+    expect(testElement2.formAction).toBe("get");
+    testElement2.positiveCounter = 2;
+    expect(testElement2.positiveCounter).toBe(2);
+    // test false-ish but not nullish
+    testElement2.positiveCounter = 0;
+    expect(testElement2.positiveCounter).toBe(1);
+    testElement2.falseBoolean = false;
+    expect(testElement2.falseBoolean).toBe(false);
+    testElement2.mouseEventTokens = ["click", "mouseover"];
+    expect(testElement2.mouseEventTokens).toEqual(["click", "mouseover"]);
+    testElement2.plainObject = { foo: "bar" };
+    expect(testElement2.plainObject).toEqual({ foo: "bar" });
+    testElement2.pTag = document.createElement("p");
+    expect(testElement2.pTag).toBeInstanceOf(HTMLParagraphElement);
+    testElement2.myPromise = new Promise((resolve) => resolve("resolved"));
+    expect(testElement2.myPromise).toBeInstanceOf(Promise);
+  });
+
+  it("rejects invalid values and uses default values", () => {
+    document.body.innerHTML = `<test-element2><p></p></test-element2>`;
+    const testElement2 = document.querySelector("test-element2")!;
+    testElement2.formAction = "invalid";
+    expect(testElement2.formAction).toBe("get");
+    testElement2.positiveCounter = -1;
+    expect(testElement2.positiveCounter).toBe(1);
+    testElement2.falseBoolean = true;
+    expect(testElement2.falseBoolean).toBe(false);
+    testElement2.mouseEventTokens = ["submit"];
+    expect(testElement2.mouseEventTokens).toEqual([]);
+    testElement2.plainObject = [];
+    expect(testElement2.plainObject).toEqual({});
+    testElement2.pTag = document.createElement("div");
+    expect(testElement2.pTag).toBe(null);
+    const aPromise = new Promise((resolve) => resolve("resolved"));
+    // @ts-expect-error
+    aPromise.customValue = true;
+    testElement2.myPromise = aPromise;
+    expect(testElement2.myPromise).toBe(null);
+  });
+
+  it("tokens as props: validation", () => {
+    document.body.innerHTML = `<test-element2><p></p></test-element2>`;
+    const testElement2 = document.querySelector("test-element2")!;
+    // if prop is nullish, expect default value
+    expect(testElement2.mouseEventTokens).toEqual([
+      "click",
+      "mouseover",
+      "mouseout",
+    ]);
+    // if prop is set, but each token is invalid, expect empty array
+    testElement2.mouseEventTokens = ["submit"];
+    expect(testElement2.mouseEventTokens).toEqual([]);
+    // if prop is set, and each token is valid, expect the value
+    testElement2.mouseEventTokens = ["mouseout"];
+    expect(testElement2.mouseEventTokens).toEqual(["mouseout"]);
+    // if prop is set, but some tokens are invalid, expect ONLY the valid tokens
+    testElement2.mouseEventTokens = ["mouseout", "paused"];
+    expect(testElement2.mouseEventTokens).toEqual(["mouseout"]);
+    // if prop is invalid, expect default value
+    // @ts-expect-error
+    testElement2.mouseEventTokens = null;
+    expect(testElement2.mouseEventTokens).toEqual([
+      "click",
+      "mouseover",
+      "mouseout",
+    ]);
+  });
+
+  it("tokens as attrs: validation", () => {
+    document.body.innerHTML = `<test-element2><p></p></test-element2>`;
+    const testElement2 = document.querySelector("test-element2")!;
+    // if attr is nullish, expect default value
+    expect(testElement2.mouseEventTokens).toEqual([
+      "click",
+      "mouseover",
+      "mouseout",
+    ]);
+    // if attr is set, but each token is invalid, expect empty array
+    testElement2.setAttribute("mouse-event-tokens", "submit");
+    expect(testElement2.mouseEventTokens).toEqual([]);
+    // if attr is set, and each token is valid, expect the value
+    testElement2.setAttribute("mouse-event-tokens", "mouseout");
+    expect(testElement2.mouseEventTokens).toEqual(["mouseout"]);
+    // if attr is set, but some tokens are invalid, expect ONLY the valid tokens
+    testElement2.setAttribute("mouse-event-tokens", "mouseout paused");
+    expect(testElement2.mouseEventTokens).toEqual(["mouseout"]);
+    // if attr is removed, expect default value
+    testElement2.removeAttribute("mouse-event-tokens");
+    expect(testElement2.mouseEventTokens).toEqual([
+      "click",
+      "mouseover",
+      "mouseout",
+    ]);
+  });
+});
+
 describe("Nucleus", () => {
   afterEach(() => {
     document.body.innerHTML = "";
@@ -320,12 +497,11 @@ describe("Nucleus", () => {
       return { promise, resolve, reject };
     };
 
+    // promise resolving calls callback
     const promise1 = makePromise();
-    // processes async array
     (propSet[1][1] as Mock).mockImplementation(() => ({
       myPromise: promise1.promise,
     }));
-
     testElement.myNumber++;
     promise1.resolve("resolved");
     await wait(1);
@@ -333,6 +509,7 @@ describe("Nucleus", () => {
     expect(promiseRejected[0][1]).toHaveBeenCalledTimes(0);
     expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
 
+    // promise rejecting calls callback
     const promise2 = makePromise();
     (propSet[1][1] as Mock).mockImplementation(() => ({
       myPromise: promise2.promise,
@@ -344,6 +521,7 @@ describe("Nucleus", () => {
     expect(promiseRejected[0][1]).toHaveBeenCalledTimes(1);
     expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
 
+    // promise changing calls cancelled callback
     const promise3 = makePromise();
     const promise4 = makePromise();
     (propChanged[1][1] as Mock).mockImplementation(() => ({
@@ -380,7 +558,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
 
@@ -395,7 +573,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     document.body.removeEventListener("test-element-event-other", listener1);
@@ -416,7 +594,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      1
+      1,
     );
     expect(eventDefault[0][1]).toHaveBeenCalledTimes(1);
     expect(listener2).toHaveBeenCalledTimes(1);
@@ -450,7 +628,7 @@ describe("Nucleus", () => {
       () => {
         testElement.myNumber!++;
       },
-      0
+      0,
     );
     expect(testElement.pTag!.autofocus).toBe(true);
 
@@ -475,7 +653,7 @@ describe("Nucleus", () => {
       testElement.dispatchEvent(
         new CustomEvent("test-element-event-bar", {
           detail: { myString: "baz" },
-        })
+        }),
       );
     });
     expect(listener4).toHaveBeenCalledTimes(1);
@@ -574,10 +752,10 @@ describe("Nucleus", () => {
         testElement.dispatchEvent(
           new CustomEvent("test-element-event-dynamic", {
             detail: { myString: "baz" },
-          })
+          }),
         );
       },
-      1
+      1,
     );
     expect(disconnected[0][1]).toHaveBeenCalledTimes(1);
     expect(testElement.wasMounted).toBe(true);

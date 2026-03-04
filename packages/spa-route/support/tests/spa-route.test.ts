@@ -15,7 +15,7 @@ const happyDomScopeHack = (element: Element | Document) => {
     return _oldQS.call(
       element,
       str.trim().startsWith(":scope") ? str.replace(":scope", "") : str,
-      ...args
+      ...args,
     );
   });
 };
@@ -90,34 +90,34 @@ describe("spa-route / spa-a", () => {
   });
   it("changes routes", async () => {
     document.body.innerHTML = `
-        <spa-manager>
-            <spa-route route-href="/a" template-ref="#rt"></spa-route>
-            <spa-route route-href="/b/:foo" template-ref="/b/:foo.html"></spa-route>
-            <spa-route route-href="/b" match-nested>
-              <template>Test 2</template>
-            </spa-route>
-        </spa-manager>
-        <spa-a route-href="/a"></spa-a>
-        <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
-        <template id="rt"><p></p></template>
+      <spa-manager>
+          <spa-route route-href="/a" template-ref="#rt"></spa-route>
+          <spa-route route-href="/b/:foo" template-ref="/b/:foo.html"></spa-route>
+          <spa-route route-href="/b" match-nested>
+            <template>Test 2</template>
+          </spa-route>
+      </spa-manager>
+      <spa-a route-href="/a"></spa-a>
+      <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
+      <template id="rt"><p></p></template>
     `;
     const spaManager = document.querySelector(
-      "spa-manager"
+      "spa-manager",
     ) as HTMLSpaManagerElement;
     const spaRouteA = document.querySelector(
-      "spa-route:first-of-type"
+      "spa-route:first-of-type",
     ) as HTMLSpaRouteElement;
     const spaRouteB = document.querySelector(
-      "spa-route:nth-of-type(2)"
+      "spa-route:nth-of-type(2)",
     ) as HTMLSpaRouteElement;
     const spaRouteB2 = document.querySelector(
-      "spa-route:nth-of-type(3)"
+      "spa-route:nth-of-type(3)",
     ) as HTMLSpaRouteElement;
     const spaAA = document.querySelector(
-      "spa-a:first-of-type"
+      "spa-a:first-of-type",
     ) as HTMLSpaAElement;
     const spaAB = document.querySelector(
-      "spa-a:nth-of-type(2)"
+      "spa-a:nth-of-type(2)",
     ) as HTMLSpaAElement;
     happyDomScopeHack(document);
     happyDomScopeHack(spaRouteB2);
@@ -218,6 +218,61 @@ describe("spa-route / spa-a", () => {
     expect(spaAB.isActive).toBe(true);
 
     vi.restoreAllMocks();
+  });
+
+  it("does not activate fallback is previous route is active", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/"><template>A</template></spa-route>
+        <spa-route route-href="/b"><template>B</template></spa-route>
+        <spa-route route-regex=".*" is-fallback><template>Fallback</template></spa-route>
+        <spa-route route-href="/"><template>C</template></spa-route>
+      </spa-manager>
+      <spa-a route-href="/b"></spa-a>
+      <spa-a route-href="/nothing"></spa-a>
+    `;
+    const spaRouteA = document.querySelector(
+      "spa-route:first-of-type",
+    ) as HTMLSpaRouteElement;
+    const spaRouteB = document.querySelector(
+      "spa-route:nth-of-type(2)",
+    ) as HTMLSpaRouteElement;
+    const spaRouteFallback = document.querySelector(
+      "spa-route:nth-of-type(3)",
+    ) as HTMLSpaRouteElement;
+    const spaRouteC = document.querySelector(
+      "spa-route:nth-of-type(4)",
+    ) as HTMLSpaRouteElement;
+    expect(spaRouteA.isActive).toBe(true);
+    expect(spaRouteB.isActive).toBe(false);
+    expect(spaRouteFallback.isActive).toBe(false);
+    expect(spaRouteC.isActive).toBe(true);
+
+    const spaAB = document.querySelector(
+      "spa-a:first-of-type",
+    ) as HTMLSpaAElement;
+    const spaANothing = document.querySelector(
+      "spa-a:nth-of-type(2)",
+    ) as HTMLSpaAElement;
+    await waitForEvent(document.body, "spa-manager-rendered", () => {
+      spaAB.dispatchEvent(new Event("click"));
+    });
+    expect(spaRouteA.isActive).toBe(false);
+    expect(spaRouteB.isActive).toBe(true);
+    expect(spaRouteFallback.isActive).toBe(false);
+    expect(spaRouteC.isActive).toBe(false);
+    expect(spaAB.isActive).toBe(true);
+    expect(spaANothing.isActive).toBe(false);
+
+    await waitForEvent(document.body, "spa-manager-rendered", () => {
+      spaANothing.dispatchEvent(new Event("click"));
+    });
+    expect(spaRouteA.isActive).toBe(false);
+    expect(spaRouteB.isActive).toBe(false);
+    expect(spaRouteFallback.isActive).toBe(true);
+    expect(spaRouteC.isActive).toBe(false);
+    expect(spaAB.isActive).toBe(false);
+    expect(spaANothing.isActive).toBe(true);
   });
 });
 

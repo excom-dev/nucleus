@@ -59,8 +59,14 @@ export const RenderableElement = Nucleus.compose([
       // options
       templateRef: String,
       bypassCache: Boolean,
-      // eager | idle | lazy - lazy is default. will only fetch when needed.
-      preFetch: String,
+      preFetch: {
+        type: String,
+        isValid: (value: string) =>
+          // lazy is default. will only fetch when needed.
+          // empty string is alias for eager
+          ["", "eager", "idle", "lazy"].includes(value),
+        defaultValue: () => "lazy",
+      },
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,

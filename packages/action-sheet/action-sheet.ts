@@ -8,7 +8,10 @@ export const ActionSheet = Nucleus({
     singletonName: String,
     anchorSide: String,
     // hybrid
-    isOpen: Number,
+    isOpen: {
+      type: Number,
+      isValid: (value: number) => value >= 0,
+    },
     // private state
     timeoutId: Object as unknown as ConstructorType<
       ReturnType<typeof setTimeout>

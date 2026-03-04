@@ -21,9 +21,14 @@ import {
   isBuiltInElement,
 } from "./utils";
 import { importDevtools } from "@excom-dev/uikit-devtools";
-import { Converter, createElement } from "@excom-dev/uikit-utils";
-import { BatchHandlers, BatchManager } from "@excom-dev/uikit-utils";
-import { QueueManager } from "@excom-dev/uikit-utils";
+import { UIKitLogger } from "@excom-dev/uikit-logger";
+import {
+  BatchHandlers,
+  BatchManager,
+  Converter,
+  createElement,
+  QueueManager,
+} from "@excom-dev/uikit-utils";
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
 const devUtils = importDevtools();
@@ -67,6 +72,10 @@ export class NucleusInternal {
       this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
       customElements.define(tag, this.CustomElement, options);
+    } else {
+      UIKitLogger.warn(
+        `Tried to define Nucleus element ${tag} but it already exists.`
+      );
     }
   }
   static defineMethods(methods: Record<string, AnyFunction>) {

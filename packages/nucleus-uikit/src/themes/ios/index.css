@@ -3,7 +3,7 @@
 @import "../shared/form.css";
 @import "../shared/anchor.css";
 
-@import "@excom-dev/action-sheet/action-sheet.css";
+@import "@excom-dev/action-sheet/index.css";
 @import "@excom-dev/content-carousel/content-carousel.css";
 @import "@excom-dev/content-drawer/content-drawer.css";
 @import "@excom-dev/content-tabs/content-tabs.css";

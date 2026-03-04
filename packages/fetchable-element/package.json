@@ -16,7 +16,8 @@
   "dependencies": {
     "@excom-dev/abortable-element": "workspace:^",
     "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/uikit-logger": "workspace:^"
+    "@excom-dev/uikit-logger": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"

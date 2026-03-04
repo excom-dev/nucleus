@@ -15,8 +15,7 @@
   },
   "dependencies": {
     "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/fetchable-element": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom-dev/fetchable-element": "workspace:^"
   },
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^",

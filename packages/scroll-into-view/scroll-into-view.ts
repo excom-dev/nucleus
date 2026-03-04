@@ -11,7 +11,6 @@ export const ScrollIntoView = Nucleus.compose([
     props: {
       // options
       targetRef: String,
-      targetRoot: String,
       scrollAlign: {
         type: DOMTokenList,
         defaultValue: () => ["nearest", "start"],
@@ -27,7 +26,6 @@ export const ScrollIntoView = Nucleus.compose([
       const target = (
         element.targetRef
           ? selectOne(element.targetRef, {
-              root: element.targetRoot || undefined,
               scope: element,
             })
           : element

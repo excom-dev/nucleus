@@ -145,6 +145,7 @@ export interface OptsPropConfig {
   attr?: false | string;
   prop?: string;
   defaultValue?: () => any;
+  isValid?: null | ((value: any) => boolean);
   get?: (
     element: HTMLElement,
     props: Record<string, unknown>,
