@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/mapbox-view",
+      "comment": "Add view-zoom-overview to mapbox",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/mapbox-view"
+}
