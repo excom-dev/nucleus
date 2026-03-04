@@ -1,6 +1,12 @@
 # TODO
-1. Pull in syntax highlighters
-2. Automatically rebase main into develop during `publish.yml` so rush `changes` are synced
+## High priority:
+1. fix fetchable elements
+2. standardize approach with css
+3. Change all tests to import vitest dependencies from test-utils
+4. Pull in syntax highlighters
+5. Automatically rebase main into develop during `publish.yml` so rush `changes` are synced
+## Lower priority:
+- Define prop types as enum if it can be assumed from `isValid` config
 
 
 # Package structure
