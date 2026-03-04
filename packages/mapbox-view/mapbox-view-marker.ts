@@ -41,6 +41,7 @@ export const MapboxViewMarker = Nucleus({
     pinRotationAlignment: String,
     pinPitchAlignment: String,
     pinOccludedOpacity: Number,
+    pinStyle: String,
     focusEvents: DOMTokenList,
     panBoundaries: DOMTokenList,
     blurOnMapClick: Boolean,
@@ -209,6 +210,17 @@ MapboxViewMarker.onConnected(
             setAttribute: ["data-popover-text", pinDataPopoverText || ""],
           },
         };
+      }
+    }
+  )
+  .onPropChanged(
+    ["pinStyle", "markerElement"],
+    ({ pinStyle, markerElement }) => {
+      if (markerElement) {
+        markerElement.setAttribute(
+          "style",
+          `${markerElement.getAttribute("style") ?? ""}; ${pinStyle ?? ""}`
+        );
       }
     }
   )
