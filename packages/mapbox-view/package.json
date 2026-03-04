@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/mapbox-view",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "engines": {
     "node": ">=24.13.0"
   },

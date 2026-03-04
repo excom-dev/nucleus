@@ -2,6 +2,18 @@
   "name": "@excom-dev/mapbox-view",
   "entries": [
     {
+      "version": "1.0.7",
+      "tag": "@excom-dev/mapbox-view_v1.0.7",
+      "date": "Wed, 04 Mar 2026 20:30:26 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Add view-zoom-overview to mapbox"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.6",
       "tag": "@excom-dev/mapbox-view_v1.0.6",
       "date": "Tue, 03 Mar 2026 12:30:26 GMT",
