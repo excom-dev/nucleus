@@ -251,6 +251,15 @@ export const MapboxView = Nucleus({
         };
       }
     },
+    zoomToOverview: (element) => {
+      if (element.mapInstance) {
+        queueTask(element.mapInstance, (m) => {
+          m[element.isAnimated ? "easeTo" : "jumpTo"]({
+            zoom: element.centerZoom ?? undefined,
+          });
+        });
+      }
+    },
   })
   .onConnected((el) => {
     if (el.isMoving) return;
@@ -364,6 +373,9 @@ export const MapboxView = Nucleus({
   }))
   .onEvent("mapbox-view-zoom-out", ({ activeZoom, centerZoom }) => ({
     activeZoom: (activeZoom ?? centerZoom ?? 1) - 1,
+  }))
+  .onEvent("mapbox-view-zoom-overview", () => ({
+    zoomToOverview: [],
   }))
   .onPropChanged(
     ["clickholdMs", "mapInstance"],
