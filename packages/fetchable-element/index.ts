@@ -42,6 +42,7 @@ export const FetchableElement = Nucleus.compose([
       formRef: String,
       apiMethod: String,
       apiUrl: String,
+      hasBody: Boolean,
       headerAccept: {
         type: String,
         defaultValue: () => "application/json",
@@ -127,7 +128,6 @@ export const FetchableElement = Nucleus.compose([
         { emit: ["error", { detail: data }] },
       ];
     },
-
     getFormElement: (element) => ({
       returns: element.formRef
         ? element.formRef === ":scope form"
@@ -141,6 +141,7 @@ export const FetchableElement = Nucleus.compose([
       {
         apiMethod,
         apiUrl,
+        hasBody,
         attributes,
         headerAccept,
         headerContentType,
@@ -163,16 +164,17 @@ export const FetchableElement = Nucleus.compose([
         "get"
       ).toUpperCase();
 
-      const hasBody = method !== "GET";
+      const _hasBody = hasBody || ["POST", "PUT", "PATCH"].includes(method);
 
       const _url = bindParamsToString(
         customFetchArgs?.[0] || apiUrl || form.action,
         "param",
         attributes
       );
-      const url = hasBody
-        ? _url
-        : mergeSearchParamsIntoUrl(_url, jsonToSearchParams(json));
+      const url = mergeSearchParamsIntoUrl(
+        _url,
+        _hasBody ? new URLSearchParams() : jsonToSearchParams(json)
+      );
       return {
         returns: [
           // TODO need to merge query params if there are existing ones
@@ -182,13 +184,13 @@ export const FetchableElement = Nucleus.compose([
               method,
               headers: {
                 Accept: headerAccept,
-                "Content-Type": hasBody
+                "Content-Type": _hasBody
                   ? headerContentType || undefined
                   : undefined,
                 "Cache-Control": headerCacheControl || undefined,
               },
               credentials: fetchCredentials || "include",
-              body: hasBody ? json : undefined,
+              body: _hasBody ? json : undefined,
               redirect: fetchRedirect || undefined,
             },
             customFetchArgs?.[1] || {}
