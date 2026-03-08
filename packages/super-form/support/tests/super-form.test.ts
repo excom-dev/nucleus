@@ -161,6 +161,66 @@ describe("super-form", () => {
     expect.assertions(6);
   });
 
+  it("can be configured to send a body on methods that don't usually send one", async () => {
+    const superForm = fixture<HTMLSuperFormElement>(
+      `<super-form has-body>${formHtml}</super-form>`,
+    );
+    const form = superForm.getFormElement()!;
+    form.setAttribute("method", "delete");
+    const fetchSpy = spyFetch(fetchStubs.success as any);
+
+    superForm.addEventListener("super-form-loading", () => {
+      expect(superForm).dom.to.equalTag(
+        `<super-form is-loading has-body></super-form>`,
+      );
+      expect(fetchSpy).toHaveBeenCalledWith(
+        "http://localhost:3000/api/submit",
+        expect.objectContaining({
+          method: "DELETE",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: expect.toSatisfy((body: string) => {
+            expect(JSON.parse(body)).toEqual(expect.objectContaining(formJson));
+            return true;
+          }),
+        }),
+      );
+    });
+
+    form.dispatchEvent(new Event("submit", { bubbles: true }));
+    await wait(10);
+    expect.assertions(3);
+  });
+
+  it("converts the form to url params if no body is sent", async () => {
+    const superForm = fixture<HTMLSuperFormElement>(
+      `<super-form>${formHtml}</super-form>`,
+    );
+    const form = superForm.getFormElement()!;
+    form.setAttribute("method", "get");
+    const fetchSpy = spyFetch(fetchStubs.success as any);
+
+    superForm.addEventListener("super-form-loading", () => {
+      expect(fetchSpy).toHaveBeenCalledWith(
+        "http://localhost:3000/api/submit?name=John+Doe&email=j%40doe.com&age=50&volume=20&phone=123-456-7890&website=https%3A%2F%2Fexample.com&favoriteColor=%23ff0000&password=secret&isAdmin=true&hobbies=%5B%22reading%22%2C%22gaming%22%5D&activity=swimming&birthday=1999-10-01&wakeupTime=08%3A00&meetingTime=2023-10-01T10%3A00&birthMonth=1999-10&birthWeek=1999-W40&country=CAN&languages=%5B%22english%22%2C%22spanish%22%5D&tags=%5B%22smart%22%2C%22athletic%22%2C%22kind%22%5D&address=%7B%22city%22%3A%22Anytown%22%2C%22state%22%3A%22CA%22%2C%22zip%22%3A12345%2C%22coordinates%22%3A%5B37.7749%2C-122.4194%5D%7D&isModerator=false",
+        expect.objectContaining({
+          method: "GET",
+          credentials: "include",
+          headers: {
+            Accept: "application/json",
+          },
+        }),
+      );
+    });
+
+    form.dispatchEvent(new Event("submit", { bubbles: true }));
+    await wait(10);
+    expect.assertions(1);
+  });
+
   it("handles fetch error", async () => {
     const superForm = fixture<HTMLSuperFormElement>(
       `<super-form>${formHtml}</super-form>`,
