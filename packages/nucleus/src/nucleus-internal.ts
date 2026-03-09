@@ -74,7 +74,7 @@ export class NucleusInternal {
       customElements.define(tag, this.CustomElement, options);
     } else {
       UIKitLogger.warn(
-        `Tried to define Nucleus element ${tag} but it already exists.`
+        `Attempted to define Nucleus element "${tag}", but it's already defined.`
       );
     }
   }
