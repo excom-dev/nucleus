@@ -148,6 +148,7 @@ export const MapboxView = Nucleus({
     layers: Object as unknown as ConstructorType<LayersConfig>,
     activeLayer: String,
     visibleLayers: DOMTokenList,
+    camPadding: DOMTokenList,
   },
 })
   .defineMethods({
@@ -349,6 +350,25 @@ export const MapboxView = Nucleus({
           console.warn("Failed to set map style:", error);
         }
       });
+    }
+  })
+  .onPropChanged("camPadding", ({ mapInstance, camPadding }) => {
+    if (mapInstance) {
+      if (Array.isArray(camPadding) && camPadding.length >= 1) {
+        const nums = camPadding.map((v: any) => Number(v) || 0);
+        // Supports 1-4 values like CSS: [all], [vertical horizontal], [top right bottom left]
+        const top = nums[0];
+        const right = nums.length > 1 ? nums[1] : top;
+        const bottom = nums.length > 2 ? nums[2] : top;
+        const left = nums.length > 3 ? nums[3] : right;
+        queueTask(mapInstance, (m) =>
+          m.setPadding({ top, right, bottom, left })
+        );
+      } else {
+        queueTask(mapInstance, (m) =>
+          m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 })
+        );
+      }
     }
   })
   .onPropChanged(

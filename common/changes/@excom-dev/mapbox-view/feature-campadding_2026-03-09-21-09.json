@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/mapbox-view",
+      "comment": "Use cam padding instead of map offset",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/mapbox-view"
+}
