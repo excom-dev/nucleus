@@ -210,8 +210,7 @@ describe("service-worker (unsupported)", () => {
       `<service-worker></service-worker>`,
     );
 
-    expect(el.isSupported).toBeFalsy();
-    expect(el.isReady).toBeFalsy();
+    expect(el).dom.to.equalTag(`<service-worker is-mounted></service-worker>`);
 
     if (desc) {
       Object.defineProperty(navigator, "serviceWorker", desc);

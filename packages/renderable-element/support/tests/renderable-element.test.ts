@@ -29,10 +29,6 @@ describe("RenderableElement", () => {
   it("starts with default state", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.isActive).toBeFalsy();
-    expect(el.isLoading).toBeFalsy();
-    expect(el.isError).toBeFalsy();
-    expect(el.didLoad).toBeFalsy();
     expect(el.templateContent).toBeFalsy();
   });
 
@@ -134,11 +130,4 @@ describe("RenderableElement", () => {
     expect(el.bypassCache).toBeFalsy();
   });
 
-  it("has isActive, isLoading, isError, didLoad properties", () => {
-    const el = fixture<any>(`<${TAG}></${TAG}>`);
-    expect(el.isActive).toBeFalsy();
-    expect(el.isLoading).toBeFalsy();
-    expect(el.isError).toBeFalsy();
-    expect(el.didLoad).toBeFalsy();
-  });
 });

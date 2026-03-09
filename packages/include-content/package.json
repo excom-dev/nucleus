@@ -1,25 +1,43 @@
 {
   "name": "@excom-dev/include-content",
   "version": "1.0.3",
+  "description": "<include-content> custom element",
+  "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
   },
   "type": "module",
-  "description": "include-content component",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
     "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
     "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs"
   },
   "dependencies": {
     "@excom-dev/nucleus": "workspace:^",
     "@excom-dev/renderable-element": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^",
-    "@excom-dev/uikit-shims": "workspace:^"
+    "@excom-dev/uikit-shims": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^"
   },
+  "peerDependencies": {},
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/include-content"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/include-content/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "include-content",
+    "nucleus",
+    "custom-elements"
+  ],
+  "excom": {
+    "packageType": "nucleus-element"
   }
 }

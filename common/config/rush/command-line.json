@@ -149,7 +149,22 @@
       "summary": "Clean package build and coverage output",
       "description": "Cleans package build and coverage output.",
       "shellCommand": "rm -rf packages/*/dist packages/*/coverage"
-    }
+    },
+    {
+      "name": "format-package-json",
+      "commandKind": "bulk",
+      "summary": "Format package.json",
+      "description": "Formats package.json for each project.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "cd \"$RUSH_PROJECT_FOLDER\" && node ../heft-rig/scripts/format-package-json.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
     // {
     //   /**
     //    * (Required) Determines the type of custom command.

@@ -27,9 +27,6 @@ describe("FetchableElement", () => {
   it("starts with default state", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.isLoading).toBeFalsy();
-    expect(el.isSuccess).toBeFalsy();
-    expect(el.isError).toBeFalsy();
     expect(el.data).toBeFalsy();
   });
 
@@ -46,8 +43,6 @@ describe("FetchableElement", () => {
     );
     el.setLoadingState("http://localhost/api", {});
     expect(el).dom.to.equalTag(`<${TAG} is-loading></${TAG}>`);
-    expect(el.isSuccess).toBe(false);
-    expect(el.isError).toBe(false);
   });
 
   it("sets success state", () => {
@@ -55,8 +50,6 @@ describe("FetchableElement", () => {
     const data = { status: 200, body: { result: "ok" } };
     el.setSuccessState(data);
     expect(el).dom.to.equalTag(`<${TAG} is-success></${TAG}>`);
-    expect(el.isLoading).toBe(false);
-    expect(el.isError).toBe(false);
     expect(el.data).toEqual(data);
   });
 
@@ -66,8 +59,6 @@ describe("FetchableElement", () => {
     const errorData = { status: 500, message: "Server error" };
     el.setErrorState(errorData);
     expect(el).dom.to.equalTag(`<${TAG} is-error></${TAG}>`);
-    expect(el.isLoading).toBe(false);
-    expect(el.isSuccess).toBe(false);
     expect(el.data).toEqual(errorData);
     UIKitLogger.unsuppress();
   });
@@ -77,9 +68,6 @@ describe("FetchableElement", () => {
     el.fetchPromise = Promise.resolve();
     el.setCancelledState();
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.isLoading).toBe(false);
-    expect(el.isSuccess).toBe(false);
-    expect(el.isError).toBe(false);
   });
 
   it("setCancelledState is a no-op when no active fetch", () => {

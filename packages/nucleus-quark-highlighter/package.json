@@ -1,0 +1,88 @@
+{
+  "name": "@excom-dev/nucleus-quark-highlighter",
+  "version": "1.0.0",
+  "displayName": "Nucleus & Quark Syntax Highlighter",
+  "description": "VSCode plugin for Nucleus HTML and Quark syntax highlighting.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "scripts": {
+    "build": "node -e \"console.log('nucleus-quark-highlighter: no build output')\"",
+    "build:watch": "node -e \"console.log('nucleus-quark-highlighter: no build watch')",
+    "format": "node -e \"console.log('nucleus-quark-highlighter: no format')\"",
+    "test": "node -e \"console.log('nucleus-quark-highlighter: no tests')\"",
+    "coverage": "node -e \"console.log('nucleus-quark-highlighter: no tests')\"",
+    "retest": "node -e \"console.log('nucleus-quark-highlighter: no retests')\"",
+    "recoverage": "node -e \"console.log('nucleus-quark-highlighter: no recoverage')\"",
+    "reformat": "node -e \"console.log('nucleus-quark-highlighter: no reformat')\""
+  },
+  "dependencies": {},
+  "peerDependencies": {},
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {},
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/nucleus-quark-highlighter/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "nucleus-quark-highlighter",
+    "nucleus",
+    "quark",
+    "nucleus-syntax-highlighting",
+    "quark-syntax-highlighting",
+    "syntax-highlighting",
+    "vscode-extension"
+  ],
+  "excom": {
+    "packageType": "other"
+  },
+  "categories": [
+    "Other"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "quark",
+        "aliases": [
+          "Quark",
+          "quark"
+        ],
+        "extensions": [
+          ".quark"
+        ],
+        "configuration": "./quark.configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "scopeName": "injection.html.custom-elements",
+        "path": "./syntaxes/html-custom-elements.tmLanguage.json",
+        "injectTo": [
+          "text.html.derivative"
+        ]
+      },
+      {
+        "language": "quark",
+        "scopeName": "source.quark",
+        "path": "./syntaxes/quark.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "type": "object",
+      "title": "Language Quark Configuration",
+      "properties": {
+        "languageQuark.useSeparator": {
+          "type": "boolean",
+          "default": true,
+          "description": "Separate property from value with ':'."
+        },
+        "languageQuark.useBuiltinFunctions": {
+          "type": "boolean",
+          "default": true,
+          "description": "Toggle matches for Quark Builtin Functions on autocomplete."
+        }
+      }
+    }
+  }
+}

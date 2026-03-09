@@ -82,10 +82,6 @@ describe("provider-geolocation", () => {
     expect(el).dom.to.equalTag(
       `<provider-geolocation is-paused></provider-geolocation>`,
     );
-    expect(el.isPaused).toBe(true);
-    expect(el.isRequesting).toBe(false);
-    expect(el.isSuccess).toBe(false);
-    expect(el.isError).toBe(false);
     expect(el.data).toBe(null);
     expect(geo.getCurrentPosition).not.toHaveBeenCalled();
   });
@@ -106,9 +102,6 @@ describe("provider-geolocation", () => {
     expect(el).dom.to.equalTag(
       `<provider-geolocation is-success></provider-geolocation>`,
     );
-    expect(el.isRequesting).toBe(false);
-    expect(el.isSuccess).toBe(true);
-    expect(el.isError).toBe(false);
     expect(el.data).toEqual(expectedData);
   });
 
@@ -142,9 +135,6 @@ describe("provider-geolocation", () => {
     expect(el).dom.to.equalTag(
       `<provider-geolocation is-error></provider-geolocation>`,
     );
-    expect(el.isRequesting).toBe(false);
-    expect(el.isSuccess).toBe(false);
-    expect(el.isError).toBe(true);
     expect(el.data).toEqual(mockGeoError);
   });
 

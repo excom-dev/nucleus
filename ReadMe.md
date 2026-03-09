@@ -8,6 +8,11 @@
 ## Lower priority:
 - Define prop types as enum if it can be assumed from `isValid` config
 
+## Elements that need work (do not document)
+- mapbox-view
+- present-element (meta)
+- provider-localstorage
+- super-img
 
 # Package structure
 All JS and CSS files in the root get built into their own entry points. Files in `./src` will not.

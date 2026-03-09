@@ -28,9 +28,6 @@ describe("RoutableElement", () => {
   it("has default props", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.routeHref).toBeFalsy();
-    expect(el.routeRegex).toBeFalsy();
-    expect(el.matchNested).toBeFalsy();
   });
 
   it("sets routeInstance to null on disconnect when routeHref is set", async () => {

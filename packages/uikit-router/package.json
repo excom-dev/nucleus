@@ -1,11 +1,12 @@
 {
   "name": "@excom-dev/uikit-router",
   "version": "1.0.3",
+  "description": "uikit-router library",
+  "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
   },
   "type": "module",
-  "description": "UIKit router utilities.",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
     "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
@@ -14,11 +15,24 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {
+    "@excom-dev/hash-object": "workspace:^",
     "@excom-dev/uikit-logger": "workspace:^",
-    "@excom-dev/uikit-shims": "workspace:^",
-    "@excom-dev/hash-object": "workspace:^"
+    "@excom-dev/uikit-shims": "workspace:^"
   },
+  "peerDependencies": {},
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/uikit-router"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/uikit-router/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "uikit-router"
+  ],
+  "excom": {
+    "packageType": "library"
   }
 }

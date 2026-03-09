@@ -1,28 +1,46 @@
 {
   "name": "@excom-dev/spa-route",
   "version": "1.0.4",
+  "description": "<spa-route> custom element",
+  "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
   },
   "type": "module",
-  "description": "spa-route component",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
     "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
     "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs"
   },
   "dependencies": {
-    "@excom-dev/nucleus": "workspace:^",
     "@excom-dev/listenable-element": "workspace:^",
+    "@excom-dev/nucleus": "workspace:^",
     "@excom-dev/renderable-element": "workspace:^",
     "@excom-dev/routable-element": "workspace:^",
+    "@excom-dev/uikit-logger": "workspace:^",
     "@excom-dev/uikit-router": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^",
-    "@excom-dev/uikit-logger": "workspace:^"
+    "@excom-dev/uikit-utils": "workspace:^"
   },
+  "peerDependencies": {},
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/spa-route"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/spa-route/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "spa-route",
+    "nucleus",
+    "custom-elements"
+  ],
+  "excom": {
+    "packageType": "nucleus-element"
   }
 }
