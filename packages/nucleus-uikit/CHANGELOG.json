@@ -2,6 +2,18 @@
   "name": "@excom-dev/nucleus-uikit",
   "entries": [
     {
+      "version": "1.0.19",
+      "tag": "@excom-dev/nucleus-uikit_v1.0.19",
+      "date": "Mon, 09 Mar 2026 21:15:03 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/mapbox-view\" to `^1.0.9`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.18",
       "tag": "@excom-dev/nucleus-uikit_v1.0.18",
       "date": "Wed, 04 Mar 2026 21:29:07 GMT",
