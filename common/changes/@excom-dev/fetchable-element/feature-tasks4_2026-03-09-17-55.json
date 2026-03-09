@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/fetchable-element",
+      "comment": "f",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/fetchable-element"
+}
