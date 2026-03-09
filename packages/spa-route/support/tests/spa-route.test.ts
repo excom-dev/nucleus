@@ -1,13 +1,14 @@
-import "../../index";
-import { urlMatchesHref } from "../../src/utils";
 import {
   afterEach,
   describe,
   expect,
   it,
+  spyFetch,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import { waitForEvent } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+  waitForEvent,
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import { urlMatchesHref } from "../../src/utils";
+import "../../index";
 
 const happyDomScopeHack = (element: Element | Document) => {
   const _oldQS = element.querySelector;
@@ -32,62 +33,13 @@ if (!document.startViewTransition) {
   };
 }
 
-const fetchStubs = {
-  success: () => {
-    // resolve after 2ms
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          ok: true,
-          status: 200,
-          statusText: "OK",
-          headers: new Headers({
-            "content-type": "application/json",
-          }),
-          bodyUsed: false,
-          redirected: false,
-          type: "basic",
-          url: "/b/123.html",
-          text: () => Promise.resolve("<span></span>"),
-          blob: () => Promise.resolve(new Blob()),
-          formData: () => Promise.resolve(new FormData()),
-          arrayBuffer: () => Promise.resolve(new ArrayBuffer(13)),
-          json: () => Promise.resolve({}),
-        });
-      }, 5);
-    });
-  },
-  error: () => {
-    // resolve after 2ms
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          ok: false,
-          status: 500,
-          statusText: "Internal Server Error",
-          headers: new Headers({
-            "content-type": "application/json",
-          }),
-          bodyUsed: false,
-          redirected: false,
-          type: "basic",
-          url: "/b/123.html",
-          text: () => Promise.resolve(""),
-          blob: () => Promise.resolve(new Blob()),
-          formData: () => Promise.resolve(new FormData()),
-          arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
-          json: () => Promise.resolve({}),
-        });
-      }, 5);
-    });
-  },
-};
-
 describe("spa-route / spa-a", () => {
   afterEach(() => {
     window.location.href = "/";
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
+
   it("changes routes", async () => {
     document.body.innerHTML = `
       <spa-manager>
@@ -123,9 +75,14 @@ describe("spa-route / spa-a", () => {
     happyDomScopeHack(spaRouteB2);
     const mockListener = vi.fn();
     document.body.addEventListener("element-rendered-children", mockListener);
-    const fetchSpy = vi
-      .spyOn(globalThis, "fetch")
-      .mockImplementation(fetchStubs.success as any);
+    const fetchSpy = spyFetch(
+      {
+        status: 200,
+        body: "<span></span>",
+        headers: new Headers({ "content-type": "text/html" }),
+      } as any,
+      5,
+    );
     const runCallbacksSpy = vi.spyOn(spaManager, "updateRoutes");
     const transitionSpy = vi.spyOn(document, "startViewTransition");
 
@@ -216,8 +173,6 @@ describe("spa-route / spa-a", () => {
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(false);
     expect(spaAB.isActive).toBe(true);
-
-    vi.restoreAllMocks();
   });
 
   it("does not activate fallback is previous route is active", async () => {

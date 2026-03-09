@@ -1,78 +1,82 @@
-import "../../index";
 import {
   afterEach,
   describe,
   expect,
+  fixture,
   it,
-} from "@excom-dev/heft-rig/node_modules/vitest";
+  vi,
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 describe("content-tabs", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
+
   it("has opens, closes and toggles from events", () => {
-    document.body.innerHTML = `
-    <content-tabs>
+    const contentTabs = fixture<HTMLContentTabsElement>(
+      `<content-tabs>
         <content-tab-header>Tab 1</content-tab-header>
         <content-tab-header>Tab 2</content-tab-header>
         <content-tab-body>Content 1</content-tab-body>
         <content-tab-body>Content 2</content-tab-body>
-    </content-tabs>`;
-    const contentTabs = document.querySelector("content-tabs")!;
+      </content-tabs>`,
+    );
     const header1 = contentTabs.querySelectorAll("content-tab-header")[0];
     const header2 = contentTabs.querySelectorAll("content-tab-header")[1];
     const tab1 = contentTabs.querySelectorAll("content-tab-body")[0];
     const tab2 = contentTabs.querySelectorAll("content-tab-body")[1];
-    expect(header1.isOpen).to.be.false;
-    expect(header2.isOpen).to.be.false;
-    expect(tab1.isOpen).to.be.false;
-    expect(tab2.isOpen).to.be.false;
+    expect(header1).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
     header1.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true })
+      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
     );
-    expect(header1.isOpen).to.be.true;
-    expect(header2.isOpen).to.be.false;
-    expect(tab1.isOpen).to.be.true;
-    expect(tab2.isOpen).to.be.false;
+    expect(header1).dom.to.equalTag(`<content-tab-header is-open></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body is-open></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
     header2.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true })
+      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
     );
-    expect(header1.isOpen).to.be.false;
-    expect(header2.isOpen).to.be.true;
-    expect(tab1.isOpen).to.be.false;
-    expect(tab2.isOpen).to.be.true;
+    expect(header1).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header is-open></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body is-open></content-tab-body>`);
   });
 
   it("has opens, closes and toggles from events with multiTab", () => {
-    document.body.innerHTML = `
-        <content-tabs multi-tab>
-            <content-tab-header>Tab 1</content-tab-header>
-            <content-tab-header>Tab 2</content-tab-header>
-            <content-tab-body>Content 1</content-tab-body>
-            <content-tab-body>Content 2</content-tab-body>
-        </content-tabs>`;
-    const contentTabs = document.querySelector("content-tabs")!;
+    const contentTabs = fixture<HTMLContentTabsElement>(
+      `<content-tabs multi-tab>
+        <content-tab-header>Tab 1</content-tab-header>
+        <content-tab-header>Tab 2</content-tab-header>
+        <content-tab-body>Content 1</content-tab-body>
+        <content-tab-body>Content 2</content-tab-body>
+      </content-tabs>`,
+    );
     const header1 = contentTabs.querySelectorAll("content-tab-header")[0];
     const header2 = contentTabs.querySelectorAll("content-tab-header")[1];
     const tab1 = contentTabs.querySelectorAll("content-tab-body")[0];
     const tab2 = contentTabs.querySelectorAll("content-tab-body")[1];
-    expect(header1.isOpen).to.be.false;
-    expect(header2.isOpen).to.be.false;
-    expect(tab1.isOpen).to.be.false;
-    expect(tab2.isOpen).to.be.false;
+    expect(header1).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
     header1.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true })
+      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
     );
-    expect(header1.isOpen).to.be.true;
-    expect(header2.isOpen).to.be.false;
-    expect(tab1.isOpen).to.be.true;
-    expect(tab2.isOpen).to.be.false;
+    expect(header1).dom.to.equalTag(`<content-tab-header is-open></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body is-open></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body></content-tab-body>`);
     header2.dispatchEvent(
-      new CustomEvent("content-tab-header-clicked", { bubbles: true })
+      new CustomEvent("content-tab-header-clicked", { bubbles: true }),
     );
-    expect(header1.isOpen).to.be.true;
-    expect(header2.isOpen).to.be.true;
-    expect(tab1.isOpen).to.be.true;
-    expect(tab2.isOpen).to.be.true;
+    expect(header1).dom.to.equalTag(`<content-tab-header is-open></content-tab-header>`);
+    expect(header2).dom.to.equalTag(`<content-tab-header is-open></content-tab-header>`);
+    expect(tab1).dom.to.equalTag(`<content-tab-body is-open></content-tab-body>`);
+    expect(tab2).dom.to.equalTag(`<content-tab-body is-open></content-tab-body>`);
   });
 });

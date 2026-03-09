@@ -4,14 +4,19 @@ import { chai, expect } from "vitest";
 chai.use(chaiDomDiff);
 
 chai.use((_chai, utils) => {
-  _chai.Assertion.addMethod("equalTag", function (expected, options = {}) {
+  _chai.Assertion.addMethod("equalTag", function equalTag(expected, options = {}) {
     const element = utils.flag(this, "object");
     const tagName = element?.localName || element?.tagName?.toLowerCase();
 
-    new _chai.Assertion(element).dom.to.equal(expected, {
-      ...options,
-      ignoreChildren: [...(options.ignoreChildren || []), tagName],
-    });
+    try {
+      new _chai.Assertion(element).dom.to.equal(expected, {
+        ...options,
+        ignoreChildren: [...(options.ignoreChildren || []), tagName],
+      });
+    } catch (e) {
+      Error.captureStackTrace(e, equalTag);
+      throw e;
+    }
   });
 });
 

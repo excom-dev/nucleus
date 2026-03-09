@@ -1,12 +1,13 @@
-import "../../index";
 import {
   afterEach,
   describe,
   expect,
+  fixture,
   it,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+  wait,
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 if (!navigator.vibrate) {
   // @ts-ignore shim
@@ -16,134 +17,136 @@ if (!navigator.vibrate) {
 describe("event-trigger", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
+
   it("triggers event properly", async () => {
-    document.body.innerHTML = `
-        <p></p>
-        <event-trigger trigger-emits="test-event">
-            <section></section>
-            <aside></aside>
-            <div></div>
-        </event-trigger>
-        <span></span>
-    `;
-    const eventTrigger = document.querySelector("event-trigger")!;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<p></p>
+       <event-trigger trigger-emits="test-event">
+         <section></section>
+         <aside></aside>
+         <div></div>
+       </event-trigger>
+       <span></span>`,
+    );
+    // fixture returns first element (p), grab event-trigger as next sibling
+    const p = eventTrigger;
+    const trigger = p.nextElementSibling as HTMLEventTriggerElement;
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
     document.body.addEventListener("test-event", cb);
-    eventTrigger.dispatchEvent(new Event("click"));
+    trigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalled();
 
     // replace click with custom event
-    eventTrigger.triggerOn = ["foo-custom-event"];
-    eventTrigger.dispatchEvent(new Event("click"));
+    trigger.triggerOn = ["foo-custom-event"];
+    trigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(1);
-    eventTrigger.dispatchEvent(new CustomEvent("foo-custom-event"));
+    trigger.dispatchEvent(new CustomEvent("foo-custom-event"));
     expect(cb).toHaveBeenCalledTimes(2);
 
     // replace click with custom event
-    eventTrigger.triggerOn = ["bar-custom-event", "baz-custom-event"];
-    eventTrigger.dispatchEvent(new Event("click"));
+    trigger.triggerOn = ["bar-custom-event", "baz-custom-event"];
+    trigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(2);
-    eventTrigger.dispatchEvent(new CustomEvent("foo-custom-event"));
+    trigger.dispatchEvent(new CustomEvent("foo-custom-event"));
     expect(cb).toHaveBeenCalledTimes(2);
-    eventTrigger.dispatchEvent(new CustomEvent("bar-custom-event"));
+    trigger.dispatchEvent(new CustomEvent("bar-custom-event"));
     expect(cb).toHaveBeenCalledTimes(3);
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(4);
 
     // target previous
-    const pTag = document.querySelector("p")!;
     document.body.removeEventListener("test-event", cb);
-    pTag.addEventListener("test-event", cb);
-    eventTrigger.targetRef = "p:has(+:scope)";
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    p.addEventListener("test-event", cb);
+    trigger.targetRef = "p:has(+:scope)";
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(5);
 
     // target span
-    const spanTag = document.querySelector("span")!;
+    const spanTag = trigger.nextElementSibling!;
     spanTag.addEventListener("test-event", cb);
-    eventTrigger.targetRef = "span";
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    trigger.targetRef = "span";
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(6);
 
     // turn off bubbling
     spanTag.removeEventListener("test-event", cb);
     document.body.addEventListener("test-event", cb);
-    eventTrigger.notBubbles = true;
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    trigger.notBubbles = true;
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(6);
-    eventTrigger.notBubbles = false;
+    trigger.notBubbles = false;
 
     // turn off cancelable
-    eventTrigger.notCancelable = true;
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    trigger.notCancelable = true;
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(7);
     expect(cb.mock.calls[6][0].cancelable).toBe(false);
-    eventTrigger.notCancelable = false;
+    trigger.notCancelable = false;
 
     // turn off composed
-    eventTrigger.notComposed = true;
-    eventTrigger.dispatchEvent(new CustomEvent("baz-custom-event"));
+    trigger.notComposed = true;
+    trigger.dispatchEvent(new CustomEvent("baz-custom-event"));
     expect(cb).toHaveBeenCalledTimes(8);
     expect(cb.mock.calls[7][0].composed).toBe(false);
-    eventTrigger.notComposed = false;
+    trigger.notComposed = false;
 
     // test keycode filter
-    eventTrigger.triggerOn = ["keydown"];
-    eventTrigger.keycodeFilter = ["a", "b"];
-    eventTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
+    trigger.triggerOn = ["keydown"];
+    trigger.keycodeFilter = ["a", "b"];
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
     expect(cb).toHaveBeenCalledTimes(9);
-    eventTrigger.dispatchEvent(new KeyboardEvent("keydown", { key: "c" }));
+    trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "c" }));
     expect(cb).toHaveBeenCalledTimes(9);
 
     // test element filter
-    eventTrigger.triggerOn = ["foo-event"];
-    eventTrigger.keycodeFilter = [];
-    eventTrigger.selectorFilter = "section,aside";
-    const section = eventTrigger.querySelector("section")!;
-    const aside = eventTrigger.querySelector("aside")!;
-    const div = eventTrigger.querySelector("div")!;
+    trigger.triggerOn = ["foo-event"];
+    trigger.keycodeFilter = [];
+    trigger.selectorFilter = "section,aside";
+    const section = trigger.querySelector("section")!;
+    const aside = trigger.querySelector("aside")!;
+    const div = trigger.querySelector("div")!;
     section.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(10);
     aside.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(11);
     div.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(cb).toHaveBeenCalledTimes(11);
-    eventTrigger.selectorFilter = "";
+    trigger.selectorFilter = "";
 
     // prevents default and stops propagation
-    eventTrigger.preventDefault = true;
+    trigger.preventDefault = true;
     const event1 = new CustomEvent("foo-event", { bubbles: true });
     event1.preventDefault = vi.fn();
     event1.stopPropagation = vi.fn();
-    eventTrigger.dispatchEvent(event1);
+    trigger.dispatchEvent(event1);
     expect(event1.preventDefault).toHaveBeenCalled();
-    eventTrigger.stopPropagation = true;
-    eventTrigger.dispatchEvent(event1);
+    trigger.stopPropagation = true;
+    trigger.dispatchEvent(event1);
     expect(event1.stopPropagation).toHaveBeenCalled();
-    eventTrigger.stopPropagation = false;
-    eventTrigger.preventDefault = false;
+    trigger.stopPropagation = false;
+    trigger.preventDefault = false;
 
     // test vibrate
-    eventTrigger.vibrateMs = 100;
+    trigger.vibrateMs = 100;
     const vibrateSpy = vi.spyOn(navigator, "vibrate");
-    eventTrigger.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
+    trigger.dispatchEvent(new CustomEvent("foo-event", { bubbles: true }));
     expect(vibrateSpy).toHaveBeenCalledWith(100);
-    eventTrigger.vibrateMs = 0;
+    trigger.vibrateMs = 0;
   });
 
   it("includes detail from attrs", () => {
-    document.body.innerHTML = `
-        <event-trigger
-          trigger-on="my-event"
-          trigger-emits="test-event"
-          detail-foo="bar"
-          detail-baz="qux">
-        </event-trigger>
-    `;
-    const eventTrigger = document.querySelector("event-trigger")!;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<event-trigger
+        trigger-on="my-event"
+        trigger-emits="test-event"
+        detail-foo="bar"
+        detail-baz="qux">
+      </event-trigger>`,
+    );
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
@@ -158,21 +161,20 @@ describe("event-trigger", () => {
   });
 
   it("includes detail from form and attrs", () => {
-    document.body.innerHTML = `
-        <event-trigger
-          trigger-on="my-event"
-          trigger-emits="test-event"
-          detail-foo="bar"
-          detail-baz="qux"
-          form-ref="form">
-            <form>
-              <input name="detail.myProp" value="abc" type="text">
-              <input name="detail.baz" value="nope" type="text">
-              <input name="bubbles" type="checkbox">
-            </form>
-        </event-trigger>
-    `;
-    const eventTrigger = document.querySelector("event-trigger")!;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<event-trigger
+        trigger-on="my-event"
+        trigger-emits="test-event"
+        detail-foo="bar"
+        detail-baz="qux"
+        form-ref="form">
+          <form>
+            <input name="detail.myProp" value="abc" type="text">
+            <input name="detail.baz" value="nope" type="text">
+            <input name="bubbles" type="checkbox">
+          </form>
+      </event-trigger>`,
+    );
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
@@ -188,21 +190,21 @@ describe("event-trigger", () => {
   });
 
   it("mutates target from attrs and form", () => {
-    document.body.innerHTML = `
-        <div id="div-to-mutate"></div>
-        <event-trigger
-          mutate-target
-          target-ref="#div-to-mutate"
-          trigger-on="my-event"
-          attr-foo="bar"
-          attr-baz="qux"
-          form-ref="form">
-            <form>
-              <input name="my-attr" value="abc" type="text">
-              <input name="baz" value="nope" type="text">
-            </form>
-        </event-trigger>
-    `;
+    fixture<HTMLDivElement>(
+      `<div id="div-to-mutate"></div>
+       <event-trigger
+         mutate-target
+         target-ref="#div-to-mutate"
+         trigger-on="my-event"
+         attr-foo="bar"
+         attr-baz="qux"
+         form-ref="form">
+           <form>
+             <input name="my-attr" value="abc" type="text">
+             <input name="baz" value="nope" type="text">
+           </form>
+       </event-trigger>`,
+    );
     const eventTrigger = document.querySelector("event-trigger")!;
     eventTrigger.dispatchEvent(new CustomEvent("my-event"));
     wait(1);
@@ -213,14 +215,13 @@ describe("event-trigger", () => {
   });
 
   it("delays events", async () => {
-    document.body.innerHTML = `
-        <event-trigger
-          trigger-on="my-event"
-          trigger-emits="test-event"
-          delay-ms="100">
-        </event-trigger>
-    `;
-    const eventTrigger = document.querySelector("event-trigger")!;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<event-trigger
+        trigger-on="my-event"
+        trigger-emits="test-event"
+        delay-ms="100">
+      </event-trigger>`,
+    );
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
@@ -235,15 +236,14 @@ describe("event-trigger", () => {
   });
 
   it("debounces", async () => {
-    document.body.innerHTML = `
-        <event-trigger
-          trigger-on="my-event"
-          trigger-emits="test-event"
-          delay-ms="100"
-          is-debounced>
-        </event-trigger>
-    `;
-    const eventTrigger = document.querySelector("event-trigger")!;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<event-trigger
+        trigger-on="my-event"
+        trigger-emits="test-event"
+        delay-ms="100"
+        is-debounced>
+      </event-trigger>`,
+    );
     const cb = vi.fn((e) => {
       expect(e.type).toBe("test-event");
     });
@@ -262,16 +262,15 @@ describe("event-trigger", () => {
       expect(e.type).toBe("test-event");
     });
     document.body.addEventListener("test-event", cb);
-    document.body.innerHTML = `
-        <event-trigger
-          trigger-on="click"
-          trigger-on-lifecycle="connected disconnected"
-          trigger-emits="test-event">
-        </event-trigger>
-    `;
+    const eventTrigger = fixture<HTMLEventTriggerElement>(
+      `<event-trigger
+        trigger-on="click"
+        trigger-on-lifecycle="connected disconnected"
+        trigger-emits="test-event">
+      </event-trigger>`,
+    );
 
     expect(cb).toHaveBeenCalledTimes(1);
-    const eventTrigger = document.querySelector("event-trigger")!;
     eventTrigger.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(2);
     eventTrigger.addEventListener("test-event", cb);

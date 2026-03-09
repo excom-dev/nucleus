@@ -1,15 +1,18 @@
-import "../../index";
 import {
   afterEach,
   describe,
   expect,
+  fixture,
   it,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import { wait } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+  vi,
+  wait,
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 describe("present-element", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
 
   it("renders the target element markup", async () => {
@@ -18,9 +21,9 @@ describe("present-element", () => {
     target.setAttribute("data-test", "ok");
     document.body.appendChild(target);
 
-    const el = document.createElement("present-element");
-    el.setAttribute("target-ref", "#target");
-    document.body.appendChild(el);
+    const el = fixture<HTMLPresentElementElement>(
+      `<present-element target-ref="#target"></present-element>`,
+    );
 
     await wait(0);
     expect(el.innerHTML).toContain("d-tag");

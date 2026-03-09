@@ -295,7 +295,7 @@ export const Converter = {
     prop: {
       convert: (propValue: unknown) => {
         if (Array.isArray(propValue)) {
-          return propValue.filter((v) => !isNullish(v)).join(" ");
+          return propValue.filter((v) => !isNullish(v) && v !== "").join(" ");
         } else {
           return null;
         }
