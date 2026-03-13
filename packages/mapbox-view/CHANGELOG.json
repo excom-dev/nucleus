@@ -2,6 +2,18 @@
   "name": "@excom-dev/mapbox-view",
   "entries": [
     {
+      "version": "1.0.10",
+      "tag": "@excom-dev/mapbox-view_v1.0.10",
+      "date": "Fri, 13 Mar 2026 20:44:29 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Fix mapbox max bounds issue"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.9",
       "tag": "@excom-dev/mapbox-view_v1.0.9",
       "date": "Mon, 09 Mar 2026 21:15:03 GMT",
