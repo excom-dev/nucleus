@@ -18,10 +18,10 @@ import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 const centerCameraOpts = (el: any): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
-  // Parse and validate maxBounds: must be an array of 4 finite numbers
+  // Parse and validate maxBounds: must be a DOMTokenList/array of 4 finite numbers
   let maxBounds: [[number, number], [number, number]] | undefined = undefined;
-  if (Array.isArray(el.maxBounds) && el.maxBounds.length === 4) {
-    const nums = el.maxBounds.map((v) => Number(v));
+  if (el.maxBounds?.length === 4) {
+    const nums = Array.from(el.maxBounds, (v) => Number(v));
     if (nums.every((v) => typeof v === "number" && isFinite(v))) {
       maxBounds = [
         [nums[0], nums[1]], // SW [lng, lat]
@@ -367,6 +367,19 @@ export const MapboxView = Nucleus({
       } else {
         queueTask(mapInstance, (m) =>
           m.setPadding({ top: 0, right: 0, bottom: 0, left: 0 })
+        );
+      }
+    }
+  })
+  .onPropChanged("maxBounds", (el) => {
+    if (el.mapInstance && el.maxBounds?.length === 4) {
+      const nums = Array.from(el.maxBounds, (v) => Number(v));
+      if (nums.every((v) => isFinite(v))) {
+        queueTask(el.mapInstance, (m) =>
+          m.setMaxBounds([
+            [nums[0], nums[1]],
+            [nums[2], nums[3]],
+          ])
         );
       }
     }
