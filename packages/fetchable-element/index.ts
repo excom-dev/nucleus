@@ -242,7 +242,7 @@ export const FetchableElement = Nucleus.compose([
       }
 
       return {
-        // @ts-ignore TODO need to type `returns
+        // @ts-ignore TODO need to type `returns`
         returns: [
           url,
           deleteUndefined(fetchInit.requestInit, { nested: true }),
