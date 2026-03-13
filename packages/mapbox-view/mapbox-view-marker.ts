@@ -5,13 +5,12 @@ import type {
   TMapboxglMarkerOptions,
 } from "./src/types";
 import {
-  deleteUndefined,
   parseCoordsFromTokens,
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { selectOne } from "@excom-dev/uikit-utils";
+import { deleteUndefined, selectOne } from "@excom-dev/uikit-utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 

@@ -11,6 +11,10 @@ export const SuperForm = Nucleus.compose([
         // if reffing a form that is not a descendant, this element will not hear the `submit` event and thus must be triggered manually via `super-form-trigger` event
         defaultValue: () => ":scope form",
       },
+      apiMethod: {
+        type: String,
+        defaultValue: () => "POST",
+      },
     },
   }),
 ])

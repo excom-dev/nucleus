@@ -311,7 +311,11 @@ importers:
         specifier: workspace:^
         version: link:../heft-rig
 
-  ../../packages/nucleus-quark-highlighter: {}
+  ../../packages/nucleus-quark-highlighter:
+    devDependencies:
+      '@excom-dev/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
 
   ../../packages/nucleus-uikit:
     dependencies:
@@ -734,9 +738,6 @@ importers:
       '@excom-dev/nucleus':
         specifier: workspace:^
         version: link:../nucleus
-      '@excom-dev/uikit-utils':
-        specifier: workspace:^
-        version: link:../uikit-utils
       '@simplewebauthn/browser':
         specifier: ^13.1.2
         version: 13.2.2

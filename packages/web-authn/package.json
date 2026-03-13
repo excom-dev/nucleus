@@ -19,7 +19,6 @@
   "dependencies": {
     "@excom-dev/fetchable-element": "workspace:^",
     "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^",
     "@simplewebauthn/browser": "^13.1.2"
   },
   "peerDependencies": {},

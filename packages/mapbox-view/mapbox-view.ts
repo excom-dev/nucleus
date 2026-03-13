@@ -6,14 +6,9 @@ import type {
   TMapboxgl,
   TMapTouchEvent,
 } from "./src/types";
-import {
-  deleteUndefined,
-  EASINGS,
-  parseCoordsFromTokens,
-  queueTask,
-} from "./src/utils";
+import { EASINGS, parseCoordsFromTokens, queueTask } from "./src/utils";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { createElement, isPojo } from "@excom-dev/uikit-utils";
+import { createElement, deleteUndefined, isPojo } from "@excom-dev/uikit-utils";
 import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
 
 const centerCameraOpts = (el: any): TCameraOptions => {

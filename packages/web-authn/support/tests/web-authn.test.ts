@@ -50,7 +50,7 @@ describe("web-authn", () => {
       `<web-authn><form><input name="username" value="alice"></form></web-authn>`,
     );
 
-    expect(el.formElement).toBeInstanceOf(HTMLFormElement);
+    expect(el.getFormElement()).toBeInstanceOf(HTMLFormElement);
   });
 
   it("emits error when required attributes are missing", () => {
@@ -99,7 +99,7 @@ describe("web-authn", () => {
       </web-authn>`,
     );
 
-    const triggerPromise = waitForEvent(el, "trigger");
+    const triggerPromise = waitForEvent(el, "web-authn-submit");
 
     el.querySelector("form")!.dispatchEvent(
       new Event("submit", { cancelable: true, bubbles: true }),
@@ -108,7 +108,7 @@ describe("web-authn", () => {
     await triggerPromise;
 
     expect(fetchSpy).toHaveBeenCalledWith(
-      "/api/register/options",
+      "http://localhost:3000/api/register/options",
       expect.objectContaining({ method: "POST" }),
     );
     expect(mockStartRegistration).toHaveBeenCalledWith({
@@ -126,7 +126,7 @@ describe("web-authn", () => {
       </web-authn>`,
     );
 
-    const triggerPromise = waitForEvent(el, "trigger");
+    const triggerPromise = waitForEvent(el, "web-authn-submit");
 
     el.querySelector("form")!.dispatchEvent(
       new Event("submit", { cancelable: true, bubbles: true }),
@@ -214,7 +214,7 @@ describe("web-authn", () => {
       </web-authn>`,
     );
 
-    const triggerPromise = waitForEvent(el, "trigger");
+    const triggerPromise = waitForEvent(el, "web-authn-submit");
 
     el.querySelector("form")!.dispatchEvent(
       new Event("submit", { cancelable: true, bubbles: true }),
@@ -239,11 +239,11 @@ describe("web-authn", () => {
     );
 
     let loadDetail: any;
-    el.addEventListener("load", (e: any) => {
+    el.addEventListener("web-authn-submit", (e: any) => {
       loadDetail = e.detail;
     });
 
-    const triggerPromise = waitForEvent(el, "trigger");
+    const triggerPromise = waitForEvent(el, "web-authn-submit");
 
     el.querySelector("form")!.dispatchEvent(
       new Event("submit", { cancelable: true, bubbles: true }),
@@ -251,7 +251,7 @@ describe("web-authn", () => {
 
     await triggerPromise;
 
-    expect(loadDetail[0]).toBe("/api/42/verify");
+    expect(loadDetail[0]).toBe("http://localhost:3000/api/42/verify");
     expect(loadDetail[1].method).toBe("POST");
     expect(loadDetail[1].credentials).toBe("include");
   });

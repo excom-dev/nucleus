@@ -52,5 +52,56 @@ describe("common", () => {
     expect(utils.deepMerge({ a: 1 }, { a: { b: 2 } })).to.deep.equal({
       a: { b: 2 },
     });
+    expect(
+      utils.deepMerge({ a: 1 }, { b: 2 }, { c: 3 }),
+    ).to.deep.equal({ a: 1, b: 2, c: 3 });
+    expect(
+      utils.deepMerge({ a: 1 }, { a: 2 }, { a: 3 }),
+    ).to.deep.equal({ a: 3 });
+    expect(
+      utils.deepMerge(
+        { a: { x: 1 } },
+        { a: { y: 2 } },
+        { a: { z: 3 } },
+      ),
+    ).to.deep.equal({ a: { x: 1, y: 2, z: 3 } });
+    expect(
+      utils.deepMerge(
+        { a: { x: 1 }, b: "keep" },
+        { a: { y: 2 }, c: true },
+        { a: { x: 10 } },
+      ),
+    ).to.deep.equal({ a: { x: 10, y: 2 }, b: "keep", c: true });
+    expect(
+      utils.deepMerge({ a: 1 }, null, { b: 2 }),
+    ).to.deep.equal({ a: 1, b: 2 });
+    expect(
+      utils.deepMerge(undefined, { a: 1 }, false, { b: 2 }, 0, "", { c: 3 }),
+    ).to.deep.equal({ a: 1, b: 2, c: 3 });
+  });
+  it("deleteUndefined", () => {
+    expect(utils.deleteUndefined({ a: 1, b: undefined, c: "ok" })).to.deep.equal({
+      a: 1,
+      c: "ok",
+    });
+    expect(utils.deleteUndefined({ x: undefined, y: undefined })).to.deep.equal({});
+    expect(utils.deleteUndefined({ a: 0, b: null, c: false, d: "" })).to.deep.equal({
+      a: 0,
+      b: null,
+      c: false,
+      d: "",
+    });
+    expect(
+      utils.deleteUndefined({ a: 1, b: { x: undefined, y: 2 } }),
+    ).to.deep.equal({ a: 1, b: { x: undefined, y: 2 } });
+    expect(
+      utils.deleteUndefined({ a: 1, b: { x: undefined, y: 2 } }, { nested: true }),
+    ).to.deep.equal({ a: 1, b: { y: 2 } });
+    expect(
+      utils.deleteUndefined(
+        { a: { b: { c: undefined, d: 3 }, e: undefined } },
+        { nested: true },
+      ),
+    ).to.deep.equal({ a: { b: { d: 3 } } });
   });
 });

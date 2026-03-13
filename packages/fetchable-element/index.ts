@@ -4,6 +4,7 @@ import { UIKitLogger } from "@excom-dev/uikit-logger";
 import {
   bindParamsToString,
   deepMerge,
+  deleteUndefined,
   formToJson,
   jsonToSearchParams,
   mergeSearchParamsIntoUrl,
@@ -20,6 +21,12 @@ type FetchResponse = {
   type: ResponseType;
   url: string;
   body: unknown;
+};
+
+type FetchInit = {
+  url: string;
+  payload: unknown;
+  requestInit: RequestInit;
 };
 
 export const FetchableElement = Nucleus.compose([
@@ -40,9 +47,17 @@ export const FetchableElement = Nucleus.compose([
     props: {
       // options
       formRef: String,
-      apiMethod: String,
-      apiUrl: String,
+      // this option forces a body
       hasBody: Boolean,
+      apiUrl: {
+        type: String,
+        defaultValue: () => "",
+      },
+      apiMethod: {
+        type: String,
+        defaultValue: () => "GET",
+      },
+      // headers
       headerAccept: {
         type: String,
         defaultValue: () => "application/json",
@@ -55,8 +70,15 @@ export const FetchableElement = Nucleus.compose([
         type: String,
         defaultValue: () => null,
       },
-      fetchRedirect: String,
-      fetchCredentials: String,
+      // fetch options
+      fetchRedirect: {
+        type: String,
+        defaultValue: () => null,
+      },
+      fetchCredentials: {
+        type: String,
+        defaultValue: () => "include",
+      },
 
       // public state
       isLoading: Boolean,
@@ -152,49 +174,78 @@ export const FetchableElement = Nucleus.compose([
         getFormElement,
       },
       customFetchArgs: [string, RequestInit]
-    ) => {
+    ): [string, RequestInit] => {
       const form = getFormElement();
-      const json = form ? formToJson(form) : {};
-      // TODO: forms don't support anything but GET and POST methods, so temporarily changed
-      // this to check attribute instead of prop, which will always be "get" or "post" if unrecognized
-      const method = (
-        customFetchArgs?.[1]?.method ||
-        apiMethod ||
-        form?.getAttribute("method") ||
-        "get"
-      ).toUpperCase();
-
-      const _hasBody = hasBody || ["POST", "PUT", "PATCH"].includes(method);
-
-      const _url = bindParamsToString(
-        customFetchArgs?.[0] || apiUrl || form.action,
-        "param",
-        attributes
-      );
-      const url = mergeSearchParamsIntoUrl(
-        _url,
-        _hasBody ? new URLSearchParams() : jsonToSearchParams(json)
-      );
-      return {
-        returns: [
-          // TODO need to merge query params if there are existing ones
-          url,
-          deepMerge(
-            {
-              method,
-              headers: {
-                Accept: headerAccept,
-                "Content-Type": _hasBody
-                  ? headerContentType || undefined
-                  : undefined,
-                "Cache-Control": headerCacheControl || undefined,
-              },
-              credentials: fetchCredentials || "include",
-              body: _hasBody ? json : undefined,
-              redirect: fetchRedirect || undefined,
+      const fetchInit: FetchInit = deepMerge(
+        // defaults (lowest priority)
+        // custom element attributes
+        {
+          url: apiUrl,
+          payload: {},
+          requestInit: {
+            method: apiMethod,
+            headers: {
+              Accept: headerAccept || undefined,
+              "Content-Type": headerContentType || undefined,
+              "Cache-Control": headerCacheControl || undefined,
             },
-            customFetchArgs?.[1] || {}
+            credentials: fetchCredentials || undefined,
+            redirect: fetchRedirect || undefined,
+          },
+        },
+        // form data (medium priority)
+        form &&
+          deleteUndefined(
+            {
+              // pick attrs, not methods, since we want to ignore defaults (we have our own)
+              url: form.getAttribute("action") || undefined,
+              payload: formToJson(form),
+              requestInit: {
+                method: form.getAttribute("method") || undefined,
+                headers: {
+                  "Content-Type": form.getAttribute("enctype") || undefined,
+                },
+              },
+            },
+            { nested: true }
           ),
+        // custom fetch args (highest priority)
+        {
+          ...(customFetchArgs?.[0] ? { url: customFetchArgs?.[0] } : {}),
+          requestInit: customFetchArgs?.[1] || {},
+        }
+      );
+
+      // ensure method is uppercase
+      fetchInit.requestInit.method =
+        fetchInit.requestInit.method!.toUpperCase();
+
+      // check if req should have a body
+      const _hasBody =
+        hasBody ||
+        ["POST", "PUT", "PATCH"].includes(fetchInit.requestInit.method || "");
+
+      // merge search params into url
+      const url = mergeSearchParamsIntoUrl(
+        bindParamsToString(fetchInit.url, "param", attributes),
+        _hasBody ? new URLSearchParams() : jsonToSearchParams(fetchInit.payload)
+      );
+
+      // if no body from args passed, build it from the payload
+      if (!fetchInit.requestInit.body) {
+        fetchInit.requestInit.body = fetchInit.payload as BodyInit;
+      }
+
+      if (!_hasBody) {
+        delete fetchInit.requestInit.body;
+        delete fetchInit.requestInit.headers!["Content-Type"];
+      }
+
+      return {
+        // @ts-ignore TODO need to type `returns
+        returns: [
+          url,
+          deleteUndefined(fetchInit.requestInit, { nested: true }),
         ],
       };
     },
