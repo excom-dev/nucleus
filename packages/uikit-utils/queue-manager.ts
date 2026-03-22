@@ -133,6 +133,8 @@ export class Queue {
       return this;
     } else if (!this.isFinished(this?.state?.status)) {
       return this._changeState({ status: "resolved", value: syncOrAsyncValue });
+    } else {
+      return this;
     }
   }
   private _on(status: QueueStatus, _cbs: OneOrManyCbs) {

@@ -5,6 +5,7 @@ import {
 } from "../constants";
 import { LifecycleConfigMap } from "../lifecycle-configs";
 import { Nucleus } from "../nucleus";
+import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
   BuiltConfig,
@@ -31,7 +32,7 @@ export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
 const defaultGetProp = (
-  element: HTMLElement,
+  element: TNucleusElement,
   props: Record<string, unknown>,
   propConfig: PropConfig
 ) => {
@@ -82,7 +83,7 @@ const defaultGetProp = (
 };
 
 const defaultSetProp = (
-  element: HTMLElement,
+  element: TNucleusElement,
   props: Record<string, unknown>,
   propConfig: PropConfig,
   value: unknown

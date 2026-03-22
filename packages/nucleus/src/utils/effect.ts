@@ -1,7 +1,7 @@
 import { CommonElement } from "../common-element";
 import type { IgnoredEffectorResult } from "../constants";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
-import type { NucleusElement as TNucleusElement } from "../nucleus-element";
+import { NucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
 import { importDevtools } from "@excom-dev/uikit-devtools";
@@ -14,6 +14,7 @@ import {
   wait,
 } from "@excom-dev/uikit-utils";
 
+type TNucleusElement = typeof NucleusElement;
 type AnyElement = TNucleusElement | Element;
 
 // START DEV UTILS - ONLY IMPORTED IN DEV MODE
@@ -88,21 +89,18 @@ export function effector<
         }
       };
       try {
-        if ((el as unknown as AnyElement)?._n_?.batch) {
-          (el as unknown as AnyElement)?._n_.batch(exec);
+        if (el instanceof NucleusElement) {
+          el._n_.batch(exec);
         } else {
           exec();
         }
       } catch (error) {
         // if error lifecycle handler, notify, else throw
         if (
-          (el as unknown as AnyElement)?._n_?.ctr?.runtimeConfig?.lifecycles
-            ?.error?.length > 0
+          el instanceof NucleusElement &&
+          el?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0
         ) {
-          (el as unknown as AnyElement)?._n_.batchManager.notify(
-            "message:error",
-            error
-          );
+          el._n_.batchManager.notify("message:error", error);
         } else {
           throw error;
         }
@@ -247,7 +245,7 @@ export const processEffectorResult = (
                 );
               }
               processEffectorResult(
-                element[key] as TNucleusElement,
+                element[key] as AnyElement,
                 value,
                 element,
                 opts

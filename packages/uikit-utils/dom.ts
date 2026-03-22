@@ -334,7 +334,7 @@ export const Converter = {
   getPropName: (attrName: string) => dashToCamel(attrName),
   type: <T>(
     type: T,
-    options?: { convertNonPrimitives?: boolean } = {}
+    options?: { convertNonPrimitives?: boolean }
   ): T extends AttrType ? (typeof Converter)["string"] : void => {
     switch (type) {
       case String:
