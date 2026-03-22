@@ -143,6 +143,8 @@ export const FIELD_RESOLVERS = {
     const elementInternal = getQuarkInternal(element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "data-",
+      convertNonPrimitives: true,
+      preserveKey: false,
     });
     schedulePaint(() => {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
@@ -165,6 +167,8 @@ export const FIELD_RESOLVERS = {
     const elementInternal = getQuarkInternal(element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "aria-",
+      convertNonPrimitives: true,
+      preserveKey: false,
     });
     schedulePaint(() => {
       const attrsToRemove = elementInternal.getAllAttrs(hash);

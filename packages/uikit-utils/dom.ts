@@ -426,10 +426,10 @@ export const camelToDash = (str: string): string =>
 export const objToAttrs = (
   obj: Record<string, unknown>,
   options: {
-    omitDashes?: boolean;
+    preserveKey?: boolean;
     prefix?: string;
     convertNonPrimitives?: boolean;
-  }
+  } = {}
 ): Record<string, string | null> => {
   const prefix = typeof options.prefix === "string" ? options.prefix : "";
   return Object.fromEntries(
@@ -443,7 +443,7 @@ export const objToAttrs = (
         convertNonPrimitives: options?.convertNonPrimitives,
       });
       return [
-        `${prefix}${options.omitDashes ? key.toLowerCase() : camelToDash(key)}`,
+        `${prefix}${options?.preserveKey ? key.toLowerCase() : camelToDash(key)}`,
         converter?.prop.convert(val) ?? null,
       ];
     })

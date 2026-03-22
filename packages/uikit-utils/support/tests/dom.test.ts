@@ -214,12 +214,12 @@ describe("dom", () => {
       names: [
         {
           input: "autoPlay",
-          opts: { omitDashes: true, convertNonPrimitives: true },
+          opts: { preserveKey: true, convertNonPrimitives: true },
           output: "autoplay",
         },
         {
           input: "autoPlay",
-          opts: { omitDashes: false, convertNonPrimitives: true },
+          opts: { preserveKey: false, convertNonPrimitives: true },
           output: "auto-play",
         },
         {
@@ -231,7 +231,7 @@ describe("dom", () => {
           input: "autoPlay",
           opts: {
             prefix: "data-",
-            omitDashes: true,
+            preserveKey: true,
             convertNonPrimitives: true,
           },
           output: "data-autoplay",
@@ -240,7 +240,7 @@ describe("dom", () => {
           input: "autoPlay",
           opts: {
             prefix: "data-",
-            omitDashes: false,
+            preserveKey: false,
             convertNonPrimitives: true,
           },
           output: "data-auto-play",
@@ -249,7 +249,7 @@ describe("dom", () => {
           input: "autoPlay",
           opts: {
             prefix: "object",
-            omitDashes: false,
+            preserveKey: false,
             convertNonPrimitives: true,
           },
           output: "objectauto-play",
@@ -258,7 +258,7 @@ describe("dom", () => {
           input: "play",
           opts: {
             prefix: "auto",
-            omitDashes: false,
+            preserveKey: false,
             convertNonPrimitives: true,
           },
           output: "autoplay",
