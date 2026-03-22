@@ -1,7 +1,6 @@
 import { CommonElement } from "../common-element";
 import type { IgnoredEffectorResult } from "../constants";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
-import { EffectMethods } from "../effect-methods";
 import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
@@ -155,7 +154,6 @@ export const processEffectorResult = (
         add: [],
         fire: [],
       },
-      methods: [],
       props: {
         elements: [],
         other: [],
@@ -187,13 +185,6 @@ export const processEffectorResult = (
           tasks.events[mutationKey].push(() =>
             CommonElement[key].apply(element, value)
           );
-        }
-      } else if (typeof EffectMethods[key] === "function") {
-        if (!IGNORED_FUNC_VALUES.includes(value)) {
-          if (!isArray) {
-            throwCallError(element, key, value);
-          }
-          tasks.methods.push(() => EffectMethods[key].apply(element, value));
         }
       } else {
         // BUG: unfortunately, happy-dom does not define property keys on elements, so this check breaks
@@ -280,7 +271,6 @@ export const processEffectorResult = (
       // remove should come before add
       tasks.events.remove.forEach((fn) => fn());
       tasks.events.add.forEach((fn) => fn());
-      tasks.methods.forEach((fn) => fn());
       // elements should come before childEffects
       tasks.props.elements.forEach((fn) => fn());
       tasks.childEffects.forEach((fn) => fn());

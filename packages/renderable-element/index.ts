@@ -92,6 +92,15 @@ export const RenderableElement = Nucleus.compose([
   }),
 ])
   .defineMethods({
+    setCancelledState: () => [
+      { doAbort: [] },
+      {
+        templatePromise: null,
+        isLoading: false,
+        didLoad: false,
+        isError: false,
+      },
+    ],
     renderChildren: (element) => {
       if (!element.templateContent) return;
       const children = [
@@ -187,14 +196,12 @@ export const RenderableElement = Nucleus.compose([
   // if templateRef is removed or changed to a different truthy value, reset state
   .onPropChanged(
     "templateRef",
-    ({ templateRef }, previous) =>
+    ({ templateRef, templatePromise }, previous) =>
       (!templateRef || (templateRef && previous.templateRef)) && [
-        {
-          cancelPromise: ["templatePromise"],
+        templatePromise && {
+          setCancelledState: [],
         },
         {
-          // even though cancelPromise will set these, they are still necessary to reset in the case
-          // where there is no active promise to cancel
           didLoad: false,
           isError: false,
         },
@@ -228,15 +235,6 @@ export const RenderableElement = Nucleus.compose([
       UIKitLogger.debug("templatePromise was aborted");
     }
   })
-  .onPromiseCancelled("templatePromise", () => [
-    { doAbort: [] },
-    {
-      templatePromise: null,
-      isLoading: false,
-      didLoad: false,
-      isError: false,
-    },
-  ])
   .onPropUnset("isActive", ({ unrenderChildren }) => ({
     emit: [
       // even though these events are emitted synchronously, it's still

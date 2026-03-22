@@ -307,19 +307,25 @@ describe("super-form", () => {
       // fires twice
       expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
     });
-    let secondFetch = false;
+    let numberOfSuccesses = 0;
+    let numberOfErrors = 0;
     superForm.addEventListener("super-form-success", () => {
       // fires once
-      expect(secondFetch).toBe(true);
+      numberOfSuccesses++;
+    });
+    superForm.addEventListener("super-form-error", () => {
+      // fires once
+      numberOfErrors++;
     });
     superForm
       .getFormElement()!
       .dispatchEvent(new Event("submit", { bubbles: true }));
-    secondFetch = true;
     superForm
       .getFormElement()!
       .dispatchEvent(new Event("submit", { bubbles: true }));
     await wait(10);
-    expect.assertions(3);
+    expect(numberOfSuccesses).toBe(1);
+    expect(numberOfErrors).toBe(0);
+    expect.assertions(4);
   });
 });

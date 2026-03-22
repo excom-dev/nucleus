@@ -33,6 +33,8 @@ export class Queue {
     resolved: [],
     rejected: [],
   };
+  waitingStates = ["pending", "settling"];
+  finishedStates = ["resolved", "rejected", "cancelled"];
 
   constructor(opts?: Config) {
     this.init(opts);
@@ -114,10 +116,22 @@ export class Queue {
     if (syncOrAsyncValue instanceof Promise) {
       this._changeState({ status: "settling", value: syncOrAsyncValue });
       syncOrAsyncValue
-        .then((v) => this._changeState({ status: "resolved", value: v }))
-        .catch((v) => this._changeState({ status: "rejected", value: v }));
+        .then(
+          (v) =>
+            // ensure promise is still the same and queue is not finished
+            this.state.value === syncOrAsyncValue &&
+            !this.isFinished(this?.state?.status) &&
+            this._changeState({ status: "resolved", value: v })
+        )
+        .catch(
+          (v) =>
+            // ensure promise is still the same and queue is not finished
+            this.state.value === syncOrAsyncValue &&
+            !this.isFinished(this?.state?.status) &&
+            this._changeState({ status: "rejected", value: v })
+        );
       return this;
-    } else {
+    } else if (!this.isFinished(this?.state?.status)) {
       return this._changeState({ status: "resolved", value: syncOrAsyncValue });
     }
   }
@@ -157,16 +171,11 @@ export class Queue {
     status: QueueStatus;
     value?: any;
   }) {
-    const waitingStates = ["pending", "settling"];
-    const finishedStates = ["resolved", "rejected", "cancelled"];
-    if (finishedStates.includes(this?.state?.status) && status === "settling") {
+    if (this.isFinished(this?.state?.status) && status === "settling") {
       // if trying to move from finished state to settling, do nothing
       return this;
     }
-    if (
-      waitingStates.includes(status) ||
-      waitingStates.includes(this?.state?.status)
-    ) {
+    if (this.isWaiting(status) || this.isWaiting(this?.state?.status)) {
       if (!this.config?.forgetOldValue) {
         this.previousState = { ...this.state };
       }
@@ -181,6 +190,14 @@ export class Queue {
       );
     }
     return this;
+  }
+
+  private isFinished(status: QueueStatus) {
+    return this.finishedStates.includes(status);
+  }
+
+  private isWaiting(status: QueueStatus) {
+    return this.waitingStates.includes(status);
   }
 }
 // Unlike promises, this queue system will to resolve callbacks synchronously

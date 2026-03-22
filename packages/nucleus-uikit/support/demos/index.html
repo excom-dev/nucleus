@@ -195,13 +195,9 @@
           return {
             isActive: true,
             emit: ["test-event"],
-            cancelPromise: ["testPromise"],
+            testPromise: null,
             aNumber: aNumber + 1
           };
-        })
-        .onPromiseCancelled("testPromise", ({ aNumber }) => {
-          console.log("onPromiseCancelled(testPromise)[0]")
-          return { aNumber: aNumber + 1 };
         })
         .onEvent("test-event", ({ aNumber }) => {
           console.log("onEvent(test-event)[0]")

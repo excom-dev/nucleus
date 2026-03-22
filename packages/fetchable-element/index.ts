@@ -92,11 +92,10 @@ export const FetchableElement = Nucleus.compose([
   }),
 ])
   .defineMethods({
-    doFetch: (_, fetchArgs: [string, RequestInit]) =>
+    doFetch: ({ fetchPromise }, fetchArgs: [string, RequestInit]) =>
       fetchArgs.length === 2 && [
-        { cancelPromise: ["fetchPromise"] },
+        fetchPromise && { setCancelledState: [] },
         {
-          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy
           setLoadingState: [fetchArgs[0], fetchArgs[1]],
         },
       ],
@@ -115,18 +114,17 @@ export const FetchableElement = Nucleus.compose([
       isError: false,
       emit: ["loading"],
     }),
-    setCancelledState: ({ fetchPromise }) =>
-      fetchPromise && [
-        {
-          doAbort: [],
-        },
-        {
-          fetchPromise: null,
-          isLoading: false,
-          isSuccess: false,
-          isError: false,
-        },
-      ],
+    setCancelledState: () => [
+      {
+        doAbort: [],
+      },
+      {
+        fetchPromise: null,
+        isLoading: false,
+        isSuccess: false,
+        isError: false,
+      },
+    ],
     setSuccessState: (_, data: any) => [
       {
         fetchPromise: null,
@@ -250,18 +248,19 @@ export const FetchableElement = Nucleus.compose([
       };
     },
   })
-  .onPromiseCancelled("fetchPromise", () => ({
-    setCancelledState: [],
-  }))
   .onPromiseResolved("fetchPromise", (_, result) => ({
     setSuccessState: [result.fetchPromise],
   }))
   .onPromiseRejected("fetchPromise", (_, result) => ({
     setErrorState: [result.fetchPromise],
   }))
-  .onDisconnected(() => ({
-    setCancelledState: [],
-  }));
+  .onDisconnected(
+    ({ fetchPromise, isMoving }) =>
+      !isMoving &&
+      fetchPromise && {
+        setCancelledState: [],
+      }
+  );
 
 async function callFetch(
   url: string,

@@ -76,6 +76,19 @@ describe("FetchableElement", () => {
     expect(result).toBeFalsy();
   });
 
+  it("aborts fetch when new fetch is started", () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(
+      () => new Promise(() => {}),
+    );
+    el.setLoadingState("http://localhost/api/first", {});
+    const firstSignal = el.abortController.signal;
+    el.doFetch(["http://localhost/api/second", {}]);
+    expect(firstSignal.aborted).toBe(true);
+    expect(el.abortController.signal.aborted).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
   it("getFormElement returns null when no formRef", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el.getFormElement()).toBeNull();
