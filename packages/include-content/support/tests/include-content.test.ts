@@ -308,36 +308,4 @@ describe("include-content", () => {
 
     expect(receivedOptions.rootMargin).toBe("-1px -1px -1px -1px");
   });
-
-  it("interpolates params in getRef", () => {
-    const el = fixture<HTMLIncludeContentElement>(
-      `<include-content template-ref="/content/:id/view" param-id="42"></include-content>`,
-    );
-
-    expect(el.getRef()).toBe("/content/42/view");
-  });
-
-  it("interpolates multiple params in getRef", () => {
-    const el = fixture<HTMLIncludeContentElement>(
-      `<include-content template-ref="/users/:userId/posts/:postId" param-user-id="5" param-post-id="10"></include-content>`,
-    );
-
-    expect(el.getRef()).toBe("/users/5/posts/10");
-  });
-
-  it("returns templateRef as-is when no params match", () => {
-    const el = fixture<HTMLIncludeContentElement>(
-      `<include-content template-ref="/static/content"></include-content>`,
-    );
-
-    expect(el.getRef()).toBe("/static/content");
-  });
-
-  it("returns empty string when no templateRef is set", () => {
-    const el = fixture<HTMLIncludeContentElement>(
-      `<include-content></include-content>`,
-    );
-
-    expect(el.getRef()).toBe("");
-  });
 });

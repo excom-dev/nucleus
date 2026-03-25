@@ -4,7 +4,6 @@ import { Nucleus } from "@excom-dev/nucleus";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const SpaA = Nucleus.compose([
   ListenableElement,
@@ -28,7 +27,6 @@ export const SpaA = Nucleus.compose([
     actionHandler: ({
       routeAction,
       routeHref,
-      attributes,
       documentTitle,
       transitionTypes,
     }) => {
@@ -38,9 +36,8 @@ export const SpaA = Nucleus.compose([
         uikitRouter.forward();
       } else if (routeHref) {
         // if cannot go back or forward, fallback to push if route-href is set
-        const href = bindParamsToString(routeHref, "param", attributes);
         uikitRouter[routeAction === "replace" ? "replaceState" : "pushState"]({
-          url: href,
+          url: routeHref,
           title: documentTitle ?? undefined,
           ttypes: transitionTypes ?? undefined,
         });
@@ -55,19 +52,16 @@ export const SpaA = Nucleus.compose([
         );
       }
     },
-    routeChanged: ({ routeHref, attributes }, { move, previous, next }) => {
-      const href = bindParamsToString(routeHref!, "param", attributes, {
-        preserveMissing: true,
-      });
+    routeChanged: ({ routeHref }, { move, previous, next }) => {
       return {
-        isActive: urlMatchesHref(location.href, href),
+        isActive: urlMatchesHref(location.href, routeHref!),
         wasActive:
           // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
           move === "back" && next?.url
-            ? urlMatchesHref(next.url, href)
+            ? urlMatchesHref(next.url, routeHref!)
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
               ["forward", "push", "replace"].includes(move) && previous?.url
-              ? urlMatchesHref(previous.url, href)
+              ? urlMatchesHref(previous.url, routeHref!)
               : false,
       };
     },

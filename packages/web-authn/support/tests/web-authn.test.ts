@@ -233,7 +233,7 @@ describe("web-authn", () => {
     mockStartRegistration.mockResolvedValue({ id: "cred-1" });
 
     const el = fixture<HTMLWebAuthnElement>(
-      `<web-authn options-url="/api/options" verify-url="/api/:userId/verify" start-method="register" param-user-id="42">
+      `<web-authn options-url="/api/options" verify-url="/api/42/verify" start-method="register">
         <form><input name="username" value="alice"></form>
       </web-authn>`,
     );

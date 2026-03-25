@@ -11,11 +11,7 @@ export const importDevtools = (
       promise = new Promise((s, j) => {
         ((res = s), (rej = j));
       });
-      Promise.all(
-        Object.values(import.meta.glob(["./debug-nucleus", "./painting"])).map(
-          (mod) => (mod as any)()
-        )
-      )
+      Promise.all([import("./debug-nucleus"), import("./painting")])
         .then((modules) => {
           res(Object.assign({}, ...modules));
         })

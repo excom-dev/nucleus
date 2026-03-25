@@ -108,6 +108,7 @@ export const MapboxViewMarker = Nucleus({
 type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
 const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
+  // @ts-ignore
   return deleteUndefined({
     element: element.pinTag
       ? document.createElement(element.pinTag)
@@ -115,7 +116,8 @@ const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
     offset: parseCoordsFromTokens(element.pinOffset),
     color: element.pinColor,
     scale: element.pinScale,
-    anchor: element.pinAnchor,
+    anchor: (element.pinAnchor ||
+      undefined) as TMapboxglMarkerOptions["anchor"],
     draggable: element.pinDraggable,
     rotation: element.pinRotation,
     rotationAlignment: element.pinRotationAlignment,

@@ -261,25 +261,25 @@ describe("super-form", () => {
 
   it("interpolates params from its own attributes and merges them with GET request attributes", async () => {
     const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form param-user-id="123" param-xyz="abc">${formHtml}</super-form>`,
+      `<super-form>${formHtml}</super-form>`,
     );
     const form = superForm.getFormElement()!;
     // will override languages param
-    form.setAttribute("action", "/api/users/:userId?test=:xyz&languages=what");
+    form.setAttribute("action", "/api/users/123?test=abc&languages=what");
     form.setAttribute("method", "get");
 
     const fetchSpy = spyFetch(fetchStubs.success as any);
 
     superForm.addEventListener("super-form-loading", () => {
       expect(superForm).dom.to.equalTag(
-        `<super-form is-loading param-user-id="123" param-xyz="abc"></super-form>`,
+        `<super-form is-loading></super-form>`,
       );
       expect(superForm.data).toEqual(null);
     });
 
     superForm.addEventListener("super-form-success", () => {
       expect(superForm).dom.to.equalTag(
-        `<super-form is-success param-user-id="123" param-xyz="abc"></super-form>`,
+        `<super-form is-success></super-form>`,
       );
       expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
       const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);

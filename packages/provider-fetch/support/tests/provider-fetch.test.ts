@@ -160,27 +160,27 @@ describe("provider-fetch", () => {
 
   it("interpolates params from its own attributes", async () => {
     const providerFetch = fixture<HTMLProviderFetchElement>(
-      `<provider-fetch param-user-id="123"></provider-fetch>`,
+      `<provider-fetch></provider-fetch>`,
     );
     const fetchSpy = spyFetch(fetchStubs.success as any);
 
     providerFetch.addEventListener("provider-fetch-loading", () => {
       expect(providerFetch).dom.to.equalTag(
-        `<provider-fetch api-url="/api/users/:userId" is-loading param-user-id="123"></provider-fetch>`,
+        `<provider-fetch api-url="/api/users/123" is-loading></provider-fetch>`,
       );
       expect(providerFetch.data).toEqual(null);
     });
 
     providerFetch.addEventListener("provider-fetch-success", () => {
       expect(providerFetch).dom.to.equalTag(
-        `<provider-fetch api-url="/api/users/:userId" is-success param-user-id="123"></provider-fetch>`,
+        `<provider-fetch api-url="/api/users/123" is-success></provider-fetch>`,
       );
       expect(providerFetch.data?.body).toEqual({ foo: "bar" });
       const calledUrl = fetchSpy.mock.calls[0][0] as string;
       expect(calledUrl).toBe("http://localhost:3000/api/users/123");
     });
 
-    providerFetch.setAttribute("api-url", "/api/users/:userId");
+    providerFetch.setAttribute("api-url", "/api/users/123");
     await wait(10);
     expect.assertions(5);
   });

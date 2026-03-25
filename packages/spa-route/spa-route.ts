@@ -2,7 +2,6 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { RenderableElement } from "@excom-dev/renderable-element";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitRouteData } from "@excom-dev/uikit-router";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const SpaRoute = Nucleus.compose([
   RenderableElement,
@@ -28,9 +27,6 @@ export const SpaRoute = Nucleus.compose([
   }),
 ])
   .defineMethods({
-    getRef: ({ templateRef, routeParams }) => ({
-      returns: bindParamsToString(templateRef || "", "", routeParams || {}),
-    }),
     routeChanged: (element, routeData: UIKitRouteData) => {
       const {
         isFallback,
@@ -52,38 +48,32 @@ export const SpaRoute = Nucleus.compose([
       ) {
         isNowActive = false;
       }
-      return [
-        {
-          // set `routeParams` before anything else, so they can be bound to `templateRef`, if necessary
-          routeParams: isNowActive ? routeData.params : null,
-        },
-        {
-          isActive: isNowActive,
-          wasActive: !isNowActive
-            ? // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
-              routeData.move === "back" && routeData.next?.url
-              ? routeInstance.match(routeData.next.url)?.match?.[0]
-              : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
-                ["forward", "push", "replace"].includes(routeData.move!) &&
-                  routeData.previous?.url
-                ? routeInstance.match(routeData.previous.url)?.match?.[0]
-                : false
-            : false,
-          data: isNowActive
-            ? {
-                // router data
-                ...routeData,
-                // element options
-                routeHref,
-                matchNested,
-                resetBackScroll,
-                preserveForwardScroll,
-                scrollBehavior,
-                noTransition,
-              }
-            : null,
-        },
-      ];
+      return {
+        isActive: isNowActive,
+        wasActive: !isNowActive
+          ? // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
+            routeData.move === "back" && routeData.next?.url
+            ? routeInstance.match(routeData.next.url)?.match?.[0]
+            : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
+              ["forward", "push", "replace"].includes(routeData.move!) &&
+                routeData.previous?.url
+              ? routeInstance.match(routeData.previous.url)?.match?.[0]
+              : false
+          : false,
+        data: isNowActive
+          ? {
+              // router data
+              ...routeData,
+              // element options
+              routeHref,
+              matchNested,
+              resetBackScroll,
+              preserveForwardScroll,
+              scrollBehavior,
+              noTransition,
+            }
+          : null,
+      };
     },
   })
   .onEventDefault(

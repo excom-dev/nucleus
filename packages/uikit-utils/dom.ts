@@ -204,24 +204,6 @@ export const attributesToObject = (
     attributesToEntries(attributes, attrNamespace, attrFormatter)
   );
 };
-// e.g. "/users/:id" -> "/users/123"
-export const bindParamsToString = (
-  str: string,
-  attrNamespace: string,
-  _attributes: NamedNodeMap | Record<string, string>,
-  options: { preserveMissing?: boolean } = { preserveMissing: false }
-) => {
-  const attrs =
-    _attributes instanceof NamedNodeMap
-      ? attributesToObject(_attributes)
-      : _attributes;
-  return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
-    const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
-      p1
-    )}`;
-    return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
-  });
-};
 
 type AttrType =
   | typeof Boolean

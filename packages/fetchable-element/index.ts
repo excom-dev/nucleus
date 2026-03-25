@@ -2,7 +2,6 @@ import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import {
-  bindParamsToString,
   deepMerge,
   deleteUndefined,
   formToJson,
@@ -162,7 +161,6 @@ export const FetchableElement = Nucleus.compose([
         apiMethod,
         apiUrl,
         hasBody,
-        attributes,
         headerAccept,
         headerContentType,
         headerCacheControl,
@@ -225,7 +223,7 @@ export const FetchableElement = Nucleus.compose([
 
       // merge search params into url
       const url = mergeSearchParamsIntoUrl(
-        bindParamsToString(fetchInit.url, "param", attributes),
+        fetchInit.url,
         _hasBody ? new URLSearchParams() : jsonToSearchParams(fetchInit.payload)
       );
 

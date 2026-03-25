@@ -1,7 +1,6 @@
 import { Nucleus } from "@excom-dev/nucleus";
 import { RenderableElement } from "@excom-dev/renderable-element";
 import { requestIdleCb } from "@excom-dev/uikit-shims";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
 
 export const IncludeContent = Nucleus.compose([
   RenderableElement,
@@ -22,9 +21,6 @@ export const IncludeContent = Nucleus.compose([
   }),
 ])
   .defineMethods({
-    getRef: ({ templateRef, attributes }) => ({
-      returns: bindParamsToString(templateRef || "", "param", attributes),
-    }),
     determineActive: (element, entry: IntersectionObserverEntry) => {
       const isVisible = element.checkVisibility
         ? element.checkVisibility()
@@ -90,7 +86,7 @@ export const IncludeContent = Nucleus.compose([
   .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
     lazyLoad || lazyUnload ? { createObserver: [] } : { destroyObserver: [] }
   )
-  /* kill listener if there's no need for it anymore */
+  /* kill observer if there's no need for it anymore */
   .onPropSet(
     "isActive",
     ({ lazyUnload }) =>

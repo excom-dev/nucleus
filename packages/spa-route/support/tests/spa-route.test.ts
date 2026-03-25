@@ -44,13 +44,13 @@ describe("spa-route / spa-a", () => {
     document.body.innerHTML = `
       <spa-manager>
           <spa-route route-href="/a" template-ref="#rt"></spa-route>
-          <spa-route route-href="/b/:foo" template-ref="/b/:foo.html"></spa-route>
+          <spa-route route-href="/b/:foo" template-ref="/b/detail.html"></spa-route>
           <spa-route route-href="/b" match-nested>
             <template>Test 2</template>
           </spa-route>
       </spa-manager>
       <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b/:foo" param-foo="123"></spa-a>
+      <spa-a route-href="/b/123"></spa-a>
       <template id="rt"><p></p></template>
     `;
     const spaManager = document.querySelector(
@@ -115,7 +115,7 @@ describe("spa-route / spa-a", () => {
       spaAB.dispatchEvent(new Event("click"));
     });
     await new Promise((resolve) => setTimeout(resolve, 2));
-    expect(fetchSpy).toHaveBeenCalledWith("/b/123.html", expect.any(Object));
+    expect(fetchSpy).toHaveBeenCalledWith("/b/detail.html", expect.any(Object));
     // check that transition manager was called with "render"
     await waitForEvent(spaRouteB, "element-rendered-children");
     expect(runCallbacksSpy).toHaveBeenCalledTimes(1);

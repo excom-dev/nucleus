@@ -57,7 +57,10 @@ export const RenderableElement = Nucleus.compose([
     },
     props: {
       // options
-      templateRef: String,
+      templateRef: {
+        type: String,
+        defaultValue: () => ":scope > template",
+      },
       bypassCache: Boolean,
       preFetch: {
         type: String,
@@ -86,8 +89,6 @@ export const RenderableElement = Nucleus.compose([
       templateContent: HTMLTemplateElement,
       renderPromiseObject:
         Object as unknown as ConstructorType<RenderPromiseObject>,
-      // defined by subclasses
-      getRef: Function,
     },
   }),
 ])
@@ -135,7 +136,6 @@ export const RenderableElement = Nucleus.compose([
         abortController,
         isLoading,
         didLoad,
-        getRef,
       } = element;
       return [
         !templatePromise &&
@@ -143,14 +143,11 @@ export const RenderableElement = Nucleus.compose([
           !didLoad && {
             isLoading: true,
             isError: false,
-            templatePromise: resolveTemplateContent(
-              templateRef ? getRef?.() : ":scope > template",
-              {
-                scope: element,
-                bypassCache: bypassCache,
-                reqInit: { signal: abortController.signal },
-              }
-            ),
+            templatePromise: resolveTemplateContent(templateRef, {
+              scope: element,
+              bypassCache: bypassCache,
+              reqInit: { signal: abortController.signal },
+            }),
           },
       ];
     },
@@ -197,7 +194,8 @@ export const RenderableElement = Nucleus.compose([
   .onPropChanged(
     "templateRef",
     ({ templateRef, templatePromise }, previous) =>
-      (!templateRef || (templateRef && previous.templateRef)) && [
+      templateRef &&
+      previous.templateRef && [
         templatePromise && {
           setCancelledState: [],
         },
