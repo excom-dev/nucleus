@@ -134,8 +134,8 @@
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/event-trigger",
-      "projectFolder": "packages/event-trigger",
+      "packageName": "@excom-dev/event-handler",
+      "projectFolder": "packages/event-handler",
       "shouldPublish": true
     },
     {

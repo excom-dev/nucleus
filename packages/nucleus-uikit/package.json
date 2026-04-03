@@ -25,7 +25,7 @@
     "@excom-dev/detect-browser": "workspace:^",
     "@excom-dev/detect-features": "workspace:^",
     "@excom-dev/dialog-anchor": "workspace:^",
-    "@excom-dev/event-trigger": "workspace:^",
+    "@excom-dev/event-handler": "workspace:^",
     "@excom-dev/fetchable-element": "workspace:^",
     "@excom-dev/include-content": "workspace:^",
     "@excom-dev/listenable-element": "workspace:^",

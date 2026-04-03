@@ -21,10 +21,10 @@ const attrFormatters = {
   ],
 };
 
-export const EventTrigger = Nucleus.compose([
+export const EventHandler = Nucleus.compose([
   ListenableElement,
   Nucleus({
-    tag: "event-trigger",
+    tag: "event-handler",
     props: {
       // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
       // otherwise, the event will emit from self.
@@ -32,7 +32,7 @@ export const EventTrigger = Nucleus.compose([
       targetRef: String,
       formRef: String,
       mutateTarget: Boolean,
-      triggerEmits: DOMTokenList,
+      handlerEmits: DOMTokenList,
       notBubbles: Boolean,
       notCancelable: Boolean,
       notComposed: Boolean,
@@ -71,7 +71,7 @@ export const EventTrigger = Nucleus.compose([
           const v = Converter.type(typeof value)?.prop.convert(value);
           setAttr(target, key, v !== undefined ? v : value);
         });
-      } else if (element.triggerEmits?.length) {
+      } else if (element.handlerEmits?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
           element.formRef
             ? formToJson(
@@ -88,7 +88,7 @@ export const EventTrigger = Nucleus.compose([
             attrFormatters.event
           ),
         };
-        return element.triggerEmits?.map((eventName) => {
+        return element.handlerEmits?.map((eventName) => {
           return {
             emit: [
               eventName,
@@ -109,10 +109,10 @@ export const EventTrigger = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+    ({ handlerOn, handlerOnLifecycle, handleEvent, isMoving }) =>
       !isMoving &&
-      !triggerOn?.length &&
-      !triggerOnLifecycle?.length && {
+      !handlerOn?.length &&
+      !handlerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
   );

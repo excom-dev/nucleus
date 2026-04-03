@@ -75,10 +75,10 @@ export const SpaA = Nucleus.compose([
       }
   )
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+    ({ handlerOn, handlerOnLifecycle, handleEvent, isMoving }) =>
       !isMoving &&
-      !triggerOn?.length &&
-      !triggerOnLifecycle?.length && {
+      !handlerOn?.length &&
+      !handlerOnLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
   );

@@ -121,7 +121,7 @@ importers:
         specifier: workspace:^
         version: link:../heft-rig
 
-  ../../packages/event-trigger:
+  ../../packages/event-handler:
     dependencies:
       '@excom-dev/listenable-element':
         specifier: workspace:^
@@ -343,9 +343,9 @@ importers:
       '@excom-dev/dialog-anchor':
         specifier: workspace:^
         version: link:../dialog-anchor
-      '@excom-dev/event-trigger':
+      '@excom-dev/event-handler':
         specifier: workspace:^
-        version: link:../event-trigger
+        version: link:../event-handler
       '@excom-dev/fetchable-element':
         specifier: workspace:^
         version: link:../fetchable-element

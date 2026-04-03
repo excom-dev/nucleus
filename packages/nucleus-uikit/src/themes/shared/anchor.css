@@ -1,12 +1,12 @@
 @layer {
-  event-trigger,
+  event-handler,
   dialog-anchor,
   scroll-into-view,
   spa-a {
     &:not(.unstyled) {
-      &[trigger-on*="click"],
-      &[trigger-on*="mouse"],
-      &:not([trigger-on]):not([trigger-on-lifecycle]) {
+      &[handler-on*="click"],
+      &[handler-on*="mouse"],
+      &:not([handler-on]):not([handler-on-lifecycle]) {
         cursor: pointer;
       }
       &.button {

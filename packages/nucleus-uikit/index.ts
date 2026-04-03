@@ -7,7 +7,7 @@ import "@excom-dev/data-table";
 import "@excom-dev/detect-browser";
 import "@excom-dev/detect-features";
 import "@excom-dev/dialog-anchor";
-import "@excom-dev/event-trigger";
+import "@excom-dev/event-handler";
 import "@excom-dev/include-content";
 import "@excom-dev/mapbox-view";
 import "@excom-dev/network-status";

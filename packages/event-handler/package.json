@@ -1,7 +1,7 @@
 {
-  "name": "@excom-dev/event-trigger",
+  "name": "@excom-dev/event-handler",
   "version": "1.0.7",
-  "description": "<event-trigger> custom element",
+  "description": "<event-handler> custom element",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -27,12 +27,12 @@
   },
   "repository": {
     "url": "excom-dev/monorepo",
-    "directory": "packages/event-trigger"
+    "directory": "packages/event-handler"
   },
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/event-trigger/support/docs/README.md",
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/event-handler/support/docs/README.md",
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [
-    "event-trigger",
+    "event-handler",
     "nucleus",
     "custom-elements"
   ],

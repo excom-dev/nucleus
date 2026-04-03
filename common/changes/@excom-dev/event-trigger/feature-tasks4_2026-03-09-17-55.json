@@ -1,10 +1,10 @@
 {
   "changes": [
     {
-      "packageName": "@excom-dev/event-trigger",
+      "packageName": "@excom-dev/event-handler",
       "comment": "f",
       "type": "patch"
     }
   ],
-  "packageName": "@excom-dev/event-trigger"
+  "packageName": "@excom-dev/event-handler"
 }
