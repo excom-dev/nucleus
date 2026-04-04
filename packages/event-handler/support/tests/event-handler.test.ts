@@ -278,20 +278,4 @@ describe("event-handler", () => {
     await wait(0);
     expect(cb).toHaveBeenCalledTimes(3);
   });
-
-  it("listens once", async () => {
-    const eventHandler = fixture<HTMLEventHandlerElement>(
-      `<event-handler
-        listen-for="my-event"
-        listen-once>
-      </event-handler>`,
-    );
-    const cb = vi.fn((e) => {
-      expect(e.type).toBe("test-event");
-    });
-    document.body.addEventListener("test-event", cb);
-    eventHandler.dispatchEvent(new CustomEvent("my-event"));
-    eventHandler.dispatchEvent(new CustomEvent("my-event"));
-    expect(cb).toHaveBeenCalledTimes(1);
-  });
 });

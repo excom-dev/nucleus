@@ -20,6 +20,11 @@ export const ListenableElement = Nucleus({
     // defined by subclasses
     debouncedActionHandler: Function,
     actionHandler: Function,
+    // private state
+    _lifecycleTracker: {
+      type: Array<"connected" | "disconnected" | "adopted">,
+      defaultValue: () => [] as Array<"connected" | "disconnected" | "adopted">,
+    },
   },
 })
   .defineMethods({
@@ -57,27 +62,38 @@ export const ListenableElement = Nucleus({
         }
       }
     },
+    shouldLifecycleOnce: (
+      { listenForLifecycle, listenOnce, _lifecycleTracker },
+      lc: "connected" | "adopted" | "disconnected"
+    ) => {
+      const willRun =
+        listenForLifecycle?.includes(lc) &&
+        (!listenOnce || !_lifecycleTracker.includes(lc));
+      return [
+        willRun && {
+          // track that the lifecycle has been run once
+          _lifecycleTracker: [..._lifecycleTracker, lc],
+        },
+        {
+          returns: willRun,
+        },
+      ];
+    },
   })
   .onConnected(
-    ({ listenForLifecycle, isMoving }) =>
+    ({ isMoving, shouldLifecycleOnce }) =>
       !isMoving &&
-      listenForLifecycle?.includes("connected") && {
-        handleEvent: ["connected"],
-      }
+      shouldLifecycleOnce("connected") && { handleEvent: ["connected"] }
   )
   .onAdopted(
-    ({ listenForLifecycle }) =>
-      listenForLifecycle?.includes("adopted") && {
-        handleEvent: ["adopted"],
-      }
+    ({ shouldLifecycleOnce }) =>
+      shouldLifecycleOnce("adopted") && { handleEvent: ["adopted"] }
   )
   .onDisconnected(
-    ({ listenForLifecycle, isMoving }) =>
+    ({ isMoving, shouldLifecycleOnce }) =>
       !isMoving &&
       // dispatching when element is not connected seems... not very useful?
-      listenForLifecycle?.includes("disconnected") && {
-        handleEvent: ["disconnected"],
-      }
+      shouldLifecycleOnce("disconnected") && { handleEvent: ["disconnected"] }
   )
   .onPropChanged(
     "listenFor",

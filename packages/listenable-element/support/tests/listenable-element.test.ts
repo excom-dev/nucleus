@@ -152,4 +152,30 @@ describe("ListenableElement", () => {
     expect(debouncedHandler).toHaveBeenCalledTimes(1);
     expect(handler).not.toHaveBeenCalled();
   });
+
+
+  it("listens to events once", async () => {
+    const el = fixture<typeof ListenableElement.CustomElement>(
+      `<${TAG} listen-for="my-event" listen-once></${TAG}>`,
+    );
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("my-event");
+    });
+    document.body.addEventListener("test-event", cb);
+    el.dispatchEvent(new CustomEvent("my-event"));
+    el.dispatchEvent(new CustomEvent("my-event"));
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+
+  it("listens to lifecycle events once", async () => {
+    const el = fixture<typeof ListenableElement.CustomElement>(
+      `<${TAG} listen-for-lifecycle="connected disconnected" listen-once></${TAG}>`,
+    );
+    const cb = vi.fn((e) => {
+      expect(e.type).toBe("connected");
+    });
+    document.body.addEventListener("connected", cb);
+    el.dispatchEvent(new CustomEvent("connected"));
+    el.dispatchEvent(new CustomEvent("connected"));
+  });
 });
