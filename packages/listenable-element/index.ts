@@ -8,6 +8,7 @@ export const ListenableElement = Nucleus({
     // used by subclasses
     listenFor: DOMTokenList,
     listenForLifecycle: DOMTokenList,
+    listenOnce: Boolean,
     selectorFilter: String,
     keycodeFilter: DOMTokenList,
     pathnameFilter: DOMTokenList,
@@ -78,18 +79,21 @@ export const ListenableElement = Nucleus({
         handleEvent: ["disconnected"],
       }
   )
-  .onPropChanged("listenFor", ({ listenFor, handleEvent }, previous) => [
-    {
-      removeListeners: previous?.listenFor?.length
-        ? previous.listenFor.map((k) => [k, handleEvent])
-        : [["click", handleEvent]],
-    },
-    {
-      addListeners: listenFor?.length
-        ? listenFor.map((k) => [k, handleEvent])
-        : [["click", handleEvent]],
-    },
-  ])
+  .onPropChanged(
+    "listenFor",
+    ({ listenFor, handleEvent, listenOnce }, previous) => [
+      {
+        removeListeners: previous?.listenFor?.length
+          ? previous.listenFor.map((k) => [k, handleEvent])
+          : [["click", handleEvent]],
+      },
+      {
+        addListeners: listenFor?.length
+          ? listenFor.map((k) => [k, handleEvent])
+          : [["click", handleEvent, listenOnce ? { once: true } : undefined]],
+      },
+    ]
+  )
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {
       debouncedActionHandler: isDebounced
