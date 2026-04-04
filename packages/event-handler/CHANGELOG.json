@@ -1,9 +1,9 @@
 {
-  "name": "@excom-dev/event-trigger",
+  "name": "@excom-dev/event-handler",
   "entries": [
     {
       "version": "1.0.7",
-      "tag": "@excom-dev/event-trigger_v1.0.7",
+      "tag": "@excom-dev/event-handler_v1.0.7",
       "date": "Fri, 13 Feb 2026 07:16:51 GMT",
       "comments": {
         "patch": [
@@ -26,7 +26,7 @@
     },
     {
       "version": "1.0.6",
-      "tag": "@excom-dev/event-trigger_v1.0.6",
+      "tag": "@excom-dev/event-handler_v1.0.6",
       "date": "Tue, 10 Feb 2026 03:03:33 GMT",
       "comments": {
         "patch": [
@@ -38,7 +38,7 @@
     },
     {
       "version": "1.0.5",
-      "tag": "@excom-dev/event-trigger_v1.0.5",
+      "tag": "@excom-dev/event-handler_v1.0.5",
       "date": "Tue, 10 Feb 2026 02:50:12 GMT",
       "comments": {
         "patch": [
@@ -50,7 +50,7 @@
     },
     {
       "version": "1.0.4",
-      "tag": "@excom-dev/event-trigger_v1.0.4",
+      "tag": "@excom-dev/event-handler_v1.0.4",
       "date": "Tue, 10 Feb 2026 02:40:23 GMT",
       "comments": {
         "patch": [
@@ -73,7 +73,7 @@
     },
     {
       "version": "1.0.3",
-      "tag": "@excom-dev/event-trigger_v1.0.3",
+      "tag": "@excom-dev/event-handler_v1.0.3",
       "date": "Tue, 10 Feb 2026 02:06:47 GMT",
       "comments": {
         "patch": [
@@ -85,7 +85,7 @@
     },
     {
       "version": "1.0.2",
-      "tag": "@excom-dev/event-trigger_v1.0.2",
+      "tag": "@excom-dev/event-handler_v1.0.2",
       "date": "Mon, 09 Feb 2026 23:52:33 GMT",
       "comments": {
         "dependency": [
@@ -97,7 +97,7 @@
     },
     {
       "version": "1.0.1",
-      "tag": "@excom-dev/event-trigger_v1.0.1",
+      "tag": "@excom-dev/event-handler_v1.0.1",
       "date": "Mon, 09 Feb 2026 20:10:16 GMT",
       "comments": {
         "patch": [
@@ -120,7 +120,7 @@
     },
     {
       "version": "1.0.0",
-      "tag": "@excom-dev/event-trigger_v1.0.0",
+      "tag": "@excom-dev/event-handler_v1.0.0",
       "date": "Mon, 09 Feb 2026 19:21:50 GMT",
       "comments": {
         "patch": [
