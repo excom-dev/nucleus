@@ -37,10 +37,10 @@ export const DialogAnchor = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ handlerOn, handlerOnLifecycle, handleEvent, isMoving }) =>
+    ({ listenFor, listenForLifecycle, handleEvent, isMoving }) =>
       !isMoving &&
-      !handlerOn?.length &&
-      !handlerOnLifecycle?.length && {
+      !listenFor?.length &&
+      !listenForLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
   );

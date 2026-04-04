@@ -1,7 +1,7 @@
 ```html
 <content-carousel auto-play="3" slide-animation="fade">
-  <event-handler handler-emits="content-carousel-back"><</event-handler>
-  <event-handler handler-emits="content-carousel-next">></event-handler>
+  <event-handler fire-event="content-carousel-back"><</event-handler>
+  <event-handler fire-event="content-carousel-next">></event-handler>
   <content-carousel-slide>
     <img alt="slide 1" src="/imgs/0" />
   </content-carousel-slide>

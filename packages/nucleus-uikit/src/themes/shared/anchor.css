@@ -4,9 +4,9 @@
   scroll-into-view,
   spa-a {
     &:not(.unstyled) {
-      &[handler-on*="click"],
-      &[handler-on*="mouse"],
-      &:not([handler-on]):not([handler-on-lifecycle]) {
+      &[listen-for*="click"],
+      &[listen-for*="mouse"],
+      &:not([listen-for]):not([listen-for-lifecycle]) {
         cursor: pointer;
       }
       &.button {

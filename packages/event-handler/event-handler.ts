@@ -32,7 +32,7 @@ export const EventHandler = Nucleus.compose([
       targetRef: String,
       formRef: String,
       mutateTarget: Boolean,
-      handlerEmits: DOMTokenList,
+      fireEvent: DOMTokenList,
       notBubbles: Boolean,
       notCancelable: Boolean,
       notComposed: Boolean,
@@ -71,7 +71,7 @@ export const EventHandler = Nucleus.compose([
           const v = Converter.type(typeof value)?.prop.convert(value);
           setAttr(target, key, v !== undefined ? v : value);
         });
-      } else if (element.handlerEmits?.length) {
+      } else if (element.fireEvent?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
           element.formRef
             ? formToJson(
@@ -88,7 +88,7 @@ export const EventHandler = Nucleus.compose([
             attrFormatters.event
           ),
         };
-        return element.handlerEmits?.map((eventName) => {
+        return element.fireEvent?.map((eventName) => {
           return {
             emit: [
               eventName,
@@ -109,10 +109,10 @@ export const EventHandler = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ handlerOn, handlerOnLifecycle, handleEvent, isMoving }) =>
+    ({ listenFor, listenForLifecycle, handleEvent, isMoving }) =>
       !isMoving &&
-      !handlerOn?.length &&
-      !handlerOnLifecycle?.length && {
+      !listenFor?.length &&
+      !listenForLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
   );

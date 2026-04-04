@@ -6,8 +6,8 @@ export const ListenableElement = Nucleus({
   props: {
     // options
     // used by subclasses
-    handlerOn: DOMTokenList,
-    handlerOnLifecycle: DOMTokenList,
+    listenFor: DOMTokenList,
+    listenForLifecycle: DOMTokenList,
     selectorFilter: String,
     keycodeFilter: DOMTokenList,
     pathnameFilter: DOMTokenList,
@@ -58,35 +58,35 @@ export const ListenableElement = Nucleus({
     },
   })
   .onConnected(
-    ({ handlerOnLifecycle, isMoving }) =>
+    ({ listenForLifecycle, isMoving }) =>
       !isMoving &&
-      handlerOnLifecycle?.includes("connected") && {
+      listenForLifecycle?.includes("connected") && {
         handleEvent: ["connected"],
       }
   )
   .onAdopted(
-    ({ handlerOnLifecycle }) =>
-      handlerOnLifecycle?.includes("adopted") && {
+    ({ listenForLifecycle }) =>
+      listenForLifecycle?.includes("adopted") && {
         handleEvent: ["adopted"],
       }
   )
   .onDisconnected(
-    ({ handlerOnLifecycle, isMoving }) =>
+    ({ listenForLifecycle, isMoving }) =>
       !isMoving &&
       // dispatching when element is not connected seems... not very useful?
-      handlerOnLifecycle?.includes("disconnected") && {
+      listenForLifecycle?.includes("disconnected") && {
         handleEvent: ["disconnected"],
       }
   )
-  .onPropChanged("handlerOn", ({ handlerOn, handleEvent }, previous) => [
+  .onPropChanged("listenFor", ({ listenFor, handleEvent }, previous) => [
     {
-      removeListeners: previous?.handlerOn?.length
-        ? previous.handlerOn.map((k) => [k, handleEvent])
+      removeListeners: previous?.listenFor?.length
+        ? previous.listenFor.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
     {
-      addListeners: handlerOn?.length
-        ? handlerOn.map((k) => [k, handleEvent])
+      addListeners: listenFor?.length
+        ? listenFor.map((k) => [k, handleEvent])
         : [["click", handleEvent]],
     },
   ])

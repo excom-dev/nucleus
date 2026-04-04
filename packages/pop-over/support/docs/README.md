@@ -1,9 +1,9 @@
 ```html
 <div>
     <a>
-        <event-handler handler-on="click" handler-emits="pop-over-open" target-ref="#pop-over-1">Link to somewhere</event-handler>
+        <event-handler listen-for="click" fire-event="pop-over-open" target-ref="#pop-over-1">Link to somewhere</event-handler>
         <pop-over id="pop-over-1" inert position="top">
-            <event-handler handler-on="click" handler-emits="pop-over-close">X</event-handler>
+            <event-handler listen-for="click" fire-event="pop-over-close">X</event-handler>
             I'm Top Tip
         </pop-over>
     </a>

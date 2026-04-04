@@ -23,7 +23,7 @@ describe("event-handler", () => {
   it("handlers event properly", async () => {
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<p></p>
-       <event-handler handler-emits="test-event">
+       <event-handler fire-event="test-event">
          <section></section>
          <aside></aside>
          <div></div>
@@ -41,14 +41,14 @@ describe("event-handler", () => {
     expect(cb).toHaveBeenCalled();
 
     // replace click with custom event
-    handler.handlerOn = ["foo-custom-event"];
+    handler.listenFor = ["foo-custom-event"];
     handler.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(1);
     handler.dispatchEvent(new CustomEvent("foo-custom-event"));
     expect(cb).toHaveBeenCalledTimes(2);
 
     // replace click with custom event
-    handler.handlerOn = ["bar-custom-event", "baz-custom-event"];
+    handler.listenFor = ["bar-custom-event", "baz-custom-event"];
     handler.dispatchEvent(new Event("click"));
     expect(cb).toHaveBeenCalledTimes(2);
     handler.dispatchEvent(new CustomEvent("foo-custom-event"));
@@ -95,7 +95,7 @@ describe("event-handler", () => {
     handler.notComposed = false;
 
     // test keycode filter
-    handler.handlerOn = ["keydown"];
+    handler.listenFor = ["keydown"];
     handler.keycodeFilter = ["a", "b"];
     handler.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }));
     expect(cb).toHaveBeenCalledTimes(9);
@@ -103,7 +103,7 @@ describe("event-handler", () => {
     expect(cb).toHaveBeenCalledTimes(9);
 
     // test element filter
-    handler.handlerOn = ["foo-event"];
+    handler.listenFor = ["foo-event"];
     handler.keycodeFilter = [];
     handler.selectorFilter = "section,aside";
     const section = handler.querySelector("section")!;
@@ -141,8 +141,8 @@ describe("event-handler", () => {
   it("includes detail from attrs", () => {
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        handler-on="my-event"
-        handler-emits="test-event"
+        listen-for="my-event"
+        fire-event="test-event"
         detail-foo="bar"
         detail-baz="qux">
       </event-handler>`,
@@ -163,8 +163,8 @@ describe("event-handler", () => {
   it("includes detail from form and attrs", () => {
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        handler-on="my-event"
-        handler-emits="test-event"
+        listen-for="my-event"
+        fire-event="test-event"
         detail-foo="bar"
         detail-baz="qux"
         form-ref="form">
@@ -195,7 +195,7 @@ describe("event-handler", () => {
        <event-handler
          mutate-target
          target-ref="#div-to-mutate"
-         handler-on="my-event"
+         listen-for="my-event"
          attr-foo="bar"
          attr-baz="qux"
          form-ref="form">
@@ -217,8 +217,8 @@ describe("event-handler", () => {
   it("delays events", async () => {
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        handler-on="my-event"
-        handler-emits="test-event"
+        listen-for="my-event"
+        fire-event="test-event"
         delay-ms="100">
       </event-handler>`,
     );
@@ -238,8 +238,8 @@ describe("event-handler", () => {
   it("debounces", async () => {
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        handler-on="my-event"
-        handler-emits="test-event"
+        listen-for="my-event"
+        fire-event="test-event"
         delay-ms="100"
         is-debounced>
       </event-handler>`,
@@ -264,9 +264,9 @@ describe("event-handler", () => {
     document.body.addEventListener("test-event", cb);
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        handler-on="click"
-        handler-on-lifecycle="connected disconnected"
-        handler-emits="test-event">
+        listen-for="click"
+        listen-for-lifecycle="connected disconnected"
+        fire-event="test-event">
       </event-handler>`,
     );
 

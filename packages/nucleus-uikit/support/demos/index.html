@@ -83,7 +83,7 @@
       <template>
         Custom Event test:
         <custom-el></custom-el>
-        <event-handler target-ref="spa-route:has(:scope) custom-el" handler-emits="custom-el-event">Emission test</event-handler>
+        <event-handler target-ref="spa-route:has(:scope) custom-el" fire-event="custom-el-event">Emission test</event-handler>
 
         <script type="application/javascript">
           window.Nucleus({
