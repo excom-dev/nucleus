@@ -105,7 +105,11 @@ export const ListenableElement = Nucleus({
       },
       {
         addListeners: listenFor?.length
-          ? listenFor.map((k) => [k, handleEvent])
+          ? listenFor.map((k) => [
+              k,
+              handleEvent,
+              listenOnce ? { once: true } : undefined,
+            ])
           : [["click", handleEvent, listenOnce ? { once: true } : undefined]],
       },
     ]

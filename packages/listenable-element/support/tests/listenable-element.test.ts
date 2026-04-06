@@ -2,6 +2,7 @@ import { ListenableElement } from "../../index";
 import {
   afterEach,
   describe,
+  wait,
   expect,
   fixture,
   it,
@@ -78,9 +79,7 @@ describe("ListenableElement", () => {
   });
 
   it("filters by pathname", () => {
-    const el = fixture<any>(
-      `<${TAG} pathname-filter="/allowed"></${TAG}>`,
-    );
+    const el = fixture<any>(`<${TAG} pathname-filter="/allowed"></${TAG}>`);
     const handler = vi.fn();
     el.actionHandler = handler;
     el.handleEvent(new Event("click"));
@@ -153,29 +152,29 @@ describe("ListenableElement", () => {
     expect(handler).not.toHaveBeenCalled();
   });
 
-
   it("listens to events once", async () => {
     const el = fixture<typeof ListenableElement.CustomElement>(
-      `<${TAG} listen-for="my-event" listen-once></${TAG}>`,
+      `<${TAG} listen-for="input-event" listen-once></${TAG}>`,
     );
-    const cb = vi.fn((e) => {
-      expect(e.type).toBe("my-event");
-    });
-    document.body.addEventListener("test-event", cb);
-    el.dispatchEvent(new CustomEvent("my-event"));
-    el.dispatchEvent(new CustomEvent("my-event"));
-    expect(cb).toHaveBeenCalledTimes(1);
+    el.actionHandler = vi.fn();
+    el.dispatchEvent(new CustomEvent("input-event"));
+    el.dispatchEvent(new CustomEvent("input-event"));
+    expect(el.actionHandler).toHaveBeenCalledTimes(1);
   });
 
-  it("listens to lifecycle events once", async () => {
+  it("listens to lifecycles once", async () => {
     const el = fixture<typeof ListenableElement.CustomElement>(
-      `<${TAG} listen-for-lifecycle="connected disconnected" listen-once></${TAG}>`,
+      `<${TAG} listen-for-lifecycle="disconnected" listen-once></${TAG}>`,
     );
-    const cb = vi.fn((e) => {
-      expect(e.type).toBe("connected");
-    });
-    document.body.addEventListener("connected", cb);
-    el.dispatchEvent(new CustomEvent("connected"));
-    el.dispatchEvent(new CustomEvent("connected"));
+    el.actionHandler = vi.fn();
+    el.remove();
+    await wait(0);
+    expect(el.actionHandler).toHaveBeenCalledTimes(1);
+    expect(el.actionHandler).toHaveBeenCalledWith("disconnected");
+    expect(el._lifecycleTracker).toEqual(["disconnected"]);
+    document.body.appendChild(el);
+    el.remove();
+    await wait(0);
+    expect(el.actionHandler).toHaveBeenCalledTimes(1);
   });
 });
