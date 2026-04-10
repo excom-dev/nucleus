@@ -12,7 +12,7 @@ const formatValue = (
   value: string,
   selection: number,
   textFormat: string,
-  parseFormat?: string | null
+  parseFormat?: string
 ) => {
   const parser = templateParser(parseFormat ?? textFormat, parseDigit);
   const formatter = templateFormatter(textFormat);
@@ -24,87 +24,79 @@ export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
     // options
-    reflectsValue: Boolean,
+    reflectValue: Boolean,
     // e.g. xx-xx-xxxx or xx/xx/xxxx
     textFormat: String,
     invalidMessage: String,
+    autoLabel: Boolean,
     // state
-    hasValue: Boolean,
     currentValue: String,
-    inputElement: HTMLInputElement,
+    _inputElement: HTMLInputElement,
   },
 })
   .defineMethods({
-    setCurrentValue: (_, { target }) => ({
-      currentValue: target.value,
-    }),
-    handleBeforeInput: ({ textFormat }, e: InputEvent) => {
-      const target = e.target as HTMLInputElement;
-      const val = target.value + (e.data || "");
-      if (textFormat && val && val.length > target.value.length) {
-        e.preventDefault();
+    doFormat: ({ textFormat, _inputElement }, parseFormat?: string) => {
+      if ((!!textFormat || parseFormat) && _inputElement?.value) {
         return {
-          inputElement: {
-            value: formatValue(val, target.selectionEnd ?? 0, textFormat),
+          _inputElement: {
+            value: formatValue(
+              _inputElement!.value,
+              _inputElement!.selectionEnd ?? 0,
+              textFormat ?? "",
+              parseFormat
+            ),
           },
         };
       }
     },
+    setCurrentValue: ({ reflectValue, _inputElement }) => ({
+      currentValue: reflectValue ? _inputElement?.value || null : null,
+    }),
+    handleInput: ({ reflectValue }) => [
+      {
+        doFormat: [],
+      },
+      reflectValue && {
+        setCurrentValue: [],
+      },
+    ],
     handleInvalid: ({ invalidMessage }) =>
       invalidMessage && {
-        inputElement: {
+        _inputElement: {
           setCustomValidity: [invalidMessage],
         },
       },
     handleValid: () => ({
-      inputElement: {
+      _inputElement: {
         setCustomValidity: [""],
       },
     }),
   })
   .onConnected((el) => ({
-    inputElement: el.querySelector("input"),
+    _inputElement: el.querySelector("input"),
   }))
-  .onEvent("keyup", (_, e) => {
-    return {
-      hasValue: !!(e.target as HTMLInputElement)?.value,
-    };
-  })
-  // in the uncommon scenario where an input needs to be reformatted programatically
-  .onPropChanged(
-    "textFormat",
-    ({ inputElement, textFormat }, previous) =>
-      inputElement?.value && {
-        inputElement: {
-          value: formatValue(
-            inputElement.value,
-            -1,
-            textFormat || "",
-            previous?.textFormat
-          ),
-        },
-      }
-  )
   // formatting
-  .onPropChanged("textFormat", ({ textFormat, handleBeforeInput }) => ({
-    toggleListeners: [["beforeinput", handleBeforeInput, !!textFormat]],
-  }))
-
   .onPropChanged(
-    ["reflectsValue", "inputElement"],
-    ({ reflectsValue, inputElement, setCurrentValue }) =>
-      !!inputElement && {
-        currentValue: reflectsValue ? inputElement.value : null,
-        inputElement: {
-          toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
+    ["_inputElement", "reflectValue", "textFormat"],
+    ({ _inputElement, reflectValue, textFormat, handleInput }, previous) => [
+      // in the uncommon scenario where an input needs to be reformatted programatically
+      { doFormat: [previous?.textFormat ?? undefined] },
+      { setCurrentValue: [] },
+      _inputElement && {
+        _inputElement: {
+          // both tasks need to be called from within the same handler because the tasks need to be run in order
+          toggleListeners: [
+            ["input", handleInput, reflectValue || !!textFormat],
+          ],
         },
-      }
+      },
+    ]
   )
   .onPropChanged(
-    ["invalidMessage", "inputElement"],
-    ({ invalidMessage, inputElement, handleInvalid, handleValid }) =>
-      !!inputElement && {
-        inputElement: {
+    ["_inputElement", "invalidMessage"],
+    ({ _inputElement, invalidMessage, handleInvalid, handleValid }) =>
+      !!_inputElement && {
+        _inputElement: {
           toggleListeners: [
             ["invalid", handleInvalid, !!invalidMessage],
             ["keydown", handleValid, !!invalidMessage],
@@ -112,25 +104,37 @@ export const SuperInput = Nucleus({
         },
       }
   )
-  .onEvent("super-input-increment", ({ inputElement }, e) => {
+  .onPropChanged(["_inputElement", "autoLabel"], (ce) => {
+    const { _inputElement, autoLabel } = ce;
+    const labelElement = ce.querySelector("label");
+    if (_inputElement && autoLabel && labelElement) {
+      const labelValue =
+        _inputElement.id ||
+        labelElement.htmlFor ||
+        "super-input-" + Math.random().toString(36).substring(2, 10);
+      _inputElement.id = labelValue;
+      labelElement.htmlFor = labelValue;
+    }
+  })
+  .onEvent("super-input-stepup", ({ _inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!inputElement && {
-        inputElement: {
+      !!_inputElement && {
+        _inputElement: {
           value: (
-            Number(inputElement.value || 0) + Number(inputElement.step || 1)
+            Number(_inputElement.value || 0) + Number(_inputElement.step || 1)
           ).toString(),
         },
       }
     );
   })
-  .onEvent("super-input-decrement", ({ inputElement }, e) => {
+  .onEvent("super-input-stepdown", ({ _inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!inputElement && {
-        inputElement: {
+      !!_inputElement && {
+        _inputElement: {
           value: (
-            Number(inputElement.value || 0) - Number(inputElement.step || 1)
+            Number(_inputElement.value || 0) - Number(_inputElement.step || 1)
           ).toString(),
         },
       }

@@ -5,6 +5,7 @@ export const PresentElement = Nucleus({
   props: {
     // options
     targetRef: String,
+    ignoreAttrs: DOMTokenList,
     showProperties: DOMTokenList,
     // state
     targetElement: HTMLElement,
@@ -49,7 +50,7 @@ export const PresentElement = Nucleus({
         targetFindingObserver: null,
       };
     },
-    renderTarget: ({ targetElement, showProperties }) => {
+    renderTarget: ({ targetElement, showProperties, ignoreAttrs }) => {
       if (!targetElement) return;
       const json = showProperties?.length
         ? JSON.stringify(
@@ -63,13 +64,15 @@ export const PresentElement = Nucleus({
         innerHTML: `&lt;<code class="d-tag">${targetElement.localName}</code>${[
           ...targetElement.attributes,
         ]
+          .filter((attr) => !ignoreAttrs?.includes(attr.name))
+          .toSorted((a, b) => a.name.localeCompare(b.name))
           .map(
             (attr) =>
-              `<code class="d-attr-key"> ${attr.name}</code>${
+              `<code class="d-attr-set"><code class="d-attr-key"> ${attr.name}</code>${
                 attr.value
                   ? `=<code class="d-attr-value">"${attr.value}"</code>`
                   : ""
-              }`
+              }</code>`
           )
           .join("")}&gt;${
           targetElement.innerHTML.length > 0 ? "..." : ""

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Input Demo</title>
+    <style>
+        aside {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+        }
+
+        input {
+            width: 200px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <form id="demo-form">
+        <super-input reflect-value text-format="(xxx) xxx-xxxx" invalid-message="Invalid phone number" auto-label class="raised">
+            <label>Phone Number</label>
+            <input value="8902340170" pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
+        </super-input>
+        <button type="submit">Submit</button>
+    </form>
+    <h2>configure `super-input`</h2>
+    <event-handler listen-for="input" mutate-target target-ref="#demo-form super-input" form-ref=":scope form"
+        delay-ms="50" is-debounced>
+        <form>
+            <label for="reflect-value">reflect-value</label>
+            <input name="reflect-value" type="checkbox" id="reflect-value" checked>
+            <br>
+            <super-input reflect-value auto-label class="raised">
+                <label>text-format</label>
+                <input name="text-format" type="text" placeholder="e.g. (xxx) xxx-xxxx" value="(xxx) xxx-xxxx">
+            </super-input>
+            <br>
+            <super-input reflect-value auto-label class="raised">
+                <label>invalid-message</label>
+                <input name="invalid-message" type="text" placeholder="e.g. Invalid phone number"
+                    value="Invalid phone number">
+            </super-input>
+        </form>
+    </event-handler>
+    <h2>configure `input`</h2>
+    <event-handler listen-for="input" mutate-target target-ref="#demo-form input" form-ref=":scope form" delay-ms="50"
+        is-debounced>
+        <form>
+            <super-input reflect-value class="raised">
+                <label>pattern</label>
+                <input name="pattern" type="text" placeholder="e.g. ^\(\d{3}\)\s\d{3}-\d{4}"
+                    value="^\(\d{3}\)\s\d{3}-\d{4}">
+            </super-input>
+            <br>
+        </form>
+    </event-handler>
+    <aside>
+        <present-element target-ref="#demo-form super-input" class="break-attrs" ignore-attrs="class"></present-element>
+        <present-element target-ref="#demo-form input" class="break-attrs"></present-element>
+    </aside>
+    <script type="module">
+        import "@excom-dev/nucleus-uikit";
+        import "@excom-dev/nucleus-uikit/index.css";
+        document.body.querySelector("form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            alert("Form submitted successfully");
+        });
+    </script>
+</body>
+
+</html>

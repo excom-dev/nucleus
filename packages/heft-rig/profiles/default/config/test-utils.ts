@@ -11,8 +11,13 @@ declare global {
         expected: string,
         options?: import("@open-wc/semantic-dom-diff/get-diffable-html").DiffOptions
       ): void;
+      toMatchListeners(expected: Record<string, number>): void;
     }
   }
+  var getEventListeners: (
+    element: HTMLElement
+  ) => Record<string, EventListener[]>;
+  var clearEventListeners: (element: HTMLElement) => void;
 }
 
 const _waitFor = ({
@@ -72,59 +77,6 @@ export const waitForEvent = (
     cleanupErrorCb: (listener) =>
       target.removeEventListener(eventName, listener),
   });
-};
-
-const getViNamespace = (element) => {
-  if (!element._vi_) {
-    element._vi_ = {};
-  }
-  return element._vi_;
-};
-
-export const trackListeners = (vi, element) => {
-  const nativeAdd = element.addEventListener;
-  const nativeRemove = element.removeEventListener;
-  const viNamespace = getViNamespace(element);
-  if (viNamespace.addEventListener || viNamespace.removeEventListener) {
-    throw new Error(
-      "trackListeners can only be called once per element. Use the returned array to track listeners."
-    );
-  }
-  viNamespace.allListeners = [];
-  const spyAdd = vi
-    .spyOn(element, "addEventListener")
-    .mockImplementation((type, cb, opts) => {
-      viNamespace.allListeners.push([type, cb, opts]);
-      nativeAdd.call(element, type, cb, opts);
-    });
-  const spyRemove = vi
-    .spyOn(element, "removeEventListener")
-    .mockImplementation((type, cb, opts) => {
-      viNamespace.allListeners.splice(
-        viNamespace.allListeners.findIndex(
-          (l) => l[0] === type && l[1] === cb && l[2] === opts
-        ),
-        1
-      );
-      nativeRemove.call(element, type, cb, opts);
-    });
-  viNamespace.addEventListener = spyAdd;
-  viNamespace.removeEventListenerSpy = spyRemove;
-};
-
-export const getTrackListeners = (element) => {
-  const viNamespace = getViNamespace(element);
-  return [...(viNamespace.allListeners || [])];
-};
-
-export const clearTrackListeners = (element) => {
-  const viNamespace = getViNamespace(element);
-  if (viNamespace.addEventListener) {
-    viNamespace.addEventListener.mockRestore();
-    viNamespace.removeEventListenerSpy.mockRestore();
-    delete viNamespace.addEventListener;
-    delete viNamespace.removeEventListenerSpy;
-  }
 };
 
 export const wait = (ms: number = 0) =>

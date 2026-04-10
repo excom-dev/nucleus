@@ -9,9 +9,6 @@ import {
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
 import {
-  clearTrackListeners,
-  getTrackListeners,
-  trackListeners,
   wait,
   waitForEvent,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
@@ -432,7 +429,6 @@ describe("Nucleus", () => {
     });
 
     const testElement = document.createElement("test-element");
-    trackListeners(vi, testElement);
 
     expect(constructed[0][1]).toHaveBeenCalledTimes(1);
     expect(testElement.myNumber).toBe(null);
@@ -731,7 +727,7 @@ describe("Nucleus", () => {
     expect(listener4).toHaveBeenCalledTimes(4);
 
     // disconncting element removes listeners
-    const preDisconnectListeners = getTrackListeners(testElement);
+    const preDisconnectListeners = getEventListeners(testElement);
     const preDisconnectProps = {
       myString: testElement.myString,
       myNumber: testElement.myNumber,
@@ -761,7 +757,7 @@ describe("Nucleus", () => {
     expect(testElement.wasMounted).toBe(true);
     expect(testElement.isMounted).toBe(false);
     expect(listener4).toHaveBeenCalledTimes(4);
-    expect(getTrackListeners(testElement)).toEqual([]); // all listeners should be removed
+    expect(getEventListeners(testElement)).toEqual({}); // all listeners should be removed
 
     //   // should keep state and re-attach listeners on reconnected element
     (connected[0][1] as Mock).mockImplementation(() => {});
@@ -769,7 +765,7 @@ describe("Nucleus", () => {
     expect(connected[0][1]).toHaveBeenCalledTimes(2);
     expect(testElement.isMounted).toBe(true);
     expect(testElement.wasMounted).toBe(true);
-    expect(getTrackListeners(testElement)).toEqual(preDisconnectListeners);
+    expect(getEventListeners(testElement)).toEqual(preDisconnectListeners);
     expect(testElement.myString).toBe(preDisconnectProps.myString);
     expect(testElement.myNumber).toBe(preDisconnectProps.myNumber);
     expect(testElement.myBoolean).toBe(preDisconnectProps.myBoolean);
@@ -815,7 +811,7 @@ describe("Nucleus", () => {
     expect(testElement.myTokens).to.deep.equal(["foo", "bar"]);
     expect(testElement2.myString).toBe("broadcasted");
 
-    clearTrackListeners(testElement);
+    clearEventListeners(testElement);
   });
 
   afterAll(() => {

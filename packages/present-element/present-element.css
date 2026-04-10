@@ -11,9 +11,22 @@
     word-wrap: break-word;
     overflow-x: auto;
     overflow-y: auto;
-    max-height: 100px;
     color: #7cacf8;
-    font-size: 20px;
+    font-size: 16px;
+    &.break-attrs {
+      display: flex;
+      word-break: normal;
+      width: 100%;
+      flex-direction: row;
+      flex-wrap: wrap;
+      code {
+        white-space: nowrap;
+      }
+      .d-attr-set {
+        margin-left: 16px;
+        flex-basis: 100%;
+      }
+    }
     .d-tag {
       color: #7cacf8;
     }

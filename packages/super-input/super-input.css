@@ -81,5 +81,45 @@
         transform: var(--slider-after-transform, translate(-50%, 0));
       }
     }
+    &.raised {
+      display: block;
+      position: relative;
+      input {
+        font-size: 16px;
+        padding: 10px;
+        outline: none;
+        border-radius: 4px;
+        border: 1px solid #ccc;
+        transition: border-color 0.1s ease-out;
+        &:focus {
+          border-color: #007bff !important;
+        }
+        &::placeholder {
+          transition: color 0.1s ease-out;
+        }
+      }
+      label {
+        position: absolute;
+        font-size: 14px;
+        top: -10px;
+        left: 10px;
+        background: white;
+        color: #444;
+        padding: 2px;
+        pointer-events: none;
+        transition:
+          top 0.1s ease-out,
+          font-size 0.1s ease-out;
+      }
+      &[reflect-value]:not([current-value]):not(:has(input:focus)) {
+        label {
+          font-size: 16px;
+          top: 10px;
+        }
+        input::placeholder {
+          color: transparent;
+        }
+      }
+    }
   }
 }

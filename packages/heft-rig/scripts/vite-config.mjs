@@ -1,7 +1,7 @@
 import postcssPresetEnv from "postcss-preset-env";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import atImport from "postcss-import";
 import postcssMixins from "postcss-mixins";
@@ -77,18 +77,35 @@ async function getConfig(
   packageRoot,
 ) {
   const configs = {
-    dev: () => ({
-      css: cssConfig,
-      server: {
-        port: 3001, // must be a port other than 5173
-        host: true,
-        watch: {
-          usePolling: true,
-          // leave default ignored (node_modules), or explicitly:
-          ignored: ["**/node_modules/**"],
+    dev: () => {
+      const entryUrl = entry ? "/" + relative(packageRoot, entry) : undefined;
+      return {
+        css: cssConfig,
+        plugins: entryUrl
+          ? [
+              {
+                name: "serve-demo-html",
+                configureServer(server) {
+                  server.middlewares.use((req, res, next) => {
+                    if (req.url === "/") {
+                      req.url = entryUrl;
+                    }
+                    next();
+                  });
+                },
+              },
+            ]
+          : [],
+        server: {
+          port: 3001,
+          host: true,
+          watch: {
+            usePolling: true,
+            ignored: ["**/node_modules/**"],
+          },
         },
-      },
-    }),
+      };
+    },
     test: async () => {
       // Try to find setup.ts in common locations
       const possibleSetupPaths = [
