@@ -7,7 +7,7 @@ const indexHtmlPath = path.resolve(packageRoot, "support/demos/index.html");
 
 const config = await createRigViteConfig({
   mode: "dev",
-  root: packageRoot,
+  root: path.resolve(packageRoot, "support/demos"),
   entry: indexHtmlPath,
 });
 

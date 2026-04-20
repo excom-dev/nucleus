@@ -186,6 +186,7 @@ describe("provider-fetch", () => {
   });
 
   it("aborts existing fetch when new one is triggered", async () => {
+    // TODO there may be an intermittent failure here, need to investigate.
     const providerFetch = fixture<HTMLProviderFetchElement>(
       `<provider-fetch></provider-fetch>`,
     );

@@ -1,28 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Input Demo</title>
+<main>
     <style>
-        aside {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-        }
+        @scope {
+            aside {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+            }
 
-        input {
-            width: 200px;
-            margin-bottom: 20px;
+            input {
+                width: 200px;
+                margin-bottom: 20px;
+            }
         }
     </style>
-</head>
-
-<body>
     <form id="demo-form">
-        <super-input reflect-value text-format="(xxx) xxx-xxxx" invalid-message="Invalid phone number" auto-label class="raised">
+        <super-input reflect-value text-format="(xxx) xxx-xxxx" invalid-message="Invalid phone number" auto-label
+            class="raised">
             <label>Phone Number</label>
             <input value="8902340170" pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
         </super-input>
@@ -64,13 +58,9 @@
         <present-element target-ref="#demo-form input" class="break-attrs"></present-element>
     </aside>
     <script type="module">
-        import "@excom-dev/nucleus-uikit";
-        import "@excom-dev/nucleus-uikit/index.css";
-        document.body.querySelector("form").addEventListener("submit", (event) => {
+        document.querySelector("main form").addEventListener("submit", (event) => {
             event.preventDefault();
             alert("Form submitted successfully");
         });
     </script>
-</body>
-
-</html>
+</main>
