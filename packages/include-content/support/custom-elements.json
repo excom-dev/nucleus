@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "include-content.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "IncludeContent",
+          "customElement": true,
+          "tagName": "include-content",
+          "mixins": [
+            {
+              "name": "RenderableElement",
+              "package": "@excom-dev/renderable-element"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "IncludeContent",
+          "declaration": {
+            "name": "IncludeContent",
+            "module": "include-content.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "include-content",
+          "declaration": {
+            "name": "IncludeContent",
+            "module": "include-content.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

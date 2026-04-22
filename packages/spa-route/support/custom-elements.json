@@ -1,0 +1,217 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "spa-route.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SpaRoute",
+          "customElement": true,
+          "tagName": "spa-route",
+          "mixins": [
+            {
+              "name": "RenderableElement",
+              "package": "@excom-dev/renderable-element"
+            },
+            {
+              "name": "RoutableElement",
+              "package": "@excom-dev/routable-element"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SpaRoute",
+          "declaration": {
+            "name": "SpaRoute",
+            "module": "spa-route.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "spa-route",
+          "declaration": {
+            "name": "SpaRoute",
+            "module": "spa-route.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "spa-a.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SpaA",
+          "customElement": true,
+          "tagName": "spa-a",
+          "mixins": [
+            {
+              "name": "ListenableElement",
+              "package": "@excom-dev/listenable-element"
+            },
+            {
+              "name": "RoutableElement",
+              "package": "@excom-dev/routable-element"
+            }
+          ],
+          "summary": "SPA (Single Page Application) link that navigates without a page reload.",
+          "description": "SPA (Single Page Application) link is a clickable/listenable element and navigates the app without a full page reload. Set `route-href` to the destination URL; the element automatically reflects whether that URL is currently or previously active so you can style it via CSS.",
+          "attributes": [
+            {
+              "name": "route-action",
+              "type": {
+                "text": "string"
+              },
+              "description": "How to navigate when clicked: `push` (default) adds a history entry, `replace` swaps the current one, `back` / `forward` walk the browser history.",
+              "fieldName": "routeAction"
+            },
+            {
+              "name": "document-title",
+              "type": {
+                "text": "string"
+              },
+              "description": "Title to apply to `document.title` after navigation.",
+              "fieldName": "documentTitle"
+            },
+            {
+              "name": "transition-types",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Space-separated View Transition types to apply to the navigation (see the CSS View Transitions API).",
+              "fieldName": "transitionTypes"
+            },
+            {
+              "name": "is-active",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "`true` while the current URL matches `route-href`. Style active links with `spa-a[is-active] { ... }`.",
+              "fieldName": "isActive"
+            },
+            {
+              "name": "was-active",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "`true` when the previous URL matched `route-href`. Useful for animating outgoing links during navigation.",
+              "fieldName": "wasActive"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "routeAction",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "How to navigate when clicked: `push` (default) adds a history entry, `replace` swaps the current one, `back` / `forward` walk the browser history."
+            },
+            {
+              "kind": "field",
+              "name": "documentTitle",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Title to apply to `document.title` after navigation."
+            },
+            {
+              "kind": "field",
+              "name": "transitionTypes",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Space-separated View Transition types to apply to the navigation (see the CSS View Transitions API)."
+            },
+            {
+              "kind": "field",
+              "name": "isActive",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`true` while the current URL matches `route-href`. Style active links with `spa-a[is-active] { ... }`."
+            },
+            {
+              "kind": "field",
+              "name": "wasActive",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`true` when the previous URL matched `route-href`. Useful for animating outgoing links during navigation."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SpaA",
+          "declaration": {
+            "name": "SpaA",
+            "module": "spa-a.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "spa-a",
+          "declaration": {
+            "name": "SpaA",
+            "module": "spa-a.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "spa-manager.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "SpaManager",
+          "customElement": true,
+          "tagName": "spa-manager",
+          "mixins": [
+            {
+              "name": "RoutableElement",
+              "package": "@excom-dev/routable-element"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SpaManager",
+          "declaration": {
+            "name": "SpaManager",
+            "module": "spa-manager.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "spa-manager",
+          "declaration": {
+            "name": "SpaManager",
+            "module": "spa-manager.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

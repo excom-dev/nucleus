@@ -1,0 +1,1348 @@
+# AbortableElement
+
+**Kind:** Nucleus mixin (composition base — not a registered element).
+
+
+---
+
+# `<action-sheet>`
+
+**Tag:** `<action-sheet>`
+
+## Guide
+
+```html
+<div>
+    <action-sheet id="my-sheet" disappear-after="3">Great Success!</action-sheet>
+    <h1>Scene! Action!</h1>
+    <event-handler listen-for="super-form-success" fire-event="action-sheet-open" target-ref="#my-sheet">
+        <super-form>
+            <form method="post" action="/user/create">
+                <input type="text" name="user.fullName" placeholder="Full Name" />
+                <button type="submit">Submit</button>
+            </form>
+        </super-form>
+    </event-handler>
+</div>
+```
+
+
+---
+
+# `<content-carousel>`
+
+**Tag:** `<content-carousel>`
+
+## Guide
+
+```html
+<content-carousel auto-play="3" slide-animation="fade">
+  <event-handler fire-event="content-carousel-back"><</event-handler>
+  <event-handler fire-event="content-carousel-next">></event-handler>
+  <content-carousel-slide>
+    <img alt="slide 1" src="/imgs/0" />
+  </content-carousel-slide>
+  <content-carousel-slide is-active>
+    <img alt="slide 3" src="/imgs/1" />
+  </content-carousel-slide>
+  <content-carousel-slide>
+    <img alt="slide 3" src="/imgs/2" />
+  </content-carousel-slide>
+</content-carousel>
+```
+
+Bugs:
+
+- Slide animation: Switching from forward to back or vise versa causes jumpiness where last slide is breifly shown, due to either z-index or hard change of tranformX from 100% to -100%
+
+## Demo sources
+
+### demo
+
+```html
+<main>
+  <style>
+    content-carousel {
+      width: 100%;
+      height: 300px;
+    }
+  </style>
+  <content-carousel auto-play="2">
+    <content-carousel-slide>
+      <h2>Content Carousel Demo</h2>
+      <p>This is a simple demo of the content carousel component.</p>
+    </content-carousel-slide>
+    <content-carousel-slide>
+      <h3>Item 2</h3>
+    </content-carousel-slide>
+    <content-carousel-slide>
+      <h3>Item 3</h3>
+    </content-carousel-slide>
+  </content-carousel>
+
+  <present-element target-ref="main content-carousel"></present-element>
+  <present-element target-ref="main content-carousel-slide:first-of-type"></present-element>
+  <present-element target-ref="main content-carousel-slide:nth-of-type(2)"></present-element>
+  <present-element target-ref="main content-carousel-slide:last-of-type"></present-element>
+</main>
+```
+
+
+---
+
+# `<content-carousel-slide>`
+
+**Tag:** `<content-carousel-slide>`
+
+
+---
+
+# `<content-drawer>`
+
+**Tag:** `<content-drawer>`
+
+## Guide
+
+```html
+<main>
+    <section class="content-drawer-container">
+        <!-- other content -->
+        <div>
+            <h1>
+                <content-drawer-anchor target-ref="#my-drawer">Open Drawer</content-drawer-anchor>
+            </h1>
+        </div>
+        <!-- drawer -->
+        <content-drawer id="my-drawer" open direction="right">
+            <content-drawer-anchor>X</content-drawer-anchor>
+            <super-form url="/users-invite" method="POST">
+                <form>
+                    <input type="text" placeholder="Full Name" name="user.fullName" />
+                    <input type="email" placeholder="Email address" name="user.emailAddress" />
+                    <button type="submit">Submit</button>
+                </form>
+            </super-form>
+        </content-drawer>
+    </section>
+</main>
+```
+
+TODO:
+1. Position:relative styling that moves content over rather than displaying on top
+
+
+---
+
+# `<content-drawer-overlay>`
+
+**Tag:** `<content-drawer-overlay>`
+
+
+---
+
+# `<content-tab-body>`
+
+**Tag:** `<content-tab-body>`
+
+
+---
+
+# `<content-tab-header>`
+
+**Tag:** `<content-tab-header>`
+
+
+---
+
+# `<content-tabs>`
+
+**Tag:** `<content-tabs>`
+
+## Guide
+
+```html
+<content-tabs>
+    <!-- tabs -->
+    <content-tab-header active>
+        Orders
+    </content-tab-header>
+    <content-tab-header>
+        Returns
+    </content-tab-header>
+    <!-- bodies -->
+    <content-tab-body active name="orders">
+        This tab lists a users orders
+    </content-tab-body>
+    <content-tab-body name="returns">
+        <include-content lazy-load>
+            <template>
+                <div>
+                    <img src="/abc">
+                    This tab lists a users returns!
+                </div>
+            </template>
+        </include-content>
+    </content-tab-body>
+</content-tabs>
+```
+
+
+---
+
+# `<data-table>`
+
+**Tag:** `<data-table>`
+
+## Guide
+
+TODO:
+
+1. Make lifecycles/events so devs can easily hook into them via quark/event listeners
+2. Paginate?
+
+
+
+```js
+// <quark-sheet>
+//     data-table {
+//         on-data-table-sort: $sortTable;
+//         on-event: ["data-th-sort", $sortTable];
+//         onEvent("data-th-sort", $sortTable)
+//     }
+// </quark-sheet>
+
+const sortTable = (e) => {
+  const { sortBy, type, data } = e;
+  e.preventDefault();
+
+  e.target.emit("data-table-render", {
+    detail: data.sort((a, b) => {
+      if (type === "number") {
+        return sortBy ? a[type] - b[type] : b[type] - a[type];
+      } else {
+        return sortBy
+          ? a[type].localeCompare(b[type])
+          : b[type].localeCompare(a[type]);
+      }
+    }),
+  });
+};
+```
+
+```html
+<data-table>
+    <!-- 
+    Phase 1
+    - Listens to the `data-th-sort` event to sort the table.
+    - Orchestrate sorting of rows as well as the sort-by attribute of the data-th elements, which is a singleton.
+    - Prior to sorting, it fires a `data-th-sorting` event.
+    - Converts the tbody into array of elements to sort
+    - Sorts the rows
+    Phase 2
+    - Listens to the `data-th-filter` event to filter the table.
+    Phase 3
+    - Listens to the `data-th-paginate` event to paginate the table.
+    -->
+    <thead>
+        <data-th type="string">
+            <!--
+                - Fires the `data-th-sort` event when clicked.
+            -->
+            Name
+        </data-th>
+        <data-th type="number" sort-by="asc">
+            Age
+        </data-th>
+        <data-th type="date">
+            Birthday
+        </data-th>
+        <data-th type="boolean">
+            Is Married
+        </data-th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+                1
+            </td>
+            <td>
+                John
+            </td>
+            <td>
+                Doe
+            </td>
+            <td>
+                25
+            </td>
+        </tr>
+        <tr>
+            <td>
+                2
+            </td>
+            <td>
+                Jane
+            </td>
+            <td>
+                Doe
+            </td>
+            <td>
+                23
+            </td>
+        </tr>
+    </tbody>
+</data-table>
+
+```
+
+
+---
+
+# `<data-th>`
+
+**Tag:** `<data-th>`
+
+
+---
+
+# `<detect-browser>`
+
+**Tag:** `<detect-browser>`
+
+## Guide
+
+Example usage with CSS
+```css
+html:has(detect-browser[browser-name="safari"][operating-system="ios"]) {
+  position: relative;
+  &::after {
+    content: "iOS Safari";
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 30px;
+    z-index: 1000;
+    background-color: red;
+    color: white;
+  }
+  &:has(detect-browser[is-standalone])::after {
+    content: "iOS Safari Standalone Mode";
+    background-color: blue;
+  }
+}
+```
+
+
+---
+
+# `<detect-features>`
+
+**Tag:** `<detect-features>`
+
+## Guide
+
+```html
+<detect-features
+    full-support="geolocation clipboard authentication"
+    partial-support="pushnotifications serviceworker"
+    no-support="bluetooth"
+    granted-permissions="geolocation clipboard">
+</detect-features>
+<main>
+    Rest of app
+</main>
+```
+
+
+```css
+detect-features:not([full-support*="geolocation"]) + .message {
+    content: "Geolocation not supported!";
+}
+
+```
+
+
+---
+
+# `<dialog-anchor>`
+
+> Toggles a `<dialog>` open or closed on click.
+
+**Tag:** `<dialog-anchor>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `target-ref` | `string` | CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`. |  |
+| `is-modal` | `boolean` | Open the dialog as a modal (blocks the rest of the page) instead of a non-modal popover. |  |
+| `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
+| `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
+| `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |
+| `selector-filter` | `string` | CSS selector used to filter events by `event.target`. Only events whose target matches will be handled. | `@excom-dev/listenable-element` |
+| `keycode-filter` | `tokenlist` | Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter. | `@excom-dev/listenable-element` |
+| `pathname-filter` | `tokenlist` | Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components. | `@excom-dev/listenable-element` |
+| `prevent-default` | `boolean` | Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `stop-propagation` | `boolean` | Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `vibrate-ms` | `number` | If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse. | `@excom-dev/listenable-element` |
+| `delay-ms` | `number` | Delays handling of matched events by this many milliseconds. | `@excom-dev/listenable-element` |
+| `is-debounced` | `boolean` | When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce. | `@excom-dev/listenable-element` |
+
+## Guide
+
+```html
+<dialog id="my-dialog">
+  <span>This is a dialog</span>
+  <dialog-anchor>Close Dialog</dialog-anchor>
+</dialog>
+
+<dialog-anchor target-ref="#my-dialog" is-modal> Open Dialog </dialog-anchor>
+```
+
+
+---
+
+# `<event-handler>`
+
+> Listens for events and either dispatches new events or mutates a configured target.
+
+**Tag:** `<event-handler>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `target-ref` | `string` | CSS selector resolved globally. When set, dispatched events fire on (and attribute mutations apply to) the target element. When unset, events fire on itself. Can use :scope in this selector to relatively target elements. (e.g. `:scope ~ form`) |  |
+| `fire-event` | `tokenlist` | Space-separated list of event names to dispatch when a matched input event fires. Each name produces a separate `CustomEvent` with the same merged `detail`. Ignored when `mutate-target` is set. |  |
+| `not-bubbles` | `boolean` | Dispatches outgoing events with `bubbles: false`. By default outgoing events bubble. |  |
+| `not-cancelable` | `boolean` | Dispatches outgoing events with `cancelable: false`. By default outgoing events are cancelable. |  |
+| `not-composed` | `boolean` | Dispatches outgoing events with `composed: false`. By default outgoing events cross shadow DOM boundaries. |  |
+| `form-ref` | `string` | CSS selector for a `<form>` whose serialized fields are merged into the dispatched event's `detail` (or applied to the target as attributes when `mutate-target` is set). |  |
+| `mutate-target` | `boolean` | Switches the element's behavior from "dispatch an event on the target" to "set attributes on the target". The attributes are sourced from `attr-*` attributes on this element plus any referenced form's serialized fields. |  |
+| `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
+| `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
+| `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |
+| `selector-filter` | `string` | CSS selector used to filter events by `event.target`. Only events whose target matches will be handled. | `@excom-dev/listenable-element` |
+| `keycode-filter` | `tokenlist` | Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter. | `@excom-dev/listenable-element` |
+| `pathname-filter` | `tokenlist` | Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components. | `@excom-dev/listenable-element` |
+| `prevent-default` | `boolean` | Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `stop-propagation` | `boolean` | Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `vibrate-ms` | `number` | If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse. | `@excom-dev/listenable-element` |
+| `delay-ms` | `number` | Delays handling of matched events by this many milliseconds. | `@excom-dev/listenable-element` |
+| `is-debounced` | `boolean` | When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce. | `@excom-dev/listenable-element` |
+
+
+---
+
+# FetchableElement
+
+**Kind:** Nucleus mixin (composition base — not a registered element).
+
+
+---
+
+# `<include-content>`
+
+**Tag:** `<include-content>`
+
+## Demo sources
+
+### demo
+
+```html
+<main>
+    <style>
+        main {
+            width: 100%;
+            position: relative;
+            
+            #below {
+                padding-bottom: 100vh;
+            }
+
+            include-content[is-active]> :not(template) {
+                border: 1px solid green;
+                display: block;
+                padding: 5px;
+            }
+        }
+    </style>
+    <h2 id="below">Scroll down to demo include-content...</h2>
+    When lazy loading include-content, it's strongly recommended to set a min-height/min-width that somewhat matches the
+    height/width of the expected content.
+    <br>
+    Otherwise, if height/width is near-zero, the list of include-content elements will all immediately load when
+    scrolled into view, since they'll all be visible at the same time.
+    <br>
+    Once the first few load their content, the subsequent include-content elements will be pushed off screen, therefore
+    unloading them (if lazy-unload is set).
+    <include-content is-active>
+        <template>
+            <span>Normal Content</span>
+        </template>
+    </include-content>
+    <present-element target-ref="main include-content:first-of-type"></present-element>
+    <hr>
+    <include-content idle-load>
+        <template>
+            <span>Idle Content</span>
+        </template>
+    </include-content>
+    <present-element target-ref="main include-content:nth-of-type(2)"></present-element>
+    <hr>
+    <include-content lazy-load>
+        <template>
+            <span>Lazy loaded content</span>
+        </template>
+    </include-content>
+    <present-element target-ref="main include-content:nth-of-type(3)"></present-element>
+    <hr>
+    <include-content lazy-load lazy-unload>
+        <template>
+            <span>Lazy loaded and</span>
+            <span>unloaded content</span>
+        </template>
+    </include-content>
+    <present-element target-ref="main include-content:nth-of-type(4)"></present-element>
+    <hr>
+    <include-content template-ref="#foo-ref" idle-load lazy-unload></include-content>
+    <present-element target-ref="main include-content:nth-of-type(5)"></present-element>
+    <hr>
+    <template id="foo-ref">
+        <span>Selector ref, idle load, lazy unload</span>
+    </template>
+    <include-content template-ref="/src/components/include-content/demo-url-ref.html" lazy-load pre-fetch="idle"></include-content>
+    <present-element target-ref="main include-content:nth-of-type(6)"></present-element>
+</main>
+```
+
+### demo-url-ref
+
+```html
+<span>From url ref, idle pre-fetch, lazy load</span>
+```
+
+
+---
+
+# ListenableElement
+
+> Composition base that listens for DOM events and lifecycle callbacks.
+
+**Kind:** Nucleus mixin (composition base — not a registered element).
+
+## API
+
+### Options
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. |
+| `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. |
+| `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. |
+| `selector-filter` | `string` | CSS selector used to filter events by `event.target`. Only events whose target matches will be handled. |
+| `keycode-filter` | `tokenlist` | Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter. |
+| `pathname-filter` | `tokenlist` | Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components. |
+| `prevent-default` | `boolean` | Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag. |
+| `stop-propagation` | `boolean` | Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag. |
+| `vibrate-ms` | `number` | If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse. |
+| `delay-ms` | `number` | Delays handling of matched events by this many milliseconds. |
+| `is-debounced` | `boolean` | When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce. |
+
+
+---
+
+# `<mapbox-view>`
+
+**Tag:** `<mapbox-view>`
+
+
+---
+
+# `<mapbox-view-marker>`
+
+**Tag:** `<mapbox-view-marker>`
+
+
+---
+
+# `<network-status>`
+
+**Tag:** `<network-status>`
+
+## Guide
+
+# network-status Element
+A Nucleus element for detecting and monitoring network connectivity status in web applications.
+
+## Features
+- **Real-time Detection**: Monitors `navigator.onLine` and network events
+- **Connection API**: Uses Connection API when available for detailed network info
+- **Events**: Emits detailed events for network status changes
+- **Data Provision**: Provides all available network data in `.data` property
+- **Browser Compatibility**: Graceful degradation on browsers without Connection API support
+
+## Usage
+```html
+<network-status></network-status>
+```
+
+## Attributes
+- `is-online`: `boolean` - Browser online status from `navigator.onLine`
+- `connection-type`: `string` Connection type (wifi, cellular, etc.) from Connection API
+- `effective-type`: `string` - Effective connection type (4g, 3g, etc.) from Connection API
+
+## Properties
+- `data: NetworkStatusProvision` - Complete network status information including:
+  - `isOnline: boolean` - Current online status
+  - `connectionType: string | null` - Connection type
+  - `effectiveType: string | null` - Effective connection type
+  - `downlink: number | null` - Download speed estimate
+  - `rtt: number | null` - Round-trip time estimate
+  - `lastOnline: number | null` - Timestamp when last went online
+  - `lastOffline: number | null` - Timestamp when last went offline
+
+## Events
+
+### `network-status-online`
+Fired when the network comes online.
+```javascript
+networkStatus.addEventListener("network-status-online", (event) => {
+  console.log("Went Online:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
+});
+```
+
+### `network-status-offline`
+Fired when the network goes offline.
+```javascript
+networkStatus.addEventListener("network-status-offline", (event) => {
+  console.log("Went Offline:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
+});
+```
+
+### `network-status-change`
+Fired when connection details change (requires Connection API support).
+```javascript
+networkStatus.addEventListener("network-status-change", (event) => {
+  console.log("Connection changed:", event.detail);
+  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
+});
+```
+
+## Example Usages:
+`network-status` is an unopinionated element. You can use it in whatever way best suits your app.
+
+### Styling
+If you wish to style it, for instance, your CSS could look like this:
+```css
+/* Basic styling example */
+network-status {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+/* Not upgraded yet */
+network-status:not([is-mounted])::before {
+  content: "Loading...";
+}
+/* Is online */
+network-status[is-online] {
+  background: rgba(76, 175, 80, 0.15);
+  color: #4caf50;
+  &::before {
+    content: "📶 ";
+  }
+}
+/* Is offline */
+network-status[is-mounted]:not([is-online]) {
+  background: rgba(244, 67, 54, 0.15);
+  color: #f44336;
+  &::before {
+    content: "📵 ";
+  }
+}
+/* Only lazy load a specific element when online */
+network-status:not([is-online]) include-content#my-lazy-loaded-content {
+  display: none;
+}
+```
+
+### Quark
+If you wanted to render its properties with Quark, it might look like this:
+```scss
+network-status {
+  $networkData: data(&);
+  span[bind-network-eff-type] {
+    content: $networkData.effectiveType;
+  }
+}
+```
+
+## Browser Support
+| Feature              | Chrome | Safari | Firefox | Edge |
+| -------------------- | ------ | ------ | ------- | ---- |
+| Basic online/offline | ✅     | ✅     | ✅      | ✅   |
+| Connection API       | ✅     | ❌     | ❌      | ✅   |
+The element gracefully degrades on browsers without Connection API support.
+
+## Demo sources
+
+### demo
+
+```html
+<main>
+    <h1>network-status demo</h1>
+    <network-status></network-status>
+    <present-element target-ref="network-status" show-properties="data"></present-element>
+</main>
+```
+
+
+---
+
+# `<pop-over>`
+
+**Tag:** `<pop-over>`
+
+## Guide
+
+```html
+<div>
+    <a>
+        <event-handler listen-for="click" fire-event="pop-over-open" target-ref="#pop-over-1">Link to somewhere</event-handler>
+        <pop-over id="pop-over-1" inert position="top">
+            <event-handler listen-for="click" fire-event="pop-over-close">X</event-handler>
+            I'm Top Tip
+        </pop-over>
+    </a>
+</div>
+```
+
+
+---
+
+# `<present-element>`
+
+**Tag:** `<present-element>`
+
+
+---
+
+# `<provider-fetch>`
+
+**Tag:** `<provider-fetch>`
+
+
+---
+
+# `<provider-geolocation>`
+
+**Tag:** `<provider-geolocation>`
+
+
+---
+
+# `<provider-localstorage>`
+
+**Tag:** `<provider-localstorage>`
+
+
+---
+
+# `<provider-orientation>`
+
+**Tag:** `<provider-orientation>`
+
+
+---
+
+# `<quark-sheet>`
+
+**Tag:** `<quark-sheet>`
+
+
+---
+
+# RenderableElement
+
+**Kind:** Nucleus mixin (composition base — not a registered element).
+
+
+---
+
+# RoutableElement
+
+> Composition base that notifies a composed element when the current URL matches a pattern.
+
+**Kind:** Nucleus mixin (composition base — not a registered element).
+
+## API
+
+### Options
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `route-href` | `string` | URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation. |
+| `route-regex` | `string` | Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility. |
+| `match-nested` | `boolean` | Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`). |
+
+
+---
+
+# `<scroll-into-view>`
+
+> Scrolls an element into view on load or in response to an event.
+
+**Tag:** `<scroll-into-view>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `target-ref` | `string` | CSS selector of element to scroll to. Defaults to self. |  |
+| `scroll-align` | `tokenlist` | Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`. |  |
+| `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
+| `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
+| `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |
+| `selector-filter` | `string` | CSS selector used to filter events by `event.target`. Only events whose target matches will be handled. | `@excom-dev/listenable-element` |
+| `keycode-filter` | `tokenlist` | Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter. | `@excom-dev/listenable-element` |
+| `pathname-filter` | `tokenlist` | Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components. | `@excom-dev/listenable-element` |
+| `prevent-default` | `boolean` | Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `stop-propagation` | `boolean` | Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `vibrate-ms` | `number` | If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse. | `@excom-dev/listenable-element` |
+| `delay-ms` | `number` | Delays handling of matched events by this many milliseconds. | `@excom-dev/listenable-element` |
+| `is-debounced` | `boolean` | When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce. | `@excom-dev/listenable-element` |
+
+
+---
+
+# `<service-worker>`
+
+**Tag:** `<service-worker>`
+
+
+---
+
+# `<spa-a>`
+
+> SPA (Single Page Application) link that navigates without a page reload.
+
+**Tag:** `<spa-a>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `route-action` | `string` | How to navigate when clicked: `push` (default) adds a history entry, `replace` swaps the current one, `back` / `forward` walk the browser history. |  |
+| `document-title` | `string` | Title to apply to `document.title` after navigation. |  |
+| `transition-types` | `tokenlist` | Space-separated View Transition types to apply to the navigation (see the CSS View Transitions API). |  |
+| `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
+| `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
+| `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |
+| `selector-filter` | `string` | CSS selector used to filter events by `event.target`. Only events whose target matches will be handled. | `@excom-dev/listenable-element` |
+| `keycode-filter` | `tokenlist` | Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter. | `@excom-dev/listenable-element` |
+| `pathname-filter` | `tokenlist` | Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components. | `@excom-dev/listenable-element` |
+| `prevent-default` | `boolean` | Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `stop-propagation` | `boolean` | Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag. | `@excom-dev/listenable-element` |
+| `vibrate-ms` | `number` | If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse. | `@excom-dev/listenable-element` |
+| `delay-ms` | `number` | Delays handling of matched events by this many milliseconds. | `@excom-dev/listenable-element` |
+| `is-debounced` | `boolean` | When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce. | `@excom-dev/listenable-element` |
+| `route-href` | `string` | URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation. | `@excom-dev/routable-element` |
+| `route-regex` | `string` | Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility. | `@excom-dev/routable-element` |
+| `match-nested` | `boolean` | Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`). | `@excom-dev/routable-element` |
+
+### State (read-only)
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `is-active` | `boolean` | `true` while the current URL matches `route-href`. Style active links with `spa-a[is-active] { ... }`. |
+| `was-active` | `boolean` | `true` when the previous URL matched `route-href`. Useful for animating outgoing links during navigation. |
+
+
+---
+
+# `<spa-manager>`
+
+**Tag:** `<spa-manager>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `route-href` | `string` | URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation. | `@excom-dev/routable-element` |
+| `route-regex` | `string` | Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility. | `@excom-dev/routable-element` |
+| `match-nested` | `boolean` | Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`). | `@excom-dev/routable-element` |
+
+
+---
+
+# `<spa-route>`
+
+**Tag:** `<spa-route>`
+
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `route-href` | `string` | URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation. | `@excom-dev/routable-element` |
+| `route-regex` | `string` | Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility. | `@excom-dev/routable-element` |
+| `match-nested` | `boolean` | Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`). | `@excom-dev/routable-element` |
+
+## Demo sources
+
+### spa-route
+
+```html
+<main>
+    <style>
+        html {
+            background: black;
+            color: white;
+            font-size: 20px;
+        }
+
+        .page-links spa-a,
+        .page-links-demos spa-a {
+            display: block;
+
+            &[is-active] {
+                cursor: default;
+                pointer-events: none;
+                color: #aaa;
+                text-decoration: none;
+            }
+        }
+
+        spa-route>* {
+            padding: 50px;
+            background: #111;
+            margin-top: 20px;
+            border: 1px solid #444;
+        }
+    </style>
+    <quark-sheet default-module="/demo.js">
+        .page-links-demos {
+        content: iterate(getFileNames());
+        spa-a {
+        route-href: "/" + item;
+        content: item;
+        }
+        }
+        #dynamic-demos {
+        content: iterate(getFileEntries());
+        spa-route {
+        route-href: "/" + item[0];
+        > template {
+        content: dangerousHtml(item[1]);
+        }
+        }
+        }
+    </quark-sheet>
+    Pages:
+    <div class="page-links">
+        <spa-a route-href="/event-test">Event test</spa-a>
+        <spa-a route-href="/custom-event-test">Custom Event Test</spa-a>
+        <spa-a route-href="/return-values-test">Return values Test</spa-a>
+        <spa-a route-href="/route-test/123">Route Test</spa-a>
+    </div>
+    Demos:
+    <div class="page-links-demos">
+        <template>
+            <spa-a></spa-a>
+        </template>
+    </div>
+    <spa-manager>
+        <spa-route route-href="/event-test">
+            <template>
+                Event test:
+                <form id="a" onsubmit="console.log('a'); event.preventDefault()">
+                    <form id="b" onsubmit="console.log('b'); event.preventDefault()">
+                        <span
+                            onclick="event.target.dispatchEvent(new SubmitEvent('submit', {bubbles: true}))">Test</span>
+                    </form>
+                </form>
+            </template>
+        </spa-route>
+        <spa-route route-href="/custom-event-test">
+            <template>
+                Custom Event test:
+                <custom-el></custom-el>
+                <event-handler target-ref="spa-route:has(:scope) custom-el" fire-event="custom-el-event">Emission
+                    test</event-handler>
+
+                <script type="application/javascript">
+                    window.Nucleus({
+                        tag: 'custom-el',
+                    }).onEventDefault("custom-el-event", (_, event) => {
+                        console.log('Default handler ran', event.defaultPrevented);
+                    }).define();
+                    document.querySelector('custom-el').addEventListener('custom-el-event', (event) => {
+                        event.preventDefault();
+                        console.log('Default prevented');
+                    });
+                </script>
+            </template>
+        </spa-route>
+        <spa-route route-href="/return-values-test">
+            <template>
+                Effector return value test:
+                <custom-el2></custom-el2>
+                <script type="application/javascript">
+                    (() => {
+                        const el2 = document.querySelector('custom-el2')
+                        el2.addEventListener('custom-el2-connected', () => {
+                            console.log("none", el2.shouldReturnNone());
+                            console.log("one", el2.shouldReturnOne());
+                            console.log("many", el2.shouldReturnMany());
+                        });
+                        window.Nucleus({
+                            tag: 'custom-el2',
+                        }).defineEffectors(({
+                            shouldReturnNone: () => ({}),
+                            shouldReturnOne: () => ({
+                                returns: "foo"
+                            }),
+                            shouldReturnMany: () => [({
+                                returns: "foo"
+                            }), ({
+                                returns: "baz"
+                            })]
+                        })).onConnected(() => ({ emit: ["custom-el2-connected"] })).define();
+                    })()
+                </script>
+            </template>
+        </spa-route>
+        <spa-route route-href="/route-test/:id">
+            <template>Should show this route, and one below</template>
+        </spa-route>
+        <spa-route route-href="/route-test" match-nested>
+            <template>Also visible</template>
+        </spa-route>
+        <div id="dynamic-demos">
+            <template>
+                <spa-route>
+                    <template></template>
+                </spa-route>
+            </template>
+        </div>
+    </spa-manager>
+</main>
+```
+
+
+---
+
+# `<super-form>`
+
+**Tag:** `<super-form>`
+
+## Guide
+
+```html
+<super-form submit-event="input" success-naviation="/sign-up-success">
+    <form action="/users-invite" method="post">
+        <fieldset name="users">
+            <input type="email" name="emailAddress" placeholder="enter your email">
+        </fieldset>
+        <fieldset name="users">
+            <input type="email" name="emailAddress" placeholder="enter your email">
+        </fieldset>
+    </form>
+    <snack-bar class="success">Great sucess</snack-bar>
+    <loading-bar></loading-bar>
+    <snack-bar class="error"></snack-bar>
+</super-form>
+
+```
+
+```css
+/* css */
+super-form:not([is-loading]) loading-bar {
+    display: none;
+}
+super-form:not([is-success]) snack-bar.success {
+    display: none;
+}
+
+super-form:not([is-error]) snack-bar.error {
+    display: none;
+}
+```
+
+
+---
+
+# `<super-img>`
+
+**Tag:** `<super-img>`
+
+
+---
+
+# `<super-input>`
+
+> Enhances a native `<input>` with text-template formatting and auto-labeling.
+
+**Tag:** `<super-input>`
+
+## API
+
+### Options
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `reflect-value` | `boolean` | When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free. |
+| `text-format` | `string` | Template defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke. |
+| `invalid-message` | `string` | If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message. |
+| `auto-label` | `boolean` | When set, generates an `id` on the `<input>` and points the sibling `<label>` at it via `htmlFor`, so clicking the label focuses the input without requiring the author to manage ids. |
+
+### Expected Children
+
+| Relationship | Selector | Required | Description |
+| --- | --- | --- | --- |
+| `input` | descendant | yes | Required native `<input>` to enhance. |
+| `label` | descendant | no | Optional native `<label>`. When `auto-label` is set, its `for` attribute is linked to the input's `id`. |
+
+### State (read-only)
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `current-value` | `string` | Reflected current value when `reflect-value` is set. The element manages this — do not set it from author code. |
+
+### Listens for
+
+| Name | Description |
+| --- | --- |
+| `super-input-stepup` | Dispatch this event at the element to increment the wrapped numeric `<input>` by its `step` (or `1`). Propagation is stopped so the event does not escape the element. |
+| `super-input-stepdown` | Dispatch this event at the element to decrement the wrapped numeric `<input>` by its `step` (or `1`). Propagation is stopped so the event does not escape the element. |
+
+## Guide
+
+# super-input
+
+`<super-input>` is a thin wrapper around a native `<input>` that adds three
+things web platform inputs don't do well on their own:
+
+- **Live text-template formatting** (phone numbers, dates, SSNs, etc.) without
+  replacing the input element.
+- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without
+  forcing you to hand-manage `id`/`for`.
+- **Custom validity messages** surfaced through native `setCustomValidity()`,
+  so the browser's built-in validation UI shows your copy.
+
+It does **not** replace the native input. It enhances it. Everything you know
+about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,
+form submission, accessibility.
+
+## When to use
+
+Use `<super-input>` when you want formatted text input (phone, date, card)
+without reaching for a heavyweight input component, or when you want custom
+validation messages without writing ad-hoc JavaScript.
+
+Reach for something else if you need a fully custom input rendering (e.g. a
+date picker UI or tag/chip editor) — those belong to other components.
+
+## Basic usage
+
+Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
+
+<live-demo src="super-input/basic"></live-demo>
+
+## Formatting input as the user types
+
+Set `text-format` to a template using `x` as a digit placeholder. Everything
+else in the template is rendered as a literal.
+
+<live-demo src="super-input/with-format"></live-demo>
+
+Common templates:
+
+- Phone (US): `(xxx) xxx-xxxx`
+- Date: `xx/xx/xxxx`
+- SSN: `xxx-xx-xxxx`
+
+The wrapped `<input>` sees the formatted value. Pair with `pattern` for
+validation.
+
+## Custom validity messages
+
+Set `invalid-message` and the browser's native validation UI will surface it
+when the input fails `pattern`, `required`, `min`, `max`, etc.
+
+<live-demo src="super-input/invalid-message"></live-demo>
+
+The message is installed via `setCustomValidity()` on the `invalid` event and
+cleared on the next `keydown`, so the input stops being marked invalid as
+soon as the user tries again.
+
+## Playground
+
+<live-demo src="super-input/playground"></live-demo>
+
+## Recipes
+
+### Reading the value on submit
+
+Use the form normally. The wrapped `<input>` is part of the form:
+
+```html
+<form id="signup">
+  <super-input text-format="(xxx) xxx-xxxx" auto-label>
+    <label>Phone</label>
+    <input name="phone" required />
+  </super-input>
+  <button type="submit">Sign up</button>
+</form>
+```
+
+```js
+document.querySelector("#signup").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const data = new FormData(e.target);
+  console.log(data.get("phone")); // "(890) 234-0170"
+});
+```
+
+### Reacting to the value from CSS
+
+Set `reflect-value`. The current value is mirrored to `current-value`:
+
+```css
+super-input[current-value=""] {
+  border-color: var(--danger);
+}
+```
+
+### Programmatic step up / down
+
+`<super-input>` listens for `super-input-stepup` and `super-input-stepdown`
+on itself and mutates the wrapped `<input>` accordingly. This lets external
++/− buttons drive a numeric input without them needing a direct reference to
+the element — any bubbling mechanism (including `<event-handler>`) can
+dispatch the event:
+
+```js
+el.dispatchEvent(new Event("super-input-stepup"));
+el.dispatchEvent(new Event("super-input-stepdown"));
+```
+
+Propagation is stopped inside the handler so the event does not escape the
+element.
+
+## Accessibility
+
+- Always include a `<label>`. `auto-label` wires up the `for`/`id` link, but
+  it does not invent label text. The `<label>` text is what screen readers
+  announce.
+- `invalid-message` flows through `setCustomValidity()`, which assistive
+  technologies already understand.
+- `text-format` reformats the visible value only; it does not interpose in the
+  input's `type` or `pattern`, so keyboards on mobile still follow those.
+
+## Demo sources
+
+### basic
+
+```html
+<super-input auto-label class="raised">
+  <label>Your name</label>
+  <input />
+</super-input>
+```
+
+### invalid-message
+
+```html
+<form>
+  <super-input
+    text-format="(xxx) xxx-xxxx"
+    invalid-message="That doesn't look like a US phone number"
+    auto-label
+    class="raised"
+  >
+    <label>Phone number</label>
+    <input required pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
+  </super-input>
+  <button type="submit">Submit</button>
+</form>
+```
+
+### playground
+
+```html
+<form id="demo-form">
+  <super-input reflect-value text-format="(xxx) xxx-xxxx" invalid-message="Invalid phone number" auto-label class="raised">
+    <label>Phone Number</label>
+    <input value="8902340170" pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
+  </super-input>
+  <button type="submit">Submit</button>
+</form>
+
+<h3>Configure <code>&lt;super-input&gt;</code></h3>
+<event-handler listen-for="input" mutate-target target-ref="#demo-form super-input" form-ref=":scope form" delay-ms="50" is-debounced>
+  <form>
+    <label for="reflect-value">reflect-value</label>
+    <input name="reflect-value" type="checkbox" id="reflect-value" checked>
+    <br>
+    <super-input reflect-value auto-label class="raised">
+      <label>text-format</label>
+      <input name="text-format" type="text" placeholder="e.g. (xxx) xxx-xxxx" value="(xxx) xxx-xxxx">
+    </super-input>
+    <br>
+    <super-input reflect-value auto-label class="raised">
+      <label>invalid-message</label>
+      <input name="invalid-message" type="text" placeholder="e.g. Invalid phone number" value="Invalid phone number">
+    </super-input>
+  </form>
+</event-handler>
+
+<h3>Configure the wrapped <code>&lt;input&gt;</code></h3>
+<event-handler listen-for="input" mutate-target target-ref="#demo-form input" form-ref=":scope form" delay-ms="50" is-debounced>
+  <form>
+    <super-input reflect-value class="raised">
+      <label>pattern</label>
+      <input name="pattern" type="text" placeholder="e.g. ^\(\d{3}\)\s\d{3}-\d{4}" value="^\(\d{3}\)\s\d{3}-\d{4}">
+    </super-input>
+  </form>
+</event-handler>
+
+<h3>Live attributes</h3>
+<present-element target-ref="#demo-form super-input" class="break-attrs" ignore-attrs="class"></present-element>
+<present-element target-ref="#demo-form input" class="break-attrs"></present-element>
+```
+
+### with-format
+
+```html
+<super-input text-format="(xxx) xxx-xxxx" auto-label class="raised">
+  <label>Phone number</label>
+  <input value="8902340170" />
+</super-input>
+```
+
+
+---
+
+# `<web-authn>`
+
+**Tag:** `<web-authn>`
+
+
+---

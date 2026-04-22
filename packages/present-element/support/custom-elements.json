@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "present-element.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PresentElement",
+          "customElement": true,
+          "tagName": "present-element"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PresentElement",
+          "declaration": {
+            "name": "PresentElement",
+            "module": "present-element.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "present-element",
+          "declaration": {
+            "name": "PresentElement",
+            "module": "present-element.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

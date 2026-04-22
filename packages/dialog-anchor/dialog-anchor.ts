@@ -2,15 +2,36 @@ import { ListenableElement } from "@excom-dev/listenable-element";
 import { Nucleus } from "@excom-dev/nucleus";
 import { selectOne } from "@excom-dev/uikit-utils";
 
+/**
+ * Click target that opens or closes a `<dialog>` without any JavaScript.
+ * Wrap a button (or any clickable content) in `<dialog-anchor>` and point
+ * it at a sibling `<dialog>` via `target-ref`, or let it find the nearest
+ * ancestor `<dialog>` automatically.
+ *
+ * @summary Toggles a `<dialog>` open or closed on click.
+ *
+ * @example
+ * <dialog-anchor target-ref="#confirm" is-modal>
+ *   <button>Delete</button>
+ * </dialog-anchor>
+ * <dialog id="confirm">...</dialog>
+ */
 export const DialogAnchor = Nucleus.compose([
   ListenableElement,
   Nucleus({
     tag: "dialog-anchor",
     props: {
-      // options
-      // setting targetRef to a string will cause an event to be dispatched on the element with the matching selector
-      // otherwise, the event will emit from self.
+      /**
+       * @option
+       * CSS selector for the `<dialog>` to toggle. If omitted, the
+       * element toggles the nearest ancestor `<dialog>`.
+       */
       targetRef: String,
+      /**
+       * @option
+       * Open the dialog as a modal (blocks the rest of the page) instead
+       * of a non-modal popover.
+       */
       isModal: Boolean,
     },
   }),

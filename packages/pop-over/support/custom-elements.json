@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "pop-over.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "PopOver",
+          "customElement": true,
+          "tagName": "pop-over"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "PopOver",
+          "declaration": {
+            "name": "PopOver",
+            "module": "pop-over.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "pop-over",
+          "declaration": {
+            "name": "PopOver",
+            "module": "pop-over.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

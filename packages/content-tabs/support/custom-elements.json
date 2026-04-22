@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "content-tabs.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ContentTabs",
+          "customElement": true,
+          "tagName": "content-tabs"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContentTabs",
+          "declaration": {
+            "name": "ContentTabs",
+            "module": "content-tabs.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "content-tabs",
+          "declaration": {
+            "name": "ContentTabs",
+            "module": "content-tabs.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "content-tab-body.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ContentTabBody",
+          "customElement": true,
+          "tagName": "content-tab-body"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContentTabBody",
+          "declaration": {
+            "name": "ContentTabBody",
+            "module": "content-tab-body.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "content-tab-body",
+          "declaration": {
+            "name": "ContentTabBody",
+            "module": "content-tab-body.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "content-tab-header.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ContentTabHeader",
+          "customElement": true,
+          "tagName": "content-tab-header"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ContentTabHeader",
+          "declaration": {
+            "name": "ContentTabHeader",
+            "module": "content-tab-header.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "content-tab-header",
+          "declaration": {
+            "name": "ContentTabHeader",
+            "module": "content-tab-header.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

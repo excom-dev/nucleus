@@ -18,6 +18,7 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/*/support/dist-docs": true,
   },
 
   "search.exclude": {
@@ -38,6 +39,7 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/*/support/dist-docs": true,
   },
 
   "files.exclude": {
@@ -55,6 +57,7 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/*/support/dist-docs": true,
   },
 
   "search.followSymlinks": false,

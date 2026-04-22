@@ -13,6 +13,8 @@
     "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs"
   },

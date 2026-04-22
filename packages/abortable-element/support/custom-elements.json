@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "index.ts",
+      "declarations": [
+        {
+          "kind": "mixin",
+          "name": "AbortableElement"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "AbortableElement",
+          "declaration": {
+            "name": "AbortableElement",
+            "module": "index.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

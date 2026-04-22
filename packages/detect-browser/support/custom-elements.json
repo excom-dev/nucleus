@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "detect-browser.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DetectBrowser",
+          "customElement": true,
+          "tagName": "detect-browser"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DetectBrowser",
+          "declaration": {
+            "name": "DetectBrowser",
+            "module": "detect-browser.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "detect-browser",
+          "declaration": {
+            "name": "DetectBrowser",
+            "module": "detect-browser.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

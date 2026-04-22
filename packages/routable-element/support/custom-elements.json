@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "index.ts",
+      "declarations": [
+        {
+          "kind": "mixin",
+          "name": "RoutableElement",
+          "summary": "Composition base that notifies a composed element when the current URL matches a pattern.",
+          "description": "Composition base that makes an element route-aware. Not a registered element on its own — compose it via `Nucleus.compose([RoutableElement, ...])` and the consumer element gains the attributes and behaviors below.",
+          "attributes": [
+            {
+              "name": "route-href",
+              "type": {
+                "text": "string"
+              },
+              "description": "URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation.",
+              "fieldName": "routeHref"
+            },
+            {
+              "name": "route-regex",
+              "type": {
+                "text": "string"
+              },
+              "description": "Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility.",
+              "fieldName": "routeRegex"
+            },
+            {
+              "name": "match-nested",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`).",
+              "fieldName": "matchNested"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "routeHref",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation."
+            },
+            {
+              "kind": "field",
+              "name": "routeRegex",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility."
+            },
+            {
+              "kind": "field",
+              "name": "matchNested",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`)."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "RoutableElement",
+          "declaration": {
+            "name": "RoutableElement",
+            "module": "index.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

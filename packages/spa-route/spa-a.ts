@@ -5,20 +5,61 @@ import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
 
+/**
+ * SPA (Single Page Application) link is a clickable/listenable element and navigates the app
+ * without a full page reload. Set `route-href` to the
+ * destination URL; the element automatically reflects whether that URL
+ * is currently or previously active so you can style it via CSS.
+ *
+ * @summary SPA (Single Page Application) link that navigates without a page reload.
+ *
+ * @example
+ * <spa-a route-href="/pricing">
+ *   Pricing
+ * </spa-a>
+ *
+ * @example
+ * <!-- Replace the current history entry instead of pushing a new one -->
+ * <spa-a route-href="/login" route-action="replace">
+ *   Sign in
+ * </spa-a>
+ */
 export const SpaA = Nucleus.compose([
   ListenableElement,
   RoutableElement,
   Nucleus({
     tag: "spa-a",
     props: {
-      // options
+      /**
+       * @option
+       * How to navigate when clicked: `push` (default) adds a history
+       * entry, `replace` swaps the current one, `back` / `forward` walk
+       * the browser history.
+       */
       routeAction: String,
+      /**
+       * @option
+       * Title to apply to `document.title` after navigation.
+       */
       documentTitle: String,
+      /**
+       * @option
+       * Space-separated View Transition types to apply to the navigation
+       * (see the CSS View Transitions API).
+       */
       transitionTypes: DOMTokenList,
-      // state
+      /**
+       * @state
+       * `true` while the current URL matches `route-href`. Style active
+       * links with `spa-a[is-active] { ... }`.
+       */
       isActive: Boolean,
+      /**
+       * @state
+       * `true` when the previous URL matched `route-href`. Useful for
+       * animating outgoing links during navigation.
+       */
       wasActive: Boolean,
-      // private
       routeInstance: UIKitRoute,
     },
   }),

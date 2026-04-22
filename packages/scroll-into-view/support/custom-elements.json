@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "scroll-into-view.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ScrollIntoView",
+          "customElement": true,
+          "tagName": "scroll-into-view",
+          "mixins": [
+            {
+              "name": "ListenableElement",
+              "package": "@excom-dev/listenable-element"
+            }
+          ],
+          "summary": "Scrolls an element into view on load or in response to an event.",
+          "description": "Scrolls an element into view, based on configuration. By default it scrolls itself into view when connected to the DOM; combine with the inherited `listen-for` attribute to scroll on clicks, custom events, etc.",
+          "attributes": [
+            {
+              "name": "target-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector of element to scroll to. Defaults to self.",
+              "fieldName": "targetRef"
+            },
+            {
+              "name": "scroll-align",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`.",
+              "fieldName": "scrollAlign"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "targetRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector of element to scroll to. Defaults to self."
+            },
+            {
+              "kind": "field",
+              "name": "scrollAlign",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ScrollIntoView",
+          "declaration": {
+            "name": "ScrollIntoView",
+            "module": "scroll-into-view.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "scroll-into-view",
+          "declaration": {
+            "name": "ScrollIntoView",
+            "module": "scroll-into-view.ts"
+          }
+        }
+      ]
+    }
+  ]
+}
