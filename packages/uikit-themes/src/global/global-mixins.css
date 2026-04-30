@@ -1,0 +1,22 @@
+@define-mixin nested-card {
+  &:not(.reset-colors) {
+    /* These work: */
+    /* background-color: inherit;
+            background-image: linear-gradient(
+              var(--u-multiply-color-0),
+              var(--u-multiply-color-0)
+            );
+            background-blend-mode: multiply; */
+    /* border-image-source: linear-gradient(
+              var(--u-multiply-color-0),
+              var(--u-multiply-color-0)
+            );
+            border-image-slice: 1; */
+    /* not great, tried these: */
+    /* --u-stroke-0: color-mix(in srgb, inherit, red 40%); */
+    /* border-color: color-mix(in srgb, currentColor, var(--u-multiply-color-0)); */
+    background-color: var(--u-multiply-color-0);
+    border-color: var(--u-multiply-color-1);
+    background-clip: padding-box;
+  }
+}

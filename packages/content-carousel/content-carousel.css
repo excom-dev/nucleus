@@ -7,7 +7,7 @@
     height: auto;
     white-space: nowrap;
     /* Variables */
-    --content-carousel-slide-animation-duration: var(--n-timing-standard);
+    --content-carousel-slide-animation-duration: var(--u-timing-standard);
 
     .content-carousel-button-back {
       position: absolute;
@@ -99,7 +99,7 @@
       content-carousel-slide {
         opacity: 0;
         z-index: 1;
-        transition: opacity var(--n-ease-out);
+        transition: opacity var(--u-ease-out);
         transition-duration: var(--content-carousel-slide-animation-duration);
         &[is-active] {
           opacity: 1;

@@ -1,5 +1,5 @@
 /* pops up from bottom with animation */
-@define-mixin action-sheet $anchor-side, $is-open {
+@define-mixin action-sheet $from-side, $is-open {
   display: block;
   position: fixed;
   z-index: 1;
@@ -7,10 +7,10 @@
   background-color: #f7f7f7;
   overscroll-behavior-y: contain;
   transition-property: transform;
-  transition-timing-function: var(--n-ease-out);
-  transition-duration: var(--n-timing-standard);
-  &:not([$anchor-side]),
-  &[$anchor-side="bottom"] {
+  transition-timing-function: var(--u-ease-out);
+  transition-duration: var(--u-timing-standard);
+  &:not([$from-side]),
+  &[$from-side="bottom"] {
     border-radius: 10px 10px 0px 0px;
     transform: translateY(var(--action-sheet-closed));
     left: 0;
@@ -26,7 +26,7 @@
       transform: translateY(var(--action-sheet-open-peek));
     }
   }
-  &[$anchor-side="top"] {
+  &[$from-side="top"] {
     border-radius: 0px 0px 10px 10px;
     transform: translateY(calc(var(--action-sheet-closed) * -1));
     left: 0;
@@ -42,7 +42,7 @@
       transform: translateY(calc(var(--action-sheet-open-peek) * -1));
     }
   }
-  &[$anchor-side="left"] {
+  &[$from-side="left"] {
     border-radius: 0px 10px 10px 0px;
     transform: translateX(calc(var(--action-sheet-closed) * -1));
     top: 0;
@@ -58,7 +58,7 @@
       transform: translateX(calc(var(--action-sheet-open-peek) * -1));
     }
   }
-  &[$anchor-side="right"] {
+  &[$from-side="right"] {
     border-radius: 10px 0px 0px 10px;
     transform: translateX(var(--action-sheet-closed));
     top: 0;
@@ -82,7 +82,7 @@
     --action-sheet-open-full: 0%;
     --action-sheet-open-half: 50%;
     --action-sheet-open-peek: 80%;
-    @mixin action-sheet anchor-side, is-open;
+    @mixin action-sheet from-side, is-open;
     z-index: 2;
     /* important - ensures height calculation is accurate */
     box-sizing: border-box;
@@ -97,6 +97,6 @@
     */
   }
   .action-sheet {
-    @mixin action-sheet anchor-side, is-open;
+    @mixin action-sheet from-side, is-open;
   }
 }

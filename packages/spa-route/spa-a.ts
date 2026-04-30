@@ -6,12 +6,12 @@ import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
 
 /**
- * SPA (Single Page Application) link is a clickable/listenable element and navigates the app
+ * SPA link is a clickable/listenable element and navigates the app
  * without a full page reload. Set `route-href` to the
  * destination URL; the element automatically reflects whether that URL
  * is currently or previously active so you can style it via CSS.
  *
- * @summary SPA (Single Page Application) link that navigates without a page reload.
+ * @summary SPA link that navigates without a page reload.
  *
  * @example
  * <spa-a route-href="/pricing">

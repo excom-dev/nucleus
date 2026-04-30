@@ -4,73 +4,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nucleus UIKit Demos</title>
-  <link rel="stylesheet" href="../../index.css">
+  <title>excom-dev · docs</title>
+  <link rel="stylesheet" href="@excom-dev/uikit-themes/index.css">
   <script type="module">
-    import "../../index.css";
     import "../../index";
+    import "./live-demo";
+
+    // Build the package index and a spa-route per package. Pages are composed
+    // of small custom elements (<md-content>, <live-demo>) that
+    // each self-render from the package name — so authoring a new package's
+    // docs only means writing its README.md + demo .html snippets.
+
   </script>
+  <link rel="stylesheet" href="./index.css">
 </head>
 
 <body>
-  <style>
-    html {
-      background: black;
-      color: white;
-      font-size: 20px;
-    }
-
-    .page-links spa-a,
-    .page-links-demos spa-a {
-      display: block;
-      &[is-active] {
-        cursor: default;
-        pointer-events: none;
-        color: #aaa;
-        text-decoration: none;
-      }
-    }
-
-    spa-route>* {
-      padding: 50px;
-      background: #111;
-      margin-top: 20px;
-      border: 1px solid #444;
-    }
-  </style>
   <quark-sheet default-module="/import-files">
-    .page-links-demos {
-      content: iterate(getFileNames());
-      spa-a {
-        route-href: "/" + item;
-        content: item;
-      }
+    #package-links {
+    content: iterate(getPackageNames());
+    spa-a {
+    route-href: "/" + item;
+    content: item;
     }
-    #dynamic-demos {
-      content: iterate(getFileEntries());
-      spa-route {
-        route-href: "/" + item[0];
-        > template {
-          content: dangerousHtml(item[1]);
-        }
-      }
+    }
+    spa-manager {
+    content: iterate(getPackageNames());
+    spa-route {
+    route-href: "/" + item;
+    }
     }
   </quark-sheet>
-  Demos:
-  <div class="page-links-demos">
-    <template>
-      <spa-a></spa-a>
-    </template>
-  </div>
-  <spa-manager>
-    <div id="dynamic-demos">
+  <div class="row">
+    <content-drawer is-open from-side="left" class="relative">
+      <h2>Packages</h2>
+      <div id="package-links">
+        <template>
+          <spa-a></spa-a>
+        </template>
+      </div>
+    </content-drawer>
+    <spa-manager class="grow">
       <template>
-        <spa-route>
-          <template></template>
-        </spa-route>
+        <spa-route template-ref="/views/package.html"></spa-route>
       </template>
-    </div>
-  </spa-manager>
+    </spa-manager>
+  </div>
 </body>
 
 </html>

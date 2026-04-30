@@ -4,14 +4,14 @@
   cursor: pointer;
   user-select: none;
   border-radius: 20px;
-  color: var(--n-button-text-color-inactive);
-  background-color: var(--n-button-background-color-inactive);
-  transition: all var(--n-timing-fast) var(--n-ease-out);
+  color: var(--u-tag-label-color-inactive, var(--u-cta-0));
+  background-color: var(--u-tag-label-background-inactive, var(--u-disabled-0));
+  transition: all var(--u-timing-fast) var(--u-ease-out);
 }
 
 @define-mixin tag-label-active {
-  color: var(--n-button-text-color);
-  background-color: var(--n-button-background-color);
+  color: var(--u-tag-label-color);
+  background-color: var(--u-tag-label-background-active, var(--u-cta-1));
 }
 
 @define-mixin tag-select {
@@ -58,7 +58,7 @@
     width: var(--radio-size);
     height: 100%;
     border-radius: 100%;
-    transition: all var(--n-timing-standard) var(--n-ease-out);
+    transition: all var(--u-timing-standard) var(--u-ease-out);
     i {
       font-size: var(--radio-icon-size);
       line-height: var(--radio-size);
@@ -112,19 +112,6 @@
     left: 0%;
     top: 0px;
     border: 2px solid rgb(0, 122, 255);
-    transition: all var(--n-timing-standard) var(--n-ease-out);
-  }
-}
-
-@layer {
-  input.tag[type="checkbox"] {
-    @mixin tag-select;
-  }
-  li.tag {
-    @mixin tag-label;
-    @mixin tag-label-active;
-  }
-  .n-multi-toggle {
-    @mixin n-multi-toggle;
+    transition: all var(--u-timing-standard) var(--u-ease-out);
   }
 }

@@ -1,0 +1,259 @@
+<quark-sheet default-module="/import-files">
+    .doc-page {
+      $apiData: convertJsonMdToHtml(getElementApis(getPackageFromUrl()));
+      .elements-apis {
+        content: iterate($apiData);
+        [bind-tag] {
+          content: "<" + item.tag + ">";
+        }
+        [bind-summary] {
+          content: dangerousHtml(item.summary);
+        }
+        [bind-options-length] {
+          content: " (" + item.options?.length + ")";
+        }
+        [bind-options] {
+          data-length: item.options?.length || 0;
+          tbody {
+            content: iterate(item.options);
+            [bind-name] {
+              content: item.name;
+            }
+            [bind-type] {
+              content: item.type;
+            }
+            [bind-description] {
+              content: dangerousHtml(item.description);
+            }
+          }
+        }
+        [bind-state-length] {
+          content: " (" + item.state?.length + ")";
+        }
+        [bind-state] {
+          data-length: item.state?.length || 0;
+          tbody {
+            content: iterate(item.state);
+            [bind-name] {
+              content: item.name;
+            }
+            [bind-type] {
+              content: item.type;
+            }
+            [bind-description] {
+              content: dangerousHtml(item.description);
+            }
+          }
+        }
+        [bind-children-length] {
+          content: " (" + item.expectedChildren?.length + ")";
+        }
+        [bind-children] {
+          data-length: item.expectedChildren?.length || 0;
+          tbody {
+            content: iterate(item.expectedChildren);
+            [bind-selector] {
+              content: item.selector;
+            }
+            [bind-relationship] {
+              content: item.relationship;
+            }
+            [bind-required] {
+              content: item.required;
+            }
+            [bind-description] {
+              content: dangerousHtml(item.description);
+            }
+          }
+        }
+        [bind-listens-length] {
+          content: " (" + item.listens?.length + ")";
+        }
+        [bind-listens] {
+          data-length: item.listens?.length || 0;
+          tbody {
+            content: iterate(item.listens);
+            [bind-name] {
+              content: item.name;
+            }
+            [bind-description] {
+              content: dangerousHtml(item.description);
+            }
+          }
+        }
+        [bind-events-length] {
+          content: " (" + item.events?.length + ")";
+        }
+        [bind-events] {
+          data-length: item.events?.length || 0;
+          tbody {
+            content: iterate(item.events);
+            [bind-name] {
+              content: item.name;
+            }
+            [bind-description] {
+              content: dangerousHtml(item.description);
+            }
+            [bind-defaultaction] {
+              content: dangerousHtml(item.description);
+            }
+          }
+        }
+      }
+    }
+    .md-content {
+      $mdData: renderMarkdown(getMarkdown(getPackageFromUrl()));
+      content: dangerousHtml($mdData);
+    }
+</quark-sheet>
+<style>
+    .doc-page [data-length="0"] {
+        display: none;
+    }
+</style>
+<div class="doc-page">
+    <div class="md-content"></div>
+    <content-drawer from-side="bottom" is-open>
+        <content-tabs class="file-tabs">
+            <content-tab-header is-open>APIs</content-tab-header>
+            <content-tab-header>Code</content-tab-header>
+            <content-tab-body>
+                <content-tabs>
+                    <div class="elements-apis-categories">
+                        <template><content-tab-header></content-tab-header></template>    
+                    </div>
+                    <div class="elements-apis">
+                        <template>
+                            <section class="col">
+                                <h2><code bind-tag></code></h2>
+                                <p bind-summary></p>
+                                <div>
+                                    <details bind-events class="animated accordion">
+                                        <summary>Dispatches <span bind-events-length></span></summary>
+                                        <div class="col gap-sm">
+                                            <p>Events that <code bind-tag></code> fires. "Default Actions" is subsequent logic executed by the element if <code>e.preventDefault()</code> is not called on the event.</p>
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Description</th>
+                                                        <th>Default Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <template>
+                                                        <tr>
+                                                            <td><span bind-name></span></td>
+                                                            <td><span bind-description></span></td>
+                                                            <td><span bind-defaultaction></span></td>
+                                                        </tr>
+                                                    </template>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </details>
+                                    <details bind-listens class="animated accordion">
+                                        <summary>Listens for <span bind-listens-length></span></summary>
+                                        <div class="col gap-sm">
+                                            <p>Events that <code bind-tag></code> listens for which will trigger subsequent actions.</p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template>
+                                                    <tr>
+                                                        <td><span bind-name></span></td>
+                                                        <td><span bind-description></span></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </details>
+                                    <details bind-children class="animated accordion">
+                                        <summary>Expected Children <span bind-children-length></span></summary>
+                                        <div class="col gap-sm">
+                                            <p>Child or descendant elements are recognized by <code bind-tag></code> and relevant to its functionality.</p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Selector</th>
+                                                    <th>Relationship</th>
+                                                    <th>Required</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template>
+                                                    <tr>
+                                                        <td><span bind-selector></span></td>
+                                                        <td><span bind-relationship></span></td>
+                                                        <td><span bind-required></span></td>
+                                                        <td><span bind-description></span></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </details>
+                                    <details bind-state class="animated accordion">
+                                        <summary>State<span bind-state-length></span></summary>
+                                        <div class="col gap-sm">
+                                            <p>Read-only attributes/properties that can be hooked into for the sake of styling (CSS) and state orchestration (Quark).</p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Type</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template>
+                                                    <tr>
+                                                        <td><span bind-name></span></td>
+                                                        <td><span bind-type></span></td>
+                                                        <td><span bind-description></span></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </details>
+                                    <details bind-options class="animated accordion" open>
+                                        <summary>Options <span bind-options-length></span></summary>
+                                        <div class="col gap-sm">
+                                            <p>Attributes/properties used for configuring <code bind-tag></code>.</p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Type</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <template>
+                                                    <tr>
+                                                        <td><span bind-name></span></td>
+                                                        <td><span bind-type></span></td>
+                                                        <td><span bind-description></span></td>
+                                                    </tr>
+                                                </template>
+                                            </tbody>
+                                        </table>
+                                        </div>
+                                    </details>
+                                </div>
+                            </section>
+                        </template>
+                    </div>
+                </content-tabs>
+            </content-tab-body>
+        </content-tabs>
+    </content-drawer>
+</div>

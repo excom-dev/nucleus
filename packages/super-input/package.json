@@ -20,6 +20,7 @@
   },
   "dependencies": {
     "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/uikit-themes": "workspace:^",
     "input-format": "^0.3.10"
   },
   "peerDependencies": {},

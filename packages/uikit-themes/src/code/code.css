@@ -1,0 +1,6 @@
+@layer {
+  code.token,
+  .code-token {
+    @mixin code-token;
+  }
+}

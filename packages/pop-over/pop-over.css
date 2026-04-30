@@ -12,8 +12,8 @@
     background: lightgray;
 
     transition:
-      opacity var(--n-timing-standard) var(--n-ease-out),
-      transform var(--n-timing-standard) var(--n-ease-out);
+      opacity var(--u-timing-standard) var(--u-ease-out),
+      transform var(--u-timing-standard) var(--u-ease-out);
     transition-delay: 150ms;
 
     &:not([is-open]) {
@@ -23,25 +23,25 @@
 
     /* NOTE THIS CSS NEEDS WORK - Not modular at all - works in playground though as POC */
 
-    &[anchor-side="top"] {
+    &[from-side="top"] {
       bottom: 100%;
       left: 50%;
       transform: translateX(-50%);
     }
 
-    &[anchor-side="bottom"] {
+    &[from-side="bottom"] {
       top: 100%;
       left: 50%;
       transform: translateX(-50%);
     }
 
-    &[anchor-side="right"] {
+    &[from-side="right"] {
       top: 50%;
       left: 100%;
       transform: translateY(-50%);
     }
 
-    &[anchor-side="left"] {
+    &[from-side="left"] {
       top: 50%;
       right: 100%;
       transform: translateY(-50%);

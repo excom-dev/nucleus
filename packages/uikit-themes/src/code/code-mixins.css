@@ -1,0 +1,11 @@
+@define-mixin code-token {
+  @mixin nested-card;
+  border-width: 1px;
+  border-style: solid;
+  font-family: var(--monospace-font-family);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.8em;
+  line-height: 0.8em;
+  white-space: pre;
+}

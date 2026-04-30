@@ -25,7 +25,7 @@ const formatValue = (
  * a reflected value attribute. Does not replace the input — enhances it. Pair it with
  * `<super-form>` for form-level submission handling.
  *
- * @summary Enhances a native `<input>` with text-template formatting and auto-labeling.
+ * @summary Enhances a native `<input>` with text formatting, upgraded state, custom error messages, and auto-labeling.
  *
  * @descendant input - Required native `<input>` to enhance.
  * @descendant ?label - Optional native `<label>`. When `auto-label` is set,
@@ -55,7 +55,7 @@ export const SuperInput = Nucleus({
     reflectValue: Boolean,
     /**
      * @option
-     * Template defining visible formatting. Use `x` for any digit and any
+     * Pattern defining visible formatting. Use `x` for any digit and any
      * other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`,
      * `xxx-xx-xxxx`. When set, the input value is live-formatted on every
      * keystroke.
@@ -70,15 +70,12 @@ export const SuperInput = Nucleus({
     invalidMessage: String,
     /**
      * @option
-     * When set, generates an `id` on the `<input>` and points the sibling
-     * `<label>` at it via `htmlFor`, so clicking the label focuses the input
-     * without requiring the author to manage ids.
+     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
      */
     autoLabel: Boolean,
     /**
      * @state
-     * Reflected current value when `reflect-value` is set. The element
-     * manages this — do not set it from author code.
+     * Actively reflects the input's value when `reflect-value` is set.
      */
     currentValue: String,
     _inputElement: HTMLInputElement,

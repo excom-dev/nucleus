@@ -60,6 +60,11 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/uikit-themes",
+      "projectFolder": "packages/uikit-themes",
+      "shouldPublish": true
+    },
+    {
       "packageName": "@excom-dev/uikit-shims",
       "projectFolder": "packages/uikit-shims",
       "shouldPublish": true

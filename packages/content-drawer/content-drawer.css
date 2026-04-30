@@ -4,32 +4,24 @@
     overflow: hidden;
   }
 
-  content-drawer:not(.unstyled) {
+  content-drawer:not(.unstyled):not(.relative) {
     display: block;
     position: absolute;
     z-index: 3;
-
-    /* right */
-    &:not([anchor-side]),
-    &[anchor-side="right"] {
-      top: 0;
-      right: 0;
-      height: 100%;
-      transition: transform var(--n-timing-standard) var(--n-ease-out);
-      &[is-open] {
-        transform: translateX(0);
-      }
-      &:not([is-open]) {
-        transform: translateX(100%);
-      }
+    &.sticky {
+      position: sticky;
+    }
+    &.fixed {
+      position: fixed;
     }
 
     /* left */
-    &[anchor-side="left"] {
+    &:not([from-side]),
+    &[from-side="left"] {
       top: 0;
       left: 0;
       height: 100%;
-      transition: transform var(--n-timing-standard) var(--n-ease-out);
+      transition: transform var(--u-timing-standard) var(--u-ease-out);
       &[is-open] {
         transform: translateX(0);
       }
@@ -38,12 +30,26 @@
       }
     }
 
+    /* right */
+    &[from-side="right"] {
+      top: 0;
+      right: 0;
+      height: 100%;
+      transition: transform var(--u-timing-standard) var(--u-ease-out);
+      &[is-open] {
+        transform: translateX(0);
+      }
+      &:not([is-open]) {
+        transform: translateX(100%);
+      }
+    }
+
     /* top */
-    &[anchor-side="top"] {
+    &[from-side="top"] {
       top: 0;
       left: 0;
       width: 100%;
-      transition: transform var(--n-timing-standard) var(--n-ease-out);
+      transition: transform var(--u-timing-standard) var(--u-ease-out);
       &[is-open] {
         top: 0;
       }
@@ -56,11 +62,11 @@
     }
 
     /* bottom */
-    &[anchor-side="bottom"] {
+    &[from-side="bottom"] {
       bottom: 0;
       left: 0;
       width: 100%;
-      transition: transform var(--n-timing-standard) var(--n-ease-out);
+      transition: transform var(--u-timing-standard) var(--u-ease-out);
       &[is-open] {
         transform: translateY(0);
       }
@@ -80,8 +86,8 @@
       background-color: #000;
       opacity: 0;
       transition:
-        opacity var(--n-timing-standard) var(--n-ease-out),
-        display var(--n-timing-standard) allow-discrete;
+        opacity var(--u-timing-standard) var(--u-ease-out),
+        display var(--u-timing-standard) allow-discrete;
     }
 
     &[is-open] ~ content-drawer-overlay {
@@ -89,6 +95,23 @@
       display: block;
       @starting-style {
         opacity: 0;
+      }
+    }
+  }
+  content-drawer:not(.unstyled).relative {
+    display: block;
+    position: relative;
+    overflow: hidden;
+
+    /* left */
+    &:not([from-side]),
+    &[from-side="left"] {
+      height: 100%;
+      max-width: 0;
+      width: 100%;
+      transition: max-width var(--u-timing-standard) var(--u-ease-out);
+      &[is-open] {
+        max-width: var(--content-drawer-max-width, 200px);
       }
     }
   }

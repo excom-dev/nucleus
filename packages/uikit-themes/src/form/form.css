@@ -1,0 +1,12 @@
+@layer {
+  input.tag[type="checkbox"] {
+    @mixin tag-select;
+  }
+  li.tag {
+    @mixin tag-label;
+    @mixin tag-label-active;
+  }
+  .n-multi-toggle {
+    @mixin n-multi-toggle;
+  }
+}

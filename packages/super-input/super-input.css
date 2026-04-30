@@ -1,3 +1,5 @@
+@import "@excom-dev/uikit-themes/src/mixins.css";
+
 @layer {
   super-input:not(.unstyled) {
     &:has(input[type="range"]) {
@@ -84,37 +86,60 @@
     &.raised {
       display: block;
       position: relative;
+      margin-top: 6px;
       input {
+        @mixin nested-card;
         font-size: 16px;
-        padding: 10px;
+        padding: 12px 10px 8px 10px;
         outline: none;
         border-radius: 4px;
-        border: 1px solid #ccc;
-        transition: border-color 0.1s ease-out;
+        color: var(--u-color-0);
+        border: 1px solid var(--u-stroke-0);
+        transition: border-color var(--u-timing-fast) var(--u-ease-out);
         &:focus {
-          border-color: #007bff !important;
+          border-color: var(--u-cta-0) !important;
         }
         &::placeholder {
-          transition: color 0.1s ease-out;
+          transition: color var(--u-timing-fast) var(--u-ease-out);
         }
       }
       label {
         position: absolute;
         font-size: 14px;
+        line-height: 16px;
         top: -10px;
         left: 10px;
-        background: white;
-        color: #444;
+        background: transparent;
+        color: var(--u-color-0);
         padding: 2px;
         pointer-events: none;
+        z-index: 1;
         transition:
-          top 0.1s ease-out,
-          font-size 0.1s ease-out;
+          top var(--u-timing-fast) var(--u-ease-out),
+          font-size var(--u-timing-fast) var(--u-ease-out);
+        &::after {
+          /* a line to hide input border behind label */
+          content: "";
+          position: absolute;
+          top: 10px;
+          left: 0;
+          width: 100%;
+          height: 1px;
+          z-index: -1;
+          background-color: var(--u-background-1);
+        }
       }
-      &[reflect-value]:not([current-value]):not(:has(input:focus)) {
+
+      /* if [reflect-value] is set, use top selector, which allows you to have no placeholder, but still conditionally raised label */
+      &[reflect-value]:not([current-value]):not(:has(input:focus)),
+      /* if not set, fallback to vanilla placeholder selector */
+      &:not([reflect-value]):has(input:placeholder-shown):not(:has(input:focus)) {
         label {
           font-size: 16px;
           top: 10px;
+          &::after {
+            content: none;
+          }
         }
         input::placeholder {
           color: transparent;

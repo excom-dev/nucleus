@@ -6,7 +6,7 @@ export const ActionSheet = Nucleus({
     // options
     disappearAfter: Number,
     singletonName: String,
-    anchorSide: String,
+    fromSide: String,
     // hybrid
     isOpen: {
       type: Number,

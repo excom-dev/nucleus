@@ -1,0 +1,9 @@
+@layer {
+  /* no alternate class for this, as it relies heavily on <details> functionality/elements */
+  details.accordion {
+    @mixin details-accordion;
+  }
+  details.animated {
+    @mixin details-animated;
+  }
+}

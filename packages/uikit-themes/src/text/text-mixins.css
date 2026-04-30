@@ -1,0 +1,24 @@
+@define-mixin text-red {
+  color: var(--u-red-0);
+}
+@define-mixin text-green {
+  color: var(--u-green-0);
+}
+@define-mixin text-blue {
+  color: var(--u-blue-0);
+}
+@define-mixin text-yellow {
+  color: var(--u-yellow-0);
+}
+@define-mixin text-orange {
+  color: var(--u-orange-0);
+}
+@define-mixin text-purple {
+  color: var(--u-purple-0);
+}
+@define-mixin text-pink {
+  color: var(--u-pink-0);
+}
+@define-mixin text-brown {
+  color: var(--u-brown-0);
+}

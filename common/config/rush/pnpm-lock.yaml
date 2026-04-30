@@ -67,6 +67,9 @@ importers:
       '@excom-dev/nucleus':
         specifier: workspace:^
         version: link:../nucleus
+      '@excom-dev/uikit-themes':
+        specifier: workspace:^
+        version: link:../uikit-themes
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^
@@ -424,6 +427,9 @@ importers:
       '@excom-dev/uikit-shims':
         specifier: workspace:^
         version: link:../uikit-shims
+      '@excom-dev/uikit-themes':
+        specifier: workspace:^
+        version: link:../uikit-themes
       '@excom-dev/uikit-utils':
         specifier: workspace:^
         version: link:../uikit-utils
@@ -668,6 +674,9 @@ importers:
       '@excom-dev/nucleus':
         specifier: workspace:^
         version: link:../nucleus
+      '@excom-dev/uikit-themes':
+        specifier: workspace:^
+        version: link:../uikit-themes
       input-format:
         specifier: ^0.3.10
         version: 0.3.14
@@ -715,6 +724,12 @@ importers:
         version: link:../heft-rig
 
   ../../packages/uikit-shims:
+    devDependencies:
+      '@excom-dev/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+
+  ../../packages/uikit-themes:
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^

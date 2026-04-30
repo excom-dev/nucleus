@@ -1,14 +1,13 @@
 # super-input
 
-`<super-input>` is a thin wrapper around a native `<input>` that adds three
-things web platform inputs don't do well on their own:
+`<super-input>` is a thin wrapper around a native `<input>` that adds a few features, including:
 
-- **Live text-template formatting** (phone numbers, dates, SSNs, etc.) without
-  replacing the input element.
+- **Live text-template formatting** - without
+  replacing the input element (e.g. phone numbers, dates, SSNs)
 - **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without
-  forcing you to hand-manage `id`/`for`.
-- **Custom validity messages** surfaced through native `setCustomValidity()`,
-  so the browser's built-in validation UI shows your copy.
+  forcing you to hand-manage `id`/`for`
+- **Custom validity messages** - surfaced through native `setCustomValidity()`,
+  so the browser's built-in validation UI shows your copy
 
 It does **not** replace the native input. It enhances it. Everything you know
 about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,

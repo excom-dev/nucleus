@@ -19,7 +19,8 @@
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
-    "@excom-dev/nucleus": "workspace:^"
+    "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/uikit-themes": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
