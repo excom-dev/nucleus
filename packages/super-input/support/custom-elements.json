@@ -10,7 +10,7 @@
           "name": "SuperInput",
           "customElement": true,
           "tagName": "super-input",
-          "summary": "Enhances a native `<input>` with text-template formatting and auto-labeling.",
+          "summary": "Enhances a native `<input>` with text formatting, upgraded state, custom error messages, and auto-labeling.",
           "description": "Wrapper around a native `<input>` that adds live text formatting, auto-labeling, and a reflected value attribute. Does not replace the input — enhances it. Pair it with `<super-form>` for form-level submission handling.",
           "attributes": [
             {
@@ -26,7 +26,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Template defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke.",
+              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke.",
               "fieldName": "textFormat"
             },
             {
@@ -42,7 +42,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, generates an `id` on the `<input>` and points the sibling `<label>` at it via `htmlFor`, so clicking the label focuses the input without requiring the author to manage ids.",
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
               "fieldName": "autoLabel"
             },
             {
@@ -50,7 +50,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Reflected current value when `reflect-value` is set. The element manages this — do not set it from author code.",
+              "description": "Actively reflects the input's value when `reflect-value` is set.",
               "fieldName": "currentValue"
             }
           ],
@@ -73,7 +73,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Template defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke."
+              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke."
             },
             {
               "kind": "field",
@@ -93,7 +93,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, generates an `id` on the `<input>` and points the sibling `<label>` at it via `htmlFor`, so clicking the label focuses the input without requiring the author to manage ids."
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`."
             },
             {
               "kind": "field",
@@ -103,7 +103,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "Reflected current value when `reflect-value` is set. The element manages this — do not set it from author code."
+              "description": "Actively reflects the input's value when `reflect-value` is set."
             }
           ],
           "_nucleus": {
