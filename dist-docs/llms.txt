@@ -17,11 +17,11 @@
 - [data-th](./data-th.md)
 - [detect-browser](./detect-browser.md)
 - [detect-features](./detect-features.md)
-- [dialog-anchor](./dialog-anchor.md) — Toggles a `<dialog>` open or closed on click.
-- [event-handler](./event-handler.md) — Listens for events and either dispatches new events or mutates a configured target.
+- [dialog-anchor](./dialog-anchor.md)
+- [event-handler](./event-handler.md)
 - [fetchable-element](./fetchable-element.md)
 - [include-content](./include-content.md)
-- [listenable-element](./listenable-element.md) — Composition base that listens for DOM events and lifecycle callbacks.
+- [listenable-element](./listenable-element.md)
 - [mapbox-view](./mapbox-view.md)
 - [mapbox-view-marker](./mapbox-view-marker.md)
 - [network-status](./network-status.md)
@@ -33,13 +33,13 @@
 - [provider-orientation](./provider-orientation.md)
 - [quark-sheet](./quark-sheet.md)
 - [renderable-element](./renderable-element.md)
-- [routable-element](./routable-element.md) — Composition base that notifies a composed element when the current URL matches a pattern.
-- [scroll-into-view](./scroll-into-view.md) — Scrolls an element into view on load or in response to an event.
+- [routable-element](./routable-element.md)
+- [scroll-into-view](./scroll-into-view.md)
 - [service-worker](./service-worker.md)
-- [spa-a](./spa-a.md) — SPA (Single Page Application) link that navigates without a page reload.
+- [spa-a](./spa-a.md)
 - [spa-manager](./spa-manager.md)
 - [spa-route](./spa-route.md)
 - [super-form](./super-form.md)
 - [super-img](./super-img.md)
-- [super-input](./super-input.md) — Enhances a native `<input>` with text-template formatting and auto-labeling.
+- [super-input](./super-input.md)
 - [web-authn](./web-authn.md)

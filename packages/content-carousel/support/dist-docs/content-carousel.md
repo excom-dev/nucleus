@@ -2,6 +2,32 @@
 
 **Tag:** `<content-carousel>`
 
+## Installation
+
+`@excom-dev/content-carousel` v1.0.5
+
+```bash
+pnpm add @excom-dev/content-carousel
+```
+
+```bash
+npm install @excom-dev/content-carousel
+```
+
+```bash
+yarn add @excom-dev/content-carousel
+```
+
+### Import
+
+```ts
+import "@excom-dev/content-carousel";
+```
+
+```css
+@import "@excom-dev/content-carousel/content-carousel.css";
+```
+
 ## Guide
 
 ```html

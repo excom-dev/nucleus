@@ -2,6 +2,28 @@
 
 **Tag:** `<detect-browser>`
 
+## Installation
+
+`@excom-dev/detect-browser` v1.0.3
+
+```bash
+pnpm add @excom-dev/detect-browser
+```
+
+```bash
+npm install @excom-dev/detect-browser
+```
+
+```bash
+yarn add @excom-dev/detect-browser
+```
+
+### Import
+
+```ts
+import "@excom-dev/detect-browser";
+```
+
 ## Guide
 
 Example usage with CSS

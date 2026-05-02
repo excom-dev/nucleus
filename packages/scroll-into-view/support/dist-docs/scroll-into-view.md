@@ -1,8 +1,32 @@
 # `<scroll-into-view>`
 
-> Scrolls an element into view on load or in response to an event.
-
 **Tag:** `<scroll-into-view>`
+
+## Installation
+
+`@excom-dev/scroll-into-view` v1.0.4
+
+```bash
+pnpm add @excom-dev/scroll-into-view
+```
+
+```bash
+npm install @excom-dev/scroll-into-view
+```
+
+```bash
+yarn add @excom-dev/scroll-into-view
+```
+
+### Import
+
+```ts
+import "@excom-dev/scroll-into-view";
+```
+
+```css
+@import "@excom-dev/scroll-into-view/scroll-into-view.css";
+```
 
 ## API
 

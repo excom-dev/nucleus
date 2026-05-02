@@ -1,5 +1,5 @@
-@import "../../index.css";
-@import "../../src/mixins.css";
+@import "@excom-dev/nucleus-uikit/index.css";
+@import "@excom-dev/nucleus-uikit/src/mixins.css";
 
 html,
 body,

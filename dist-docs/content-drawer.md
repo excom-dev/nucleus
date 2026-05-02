@@ -2,6 +2,32 @@
 
 **Tag:** `<content-drawer>`
 
+## Installation
+
+`@excom-dev/content-drawer` v1.0.3
+
+```bash
+pnpm add @excom-dev/content-drawer
+```
+
+```bash
+npm install @excom-dev/content-drawer
+```
+
+```bash
+yarn add @excom-dev/content-drawer
+```
+
+### Import
+
+```ts
+import "@excom-dev/content-drawer";
+```
+
+```css
+@import "@excom-dev/content-drawer/content-drawer.css";
+```
+
 ## Guide
 
 ```html

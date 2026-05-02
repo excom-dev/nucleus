@@ -1,8 +1,28 @@
 # `<dialog-anchor>`
 
-> Toggles a `<dialog>` open or closed on click.
-
 **Tag:** `<dialog-anchor>`
+
+## Installation
+
+`@excom-dev/dialog-anchor` v1.0.5
+
+```bash
+pnpm add @excom-dev/dialog-anchor
+```
+
+```bash
+npm install @excom-dev/dialog-anchor
+```
+
+```bash
+yarn add @excom-dev/dialog-anchor
+```
+
+### Import
+
+```ts
+import "@excom-dev/dialog-anchor";
+```
 
 ## API
 

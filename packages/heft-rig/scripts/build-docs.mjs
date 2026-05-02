@@ -66,6 +66,7 @@ export async function buildDocs(packageRoot = process.cwd()) {
     path.resolve(packageRoot, "support/docs/README.md"),
   );
   const demos = await readDemos(path.resolve(packageRoot, "support/demos"));
+  const installation = buildInstallation(pkg, packageRoot);
 
   const named = flats.map((decl) => ({
     decl,
@@ -86,9 +87,45 @@ export async function buildDocs(packageRoot = process.cwd()) {
       decl,
       readme: isPrimary ? readme : undefined,
       demos: isPrimary ? demos : [],
+      installation: isPrimary ? installation : undefined,
     });
     await writeFile(path.resolve(outDir, `${fileName}.md`), md, "utf8");
   }
+}
+
+/**
+ * Mirror of `getInstallation()` in the docs-site's `import-files.ts` so the
+ * live portal and the on-disk Markdown agree about what to print. Pure
+ * function over package.json + the package root (for the CSS-presence
+ * check).
+ */
+function buildInstallation(pkg, packageRoot) {
+  const name = pkg.name;
+  const shortName = name.replace(/^@[^/]+\//, "");
+  const cssCandidate = `${shortName}.css`;
+  const hasCss = existsSync(path.resolve(packageRoot, cssCandidate));
+  const isElement = pkg.excom?.packageType === "nucleus-element";
+  return {
+    name,
+    shortName,
+    version: pkg.version,
+    description: pkg.description,
+    packageType: pkg.excom?.packageType,
+    install: {
+      npm: `npm install ${name}`,
+      pnpm: `pnpm add ${name}`,
+      yarn: `yarn add ${name}`,
+    },
+    imports: {
+      js: isElement
+        ? `import "${name}";`
+        : `import { /* … */ } from "${name}";`,
+      css: hasCss ? `@import "${name}/${cssCandidate}";` : undefined,
+    },
+    peerDependencies: Object.entries(pkg.peerDependencies ?? {}).map(
+      ([n, v]) => ({ name: n, version: v }),
+    ),
+  };
 }
 
 function elementFileName(decl) {
@@ -250,7 +287,7 @@ function mergeInherited(target, source, fromPackage) {
 
 // --- Markdown rendering -------------------------------------------------
 
-function renderElementMarkdown({ decl, readme, demos }) {
+function renderElementMarkdown({ decl, readme, demos, installation }) {
   const lines = [];
   const title = decl.tagName ? `\`<${decl.tagName}>\`` : decl.name;
   lines.push(`# ${title}`, "");
@@ -261,6 +298,9 @@ function renderElementMarkdown({ decl, readme, demos }) {
       `**Kind:** Nucleus mixin (composition base — not a registered element).`,
       "",
     );
+  }
+  if (installation) {
+    renderInstallationSection(lines, installation);
   }
   renderDeclSections(lines, decl, { headingLevel: 2 });
 
@@ -274,6 +314,28 @@ function renderElementMarkdown({ decl, readme, demos }) {
     }
   }
   return lines.join("\n");
+}
+
+function renderInstallationSection(lines, installation) {
+  lines.push("## Installation", "");
+  lines.push(`\`${installation.name}\` v${installation.version}`, "");
+  lines.push("```bash", installation.install.pnpm, "```", "");
+  lines.push("```bash", installation.install.npm, "```", "");
+  lines.push("```bash", installation.install.yarn, "```", "");
+  lines.push("### Import", "");
+  lines.push("```ts", installation.imports.js, "```", "");
+  if (installation.imports.css) {
+    lines.push("```css", installation.imports.css, "```", "");
+  }
+  if (installation.peerDependencies.length) {
+    renderTable(
+      lines,
+      "### Peer dependencies",
+      ["Package", "Version"],
+      installation.peerDependencies,
+      (p) => [`\`${p.name}\``, `\`${p.version}\``],
+    );
+  }
 }
 
 function renderDeclSections(lines, decl, { headingLevel }) {

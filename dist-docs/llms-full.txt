@@ -2,12 +2,60 @@
 
 **Kind:** Nucleus mixin (composition base — not a registered element).
 
+## Installation
+
+`@excom-dev/abortable-element` v1.0.3
+
+```bash
+pnpm add @excom-dev/abortable-element
+```
+
+```bash
+npm install @excom-dev/abortable-element
+```
+
+```bash
+yarn add @excom-dev/abortable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/abortable-element";
+```
+
 
 ---
 
 # `<action-sheet>`
 
 **Tag:** `<action-sheet>`
+
+## Installation
+
+`@excom-dev/action-sheet` v1.0.6
+
+```bash
+pnpm add @excom-dev/action-sheet
+```
+
+```bash
+npm install @excom-dev/action-sheet
+```
+
+```bash
+yarn add @excom-dev/action-sheet
+```
+
+### Import
+
+```ts
+import "@excom-dev/action-sheet";
+```
+
+```css
+@import "@excom-dev/action-sheet/action-sheet.css";
+```
 
 ## Guide
 
@@ -32,6 +80,32 @@
 # `<content-carousel>`
 
 **Tag:** `<content-carousel>`
+
+## Installation
+
+`@excom-dev/content-carousel` v1.0.5
+
+```bash
+pnpm add @excom-dev/content-carousel
+```
+
+```bash
+npm install @excom-dev/content-carousel
+```
+
+```bash
+yarn add @excom-dev/content-carousel
+```
+
+### Import
+
+```ts
+import "@excom-dev/content-carousel";
+```
+
+```css
+@import "@excom-dev/content-carousel/content-carousel.css";
+```
 
 ## Guide
 
@@ -101,6 +175,32 @@ Bugs:
 
 **Tag:** `<content-drawer>`
 
+## Installation
+
+`@excom-dev/content-drawer` v1.0.3
+
+```bash
+pnpm add @excom-dev/content-drawer
+```
+
+```bash
+npm install @excom-dev/content-drawer
+```
+
+```bash
+yarn add @excom-dev/content-drawer
+```
+
+### Import
+
+```ts
+import "@excom-dev/content-drawer";
+```
+
+```css
+@import "@excom-dev/content-drawer/content-drawer.css";
+```
+
 ## Guide
 
 ```html
@@ -158,6 +258,32 @@ TODO:
 
 **Tag:** `<content-tabs>`
 
+## Installation
+
+`@excom-dev/content-tabs` v1.0.3
+
+```bash
+pnpm add @excom-dev/content-tabs
+```
+
+```bash
+npm install @excom-dev/content-tabs
+```
+
+```bash
+yarn add @excom-dev/content-tabs
+```
+
+### Import
+
+```ts
+import "@excom-dev/content-tabs";
+```
+
+```css
+@import "@excom-dev/content-tabs/content-tabs.css";
+```
+
 ## Guide
 
 ```html
@@ -192,6 +318,32 @@ TODO:
 # `<data-table>`
 
 **Tag:** `<data-table>`
+
+## Installation
+
+`@excom-dev/data-table` v1.0.3
+
+```bash
+pnpm add @excom-dev/data-table
+```
+
+```bash
+npm install @excom-dev/data-table
+```
+
+```bash
+yarn add @excom-dev/data-table
+```
+
+### Import
+
+```ts
+import "@excom-dev/data-table";
+```
+
+```css
+@import "@excom-dev/data-table/data-table.css";
+```
 
 ## Guide
 
@@ -308,6 +460,28 @@ const sortTable = (e) => {
 
 **Tag:** `<detect-browser>`
 
+## Installation
+
+`@excom-dev/detect-browser` v1.0.3
+
+```bash
+pnpm add @excom-dev/detect-browser
+```
+
+```bash
+npm install @excom-dev/detect-browser
+```
+
+```bash
+yarn add @excom-dev/detect-browser
+```
+
+### Import
+
+```ts
+import "@excom-dev/detect-browser";
+```
+
 ## Guide
 
 Example usage with CSS
@@ -339,6 +513,28 @@ html:has(detect-browser[browser-name="safari"][operating-system="ios"]) {
 
 **Tag:** `<detect-features>`
 
+## Installation
+
+`@excom-dev/detect-features` v1.0.3
+
+```bash
+pnpm add @excom-dev/detect-features
+```
+
+```bash
+npm install @excom-dev/detect-features
+```
+
+```bash
+yarn add @excom-dev/detect-features
+```
+
+### Import
+
+```ts
+import "@excom-dev/detect-features";
+```
+
 ## Guide
 
 ```html
@@ -366,9 +562,29 @@ detect-features:not([full-support*="geolocation"]) + .message {
 
 # `<dialog-anchor>`
 
-> Toggles a `<dialog>` open or closed on click.
-
 **Tag:** `<dialog-anchor>`
+
+## Installation
+
+`@excom-dev/dialog-anchor` v1.0.5
+
+```bash
+pnpm add @excom-dev/dialog-anchor
+```
+
+```bash
+npm install @excom-dev/dialog-anchor
+```
+
+```bash
+yarn add @excom-dev/dialog-anchor
+```
+
+### Import
+
+```ts
+import "@excom-dev/dialog-anchor";
+```
 
 ## API
 
@@ -406,9 +622,29 @@ detect-features:not([full-support*="geolocation"]) + .message {
 
 # `<event-handler>`
 
-> Listens for events and either dispatches new events or mutates a configured target.
-
 **Tag:** `<event-handler>`
+
+## Installation
+
+`@excom-dev/event-handler` v1.0.7
+
+```bash
+pnpm add @excom-dev/event-handler
+```
+
+```bash
+npm install @excom-dev/event-handler
+```
+
+```bash
+yarn add @excom-dev/event-handler
+```
+
+### Import
+
+```ts
+import "@excom-dev/event-handler";
+```
 
 ## API
 
@@ -442,12 +678,60 @@ detect-features:not([full-support*="geolocation"]) + .message {
 
 **Kind:** Nucleus mixin (composition base — not a registered element).
 
+## Installation
+
+`@excom-dev/fetchable-element` v1.0.6
+
+```bash
+pnpm add @excom-dev/fetchable-element
+```
+
+```bash
+npm install @excom-dev/fetchable-element
+```
+
+```bash
+yarn add @excom-dev/fetchable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/fetchable-element";
+```
+
 
 ---
 
 # `<include-content>`
 
 **Tag:** `<include-content>`
+
+## Installation
+
+`@excom-dev/include-content` v1.0.3
+
+```bash
+pnpm add @excom-dev/include-content
+```
+
+```bash
+npm install @excom-dev/include-content
+```
+
+```bash
+yarn add @excom-dev/include-content
+```
+
+### Import
+
+```ts
+import "@excom-dev/include-content";
+```
+
+```css
+@import "@excom-dev/include-content/include-content.css";
+```
 
 ## Demo sources
 
@@ -531,9 +815,29 @@ detect-features:not([full-support*="geolocation"]) + .message {
 
 # ListenableElement
 
-> Composition base that listens for DOM events and lifecycle callbacks.
-
 **Kind:** Nucleus mixin (composition base — not a registered element).
+
+## Installation
+
+`@excom-dev/listenable-element` v1.0.4
+
+```bash
+pnpm add @excom-dev/listenable-element
+```
+
+```bash
+npm install @excom-dev/listenable-element
+```
+
+```bash
+yarn add @excom-dev/listenable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/listenable-element";
+```
 
 ## API
 
@@ -560,6 +864,32 @@ detect-features:not([full-support*="geolocation"]) + .message {
 
 **Tag:** `<mapbox-view>`
 
+## Installation
+
+`@excom-dev/mapbox-view` v1.0.8
+
+```bash
+pnpm add @excom-dev/mapbox-view
+```
+
+```bash
+npm install @excom-dev/mapbox-view
+```
+
+```bash
+yarn add @excom-dev/mapbox-view
+```
+
+### Import
+
+```ts
+import "@excom-dev/mapbox-view";
+```
+
+```css
+@import "@excom-dev/mapbox-view/mapbox-view.css";
+```
+
 
 ---
 
@@ -573,6 +903,28 @@ detect-features:not([full-support*="geolocation"]) + .message {
 # `<network-status>`
 
 **Tag:** `<network-status>`
+
+## Installation
+
+`@excom-dev/network-status` v1.0.5
+
+```bash
+pnpm add @excom-dev/network-status
+```
+
+```bash
+npm install @excom-dev/network-status
+```
+
+```bash
+yarn add @excom-dev/network-status
+```
+
+### Import
+
+```ts
+import "@excom-dev/network-status";
+```
 
 ## Guide
 
@@ -712,6 +1064,32 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<pop-over>`
 
+## Installation
+
+`@excom-dev/pop-over` v1.0.3
+
+```bash
+pnpm add @excom-dev/pop-over
+```
+
+```bash
+npm install @excom-dev/pop-over
+```
+
+```bash
+yarn add @excom-dev/pop-over
+```
+
+### Import
+
+```ts
+import "@excom-dev/pop-over";
+```
+
+```css
+@import "@excom-dev/pop-over/pop-over.css";
+```
+
 ## Guide
 
 ```html
@@ -733,12 +1111,60 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<present-element>`
 
+## Installation
+
+`@excom-dev/present-element` v1.0.3
+
+```bash
+pnpm add @excom-dev/present-element
+```
+
+```bash
+npm install @excom-dev/present-element
+```
+
+```bash
+yarn add @excom-dev/present-element
+```
+
+### Import
+
+```ts
+import "@excom-dev/present-element";
+```
+
+```css
+@import "@excom-dev/present-element/present-element.css";
+```
+
 
 ---
 
 # `<provider-fetch>`
 
 **Tag:** `<provider-fetch>`
+
+## Installation
+
+`@excom-dev/provider-fetch` v1.0.6
+
+```bash
+pnpm add @excom-dev/provider-fetch
+```
+
+```bash
+npm install @excom-dev/provider-fetch
+```
+
+```bash
+yarn add @excom-dev/provider-fetch
+```
+
+### Import
+
+```ts
+import "@excom-dev/provider-fetch";
+```
 
 
 ---
@@ -747,12 +1173,56 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<provider-geolocation>`
 
+## Installation
+
+`@excom-dev/provider-geolocation` v1.0.3
+
+```bash
+pnpm add @excom-dev/provider-geolocation
+```
+
+```bash
+npm install @excom-dev/provider-geolocation
+```
+
+```bash
+yarn add @excom-dev/provider-geolocation
+```
+
+### Import
+
+```ts
+import "@excom-dev/provider-geolocation";
+```
+
 
 ---
 
 # `<provider-localstorage>`
 
 **Tag:** `<provider-localstorage>`
+
+## Installation
+
+`@excom-dev/provider-localstorage` v1.0.3
+
+```bash
+pnpm add @excom-dev/provider-localstorage
+```
+
+```bash
+npm install @excom-dev/provider-localstorage
+```
+
+```bash
+yarn add @excom-dev/provider-localstorage
+```
+
+### Import
+
+```ts
+import "@excom-dev/provider-localstorage";
+```
 
 
 ---
@@ -761,12 +1231,60 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<provider-orientation>`
 
+## Installation
+
+`@excom-dev/provider-orientation` v1.0.5
+
+```bash
+pnpm add @excom-dev/provider-orientation
+```
+
+```bash
+npm install @excom-dev/provider-orientation
+```
+
+```bash
+yarn add @excom-dev/provider-orientation
+```
+
+### Import
+
+```ts
+import "@excom-dev/provider-orientation";
+```
+
 
 ---
 
 # `<quark-sheet>`
 
 **Tag:** `<quark-sheet>`
+
+## Installation
+
+`@excom-dev/quark-sheet` v1.0.3
+
+```bash
+pnpm add @excom-dev/quark-sheet
+```
+
+```bash
+npm install @excom-dev/quark-sheet
+```
+
+```bash
+yarn add @excom-dev/quark-sheet
+```
+
+### Import
+
+```ts
+import "@excom-dev/quark-sheet";
+```
+
+```css
+@import "@excom-dev/quark-sheet/quark-sheet.css";
+```
 
 
 ---
@@ -775,14 +1293,56 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Kind:** Nucleus mixin (composition base — not a registered element).
 
+## Installation
+
+`@excom-dev/renderable-element` v1.0.3
+
+```bash
+pnpm add @excom-dev/renderable-element
+```
+
+```bash
+npm install @excom-dev/renderable-element
+```
+
+```bash
+yarn add @excom-dev/renderable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/renderable-element";
+```
+
 
 ---
 
 # RoutableElement
 
-> Composition base that notifies a composed element when the current URL matches a pattern.
-
 **Kind:** Nucleus mixin (composition base — not a registered element).
+
+## Installation
+
+`@excom-dev/routable-element` v1.0.3
+
+```bash
+pnpm add @excom-dev/routable-element
+```
+
+```bash
+npm install @excom-dev/routable-element
+```
+
+```bash
+yarn add @excom-dev/routable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/routable-element";
+```
 
 ## API
 
@@ -799,9 +1359,33 @@ The element gracefully degrades on browsers without Connection API support.
 
 # `<scroll-into-view>`
 
-> Scrolls an element into view on load or in response to an event.
-
 **Tag:** `<scroll-into-view>`
+
+## Installation
+
+`@excom-dev/scroll-into-view` v1.0.4
+
+```bash
+pnpm add @excom-dev/scroll-into-view
+```
+
+```bash
+npm install @excom-dev/scroll-into-view
+```
+
+```bash
+yarn add @excom-dev/scroll-into-view
+```
+
+### Import
+
+```ts
+import "@excom-dev/scroll-into-view";
+```
+
+```css
+@import "@excom-dev/scroll-into-view/scroll-into-view.css";
+```
 
 ## API
 
@@ -830,12 +1414,32 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<service-worker>`
 
+## Installation
+
+`@excom-dev/service-worker` v1.0.3
+
+```bash
+pnpm add @excom-dev/service-worker
+```
+
+```bash
+npm install @excom-dev/service-worker
+```
+
+```bash
+yarn add @excom-dev/service-worker
+```
+
+### Import
+
+```ts
+import "@excom-dev/service-worker";
+```
+
 
 ---
 
 # `<spa-a>`
-
-> SPA (Single Page Application) link that navigates without a page reload.
 
 **Tag:** `<spa-a>`
 
@@ -893,6 +1497,32 @@ The element gracefully degrades on browsers without Connection API support.
 # `<spa-route>`
 
 **Tag:** `<spa-route>`
+
+## Installation
+
+`@excom-dev/spa-route` v1.0.4
+
+```bash
+pnpm add @excom-dev/spa-route
+```
+
+```bash
+npm install @excom-dev/spa-route
+```
+
+```bash
+yarn add @excom-dev/spa-route
+```
+
+### Import
+
+```ts
+import "@excom-dev/spa-route";
+```
+
+```css
+@import "@excom-dev/spa-route/spa-route.css";
+```
 
 ## API
 
@@ -1052,6 +1682,28 @@ The element gracefully degrades on browsers without Connection API support.
 
 **Tag:** `<super-form>`
 
+## Installation
+
+`@excom-dev/super-form` v1.0.6
+
+```bash
+pnpm add @excom-dev/super-form
+```
+
+```bash
+npm install @excom-dev/super-form
+```
+
+```bash
+yarn add @excom-dev/super-form
+```
+
+### Import
+
+```ts
+import "@excom-dev/super-form";
+```
+
 ## Guide
 
 ```html
@@ -1092,14 +1744,64 @@ super-form:not([is-error]) snack-bar.error {
 
 **Tag:** `<super-img>`
 
+## Installation
+
+`@excom-dev/super-img` v1.0.3
+
+```bash
+pnpm add @excom-dev/super-img
+```
+
+```bash
+npm install @excom-dev/super-img
+```
+
+```bash
+yarn add @excom-dev/super-img
+```
+
+### Import
+
+```ts
+import "@excom-dev/super-img";
+```
+
+```css
+@import "@excom-dev/super-img/super-img.css";
+```
+
 
 ---
 
 # `<super-input>`
 
-> Enhances a native `<input>` with text-template formatting and auto-labeling.
-
 **Tag:** `<super-input>`
+
+## Installation
+
+`@excom-dev/super-input` v1.0.3
+
+```bash
+pnpm add @excom-dev/super-input
+```
+
+```bash
+npm install @excom-dev/super-input
+```
+
+```bash
+yarn add @excom-dev/super-input
+```
+
+### Import
+
+```ts
+import "@excom-dev/super-input";
+```
+
+```css
+@import "@excom-dev/super-input/super-input.css";
+```
 
 ## API
 
@@ -1108,9 +1810,9 @@ super-form:not([is-error]) snack-bar.error {
 | Name | Type | Description |
 | --- | --- | --- |
 | `reflect-value` | `boolean` | When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free. |
-| `text-format` | `string` | Template defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke. |
+| `text-format` | `string` | Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke. |
 | `invalid-message` | `string` | If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message. |
-| `auto-label` | `boolean` | When set, generates an `id` on the `<input>` and points the sibling `<label>` at it via `htmlFor`, so clicking the label focuses the input without requiring the author to manage ids. |
+| `auto-label` | `boolean` | When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`. |
 
 ### Expected Children
 
@@ -1123,7 +1825,7 @@ super-form:not([is-error]) snack-bar.error {
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `current-value` | `string` | Reflected current value when `reflect-value` is set. The element manages this — do not set it from author code. |
+| `current-value` | `string` | Actively reflects the input's value when `reflect-value` is set. |
 
 ### Listens for
 
@@ -1136,15 +1838,14 @@ super-form:not([is-error]) snack-bar.error {
 
 # super-input
 
-`<super-input>` is a thin wrapper around a native `<input>` that adds three
-things web platform inputs don't do well on their own:
+`<super-input>` is a thin wrapper around a native `<input>` that adds a few features, including:
 
-- **Live text-template formatting** (phone numbers, dates, SSNs, etc.) without
-  replacing the input element.
+- **Live text-template formatting** — without
+  replacing the input element (e.g. phone numbers, dates, SSNs)
 - **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without
-  forcing you to hand-manage `id`/`for`.
-- **Custom validity messages** surfaced through native `setCustomValidity()`,
-  so the browser's built-in validation UI shows your copy.
+  forcing you to hand-manage `id`/`for`
+- **Custom validity messages** — surfaced through native `setCustomValidity()`,
+  so the browser's built-in validation UI shows your copy
 
 It does **not** replace the native input. It enhances it. Everything you know
 about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,
@@ -1343,6 +2044,28 @@ element.
 # `<web-authn>`
 
 **Tag:** `<web-authn>`
+
+## Installation
+
+`@excom-dev/web-authn` v1.0.6
+
+```bash
+pnpm add @excom-dev/web-authn
+```
+
+```bash
+npm install @excom-dev/web-authn
+```
+
+```bash
+yarn add @excom-dev/web-authn
+```
+
+### Import
+
+```ts
+import "@excom-dev/web-authn";
+```
 
 
 ---

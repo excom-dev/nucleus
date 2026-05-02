@@ -2,6 +2,28 @@
 
 **Tag:** `<detect-features>`
 
+## Installation
+
+`@excom-dev/detect-features` v1.0.3
+
+```bash
+pnpm add @excom-dev/detect-features
+```
+
+```bash
+npm install @excom-dev/detect-features
+```
+
+```bash
+yarn add @excom-dev/detect-features
+```
+
+### Import
+
+```ts
+import "@excom-dev/detect-features";
+```
+
 ## Guide
 
 ```html

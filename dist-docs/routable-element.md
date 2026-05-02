@@ -1,8 +1,28 @@
 # RoutableElement
 
-> Composition base that notifies a composed element when the current URL matches a pattern.
-
 **Kind:** Nucleus mixin (composition base — not a registered element).
+
+## Installation
+
+`@excom-dev/routable-element` v1.0.3
+
+```bash
+pnpm add @excom-dev/routable-element
+```
+
+```bash
+npm install @excom-dev/routable-element
+```
+
+```bash
+yarn add @excom-dev/routable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/routable-element";
+```
 
 ## API
 

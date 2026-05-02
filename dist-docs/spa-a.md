@@ -1,7 +1,5 @@
 # `<spa-a>`
 
-> SPA (Single Page Application) link that navigates without a page reload.
-
 **Tag:** `<spa-a>`
 
 ## API

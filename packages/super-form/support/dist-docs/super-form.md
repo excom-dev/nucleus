@@ -2,6 +2,28 @@
 
 **Tag:** `<super-form>`
 
+## Installation
+
+`@excom-dev/super-form` v1.0.6
+
+```bash
+pnpm add @excom-dev/super-form
+```
+
+```bash
+npm install @excom-dev/super-form
+```
+
+```bash
+yarn add @excom-dev/super-form
+```
+
+### Import
+
+```ts
+import "@excom-dev/super-form";
+```
+
 ## Guide
 
 ```html

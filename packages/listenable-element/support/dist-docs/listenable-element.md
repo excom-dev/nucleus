@@ -1,8 +1,28 @@
 # ListenableElement
 
-> Composition base that listens for DOM events and lifecycle callbacks.
-
 **Kind:** Nucleus mixin (composition base — not a registered element).
+
+## Installation
+
+`@excom-dev/listenable-element` v1.0.4
+
+```bash
+pnpm add @excom-dev/listenable-element
+```
+
+```bash
+npm install @excom-dev/listenable-element
+```
+
+```bash
+yarn add @excom-dev/listenable-element
+```
+
+### Import
+
+```ts
+import { /* … */ } from "@excom-dev/listenable-element";
+```
 
 ## API
 

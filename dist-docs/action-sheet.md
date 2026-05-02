@@ -2,6 +2,32 @@
 
 **Tag:** `<action-sheet>`
 
+## Installation
+
+`@excom-dev/action-sheet` v1.0.6
+
+```bash
+pnpm add @excom-dev/action-sheet
+```
+
+```bash
+npm install @excom-dev/action-sheet
+```
+
+```bash
+yarn add @excom-dev/action-sheet
+```
+
+### Import
+
+```ts
+import "@excom-dev/action-sheet";
+```
+
+```css
+@import "@excom-dev/action-sheet/action-sheet.css";
+```
+
 ## Guide
 
 ```html

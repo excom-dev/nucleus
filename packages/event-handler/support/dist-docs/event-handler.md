@@ -1,8 +1,28 @@
 # `<event-handler>`
 
-> Listens for events and either dispatches new events or mutates a configured target.
-
 **Tag:** `<event-handler>`
+
+## Installation
+
+`@excom-dev/event-handler` v1.0.7
+
+```bash
+pnpm add @excom-dev/event-handler
+```
+
+```bash
+npm install @excom-dev/event-handler
+```
+
+```bash
+yarn add @excom-dev/event-handler
+```
+
+### Import
+
+```ts
+import "@excom-dev/event-handler";
+```
 
 ## API
 

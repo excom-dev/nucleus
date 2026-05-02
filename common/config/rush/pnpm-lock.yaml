@@ -124,6 +124,136 @@ importers:
         specifier: workspace:^
         version: link:../heft-rig
 
+  ../../packages/docs-site:
+    dependencies:
+      '@excom-dev/abortable-element':
+        specifier: workspace:^
+        version: link:../abortable-element
+      '@excom-dev/action-sheet':
+        specifier: workspace:^
+        version: link:../action-sheet
+      '@excom-dev/content-carousel':
+        specifier: workspace:^
+        version: link:../content-carousel
+      '@excom-dev/content-drawer':
+        specifier: workspace:^
+        version: link:../content-drawer
+      '@excom-dev/content-tabs':
+        specifier: workspace:^
+        version: link:../content-tabs
+      '@excom-dev/data-table':
+        specifier: workspace:^
+        version: link:../data-table
+      '@excom-dev/detect-browser':
+        specifier: workspace:^
+        version: link:../detect-browser
+      '@excom-dev/detect-features':
+        specifier: workspace:^
+        version: link:../detect-features
+      '@excom-dev/dialog-anchor':
+        specifier: workspace:^
+        version: link:../dialog-anchor
+      '@excom-dev/event-handler':
+        specifier: workspace:^
+        version: link:../event-handler
+      '@excom-dev/fetchable-element':
+        specifier: workspace:^
+        version: link:../fetchable-element
+      '@excom-dev/include-content':
+        specifier: workspace:^
+        version: link:../include-content
+      '@excom-dev/listenable-element':
+        specifier: workspace:^
+        version: link:../listenable-element
+      '@excom-dev/mapbox-view':
+        specifier: workspace:^
+        version: link:../mapbox-view
+      '@excom-dev/network-status':
+        specifier: workspace:^
+        version: link:../network-status
+      '@excom-dev/nucleus':
+        specifier: workspace:^
+        version: link:../nucleus
+      '@excom-dev/nucleus-quark-highlighter':
+        specifier: workspace:^
+        version: link:../nucleus-quark-highlighter
+      '@excom-dev/nucleus-uikit':
+        specifier: workspace:^
+        version: link:../nucleus-uikit
+      '@excom-dev/pop-over':
+        specifier: workspace:^
+        version: link:../pop-over
+      '@excom-dev/present-element':
+        specifier: workspace:^
+        version: link:../present-element
+      '@excom-dev/provider-fetch':
+        specifier: workspace:^
+        version: link:../provider-fetch
+      '@excom-dev/provider-geolocation':
+        specifier: workspace:^
+        version: link:../provider-geolocation
+      '@excom-dev/provider-localstorage':
+        specifier: workspace:^
+        version: link:../provider-localstorage
+      '@excom-dev/provider-orientation':
+        specifier: workspace:^
+        version: link:../provider-orientation
+      '@excom-dev/quark':
+        specifier: workspace:^
+        version: link:../quark
+      '@excom-dev/quark-sheet':
+        specifier: workspace:^
+        version: link:../quark-sheet
+      '@excom-dev/renderable-element':
+        specifier: workspace:^
+        version: link:../renderable-element
+      '@excom-dev/routable-element':
+        specifier: workspace:^
+        version: link:../routable-element
+      '@excom-dev/scroll-into-view':
+        specifier: workspace:^
+        version: link:../scroll-into-view
+      '@excom-dev/service-worker':
+        specifier: workspace:^
+        version: link:../service-worker
+      '@excom-dev/spa-route':
+        specifier: workspace:^
+        version: link:../spa-route
+      '@excom-dev/super-form':
+        specifier: workspace:^
+        version: link:../super-form
+      '@excom-dev/super-img':
+        specifier: workspace:^
+        version: link:../super-img
+      '@excom-dev/super-input':
+        specifier: workspace:^
+        version: link:../super-input
+      '@excom-dev/uikit-logger':
+        specifier: workspace:^
+        version: link:../uikit-logger
+      '@excom-dev/uikit-router':
+        specifier: workspace:^
+        version: link:../uikit-router
+      '@excom-dev/uikit-scroller':
+        specifier: workspace:^
+        version: link:../uikit-scroller
+      '@excom-dev/uikit-shims':
+        specifier: workspace:^
+        version: link:../uikit-shims
+      '@excom-dev/uikit-themes':
+        specifier: workspace:^
+        version: link:../uikit-themes
+      '@excom-dev/uikit-utils':
+        specifier: workspace:^
+        version: link:../uikit-utils
+      '@excom-dev/web-authn':
+        specifier: workspace:^
+        version: link:../web-authn
+    devDependencies:
+      '@excom-dev/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+
   ../../packages/event-handler:
     dependencies:
       '@excom-dev/listenable-element':

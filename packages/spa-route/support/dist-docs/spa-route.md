@@ -2,6 +2,32 @@
 
 **Tag:** `<spa-route>`
 
+## Installation
+
+`@excom-dev/spa-route` v1.0.4
+
+```bash
+pnpm add @excom-dev/spa-route
+```
+
+```bash
+npm install @excom-dev/spa-route
+```
+
+```bash
+yarn add @excom-dev/spa-route
+```
+
+### Import
+
+```ts
+import "@excom-dev/spa-route";
+```
+
+```css
+@import "@excom-dev/spa-route/spa-route.css";
+```
+
 ## API
 
 ### Options

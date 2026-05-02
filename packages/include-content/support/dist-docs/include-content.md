@@ -2,6 +2,32 @@
 
 **Tag:** `<include-content>`
 
+## Installation
+
+`@excom-dev/include-content` v1.0.3
+
+```bash
+pnpm add @excom-dev/include-content
+```
+
+```bash
+npm install @excom-dev/include-content
+```
+
+```bash
+yarn add @excom-dev/include-content
+```
+
+### Import
+
+```ts
+import "@excom-dev/include-content";
+```
+
+```css
+@import "@excom-dev/include-content/include-content.css";
+```
+
 ## Demo sources
 
 ### demo

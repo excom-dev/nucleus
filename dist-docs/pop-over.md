@@ -2,6 +2,32 @@
 
 **Tag:** `<pop-over>`
 
+## Installation
+
+`@excom-dev/pop-over` v1.0.3
+
+```bash
+pnpm add @excom-dev/pop-over
+```
+
+```bash
+npm install @excom-dev/pop-over
+```
+
+```bash
+yarn add @excom-dev/pop-over
+```
+
+### Import
+
+```ts
+import "@excom-dev/pop-over";
+```
+
+```css
+@import "@excom-dev/pop-over/pop-over.css";
+```
+
 ## Guide
 
 ```html

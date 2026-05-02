@@ -20,6 +20,10 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/docs-site",
+      "projectFolder": "packages/docs-site"
+    },
+    {
       "packageName": "@excom-dev/nucleus-quark-highlighter",
       "projectFolder": "packages/nucleus-quark-highlighter",
       "shouldPublish": true

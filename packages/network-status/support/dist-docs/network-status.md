@@ -2,6 +2,28 @@
 
 **Tag:** `<network-status>`
 
+## Installation
+
+`@excom-dev/network-status` v1.0.5
+
+```bash
+pnpm add @excom-dev/network-status
+```
+
+```bash
+npm install @excom-dev/network-status
+```
+
+```bash
+yarn add @excom-dev/network-status
+```
+
+### Import
+
+```ts
+import "@excom-dev/network-status";
+```
+
 ## Guide
 
 # network-status Element

@@ -1,6 +1,31 @@
 <quark-sheet default-module="/import-files">
     .doc-page {
+      $installData: getInstallation(getPackageFromUrl());
       $apiData: convertJsonMdToHtml(getElementApis(getPackageFromUrl()));
+      .install-section {
+        [bind-pkg-name] { content: $installData?.name; }
+        [bind-pkg-version] { content: $installData?.version; }
+        [bind-pkg-description] { content: $installData?.description; }
+        [bind-install-pnpm] { content: $installData?.install.pnpm; }
+        [bind-install-npm] { content: $installData?.install.npm; }
+        [bind-install-yarn] { content: $installData?.install.yarn; }
+        [bind-import-js] { content: $installData?.imports.js; }
+        [bind-import-css] { content: $installData?.imports.css; }
+        [bind-import-css-block] {
+          data-length: $installData?.imports.css?.length || 0;
+        }
+        [bind-peers-length] {
+          content: " (" + ($installData?.peerDependencies?.length || 0) + ")";
+        }
+        [bind-peers] {
+          data-length: $installData?.peerDependencies?.length || 0;
+          tbody {
+            content: iterate($installData?.peerDependencies);
+            [bind-name] { content: item.name; }
+            [bind-version] { content: item.version; }
+          }
+        }
+      }
       .elements-apis {
         content: iterate($apiData);
         [bind-tag] {
@@ -121,8 +146,46 @@
     <div class="md-content"></div>
     <content-drawer from-side="bottom" is-open>
         <content-tabs class="file-tabs">
-            <content-tab-header is-open>APIs</content-tab-header>
+            <content-tab-header is-open>Install</content-tab-header>
+            <content-tab-header>APIs</content-tab-header>
             <content-tab-header>Code</content-tab-header>
+            <content-tab-body>
+                <section class="install-section col">
+                    <header>
+                        <h2><code bind-pkg-name></code> <small>v<span bind-pkg-version></span></small></h2>
+                        <p bind-pkg-description></p>
+                    </header>
+                    <h3>Add to your project</h3>
+                    <pre data-language="bash"><code bind-install-pnpm></code></pre>
+                    <pre data-language="bash"><code bind-install-npm></code></pre>
+                    <pre data-language="bash"><code bind-install-yarn></code></pre>
+                    <h3>Import</h3>
+                    <pre data-language="ts"><code bind-import-js></code></pre>
+                    <pre bind-import-css-block data-language="css"><code bind-import-css></code></pre>
+                    <details bind-peers class="animated accordion">
+                        <summary>Peer dependencies <span bind-peers-length></span></summary>
+                        <div class="col gap-sm">
+                            <p>Packages a consumer must install alongside this one. Workspace deps are bundled.</p>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Package</th>
+                                        <th>Version</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template>
+                                        <tr>
+                                            <td><code bind-name></code></td>
+                                            <td><span bind-version></span></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                </section>
+            </content-tab-body>
             <content-tab-body>
                 <content-tabs>
                     <div class="elements-apis-categories">

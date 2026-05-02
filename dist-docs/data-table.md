@@ -2,6 +2,32 @@
 
 **Tag:** `<data-table>`
 
+## Installation
+
+`@excom-dev/data-table` v1.0.3
+
+```bash
+pnpm add @excom-dev/data-table
+```
+
+```bash
+npm install @excom-dev/data-table
+```
+
+```bash
+yarn add @excom-dev/data-table
+```
+
+### Import
+
+```ts
+import "@excom-dev/data-table";
+```
+
+```css
+@import "@excom-dev/data-table/data-table.css";
+```
+
 ## Guide
 
 TODO:

@@ -1,8 +1,32 @@
 # `<super-input>`
 
-> Enhances a native `<input>` with text-template formatting and auto-labeling.
-
 **Tag:** `<super-input>`
+
+## Installation
+
+`@excom-dev/super-input` v1.0.3
+
+```bash
+pnpm add @excom-dev/super-input
+```
+
+```bash
+npm install @excom-dev/super-input
+```
+
+```bash
+yarn add @excom-dev/super-input
+```
+
+### Import
+
+```ts
+import "@excom-dev/super-input";
+```
+
+```css
+@import "@excom-dev/super-input/super-input.css";
+```
 
 ## API
 
@@ -11,9 +35,9 @@
 | Name | Type | Description |
 | --- | --- | --- |
 | `reflect-value` | `boolean` | When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free. |
-| `text-format` | `string` | Template defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke. |
+| `text-format` | `string` | Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke. |
 | `invalid-message` | `string` | If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message. |
-| `auto-label` | `boolean` | When set, generates an `id` on the `<input>` and points the sibling `<label>` at it via `htmlFor`, so clicking the label focuses the input without requiring the author to manage ids. |
+| `auto-label` | `boolean` | When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`. |
 
 ### Expected Children
 
@@ -26,7 +50,7 @@
 
 | Name | Type | Description |
 | --- | --- | --- |
-| `current-value` | `string` | Reflected current value when `reflect-value` is set. The element manages this — do not set it from author code. |
+| `current-value` | `string` | Actively reflects the input's value when `reflect-value` is set. |
 
 ### Listens for
 
@@ -39,15 +63,14 @@
 
 # super-input
 
-`<super-input>` is a thin wrapper around a native `<input>` that adds three
-things web platform inputs don't do well on their own:
+`<super-input>` is a thin wrapper around a native `<input>` that adds a few features, including:
 
-- **Live text-template formatting** (phone numbers, dates, SSNs, etc.) without
-  replacing the input element.
+- **Live text-template formatting** — without
+  replacing the input element (e.g. phone numbers, dates, SSNs)
 - **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without
-  forcing you to hand-manage `id`/`for`.
-- **Custom validity messages** surfaced through native `setCustomValidity()`,
-  so the browser's built-in validation UI shows your copy.
+  forcing you to hand-manage `id`/`for`
+- **Custom validity messages** — surfaced through native `setCustomValidity()`,
+  so the browser's built-in validation UI shows your copy
 
 It does **not** replace the native input. It enhances it. Everything you know
 about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,

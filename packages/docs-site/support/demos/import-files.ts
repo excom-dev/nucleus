@@ -2,13 +2,20 @@ import { marked } from "https://cdn.jsdelivr.net/npm/marked/lib/marked.esm.js";
 
 /**
  * Indexes every workspace package's docs assets so the aggregator can render
- * them without authoring any per-package registration. Three sources:
+ * them without authoring any per-package registration. Sources:
  *
  *   1. support/demos/{scenario}.html               - runnable HTML snippets
  *   2. support/docs/README.md                      - prose documentation
  *   3. support/custom-elements.json                - CEM emitted by
  *                                                    `rush build:cem` via the
  *                                                    heft-rig analyzer
+ *   4. package.json                                - install metadata
+ *                                                    (name, version,
+ *                                                    peerDependencies,
+ *                                                    excom.packageType)
+ *   5. <pkg>.css at the package root               - presence flips on the
+ *                                                    "@import …" line shown
+ *                                                    in the install section
  *
  * This module never parses TypeScript. The element API is read straight out
  * of each package's CEM; composition is flattened by merging every mixin's
@@ -35,6 +42,20 @@ const cemGlob = import.meta.glob(
   { eager: true },
 ) as Record<string, { default: Cem }>;
 
+// @ts-ignore vite
+const pkgJsonGlob = import.meta.glob(
+  "../../node_modules/@excom-dev/*/package.json",
+  { eager: true },
+) as Record<string, { default: PackageJson }>;
+
+// Lazy glob — keys only. We never want to actually inline these CSS files
+// into the docs bundle; we only need to know which packages ship one so the
+// rendered "@import …" line can be conditionally shown.
+// @ts-ignore vite
+const cssFileGlob = import.meta.glob(
+  "../../node_modules/@excom-dev/*/*.css",
+);
+
 const PKG_RE = /node_modules\/@excom-dev\/([^/]+)\//;
 
 const packageOf = (filePath: string): string | null =>
@@ -43,6 +64,8 @@ const packageOf = (filePath: string): string | null =>
 const demos: Record<string, string> = {};
 const readmes: Record<string, string> = {};
 const cems: Record<string, Cem> = {};
+const pkgJsons: Record<string, PackageJson> = {};
+const cssFilesByPkg: Record<string, Set<string>> = {};
 
 for (const [path, html] of Object.entries(demoGlob)) {
   const pkg = packageOf(path);
@@ -63,6 +86,18 @@ for (const [path, md] of Object.entries(readmeGlob)) {
 for (const [path, mod] of Object.entries(cemGlob)) {
   const pkg = packageOf(path);
   if (pkg) cems[pkg] = mod.default;
+}
+
+for (const [path, mod] of Object.entries(pkgJsonGlob)) {
+  const pkg = packageOf(path);
+  if (pkg) pkgJsons[pkg] = mod.default;
+}
+
+for (const path of Object.keys(cssFileGlob)) {
+  const pkg = packageOf(path);
+  if (!pkg) continue;
+  const file = path.split("/").pop()!;
+  (cssFilesByPkg[pkg] ??= new Set()).add(file);
 }
 
 // Mixin CEMs are keyed by their `@excom-dev/<pkg>` package name so that
@@ -103,6 +138,63 @@ export const getElementApis = (pkg: string): ElementApi[] => {
 export const getMarkdown = (packageName: string): string => {
   return readmes[packageName];
 };
+
+/**
+ * Per-package install metadata derived purely from package.json + the
+ * presence of a `<shortname>.css` file at the package root. Mirrors the
+ * fields rendered into each package's distributable Markdown by
+ * `heft-rig/scripts/build-docs.mjs` so the live doc-site and the on-disk
+ * README stay in lockstep.
+ */
+export type Installation = {
+  name: string;
+  shortName: string;
+  version: string;
+  description?: string;
+  packageType?: string;
+  install: { npm: string; pnpm: string; yarn: string };
+  imports: { js: string; css?: string };
+  peerDependencies: { name: string; version: string }[];
+};
+
+export const getInstallation = (pkg: string): Installation | undefined => {
+  const pkgJson = pkgJsons[pkg];
+  if (!pkgJson) return undefined;
+  return buildInstallation(pkgJson, cssFilesByPkg[pkg]);
+};
+
+function buildInstallation(
+  pkgJson: PackageJson,
+  cssFiles: Set<string> | undefined,
+): Installation {
+  const { name, version, description } = pkgJson;
+  const shortName = name.replace(/^@[^/]+\//, "");
+  const packageType = pkgJson.excom?.packageType;
+  const isElement = packageType === "nucleus-element";
+  const cssCandidate = `${shortName}.css`;
+  const hasCss = cssFiles?.has(cssCandidate) ?? false;
+  return {
+    name,
+    shortName,
+    version,
+    description,
+    packageType,
+    install: {
+      npm: `npm install ${name}`,
+      pnpm: `pnpm add ${name}`,
+      yarn: `yarn add ${name}`,
+    },
+    imports: {
+      js: isElement
+        ? `import "${name}";`
+        : `import { /* … */ } from "${name}";`,
+      css: hasCss ? `@import "${name}/${cssCandidate}";` : undefined,
+    },
+    peerDependencies: Object.entries(pkgJson.peerDependencies ?? {}).map(
+      ([n, v]) => ({ name: n, version: v }),
+    ),
+  };
+}
 
 // recursively iterates through all objects and
 // 1. and escapes HTML entities
@@ -169,6 +261,14 @@ type Cem = {
   modules?: {
     declarations?: CemDeclaration[];
   }[];
+};
+
+type PackageJson = {
+  name: string;
+  version: string;
+  description?: string;
+  peerDependencies?: Record<string, string>;
+  excom?: { packageType?: string };
 };
 
 type CemDeclaration = {
