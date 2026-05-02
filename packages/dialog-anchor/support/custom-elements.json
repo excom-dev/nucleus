@@ -16,7 +16,6 @@
               "package": "@excom-dev/listenable-element"
             }
           ],
-          "summary": "Toggles a `<dialog>` open or closed on click.",
           "description": "Click target that opens or closes a `<dialog>` without any JavaScript. Wrap a button (or any clickable content) in `<dialog-anchor>` and point it at a sibling `<dialog>` via `target-ref`, or let it find the nearest ancestor `<dialog>` automatically.",
           "attributes": [
             {

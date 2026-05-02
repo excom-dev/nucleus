@@ -8,7 +8,6 @@
         {
           "kind": "mixin",
           "name": "RoutableElement",
-          "summary": "Composition base that notifies a composed element when the current URL matches a pattern.",
           "description": "Composition base that makes an element route-aware. Not a registered element on its own — compose it via `Nucleus.compose([RoutableElement, ...])` and the consumer element gains the attributes and behaviors below.",
           "attributes": [
             {

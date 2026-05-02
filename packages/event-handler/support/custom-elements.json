@@ -16,7 +16,6 @@
               "package": "@excom-dev/listenable-element"
             }
           ],
-          "summary": "Listens for events and either dispatches new events or mutates a configured target.",
           "description": "Declarative event handling element. Listens for one set of events (configured via the inherited `listen-for` / `listen-for-lifecycle` attributes from `ListenableElement`, defaulting to `click`) and either dispatches a different set of events on an optionally configured target element or mutates a target's attributes. The optional payload comes from `detail-*` / `attr-*` attributes and an optionally configured `<form>`.",
           "attributes": [
             {

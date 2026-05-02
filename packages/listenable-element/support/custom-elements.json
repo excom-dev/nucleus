@@ -8,7 +8,6 @@
         {
           "kind": "mixin",
           "name": "ListenableElement",
-          "summary": "Composition base that listens for DOM events and lifecycle callbacks.",
           "description": "Composition base that wires up event and lifecycle listening. Not a registered element on its own (tag is intentionally `noop-tag`) — compose it via `Nucleus.compose([ListenableElement, ...])` and the consumer element inherits every attribute declared below.",
           "attributes": [
             {

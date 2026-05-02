@@ -60,7 +60,6 @@
               "package": "@excom-dev/routable-element"
             }
           ],
-          "summary": "SPA link that navigates without a page reload.",
           "description": "SPA link is a clickable/listenable element and navigates the app without a full page reload. Set `route-href` to the destination URL; the element automatically reflects whether that URL is currently or previously active so you can style it via CSS.",
           "attributes": [
             {

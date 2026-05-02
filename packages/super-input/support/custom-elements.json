@@ -10,7 +10,6 @@
           "name": "SuperInput",
           "customElement": true,
           "tagName": "super-input",
-          "summary": "Enhances a native `<input>` with text formatting, upgraded state, custom error messages, and auto-labeling.",
           "description": "Wrapper around a native `<input>` that adds live text formatting, auto-labeling, and a reflected value attribute. Does not replace the input — enhances it. Pair it with `<super-form>` for form-level submission handling.",
           "attributes": [
             {

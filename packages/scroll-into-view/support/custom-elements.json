@@ -16,7 +16,6 @@
               "package": "@excom-dev/listenable-element"
             }
           ],
-          "summary": "Scrolls an element into view on load or in response to an event.",
           "description": "Scrolls an element into view, based on configuration. By default it scrolls itself into view when connected to the DOM; combine with the inherited `listen-for` attribute to scroll on clicks, custom events, etc.",
           "attributes": [
             {
