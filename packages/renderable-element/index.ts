@@ -5,7 +5,70 @@ import { requestIdleCb } from "@excom-dev/uikit-shims";
 import {
   replaceNonTemplateChildren,
   resolveTemplateContent,
+  selectOne,
 } from "@excom-dev/uikit-utils";
+
+const IFRAME_HOST_ATTR = "data-render-host";
+const IFRAME_BASE_DOC =
+  "<!doctype html><html><head></head><body></body></html>";
+
+/*
+ * Resolves the configured `hostRef` value into a concrete render-host node:
+ *   - unset/empty   -> null   (caller falls back to the element itself)
+ *   - "shadow"      -> element.shadowRoot (attaches one on first call)
+ *   - "iframe"      -> iframe.contentDocument.body (creates the iframe on
+ *                      first call; returns null until the iframe's `load`
+ *                      event fires, at which point the handler reassigns
+ *                      `renderHost` and re-triggers `renderChildren`)
+ *   - any other str -> selectOne(value, { scope: element })
+ *
+ * Returning `null` for the async-iframe case is intentional: it lets
+ * `renderChildren`/`unrenderChildren` bail out cleanly until the load
+ * handler retriggers them with a non-null `renderHost`.
+ */
+const resolveRenderHost = (
+  // The Nucleus `element` is fully typed inside method bodies, but the
+  // helper is invoked from there so we accept a loose shape.
+  element: any
+): Element | ShadowRoot | null => {
+  const ref = element.hostRef as string | undefined;
+  if (!ref) return null;
+  if (ref === "shadow") {
+    return element.shadowRoot ?? element.attachShadow({ mode: "open" });
+  }
+  if (ref === "iframe") {
+    let iframe = element.querySelector(
+      `:scope > iframe[${IFRAME_HOST_ATTR}]`
+    ) as HTMLIFrameElement | null;
+    if (!iframe) {
+      iframe = document.createElement("iframe");
+      iframe.setAttribute(IFRAME_HOST_ATTR, "");
+      iframe.srcdoc = IFRAME_BASE_DOC;
+      iframe.addEventListener(
+        "load",
+        () => {
+          // Discard the load if `hostRef` was changed (or the iframe was
+          // removed) between creation and the load event firing.
+          if (
+            element.hostRef !== "iframe" ||
+            !iframe!.isConnected ||
+            !iframe!.contentDocument
+          ) {
+            return;
+          }
+          element.renderHost = iframe!.contentDocument.body;
+          if (element.isActive && element.didLoad) {
+            element.renderChildren();
+          }
+        },
+        { once: true }
+      );
+      element.appendChild(iframe);
+    }
+    return iframe.contentDocument?.body ?? null;
+  }
+  return selectOne(ref, { scope: element });
+};
 
 /*
  * RenderableElement is a Nucleus super class that handles rendering
@@ -73,6 +136,20 @@ export const RenderableElement = Nucleus.compose([
       // when persistContent is true, the template content will not be cloned, so previous children that were removed
       // will be added-back when the template is rendered again.
       persistContent: Boolean,
+      /**
+       * @option Configures where rendered children land.
+       * - unset (default): renders into the element's light DOM (the
+       *   element itself is the host).
+       * - `"shadow"`: attaches an open shadow root on first render and
+       *   places content there.
+       * - `"iframe"`: appends an `<iframe>` child and renders into its
+       *   `body`, isolating styles, scripts, and the document context
+       *   from the host page.
+       * - any other value: treated as a CSS selector and resolved with
+       *   `selectOne()` against this element's scope; rendered into the
+       *   selected element.
+       */
+      hostRef: String,
       // dispatch the make-update event once this event is heard
       renderedOn: String,
       // hybrid
@@ -87,6 +164,12 @@ export const RenderableElement = Nucleus.compose([
         Promise<HTMLTemplateElement>
       >,
       templateContent: HTMLTemplateElement,
+      // current resolved render-host (null until set up, or while an
+      // iframe host is still loading). Falls back to the element itself
+      // for rendering when null. Not reflected as an attribute.
+      renderHost: Object as unknown as ConstructorType<
+        Element | ShadowRoot | null
+      >,
       renderPromiseObject:
         Object as unknown as ConstructorType<RenderPromiseObject>,
     },
@@ -104,12 +187,16 @@ export const RenderableElement = Nucleus.compose([
     ],
     renderChildren: (element) => {
       if (!element.templateContent) return;
+      // host configured but not yet ready (e.g. iframe still loading).
+      // The iframe's load handler retriggers this call.
+      if (element.hostRef && !element.renderHost) return;
+      const host = (element.renderHost ?? element) as Element;
       const children = [
         element.persistContent
           ? element.templateContent
           : (document.importNode(element.templateContent, true) as Element),
       ];
-      if (replaceNonTemplateChildren(element, children as Node[])) {
+      if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
           !element.renderedOn && { resolveRenderPromise: [] },
           {
@@ -119,13 +206,36 @@ export const RenderableElement = Nucleus.compose([
       }
     },
     unrenderChildren: (element) => {
-      if (replaceNonTemplateChildren(element, [])) {
+      if (element.hostRef && !element.renderHost) return;
+      const host = (element.renderHost ?? element) as Element;
+      if (replaceNonTemplateChildren(host, [])) {
         return [
           !element.persistContent && { templateContent: null, didLoad: false },
           {
             emits: [["element-unrendered-children"], ["did-unrender"]],
           },
         ];
+      }
+    },
+    setupRenderHost: (element) => ({
+      renderHost: resolveRenderHost(element),
+    }),
+    teardownIframeHost: (element) => {
+      const iframe = element.querySelector(
+        `:scope > iframe[${IFRAME_HOST_ATTR}]`
+      ) as HTMLIFrameElement | null;
+      iframe?.remove();
+    },
+    // Clears the current host's children without resetting `templateContent`
+    // or `didLoad`. Used during a `hostRef` change so the source template
+    // stays loaded and the immediately-following `renderChildren` can place
+    // it into the newly resolved host.
+    clearHostChildren: (element) => {
+      const host = (element.renderHost ?? element) as Element;
+      if (replaceNonTemplateChildren(host, [])) {
+        return {
+          emits: [["element-unrendered-children"], ["did-unrender"]],
+        };
       }
     },
     attemptLoad: (element) => {
@@ -208,6 +318,28 @@ export const RenderableElement = Nucleus.compose([
   .onPropSet("templateRef", ({ isActive }) => [
     // if isActive, start loading immediately, otherwise attempt pre-fetch
     isActive ? { attemptLoad: [] } : { attemptPreFetch: [] },
+  ])
+  // Re-target rendering when `hostRef` is set, changed, or unset. Items
+  // are applied in order: clear the old host's children (so a kept host
+  // — element, shadow root, or external selector target — is not left
+  // with stale content), drop any iframe artifact previous use left
+  // behind, resolve the new host, then re-render into it.
+  //
+  // `clearHostChildren` is used instead of `unrenderChildren` because
+  // the latter also resets `templateContent`/`didLoad` (needed for
+  // templateRef-driven re-fetches), which would force the trailing
+  // `renderChildren` to bail. The template source hasn't changed — only
+  // the destination — so we keep it loaded and re-place it.
+  //
+  // The iframe case resolves asynchronously: `setupRenderHost` creates
+  // the iframe and returns null while it loads; the trailing
+  // `renderChildren` no-ops, and the iframe's load handler re-triggers
+  // `renderChildren` once the body is ready.
+  .onPropChanged("hostRef", ({ isActive, didLoad }, previous) => [
+    isActive && previous.hostRef !== "iframe" && { clearHostChildren: [] },
+    previous.hostRef === "iframe" && { teardownIframeHost: [] },
+    { setupRenderHost: [] },
+    isActive && didLoad && { renderChildren: [] },
   ])
   .onPromiseResolved("templatePromise", ({ isActive }, result) => [
     {

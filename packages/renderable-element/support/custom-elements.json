@@ -13,6 +13,28 @@
               "name": "AbortableElement",
               "package": "@excom-dev/abortable-element"
             }
+          ],
+          "attributes": [
+            {
+              "name": "host-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "- unset (default): renders into the element's light DOM (the element itself is the host). - `\"shadow\"`: attaches an open shadow root on first render and places content there. - `\"iframe\"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element.",
+              "fieldName": "hostRef"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "hostRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "- unset (default): renders into the element's light DOM (the element itself is the host). - `\"shadow\"`: attaches an open shadow root on first render and places content there. - `\"iframe\"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element."
+            }
           ]
         }
       ],

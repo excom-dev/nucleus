@@ -733,6 +733,14 @@ import "@excom-dev/include-content";
 @import "@excom-dev/include-content/include-content.css";
 ```
 
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `host-ref` | `string` | - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. | `@excom-dev/renderable-element` |
+
 ## Demo sources
 
 ### demo
@@ -1315,6 +1323,14 @@ yarn add @excom-dev/renderable-element
 import { /* … */ } from "@excom-dev/renderable-element";
 ```
 
+## API
+
+### Options
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `host-ref` | `string` | - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. |
+
 
 ---
 
@@ -1395,6 +1411,9 @@ import "@excom-dev/scroll-into-view";
 | --- | --- | --- | --- |
 | `target-ref` | `string` | CSS selector of element to scroll to. Defaults to self. |  |
 | `scroll-align` | `tokenlist` | Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`. |  |
+| `scroll-offset` | `tokenlist` | Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar. |  |
+| `scroll-behavior` | `string` | Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`. |  |
+| `if-needed` | `boolean` | Only scroll if the target isn't already fully visible. |  |
 | `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
 | `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
 | `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |
@@ -1530,6 +1549,7 @@ import "@excom-dev/spa-route";
 
 | Name | Type | Description | Inherited from |
 | --- | --- | --- | --- |
+| `host-ref` | `string` | - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. | `@excom-dev/renderable-element` |
 | `route-href` | `string` | URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation. | `@excom-dev/routable-element` |
 | `route-regex` | `string` | Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility. | `@excom-dev/routable-element` |
 | `match-nested` | `boolean` | Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`). | `@excom-dev/routable-element` |

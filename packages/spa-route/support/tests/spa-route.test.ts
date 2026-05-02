@@ -5,6 +5,7 @@ import {
   it,
   spyFetch,
   vi,
+  wait,
   waitForEvent,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { urlMatchesHref } from "../../src/utils";
@@ -228,6 +229,176 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteC.isActive).toBe(false);
     expect(spaAB.isActive).toBe(false);
     expect(spaANothing.isActive).toBe(true);
+  });
+});
+
+describe("spa-route host targeting (host-ref)", () => {
+  afterEach(() => {
+    window.location.href = "/";
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("attaches a shadow root and renders into it when host-ref='shadow'", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/test" host-ref="shadow">
+          <template><p>shadow</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+
+    // shadow root is attached as soon as host-ref is parsed
+    expect(route.shadowRoot).not.toBeNull();
+    expect(route.renderHost).toBe(route.shadowRoot);
+    expect(route.isActive).toBe(false);
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+
+    expect(route.isActive).toBe(true);
+    expect(route.shadowRoot!.querySelector("p")?.textContent).toBe("shadow");
+    // light DOM only holds the source <template>; no rendered <p>
+    expect(route.querySelector("p")).toBeNull();
+    expect(route.querySelector("template")).not.toBeNull();
+  });
+
+  it("creates an iframe child and renders into its body when host-ref='iframe'", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/test" host-ref="iframe">
+          <template><p>in frame</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+    const iframe = route.querySelector(
+      "iframe[data-render-host]",
+    ) as HTMLIFrameElement | null;
+
+    expect(iframe).not.toBeNull();
+    expect(iframe!.getAttribute("srcdoc")).toContain("<body>");
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+
+    expect(route.renderHost).toBe(iframe!.contentDocument!.body);
+    expect(
+      iframe!.contentDocument!.body.querySelector("p")?.textContent,
+    ).toBe("in frame");
+    // light DOM only holds the iframe and the source template;
+    // no rendered <p> at the route's own level
+    expect(Array.from(route.children).some((c) => c.tagName === "P")).toBe(
+      false,
+    );
+  });
+
+  it("renders into a host found by CSS selector when host-ref is a selector", async () => {
+    document.body.innerHTML = `
+      <div id="render-target"></div>
+      <spa-manager>
+        <spa-route route-href="/test" host-ref="#render-target">
+          <template><p>elsewhere</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+    const target = document.getElementById("render-target")!;
+
+    expect(route.renderHost).toBe(target);
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+
+    expect(target.querySelector("p")?.textContent).toBe("elsewhere");
+    expect(route.querySelector("p")).toBeNull();
+  });
+
+  it("removes the iframe child when host-ref switches away from 'iframe'", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/test" host-ref="iframe">
+          <template><p>x</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+    expect(route.querySelector("iframe[data-render-host]")).not.toBeNull();
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      route.hostRef = "shadow";
+    });
+
+    expect(route.querySelector("iframe[data-render-host]")).toBeNull();
+    expect(route.shadowRoot!.querySelector("p")?.textContent).toBe("x");
+  });
+
+  it("re-targets rendered content when host-ref changes from light DOM to shadow", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/test">
+          <template><p>moves</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+    expect(route.querySelector("p")?.textContent).toBe("moves");
+    expect(route.shadowRoot).toBeNull();
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      route.hostRef = "shadow";
+    });
+
+    expect(route.shadowRoot).not.toBeNull();
+    expect(route.shadowRoot!.querySelector("p")?.textContent).toBe("moves");
+    expect(route.querySelector("p")).toBeNull();
+  });
+
+  it("clears the external selector host when route deactivates", async () => {
+    document.body.innerHTML = `
+      <div id="render-target"></div>
+      <spa-manager>
+        <spa-route route-href="/test" host-ref="#render-target">
+          <template><p>routed</p></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/test"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+    const target = document.getElementById("render-target")!;
+
+    await waitForEvent(route, "spa-route-did-render", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+    expect(target.querySelector("p")).not.toBeNull();
+
+    route.isActive = false;
+    await wait(0);
+
+    expect(target.querySelector("p")).toBeNull();
   });
 });
 

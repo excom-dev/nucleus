@@ -309,3 +309,114 @@ describe("include-content", () => {
     expect(receivedOptions.rootMargin).toBe("-1px -1px -1px -1px");
   });
 });
+
+describe("include-content host targeting (host-ref)", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("attaches a shadow root and renders into it when host-ref='shadow'", async () => {
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content host-ref="shadow"><template><p>shadow</p></template></include-content>`,
+    );
+
+    expect(el.shadowRoot).not.toBeNull();
+    expect(el.renderHost).toBe(el.shadowRoot);
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+
+    expect(el.shadowRoot!.querySelector("p")?.textContent).toBe("shadow");
+    // light DOM has no rendered <p>, only the original template
+    expect(el.querySelector("p")).toBeNull();
+    expect(el.querySelector("template")).not.toBeNull();
+  });
+
+  it("creates an iframe child and renders into its body when host-ref='iframe'", async () => {
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content host-ref="iframe"><template><p>iframed</p></template></include-content>`,
+    );
+
+    const iframe = el.querySelector(
+      "iframe[data-render-host]",
+    ) as HTMLIFrameElement | null;
+    expect(iframe).not.toBeNull();
+    expect(iframe!.getAttribute("srcdoc")).toContain("<body>");
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+
+    expect(el.renderHost).toBe(iframe!.contentDocument!.body);
+    expect(
+      iframe!.contentDocument!.body.querySelector("p")?.textContent,
+    ).toBe("iframed");
+    // iframe and template stay in light DOM; no rendered <p> outside the iframe
+    expect(el.querySelector("iframe[data-render-host]")).toBe(iframe);
+    expect(el.querySelector("template")).not.toBeNull();
+    expect(Array.from(el.children).some((c) => c.tagName === "P")).toBe(false);
+  });
+
+  it("renders into a host found by CSS selector when host-ref is a selector", async () => {
+    document.body.innerHTML = `
+      <div id="render-target"></div>
+      <include-content host-ref="#render-target">
+        <template><p>elsewhere</p></template>
+      </include-content>
+    `;
+    const el = document.querySelector(
+      "include-content",
+    ) as HTMLIncludeContentElement;
+    const target = document.getElementById("render-target")!;
+
+    expect(el.renderHost).toBe(target);
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+
+    expect(target.querySelector("p")?.textContent).toBe("elsewhere");
+    expect(el.querySelector("p")).toBeNull();
+  });
+
+  it("removes the iframe child when host-ref switches away from 'iframe'", async () => {
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content host-ref="iframe"><template><p>x</p></template></include-content>`,
+    );
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+    expect(el.querySelector("iframe[data-render-host]")).not.toBeNull();
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.hostRef = "shadow";
+    });
+
+    expect(el.querySelector("iframe[data-render-host]")).toBeNull();
+    expect(el.shadowRoot!.querySelector("p")?.textContent).toBe("x");
+  });
+
+  it("re-targets rendered content when host-ref changes from light DOM to shadow", async () => {
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content><template><p>moves</p></template></include-content>`,
+    );
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+    // initial render goes into light DOM
+    expect(el.querySelector("p")?.textContent).toBe("moves");
+    expect(el.shadowRoot).toBeNull();
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.hostRef = "shadow";
+    });
+
+    expect(el.shadowRoot).not.toBeNull();
+    expect(el.shadowRoot!.querySelector("p")?.textContent).toBe("moves");
+    expect(el.querySelector("p")).toBeNull();
+  });
+});

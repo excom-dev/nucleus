@@ -28,6 +28,14 @@ import "@excom-dev/include-content";
 @import "@excom-dev/include-content/include-content.css";
 ```
 
+## API
+
+### Options
+
+| Name | Type | Description | Inherited from |
+| --- | --- | --- | --- |
+| `host-ref` | `string` | - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. | `@excom-dev/renderable-element` |
+
 ## Demo sources
 
 ### demo
