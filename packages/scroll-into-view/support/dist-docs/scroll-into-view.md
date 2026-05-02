@@ -36,6 +36,9 @@ import "@excom-dev/scroll-into-view";
 | --- | --- | --- | --- |
 | `target-ref` | `string` | CSS selector of element to scroll to. Defaults to self. |  |
 | `scroll-align` | `tokenlist` | Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`. |  |
+| `scroll-offset` | `tokenlist` | Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar. |  |
+| `scroll-behavior` | `string` | Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`. |  |
+| `if-needed` | `boolean` | Only scroll if the target isn't already fully visible. |  |
 | `listen-for` | `tokenlist` | Space-separated list of event names to listen for on the element. Defaults to `click` when unset. | `@excom-dev/listenable-element` |
 | `listen-for-lifecycle` | `tokenlist` | Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`. | `@excom-dev/listenable-element` |
 | `listen-once` | `boolean` | When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped. | `@excom-dev/listenable-element` |

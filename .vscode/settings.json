@@ -19,7 +19,6 @@
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
     "**/dist-docs": true,
-
   },
 
   "search.exclude": {

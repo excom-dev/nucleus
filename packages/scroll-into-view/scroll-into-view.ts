@@ -34,11 +34,8 @@ export const ScrollIntoView = Nucleus.compose([
        */
       scrollAlign: {
         type: DOMTokenList,
-        isValid: (value: string[]) =>
-          value.length <= 2 &&
-          value.every((v) =>
-            ["start", "center", "end", "nearest", "none"].includes(v)
-          ),
+        isValid: (value: string) =>
+          ["start", "center", "end", "nearest", "none"].includes(value),
         defaultValue: () => ["nearest", "start"],
       },
       /**
@@ -73,8 +70,8 @@ export const ScrollIntoView = Nucleus.compose([
       requestAnimationFrame(() => {
         // wait until after next paint to scroll
         setTimeout(() => {
-          const scrollInline = element.scrollAlign[0];
-          const scrollBlock = element.scrollAlign[1];
+          const scrollInline = element.scrollAlign[0] || "nearest";
+          const scrollBlock = element.scrollAlign[1] || "start";
           const offsetX = Number(element.scrollOffset[0]);
           const offsetY = Number(element.scrollOffset[1]);
           scrollElementIntoView(target, {

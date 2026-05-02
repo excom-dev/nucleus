@@ -315,17 +315,22 @@ function parsePropsEntries(body) {
           i += 2;
           continue;
         }
-        if (ch === "{" || ch === "[" || ch === "(" || ch === "<") depth++;
-        else if (ch === "}" || ch === "]" || ch === ")" || ch === ">") depth--;
-        else if (ch === "," && depth === 0) break;
-        else if ((ch === '"' || ch === "'" || ch === "`") && depth === 0) {
+        // Strings have to be skipped regardless of depth; otherwise an
+        // angle bracket inside a string (e.g. `":scope > template"` used
+        // as a default value) flips the depth counter and silently
+        // truncates this prop's value, dropping every prop after it.
+        if (ch === '"' || ch === "'" || ch === "`") {
           let j = i + 1;
           while (j < body.length && body[j] !== ch) {
             if (body[j] === "\\") j++;
             j++;
           }
-          i = j;
+          i = j + 1;
+          continue;
         }
+        if (ch === "{" || ch === "[" || ch === "(" || ch === "<") depth++;
+        else if (ch === "}" || ch === "]" || ch === ")" || ch === ">") depth--;
+        else if (ch === "," && depth === 0) break;
         i++;
       }
       entries.push({

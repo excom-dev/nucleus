@@ -33,6 +33,30 @@
               },
               "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`.",
               "fieldName": "scrollAlign"
+            },
+            {
+              "name": "scroll-offset",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar.",
+              "fieldName": "scrollOffset"
+            },
+            {
+              "name": "scroll-behavior",
+              "type": {
+                "text": "string"
+              },
+              "description": "Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`.",
+              "fieldName": "scrollBehavior"
+            },
+            {
+              "name": "if-needed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only scroll if the target isn't already fully visible.",
+              "fieldName": "ifNeeded"
             }
           ],
           "members": [
@@ -55,6 +79,36 @@
               "privacy": "public",
               "readonly": false,
               "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`."
+            },
+            {
+              "kind": "field",
+              "name": "scrollOffset",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar."
+            },
+            {
+              "kind": "field",
+              "name": "scrollBehavior",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`."
+            },
+            {
+              "kind": "field",
+              "name": "ifNeeded",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Only scroll if the target isn't already fully visible."
             }
           ]
         }
