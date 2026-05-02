@@ -6,8 +6,6 @@ import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
  * element on its own — compose it via
  * `Nucleus.compose([RoutableElement, ...])` and the consumer element
  * gains the attributes and behaviors below.
- *
- * @summary Composition base that notifies a composed element when the current URL matches a pattern.
  */
 export const RoutableElement = Nucleus({
   tag: "noop-tag",

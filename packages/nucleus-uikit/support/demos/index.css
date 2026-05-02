@@ -84,6 +84,8 @@ dialog {
   code:not(code code):not(present-element code),
   [bind-element-name],
   [bind-name],
+  [bind-attribute],
+  [bind-property],
   [bind-type],
   [bind-selector] {
     @mixin code-token;

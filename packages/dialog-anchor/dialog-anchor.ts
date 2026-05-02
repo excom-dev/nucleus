@@ -8,8 +8,6 @@ import { selectOne } from "@excom-dev/uikit-utils";
  * it at a sibling `<dialog>` via `target-ref`, or let it find the nearest
  * ancestor `<dialog>` automatically.
  *
- * @summary Toggles a `<dialog>` open or closed on click.
- *
  * @example
  * <dialog-anchor target-ref="#confirm" is-modal>
  *   <button>Delete</button>

@@ -81,7 +81,12 @@ const packages = Array.from(
   ]),
 ).sort();
 
-export const getPackageNames = () => packages;
+export const getPackageList = () => ({
+  libraries: packages.filter((pkg) => !cems[pkg]),
+  elements: packages.filter((pkg) => cems[pkg]),
+});
+
+export const getAllRoutes = () => packages;
 
 export const getPackageFromUrl = () => {
   const url = new URL(window.location.href);
@@ -155,6 +160,7 @@ type AttributeEntry = ApiEntry<{ type?: string }>;
 type ApiEntry<Extra = unknown> = {
   name: string;
   description: string;
+  fieldName?: string;
   inheritedFrom?: string;
 } & Extra;
 
@@ -253,6 +259,7 @@ function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
       name: a.name,
       type: a.type?.text,
       description: a.description ?? "",
+      fieldName: a.fieldName,
     };
     (ro ? api.state : api.options).push(entry);
   }

@@ -6,8 +6,6 @@ import { debounce } from "throttle-debounce";
  * registered element on its own (tag is intentionally `noop-tag`) —
  * compose it via `Nucleus.compose([ListenableElement, ...])` and the
  * consumer element inherits every attribute declared below.
- *
- * @summary Composition base that listens for DOM events and lifecycle callbacks.
  */
 export const ListenableElement = Nucleus({
   tag: "noop-tag",

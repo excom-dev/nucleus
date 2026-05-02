@@ -16,8 +16,11 @@
           data-length: item.options?.length || 0;
           tbody {
             content: iterate(item.options);
-            [bind-name] {
+            [bind-attribute] {
               content: item.name;
+            }
+            [bind-property] {
+              content: item.fieldName;
             }
             [bind-type] {
               content: item.type;
@@ -34,8 +37,11 @@
           data-length: item.state?.length || 0;
           tbody {
             content: iterate(item.state);
-            [bind-name] {
+            [bind-attribute] {
               content: item.name;
+            }
+            [bind-property] {
+              content: item.fieldName;
             }
             [bind-type] {
               content: item.type;
@@ -207,7 +213,8 @@
                                         <table>
                                             <thead>
                                                 <tr>
-                                                    <th>Name</th>
+                                                    <th>Attribute</th>
+                                                    <th>Property</th>
                                                     <th>Type</th>
                                                     <th>Description</th>
                                                 </tr>
@@ -215,7 +222,8 @@
                                             <tbody>
                                                 <template>
                                                     <tr>
-                                                        <td><span bind-name></span></td>
+                                                        <td><span bind-attribute></span></td>
+                                                        <td><span bind-property></span></td>
                                                         <td><span bind-type></span></td>
                                                         <td><span bind-description></span></td>
                                                     </tr>
@@ -231,7 +239,8 @@
                                         <table>
                                             <thead>
                                                 <tr>
-                                                    <th>Name</th>
+                                                    <th>Attribute</th>
+                                                    <th>Property</th>
                                                     <th>Type</th>
                                                     <th>Description</th>
                                                 </tr>
@@ -239,7 +248,8 @@
                                             <tbody>
                                                 <template>
                                                     <tr>
-                                                        <td><span bind-name></span></td>
+                                                        <td><span bind-attribute></span></td>
+                                                        <td><span bind-property></span></td>
                                                         <td><span bind-type></span></td>
                                                         <td><span bind-description></span></td>
                                                     </tr>

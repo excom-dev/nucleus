@@ -9,8 +9,6 @@ import { isNumber } from "@excom-dev/uikit-utils";
  * itself into view when connected to the DOM; combine with the inherited
  * `listen-for` attribute to scroll on clicks, custom events, etc.
  *
- * @summary Scrolls an element into view on load or in response to an event.
- *
  * @example
  * <!-- Jump to a section on click -->
  * <scroll-into-view target-ref="#pricing" listen-for="click">

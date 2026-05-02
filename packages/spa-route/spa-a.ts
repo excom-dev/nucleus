@@ -11,8 +11,6 @@ import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
  * destination URL; the element automatically reflects whether that URL
  * is currently or previously active so you can style it via CSS.
  *
- * @summary SPA link that navigates without a page reload.
- *
  * @example
  * <spa-a route-href="/pricing">
  *   Pricing

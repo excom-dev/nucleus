@@ -29,8 +29,6 @@ const attrFormatters = {
  * target's attributes. The optional payload comes from `detail-*` /
  * `attr-*` attributes and an optionally configured `<form>`.
  *
- * @summary Listens for events and either dispatches new events or mutates a configured target.
- *
  * @example
  * <!-- listen for event and dispatch a new event -->
  * <event-handler fire-event="super-form-success" fire-event="login-succeeded">

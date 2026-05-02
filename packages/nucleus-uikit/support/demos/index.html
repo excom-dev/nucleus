@@ -21,28 +21,43 @@
 
 <body>
   <quark-sheet default-module="/import-files">
+    $packages: getPackageList();
     #package-links {
-    content: iterate(getPackageNames());
-    spa-a {
-    route-href: "/" + item;
-    content: item;
-    }
+      content: iterate($packages);
+      details summary {
+        content: index;
+        style: "text-transform: capitalize";
+      }
+      details > div {
+        content: iterate(item);
+        spa-a {
+          route-href: "/" + item;
+          content: item;
+        }
+      }
     }
     spa-manager {
-    content: iterate(getPackageNames());
-    spa-route {
-    route-href: "/" + item;
-    }
+      content: iterate(getAllRoutes());
+      spa-route {
+        route-href: "/" + item;
+      }
     }
   </quark-sheet>
   <div class="row">
     <content-drawer is-open from-side="left" class="relative">
-      <h2>Packages</h2>
-      <div id="package-links">
+      <nav id="package-links" class="col">
+        <h3>Packages</h3>
         <template>
-          <spa-a></spa-a>
+          <details class="animated accordion" open>
+            <summary></summary>
+            <div>
+              <template>
+                <spa-a></spa-a>
+              </template>
+            </div>
+          </details>
         </template>
-      </div>
+      </nav>
     </content-drawer>
     <spa-manager class="grow">
       <template>

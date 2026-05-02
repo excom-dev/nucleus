@@ -25,8 +25,6 @@ const formatValue = (
  * a reflected value attribute. Does not replace the input — enhances it. Pair it with
  * `<super-form>` for form-level submission handling.
  *
- * @summary Enhances a native `<input>` with text formatting, upgraded state, custom error messages, and auto-labeling.
- *
  * @descendant input - Required native `<input>` to enhance.
  * @descendant ?label - Optional native `<label>`. When `auto-label` is set,
  *   its `for` attribute is linked to the input's `id`.
