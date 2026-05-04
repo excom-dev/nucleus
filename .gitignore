@@ -78,3 +78,5 @@ common/autoinstallers/*/.npmrc
 dist
 
 CHANGELOG.md
+
+.cursor
