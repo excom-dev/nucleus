@@ -9,7 +9,7 @@
   transition: all var(--u-timing-fast) var(--u-ease-out);
 }
 
-@define-mixin tag-label-active {
+@define-mixin tag-label-selected {
   color: var(--u-tag-label-color);
   background-color: var(--u-tag-label-background-active, var(--u-cta-1));
 }
@@ -22,11 +22,11 @@
     @mixin tag-label;
   }
   &:checked ~ label {
-    @mixin tag-label-active;
+    @mixin tag-label-selected;
   }
 }
 
-@define-mixin n-multi-toggle {
+@define-mixin multi-toggle {
   --radio-size: 50px;
   --radio-icon-size: 30px;
   display: block;

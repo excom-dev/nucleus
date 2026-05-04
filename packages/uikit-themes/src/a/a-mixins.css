@@ -1,0 +1,13 @@
+@define-mixin a-hover {
+  text-decoration: underline;
+}
+
+@define-mixin a {
+  /* anchor styling */
+  color: var(--u-color-primary);
+  text-decoration: none;
+  cursor: pointer;
+  &:hover {
+    @mixin a-hover;
+  }
+}

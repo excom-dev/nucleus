@@ -29,7 +29,7 @@
       }
       &:not(:has(content-tab-header[is-open])) content-tab-header:first-of-type,
       content-tab-header[is-open] {
-        @mixin nested-card;
+        @mixin util-nested-card;
         color: var(--u-button-text-color);
         &::after {
           content: "";
@@ -38,14 +38,14 @@
           left: 0;
           width: 100%;
           height: 2px;
-          @mixin nested-card;
+          @mixin util-nested-card;
         }
       }
       &:not(:has(content-tab-body[is-open])) content-tab-body:first-of-type,
       content-tab-body[is-open] {
         border: 1px solid var(--u-stroke-0);
         padding: 15px;
-        @mixin nested-card;
+        @mixin util-nested-card;
       }
     }
   }

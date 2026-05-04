@@ -342,6 +342,9 @@ importers:
       postcss-import:
         specifier: ^16.1.0
         version: 16.1.1(postcss@8.5.6)
+      postcss-import-ext-glob:
+        specifier: ^2.1.1
+        version: 2.1.1(postcss@8.5.6)
       postcss-mixins:
         specifier: ^11.0.3
         version: 11.0.3(postcss@8.5.6)
@@ -2552,6 +2555,9 @@ packages:
   fast-levenshtein@2.0.6:
     resolution: {integrity: sha512-DCXu6Ifhqcks7TZKY3Hxp3y6qphY5SJZmrWMDrKcERSOXWQdMhU9Ig/PYrzyw/ul9jOIyh0N4M0tbC5hodg8dw==}
 
+  fast-sort@3.4.1:
+    resolution: {integrity: sha512-76uvGPsF6So53sZAqenP9UVT3p5l7cyTHkLWVCMinh41Y8NDrK1IYXJgaBMfc1gk7nJiSRZp676kddFG2Aa5+A==}
+
   fastq@1.20.1:
     resolution: {integrity: sha512-GGToxJ/w1x32s/D2EKND7kTil4n8OVk/9mycTc4VDza13lOvpUZTGX3mFSCtV9ksdGBVzvsyAVLM6mHFThxXxw==}
 
@@ -3252,6 +3258,11 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       postcss: ^8.4
+
+  postcss-import-ext-glob@2.1.1:
+    resolution: {integrity: sha512-qd4ELOx2G0hyjgtmLnf/fSVJXXPhkcxcxhLT1y1mAnk53JYbMLoGg+AFtnJowOSvnv4CvjPAzpLpAcfWeofP5g==}
+    peerDependencies:
+      postcss: ^8.2.0
 
   postcss-import@16.1.1:
     resolution: {integrity: sha512-2xVS1NCZAfjtVdvXiyegxzJ447GyqCeEI5V7ApgQVOWnros1p5lGNovJNapwPpMombyFBfqDwt7AD3n2l0KOfQ==}
@@ -5546,6 +5557,8 @@ snapshots:
 
   fast-levenshtein@2.0.6: {}
 
+  fast-sort@3.4.1: {}
+
   fastq@1.20.1:
     dependencies:
       reusify: 1.1.0
@@ -6249,6 +6262,13 @@ snapshots:
   postcss-image-set-function@7.0.0(postcss@8.5.6):
     dependencies:
       '@csstools/utilities': 2.0.0(postcss@8.5.6)
+      postcss: 8.5.6
+      postcss-value-parser: 4.2.0
+
+  postcss-import-ext-glob@2.1.1(postcss@8.5.6):
+    dependencies:
+      fast-glob: 3.3.3
+      fast-sort: 3.4.1
       postcss: 8.5.6
       postcss-value-parser: 4.2.0
 

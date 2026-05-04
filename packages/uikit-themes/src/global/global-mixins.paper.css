@@ -1,0 +1,101 @@
+@define-mixin global-vars {
+  --u-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --u-timing-fast: 0.15s;
+  --u-timing-standard: 0.25s;
+  --u-timing-slow: 0.8s;
+}
+
+@define-mixin global-vars-light {
+  --u-background-0: #ffffff;
+  --u-background-1: #f7f7f7;
+  --u-background-2: #d7d7d7;
+
+  --u-stroke-0: #e7e7e7;
+  --u-stroke-1: #a19a97;
+
+  --u-color-0: #242221;
+  --u-color-1: #3a3939;
+  --u-color-2: #6d6d6d;
+
+  --u-disabled-0: #ccc;
+
+  --u-cta-0: rgb(0, 122, 255);
+  --u-cta-1: #ffefe8;
+
+  --u-red-0: #ff3737;
+  --u-green-0: #008000;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #ffd700;
+  --u-orange-0: #ffa500;
+  --u-purple-0: #800080;
+  --u-pink-0: #ffc0cb;
+  --u-brown-0: #a5452a;
+
+  --u-overlay-0: rgba(0, 0, 0, 0.3);
+
+  --u-multiply-color-0: rgba(0, 0, 0, 0.05);
+  --u-multiply-color-1: rgba(0, 0, 0, 0.09);
+
+  /* device-specific vars */
+  --u-scale-active-0: scale(1.1);
+  --u-scale-active-1: scale(0.95);
+
+  --u-filter-brightness-0: brightness(0.9);
+  --u-filter-brightness-1: brightness(0.85);
+}
+
+@define-mixin global-vars-dark {
+  --u-background-0: #0d0d0d;
+  --u-background-1: #141414;
+  --u-background-2: #2d2d2d;
+
+  --u-stroke-0: #242424;
+  --u-stroke-1: #837d7b;
+
+  --u-color-0: #dddbda;
+  --u-color-1: #afaaa7;
+  --u-color-2: #5a5a5a;
+
+  --u-disabled-0: #444;
+
+  --u-cta-0: rgb(0, 101, 208);
+  --u-cta-1: #24150f;
+
+  --u-red-0: #c92a2a;
+  --u-green-0: #006900;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #d4b500;
+  --u-orange-0: #de9100;
+  --u-purple-0: #600060;
+  --u-pink-0: #d599a3;
+  --u-brown-0: #883923;
+
+  --u-overlay-0: rgba(255, 255, 255, 0.3);
+
+  --u-multiply-color-0: rgba(255, 255, 255, 0.05);
+  --u-multiply-color-1: rgba(255, 255, 255, 0.09);
+
+  --u-filter-brightness-0: brightness(0.8);
+  --u-filter-brightness-1: brightness(0.7);
+}
+
+@define-mixin global-vars-breakpoints {
+  @media (hover: none) {
+    :root {
+      --u-scale-active-0: scale(1.1);
+      --u-scale-active-1: scale(0.95);
+    }
+  }
+  @media (hover: hover) {
+    :root {
+      --u-scale-active-0: scale(0.95);
+      --u-scale-active-1: scale(0.97);
+    }
+  }
+  @media (min-width: 576px) and (hover: none) {
+    :root {
+      --u-scale-active-0: scale(1.05);
+      --u-scale-active-1: scale(0.97);
+    }
+  }
+}

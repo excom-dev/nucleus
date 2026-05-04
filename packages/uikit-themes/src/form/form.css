@@ -1,12 +1,17 @@
 @layer {
-  input.tag[type="checkbox"] {
-    @mixin tag-select;
+  input:not(.unstyled),
+  .input {
+    &.tag {
+      @mixin tag-select;
+    }
   }
-  li.tag {
+  .tag-label {
+    /* for manually applying label styling (e.g. an `li`) */
     @mixin tag-label;
-    @mixin tag-label-active;
+    @mixin tag-label-selected;
   }
-  .n-multi-toggle {
-    @mixin n-multi-toggle;
+  .multi-toggle {
+    /* goes on parent of inputs */
+    @mixin multi-toggle;
   }
 }

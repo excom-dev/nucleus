@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import atImport from "postcss-import";
+import importExtGlob from "postcss-import-ext-glob";
 import postcssMixins from "postcss-mixins";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
@@ -42,20 +43,20 @@ const baseBuildConfig = {
   outDir: "./dist",
 };
 
-const nodeResolve = createRequire(import.meta.url);
-
 const cssConfig = {
   postcss: {
     plugins: [
+      // `postcss-import-ext-glob` must run BEFORE `postcss-import` so that
+      // `@import-glob "pattern"` statements are rewritten into concrete
+      // `@import "/abs/path"` statements that `postcss-import` can then
+      // inline. It must ALSO be passed into `postcss-import`'s `plugins`
+      // option, because `postcss-import` runs a fresh, isolated plugin
+      // chain on each imported file, so transitive `@import-glob`s
+      // (e.g. inside `uikit-themes/src/mixins.css`) would otherwise be
+      // left unprocessed.
+      importExtGlob(),
       atImport({
-        resolve(id, basedir) {
-          if (id.startsWith(".") || id.startsWith("/")) return undefined;
-          try {
-            return nodeResolve.resolve(id, { paths: [basedir] });
-          } catch {
-            return undefined;
-          }
-        },
+        plugins: [importExtGlob()],
       }),
       postcssMixins,
       postcssPresetEnv({

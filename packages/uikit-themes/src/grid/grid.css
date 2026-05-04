@@ -1,124 +1,72 @@
 @layer {
   .display-contents {
-    display: contents;
+    @mixin display-contents;
   }
 
   /* flexbox classes */
   .col {
-    --flex-gap: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--flex-gap);
+    @mixin col;
   }
   .row {
-    --flex-gap: 16px;
-    display: flex;
-    flex-direction: row;
-    gap: var(--flex-gap);
-    @media (min-width: 330px) {
-      &.two-cols {
-        flex-wrap: wrap;
-        > * {
-          flex: 0 0 calc(50% - (var(--flex-gap) / 2));
-        }
-      }
-    }
+    @mixin row;
   }
   .row,
   .col {
-    &.equal > * {
-      flex: 1 1 0;
-    }
-    > .no-gap {
-      /*
-      This .no-gap class is used to remove the gap between specified child items in a flex container.
-      It is especially useful if one of the items is not meant to be visible (height/width is 0), but still has an unwanted gap.
-    */
-      &:not(:last-child) {
-        margin-bottom: calc(var(--flex-gap) * -1);
-      }
-      &:last-child {
-        margin-top: calc(var(--flex-gap) * -1);
-      }
-    }
+    @mixin row-col;
   }
   .h-justify {
-    justify-content: space-between;
+    @mixin h-justify;
   }
   .h-center {
-    justify-content: center;
-  }
-  .v-center {
-    align-items: center;
-  }
-  .v-start {
-    align-items: flex-start;
-  }
-  .wrap {
-    flex-wrap: wrap;
+    @mixin h-center;
   }
   .gap-xs {
-    --flex-gap: 4px;
+    @mixin gap-xs;
   }
   .gap-sm {
-    --flex-gap: 8px;
+    @mixin gap-sm;
   }
   .gap-md {
-    --flex-gap: 16px;
+    @mixin gap-md;
   }
   .gap-lg {
-    --flex-gap: 24px;
+    @mixin gap-lg;
   }
   .gap-xl {
-    --flex-gap: 32px;
+    @mixin gap-xl;
   }
   .grow {
-    flex-grow: 1;
+    @mixin grow;
   }
 
   /* non-flexbox classes */
-  .section,
-  section {
-    padding: 0 16px;
-    margin: 24px auto;
-    max-width: 800px;
-    width: 100%;
-    &:first-of-type {
-      margin-top: 0;
-    }
-    &:last-of-type {
-      margin-bottom: 0;
-    }
+  section:not(.unstyled),
+  .section {
+    @mixin section;
   }
   .padded {
-    padding: 24px;
+    @mixin padded;
   }
   .indented {
-    padding-left: 24px;
+    @mixin indented;
   }
 
   .full-width {
-    max-width: 800px;
-    width: 100%;
-    margin: 0 auto;
+    @mixin full-width;
   }
 
   .center-self {
-    margin: 0 auto;
+    @mixin center-self;
   }
 
   .vertically-center-ib {
-    display: inline-block;
-    vertical-align: middle;
+    @mixin vertically-center-ib;
   }
 
   *:has(> .full-height) {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
+    @mixin has-full-height;
     > .full-height {
-      height: 100%;
-      flex-grow: 1;
+      @mixin full-height;
     }
   }
 }

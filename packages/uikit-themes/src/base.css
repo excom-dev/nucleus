@@ -1,10 +1,1 @@
-@import "./reset/reset.css";
-
-@import "./a/a.css";
-@import "./button/button.css";
-@import "./code/code.css";
-@import "./details/details.css";
-@import "./form/form.css";
-@import "./global/global.css";
-@import "./grid/grid.css";
-@import "./text/text.css";
+@import-glob "./*/*.css";

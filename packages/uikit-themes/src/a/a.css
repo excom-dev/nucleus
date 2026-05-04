@@ -1,0 +1,5 @@
+@layer {
+  a:not(.unstyled) {
+    @mixin a;
+  }
+}

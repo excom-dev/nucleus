@@ -1,3 +1,4 @@
+@import "@excom-dev/renderable-element/src/index.css";
 @layer {
   include-content:not(.unstyled) {
     display: block;
@@ -19,7 +20,6 @@
   }
 }
 
-include-content[delaying-paint] {
-  /* ensure this is always applied */
-  display: none !important;
+include-content:not(.unstyled) {
+  @mixin renderable-element;
 }

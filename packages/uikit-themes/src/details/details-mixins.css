@@ -1,58 +1,87 @@
+@define-mixin details-arrow {
+  content: "▼";
+  font-size: 20px;
+  position: absolute;
+  right: 12px;
+  top: 0;
+  transition: transform var(--u-timing-fast) var(--u-ease-out);
+}
+
+@define-mixin details-arrow-open {
+  transform: rotate(180deg);
+}
+
+@define-mixin details-summary {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  color: var(--u-cta-0);
+  font-size: 16px;
+  height: 36px;
+  line-height: 36px;
+  padding-left: 12px;
+  &::marker,
+             /* Safari */
+            &::-webkit-details-marker {
+    display: none;
+  }
+  &::marker {
+    content: none;
+  }
+}
+
+@define-mixin details-content {
+  padding: 12px;
+}
+
 @define-mixin details-accordion {
-  @mixin nested-card;
+  @mixin util-nested-card;
   border: 1px solid var(--stroke-primary);
   position: relative;
 
   summary::after {
-    content: "▼";
-    font-size: 20px;
-    position: absolute;
-    right: 12px;
-    top: 0;
-    transition: transform var(--u-timing-fast) var(--u-ease-out);
+    @mixin details-arrow;
   }
   &[open] summary::after {
-    transform: rotate(180deg);
+    @mixin details-arrow-open;
   }
   summary {
-    position: relative;
-    cursor: pointer;
-    user-select: none;
-    color: var(--u-cta-0);
-    font-size: 16px;
-    height: 36px;
-    line-height: 36px;
-    padding-left: 12px;
-    &::marker,
-             /* Safari */
-            &::-webkit-details-marker {
-      display: none;
-    }
-    &::marker {
-      content: none;
-    }
+    @mixin details-summary;
   }
   & > *:not(summary) {
-    padding: 12px;
+    @mixin details-content;
   }
 }
+
+@define-mixin details-animated-content {
+  interpolate-size: allow-keywords;
+  height: 0;
+  opacity: 0;
+  transition:
+    height var(--u-timing-fast) var(--u-ease-out),
+    opacity var(--u-timing-fast) var(--u-ease-out),
+    content-visibility var(--u-timing-fast) var(--u-ease-out) allow-discrete;
+}
+
+@define-mixin details-animated-content-open {
+  height: auto;
+  opacity: 1;
+}
+
+@define-mixin details-animated-content-closed {
+  height: 0;
+  opacity: 0;
+}
+
 @define-mixin details-animated {
   overflow: clip;
   &::details-content {
-    interpolate-size: allow-keywords;
-    height: 0;
-    opacity: 0;
-    transition:
-      height var(--u-timing-fast) var(--u-ease-out),
-      opacity var(--u-timing-fast) var(--u-ease-out),
-      content-visibility var(--u-timing-fast) var(--u-ease-out) allow-discrete;
+    @mixin details-animated-content;
   }
   &[open]::details-content {
-    height: auto;
-    opacity: 1;
+    @mixin details-animated-content-open;
   }
   &:not([open])::details-content {
-    height: 0;
-    opacity: 0;
+    @mixin details-animated-content-closed;
   }
 }

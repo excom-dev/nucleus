@@ -1,6 +1,9 @@
 @layer {
-  code.token,
-  .code-token {
-    @mixin code-token;
+  code:not(.unstyled),
+  .code {
+    @mixin code;
+    &.token {
+      @mixin code-token;
+    }
   }
 }

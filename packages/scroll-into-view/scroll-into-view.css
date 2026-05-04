@@ -1,6 +1,9 @@
+@import "@excom-dev/listenable-element/src/index.css";
+
 @layer {
   scroll-into-view:not(.unstyled) {
     position: relative;
     display: block;
+    @mixin listenable-element;
   }
 }

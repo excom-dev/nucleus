@@ -1,0 +1,5 @@
+@layer {
+  .card {
+    @mixin card;
+  }
+}

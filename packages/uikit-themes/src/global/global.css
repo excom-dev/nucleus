@@ -1,11 +1,11 @@
-html,
-body,
-dialog,
-:root {
-  color: var(--u-color-0);
-  background-color: var(--u-background-0);
-}
-.reset-colors {
-  background-color: var(--u-background-0) !important;
-  border-color: var(--u-stroke-0) !important;
+@layer {
+  html,
+  body,
+  dialog,
+  :root {
+    @mixin util-root;
+  }
+  .reset-colors {
+    @mixin util-reset-colors;
+  }
 }
