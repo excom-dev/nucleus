@@ -1,0 +1,39 @@
+<style>
+  .lazy-scroller {
+    height: 240px;
+    overflow: auto;
+    border: 1px solid var(--border, #444);
+    padding: 12px;
+  }
+  .lazy-scroller .spacer { height: 280px; }
+  .lazy-scroller include-content {
+    display: block;
+    min-height: 80px;
+    background: rgba(120, 200, 255, 0.08);
+    border: 1px dashed currentColor;
+    padding: 8px;
+  }
+  .lazy-scroller include-content[is-active] {
+    background: rgba(120, 255, 160, 0.15);
+  }
+</style>
+
+<p><strong>Scroll the box below.</strong> The content reveals itself only when it intersects the scroll viewport, and unmounts again once it scrolls away.</p>
+
+<div class="lazy-scroller">
+  <div class="spacer">Scroll down...</div>
+
+  <include-content
+    lazy-load
+    lazy-unload
+    observer-root=".lazy-scroller"
+    observer-root-margin="0px"
+  >
+    <template>
+      <h4>I just mounted!</h4>
+      <p>Scroll me back out and I'll unmount, then re-mount when you scroll back.</p>
+    </template>
+  </include-content>
+
+  <div class="spacer">Keep scrolling...</div>
+</div>

@@ -70,25 +70,33 @@ const resolveRenderHost = (
   return selectOne(ref, { scope: element });
 };
 
-/*
- * RenderableElement is a Nucleus super class that handles rendering
- * content based on a template reference and manages the state of loading,
- * error, and rendering children.
+/**
+ * Composition base that resolves a `<template>` reference, fetches its
+ * content (eagerly, on idle, lazily, or on demand), and renders / unrenders
+ * those children into a configurable host (the element's own light DOM, an
+ * attached shadow root, an injected `<iframe>`, or any selector-resolved
+ * element). Not a registered element on its own (tag is intentionally
+ * `noop-tag`) — compose it via `Nucleus.compose([RenderableElement, ...])`
+ * and the consumer element inherits every attribute, state, and event
+ * declared below.
  *
- * It provides methods to start rendering, unrendering, and aborting requests,
- * as well as handling promises for template content.
+ * Subclasses only need to toggle `is-active` to drive the lifecycle:
+ * setting it triggers loading (if needed) and renders the template;
+ * unsetting it unrenders. Templates are resolved via
+ * `resolveTemplateContent`, so `template-ref` accepts in-document selectors
+ * (`":scope > template"`, the default) as well as URLs to remote
+ * templates.
  *
- * Notes:
- * - The events configured with `prefixWithTag: true` will be `${tagName}-${eventType}`, event for the subclasses
- * - Subclasses only need to NECCESSARILY toggle the `isActive` to use this super class' functionality.
- * - This super class provides many events and state properties for the subclasses to hook into. It even provides the renderCallback in the make-update event, so listeners can preventDefault() and call it at their own discretion.
- * - Lifecycle:
- *    - Only makes request if request is not being (or already been) made.
- *    - Once request returns, checks if isActive. If so, it renders the template content.
- *    - When isActive is set, render content if it's already been fetched, if not, trigger loading.
- *    - When isActive is unset, unrender content.
- *    - If templateRef is changed, it will reset the state, abort existing request (if one exists), and start loading the new template (if it's eligible).
- *    - When loading or synchronously rendering, it will emit `render` event. Once render is ready to execute synchronously, it will fire `make-update` event with a detail function that will render the content.
+ * The `render` and `unrender` events are dispatched as cancelable defaults:
+ * listeners can `preventDefault()` to take over the actual DOM update by
+ * calling `event.detail()` themselves (handy for orchestrating view
+ * transitions or animations from a parent like `<spa-manager>`).
+ *
+ * @fires {tag}-render - Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `renderedOn` event fires (or immediately if `renderedOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later.
+ * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal.
+ * @fires {tag}-did-render - Dispatched after the template content has actually been placed into the host.
+ * @fires {tag}-did-unrender - Dispatched after rendered children have been removed from the host.
+ * @fires {tag}-error - Dispatched when the template promise rejects with anything other than an `AbortError`.
  */
 
 export interface RenderPromiseObject {
@@ -119,12 +127,34 @@ export const RenderableElement = Nucleus.compose([
       },
     },
     props: {
-      // options
+      /**
+       * @option
+       * Selector or URL used to resolve the source `<template>`. Defaults
+       * to `":scope > template"`, which picks up the first direct
+       * `<template>` child. Accepts any value supported by
+       * `resolveTemplateContent`: in-document CSS selectors, remote URLs
+       * (fetched on demand), etc. Changing it mid-flight aborts the
+       * previous request and reloads.
+       */
       templateRef: {
         type: String,
         defaultValue: () => ":scope > template",
       },
+      /**
+       * @option
+       * When set, the underlying template fetch skips the in-memory
+       * response cache and forces a fresh network round-trip. Only
+       * meaningful for `template-ref` values that resolve to a URL.
+       */
       bypassCache: Boolean,
+      /**
+       * @option
+       * Controls when the template is fetched, independently of when it
+       * is rendered. One of `lazy` (default — fetch on first activation),
+       * `eager` (fetch immediately on attribute set; `pre-fetch=""` is an
+       * alias), or `idle` (fetch via `requestIdleCallback`, falling back
+       * to a short timeout).
+       */
       preFetch: {
         type: String,
         isValid: (value: string) =>
@@ -133,11 +163,18 @@ export const RenderableElement = Nucleus.compose([
           ["", "eager", "idle", "lazy"].includes(value),
         defaultValue: () => "lazy",
       },
-      // when persistContent is true, the template content will not be cloned, so previous children that were removed
-      // will be added-back when the template is rendered again.
+      /**
+       * @option
+       * When set, the resolved template node is reused instead of cloned
+       * on each render, so any state (form values, scroll position,
+       * subtree mutations) survives across unrender / render cycles.
+       * Without it, every render imports a fresh copy and the previous
+       * subtree is discarded.
+       */
       persistContent: Boolean,
       /**
-       * @option Configures where rendered children land.
+       * @option
+       * Configures where rendered children land.
        * - unset (default): renders into the element's light DOM (the
        *   element itself is the host).
        * - `"shadow"`: attaches an open shadow root on first render and
@@ -150,14 +187,49 @@ export const RenderableElement = Nucleus.compose([
        *   selected element.
        */
       hostRef: String,
-      // dispatch the make-update event once this event is heard
+      /**
+       * @option
+       * Name of an event whose dispatch signals that downstream consumers
+       * are done reacting to the render (e.g. a parent has finished its
+       * view transition). The promise returned from the `render` event's
+       * `detail()` thunk only resolves once an event of this name fires
+       * on the element. While waiting, `delaying-paint` is set so CSS can
+       * hide the element until the paint is committed.
+       */
       renderedOn: String,
-      // hybrid
+      /**
+       * @option
+       * Master switch for the render lifecycle. Setting it loads the
+       * template (if not already loaded) and renders it into the host;
+       * unsetting it unrenders. Subclasses typically toggle this in
+       * response to their own conditions (e.g. visibility, route match).
+       */
       isActive: Boolean,
-      // public state
+      /**
+       * @state
+       * `true` while the template fetch is in flight.
+       */
       isLoading: Boolean,
+      /**
+       * @state
+       * `true` once the template has been successfully resolved at least
+       * once. Cleared if `template-ref` changes or the template is fully
+       * unrendered (without `persist-content`).
+       */
       didLoad: Boolean,
+      /**
+       * @state
+       * `true` if the most recent template fetch rejected (excluding
+       * `AbortError`). The `error` event fires alongside this.
+       */
       isError: Boolean,
+      /**
+       * @state
+       * `true` between the `render` event firing and the matching
+       * `renderedOn` event resolving. Useful with CSS to hide the
+       * element until a coordinated paint is ready (e.g.
+       * `:host([delaying-paint]) { display: none; }`).
+       */
       delayingPaint: Boolean,
       // private state
       templatePromise: Promise as unknown as ConstructorType<

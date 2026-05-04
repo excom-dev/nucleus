@@ -1,0 +1,59 @@
+<style>
+  .spa-demo {
+    border: 1px solid var(--border, #444);
+    padding: 12px;
+    border-radius: 4px;
+  }
+  .spa-demo nav {
+    display: flex;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid currentColor;
+    margin-bottom: 12px;
+  }
+  .spa-demo spa-a {
+    cursor: pointer;
+    color: inherit;
+    text-decoration: underline;
+  }
+  .spa-demo spa-a[is-active] {
+    font-weight: bold;
+    pointer-events: none;
+    text-decoration: none;
+  }
+  .spa-demo spa-route {
+    display: block;
+    min-height: 80px;
+  }
+</style>
+
+<div class="spa-demo">
+  <spa-manager>
+    <nav>
+      <spa-a route-href="/__demo/sparoute/home">Home</spa-a>
+      <spa-a route-href="/__demo/sparoute/users">Users</spa-a>
+      <spa-a route-href="/__demo/sparoute/about">About</spa-a>
+    </nav>
+
+    <spa-route route-href="/__demo/sparoute/home">
+      <template>
+        <h3>Welcome</h3>
+        <p>This route is mounted because the URL matched <code>/__demo/sparoute/home</code>.</p>
+      </template>
+    </spa-route>
+
+    <spa-route route-href="/__demo/sparoute/users">
+      <template>
+        <h3>Users</h3>
+        <ul><li>Ada</li><li>Linus</li><li>Grace</li></ul>
+      </template>
+    </spa-route>
+
+    <spa-route route-href="/__demo/sparoute/about">
+      <template>
+        <h3>About</h3>
+        <p>A 3-route SPA in zero lines of JavaScript.</p>
+      </template>
+    </spa-route>
+  </spa-manager>
+</div>

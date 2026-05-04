@@ -1,0 +1,37 @@
+<p>Any other <code>host-ref</code> value is treated as a CSS selector. The element renders its template into the light DOM of whatever the selector resolves to (scoped to this element's context).</p>
+
+<style>
+  .host-selector-demo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .host-selector-demo .mount-point {
+    border: 1px dashed currentColor;
+    padding: 8px;
+    min-height: 80px;
+  }
+  .host-selector-demo .source {
+    border: 1px dotted currentColor;
+    padding: 8px;
+  }
+  /* the rendered children inherit page styles since they land in light DOM */
+  .host-selector-demo .mount-point h4 { color: seagreen; margin: 0 0 4px; }
+</style>
+
+<div class="host-selector-demo">
+  <div class="source">
+    <strong>Source element:</strong>
+    <include-content is-active host-ref=".sidebar-mount">
+      <template>
+        <h4>I render into <code>.sidebar-mount</code> →</h4>
+        <p>Even though my <code>&lt;include-content&gt;</code> lives on the left, the template lands in the box on the right.</p>
+      </template>
+    </include-content>
+    <small><em>(this box stays empty because the children are routed elsewhere)</em></small>
+  </div>
+  <div>
+    <strong>Mount target:</strong>
+    <div class="mount-point sidebar-mount"></div>
+  </div>
+</div>

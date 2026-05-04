@@ -9,8 +9,11 @@
     &:not(.custom-fade) {
       opacity: 0;
       transition: opacity 0.1s ease-in;
-      &[did-load][is-active]:has(> *:not(template)) {
-        opacity: 1;
+      &[did-load][is-active] {
+        &[host-ref="shadow"],
+        &:has(> *:not(template)) {
+          opacity: 1;
+        }
       }
     }
   }
