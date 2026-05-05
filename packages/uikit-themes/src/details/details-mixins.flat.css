@@ -1,0 +1,12 @@
+@define-mixin details-arrow {
+  /* left arrow */
+  content: "▶";
+  font-size: 0.7em;
+  position: absolute;
+  right: var(--u-space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  transition-property: transform;
+  transition-duration: var(--u-timing-fast);
+  transition-timing-function: var(--u-ease-out);
+}

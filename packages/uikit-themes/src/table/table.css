@@ -1,0 +1,30 @@
+@layer {
+  table:not(.unstyled),
+  .table {
+    @mixin table;
+    @mixin tr-last-no-border;
+    > thead > tr > th,
+    > tr > th {
+      @mixin th;
+    }
+    > tbody > tr > td,
+    > tr > td {
+      @mixin td;
+    }
+    > caption {
+      @mixin caption;
+    }
+    &.striped {
+      @mixin table-striped;
+    }
+    &.hover {
+      @mixin table-hover;
+    }
+    &.bordered {
+      @mixin table-bordered;
+    }
+    &.compact {
+      @mixin table-compact;
+    }
+  }
+}

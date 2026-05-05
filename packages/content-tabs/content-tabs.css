@@ -1,4 +1,4 @@
-@import "@excom-dev/uikit-themes/src/mixins.css";
+@import "@excom-dev/uikit-themes/src/mixins.global.css";
 
 @layer {
   content-tabs:not(.unstyled) {

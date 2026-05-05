@@ -47,24 +47,49 @@
   .h6 {
     @mixin h6;
   }
-  .body-0 {
-    @mixin body-0;
+
+  p:not(.unstyled),
+  .paragraph {
+    @mixin paragraph;
   }
-  .body-1 {
-    @mixin body-1;
+
+  /* Size utilities */
+  .text-xs {
+    @mixin text-xs;
   }
-  .body-2 {
-    @mixin body-2;
+  .text-sm {
+    @mixin text-sm;
   }
-  .body-3 {
-    @mixin body-3;
+  .text-md {
+    @mixin text-md;
   }
-  .body-4 {
-    @mixin body-4;
+  .text-lg {
+    @mixin text-lg;
   }
-  .body-5 {
-    @mixin body-5;
+  .text-xl {
+    @mixin text-xl;
   }
+  .text-2xl {
+    @mixin text-2xl;
+  }
+  .text-3xl {
+    @mixin text-3xl;
+  }
+
+  /* Weight utilities */
+  .font-normal {
+    @mixin font-normal;
+  }
+  .font-medium {
+    @mixin font-medium;
+  }
+  .font-bold {
+    @mixin font-bold;
+  }
+  .font-heavy {
+    @mixin font-heavy;
+  }
+
   .link {
     @mixin link;
   }
@@ -83,6 +108,11 @@
   .center-text {
     @mixin center-text;
   }
+  .truncate {
+    @mixin truncate;
+  }
+
+  /* Color words */
   .red {
     @mixin text-red;
   }

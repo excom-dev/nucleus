@@ -2,15 +2,17 @@
   display: contents;
 }
 
-/* flexbox classes */
+/* ---------- Flexbox ---------- */
+
 @define-mixin col {
-  --flex-gap: 16px;
+  --flex-gap: var(--u-space-md);
   display: flex;
   flex-direction: column;
   gap: var(--flex-gap);
 }
+
 @define-mixin row {
-  --flex-gap: 16px;
+  --flex-gap: var(--u-space-md);
   display: flex;
   flex-direction: row;
   gap: var(--flex-gap);
@@ -23,15 +25,17 @@
     }
   }
 }
+
 @define-mixin row-col {
   &.equal > * {
     flex: 1 1 0;
   }
   > .no-gap {
     /*
-        This .no-gap class is used to remove the gap between specified child items in a flex container.
-        It is especially useful if one of the items is not meant to be visible (height/width is 0), but still has an unwanted gap.
-      */
+     * `.no-gap` removes the gap between specified child items in a flex
+     * container. Useful when one child is invisible (height/width 0) but
+     * still adds an unwanted gap.
+     */
     &:not(:last-child) {
       margin-bottom: calc(var(--flex-gap) * -1);
     }
@@ -40,11 +44,15 @@
     }
   }
 }
+
 @define-mixin h-justify {
   justify-content: space-between;
 }
 @define-mixin h-center {
   justify-content: center;
+}
+@define-mixin h-end {
+  justify-content: flex-end;
 }
 @define-mixin v-center {
   align-items: center;
@@ -52,32 +60,43 @@
 @define-mixin v-start {
   align-items: flex-start;
 }
+@define-mixin v-end {
+  align-items: flex-end;
+}
 @define-mixin wrap {
   flex-wrap: wrap;
 }
+
 @define-mixin gap-xs {
-  --flex-gap: 4px;
+  --flex-gap: var(--u-space-xs);
 }
 @define-mixin gap-sm {
-  --flex-gap: 8px;
+  --flex-gap: var(--u-space-sm);
 }
 @define-mixin gap-md {
-  --flex-gap: 16px;
+  --flex-gap: var(--u-space-md);
 }
 @define-mixin gap-lg {
-  --flex-gap: 24px;
+  --flex-gap: var(--u-space-lg);
 }
 @define-mixin gap-xl {
-  --flex-gap: 32px;
+  --flex-gap: var(--u-space-xl);
 }
+
 @define-mixin grow {
   flex-grow: 1;
 }
+@define-mixin shrink-0 {
+  flex-shrink: 0;
+}
 
-/* non-flexbox classes */
+/* ---------- Block layout ---------- */
+
 @define-mixin section {
-  padding: 0 16px;
-  margin: 24px auto;
+  padding-block: 0;
+  padding-inline: var(--u-space-md);
+  margin-block: var(--u-space-lg);
+  margin-inline: auto;
   max-width: 800px;
   width: 100%;
   &:first-of-type {
@@ -87,21 +106,35 @@
     margin-bottom: 0;
   }
 }
+
 @define-mixin padded {
-  padding: 24px;
+  padding: var(--u-space-lg);
 }
+@define-mixin padded-sm {
+  padding: var(--u-space-sm);
+}
+@define-mixin padded-md {
+  padding: var(--u-space-md);
+}
+@define-mixin padded-lg {
+  padding: var(--u-space-lg);
+}
+@define-mixin padded-xl {
+  padding: var(--u-space-xl);
+}
+
 @define-mixin indented {
-  padding-left: 24px;
+  padding-left: var(--u-space-lg);
 }
 
 @define-mixin full-width {
   max-width: 800px;
   width: 100%;
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 @define-mixin center-self {
-  margin: 0 auto;
+  margin-inline: auto;
 }
 
 @define-mixin vertically-center-ib {
@@ -118,7 +151,10 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  > .full-height {
-    @mixin full-height;
-  }
+}
+
+/* ---------- Container query ---------- */
+
+@define-mixin container {
+  container-type: inline-size;
 }

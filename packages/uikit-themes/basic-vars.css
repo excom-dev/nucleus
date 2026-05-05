@@ -1,0 +1,191 @@
+/* ============================================================
+ * THEME: basic — neutral, native-feeling defaults
+ * Differentiated from `flat` and `paper` only via these tokens.
+ * ============================================================ */
+
+@define-mixin global-vars {
+  /* === Motion === */
+  --u-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --u-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
+  --u-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --u-timing-fast: 0.15s;
+  --u-timing-standard: 0.25s;
+  --u-timing-slow: 0.5s;
+
+  /* === Z-index scale === */
+  --u-z-base: 1;
+  --u-z-elevated: 10;
+  --u-z-overlay: 100;
+  --u-z-modal: 1000;
+  --u-z-toast: 10000;
+
+  /* === Typography === */
+  --u-font-family-base:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --u-font-family-heading:
+    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --u-font-family-monospace:
+    ui-monospace, "SF Mono", "Menlo", "Cascadia Mono", Consolas, monospace;
+
+  --u-font-size-xs: 12px;
+  --u-font-size-sm: 14px;
+  --u-font-size-md: 16px;
+  --u-font-size-lg: 18px;
+  --u-font-size-xl: 24px;
+  --u-font-size-2xl: 32px;
+  --u-font-size-3xl: 48px;
+
+  --u-font-weight-normal: 400;
+  --u-font-weight-medium: 500;
+  --u-font-weight-bold: 700;
+  --u-font-weight-heavy: 900;
+
+  --u-line-height-tight: 1.2;
+  --u-line-height-base: 1.5;
+  --u-line-height-loose: 1.75;
+
+  /* === Spacing === */
+  --u-space-xs: 4px;
+  --u-space-sm: 8px;
+  --u-space-md: 16px;
+  --u-space-lg: 24px;
+  --u-space-xl: 32px;
+  --u-space-2xl: 48px;
+  --u-space-3xl: 64px;
+
+  /* === Radii — modest === */
+  --u-radius-sm: 4px;
+  --u-radius-md: 6px;
+  --u-radius-lg: 10px;
+  --u-radius-pill: 99999px;
+
+  /* === Borders === */
+  --u-border-width-0: 1px;
+  --u-border-width-1: 2px;
+}
+
+@define-mixin global-vars-light {
+  /* Surfaces */
+  --u-background-0: #ffffff;
+  --u-background-1: #f7f7f7;
+  --u-background-2: #ededed;
+
+  --u-stroke-0: #e0e0e0;
+  --u-stroke-1: #b0b0b0;
+
+  --u-overlay-0: rgba(0, 0, 0, 0.4);
+
+  --u-multiply-color-0: rgba(0, 0, 0, 0.05);
+  --u-multiply-color-1: rgba(0, 0, 0, 0.09);
+
+  /* Foreground */
+  --u-color-0: #1a1a1a;
+  --u-color-1: #3d3d3d;
+  --u-color-2: #707070;
+
+  --u-disabled-0: #cccccc;
+
+  /* Brand & semantic */
+  --u-cta-0: #0066cc;
+  --u-cta-1: #e6f0ff;
+
+  --u-red-0: #d63031;
+  --u-green-0: #00a86b;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #f7c948;
+  --u-orange-0: #e67e22;
+  --u-purple-0: #6f42c1;
+  --u-pink-0: #d63384;
+  --u-brown-0: #8b4513;
+
+  /* Shadows — single-layer, neutral */
+  --u-shadow-0: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --u-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.18);
+
+  /* Interaction */
+  --u-scale-active-0: scale(0.98);
+  --u-scale-active-1: scale(0.96);
+  --u-filter-brightness-0: brightness(0.92);
+  --u-filter-brightness-1: brightness(0.85);
+}
+
+@define-mixin global-vars-dark {
+  /* Surfaces */
+  --u-background-0: #0d0d0d;
+  --u-background-1: #161616;
+  --u-background-2: #232323;
+
+  --u-stroke-0: #2a2a2a;
+  --u-stroke-1: #555555;
+
+  --u-overlay-0: rgba(0, 0, 0, 0.6);
+
+  --u-multiply-color-0: rgba(255, 255, 255, 0.05);
+  --u-multiply-color-1: rgba(255, 255, 255, 0.09);
+
+  /* Foreground */
+  --u-color-0: #f0f0f0;
+  --u-color-1: #c0c0c0;
+  --u-color-2: #888888;
+
+  --u-disabled-0: #444444;
+
+  /* Brand & semantic */
+  --u-cta-0: #4d9eff;
+  --u-cta-1: #1a2c45;
+
+  --u-red-0: #ff6b6b;
+  --u-green-0: #20bf6b;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #f9ca24;
+  --u-orange-0: #f0932b;
+  --u-purple-0: #a55eea;
+  --u-pink-0: #e84393;
+  --u-brown-0: #b96936;
+
+  /* Shadows */
+  --u-shadow-0: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --u-shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.7);
+
+  /* Interaction */
+  --u-filter-brightness-0: brightness(0.85);
+  --u-filter-brightness-1: brightness(0.75);
+}
+
+@define-mixin global-vars-breakpoints {
+  @media (hover: none) {
+    :root {
+      --u-scale-active-0: scale(0.97);
+      --u-scale-active-1: scale(0.95);
+    }
+  }
+  @media (hover: hover) {
+    :root {
+      --u-scale-active-0: scale(0.98);
+      --u-scale-active-1: scale(0.96);
+    }
+  }
+}
+
+:root {
+  @mixin global-vars;
+  &:not([data-palette="dark"]) {
+    @mixin global-vars-light;
+  }
+  &[data-palette="dark"] {
+    @mixin global-vars-dark;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-palette="light"]) {
+    @mixin global-vars-dark;
+  }
+}
+
+@mixin global-vars-breakpoints;

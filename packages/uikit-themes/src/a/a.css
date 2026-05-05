@@ -1,5 +1,18 @@
 @layer {
-  a:not(.unstyled) {
+  a:not(.unstyled),
+  .a {
     @mixin a;
+    &:visited {
+      @mixin a-visited;
+    }
+    @media (hover: hover) {
+      &:hover,
+      &:focus-visible {
+        @mixin a-hover;
+      }
+    }
+    &:active {
+      @mixin a-active;
+    }
   }
 }

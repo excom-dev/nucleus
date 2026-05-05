@@ -3,7 +3,7 @@
     @mixin display-contents;
   }
 
-  /* flexbox classes */
+  /* Flexbox */
   .col {
     @mixin col;
   }
@@ -19,6 +19,21 @@
   }
   .h-center {
     @mixin h-center;
+  }
+  .h-end {
+    @mixin h-end;
+  }
+  .v-center {
+    @mixin v-center;
+  }
+  .v-start {
+    @mixin v-start;
+  }
+  .v-end {
+    @mixin v-end;
+  }
+  .wrap {
+    @mixin wrap;
   }
   .gap-xs {
     @mixin gap-xs;
@@ -38,8 +53,11 @@
   .grow {
     @mixin grow;
   }
+  .shrink-0 {
+    @mixin shrink-0;
+  }
 
-  /* non-flexbox classes */
+  /* Block layout */
   section:not(.unstyled),
   .section {
     @mixin section;
@@ -47,18 +65,27 @@
   .padded {
     @mixin padded;
   }
+  .padded-sm {
+    @mixin padded-sm;
+  }
+  .padded-md {
+    @mixin padded-md;
+  }
+  .padded-lg {
+    @mixin padded-lg;
+  }
+  .padded-xl {
+    @mixin padded-xl;
+  }
   .indented {
     @mixin indented;
   }
-
   .full-width {
     @mixin full-width;
   }
-
   .center-self {
     @mixin center-self;
   }
-
   .vertically-center-ib {
     @mixin vertically-center-ib;
   }
@@ -68,5 +95,9 @@
     > .full-height {
       @mixin full-height;
     }
+  }
+
+  .container {
+    @mixin container;
   }
 }

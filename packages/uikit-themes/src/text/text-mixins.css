@@ -1,85 +1,130 @@
+/* ============================================================
+ * Typography mixins.
+ * Element selectors (`h1`–`h6`) get heading defaults; the
+ * `.text-*` and `.font-*` utilities are opt-in; color words
+ * (`.red`, `.green`, …) follow the global token set.
+ * ============================================================ */
+
 @define-mixin text-root {
-  --heading-font-family: sans-serif;
-  --body-font-family:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
-    Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  --monospace-font-family: monospace;
-  font-family: var(--body-font-family);
-  line-height: 24px;
-  font-size: 16px;
+  font-family: var(--u-font-family-base);
+  font-size: var(--u-font-size-md);
+  font-weight: var(--u-font-weight-normal);
+  line-height: var(--u-line-height-base);
+  color: var(--u-color-0);
 }
+
 @define-mixin heading {
-  font-family: var(--heading-font-family);
+  font-family: var(--u-font-family-heading);
+  line-height: var(--u-line-height-tight);
+  color: var(--u-color-0);
 }
+
 @define-mixin h1 {
-  font-size: 36px;
-  font-weight: 700;
+  font-size: var(--u-font-size-3xl);
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin h2 {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: var(--u-font-size-2xl);
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin h3 {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--u-font-size-xl);
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin h4 {
-  font-size: 20px;
-  font-weight: 700;
+  font-size: var(--u-font-size-lg);
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin h5 {
-  font-size: 18px;
-  font-weight: 400;
+  font-size: var(--u-font-size-md);
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin h6 {
-  font-size: 16px;
-  font-weight: 400;
+  font-size: var(--u-font-size-sm);
+  font-weight: var(--u-font-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--u-color-2);
 }
-@define-mixin body-0 {
-  font-size: 18px;
-  font-weight: 600;
+
+@define-mixin paragraph {
+  font-size: var(--u-font-size-md);
+  line-height: var(--u-line-height-base);
+  color: var(--u-color-1);
 }
-@define-mixin body-1 {
-  font-size: 16px;
-  font-weight: 400;
+
+/* === Size utilities === */
+@define-mixin text-xs {
+  font-size: var(--u-font-size-xs);
 }
-@define-mixin body-2 {
-  font-size: 16px;
-  font-weight: 500;
+@define-mixin text-sm {
+  font-size: var(--u-font-size-sm);
 }
-@define-mixin body-3 {
-  font-size: 14px;
-  font-weight: 700;
+@define-mixin text-md {
+  font-size: var(--u-font-size-md);
 }
-@define-mixin body-4 {
-  font-size: 14px;
-  font-weight: 500;
+@define-mixin text-lg {
+  font-size: var(--u-font-size-lg);
 }
-@define-mixin body-5 {
-  font-size: 18px;
-  font-weight: 600;
+@define-mixin text-xl {
+  font-size: var(--u-font-size-xl);
 }
+@define-mixin text-2xl {
+  font-size: var(--u-font-size-2xl);
+}
+@define-mixin text-3xl {
+  font-size: var(--u-font-size-3xl);
+}
+
+/* === Weight utilities === */
+@define-mixin font-normal {
+  font-weight: var(--u-font-weight-normal);
+}
+@define-mixin font-medium {
+  font-weight: var(--u-font-weight-medium);
+}
+@define-mixin font-bold {
+  font-weight: var(--u-font-weight-bold);
+}
+@define-mixin font-heavy {
+  font-weight: var(--u-font-weight-heavy);
+}
+
+/* === Inline link === */
 @define-mixin link {
-  color: var(--cta-orange);
-  text-decoration: underline;
+  color: var(--u-cta-0);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
 }
+
+/* === Color & emphasis utilities === */
 @define-mixin primary {
-  color: var(--cta-orange);
+  color: var(--u-cta-0);
 }
 @define-mixin muted {
   color: var(--u-color-2);
-  font-weight: 700;
+  font-weight: var(--u-font-weight-bold);
 }
 @define-mixin muted-thin {
   color: var(--u-color-2);
-  font-weight: 400;
+  font-weight: var(--u-font-weight-normal);
 }
 @define-mixin monospace {
-  font-family: var(--monospace-font-family);
+  font-family: var(--u-font-family-monospace);
 }
 @define-mixin center-text {
   text-align: center;
 }
+@define-mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* === Color words === */
 @define-mixin text-red {
   color: var(--u-red-0);
 }

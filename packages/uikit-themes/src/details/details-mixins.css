@@ -1,28 +1,33 @@
 @define-mixin details-arrow {
   content: "▼";
-  font-size: 20px;
+  font-size: 0.7em;
   position: absolute;
-  right: 12px;
-  top: 0;
-  transition: transform var(--u-timing-fast) var(--u-ease-out);
+  right: var(--u-space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  transition-property: transform;
+  transition-duration: var(--u-timing-fast);
+  transition-timing-function: var(--u-ease-out);
 }
 
 @define-mixin details-arrow-open {
-  transform: rotate(180deg);
+  transform: translateY(-50%) rotate(180deg);
 }
 
 @define-mixin details-summary {
   position: relative;
   cursor: pointer;
   user-select: none;
-  color: var(--u-cta-0);
-  font-size: 16px;
-  height: 36px;
-  line-height: 36px;
-  padding-left: 12px;
+  color: var(--u-color-0);
+  font-weight: var(--u-font-weight-bold);
+  font-size: var(--u-font-size-md);
+  padding-block: var(--u-space-md);
+  padding-inline: var(--u-space-md);
+  padding-right: var(--u-space-2xl);
+  list-style: none;
   &::marker,
-             /* Safari */
-            &::-webkit-details-marker {
+  /* Safari */
+  &::-webkit-details-marker {
     display: none;
   }
   &::marker {
@@ -31,13 +36,22 @@
 }
 
 @define-mixin details-content {
-  padding: 12px;
+  padding-block: var(--u-space-md);
+  padding-inline: var(--u-space-md);
+  padding-top: 0;
+  color: var(--u-color-1);
+  line-height: var(--u-line-height-base);
 }
 
 @define-mixin details-accordion {
-  @mixin util-nested-card;
-  border: 1px solid var(--stroke-primary);
+  display: block;
+  background-color: var(--u-background-1);
+  border-style: solid;
+  border-width: var(--u-border-width-0);
+  border-color: var(--u-stroke-0);
+  border-radius: var(--u-radius-md);
   position: relative;
+  overflow: hidden;
 
   summary::after {
     @mixin details-arrow;
@@ -57,10 +71,10 @@
   interpolate-size: allow-keywords;
   height: 0;
   opacity: 0;
-  transition:
-    height var(--u-timing-fast) var(--u-ease-out),
-    opacity var(--u-timing-fast) var(--u-ease-out),
-    content-visibility var(--u-timing-fast) var(--u-ease-out) allow-discrete;
+  transition-property: height, opacity, content-visibility;
+  transition-duration: var(--u-timing-standard);
+  transition-timing-function: var(--u-ease-out);
+  transition-behavior: allow-discrete;
 }
 
 @define-mixin details-animated-content-open {

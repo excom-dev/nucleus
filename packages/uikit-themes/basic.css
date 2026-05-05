@@ -1,15 +1,4 @@
-@import "./src/mixins.css";
+@import "./reset.css";
 @import "./src/mixins.basic.css";
-@import "./src/base.css";
-
-:root {
-  @mixin global-vars;
-  @mixin global-vars-light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    @mixin global-vars-dark;
-  }
-}
-
-@mixin global-vars-breakpoints;
+@import "./basic-vars.css";
+@import "./src/components.css";

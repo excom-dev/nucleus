@@ -1,0 +1,20 @@
+@layer {
+  .avatar {
+    @mixin avatar;
+    &.sm {
+      @mixin avatar-sm;
+    }
+    &.md {
+      @mixin avatar-md;
+    }
+    &.lg {
+      @mixin avatar-lg;
+    }
+    &.xl {
+      @mixin avatar-xl;
+    }
+    &.rounded {
+      @mixin avatar-rounded;
+    }
+  }
+}

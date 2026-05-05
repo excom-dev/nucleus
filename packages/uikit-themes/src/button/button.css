@@ -2,7 +2,9 @@
   button:not(.unstyled),
   .button {
     @mixin button;
+    @mixin button-primary;
     @mixin button-transition;
+
     &.primary {
       @mixin button-primary;
     }
@@ -12,5 +14,24 @@
     &.stroke {
       @mixin button-stroke;
     }
+    &.ghost {
+      @mixin button-ghost;
+    }
+    &.danger {
+      @mixin button-danger;
+    }
+    &.block {
+      @mixin button-block;
+    }
+    &.large {
+      @mixin button-large;
+    }
+    &.small {
+      @mixin button-small;
+    }
+  }
+
+  .button-group {
+    @mixin button-group;
   }
 }

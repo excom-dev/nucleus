@@ -1,1 +1,6 @@
-@import-glob "./*/*-mixins.basic.css";
+/* All mixin definitions needed for the `basic` theme. See
+ * `mixins.flat.css` for the rationale on listing imports
+ * explicitly. */
+
+@import "./mixins.components.css";
+@import "./mixins.global.css";

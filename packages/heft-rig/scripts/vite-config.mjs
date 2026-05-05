@@ -46,14 +46,28 @@ const baseBuildConfig = {
 const cssConfig = {
   postcss: {
     plugins: [
-      // `postcss-import-ext-glob` must run BEFORE `postcss-import` so that
-      // `@import-glob "pattern"` statements are rewritten into concrete
-      // `@import "/abs/path"` statements that `postcss-import` can then
-      // inline. It must ALSO be passed into `postcss-import`'s `plugins`
-      // option, because `postcss-import` runs a fresh, isolated plugin
-      // chain on each imported file, so transitive `@import-glob`s
-      // (e.g. inside `uikit-themes/src/mixins.css`) would otherwise be
-      // left unprocessed.
+      // `postcss-import-ext-glob` rewrites `@import-glob "pattern"` into
+      // concrete `@import "/abs/path"` statements so that `postcss-import`
+      // can inline them. We register it twice:
+      //
+      //   1. At the top of the chain, so globs in the entry file get
+      //      expanded BEFORE Vite's auto-injected `postcss-import` runs.
+      //   2. As a nested plugin inside our own `postcss-import`, so that
+      //      transitive `@import-glob`s inside imported files
+      //      (e.g. `uikit-themes/src/components.css`) are still expanded
+      //      on the recursive pass.
+      //
+      // NOTE: in `vite dev`, Vite unshifts its own `postcss-import` to
+      // position 0 of `postcssPlugins` whenever the entry CSS contains
+      // any `@import`. That instance has no glob support, so any
+      // `@import-glob` inside files that Vite pre-resolves (i.e. files
+      // pulled in via bare-specifier `@import "@scope/pkg/..."`) will be
+      // dropped on the floor. To stay portable across `dev` and `build`,
+      // CSS files that may be transitively imported by another package
+      // should NOT use `@import-glob`; they should list their imports
+      // explicitly. The glob plugin remains useful for entries inside
+      // the package being built (where Vite's atImport doesn't run
+      // before us).
       importExtGlob(),
       atImport({
         plugins: [importExtGlob()],

@@ -1,0 +1,9 @@
+@layer {
+  pre:not(.unstyled),
+  .pre {
+    @mixin pre;
+    > code {
+      @mixin pre-code;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+@layer {
+  img:not(.unstyled),
+  .img {
+    @mixin img;
+    &.rounded {
+      @mixin img-rounded;
+    }
+    &.circle {
+      @mixin img-circle;
+    }
+    &.cover {
+      @mixin img-cover;
+    }
+    &.contain {
+      @mixin img-contain;
+    }
+  }
+  figure:not(.unstyled),
+  .figure {
+    @mixin figure;
+    > figcaption,
+    > .figcaption {
+      @mixin figcaption;
+    }
+  }
+}

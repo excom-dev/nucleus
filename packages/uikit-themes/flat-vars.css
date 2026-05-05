@@ -1,0 +1,197 @@
+/* ============================================================
+ * THEME: flat — Apple/iOS look (pre-Liquid-Glass)
+ * Differentiated from `paper` and `basic` only via these tokens.
+ * ============================================================ */
+
+@define-mixin global-vars {
+  /* === Motion === */
+  --u-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --u-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
+  --u-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --u-timing-fast: 0.15s;
+  --u-timing-standard: 0.25s;
+  --u-timing-slow: 0.8s;
+
+  /* === Z-index scale === */
+  --u-z-base: 1;
+  --u-z-elevated: 10;
+  --u-z-overlay: 100;
+  --u-z-modal: 1000;
+  --u-z-toast: 10000;
+
+  /* === Typography === */
+  --u-font-family-base:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", system-ui, sans-serif;
+  --u-font-family-heading:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    "Helvetica Neue", system-ui, sans-serif;
+  --u-font-family-monospace:
+    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --u-font-size-xs: 12px;
+  --u-font-size-sm: 14px;
+  --u-font-size-md: 16px;
+  --u-font-size-lg: 18px;
+  --u-font-size-xl: 24px;
+  --u-font-size-2xl: 32px;
+  --u-font-size-3xl: 48px;
+
+  --u-font-weight-normal: 400;
+  --u-font-weight-medium: 500;
+  --u-font-weight-bold: 700;
+  --u-font-weight-heavy: 900;
+
+  --u-line-height-tight: 1.2;
+  --u-line-height-base: 1.5;
+  --u-line-height-loose: 1.75;
+
+  /* === Spacing === */
+  --u-space-xs: 4px;
+  --u-space-sm: 8px;
+  --u-space-md: 16px;
+  --u-space-lg: 24px;
+  --u-space-xl: 32px;
+  --u-space-2xl: 48px;
+  --u-space-3xl: 64px;
+
+  /* === Radii — softer, iOS-style === */
+  --u-radius-sm: 6px;
+  --u-radius-md: 10px;
+  --u-radius-lg: 14px;
+  --u-radius-pill: 99999px;
+
+  /* === Borders === */
+  --u-border-width-0: 1px;
+  --u-border-width-1: 2px;
+}
+
+@define-mixin global-vars-light {
+  /* Surfaces */
+  --u-background-0: #ffffff;
+  --u-background-1: #f2f2f7;
+  --u-background-2: #e5e5ea;
+
+  --u-stroke-0: #e5e5ea;
+  --u-stroke-1: #c7c7cc;
+
+  --u-overlay-0: rgba(0, 0, 0, 0.4);
+
+  --u-multiply-color-0: rgba(0, 0, 0, 0.04);
+  --u-multiply-color-1: rgba(0, 0, 0, 0.08);
+
+  /* Foreground */
+  --u-color-0: #000000;
+  --u-color-1: #3c3c43;
+  --u-color-2: #6c6c70;
+
+  --u-disabled-0: #c7c7cc;
+
+  /* Brand & semantic — iOS palette */
+  --u-cta-0: rgb(0, 122, 255);
+  --u-cta-1: #d6e8ff;
+
+  --u-red-0: #ff3b30;
+  --u-green-0: #34c759;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #ffcc00;
+  --u-orange-0: #ff9500;
+  --u-purple-0: #af52de;
+  --u-pink-0: #ff2d55;
+  --u-brown-0: #a2845e;
+
+  /* Shadows — subtle, low blur */
+  --u-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --u-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.12);
+
+  /* Interaction */
+  --u-scale-active-0: scale(0.97);
+  --u-scale-active-1: scale(0.95);
+  --u-filter-brightness-0: brightness(0.92);
+  --u-filter-brightness-1: brightness(0.85);
+}
+
+@define-mixin global-vars-dark {
+  /* Surfaces */
+  --u-background-0: #000000;
+  --u-background-1: #1c1c1e;
+  --u-background-2: #2c2c2e;
+
+  --u-stroke-0: #38383a;
+  --u-stroke-1: #545458;
+
+  --u-overlay-0: rgba(0, 0, 0, 0.6);
+
+  --u-multiply-color-0: rgba(255, 255, 255, 0.05);
+  --u-multiply-color-1: rgba(255, 255, 255, 0.1);
+
+  /* Foreground */
+  --u-color-0: #ffffff;
+  --u-color-1: #ebebf5;
+  --u-color-2: #8e8e93;
+
+  --u-disabled-0: #48484a;
+
+  /* Brand & semantic — iOS dark palette */
+  --u-cta-0: rgb(10, 132, 255);
+  --u-cta-1: #1a3552;
+
+  --u-red-0: #ff453a;
+  --u-green-0: #30d158;
+  --u-blue-0: var(--u-cta-0);
+  --u-yellow-0: #ffd60a;
+  --u-orange-0: #ff9f0a;
+  --u-purple-0: #bf5af2;
+  --u-pink-0: #ff375f;
+  --u-brown-0: #ac8e68;
+
+  /* Shadows — slightly more visible against dark surfaces */
+  --u-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --u-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.6);
+
+  /* Interaction */
+  --u-filter-brightness-0: brightness(0.85);
+  --u-filter-brightness-1: brightness(0.75);
+}
+
+@define-mixin global-vars-breakpoints {
+  @media (hover: none) {
+    :root {
+      --u-scale-active-0: scale(0.95);
+      --u-scale-active-1: scale(0.93);
+    }
+  }
+  @media (hover: hover) {
+    :root {
+      --u-scale-active-0: scale(0.97);
+      --u-scale-active-1: scale(0.95);
+    }
+  }
+  @media (min-width: 576px) and (hover: none) {
+    :root {
+      --u-scale-active-0: scale(0.96);
+      --u-scale-active-1: scale(0.94);
+    }
+  }
+}
+
+:root {
+  @mixin global-vars;
+  &:not([data-palette="dark"]) {
+    @mixin global-vars-light;
+  }
+  &[data-palette="dark"] {
+    @mixin global-vars-dark;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-palette="light"]) {
+    @mixin global-vars-dark;
+  }
+}
+
+@mixin global-vars-breakpoints;

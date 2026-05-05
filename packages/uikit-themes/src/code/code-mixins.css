@@ -1,14 +1,18 @@
 @define-mixin code {
-  font-family: var(--monospace-font-family);
+  font-family: var(--u-font-family-monospace);
+  font-size: 0.9em;
 }
 
 @define-mixin code-token {
   @mixin util-nested-card;
-  border-width: 1px;
+  display: inline-block;
   border-style: solid;
-  padding: 1px 4px;
-  border-radius: 3px;
-  font-size: 0.8em;
-  line-height: 0.8em;
+  border-width: var(--u-border-width-0);
+  padding-block: 1px;
+  padding-inline: 4px;
+  border-radius: var(--u-radius-sm);
+  font-family: var(--u-font-family-monospace);
+  font-size: 0.85em;
+  line-height: 1.2;
   white-space: pre;
 }

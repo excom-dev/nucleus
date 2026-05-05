@@ -1,0 +1,23 @@
+@layer {
+  .badge {
+    @mixin badge;
+    &.primary {
+      @mixin badge-primary;
+    }
+    &.success {
+      @mixin badge-success;
+    }
+    &.warning {
+      @mixin badge-warning;
+    }
+    &.danger {
+      @mixin badge-danger;
+    }
+    &.stroke {
+      @mixin badge-stroke;
+    }
+    &.dot {
+      @mixin badge-dot;
+    }
+  }
+}

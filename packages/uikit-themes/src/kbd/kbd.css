@@ -1,0 +1,6 @@
+@layer {
+  kbd:not(.unstyled),
+  .kbd {
+    @mixin kbd;
+  }
+}

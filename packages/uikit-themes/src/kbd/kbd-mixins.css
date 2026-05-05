@@ -1,0 +1,17 @@
+@define-mixin kbd {
+  display: inline-block;
+  background-color: var(--u-background-1);
+  color: var(--u-color-0);
+  border-style: solid;
+  border-width: var(--u-border-width-0);
+  border-color: var(--u-stroke-1);
+  border-radius: var(--u-radius-sm);
+  padding-block: 1px;
+  padding-inline: 6px;
+  font-family: var(--u-font-family-monospace);
+  font-size: 0.85em;
+  line-height: 1.2;
+  box-shadow: 0 1px 0 var(--u-stroke-0);
+  vertical-align: baseline;
+  white-space: nowrap;
+}

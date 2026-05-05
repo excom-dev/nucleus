@@ -1,0 +1,12 @@
+@layer {
+  hr:not(.unstyled),
+  .hr {
+    @mixin hr;
+    &.thick {
+      @mixin hr-thick;
+    }
+    &.strong {
+      @mixin hr-strong;
+    }
+  }
+}

@@ -1,0 +1,51 @@
+@define-mixin badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--u-space-xs);
+  background-color: var(--u-background-2);
+  color: var(--u-color-1);
+  border-radius: var(--u-radius-pill);
+  padding-block: 2px;
+  padding-inline: var(--u-space-sm);
+  font-size: var(--u-font-size-xs);
+  font-weight: var(--u-font-weight-bold);
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+@define-mixin badge-primary {
+  background-color: var(--u-cta-1);
+  color: var(--u-cta-0);
+}
+
+@define-mixin badge-success {
+  background-color: color-mix(in srgb, var(--u-green-0) 18%, transparent);
+  color: var(--u-green-0);
+}
+
+@define-mixin badge-warning {
+  background-color: color-mix(in srgb, var(--u-orange-0) 18%, transparent);
+  color: var(--u-orange-0);
+}
+
+@define-mixin badge-danger {
+  background-color: color-mix(in srgb, var(--u-red-0) 18%, transparent);
+  color: var(--u-red-0);
+}
+
+@define-mixin badge-stroke {
+  background-color: transparent;
+  color: var(--u-color-1);
+  border-style: solid;
+  border-width: var(--u-border-width-0);
+  border-color: var(--u-stroke-1);
+}
+
+@define-mixin badge-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border-radius: 50%;
+}
