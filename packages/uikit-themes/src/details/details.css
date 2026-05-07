@@ -1,9 +1,0 @@
-@layer {
-  details:not(.unstyled),
-  .details {
-    @mixin details-accordion;
-    &.animated {
-      @mixin details-animated;
-    }
-  }
-}

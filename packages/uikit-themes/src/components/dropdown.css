@@ -1,0 +1,232 @@
+/**
+ * Dropdown (details.dropdown)
+ */
+
+@define-mixin dropdown {
+  /* Container */
+  details.dropdown {
+    position: relative;
+    border-bottom: none;
+
+    /* Marker */
+    > summary,
+    > :--button,
+    > :--link {
+      &::after {
+        display: block;
+        width: 1rem;
+        height: calc(1rem * var(--u-line-height, 1.5));
+        margin-inline-start: 0.25rem;
+        float: right;
+        /* TODO: find out why we need this magic number (0.2 rem)
+           for the marker to be aligned with the regular select */
+        transform: rotate(0deg) translateX(0.2rem);
+        background-image: var(--u-icon-chevron);
+        background-position: right center;
+        background-size: 1rem auto;
+        background-repeat: no-repeat;
+        content: "";
+      }
+    }
+  }
+
+  /* Container type accordion inside a nav */
+  :--nav details.dropdown {
+    margin-bottom: 0;
+  }
+
+  /* Button as a select inside container type accordion */
+  details.dropdown > summary:not([role]) {
+    height: calc(
+      1rem * var(--u-line-height) + var(--u-form-element-spacing-vertical) * 2 +
+        var(--u-border-width) * 2
+    );
+    padding: var(--u-form-element-spacing-vertical)
+      var(--u-form-element-spacing-horizontal);
+    border: var(--u-border-width) solid var(--u-form-element-border-color);
+    border-radius: var(--u-border-radius);
+    background-color: var(--u-form-element-background-color);
+    color: var(--u-form-element-placeholder-color);
+    line-height: inherit;
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+      background-color var(--u-transition),
+      border-color var(--u-transition),
+      color var(--u-transition),
+      box-shadow var(--u-transition);
+
+    &:active,
+    &:focus {
+      border-color: var(--u-form-element-active-border-color);
+      background-color: var(--u-form-element-active-background-color);
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 var(--u-outline-width) var(--u-form-element-focus-color);
+    }
+
+    /* Reset focus visible from accordion component */
+    &:focus-visible {
+      outline: none;
+    }
+
+    /* Aria-invalid */
+    &[aria-invalid="false"] {
+      --u-form-element-border-color: var(--u-form-element-valid-border-color);
+      --u-form-element-active-border-color: var(
+        --u-form-element-valid-focus-color
+      );
+      --u-form-element-focus-color: var(--u-form-element-valid-focus-color);
+    }
+
+    &[aria-invalid="true"] {
+      --u-form-element-border-color: var(--u-form-element-invalid-border-color);
+      --u-form-element-active-border-color: var(
+        --u-form-element-invalid-focus-color
+      );
+      --u-form-element-focus-color: var(--u-form-element-invalid-focus-color);
+    }
+  }
+
+  /* Dropdown inside a nav */
+  :--nav details.dropdown {
+    display: inline;
+    margin: calc(var(--u-nav-element-spacing-vertical) * -1) 0;
+
+    > summary {
+      &::after {
+        transform: rotate(0deg) translateX(0rem);
+      }
+
+      &:not([role]) {
+        height: calc(
+          (1rem * var(--u-line-height)) +
+            (var(--u-nav-link-spacing-vertical) * 2)
+        );
+        padding: calc(
+            var(--u-nav-link-spacing-vertical) - (var(--u-border-width) * 2)
+          )
+          var(--u-nav-link-spacing-horizontal);
+
+        &:focus-visible {
+          box-shadow: 0 0 0 var(--u-outline-width) var(--u-primary-focus);
+        }
+      }
+    }
+  }
+
+  /* Submenu */
+  details.dropdown > summary + :--list {
+    display: flex;
+    z-index: 99;
+    position: absolute;
+    left: 0;
+    flex-direction: column;
+    width: 100%;
+    min-width: fit-content;
+    margin: 0;
+    margin-top: var(--u-outline-width);
+    padding: 0;
+    border: var(--u-border-width) solid var(--u-dropdown-border-color);
+    border-radius: var(--u-border-radius);
+    background-color: var(--u-dropdown-background-color);
+    box-shadow: var(--u-dropdown-box-shadow);
+    color: var(--u-dropdown-color);
+    white-space: nowrap;
+    opacity: 0;
+
+    transition:
+      opacity var(--u-transition),
+      transform 0s ease-in-out 1s;
+
+    &[dir="rtl"] {
+      right: 0;
+      left: auto;
+    }
+
+    :--li {
+      width: 100%;
+      margin-bottom: 0;
+      padding: calc(var(--u-form-element-spacing-vertical) * 0.5)
+        var(--u-form-element-spacing-horizontal);
+      list-style: none;
+
+      &:first-of-type {
+        margin-top: calc(var(--u-form-element-spacing-vertical) * 0.5);
+      }
+
+      &:last-of-type {
+        margin-bottom: calc(var(--u-form-element-spacing-vertical) * 0.5);
+      }
+
+      :--link {
+        display: block;
+        margin: calc(var(--u-form-element-spacing-vertical) * -0.5)
+          calc(var(--u-form-element-spacing-horizontal) * -1);
+        padding: calc(var(--u-form-element-spacing-vertical) * 0.5)
+          var(--u-form-element-spacing-horizontal);
+        overflow: hidden;
+        border-radius: 0;
+        color: var(--u-dropdown-color);
+        text-decoration: none;
+        text-overflow: ellipsis;
+
+        &:hover,
+        &:focus,
+        &:active,
+        &:focus-visible,
+        &[aria-current]:not([aria-current="false"]) {
+          background-color: var(--u-dropdown-hover-background-color);
+        }
+      }
+
+      :--label {
+        width: 100%;
+      }
+
+      /* Not working in Firefox, which doesn't support `:has()` */
+      &:has(:--label):hover {
+        background-color: var(--u-dropdown-hover-background-color);
+      }
+    }
+  }
+
+  /* Button opened (inside container type accordion) */
+  details.dropdown[open] > summary {
+    margin-bottom: 0;
+  }
+
+  /* Menu opened — 1. Inside container type accordion */
+  details.dropdown[open] > summary {
+    + :--list {
+      transform: scaleY(1);
+      opacity: 1;
+
+      transition:
+        opacity var(--u-transition),
+        transform 0s ease-in-out 0s;
+    }
+  }
+
+  /* Close for dropdown (inside container type accordion) */
+  details.dropdown[open] > summary {
+    &::before {
+      display: block;
+      z-index: 1;
+      position: fixed;
+      width: 100vw;
+      height: 100vh;
+      inset: 0;
+      background: none;
+      content: "";
+      cursor: default;
+    }
+  }
+
+  /* Label */
+  :--label > details.dropdown {
+    margin-top: calc(var(--u-spacing) * 0.25);
+  }
+}

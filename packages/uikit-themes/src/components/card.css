@@ -1,0 +1,38 @@
+/**
+ * Card (<article>)
+ */
+
+@define-mixin card {
+  :--article {
+    margin-bottom: var(--u-block-spacing-vertical);
+    padding: var(--u-block-spacing-vertical) var(--u-block-spacing-horizontal);
+    border-radius: var(--u-border-radius);
+    background: var(--u-card-background-color);
+    box-shadow: var(--u-card-box-shadow);
+
+    > :--header,
+    > :--footer {
+      margin-right: calc(var(--u-block-spacing-horizontal) * -1);
+      margin-left: calc(var(--u-block-spacing-horizontal) * -1);
+      padding: calc(var(--u-block-spacing-vertical) * 0.66)
+        var(--u-block-spacing-horizontal);
+      background-color: var(--u-card-sectioning-background-color);
+    }
+
+    > :--header {
+      margin-top: calc(var(--u-block-spacing-vertical) * -1);
+      margin-bottom: var(--u-block-spacing-vertical);
+      border-bottom: var(--u-border-width) solid var(--u-card-border-color);
+      border-top-right-radius: var(--u-border-radius);
+      border-top-left-radius: var(--u-border-radius);
+    }
+
+    > :--footer {
+      margin-top: var(--u-block-spacing-vertical);
+      margin-bottom: calc(var(--u-block-spacing-vertical) * -1);
+      border-top: var(--u-border-width) solid var(--u-card-border-color);
+      border-bottom-right-radius: var(--u-border-radius);
+      border-bottom-left-radius: var(--u-border-radius);
+    }
+  }
+}

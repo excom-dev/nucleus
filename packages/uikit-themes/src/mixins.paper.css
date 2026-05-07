@@ -1,6 +1,0 @@
-/* All mixin definitions needed for the `paper` theme. See
- * `mixins.flat.css` for the rationale on listing imports
- * explicitly. */
-
-@import "./mixins.components.css";
-@import "./mixins.global.css";

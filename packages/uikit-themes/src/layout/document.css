@@ -1,0 +1,49 @@
+/**
+ * Document
+ * Content-box & Responsive typography
+ *
+ * Reboot based on:
+ * - normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css
+ * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ */
+
+@define-mixin document {
+  /* 1. Add border box sizing in all browsers (opinionated)
+     2. Backgrounds do not repeat by default (opinionated) */
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    background-repeat: no-repeat;
+  }
+
+  /* 1. Add text decoration inheritance in all browsers (opinionated)
+     2. Add vertical alignment inheritance in all browsers (opinionated) */
+  ::before,
+  ::after {
+    text-decoration: inherit;
+    vertical-align: inherit;
+  }
+
+  /* 1. Change the line height in all browsers (opinionated)
+     2. Breaks words to prevent overflow in all browsers (opinionated)
+     3. Use a 4-space tab width in all browsers (opinionated)
+     4. Remove the grey highlight on links in iOS (opinionated)
+     5. Prevent adjustments of font size after orientation changes in iOS */
+  :where(:root),
+  :where(:host) {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background-color: var(--u-background-color);
+    color: var(--u-color);
+    font-weight: var(--u-font-weight);
+    font-size: var(--u-font-size);
+    line-height: var(--u-line-height);
+    font-family: var(--u-font-family);
+    text-underline-offset: var(--u-text-underline-offset);
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+    tab-size: 4;
+  }
+}

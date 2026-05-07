@@ -1,0 +1,9 @@
+/**
+ * Section
+ */
+
+@define-mixin section {
+  section {
+    margin-bottom: var(--u-block-spacing-vertical);
+  }
+}

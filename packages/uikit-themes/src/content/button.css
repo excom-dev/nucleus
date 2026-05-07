@@ -1,0 +1,191 @@
+/**
+ * Button
+ *
+ * Reboot based on:
+ * - normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css
+ * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ */
+
+@define-mixin button {
+  /* 1. Change the font styles in all browsers
+     2. Remove the margin on controls in Safari
+     3. Show the overflow in Edge */
+  button {
+    margin: 0; /* 2 */
+    overflow: visible; /* 3 */
+    font-family: inherit; /* 1 */
+    text-transform: none; /* 1 */
+  }
+
+  /* Correct the inability to style buttons in iOS and Safari */
+  button,
+  [type="submit"],
+  [type="reset"],
+  [type="button"] {
+    -webkit-appearance: button;
+  }
+
+  button,
+  [type="submit"],
+  [type="reset"],
+  [type="button"],
+  [type="file"]::file-selector-button,
+  [role="button"] {
+    --u-background-color: var(--u-primary-background);
+    --u-border-color: var(--u-primary-border);
+    --u-color: var(--u-primary-inverse);
+    --u-box-shadow: var(--u-button-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
+    padding: var(--u-form-element-spacing-vertical)
+      var(--u-form-element-spacing-horizontal);
+    border: var(--u-border-width) solid var(--u-border-color);
+    border-radius: var(--u-border-radius);
+    outline: none;
+    background-color: var(--u-background-color);
+    box-shadow: var(--u-box-shadow);
+    color: var(--u-color);
+    font-weight: var(--u-font-weight);
+    font-size: 1rem;
+    line-height: var(--u-line-height);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+
+    transition:
+      background-color var(--u-transition),
+      border-color var(--u-transition),
+      color var(--u-transition),
+      box-shadow var(--u-transition);
+
+    &:is([aria-current]:not([aria-current="false"])),
+    &:is(:hover, :active, :focus) {
+      --u-background-color: var(--u-primary-hover-background);
+      --u-border-color: var(--u-primary-hover-border);
+      --u-box-shadow: var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
+      --u-color: var(--u-primary-inverse);
+    }
+
+    &:focus,
+    &:is([aria-current]:not([aria-current="false"])):focus {
+      --u-box-shadow:
+        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--u-outline-width) var(--u-primary-focus);
+    }
+  }
+
+  [type="submit"],
+  [type="reset"],
+  [type="button"] {
+    margin-bottom: var(--u-spacing);
+  }
+
+  /* Secondary */
+  :is(button, [type="submit"], [type="button"], [role="button"]).secondary,
+  [type="reset"],
+  [type="file"]::file-selector-button {
+    --u-background-color: var(--u-secondary-background);
+    --u-border-color: var(--u-secondary-border);
+    --u-color: var(--u-secondary-inverse);
+    cursor: pointer;
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-background-color: var(--u-secondary-hover-background);
+      --u-border-color: var(--u-secondary-hover-border);
+      --u-color: var(--u-secondary-inverse);
+    }
+
+    &:focus,
+    &:is([aria-current]:not([aria-current="false"])):focus {
+      --u-box-shadow:
+        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--u-outline-width) var(--u-secondary-focus);
+    }
+  }
+
+  /* Contrast */
+  :is(button, [type="submit"], [type="button"], [role="button"]).contrast {
+    --u-background-color: var(--u-contrast-background);
+    --u-border-color: var(--u-contrast-border);
+    --u-color: var(--u-contrast-inverse);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-background-color: var(--u-contrast-hover-background);
+      --u-border-color: var(--u-contrast-hover-border);
+      --u-color: var(--u-contrast-inverse);
+    }
+
+    &:focus,
+    &:is([aria-current]:not([aria-current="false"])):focus {
+      --u-box-shadow:
+        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--u-outline-width) var(--u-contrast-focus);
+    }
+  }
+
+  /* Outline (primary) */
+  :is(button, [type="submit"], [type="button"], [role="button"]).outline,
+  [type="reset"].outline {
+    --u-background-color: transparent;
+    --u-color: var(--u-primary);
+    --u-border-color: var(--u-primary);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-background-color: transparent;
+      --u-color: var(--u-primary-hover);
+      --u-border-color: var(--u-primary-hover);
+    }
+  }
+
+  /* Outline (secondary) */
+  :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      [role="button"]
+    ).outline.secondary,
+  [type="reset"].outline {
+    --u-color: var(--u-secondary);
+    --u-border-color: var(--u-secondary);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-color: var(--u-secondary-hover);
+      --u-border-color: var(--u-secondary-hover);
+    }
+  }
+
+  /* Outline (contrast) */
+  :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      [role="button"]
+    ).outline.contrast {
+    --u-color: var(--u-contrast);
+    --u-border-color: var(--u-contrast);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-color: var(--u-contrast-hover);
+      --u-border-color: var(--u-contrast-hover);
+    }
+  }
+
+  /* Button [disabled] */
+  :where(
+    button,
+    [type="submit"],
+    [type="reset"],
+    [type="button"],
+    [role="button"]
+  )[disabled],
+  :where(fieldset[disabled])
+    :is(
+      button,
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      [role="button"]
+    ) {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}

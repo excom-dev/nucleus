@@ -1,0 +1,55 @@
+/* ============================================================
+ * Apply all framework mixins inside a single cascade layer.
+ *
+ * Mixin definitions live in `mixins.base.css`; theme-specific
+ * variable values live in `<theme>-vars.css`.
+ * ============================================================ */
+
+@layer {
+  @mixin document;
+  @mixin landmarks;
+  @mixin section;
+  @mixin container;
+  @mixin grid;
+  @mixin overflow-auto;
+
+  @mixin typography;
+  @mixin link;
+  @mixin button;
+  @mixin table;
+  @mixin embedded;
+  @mixin code;
+  @mixin figure;
+  @mixin misc;
+
+  @mixin basics;
+  @mixin checkbox-radio-switch;
+  @mixin input-color;
+  @mixin input-date;
+  @mixin input-file;
+  @mixin input-range;
+  @mixin input-search;
+
+  @mixin accordion;
+  @mixin card;
+  @mixin dropdown;
+  @mixin group;
+  @mixin loading;
+  @mixin modal;
+  @mixin nav;
+  @mixin progress;
+  @mixin tooltip;
+
+  @mixin accessibility;
+  @mixin reduce-motion;
+
+  .unstyled {
+    /* opts out of all framework styling for a given element */
+    all: revert-layer !important;
+  }
+  .unstyled-all,
+  .unstyled-all * {
+    /* opts out of all framework styling for a given element and all its children */
+    all: revert-layer !important;
+  }
+}

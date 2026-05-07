@@ -1,4 +1,4 @@
 @import "./reset.css";
 @import "./src/mixins.basic.css";
 @import "./basic-vars.css";
-@import "./src/components.css";
+@import "./src/apply.css";

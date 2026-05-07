@@ -1,0 +1,72 @@
+/**
+ * Link
+ */
+
+@define-mixin link {
+  :where(a:not([role="button"])),
+  [role="link"] {
+    --u-color: var(--u-primary);
+    --u-background-color: transparent;
+    --u-underline: var(--u-primary-underline);
+    outline: none;
+    background-color: var(--u-background-color); /* 1 */
+    color: var(--u-color);
+    text-decoration: var(--u-text-decoration);
+    text-decoration-color: var(--u-underline);
+    text-underline-offset: 0.125em;
+
+    transition:
+      background-color var(--u-transition),
+      color var(--u-transition),
+      text-decoration var(--u-transition),
+      box-shadow var(--u-transition);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      --u-color: var(--u-primary-hover);
+      --u-underline: var(--u-primary-hover-underline);
+      --u-text-decoration: underline;
+    }
+
+    &:focus-visible {
+      box-shadow: 0 0 0 var(--u-outline-width) var(--u-primary-focus);
+    }
+
+    /* Secondary */
+    &.secondary {
+      --u-color: var(--u-secondary);
+      --u-underline: var(--u-secondary-underline);
+
+      &:is(
+        [aria-current]:not([aria-current="false"]),
+        :hover,
+        :active,
+        :focus
+      ) {
+        --u-color: var(--u-secondary-hover);
+        --u-underline: var(--u-secondary-hover-underline);
+      }
+    }
+
+    /* Contrast */
+    &.contrast {
+      --u-color: var(--u-contrast);
+      --u-underline: var(--u-contrast-underline);
+
+      &:is(
+        [aria-current]:not([aria-current="false"]),
+        :hover,
+        :active,
+        :focus
+      ) {
+        --u-color: var(--u-contrast-hover);
+        --u-underline: var(--u-contrast-hover-underline);
+      }
+    }
+  }
+
+  a {
+    &[role="button"] {
+      display: inline-block;
+    }
+  }
+}

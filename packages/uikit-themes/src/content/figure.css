@@ -1,0 +1,16 @@
+/**
+ * Figure
+ */
+
+@define-mixin figure {
+  figure {
+    display: block;
+    margin: 0;
+    padding: 0;
+
+    figcaption {
+      padding: calc(var(--u-spacing) * 0.5) 0;
+      color: var(--u-muted-color);
+    }
+  }
+}

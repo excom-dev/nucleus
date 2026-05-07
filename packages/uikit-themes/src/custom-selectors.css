@@ -1,0 +1,68 @@
+/* ============================================================
+ * Atom selector aliases.
+ *
+ * Each semantic HTML atom is exposed as a `@custom-selector`
+ * that expands to a 3-part selector list:
+ *
+ *   1. The native tag           (`article`)
+ *   2. An ARIA-style role alias (`[role="article"]`)
+ *   3. A class-based alias      (`.atom-article`)
+ *
+ * These aliases are ONLY for elements that can be styled generically.
+ * For instance, `dialog` styling is tied with related selectors like `[open]`, so it is not aliasable.
+ * Similarly, `progress` has ::-webkit-progress-value, so it is not aliasable.
+ * ============================================================ */
+
+@custom-selector :--article
+  :is(article, [role="article"]):not([class~="atom-"]),
+  .atom-article;
+@custom-selector :--header
+  :is(header, [role="header"]):not([class~="atom-"]),
+  .atom-header;
+@custom-selector :--footer
+  :is(footer, [role="footer"]):not([class~="atom-"]),
+  .atom-footer;
+@custom-selector :--link
+  :is(a, [role="link"]):not([class~="atom-"]),
+  .atom-link;
+@custom-selector :--button
+  :is(button, [role="button"], [type="button"]):not([class~="atom-"]),
+  .atom-button;
+@custom-selector :--button-form
+  :is(
+    button,
+    [role="button"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"]
+  ):not([class~="atom-"]),
+  .atom-button-form;
+@custom-selector :--nav
+  :is(nav, [role="navigation"]):not([class~="atom-"]),
+  .atom-nav;
+@custom-selector :--list
+  :is(ul, ol, [role="list"]):not([class~="atom-"]),
+  .atom-list;
+@custom-selector :--li
+  :is(li, [role="listitem"]):not([class~="atom-"]),
+  .atom-li;
+/* TODO role="label" is not a valid role */
+@custom-selector :--label
+  :is(label, [role="label"]):not([class~="atom-"]),
+  .atom-label;
+@custom-selector :--group
+  :is([role="group"], [role="search"]):not([class~="atom-"]),
+  .atom-group;
+@custom-selector :--group-search
+  :is([role="search"]):not([class~="atom-"]),
+  .atom-group-search;
+@custom-selector :--input-selectable
+  :is(input:not([type="checkbox"], [type="radio"]), select):not(
+    [class~="atom-"]
+  ),
+  .atom-input-selectable;
+@custom-selector :--input-any
+  :is(input:not([type="submit"], [type="reset"], [type="button"]), select):not(
+    [class~="atom-"]
+  ),
+  .atom-input-any;

@@ -1,9 +1,0 @@
-@layer {
-  code:not(.unstyled),
-  .code {
-    @mixin code;
-    &.token {
-      @mixin code-token;
-    }
-  }
-}

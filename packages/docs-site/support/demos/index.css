@@ -1,5 +1,5 @@
-@import "@excom-dev/nucleus-uikit/flat.css";
-@import "@excom-dev/uikit-themes/src/mixins.flat.css";
+@import "@excom-dev/nucleus-uikit/basic.css";
+@import "@excom-dev/uikit-themes/src/mixins.basic.css";
 
 html,
 body,
@@ -88,8 +88,8 @@ dialog {
   [bind-property],
   [bind-type],
   [bind-selector] {
-    @mixin code;
-    @mixin code-token;
+    /* @mixin code; */
+    /* @mixin code-token; */
   }
   table {
     width: 100%;

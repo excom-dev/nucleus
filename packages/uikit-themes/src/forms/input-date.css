@@ -1,0 +1,66 @@
+/**
+ * Input type datetime
+ */
+
+@define-mixin input-date {
+  /* `:not()` is needed to add specificity and avoid `!important` on padding */
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+    &:is(
+      [type="date"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="time"],
+      [type="week"]
+    ) {
+      --u-icon-position: 0.75rem;
+      --u-icon-width: 1rem;
+      padding-right: calc(var(--u-icon-width) + var(--u-icon-position));
+      background-image: var(--u-icon-date);
+      background-position: center right var(--u-icon-position);
+      background-size: var(--u-icon-width) auto;
+      background-repeat: no-repeat;
+    }
+
+    /* Time */
+    &[type="time"] {
+      background-image: var(--u-icon-time);
+    }
+  }
+
+  /* Calendar picker */
+  [type="date"],
+  [type="datetime-local"],
+  [type="month"],
+  [type="time"],
+  [type="week"] {
+    &::-webkit-calendar-picker-indicator {
+      width: var(--u-icon-width);
+      margin-right: calc(var(--u-icon-width) * -1);
+      margin-left: var(--u-icon-position);
+      opacity: 0;
+    }
+  }
+
+  /* Calendar icons are hidden in Firefox */
+  @-moz-document url-prefix() {
+    [type="date"],
+    [type="datetime-local"],
+    [type="month"],
+    [type="time"],
+    [type="week"] {
+      padding-right: var(--u-form-element-spacing-horizontal) !important;
+      background-image: none !important;
+    }
+  }
+
+  [dir="rtl"]
+    :is(
+      [type="date"],
+      [type="datetime-local"],
+      [type="month"],
+      [type="time"],
+      [type="week"]
+    ) {
+    text-align: right;
+  }
+}

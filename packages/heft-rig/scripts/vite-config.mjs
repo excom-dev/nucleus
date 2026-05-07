@@ -4,8 +4,10 @@ import { createRequire } from "node:module";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import atImport from "postcss-import";
+import postcssCustomSelectors from "postcss-custom-selectors";
 import importExtGlob from "postcss-import-ext-glob";
 import postcssMixins from "postcss-mixins";
+import postcssNesting from "postcss-nesting";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
 // import { analyzer } from 'vite-bundle-analyzer'
@@ -73,10 +75,53 @@ const cssConfig = {
         plugins: [importExtGlob()],
       }),
       postcssMixins,
+      // `postcss-custom-selectors` expands `@custom-selector :--name a, b, c;`
+      // definitions and substitutes references like `:--name` (or
+      // `:--name:hover`) with the underlying selector list. We use this to
+      // declare semantic atom aliases once (`:--article` -> `article,
+      // [role="article"], .atom-article`) and reuse them across components
+      // without resorting to nested `@mixin atom` ladders.
+      //
+      // Order: must run AFTER `postcss-mixins` (so any `:--name` references
+      // produced by mixin bodies still get substituted) and BEFORE
+      // `postcss-nesting` (so nested rules see the substituted selector
+      // lists when they're flattened).
+      //
+      // `preserve: false` (default) drops the `@custom-selector` definitions
+      // from the final CSS output.
+      postcssCustomSelectors(),
+      // Run `postcss-nesting` standalone (instead of via postcss-preset-env's
+      // `nesting-rules` feature) so that we can pass the
+      // `noIsPseudoSelector: true` option. postcss-preset-env@10 silently
+      // drops options that aren't on its internal allow-list, so the option
+      // would otherwise be ignored.
+      //
+      // We also explicitly request `edition: "2021"`. As of postcss-nesting
+      // 14 (the `2024-02` edition is default), the `:is(...)` wrapping for
+      // selector-list parents was made non-optional to follow the latest
+      // CSS Nesting spec exactly. We opt back into the older edition here
+      // because:
+      //   - Every framework rule is wrapped in `@layer { }`, so consumer
+      //     overrides always win regardless of intra-framework specificity
+      //     — the spec-mandated `:is()` wrapping has no observable benefit
+      //     for our cascade.
+      //   - The framework's atom-alias mixins emit selector lists
+      //     (`tag, [role=tag], .atom-tag`) on essentially every rule, so
+      //     the wrapping otherwise dominates the output and produces
+      //     unreadable, deeply-nested `:is(...)` chains.
+      //
+      // Caveat: the `2021` edition is documented as eventually-removed, so
+      // if a future major bump of postcss-nesting drops it we'll need to
+      // either pin the version or revisit (e.g. write the `:is()` wrapper
+      // ourselves at source via `:where()`/`:is()` in the atom mixin).
+      postcssNesting({
+        edition: "2021",
+        noIsPseudoSelector: true,
+      }),
       postcssPresetEnv({
         stage: 3,
         features: {
-          "nesting-rules": true,
+          "nesting-rules": false,
         },
         warnForUnsupportedFeatures: false, // Suppress warnings
       }),

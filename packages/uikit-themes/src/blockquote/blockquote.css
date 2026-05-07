@@ -1,9 +1,0 @@
-@layer {
-  blockquote:not(.unstyled),
-  .blockquote {
-    @mixin blockquote;
-    > cite {
-      @mixin blockquote-cite;
-    }
-  }
-}
