@@ -81,3 +81,11 @@
 @custom-selector :--code code, .atom-code;
 @custom-selector :--kbd kbd, .atom-kbd;
 @custom-selector :--samp samp, .atom-samp;
+
+@custom-selector :--img img, [role="img"], .atom-img;
+
+@custom-selector :--figure figure, [role="figure"], .atom-figure;
+@custom-selector :--figcaption
+  figcaption,
+  [role="caption"]:is(figure *, [role="figure"] *),
+  .atom-figcaption;
