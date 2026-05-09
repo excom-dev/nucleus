@@ -6,7 +6,7 @@
   [data-tooltip] {
     position: relative;
 
-    &:not(a, button, input, [role="button"]) {
+    &:not(:--link, :--button, input) {
       border-bottom: 1px dotted;
       text-decoration: none;
       cursor: help;

@@ -9,12 +9,12 @@
 @define-mixin progress {
   /* 1. Add the correct display in Edge 18- and IE
      2. Add the correct vertical alignment in Chrome, Edge, and Firefox */
-  progress {
+  :--progress {
     display: inline-block; /* 1 */
     vertical-align: baseline; /* 2 */
   }
 
-  progress {
+  :--progress {
     -webkit-appearance: none;
     -moz-appearance: none;
 
@@ -37,18 +37,14 @@
       background: none;
     }
 
-    &[value]::-webkit-progress-value {
+    &:--progress-attr-value:--progress-value {
       background-color: var(--u-progress-color);
       transition: inline-size var(--u-transition);
     }
 
-    &::-moz-progress-bar {
-      background-color: var(--u-progress-color);
-    }
-
     /* Indeterminate state */
     @media (prefers-reduced-motion: no-preference) {
-      &:indeterminate {
+      &:--progress-attr-indeterminate {
         background: var(--u-progress-background-color)
           linear-gradient(
             to right,
@@ -58,11 +54,7 @@
           top left / 150% 150% no-repeat;
         animation: progress-indeterminate 1s linear infinite;
 
-        &[value]::-webkit-progress-value {
-          background-color: transparent;
-        }
-
-        &::-moz-progress-bar {
+        &:--progress-attr-value:--progress-value {
           background-color: transparent;
         }
       }
@@ -71,7 +63,7 @@
 
   [dir="rtl"] {
     @media (prefers-reduced-motion: no-preference) {
-      progress:indeterminate {
+      :--progress-attr-indeterminate {
         animation-direction: reverse;
       }
     }

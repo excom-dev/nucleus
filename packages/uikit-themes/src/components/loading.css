@@ -4,7 +4,7 @@
 
 @define-mixin loading {
   /* Everything except form elements */
-  [aria-busy="true"]:not(:--input-any, html, form) {
+  [aria-busy="true"]:not(input, select, textarea, html, form) {
     white-space: nowrap;
 
     &::before {
@@ -30,7 +30,9 @@
   }
 
   /* Buttons and links */
-  :--button-form,
+  :--button,
+  [type="submit"],
+  [type="reset"],
   :--link {
     &[aria-busy="true"] {
       pointer-events: none;

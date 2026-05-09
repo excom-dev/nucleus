@@ -3,7 +3,8 @@
  */
 
 @define-mixin group {
-  :--group {
+  :--group,
+  :--search {
     display: inline-flex;
     position: relative;
     width: 100%;
@@ -14,7 +15,9 @@
     transition: box-shadow var(--u-transition);
 
     > *,
-    :--input-selectable {
+    input:not([type="checkbox"], [type="radio"]),
+    select,
+    textarea {
       position: relative;
       flex: 1 1 auto;
       margin-bottom: 0;
@@ -35,32 +38,39 @@
       }
     }
 
-    :--button-form,
-    :--input-selectable {
+    :--button,
+    [type="submit"],
+    [type="reset"],
+    input:not([type="checkbox"], [type="radio"]),
+    select {
       &:not(:first-child) {
         margin-left: calc(var(--u-border-width) * -1);
       }
     }
 
-    :--button-form {
+    :--button,
+    [type="submit"],
+    [type="reset"] {
       width: auto;
     }
 
     /* Group box shadow when a button is focused */
-    &:has(:--button-form:focus) {
+    &:has(:--button, [type="submit"]:focus) {
       --u-group-box-shadow: var(--u-group-box-shadow-focus-with-button);
 
-      :--input-selectable {
+      input:not([type="checkbox"], [type="radio"]),
+      select {
         border-color: transparent;
       }
     }
 
     /* Group box shadow when an input is focused */
-    &:has(:--input-any:focus) {
+    &:has(input:not([type="submit"], [type="button"]):focus, select:focus) {
       --u-group-box-shadow: var(--u-group-box-shadow-focus-with-input);
 
       /* Adapt box shadow for buttons */
-      :--button-form {
+      :--button,
+      [type="submit"] {
         --u-button-box-shadow: 0 0 0 var(--u-border-width)
           var(--u-primary-border);
         --u-button-hover-box-shadow: 0 0 0 var(--u-border-width)
@@ -69,14 +79,16 @@
     }
 
     /* Remove button box shadow if we have a group box shadow */
-    :--button-form {
+    :--button,
+    [type="submit"],
+    [type="reset"] {
       &:focus {
         box-shadow: none;
       }
     }
   }
 
-  :--group-search {
+  :--search {
     > * {
       &:first-child {
         border-top-left-radius: 5rem;

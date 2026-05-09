@@ -9,30 +9,30 @@
 @define-mixin code {
   /* 1. Correct the inheritance and scaling of font size in all browsers
      2. Correct the odd `em` font sizing in all browsers */
-  pre,
-  code,
-  kbd,
-  samp {
+  :--pre,
+  :--code,
+  :--kbd,
+  :--samp {
     font-size: 0.875em; /* 2 */
     font-family: var(--u-font-family); /* 1 */
   }
 
-  pre code,
-  pre samp {
+  :--pre :--code,
+  :--pre :--samp {
     font-size: inherit;
     font-family: inherit;
   }
 
   /* Prevent overflow of the container in all browsers (opinionated) */
-  pre {
+  :--pre {
     -ms-overflow-style: scrollbar;
     overflow: auto;
   }
 
-  pre,
-  code,
-  kbd,
-  samp {
+  :--pre,
+  :--code,
+  :--kbd,
+  :--samp {
     border-radius: var(--u-border-radius);
     background: var(--u-code-background-color);
     color: var(--u-code-color);
@@ -40,20 +40,20 @@
     line-height: initial;
   }
 
-  code,
-  kbd,
-  samp {
+  :--code,
+  :--kbd,
+  :--samp {
     display: inline-block;
     padding: 0.375rem;
   }
 
-  pre {
+  :--pre {
     display: block;
     margin-bottom: var(--u-spacing);
     overflow-x: auto;
 
-    > code,
-    > samp {
+    > :--code,
+    > :--samp {
       display: block;
       padding: var(--u-spacing);
       background: none;
@@ -62,7 +62,7 @@
   }
 
   /* kbd */
-  kbd {
+  :--kbd {
     background-color: var(--u-code-kbd-background-color);
     color: var(--u-code-kbd-color);
     vertical-align: baseline;

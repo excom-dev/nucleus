@@ -1,0 +1,83 @@
+/* prettier-ignore */
+/* ============================================================
+ * Element aliases.
+ * Allows custom elements to be styled semantically, using [role="..."]. Or class [class~="atom-..."].
+ *
+ * Each semantic HTML atom is exposed as a `@custom-selector`
+ * that expands to a 3-part selector list:
+ *
+ *   1. The native tag           (`article`)
+ *   2. An ARIA-style role alias (`[role="article"]`)
+ *   3. A class-based alias      (`.atom-article`)
+ *
+ * These aliases are ONLY for elements that can be styled/behave generically.
+ * For instance, `input` behavior cannot be mimicked by any other custom element.
+ * `dialog` can be aliased. Example: `[open]` === `[aria-expanded="true"]`
+ *
+ * Rules for creating reliable aliases:
+ * - Do NOT create aliases for inimitable elements like input, textarea, etc.
+ * - If matching special attribute like [open], must also use :is(dialog) to ensure it's applying to the correct element
+ * - When using :not(), must also ensure it's not applied to the wrong element by using :is(dialog) or similar
+ * - Cannot use relational selectors like > or + because these aliases will sometimes be used in selectors like :not()
+ * - When creating attribute aliases, use convention `:--{el}-attr-{attr}` to indicate it's an attribute alias
+ * - When selecting a pseudo element and its aliases, the pseudo element MUST have `&` and THE USAGE MUST BE NESTED. See `:--progress-value` for an example.
+ * ============================================================ */
+
+@custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
+/* TODO no obvious aria attribute to indicate a summary element */
+@custom-selector :--summary summary, .atom-summary;
+@custom-selector :--dialog-attr-open
+  :is(dialog)[open],
+  [aria-expanded="true"],
+  .atom-dialog-attr-open;
+/* TRICKY - cannot simply do :not([open]) because it will match other elements that are not dialogs */
+@custom-selector :--dialog-attr-closed
+  :is(dialog):not([open]),
+  [aria-expanded="false"],
+  .atom-dialog-attr-closed;
+@custom-selector :--article article, [role="article"], .atom-article;
+@custom-selector :--header header, [role="header"], .atom-header;
+@custom-selector :--footer footer, [role="footer"], .atom-footer;
+@custom-selector :--link a, [role="link"], .atom-link;
+
+@custom-selector :--button
+  button,
+  [role="button"],
+  [type="button"],
+  .atom-button;
+@custom-selector :--button-attr-disabled
+  :is(button, [type="button"], [type="submit"], [type="reset"])[disabled],
+  [aria-disabled="true"],
+  .atom-button-attr-disabled;
+
+@custom-selector :--nav nav, [role="navigation"], .atom-nav;
+@custom-selector :--list ul, ol, [role="list"], .atom-list;
+@custom-selector :--li li, [role="listitem"], .atom-li;
+/* TODO role="label" is not a valid role */
+@custom-selector :--label label, [role="label"], .atom-label;
+@custom-selector :--group [role="group"], .atom-group;
+@custom-selector :--search [role="search"], .atom-search;
+
+@custom-selector :--aside aside, [role="complementary"], .atom-aside;
+
+@custom-selector :--progress progress, [role="progressbar"], .atom-progress;
+@custom-selector :--progress-attr-value
+  :is(progress)[value],
+  [aria-valuenow],
+  .atom-progress-attr-value;
+@custom-selector :--progress-value
+  :is(progress)::-webkit-progress-value,
+  :is(progress)::-moz-progress-bar,
+  :not(progress)::before;
+@custom-selector :--progress-attr-indeterminate
+  :is(progress):indeterminate,
+  :not(progress):is([role="progressbar"], .atom-progress):not(
+      [aria-valuenow],
+      [atom-progress-attr-value]
+    );
+
+/* TODO aria */
+@custom-selector :--pre pre, .atom-pre;
+@custom-selector :--code code, .atom-code;
+@custom-selector :--kbd kbd, .atom-kbd;
+@custom-selector :--samp samp, .atom-samp;

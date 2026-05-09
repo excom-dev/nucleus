@@ -25,12 +25,10 @@
     -webkit-appearance: button;
   }
 
-  button,
+  :--button,
   [type="submit"],
   [type="reset"],
-  [type="button"],
-  [type="file"]::file-selector-button,
-  [role="button"] {
+  [type="file"]::file-selector-button {
     --u-background-color: var(--u-primary-background);
     --u-border-color: var(--u-primary-border);
     --u-color: var(--u-primary-inverse);
@@ -80,7 +78,7 @@
   }
 
   /* Secondary */
-  :is(button, [type="submit"], [type="button"], [role="button"]).secondary,
+  :is(:--button, [type="submit"]).secondary,
   [type="reset"],
   [type="file"]::file-selector-button {
     --u-background-color: var(--u-secondary-background);
@@ -103,7 +101,7 @@
   }
 
   /* Contrast */
-  :is(button, [type="submit"], [type="button"], [role="button"]).contrast {
+  :is(:--button, [type="submit"]).contrast {
     --u-background-color: var(--u-contrast-background);
     --u-border-color: var(--u-contrast-border);
     --u-color: var(--u-contrast-inverse);
@@ -123,7 +121,7 @@
   }
 
   /* Outline (primary) */
-  :is(button, [type="submit"], [type="button"], [role="button"]).outline,
+  :is(:--button, [type="submit"]).outline,
   [type="reset"].outline {
     --u-background-color: transparent;
     --u-color: var(--u-primary);
@@ -137,12 +135,7 @@
   }
 
   /* Outline (secondary) */
-  :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      [role="button"]
-    ).outline.secondary,
+  :is(:--button, [type="submit"]).outline.secondary,
   [type="reset"].outline {
     --u-color: var(--u-secondary);
     --u-border-color: var(--u-secondary);
@@ -154,12 +147,7 @@
   }
 
   /* Outline (contrast) */
-  :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      [role="button"]
-    ).outline.contrast {
+  :is(:--button, [type="submit"]).outline.contrast {
     --u-color: var(--u-contrast);
     --u-border-color: var(--u-contrast);
 
@@ -170,21 +158,8 @@
   }
 
   /* Button [disabled] */
-  :where(
-    button,
-    [type="submit"],
-    [type="reset"],
-    [type="button"],
-    [role="button"]
-  )[disabled],
-  :where(fieldset[disabled])
-    :is(
-      button,
-      [type="submit"],
-      [type="button"],
-      [type="reset"],
-      [role="button"]
-    ) {
+  :where(:--button, [type="submit"], [type="reset"]):--button-attr-disabled,
+  :where(fieldset[disabled]) :is(:--button, [type="submit"], [type="reset"]) {
     opacity: 0.5;
     pointer-events: none;
   }

@@ -8,7 +8,7 @@
     --u-scrollbar-width: 0px;
   }
 
-  dialog {
+  :--dialog {
     display: flex;
     z-index: 999;
     position: fixed;
@@ -100,8 +100,7 @@
     }
 
     /* Closed state */
-    &:not([open]),
-    &[open="false"] {
+    &:--dialog-attr-closed {
       display: none;
     }
   }
@@ -113,7 +112,7 @@
     pointer-events: none;
     touch-action: none;
 
-    dialog {
+    :--dialog {
       pointer-events: auto;
       touch-action: auto;
     }
@@ -121,14 +120,14 @@
 
   /* Animations */
   :where(.modal-is-opening, .modal-is-closing) {
-    dialog,
-    dialog > :--article {
+    :--dialog,
+    :--dialog > :--article {
       animation-duration: 0.2s;
       animation-timing-function: ease-in-out;
       animation-fill-mode: both;
     }
 
-    dialog {
+    :--dialog {
       animation-duration: 0.8s;
       animation-name: modal-overlay;
 
@@ -140,8 +139,8 @@
   }
 
   .modal-is-closing {
-    dialog,
-    dialog > :--article {
+    :--dialog,
+    :--dialog > :--article {
       animation-delay: 0s;
       animation-direction: reverse;
     }

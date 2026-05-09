@@ -3,18 +3,18 @@
  */
 
 @define-mixin accordion {
-  details {
+  :--details {
     display: block;
     margin-bottom: var(--u-spacing);
 
-    summary {
+    :--summary {
       line-height: 1rem;
       list-style-type: none;
       cursor: pointer;
 
       transition: color var(--u-transition);
 
-      &:not([role]) {
+      &:not(:--button) {
         color: var(--u-accordion-close-summary-color);
       }
 
@@ -51,13 +51,13 @@
       &:focus {
         outline: none;
 
-        &:not([role]) {
+        &:not(:--button) {
           color: var(--u-accordion-active-summary-color);
         }
       }
 
       &:focus-visible {
-        &:not([role]) {
+        &:not(:--button) {
           outline: var(--u-outline-width) solid var(--u-primary-focus);
           outline-offset: calc(var(--u-spacing, 1rem) * 0.5);
           color: var(--u-primary);
@@ -65,7 +65,7 @@
       }
 
       /* Type button */
-      &[role="button"] {
+      &:--button {
         width: 100%;
         text-align: left;
 
@@ -77,11 +77,11 @@
     }
 
     /* Open */
-    &[open] {
-      > summary {
+    &:--dialog-attr-open {
+      > :--summary {
         margin-bottom: var(--u-spacing);
 
-        &:not([role]) {
+        &:not(:--button) {
           &:not(:focus) {
             color: var(--u-accordion-open-summary-color);
           }
@@ -95,8 +95,8 @@
   }
 
   [dir="rtl"] {
-    details {
-      summary {
+    :--details {
+      :--summary {
         text-align: right;
 
         &::after {
