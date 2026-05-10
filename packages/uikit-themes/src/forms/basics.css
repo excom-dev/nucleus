@@ -225,7 +225,7 @@
   input:not([type="submit"], [type="button"], [type="reset"])[disabled],
   select[disabled],
   textarea[disabled],
-  label[aria-disabled="true"],
+  :--label[aria-disabled="true"],
   :where(fieldset[disabled])
     :is(
       input:not([type="submit"], [type="button"], [type="reset"]),
@@ -236,7 +236,7 @@
     pointer-events: none;
   }
 
-  label[aria-disabled="true"] input[disabled] {
+  :--label[aria-disabled="true"] input[disabled] {
     opacity: 1;
   }
 
