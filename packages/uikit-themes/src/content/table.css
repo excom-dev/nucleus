@@ -9,39 +9,48 @@
 @define-mixin table {
   /* 1. Collapse border spacing in all browsers (opinionated)
      2. Remove text indentation from table contents in Chrome, Edge, and Safari */
-  :where(table) {
+  :where(:--table) {
     width: 100%;
     border-collapse: collapse; /* 1 */
     border-spacing: 0;
     text-indent: 0; /* 2 */
   }
 
-  /* Cells */
-  th,
-  td {
-    padding: calc(var(--u-spacing) / 2) var(--u-spacing);
-    border-bottom: var(--u-border-width) solid var(--u-table-border-color);
-    background-color: var(--u-background-color);
-    color: var(--u-color);
-    font-weight: var(--u-font-weight);
-    text-align: left;
-    text-align: start;
-  }
-
-  /* Footer */
-  tfoot {
-    th,
-    td {
-      border-top: var(--u-border-width) solid var(--u-table-border-color);
-      border-bottom: 0;
+  :--table {
+    /* Cells */
+    :--th,
+    :--td {
+      padding: calc(var(--u-spacing) / 2) var(--u-spacing);
+      border-bottom: var(--u-border-width) solid var(--u-table-border-color);
+      background-color: var(--u-background-color);
+      color: var(--u-color);
+      font-weight: var(--u-font-weight);
+      text-align: left;
+      text-align: start;
     }
-  }
 
-  /* Striped */
-  table {
+    /* Header */
+    :--thead {
+      :--th,
+      :--td {
+        border-bottom: var(--u-border-width) solid var(--u-table-border-color);
+        border-top: 0;
+      }
+    }
+
+    /* Footer */
+    :--tfoot {
+      :--th,
+      :--td {
+        border-top: var(--u-border-width) solid var(--u-table-border-color);
+        border-bottom: 0;
+      }
+    }
+
+    /* Striped */
     &.striped {
-      tbody tr:nth-child(odd) th,
-      tbody tr:nth-child(odd) td {
+      :--tbody :--tr:nth-child(odd) :--th,
+      :--tbody :--tr:nth-child(odd) :--td {
         background-color: var(--u-table-row-stripped-background-color);
       }
     }

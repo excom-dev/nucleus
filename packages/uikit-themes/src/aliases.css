@@ -23,9 +23,11 @@
  * - When selecting a pseudo element and its aliases, the pseudo element MUST have `&` and THE USAGE MUST BE NESTED. See `:--progress-value` for an example.
  * ============================================================ */
 
-@custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
-/* TODO no obvious aria attribute to indicate a summary element */
+/* TODO no obvious aria attribute to indicate details/summary elements */
+@custom-selector :--details details, .atom-details;
 @custom-selector :--summary summary, .atom-summary;
+
+@custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
 @custom-selector :--dialog-attr-open
   :is(dialog)[open],
   [aria-expanded="true"],
@@ -89,3 +91,37 @@
   figcaption,
   [role="caption"]:is(figure *, [role="figure"] *),
   .atom-figcaption;
+
+@custom-selector :--hr hr, [role="separator"], .atom-hr;
+
+@custom-selector :--table table, [role="table"], .atom-table;
+@custom-selector :--tr tr, [role="row"], .atom-tr;
+@custom-selector :--th
+  th,
+  [role="columnheader"],
+  [role="rowheader"],
+  [scope="col"],
+  [scope="row"],
+  .atom-th;
+@custom-selector :--td td, [role="cell"], [role="gridcell"], .atom-td;
+
+@custom-selector :--thead-th
+  th:not([scope="row"]),
+  [role="columnheader"],
+  [scope="col"],
+  .atom-th-col;
+@custom-selector :--thead
+  thead,
+  [role="rowgroup"]:has(:--thead-th),
+  .atom-thead;
+
+@custom-selector :--tbody-th
+  th:not([scope="col"]),
+  [role="rowheader"],
+  [scope="row"],
+  .atom-th-row;
+@custom-selector :--tbody
+  tbody,
+  [role="rowgroup"]:has(:--tbody-th, :--td),
+  .atom-tbody;
+@custom-selector :--tfoot tfoot, .atom-tfoot;

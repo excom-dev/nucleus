@@ -3,8 +3,7 @@
  */
 
 @define-mixin link {
-  :where(a:not([role="button"])),
-  [role="link"] {
+  :where(:--link:not(:--button)) {
     --u-color: var(--u-primary);
     --u-background-color: transparent;
     --u-underline: var(--u-primary-underline);
@@ -64,9 +63,8 @@
     }
   }
 
-  a {
-    &[role="button"] {
-      display: inline-block;
-    }
+  /* Anchor acting as a button — needs block-like layout */
+  a:--button {
+    display: inline-block;
   }
 }

@@ -9,7 +9,7 @@
 @define-mixin misc {
   /* 1. Correct the inheritance of border color in Firefox
      2. Add the correct box sizing in Firefox */
-  hr {
+  :--hr {
     height: 0; /* 2 */
     margin: var(--u-typography-spacing-vertical) 0;
     border: 0;
