@@ -412,7 +412,7 @@
   }
 
   /* Styles for input inside a label */
-  label {
+  :--label {
     > :where(input, select, textarea) {
       margin-top: calc(var(--u-spacing) * 0.25);
     }

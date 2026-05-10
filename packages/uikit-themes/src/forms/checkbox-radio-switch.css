@@ -4,7 +4,7 @@
 
 @define-mixin checkbox-radio-switch {
   /* Labels — Not working in Firefox, which doesn't support `:has()` */
-  label {
+  :--label {
     &:has([type="checkbox"], [type="radio"]) {
       width: fit-content;
       cursor: pointer;
@@ -39,7 +39,7 @@
       background-repeat: no-repeat;
     }
 
-    & ~ label {
+    & ~ :--label {
       display: inline-block;
       margin-bottom: 0;
       cursor: pointer;
@@ -91,7 +91,7 @@
       --u-border-color: var(--u-switch-background-color);
     }
 
-    &:before {
+    &::before {
       display: block;
       aspect-ratio: 1;
       height: 100%;
