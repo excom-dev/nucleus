@@ -3,6 +3,7 @@ import { access, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { resolve, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import compression from "compression";
 import atImport from "postcss-import";
 import postcssCustomSelectors from "postcss-custom-selectors";
 import importExtGlob from "postcss-import-ext-glob";
@@ -139,23 +140,42 @@ async function getConfig(
   const configs = {
     dev: () => {
       const entryUrl = entry ? "/" + relative(packageRoot, entry) : undefined;
+      const plugins = [
+        // `compression` is installed BEFORE Vite's internal middlewares so it
+        // wraps subsequent res.write/res.end calls and can compress everything
+        // Vite serves (transformed JS, CSS, HTML, etc.). The middleware
+        // negotiates content-encoding via the request's Accept-Encoding header
+        // and skips already-compressed types automatically. Threshold defaults
+        // to 1KB; lowered to 0 here so even small CSS payloads report a
+        // realistic transfer size in the browser's network panel — useful for
+        // gauging production gzip size during dev.
+        {
+          name: "dev-server-gzip",
+          configureServer(server) {
+            server.middlewares.use(
+              compression({
+                threshold: 0,
+              }),
+            );
+          },
+        },
+      ];
+      if (entryUrl) {
+        plugins.push({
+          name: "serve-demo-html",
+          configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+              if (req.url === "/") {
+                req.url = entryUrl;
+              }
+              next();
+            });
+          },
+        });
+      }
       return {
         css: cssConfig,
-        plugins: entryUrl
-          ? [
-              {
-                name: "serve-demo-html",
-                configureServer(server) {
-                  server.middlewares.use((req, res, next) => {
-                    if (req.url === "/") {
-                      req.url = entryUrl;
-                    }
-                    next();
-                  });
-                },
-              },
-            ]
-          : [],
+        plugins,
         server: {
           port: 3001,
           host: true,

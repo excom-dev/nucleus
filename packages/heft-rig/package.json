@@ -27,6 +27,7 @@
     "@typescript-eslint/eslint-plugin": "^8.54.0",
     "@typescript-eslint/parser": "^8.54.0",
     "@vitest/coverage-v8": "^4.0.1",
+    "compression": "^1.8.1",
     "esbuild": "^0.24.0",
     "eslint": "^9.39.2",
     "eslint-plugin-simple-import-sort": "^12.1.1",
