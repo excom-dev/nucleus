@@ -77,7 +77,7 @@
     }
 
     /* Open */
-    &:--dialog-attr-open {
+    &:--details-attr-open {
       > :--summary {
         margin-bottom: var(--u-spacing);
 

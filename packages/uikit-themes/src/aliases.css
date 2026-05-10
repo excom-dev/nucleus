@@ -1,4 +1,3 @@
-/* prettier-ignore */
 /* ============================================================
  * Element aliases.
  * Allows custom elements to be styled semantically, using [role="..."]. Or class [class~="atom-..."].
@@ -21,22 +20,22 @@
  * - Cannot use relational selectors like > or + because these aliases will sometimes be used in selectors like :not()
  * - When creating attribute aliases, use convention `:--{el}-attr-{attr}` to indicate it's an attribute alias
  * - When selecting a pseudo element and its aliases, the pseudo element MUST have `&` and THE USAGE MUST BE NESTED. See `:--progress-value` for an example.
+ * - There are two types of aliases:
+ *   - Those that are completely synonymous with a tag. This file contains these. These synonyms MUST be exclusive to the @custom-selector and not used by any other selector.
+ *   - Those that have no clear element analog. These are more like "mixins". They should not be used in this file.
  * ============================================================ */
 
-/* TODO no obvious aria attribute to indicate details/summary elements */
+/* No ARIA role: HTML AAM maps <details> to no corresponding role. ARIA 1.3 mentions "group" but adoption is inconsistent and would collide with :--group. */
 @custom-selector :--details details, .atom-details;
+/* TRICKY - cannot simply do :not([open]) because it will match other elements that are not details */
+@custom-selector :--details-attr-open :is(details)[open], [aria-expanded="true"], .atom-details-attr-open;
+/* No ARIA role: <summary>'s implicit role is "button" per HTML AAM, but exposing that here would collide with :--button. The disclosure state belongs on the parent <details>, not on summary. */
 @custom-selector :--summary summary, .atom-summary;
 
 @custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
-@custom-selector :--dialog-attr-open
-  :is(dialog)[open],
-  [aria-expanded="true"],
-  .atom-dialog-attr-open;
+@custom-selector :--dialog-attr-open :is(dialog)[open], [aria-expanded="true"], .atom-dialog-attr-open;
 /* TRICKY - cannot simply do :not([open]) because it will match other elements that are not dialogs */
-@custom-selector :--dialog-attr-closed
-  :is(dialog):not([open]),
-  [aria-expanded="false"],
-  .atom-dialog-attr-closed;
+@custom-selector :--dialog-attr-closed :is(dialog):not([open]), [aria-expanded="false"], .atom-dialog-attr-closed;
 
 @custom-selector :--header header, [role="header"], .atom-header;
 @custom-selector :--footer footer, [role="footer"], .atom-footer;
@@ -49,91 +48,57 @@
 
 @custom-selector :--link a, [role="link"], .atom-link;
 
-@custom-selector :--button
-  button,
-  [role="button"],
-  [type="button"],
-  .atom-button;
-@custom-selector :--button-attr-disabled
-  :is(button, [type="button"], [type="submit"], [type="reset"])[disabled],
-  [aria-disabled="true"],
-  .atom-button-attr-disabled;
+@custom-selector :--button button, [role="button"], [type="button"], .atom-button;
+@custom-selector :--button-attr-disabled :is(button, [type="button"], [type="submit"], [type="reset"])[disabled], [aria-disabled="true"], .atom-button-attr-disabled;
 
 @custom-selector :--list ul, ol, [role="list"], .atom-list;
 @custom-selector :--li li, [role="listitem"], .atom-li;
-/* TODO role="label" is not a valid role */
+/* No ARIA role: <label> maps to no corresponding role per HTML AAM. */
 @custom-selector :--label label, [role="label"], .atom-label;
 @custom-selector :--group [role="group"], .atom-group;
 @custom-selector :--search [role="search"], .atom-search;
 
 @custom-selector :--progress progress, [role="progressbar"], .atom-progress;
-@custom-selector :--progress-attr-value
-  :is(progress)[value],
-  [aria-valuenow],
-  .atom-progress-attr-value;
-@custom-selector :--progress-value
-  :is(progress)::-webkit-progress-value,
-  :is(progress)::-moz-progress-bar,
-  :not(progress)::before;
-@custom-selector :--progress-attr-indeterminate
-  :is(progress):indeterminate,
-  :not(progress):is([role="progressbar"], .atom-progress):not(
-      [aria-valuenow],
-      [atom-progress-attr-value]
-    );
+@custom-selector :--progress-attr-value :is(progress)[value], [aria-valuenow], .atom-progress-attr-value;
+@custom-selector :--progress-value :is(progress)::-webkit-progress-value, :is(progress)::-moz-progress-bar, :not(progress)::before;
+@custom-selector :--progress-attr-indeterminate :is(progress):indeterminate, :not(progress):is([role="progressbar"], .atom-progress):not([aria-valuenow], [atom-progress-attr-value]);
 
-/* TODO aria */
+/* No ARIA role: <pre> maps to no corresponding role per HTML AAM. */
 @custom-selector :--pre pre, .atom-pre;
-@custom-selector :--code code, .atom-code;
+@custom-selector :--code code, [role="code"], .atom-code;
+/* No ARIA role: <kbd> maps to no corresponding role per HTML AAM. */
 @custom-selector :--kbd kbd, .atom-kbd;
+/* No ARIA role: <samp> maps to no corresponding role per HTML AAM. */
 @custom-selector :--samp samp, .atom-samp;
 
 @custom-selector :--img img, [role="img"], .atom-img;
 
 @custom-selector :--figure figure, [role="figure"], .atom-figure;
-@custom-selector :--figcaption
-  figcaption,
-  [role="caption"]:is(figure *, [role="figure"] *),
-  .atom-figcaption;
+@custom-selector :--figcaption figcaption, [role="caption"]:is(figure *, [role="figure"] *), .atom-figcaption;
 
 @custom-selector :--hr hr, [role="separator"], .atom-hr;
 
 @custom-selector :--table table, [role="table"], .atom-table;
 @custom-selector :--tr tr, [role="row"], .atom-tr;
-@custom-selector :--th
-  th,
-  [role="columnheader"],
-  [role="rowheader"],
-  [scope="col"],
-  [scope="row"],
-  .atom-th;
+@custom-selector :--th th, [role="columnheader"], [role="rowheader"], [scope="col"], [scope="row"], .atom-th;
 @custom-selector :--td td, [role="cell"], [role="gridcell"], .atom-td;
-@custom-selector :--thead-th
-  th:not([scope="row"]),
-  [role="columnheader"],
-  [scope="col"],
-  .atom-th-col;
-@custom-selector :--thead
-  thead,
-  [role="rowgroup"]:has(:--thead-th),
-  .atom-thead;
-@custom-selector :--tbody-th
-  th:not([scope="col"]),
-  [role="rowheader"],
-  [scope="row"],
-  .atom-th-row;
-@custom-selector :--tbody
-  tbody,
-  [role="rowgroup"]:has(:--tbody-th, :--td),
-  .atom-tbody;
+@custom-selector :--thead-th th:not([scope="row"]), [role="columnheader"], [scope="col"], .atom-th-col;
+@custom-selector :--thead thead, [role="rowgroup"]:has(:--thead-th), .atom-thead;
+@custom-selector :--tbody-th th:not([scope="col"]), [role="rowheader"], [scope="row"], .atom-th-row;
+@custom-selector :--tbody tbody, [role="rowgroup"]:has(:--tbody-th, :--td), .atom-tbody;
+/* No ARIA role: <tfoot> shares [role="rowgroup"] with thead/tbody and there is no positional/structural cue to disambiguate it (no equivalent of :--thead-th / :--tbody-th for footer cells). */
 @custom-selector :--tfoot tfoot, .atom-tfoot;
 
 @custom-selector :--p p, [role="paragraph"], .atom-p;
+/* No ARIA role: <address> maps to no corresponding role per HTML AAM. */
 @custom-selector :--address address, .atom-address;
-@custom-selector :--blockquote blockquote, .atom-blockquote;
+@custom-selector :--blockquote blockquote, [role="blockquote"], .atom-blockquote;
+/* No ARIA role: <dl> maps to no corresponding role per HTML AAM (the legacy "definitionlist" role was removed; "list" is in :--list and would lose dl-specific semantics). */
 @custom-selector :--dl dl, .atom-dl;
 @custom-selector :--form form, [role="form"], .atom-form;
+/* No ARIA role: <hgroup> maps to no corresponding role per HTML AAM. */
 @custom-selector :--hgroup hgroup, .atom-hgroup;
+/* No ARIA role on the ul-/ol-specific aliases: their implicit role is "list", which is already exposed via :--list. Adding [role="list"] here would make any role="list" element match :--ul AND :--ol simultaneously, defeating the tag-specific intent (e.g. ul-only square markers). */
 @custom-selector :--ul ul, .atom-ul;
 @custom-selector :--ol ol, .atom-ol;
 @custom-selector :--h1 h1, [role="heading"][aria-level="1"], .atom-h1;
@@ -142,16 +107,9 @@
 @custom-selector :--h4 h4, [role="heading"][aria-level="4"], .atom-h4;
 @custom-selector :--h5 h5, [role="heading"][aria-level="5"], .atom-h5;
 @custom-selector :--h6 h6, [role="heading"][aria-level="6"], .atom-h6;
-@custom-selector :--heading
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  [role="heading"],
-  .atom-heading;
+@custom-selector :--heading h1, h2, h3, h4, h5, h6, [role="heading"], .atom-heading;
 @custom-selector :--mark mark, [role="mark"], .atom-mark;
 @custom-selector :--ins ins, [role="insertion"], .atom-ins;
 @custom-selector :--del del, [role="deletion"], .atom-del;
+/* No ARIA role: <abbr> maps to no corresponding role per HTML AAM (the legacy "acronym" role was deprecated). */
 @custom-selector :--abbr abbr, .atom-abbr;
