@@ -104,7 +104,6 @@
   [scope="row"],
   .atom-th;
 @custom-selector :--td td, [role="cell"], [role="gridcell"], .atom-td;
-
 @custom-selector :--thead-th
   th:not([scope="row"]),
   [role="columnheader"],
@@ -114,7 +113,6 @@
   thead,
   [role="rowgroup"]:has(:--thead-th),
   .atom-thead;
-
 @custom-selector :--tbody-th
   th:not([scope="col"]),
   [role="rowheader"],
@@ -125,3 +123,31 @@
   [role="rowgroup"]:has(:--tbody-th, :--td),
   .atom-tbody;
 @custom-selector :--tfoot tfoot, .atom-tfoot;
+
+@custom-selector :--p p, [role="paragraph"], .atom-p;
+@custom-selector :--address address, .atom-address;
+@custom-selector :--blockquote blockquote, .atom-blockquote;
+@custom-selector :--dl dl, .atom-dl;
+@custom-selector :--form form, [role="form"], .atom-form;
+@custom-selector :--hgroup hgroup, .atom-hgroup;
+@custom-selector :--ul ul, .atom-ul;
+@custom-selector :--ol ol, .atom-ol;
+@custom-selector :--h1 h1, [role="heading"][aria-level="1"], .atom-h1;
+@custom-selector :--h2 h2, [role="heading"][aria-level="2"], .atom-h2;
+@custom-selector :--h3 h3, [role="heading"][aria-level="3"], .atom-h3;
+@custom-selector :--h4 h4, [role="heading"][aria-level="4"], .atom-h4;
+@custom-selector :--h5 h5, [role="heading"][aria-level="5"], .atom-h5;
+@custom-selector :--h6 h6, [role="heading"][aria-level="6"], .atom-h6;
+@custom-selector :--heading
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  [role="heading"],
+  .atom-heading;
+@custom-selector :--mark mark, [role="mark"], .atom-mark;
+@custom-selector :--ins ins, [role="insertion"], .atom-ins;
+@custom-selector :--del del, [role="deletion"], .atom-del;
+@custom-selector :--abbr abbr, .atom-abbr;

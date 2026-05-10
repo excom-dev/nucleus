@@ -7,6 +7,9 @@
  */
 
 @define-mixin typography {
+  /* Inline text-formatting primitives — left as bare tags
+     (highly tag-specific, custom elements rarely emit these) */
+
   /* Add the correct font weight in Chrome, Edge, and Safari */
   b,
   strong {
@@ -29,14 +32,13 @@
     top: -0.5em;
   }
 
-  address,
-  blockquote,
-  dl,
-  ol,
-  p,
-  pre,
-  table,
-  ul {
+  :--address,
+  :--blockquote,
+  :--dl,
+  :--list,
+  :--p,
+  :--pre,
+  :--table {
     margin-top: 0;
     margin-bottom: var(--u-typography-spacing-vertical);
     color: var(--u-color);
@@ -45,12 +47,7 @@
   }
 
   /* Headings */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  :--heading {
     margin-top: 0;
     margin-bottom: var(--u-typography-spacing-vertical);
     color: var(--u-color);
@@ -60,51 +57,50 @@
     font-family: var(--u-font-family);
   }
 
-  h1 {
+  :--h1 {
     --u-color: var(--u-h1-color);
   }
-  h2 {
+  :--h2 {
     --u-color: var(--u-h2-color);
   }
-  h3 {
+  :--h3 {
     --u-color: var(--u-h3-color);
   }
-  h4 {
+  :--h4 {
     --u-color: var(--u-h4-color);
   }
-  h5 {
+  :--h5 {
     --u-color: var(--u-h5-color);
   }
-  h6 {
+  :--h6 {
     --u-color: var(--u-h6-color);
   }
 
   /* Margin-top for headings after a block */
   :where(
-    article,
-    address,
-    blockquote,
-    dl,
-    figure,
-    form,
-    ol,
-    p,
-    pre,
-    table,
-    ul
+    :--article,
+    :--address,
+    :--blockquote,
+    :--dl,
+    :--figure,
+    :--form,
+    :--list,
+    :--p,
+    :--pre,
+    :--table
   ) {
-    ~ :is(h1, h2, h3, h4, h5, h6) {
+    ~ :--heading {
       margin-top: var(--u-typography-spacing-top);
     }
   }
 
   /* Paragraphs */
-  p {
+  :--p {
     margin-bottom: var(--u-typography-spacing-vertical);
   }
 
   /* Heading group */
-  hgroup {
+  :--hgroup {
     margin-bottom: var(--u-typography-spacing-vertical);
 
     > * {
@@ -120,25 +116,27 @@
   }
 
   /* Lists */
-  :where(ol, ul) {
-    li {
+  :where(:--list) {
+    :--li {
       margin-bottom: calc(var(--u-typography-spacing-vertical) * 0.25);
     }
   }
 
   /* Margin-top for nested lists
      1. Remove the margin on nested lists in Chrome, Edge, IE, and Safari */
-  :where(dl, ol, ul) :where(dl, ol, ul) {
+  :where(:--dl, :--list) :where(:--dl, :--list) {
     margin: 0; /* 1 */
     margin-top: calc(var(--u-typography-spacing-vertical) * 0.25);
   }
 
-  ul li {
+  /* Square markers — only on `ul`-flavored lists, so use the
+     ul-specific alias rather than the generic `:--list`. */
+  :--ul :--li {
     list-style: square;
   }
 
   /* Highlighted text */
-  mark {
+  :--mark {
     padding: 0.125rem 0.25rem;
     background-color: var(--u-mark-background-color);
     color: var(--u-mark-color);
@@ -146,7 +144,7 @@
   }
 
   /* Blockquote */
-  blockquote {
+  :--blockquote {
     display: block;
     margin: var(--u-typography-spacing-vertical) 0;
     padding: var(--u-spacing);
@@ -155,7 +153,7 @@
     border-inline-start: 0.25rem solid var(--u-blockquote-border-color);
     border-inline-end: none;
 
-    footer {
+    :--footer {
       margin-top: calc(var(--u-typography-spacing-vertical) * 0.5);
       color: var(--u-blockquote-footer-color);
     }
@@ -163,20 +161,20 @@
 
   /* Abbreviations
      1. Remove underline decoration in Chrome, Edge, IE, Opera, and Safari */
-  abbr[title] {
+  :--abbr[title] {
     border-bottom: 1px dotted;
     text-decoration: none; /* 1 */
     cursor: help;
   }
 
   /* Ins */
-  ins {
+  :--ins {
     color: var(--u-ins-color);
     text-decoration: none;
   }
 
   /* Del */
-  del {
+  :--del {
     color: var(--u-del-color);
   }
 
