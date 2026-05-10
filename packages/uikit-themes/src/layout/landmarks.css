@@ -20,9 +20,9 @@
 
   /* <header>, <main>, <footer> as semantic containers */
   body {
-    > header,
-    > main,
-    > footer {
+    > :--header,
+    > :--main,
+    > :--footer {
       width: 100%;
       margin-right: auto;
       margin-left: auto;

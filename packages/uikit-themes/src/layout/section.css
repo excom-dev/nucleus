@@ -3,7 +3,7 @@
  */
 
 @define-mixin section {
-  section {
+  :--section {
     margin-bottom: var(--u-block-spacing-vertical);
   }
 }

@@ -37,9 +37,16 @@
   :is(dialog):not([open]),
   [aria-expanded="false"],
   .atom-dialog-attr-closed;
-@custom-selector :--article article, [role="article"], .atom-article;
+
 @custom-selector :--header header, [role="header"], .atom-header;
 @custom-selector :--footer footer, [role="footer"], .atom-footer;
+
+@custom-selector :--nav nav, [role="navigation"], .atom-nav;
+@custom-selector :--main main, [role="main"], .atom-main;
+@custom-selector :--section section, [role="section"], .atom-section;
+@custom-selector :--article article, [role="article"], .atom-article;
+@custom-selector :--aside aside, [role="complementary"], .atom-aside;
+
 @custom-selector :--link a, [role="link"], .atom-link;
 
 @custom-selector :--button
@@ -52,15 +59,12 @@
   [aria-disabled="true"],
   .atom-button-attr-disabled;
 
-@custom-selector :--nav nav, [role="navigation"], .atom-nav;
 @custom-selector :--list ul, ol, [role="list"], .atom-list;
 @custom-selector :--li li, [role="listitem"], .atom-li;
 /* TODO role="label" is not a valid role */
 @custom-selector :--label label, [role="label"], .atom-label;
 @custom-selector :--group [role="group"], .atom-group;
 @custom-selector :--search [role="search"], .atom-search;
-
-@custom-selector :--aside aside, [role="complementary"], .atom-aside;
 
 @custom-selector :--progress progress, [role="progressbar"], .atom-progress;
 @custom-selector :--progress-attr-value
