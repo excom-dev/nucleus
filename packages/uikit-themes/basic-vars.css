@@ -53,74 +53,69 @@
   }
 
   /* Link */
-  a {
+  :--link {
     --u-text-decoration: underline;
   }
-  a.contrast,
-  a.secondary {
+  :--link.contrast,
+  :--link.secondary {
     --u-text-decoration: underline;
   }
 
   /* Typography */
-  small {
+  :--small {
     --u-font-size: 0.875em;
   }
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  :--heading {
     --u-font-weight: 700;
   }
-  h1 {
+  :--h1 {
     --u-font-size: 2rem;
     --u-line-height: 1.125;
     --u-typography-spacing-top: 3rem;
   }
-  h2 {
+  :--h2 {
     --u-font-size: 1.75rem;
     --u-line-height: 1.15;
     --u-typography-spacing-top: 2.625rem;
   }
-  h3 {
+  :--h3 {
     --u-font-size: 1.5rem;
     --u-line-height: 1.175;
     --u-typography-spacing-top: 2.25rem;
   }
-  h4 {
+  :--h4 {
     --u-font-size: 1.25rem;
     --u-line-height: 1.2;
     --u-typography-spacing-top: 1.874rem;
   }
-  h5 {
+  :--h5 {
     --u-font-size: 1.125rem;
     --u-line-height: 1.225;
     --u-typography-spacing-top: 1.6875rem;
   }
-  h6 {
+  :--h6 {
     --u-font-size: 1rem;
     --u-line-height: 1.25;
     --u-typography-spacing-top: 1.5rem;
   }
 
   /* Table */
-  tfoot td,
-  tfoot th,
-  thead td,
-  thead th {
+  :--tfoot :--td,
+  :--tfoot :--th,
+  :--thead :--td,
+  :--thead :--th {
     --u-font-weight: 600;
     --u-border-width: 0.1875rem;
   }
 
   /* Code */
-  code,
-  kbd,
-  pre,
-  samp {
+  :--code,
+  :--kbd,
+  :--pre,
+  :--samp {
     --u-font-family: var(--u-font-family-monospace);
   }
-  kbd {
+  :--kbd {
     --u-font-weight: bolder;
   }
 
@@ -150,70 +145,44 @@
   }
 
   /* Dropdown */
-  details.dropdown summary:not([role="button"]) {
+  :--details.dropdown :--summary:not([role="button"]) {
     --u-outline-width: 0.0625rem;
   }
-  nav details.dropdown summary:focus-visible {
+  :--nav :--details.dropdown :--summary:focus-visible {
     --u-outline-width: 0.125rem;
   }
 
   /* Group / search */
-  [role="search"] {
+  :--search {
     --u-border-radius: 5rem;
   }
-  [role="group"]:has(
-    button.secondary:focus,
-    [type="submit"].secondary:focus,
-    [type="button"].secondary:focus,
-    [role="button"].secondary:focus
-  ),
-  [role="search"]:has(
-    button.secondary:focus,
-    [type="submit"].secondary:focus,
-    [type="button"].secondary:focus,
-    [role="button"].secondary:focus
-  ) {
+  :--group:has(:--button.secondary:focus, [type="submit"].secondary:focus),
+  :--search:has(:--button.secondary:focus, [type="submit"].secondary:focus) {
     --u-group-box-shadow-focus-with-button: 0 0 0 var(--u-outline-width)
       var(--u-secondary-focus);
   }
-  [role="group"]:has(
-    button.contrast:focus,
-    [type="submit"].contrast:focus,
-    [type="button"].contrast:focus,
-    [role="button"].contrast:focus
-  ),
-  [role="search"]:has(
-    button.contrast:focus,
-    [type="submit"].contrast:focus,
-    [type="button"].contrast:focus,
-    [role="button"].contrast:focus
-  ) {
+  :--group:has(:--button.contrast:focus, [type="submit"].contrast:focus),
+  :--search:has(:--button.contrast:focus, [type="submit"].contrast:focus) {
     --u-group-box-shadow-focus-with-button: 0 0 0 var(--u-outline-width)
       var(--u-contrast-focus);
   }
-  [role="group"] [role="button"],
-  [role="group"] [type="button"],
-  [role="group"] [type="submit"],
-  [role="group"] button,
-  [role="search"] [role="button"],
-  [role="search"] [type="button"],
-  [role="search"] [type="submit"],
-  [role="search"] button {
+  :--group :--button,
+  :--group [type="submit"],
+  :--search :--button,
+  :--search [type="submit"] {
     --u-form-element-spacing-horizontal: 2rem;
   }
 
   /* Chevron icons — change icon color to white for accordion/dropdown buttons */
-  details summary[role="button"]:not(.outline)::after {
+  :--details :--summary[role="button"]:not(.outline)::after {
     filter: brightness(0) invert(1);
   }
 
   /* Loading icon — change icon color to white for buttons */
   [aria-busy="true"]:not(input, select, textarea):is(
-      button,
+      :--button,
       [type="submit"],
-      [type="button"],
-      [type="reset"],
-      [role="button"]
+      [type="reset"]
     ):not(.outline)::before {
     filter: brightness(0) invert(1);
   }
@@ -285,28 +254,24 @@
       --u-form-element-focus-color: var(--u-primary-focus);
     }
     :host(:not([data-theme]))
-      details
-      summary[role="button"].contrast:not(.outline)::after,
+      :--details
+      :--summary[role="button"].contrast:not(.outline)::after,
     :root:not([data-theme])
-      details
-      summary[role="button"].contrast:not(.outline)::after {
+      :--details
+      :--summary[role="button"].contrast:not(.outline)::after {
       filter: brightness(0);
     }
     :host(:not([data-theme]))
       [aria-busy="true"]:not(input, select, textarea).contrast:is(
-        button,
+        :--button,
         [type="submit"],
-        [type="button"],
-        [type="reset"],
-        [role="button"]
+        [type="reset"]
       ):not(.outline)::before,
     :root:not([data-theme])
       [aria-busy="true"]:not(input, select, textarea).contrast:is(
-        button,
+        :--button,
         [type="submit"],
-        [type="button"],
-        [type="reset"],
-        [role="button"]
+        [type="reset"]
       ):not(.outline)::before {
       filter: brightness(0);
     }
@@ -330,17 +295,15 @@
     --u-form-element-focus-color: var(--u-primary-focus);
   }
   [data-theme="dark"]
-    details
-    summary[role="button"].contrast:not(.outline)::after {
+    :--details
+    :--summary[role="button"].contrast:not(.outline)::after {
     filter: brightness(0);
   }
   [data-theme="dark"]
     [aria-busy="true"]:not(input, select, textarea).contrast:is(
-      button,
+      :--button,
       [type="submit"],
-      [type="button"],
-      [type="reset"],
-      [role="button"]
+      [type="reset"]
     ):not(.outline)::before {
     filter: brightness(0);
   }
@@ -349,17 +312,17 @@
   [type="checkbox"],
   [type="radio"],
   [type="range"],
-  progress {
+  :--progress {
     accent-color: var(--u-primary);
   }
 
   /* ============================================================
  * Responsive spacings (landmarks/sections + cards)
  * ============================================================ */
-  body > header,
-  body > main,
-  body > footer,
-  section {
+  body > :--header,
+  body > :--main,
+  body > :--footer,
+  :--section {
     /* sm */
     @media (min-width: 576px) {
       --u-block-spacing-vertical: calc(var(--u-spacing) * 1.25);
@@ -382,7 +345,7 @@
     }
   }
 
-  article {
+  :--article {
     @media (min-width: 576px) {
       --u-block-spacing-vertical: calc(var(--u-spacing) * 1.25);
       --u-block-spacing-horizontal: calc(var(--u-spacing) * 1.25);

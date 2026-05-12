@@ -5,18 +5,88 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>excom-dev · docs</title>
-  <link rel="stylesheet" href="@excom-dev/uikit-themes/index.css">
+  <link rel="stylesheet" href="@excom-dev/uikit-themes/basic.css">
   <script type="module">
     import "@excom-dev/nucleus-uikit/index";
     import "./live-demo";
 
     // Build the package index and a spa-route per package. Pages are composed
-    // of small custom elements (<md-content>, <live-demo>) that
-    // each self-render from the package name — so authoring a new package's
-    // docs only means writing its README.md + demo .html snippets.
-
+    // of small custom elements (<live-demo>) that each self-render from the
+    // package name — so authoring a new package's docs only means writing its
+    // README.md + demo .html snippets.
   </script>
   <link rel="stylesheet" href="./index.css">
+  <style>
+    /* ---- Layout shell ----
+       The framework's landmark mixin caps body > header / main / footer at a
+       narrow reading width. The docs site needs a wider canvas so the sidebar
+       and content can sit side-by-side, and an edge-to-edge top/bottom bar.   */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    body > header,
+    body > footer {
+      max-width: 100%;
+      margin: 0;
+      padding-block: calc(var(--u-spacing) * 0.75);
+      background-color: var(--u-card-sectioning-background-color);
+    }
+
+    body > header {
+      border-bottom: var(--u-border-width) solid var(--u-muted-border-color);
+      position: sticky;
+      top: 0;
+      z-index: 4;
+    }
+
+    body > footer {
+      margin-top: auto;
+      border-top: var(--u-border-width) solid var(--u-muted-border-color);
+      color: var(--u-muted-color);
+    }
+
+    body > header > nav,
+    body > footer > nav {
+      max-width: 1450px;
+      margin-inline: auto;
+      padding-inline: var(--u-spacing);
+    }
+
+    body > main {
+      max-width: 1600px;
+      width: 100%;
+      margin-inline: auto;
+      padding-inline: var(--u-spacing);
+      display: grid;
+      grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+      gap: calc(var(--u-spacing) * 1.5);
+      align-items: start;
+    }
+
+    body > main > aside {
+      position: sticky;
+      top: calc(var(--u-spacing) * 4);
+      max-height: calc(100vh - var(--u-spacing) * 5);
+      overflow-y: auto;
+    }
+
+    body > main > section {
+      min-width: 0;
+    }
+
+    @media (max-width: 768px) {
+      body > main {
+        grid-template-columns: 1fr;
+      }
+      body > main > aside {
+        position: static;
+        max-height: none;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -28,9 +98,9 @@
         content: index;
         style: "text-transform: capitalize";
       }
-      details > div {
+      details > ul {
         content: iterate(item);
-        spa-a {
+        li spa-a {
           route-href: "/" + item;
           content: item;
         }
@@ -42,29 +112,79 @@
         route-href: "/" + item;
       }
     }
+    spa-a[is-active] {
+      aria-current: "";
+    }
+    spa-a:not([is-active]) {
+      aria-current: none;
+    }
   </quark-sheet>
-  <div class="row">
-    <content-drawer is-open from-side="left" class="relative">
-      <nav id="package-links" class="col">
-        <h3>Packages</h3>
+
+  <header>
+    <nav>
+      <ul>
+        <li>
+          <strong><spa-a route-href="/" role="link">excom-dev</spa-a></strong>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo" target="_blank" rel="noopener">GitHub</a>
+        </li>
+        <li>
+          <a href="https://www.npmjs.com/org/excom-dev" target="_blank" rel="noopener">npm</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <aside>
+      <nav id="package-links" aria-label="Packages" class="atom-small">
+        <hgroup>
+          <h3>Packages</h3>
+          <p><small>Browse the workspace</small></p>
+        </hgroup>
         <template>
-          <details class="animated accordion" open>
+          <details open>
             <summary></summary>
-            <div>
+            <ul role="tree">
               <template>
-                <spa-a></spa-a>
+                <li><spa-a role="link" class="secondary"></spa-a></li>
               </template>
-            </div>
+            </ul>
           </details>
         </template>
       </nav>
-    </content-drawer>
-    <spa-manager class="grow">
-      <template>
-        <spa-route template-ref="/views/package.html"></spa-route>
-      </template>
-    </spa-manager>
-  </div>
+    </aside>
+
+    <section>
+      <spa-manager>
+        <template>
+          <spa-route template-ref="/views/package.html"></spa-route>
+        </template>
+      </spa-manager>
+    </section>
+  </main>
+
+  <footer>
+    <nav>
+      <ul>
+        <li><small>© excom-dev · MIT</small></li>
+      </ul>
+      <ul>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo" target="_blank" rel="noopener">Source</a>
+        </li>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo/issues" target="_blank" rel="noopener">Issues</a>
+        </li>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute</a>
+        </li>
+      </ul>
+    </nav>
+  </footer>
 </body>
 
 </html>

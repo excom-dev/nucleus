@@ -61,6 +61,7 @@
   },
 
   "search.followSymlinks": false,
+  "diffEditor.ignoreTrimWhitespace": true,
 
   "typescript.disableAutomaticTypeAcquisition": true,
   "typescript.preferences.includePackageJsonAutoImports": "off",

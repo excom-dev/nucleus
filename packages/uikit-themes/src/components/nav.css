@@ -135,6 +135,44 @@
     }
   }
 
+  /* Tree. Should be placed on list elements. */
+  :--list:--tree {
+    border-left: var(--u-border-width) solid var(--u-muted-border-color);
+    margin: 0 !important;
+    padding: 0 !important;
+    :--li {
+      margin: 0 !important;
+      padding: calc(var(--u-nav-element-spacing-vertical) * 0.25) 0 !important;
+    }
+    :--link {
+      margin: 0;
+      margin-left: calc(var(--u-border-width) * -1);
+      padding: 0;
+      padding-left: calc(var(--u-nav-element-spacing-horizontal) * 1.5);
+      border-left: var(--u-border-width) solid transparent;
+      border-radius: 0;
+      font-weight: 400;
+      transition:
+        background-color var(--u-transition),
+        color var(--u-transition),
+        box-shadow var(--u-transition),
+        border-color var(--u-transition),
+        font-weight var(--u-transition),
+        -webkit-text-decoration var(--u-transition);
+      &:hover {
+        border-color: var(--u-secondary-underline);
+      }
+      &[aria-current] {
+        border-color: var(--u-primary);
+        color: var(--u-primary-hover);
+        font-weight: 600;
+        &:hover {
+          text-decoration: none;
+        }
+      }
+    }
+  }
+
   /* Breadcrumb RTL */
   [dir="rtl"] {
     :--nav {

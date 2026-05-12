@@ -53,6 +53,7 @@
 
 @custom-selector :--list ul, ol, [role="list"], .atom-list;
 @custom-selector :--li li, [role="listitem"], .atom-li;
+@custom-selector :--tree [role="tree"], .atom-tree;
 /* No ARIA role: <label> maps to no corresponding role per HTML AAM. */
 @custom-selector :--label label, [role="label"], .atom-label;
 @custom-selector :--group [role="group"], .atom-group;
@@ -101,6 +102,11 @@
 /* No ARIA role on the ul-/ol-specific aliases: their implicit role is "list", which is already exposed via :--list. Adding [role="list"] here would make any role="list" element match :--ul AND :--ol simultaneously, defeating the tag-specific intent (e.g. ul-only square markers). */
 @custom-selector :--ul ul, .atom-ul;
 @custom-selector :--ol ol, .atom-ol;
+@custom-selector :--small small, .atom-small;
+@custom-selector :--b b, .atom-b;
+@custom-selector :--strong strong, .atom-strong;
+@custom-selector :--sub sub, .atom-sub;
+@custom-selector :--sup sup, .atom-sup;
 @custom-selector :--h1 h1, [role="heading"][aria-level="1"], .atom-h1;
 @custom-selector :--h2 h2, [role="heading"][aria-level="2"], .atom-h2;
 @custom-selector :--h3 h3, [role="heading"][aria-level="3"], .atom-h3;

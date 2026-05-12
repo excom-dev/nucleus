@@ -392,7 +392,7 @@
 
   /* Helper text under inputs (`small` siblings) */
   :where(input, select, textarea, fieldset, .grid) {
-    + small {
+    + :--small {
       display: block;
       width: 100%;
       margin-top: calc(var(--u-spacing) * -0.75);
@@ -400,12 +400,12 @@
       color: var(--u-muted-color);
     }
     &[aria-invalid="false"] {
-      + small {
+      + :--small {
         color: var(--u-ins-color);
       }
     }
     &[aria-invalid="true"] {
-      + small {
+      + :--small {
         color: var(--u-del-color);
       }
     }

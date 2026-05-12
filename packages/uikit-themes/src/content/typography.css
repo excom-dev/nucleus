@@ -11,25 +11,29 @@
      (highly tag-specific, custom elements rarely emit these) */
 
   /* Add the correct font weight in Chrome, Edge, and Safari */
-  b,
-  strong {
+  :--b,
+  :--strong {
     font-weight: bolder;
   }
 
   /* Prevent `sub` and `sup` elements from affecting the line height in all
      browsers */
-  sub,
-  sup {
+  :--sub,
+  :--sup {
     position: relative;
     font-size: 0.75em;
     line-height: 0;
     vertical-align: baseline;
   }
-  sub {
+  :--sub {
     bottom: -0.25em;
   }
-  sup {
+  :--sup {
     top: -0.5em;
+  }
+
+  :--small {
+    font-size: var(--u-font-size);
   }
 
   :--address,
