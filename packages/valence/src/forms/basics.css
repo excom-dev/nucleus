@@ -15,7 +15,7 @@
   textarea {
     margin: 0; /* 2 */
     font-size: 1rem; /* 1 */
-    line-height: var(--u-line-height); /* 1 */
+    line-height: var(--v-line-height); /* 1 */
     font-family: inherit; /* 1 */
     letter-spacing: inherit; /* 2 */
   }
@@ -108,9 +108,9 @@
   /* Force height for alternative input types */
   input:not([type="checkbox"], [type="radio"], [type="range"]) {
     height: calc(
-      (1rem * var(--u-line-height)) +
-        (var(--u-form-element-spacing-vertical) * 2) +
-        (var(--u-border-width) * 2)
+      (1rem * var(--v-line-height)) +
+        (var(--v-form-element-spacing-vertical) * 2) +
+        (var(--v-border-width) * 2)
     );
   }
 
@@ -118,7 +118,7 @@
   fieldset {
     width: 100%;
     margin: 0;
-    margin-bottom: var(--u-spacing);
+    margin-bottom: var(--v-spacing);
     padding: 0;
     border: 0;
   }
@@ -127,13 +127,13 @@
   label,
   fieldset legend {
     display: block;
-    margin-bottom: calc(var(--u-spacing) * 0.375);
-    color: var(--u-color);
-    font-weight: var(--u-form-label-font-weight, var(--u-font-weight));
+    margin-bottom: calc(var(--v-spacing) * 0.375);
+    color: var(--v-color);
+    font-weight: var(--v-form-label-font-weight, var(--v-font-weight));
   }
 
   fieldset legend {
-    margin-bottom: calc(var(--u-spacing) * 0.5);
+    margin-bottom: calc(var(--v-spacing) * 0.5);
   }
 
   /* Blocks, 100% */
@@ -149,31 +149,31 @@
   select,
   textarea {
     appearance: none;
-    padding: var(--u-form-element-spacing-vertical)
-      var(--u-form-element-spacing-horizontal);
+    padding: var(--v-form-element-spacing-vertical)
+      var(--v-form-element-spacing-horizontal);
   }
 
   /* Common styles */
   input,
   select,
   textarea {
-    --u-background-color: var(--u-form-element-background-color);
-    --u-border-color: var(--u-form-element-border-color);
-    --u-color: var(--u-form-element-color);
-    --u-box-shadow: none;
-    border: var(--u-border-width) solid var(--u-border-color);
-    border-radius: var(--u-border-radius);
+    --v-background-color: var(--v-form-element-background-color);
+    --v-border-color: var(--v-form-element-border-color);
+    --v-color: var(--v-form-element-color);
+    --v-box-shadow: none;
+    border: var(--v-border-width) solid var(--v-border-color);
+    border-radius: var(--v-border-radius);
     outline: none;
-    background-color: var(--u-background-color);
-    box-shadow: var(--u-box-shadow);
-    color: var(--u-color);
-    font-weight: var(--u-font-weight);
+    background-color: var(--v-background-color);
+    box-shadow: var(--v-box-shadow);
+    color: var(--v-color);
+    font-weight: var(--v-font-weight);
 
     transition:
-      background-color var(--u-transition),
-      border-color var(--u-transition),
-      color var(--u-transition),
-      box-shadow var(--u-transition);
+      background-color var(--v-transition),
+      border-color var(--v-transition),
+      color var(--v-transition),
+      box-shadow var(--v-transition);
   }
 
   /* Active & Focus — background */
@@ -187,7 +187,7 @@
   ),
   :where(select, textarea):not([readonly]) {
     &:is(:active, :focus) {
-      --u-background-color: var(--u-form-element-active-background-color);
+      --v-background-color: var(--v-form-element-active-background-color);
     }
   }
 
@@ -201,7 +201,7 @@
   ),
   :where(select, textarea):not([readonly]) {
     &:is(:active, :focus) {
-      --u-border-color: var(--u-form-element-active-border-color);
+      --v-border-color: var(--v-form-element-active-border-color);
     }
   }
 
@@ -216,8 +216,8 @@
   ),
   :where(select, textarea):not([readonly]) {
     &:focus {
-      --u-box-shadow: 0 0 0 var(--u-outline-width)
-        var(--u-form-element-focus-color);
+      --v-box-shadow: 0 0 0 var(--v-outline-width)
+        var(--v-form-element-focus-color);
     }
   }
 
@@ -232,7 +232,7 @@
       select,
       textarea
     ) {
-    opacity: var(--u-form-element-disabled-opacity);
+    opacity: var(--v-form-element-disabled-opacity);
     pointer-events: none;
   }
 
@@ -254,14 +254,14 @@
     ) {
       &[aria-invalid] {
         padding-right: calc(
-          var(--u-form-element-spacing-horizontal) + 1.5rem
+          var(--v-form-element-spacing-horizontal) + 1.5rem
         ) !important;
-        padding-left: var(--u-form-element-spacing-horizontal);
+        padding-left: var(--v-form-element-spacing-horizontal);
         padding-inline-start: var(
-          --u-form-element-spacing-horizontal
+          --v-form-element-spacing-horizontal
         ) !important;
         padding-inline-end: calc(
-          var(--u-form-element-spacing-horizontal) + 1.5rem
+          var(--v-form-element-spacing-horizontal) + 1.5rem
         ) !important;
         background-position: center right 0.75rem;
         background-size: 1rem auto;
@@ -269,40 +269,40 @@
       }
 
       &[aria-invalid="false"]:not(select) {
-        background-image: var(--u-icon-valid);
+        background-image: var(--v-icon-valid);
       }
 
       &[aria-invalid="true"]:not(select) {
-        background-image: var(--u-icon-invalid);
+        background-image: var(--v-icon-invalid);
       }
     }
 
     &[aria-invalid="false"] {
-      --u-border-color: var(--u-form-element-valid-border-color);
+      --v-border-color: var(--v-form-element-valid-border-color);
 
       &:is(:active, :focus) {
-        --u-border-color: var(
-          --u-form-element-valid-active-border-color
+        --v-border-color: var(
+          --v-form-element-valid-active-border-color
         ) !important;
 
         &:not([type="checkbox"], [type="radio"]) {
-          --u-box-shadow: 0 0 0 var(--u-outline-width)
-            var(--u-form-element-valid-focus-color) !important;
+          --v-box-shadow: 0 0 0 var(--v-outline-width)
+            var(--v-form-element-valid-focus-color) !important;
         }
       }
     }
 
     &[aria-invalid="true"] {
-      --u-border-color: var(--u-form-element-invalid-border-color);
+      --v-border-color: var(--v-form-element-invalid-border-color);
 
       &:is(:active, :focus) {
-        --u-border-color: var(
-          --u-form-element-invalid-active-border-color
+        --v-border-color: var(
+          --v-form-element-invalid-active-border-color
         ) !important;
 
         &:not([type="checkbox"], [type="radio"]) {
-          --u-box-shadow: 0 0 0 var(--u-outline-width)
-            var(--u-form-element-invalid-focus-color) !important;
+          --v-box-shadow: 0 0 0 var(--v-outline-width)
+            var(--v-form-element-invalid-focus-color) !important;
         }
       }
     }
@@ -324,7 +324,7 @@
   textarea::placeholder,
   textarea::-webkit-input-placeholder,
   select:invalid {
-    color: var(--u-form-element-placeholder-color);
+    color: var(--v-form-element-placeholder-color);
     opacity: 1;
   }
 
@@ -332,7 +332,7 @@
   input:not([type="checkbox"], [type="radio"]),
   select,
   textarea {
-    margin-bottom: var(--u-spacing);
+    margin-bottom: var(--v-spacing);
   }
 
   /* Select */
@@ -344,13 +344,13 @@
     }
 
     &:not([multiple], [size]) {
-      padding-right: calc(var(--u-form-element-spacing-horizontal) + 1.5rem);
-      padding-left: var(--u-form-element-spacing-horizontal);
-      padding-inline-start: var(--u-form-element-spacing-horizontal);
+      padding-right: calc(var(--v-form-element-spacing-horizontal) + 1.5rem);
+      padding-left: var(--v-form-element-spacing-horizontal);
+      padding-inline-start: var(--v-form-element-spacing-horizontal);
       padding-inline-end: calc(
-        var(--u-form-element-spacing-horizontal) + 1.5rem
+        var(--v-form-element-spacing-horizontal) + 1.5rem
       );
-      background-image: var(--u-icon-chevron);
+      background-image: var(--v-icon-chevron);
       background-position: center right 0.75rem;
       background-size: 1rem auto;
       background-repeat: no-repeat;
@@ -359,8 +359,8 @@
     &[multiple] {
       option {
         &:checked {
-          background: var(--u-form-element-selected-background-color);
-          color: var(--u-form-element-color);
+          background: var(--v-form-element-selected-background-color);
+          color: var(--v-form-element-color);
         }
       }
     }
@@ -380,13 +380,13 @@
     resize: vertical;
 
     &[aria-invalid] {
-      --u-icon-height: calc(
-        (1rem * var(--u-line-height)) +
-          (var(--u-form-element-spacing-vertical) * 2) +
-          (var(--u-border-width) * 2)
+      --v-icon-height: calc(
+        (1rem * var(--v-line-height)) +
+          (var(--v-form-element-spacing-vertical) * 2) +
+          (var(--v-border-width) * 2)
       );
       background-position: top right 0.75rem !important;
-      background-size: 1rem var(--u-icon-height) !important;
+      background-size: 1rem var(--v-icon-height) !important;
     }
   }
 
@@ -395,18 +395,18 @@
     + :--small {
       display: block;
       width: 100%;
-      margin-top: calc(var(--u-spacing) * -0.75);
-      margin-bottom: var(--u-spacing);
-      color: var(--u-muted-color);
+      margin-top: calc(var(--v-spacing) * -0.75);
+      margin-bottom: var(--v-spacing);
+      color: var(--v-muted-color);
     }
     &[aria-invalid="false"] {
       + :--small {
-        color: var(--u-ins-color);
+        color: var(--v-ins-color);
       }
     }
     &[aria-invalid="true"] {
       + :--small {
-        color: var(--u-del-color);
+        color: var(--v-del-color);
       }
     }
   }
@@ -414,7 +414,7 @@
   /* Styles for input inside a label */
   :--label {
     > :where(input, select, textarea) {
-      margin-top: calc(var(--u-spacing) * 0.25);
+      margin-top: calc(var(--v-spacing) * 0.25);
     }
   }
 }

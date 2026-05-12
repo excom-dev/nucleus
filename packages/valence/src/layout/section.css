@@ -4,6 +4,6 @@
 
 @define-mixin section {
   :--section {
-    margin-bottom: var(--u-block-spacing-vertical);
+    margin-bottom: var(--v-block-spacing-vertical);
   }
 }

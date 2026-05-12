@@ -5,176 +5,176 @@
 
 @define-mixin global-vars {
   /* === Motion === */
-  --u-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --u-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
-  --u-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --u-timing-fast: 0.15s;
-  --u-timing-standard: 0.25s;
-  --u-timing-slow: 0.8s;
+  --v-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --v-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
+  --v-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --v-timing-fast: 0.15s;
+  --v-timing-standard: 0.25s;
+  --v-timing-slow: 0.8s;
 
   /* === Z-index scale === */
-  --u-z-base: 1;
-  --u-z-elevated: 10;
-  --u-z-overlay: 100;
-  --u-z-modal: 1000;
-  --u-z-toast: 10000;
+  --v-z-base: 1;
+  --v-z-elevated: 10;
+  --v-z-overlay: 100;
+  --v-z-modal: 1000;
+  --v-z-toast: 10000;
 
   /* === Typography === */
-  --u-font-family-base:
+  --v-font-family-base:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
     "Helvetica Neue", system-ui, sans-serif;
-  --u-font-family-heading:
+  --v-font-family-heading:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
     "Helvetica Neue", system-ui, sans-serif;
-  --u-font-family-monospace:
+  --v-font-family-monospace:
     ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --u-font-size-xs: 12px;
-  --u-font-size-sm: 14px;
-  --u-font-size-md: 16px;
-  --u-font-size-lg: 18px;
-  --u-font-size-xl: 24px;
-  --u-font-size-2xl: 32px;
-  --u-font-size-3xl: 48px;
+  --v-font-size-xs: 12px;
+  --v-font-size-sm: 14px;
+  --v-font-size-md: 16px;
+  --v-font-size-lg: 18px;
+  --v-font-size-xl: 24px;
+  --v-font-size-2xl: 32px;
+  --v-font-size-3xl: 48px;
 
-  --u-font-weight-normal: 400;
-  --u-font-weight-medium: 500;
-  --u-font-weight-bold: 700;
-  --u-font-weight-heavy: 900;
+  --v-font-weight-normal: 400;
+  --v-font-weight-medium: 500;
+  --v-font-weight-bold: 700;
+  --v-font-weight-heavy: 900;
 
-  --u-line-height-tight: 1.2;
-  --u-line-height-base: 1.5;
-  --u-line-height-loose: 1.75;
+  --v-line-height-tight: 1.2;
+  --v-line-height-base: 1.5;
+  --v-line-height-loose: 1.75;
 
   /* === Spacing === */
-  --u-space-xs: 4px;
-  --u-space-sm: 8px;
-  --u-space-md: 16px;
-  --u-space-lg: 24px;
-  --u-space-xl: 32px;
-  --u-space-2xl: 48px;
-  --u-space-3xl: 64px;
+  --v-space-xs: 4px;
+  --v-space-sm: 8px;
+  --v-space-md: 16px;
+  --v-space-lg: 24px;
+  --v-space-xl: 32px;
+  --v-space-2xl: 48px;
+  --v-space-3xl: 64px;
 
   /* === Radii — softer, iOS-style === */
-  --u-radius-sm: 6px;
-  --u-radius-md: 10px;
-  --u-radius-lg: 14px;
-  --u-radius-pill: 99999px;
+  --v-radius-sm: 6px;
+  --v-radius-md: 10px;
+  --v-radius-lg: 14px;
+  --v-radius-pill: 99999px;
 
   /* === Borders === */
-  --u-border-width-0: 1px;
-  --u-border-width-1: 2px;
+  --v-border-width-0: 1px;
+  --v-border-width-1: 2px;
 }
 
 @define-mixin global-vars-light {
   /* Surfaces */
-  --u-background-0: #ffffff;
-  --u-background-1: #f2f2f7;
-  --u-background-2: #e5e5ea;
+  --v-background-0: #ffffff;
+  --v-background-1: #f2f2f7;
+  --v-background-2: #e5e5ea;
 
-  --u-stroke-0: #e5e5ea;
-  --u-stroke-1: #c7c7cc;
+  --v-stroke-0: #e5e5ea;
+  --v-stroke-1: #c7c7cc;
 
-  --u-overlay-0: rgba(0, 0, 0, 0.4);
+  --v-overlay-0: rgba(0, 0, 0, 0.4);
 
-  --u-multiply-color-0: rgba(0, 0, 0, 0.04);
-  --u-multiply-color-1: rgba(0, 0, 0, 0.08);
+  --v-multiply-color-0: rgba(0, 0, 0, 0.04);
+  --v-multiply-color-1: rgba(0, 0, 0, 0.08);
 
   /* Foreground */
-  --u-color-0: #000000;
-  --u-color-1: #3c3c43;
-  --u-color-2: #6c6c70;
+  --v-color-0: #000000;
+  --v-color-1: #3c3c43;
+  --v-color-2: #6c6c70;
 
-  --u-disabled-0: #c7c7cc;
+  --v-disabled-0: #c7c7cc;
 
   /* Brand & semantic — iOS palette */
-  --u-cta-0: rgb(0, 122, 255);
-  --u-cta-1: #d6e8ff;
+  --v-cta-0: rgb(0, 122, 255);
+  --v-cta-1: #d6e8ff;
 
-  --u-red-0: #ff3b30;
-  --u-green-0: #34c759;
-  --u-blue-0: var(--u-cta-0);
-  --u-yellow-0: #ffcc00;
-  --u-orange-0: #ff9500;
-  --u-purple-0: #af52de;
-  --u-pink-0: #ff2d55;
-  --u-brown-0: #a2845e;
+  --v-red-0: #ff3b30;
+  --v-green-0: #34c759;
+  --v-blue-0: var(--v-cta-0);
+  --v-yellow-0: #ffcc00;
+  --v-orange-0: #ff9500;
+  --v-purple-0: #af52de;
+  --v-pink-0: #ff2d55;
+  --v-brown-0: #a2845e;
 
   /* Shadows — subtle, low blur */
-  --u-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.04);
-  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08);
-  --u-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --v-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --v-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --v-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08);
+  --v-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.12);
 
   /* Interaction */
-  --u-scale-active-0: scale(0.97);
-  --u-scale-active-1: scale(0.95);
-  --u-filter-brightness-0: brightness(0.92);
-  --u-filter-brightness-1: brightness(0.85);
+  --v-scale-active-0: scale(0.97);
+  --v-scale-active-1: scale(0.95);
+  --v-filter-brightness-0: brightness(0.92);
+  --v-filter-brightness-1: brightness(0.85);
 }
 
 @define-mixin global-vars-dark {
   /* Surfaces */
-  --u-background-0: #000000;
-  --u-background-1: #1c1c1e;
-  --u-background-2: #2c2c2e;
+  --v-background-0: #000000;
+  --v-background-1: #1c1c1e;
+  --v-background-2: #2c2c2e;
 
-  --u-stroke-0: #38383a;
-  --u-stroke-1: #545458;
+  --v-stroke-0: #38383a;
+  --v-stroke-1: #545458;
 
-  --u-overlay-0: rgba(0, 0, 0, 0.6);
+  --v-overlay-0: rgba(0, 0, 0, 0.6);
 
-  --u-multiply-color-0: rgba(255, 255, 255, 0.05);
-  --u-multiply-color-1: rgba(255, 255, 255, 0.1);
+  --v-multiply-color-0: rgba(255, 255, 255, 0.05);
+  --v-multiply-color-1: rgba(255, 255, 255, 0.1);
 
   /* Foreground */
-  --u-color-0: #ffffff;
-  --u-color-1: #ebebf5;
-  --u-color-2: #8e8e93;
+  --v-color-0: #ffffff;
+  --v-color-1: #ebebf5;
+  --v-color-2: #8e8e93;
 
-  --u-disabled-0: #48484a;
+  --v-disabled-0: #48484a;
 
   /* Brand & semantic — iOS dark palette */
-  --u-cta-0: rgb(10, 132, 255);
-  --u-cta-1: #1a3552;
+  --v-cta-0: rgb(10, 132, 255);
+  --v-cta-1: #1a3552;
 
-  --u-red-0: #ff453a;
-  --u-green-0: #30d158;
-  --u-blue-0: var(--u-cta-0);
-  --u-yellow-0: #ffd60a;
-  --u-orange-0: #ff9f0a;
-  --u-purple-0: #bf5af2;
-  --u-pink-0: #ff375f;
-  --u-brown-0: #ac8e68;
+  --v-red-0: #ff453a;
+  --v-green-0: #30d158;
+  --v-blue-0: var(--v-cta-0);
+  --v-yellow-0: #ffd60a;
+  --v-orange-0: #ff9f0a;
+  --v-purple-0: #bf5af2;
+  --v-pink-0: #ff375f;
+  --v-brown-0: #ac8e68;
 
   /* Shadows — slightly more visible against dark surfaces */
-  --u-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --u-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --u-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --u-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --v-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --v-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --v-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --v-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.6);
 
   /* Interaction */
-  --u-filter-brightness-0: brightness(0.85);
-  --u-filter-brightness-1: brightness(0.75);
+  --v-filter-brightness-0: brightness(0.85);
+  --v-filter-brightness-1: brightness(0.75);
 }
 
 @define-mixin global-vars-breakpoints {
   @media (hover: none) {
     :root {
-      --u-scale-active-0: scale(0.95);
-      --u-scale-active-1: scale(0.93);
+      --v-scale-active-0: scale(0.95);
+      --v-scale-active-1: scale(0.93);
     }
   }
   @media (hover: hover) {
     :root {
-      --u-scale-active-0: scale(0.97);
-      --u-scale-active-1: scale(0.95);
+      --v-scale-active-0: scale(0.97);
+      --v-scale-active-1: scale(0.95);
     }
   }
   @media (min-width: 576px) and (hover: none) {
     :root {
-      --u-scale-active-0: scale(0.96);
-      --u-scale-active-1: scale(0.94);
+      --v-scale-active-0: scale(0.96);
+      --v-scale-active-1: scale(0.94);
     }
   }
 }

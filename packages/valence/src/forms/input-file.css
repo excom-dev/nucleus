@@ -6,32 +6,32 @@
   /* 1. Hack to display the outline on the focused file selector button
         with the forced overflow hidden on the input[type="file"] element. */
   [type="file"] {
-    --u-color: var(--u-muted-color);
-    margin-left: calc(var(--u-outline-width) * -1); /* 1 */
-    padding: calc(var(--u-form-element-spacing-vertical) * 0.5) 0;
-    padding-left: var(--u-outline-width); /* 1 */
+    --v-color: var(--v-muted-color);
+    margin-left: calc(var(--v-outline-width) * -1); /* 1 */
+    padding: calc(var(--v-form-element-spacing-vertical) * 0.5) 0;
+    padding-left: var(--v-outline-width); /* 1 */
     border: 0;
     border-radius: 0;
     background: none;
 
     &::file-selector-button {
-      margin-right: calc(var(--u-spacing) / 2);
-      padding: calc(var(--u-form-element-spacing-vertical) * 0.5)
-        var(--u-form-element-spacing-horizontal);
+      margin-right: calc(var(--v-spacing) / 2);
+      padding: calc(var(--v-form-element-spacing-vertical) * 0.5)
+        var(--v-form-element-spacing-horizontal);
     }
 
     &:is(:hover, :active, :focus) {
       &::file-selector-button {
-        --u-background-color: var(--u-secondary-hover-background);
-        --u-border-color: var(--u-secondary-hover-border);
+        --v-background-color: var(--v-secondary-hover-background);
+        --v-border-color: var(--v-secondary-hover-border);
       }
     }
 
     &:focus {
       &::file-selector-button {
-        --u-box-shadow:
-          var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
-          0 0 0 var(--u-outline-width) var(--u-secondary-focus);
+        --v-box-shadow:
+          var(--v-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+          0 0 0 var(--v-outline-width) var(--v-secondary-focus);
       }
     }
   }

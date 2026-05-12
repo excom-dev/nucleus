@@ -20,7 +20,7 @@
     height: 1.25em;
     margin-top: -0.125em;
     margin-inline-end: 0.5em;
-    border-width: var(--u-border-width);
+    border-width: var(--v-border-width);
     vertical-align: middle;
     cursor: pointer;
 
@@ -31,9 +31,9 @@
     &:checked,
     &:checked:active,
     &:checked:focus {
-      --u-background-color: var(--u-primary-background);
-      --u-border-color: var(--u-primary-border);
-      background-image: var(--u-icon-checkbox);
+      --v-background-color: var(--v-primary-background);
+      --v-border-color: var(--v-primary-border);
+      background-image: var(--v-icon-checkbox);
       background-position: center;
       background-size: 0.75em auto;
       background-repeat: no-repeat;
@@ -53,9 +53,9 @@
   /* Checkboxes */
   [type="checkbox"] {
     &:indeterminate {
-      --u-background-color: var(--u-primary-background);
-      --u-border-color: var(--u-primary-border);
-      background-image: var(--u-icon-minus);
+      --v-background-color: var(--v-primary-background);
+      --v-border-color: var(--v-primary-border);
+      background-image: var(--v-icon-minus);
       background-position: center;
       background-size: 0.75em auto;
       background-repeat: no-repeat;
@@ -69,7 +69,7 @@
     &:checked,
     &:checked:active,
     &:checked:focus {
-      --u-background-color: var(--u-primary-inverse);
+      --v-background-color: var(--v-primary-inverse);
       border-width: 0.35em;
       background-image: none;
     }
@@ -77,18 +77,18 @@
 
   /* Switches */
   [type="checkbox"][role="switch"] {
-    --u-background-color: var(--u-switch-background-color);
-    --u-color: var(--u-switch-color);
+    --v-background-color: var(--v-switch-background-color);
+    --v-color: var(--v-switch-color);
 
     width: 2.25em;
     height: 1.25em;
-    border: var(--u-border-width) solid var(--u-border-color);
+    border: var(--v-border-width) solid var(--v-border-color);
     border-radius: 1.25em;
-    background-color: var(--u-background-color);
+    background-color: var(--v-background-color);
     line-height: 1.25em;
 
     &:not([aria-invalid]) {
-      --u-border-color: var(--u-switch-background-color);
+      --v-border-color: var(--v-switch-background-color);
     }
 
     &::before {
@@ -96,21 +96,21 @@
       aspect-ratio: 1;
       height: 100%;
       border-radius: 50%;
-      background-color: var(--u-color);
-      box-shadow: var(--u-switch-thumb-box-shadow);
+      background-color: var(--v-color);
+      box-shadow: var(--v-switch-thumb-box-shadow);
       content: "";
 
       transition: margin 0.1s ease-in-out;
     }
 
     &:focus {
-      --u-background-color: var(--u-switch-background-color);
-      --u-border-color: var(--u-switch-background-color);
+      --v-background-color: var(--v-switch-background-color);
+      --v-border-color: var(--v-switch-background-color);
     }
 
     &:checked {
-      --u-background-color: var(--u-switch-checked-background-color);
-      --u-border-color: var(--u-switch-checked-background-color);
+      --v-background-color: var(--v-switch-checked-background-color);
+      --v-border-color: var(--v-switch-checked-background-color);
       background-image: none;
 
       &::before {
@@ -119,7 +119,7 @@
     }
 
     &[disabled] {
-      --u-background-color: var(--u-border-color);
+      --v-background-color: var(--v-border-color);
     }
   }
 
@@ -130,14 +130,14 @@
       &:checked,
       &:checked:active,
       &:checked:focus {
-        --u-background-color: var(--u-form-element-valid-border-color);
+        --v-background-color: var(--v-form-element-valid-border-color);
       }
     }
     &:checked,
     &:checked:active,
     &:checked:focus {
       &[aria-invalid="true"] {
-        --u-background-color: var(--u-form-element-invalid-border-color);
+        --v-background-color: var(--v-form-element-invalid-border-color);
       }
     }
   }
@@ -149,14 +149,14 @@
       &:checked,
       &:checked:active,
       &:checked:focus {
-        --u-border-color: var(--u-form-element-valid-border-color);
+        --v-border-color: var(--v-form-element-valid-border-color);
       }
     }
     &:checked,
     &:checked:active,
     &:checked:focus {
       &[aria-invalid="true"] {
-        --u-border-color: var(--u-form-element-invalid-border-color);
+        --v-border-color: var(--v-form-element-invalid-border-color);
       }
     }
   }

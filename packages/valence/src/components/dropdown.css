@@ -15,13 +15,13 @@
       &::after {
         display: block;
         width: 1rem;
-        height: calc(1rem * var(--u-line-height, 1.5));
+        height: calc(1rem * var(--v-line-height, 1.5));
         margin-inline-start: 0.25rem;
         float: right;
         /* TODO: find out why we need this magic number (0.2 rem)
            for the marker to be aligned with the regular select */
         transform: rotate(0deg) translateX(0.2rem);
-        background-image: var(--u-icon-chevron);
+        background-image: var(--v-icon-chevron);
         background-position: right center;
         background-size: 1rem auto;
         background-repeat: no-repeat;
@@ -38,33 +38,33 @@
   /* Button as a select inside container type accordion */
   :--details.dropdown > :--summary:not(:--button) {
     height: calc(
-      1rem * var(--u-line-height) + var(--u-form-element-spacing-vertical) * 2 +
-        var(--u-border-width) * 2
+      1rem * var(--v-line-height) + var(--v-form-element-spacing-vertical) * 2 +
+        var(--v-border-width) * 2
     );
-    padding: var(--u-form-element-spacing-vertical)
-      var(--u-form-element-spacing-horizontal);
-    border: var(--u-border-width) solid var(--u-form-element-border-color);
-    border-radius: var(--u-border-radius);
-    background-color: var(--u-form-element-background-color);
-    color: var(--u-form-element-placeholder-color);
+    padding: var(--v-form-element-spacing-vertical)
+      var(--v-form-element-spacing-horizontal);
+    border: var(--v-border-width) solid var(--v-form-element-border-color);
+    border-radius: var(--v-border-radius);
+    background-color: var(--v-form-element-background-color);
+    color: var(--v-form-element-placeholder-color);
     line-height: inherit;
     cursor: pointer;
     user-select: none;
 
     transition:
-      background-color var(--u-transition),
-      border-color var(--u-transition),
-      color var(--u-transition),
-      box-shadow var(--u-transition);
+      background-color var(--v-transition),
+      border-color var(--v-transition),
+      color var(--v-transition),
+      box-shadow var(--v-transition);
 
     &:active,
     &:focus {
-      border-color: var(--u-form-element-active-border-color);
-      background-color: var(--u-form-element-active-background-color);
+      border-color: var(--v-form-element-active-border-color);
+      background-color: var(--v-form-element-active-background-color);
     }
 
     &:focus {
-      box-shadow: 0 0 0 var(--u-outline-width) var(--u-form-element-focus-color);
+      box-shadow: 0 0 0 var(--v-outline-width) var(--v-form-element-focus-color);
     }
 
     /* Reset focus visible from accordion component */
@@ -74,26 +74,26 @@
 
     /* Aria-invalid */
     &[aria-invalid="false"] {
-      --u-form-element-border-color: var(--u-form-element-valid-border-color);
-      --u-form-element-active-border-color: var(
-        --u-form-element-valid-focus-color
+      --v-form-element-border-color: var(--v-form-element-valid-border-color);
+      --v-form-element-active-border-color: var(
+        --v-form-element-valid-focus-color
       );
-      --u-form-element-focus-color: var(--u-form-element-valid-focus-color);
+      --v-form-element-focus-color: var(--v-form-element-valid-focus-color);
     }
 
     &[aria-invalid="true"] {
-      --u-form-element-border-color: var(--u-form-element-invalid-border-color);
-      --u-form-element-active-border-color: var(
-        --u-form-element-invalid-focus-color
+      --v-form-element-border-color: var(--v-form-element-invalid-border-color);
+      --v-form-element-active-border-color: var(
+        --v-form-element-invalid-focus-color
       );
-      --u-form-element-focus-color: var(--u-form-element-invalid-focus-color);
+      --v-form-element-focus-color: var(--v-form-element-invalid-focus-color);
     }
   }
 
   /* Dropdown inside a nav */
   :--nav :--details.dropdown {
     display: inline;
-    margin: calc(var(--u-nav-element-spacing-vertical) * -1) 0;
+    margin: calc(var(--v-nav-element-spacing-vertical) * -1) 0;
 
     > :--summary {
       &::after {
@@ -102,16 +102,16 @@
 
       &:not(:--button) {
         height: calc(
-          (1rem * var(--u-line-height)) +
-            (var(--u-nav-link-spacing-vertical) * 2)
+          (1rem * var(--v-line-height)) +
+            (var(--v-nav-link-spacing-vertical) * 2)
         );
         padding: calc(
-            var(--u-nav-link-spacing-vertical) - (var(--u-border-width) * 2)
+            var(--v-nav-link-spacing-vertical) - (var(--v-border-width) * 2)
           )
-          var(--u-nav-link-spacing-horizontal);
+          var(--v-nav-link-spacing-horizontal);
 
         &:focus-visible {
-          box-shadow: 0 0 0 var(--u-outline-width) var(--u-primary-focus);
+          box-shadow: 0 0 0 var(--v-outline-width) var(--v-primary-focus);
         }
       }
     }
@@ -127,18 +127,18 @@
     width: 100%;
     min-width: fit-content;
     margin: 0;
-    margin-top: var(--u-outline-width);
+    margin-top: var(--v-outline-width);
     padding: 0;
-    border: var(--u-border-width) solid var(--u-dropdown-border-color);
-    border-radius: var(--u-border-radius);
-    background-color: var(--u-dropdown-background-color);
-    box-shadow: var(--u-dropdown-box-shadow);
-    color: var(--u-dropdown-color);
+    border: var(--v-border-width) solid var(--v-dropdown-border-color);
+    border-radius: var(--v-border-radius);
+    background-color: var(--v-dropdown-background-color);
+    box-shadow: var(--v-dropdown-box-shadow);
+    color: var(--v-dropdown-color);
     white-space: nowrap;
     opacity: 0;
 
     transition:
-      opacity var(--u-transition),
+      opacity var(--v-transition),
       transform 0s ease-in-out 1s;
 
     &[dir="rtl"] {
@@ -149,27 +149,27 @@
     :--li {
       width: 100%;
       margin-bottom: 0;
-      padding: calc(var(--u-form-element-spacing-vertical) * 0.5)
-        var(--u-form-element-spacing-horizontal);
+      padding: calc(var(--v-form-element-spacing-vertical) * 0.5)
+        var(--v-form-element-spacing-horizontal);
       list-style: none;
 
       &:first-of-type {
-        margin-top: calc(var(--u-form-element-spacing-vertical) * 0.5);
+        margin-top: calc(var(--v-form-element-spacing-vertical) * 0.5);
       }
 
       &:last-of-type {
-        margin-bottom: calc(var(--u-form-element-spacing-vertical) * 0.5);
+        margin-bottom: calc(var(--v-form-element-spacing-vertical) * 0.5);
       }
 
       :--link {
         display: block;
-        margin: calc(var(--u-form-element-spacing-vertical) * -0.5)
-          calc(var(--u-form-element-spacing-horizontal) * -1);
-        padding: calc(var(--u-form-element-spacing-vertical) * 0.5)
-          var(--u-form-element-spacing-horizontal);
+        margin: calc(var(--v-form-element-spacing-vertical) * -0.5)
+          calc(var(--v-form-element-spacing-horizontal) * -1);
+        padding: calc(var(--v-form-element-spacing-vertical) * 0.5)
+          var(--v-form-element-spacing-horizontal);
         overflow: hidden;
         border-radius: 0;
-        color: var(--u-dropdown-color);
+        color: var(--v-dropdown-color);
         text-decoration: none;
         text-overflow: ellipsis;
 
@@ -178,7 +178,7 @@
         &:active,
         &:focus-visible,
         &[aria-current]:not([aria-current="false"]) {
-          background-color: var(--u-dropdown-hover-background-color);
+          background-color: var(--v-dropdown-hover-background-color);
         }
       }
 
@@ -188,7 +188,7 @@
 
       /* Not working in Firefox, which doesn't support `:has()` */
       &:has(:--label):hover {
-        background-color: var(--u-dropdown-hover-background-color);
+        background-color: var(--v-dropdown-hover-background-color);
       }
     }
   }
@@ -205,7 +205,7 @@
       opacity: 1;
 
       transition:
-        opacity var(--u-transition),
+        opacity var(--v-transition),
         transform 0s ease-in-out 0s;
     }
   }
@@ -227,6 +227,6 @@
 
   /* Label */
   :--label > :--details.dropdown {
-    margin-top: calc(var(--u-spacing) * 0.25);
+    margin-top: calc(var(--v-spacing) * 0.25);
   }
 }

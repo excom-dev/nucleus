@@ -26,7 +26,7 @@
       width: 100%;
       margin-right: auto;
       margin-left: auto;
-      padding: var(--u-block-spacing-vertical) var(--u-block-spacing-horizontal);
+      padding: var(--v-block-spacing-vertical) var(--v-block-spacing-horizontal);
 
       /* sm: also drop horizontal padding (first breakpoint) */
       @media (min-width: 576px) {

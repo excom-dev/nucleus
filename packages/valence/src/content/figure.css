@@ -9,8 +9,8 @@
     padding: 0;
 
     :--figcaption {
-      padding: calc(var(--u-spacing) * 0.5) 0;
-      color: var(--u-muted-color);
+      padding: calc(var(--v-spacing) * 0.5) 0;
+      color: var(--v-muted-color);
     }
   }
 }

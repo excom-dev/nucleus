@@ -18,31 +18,31 @@
     &::-webkit-slider-runnable-track {
       width: 100%;
       height: 0.375rem;
-      border-radius: var(--u-border-radius);
-      background-color: var(--u-range-border-color);
+      border-radius: var(--v-border-radius);
+      background-color: var(--v-range-border-color);
       transition:
-        background-color var(--u-transition),
-        box-shadow var(--u-transition);
+        background-color var(--v-transition),
+        box-shadow var(--v-transition);
     }
 
     &::-moz-range-track {
       width: 100%;
       height: 0.375rem;
-      border-radius: var(--u-border-radius);
-      background-color: var(--u-range-border-color);
+      border-radius: var(--v-border-radius);
+      background-color: var(--v-range-border-color);
       transition:
-        background-color var(--u-transition),
-        box-shadow var(--u-transition);
+        background-color var(--v-transition),
+        box-shadow var(--v-transition);
     }
 
     &::-ms-track {
       width: 100%;
       height: 0.375rem;
-      border-radius: var(--u-border-radius);
-      background-color: var(--u-range-border-color);
+      border-radius: var(--v-border-radius);
+      background-color: var(--v-range-border-color);
       transition:
-        background-color var(--u-transition),
-        box-shadow var(--u-transition);
+        background-color var(--v-transition),
+        box-shadow var(--v-transition);
     }
 
     /* Slider Thumb */
@@ -51,13 +51,13 @@
       width: 1.25rem;
       height: 1.25rem;
       margin-top: -0.4375rem;
-      border: 2px solid var(--u-range-thumb-border-color);
+      border: 2px solid var(--v-range-thumb-border-color);
       border-radius: 50%;
-      background-color: var(--u-range-thumb-color);
+      background-color: var(--v-range-thumb-color);
       cursor: pointer;
       transition:
-        background-color var(--u-transition),
-        transform var(--u-transition);
+        background-color var(--v-transition),
+        transform var(--v-transition);
     }
 
     &::-moz-range-thumb {
@@ -65,13 +65,13 @@
       width: 1.25rem;
       height: 1.25rem;
       margin-top: -0.4375rem;
-      border: 2px solid var(--u-range-thumb-border-color);
+      border: 2px solid var(--v-range-thumb-border-color);
       border-radius: 50%;
-      background-color: var(--u-range-thumb-color);
+      background-color: var(--v-range-thumb-color);
       cursor: pointer;
       transition:
-        background-color var(--u-transition),
-        transform var(--u-transition);
+        background-color var(--v-transition),
+        transform var(--v-transition);
     }
 
     &::-ms-thumb {
@@ -79,19 +79,19 @@
       width: 1.25rem;
       height: 1.25rem;
       margin-top: -0.4375rem;
-      border: 2px solid var(--u-range-thumb-border-color);
+      border: 2px solid var(--v-range-thumb-border-color);
       border-radius: 50%;
-      background-color: var(--u-range-thumb-color);
+      background-color: var(--v-range-thumb-color);
       cursor: pointer;
       transition:
-        background-color var(--u-transition),
-        transform var(--u-transition);
+        background-color var(--v-transition),
+        transform var(--v-transition);
     }
 
     &:active,
     &:focus-within {
-      --u-range-border-color: var(--u-range-active-border-color);
-      --u-range-thumb-color: var(--u-range-thumb-active-color);
+      --v-range-border-color: var(--v-range-active-border-color);
+      --v-range-thumb-color: var(--v-range-thumb-active-color);
     }
 
     &:active {

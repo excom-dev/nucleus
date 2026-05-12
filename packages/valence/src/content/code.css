@@ -14,7 +14,7 @@
   :--kbd,
   :--samp {
     font-size: 0.875em; /* 2 */
-    font-family: var(--u-font-family); /* 1 */
+    font-family: var(--v-font-family); /* 1 */
   }
 
   :--pre :--code,
@@ -33,10 +33,10 @@
   :--code,
   :--kbd,
   :--samp {
-    border-radius: var(--u-border-radius);
-    background: var(--u-code-background-color);
-    color: var(--u-code-color);
-    font-weight: var(--u-font-weight);
+    border-radius: var(--v-border-radius);
+    background: var(--v-code-background-color);
+    color: var(--v-code-color);
+    font-weight: var(--v-font-weight);
     line-height: initial;
   }
 
@@ -49,22 +49,22 @@
 
   :--pre {
     display: block;
-    margin-bottom: var(--u-spacing);
+    margin-bottom: var(--v-spacing);
     overflow-x: auto;
 
     > :--code,
     > :--samp {
       display: block;
-      padding: var(--u-spacing);
+      padding: var(--v-spacing);
       background: none;
-      line-height: var(--u-line-height);
+      line-height: var(--v-line-height);
     }
   }
 
   /* kbd */
   :--kbd {
-    background-color: var(--u-code-kbd-background-color);
-    color: var(--u-code-kbd-color);
+    background-color: var(--v-code-kbd-background-color);
+    color: var(--v-code-kbd-color);
     vertical-align: baseline;
   }
 }

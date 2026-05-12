@@ -5,182 +5,182 @@
 
 @define-mixin global-vars {
   /* === Motion — Material's standard easing & durations === */
-  --u-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --u-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --u-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --u-timing-fast: 0.15s;
-  --u-timing-standard: 0.25s;
-  --u-timing-slow: 0.4s;
+  --v-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --v-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --v-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --v-timing-fast: 0.15s;
+  --v-timing-standard: 0.25s;
+  --v-timing-slow: 0.4s;
 
   /* === Z-index scale === */
-  --u-z-base: 1;
-  --u-z-elevated: 10;
-  --u-z-overlay: 100;
-  --u-z-modal: 1000;
-  --u-z-toast: 10000;
+  --v-z-base: 1;
+  --v-z-elevated: 10;
+  --v-z-overlay: 100;
+  --v-z-modal: 1000;
+  --v-z-toast: 10000;
 
   /* === Typography === */
-  --u-font-family-base: "Roboto", "Helvetica Neue", Arial, sans-serif;
-  --u-font-family-heading: "Roboto", "Helvetica Neue", Arial, sans-serif;
-  --u-font-family-monospace:
+  --v-font-family-base: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --v-font-family-heading: "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --v-font-family-monospace:
     "Roboto Mono", "Source Code Pro", Consolas, monospace;
 
-  --u-font-size-xs: 12px;
-  --u-font-size-sm: 14px;
-  --u-font-size-md: 16px;
-  --u-font-size-lg: 20px;
-  --u-font-size-xl: 24px;
-  --u-font-size-2xl: 34px;
-  --u-font-size-3xl: 48px;
+  --v-font-size-xs: 12px;
+  --v-font-size-sm: 14px;
+  --v-font-size-md: 16px;
+  --v-font-size-lg: 20px;
+  --v-font-size-xl: 24px;
+  --v-font-size-2xl: 34px;
+  --v-font-size-3xl: 48px;
 
-  --u-font-weight-normal: 400;
-  --u-font-weight-medium: 500;
-  --u-font-weight-bold: 700;
-  --u-font-weight-heavy: 900;
+  --v-font-weight-normal: 400;
+  --v-font-weight-medium: 500;
+  --v-font-weight-bold: 700;
+  --v-font-weight-heavy: 900;
 
-  --u-line-height-tight: 1.25;
-  --u-line-height-base: 1.5;
-  --u-line-height-loose: 1.75;
+  --v-line-height-tight: 1.25;
+  --v-line-height-base: 1.5;
+  --v-line-height-loose: 1.75;
 
   /* === Spacing — 8px grid (Material spec) === */
-  --u-space-xs: 4px;
-  --u-space-sm: 8px;
-  --u-space-md: 16px;
-  --u-space-lg: 24px;
-  --u-space-xl: 32px;
-  --u-space-2xl: 48px;
-  --u-space-3xl: 64px;
+  --v-space-xs: 4px;
+  --v-space-sm: 8px;
+  --v-space-md: 16px;
+  --v-space-lg: 24px;
+  --v-space-xl: 32px;
+  --v-space-2xl: 48px;
+  --v-space-3xl: 64px;
 
   /* === Radii — Material's small radius === */
-  --u-radius-sm: 4px;
-  --u-radius-md: 8px;
-  --u-radius-lg: 16px;
-  --u-radius-pill: 99999px;
+  --v-radius-sm: 4px;
+  --v-radius-md: 8px;
+  --v-radius-lg: 16px;
+  --v-radius-pill: 99999px;
 
   /* === Borders === */
-  --u-border-width-0: 1px;
-  --u-border-width-1: 2px;
+  --v-border-width-0: 1px;
+  --v-border-width-1: 2px;
 }
 
 @define-mixin global-vars-light {
   /* Surfaces */
-  --u-background-0: #ffffff;
-  --u-background-1: #fafafa;
-  --u-background-2: #f5f5f5;
+  --v-background-0: #ffffff;
+  --v-background-1: #fafafa;
+  --v-background-2: #f5f5f5;
 
-  --u-stroke-0: #e0e0e0;
-  --u-stroke-1: #bdbdbd;
+  --v-stroke-0: #e0e0e0;
+  --v-stroke-1: #bdbdbd;
 
-  --u-overlay-0: rgba(0, 0, 0, 0.32);
+  --v-overlay-0: rgba(0, 0, 0, 0.32);
 
-  --u-multiply-color-0: rgba(0, 0, 0, 0.04);
-  --u-multiply-color-1: rgba(0, 0, 0, 0.08);
+  --v-multiply-color-0: rgba(0, 0, 0, 0.04);
+  --v-multiply-color-1: rgba(0, 0, 0, 0.08);
 
   /* Foreground */
-  --u-color-0: #212121;
-  --u-color-1: #424242;
-  --u-color-2: #757575;
+  --v-color-0: #212121;
+  --v-color-1: #424242;
+  --v-color-2: #757575;
 
-  --u-disabled-0: #e0e0e0;
+  --v-disabled-0: #e0e0e0;
 
   /* Brand & semantic — Material palette */
-  --u-cta-0: #6200ee;
-  --u-cta-1: #ede7f6;
+  --v-cta-0: #6200ee;
+  --v-cta-1: #ede7f6;
 
-  --u-red-0: #f44336;
-  --u-green-0: #4caf50;
-  --u-blue-0: #2196f3;
-  --u-yellow-0: #ffeb3b;
-  --u-orange-0: #ff9800;
-  --u-purple-0: #9c27b0;
-  --u-pink-0: #e91e63;
-  --u-brown-0: #795548;
+  --v-red-0: #f44336;
+  --v-green-0: #4caf50;
+  --v-blue-0: #2196f3;
+  --v-yellow-0: #ffeb3b;
+  --v-orange-0: #ff9800;
+  --v-purple-0: #9c27b0;
+  --v-pink-0: #e91e63;
+  --v-brown-0: #795548;
 
   /* Shadows — Material elevation (1dp, 2dp, 4dp, 16dp) */
-  --u-shadow-0:
+  --v-shadow-0:
     0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 2px 1px -1px rgba(0, 0, 0, 0.12),
     0 1px 3px 0 rgba(0, 0, 0, 0.2);
-  --u-shadow-1:
+  --v-shadow-1:
     0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.12),
     0 1px 5px 0 rgba(0, 0, 0, 0.2);
-  --u-shadow-2:
+  --v-shadow-2:
     0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12),
     0 2px 4px -1px rgba(0, 0, 0, 0.2);
-  --u-shadow-elevated:
+  --v-shadow-elevated:
     0 16px 24px 2px rgba(0, 0, 0, 0.14), 0 6px 30px 5px rgba(0, 0, 0, 0.12),
     0 8px 10px -5px rgba(0, 0, 0, 0.2);
 
   /* Interaction */
-  --u-scale-active-0: scale(0.98);
-  --u-scale-active-1: scale(0.96);
-  --u-filter-brightness-0: brightness(0.92);
-  --u-filter-brightness-1: brightness(0.85);
+  --v-scale-active-0: scale(0.98);
+  --v-scale-active-1: scale(0.96);
+  --v-filter-brightness-0: brightness(0.92);
+  --v-filter-brightness-1: brightness(0.85);
 }
 
 @define-mixin global-vars-dark {
   /* Surfaces — Material dark uses elevated greys, not pure black */
-  --u-background-0: #121212;
-  --u-background-1: #1e1e1e;
-  --u-background-2: #232323;
+  --v-background-0: #121212;
+  --v-background-1: #1e1e1e;
+  --v-background-2: #232323;
 
-  --u-stroke-0: #383838;
-  --u-stroke-1: #5e5e5e;
+  --v-stroke-0: #383838;
+  --v-stroke-1: #5e5e5e;
 
-  --u-overlay-0: rgba(0, 0, 0, 0.6);
+  --v-overlay-0: rgba(0, 0, 0, 0.6);
 
-  --u-multiply-color-0: rgba(255, 255, 255, 0.05);
-  --u-multiply-color-1: rgba(255, 255, 255, 0.09);
+  --v-multiply-color-0: rgba(255, 255, 255, 0.05);
+  --v-multiply-color-1: rgba(255, 255, 255, 0.09);
 
   /* Foreground */
-  --u-color-0: #ffffff;
-  --u-color-1: #e0e0e0;
-  --u-color-2: #9e9e9e;
+  --v-color-0: #ffffff;
+  --v-color-1: #e0e0e0;
+  --v-color-2: #9e9e9e;
 
-  --u-disabled-0: #424242;
+  --v-disabled-0: #424242;
 
   /* Brand & semantic — Material dark palette */
-  --u-cta-0: #bb86fc;
-  --u-cta-1: #382b50;
+  --v-cta-0: #bb86fc;
+  --v-cta-1: #382b50;
 
-  --u-red-0: #cf6679;
-  --u-green-0: #66bb6a;
-  --u-blue-0: #42a5f5;
-  --u-yellow-0: #fff176;
-  --u-orange-0: #ffa726;
-  --u-purple-0: #ba68c8;
-  --u-pink-0: #f06292;
-  --u-brown-0: #8d6e63;
+  --v-red-0: #cf6679;
+  --v-green-0: #66bb6a;
+  --v-blue-0: #42a5f5;
+  --v-yellow-0: #fff176;
+  --v-orange-0: #ffa726;
+  --v-purple-0: #ba68c8;
+  --v-pink-0: #f06292;
+  --v-brown-0: #8d6e63;
 
   /* Shadows — Material elevation in dark, slightly punchier */
-  --u-shadow-0:
+  --v-shadow-0:
     0 1px 1px 0 rgba(0, 0, 0, 0.4), 0 2px 1px -1px rgba(0, 0, 0, 0.3),
     0 1px 3px 0 rgba(0, 0, 0, 0.4);
-  --u-shadow-1:
+  --v-shadow-1:
     0 2px 2px 0 rgba(0, 0, 0, 0.4), 0 3px 1px -2px rgba(0, 0, 0, 0.3),
     0 1px 5px 0 rgba(0, 0, 0, 0.4);
-  --u-shadow-2:
+  --v-shadow-2:
     0 4px 5px 0 rgba(0, 0, 0, 0.4), 0 1px 10px 0 rgba(0, 0, 0, 0.3),
     0 2px 4px -1px rgba(0, 0, 0, 0.4);
-  --u-shadow-elevated:
+  --v-shadow-elevated:
     0 16px 24px 2px rgba(0, 0, 0, 0.4), 0 6px 30px 5px rgba(0, 0, 0, 0.3),
     0 8px 10px -5px rgba(0, 0, 0, 0.4);
 
   /* Interaction */
-  --u-filter-brightness-0: brightness(0.85);
-  --u-filter-brightness-1: brightness(0.75);
+  --v-filter-brightness-0: brightness(0.85);
+  --v-filter-brightness-1: brightness(0.75);
 }
 
 @define-mixin global-vars-breakpoints {
   @media (hover: none) {
     :root {
-      --u-scale-active-0: scale(0.97);
-      --u-scale-active-1: scale(0.94);
+      --v-scale-active-0: scale(0.97);
+      --v-scale-active-1: scale(0.94);
     }
   }
   @media (hover: hover) {
     :root {
-      --u-scale-active-0: scale(0.98);
-      --u-scale-active-1: scale(0.96);
+      --v-scale-active-0: scale(0.98);
+      --v-scale-active-1: scale(0.96);
     }
   }
 }

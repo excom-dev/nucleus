@@ -4,36 +4,36 @@
 
 @define-mixin link {
   :where(:--link:not(:--button)) {
-    --u-color: var(--u-primary);
-    --u-background-color: transparent;
-    --u-underline: var(--u-primary-underline);
+    --v-color: var(--v-primary);
+    --v-background-color: transparent;
+    --v-underline: var(--v-primary-underline);
     outline: none;
-    background-color: var(--u-background-color); /* 1 */
-    color: var(--u-color);
-    text-decoration: var(--u-text-decoration);
-    text-decoration-color: var(--u-underline);
+    background-color: var(--v-background-color); /* 1 */
+    color: var(--v-color);
+    text-decoration: var(--v-text-decoration);
+    text-decoration-color: var(--v-underline);
     text-underline-offset: 0.125em;
 
     transition:
-      background-color var(--u-transition),
-      color var(--u-transition),
-      text-decoration var(--u-transition),
-      box-shadow var(--u-transition);
+      background-color var(--v-transition),
+      color var(--v-transition),
+      text-decoration var(--v-transition),
+      box-shadow var(--v-transition);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-color: var(--u-primary-hover);
-      --u-underline: var(--u-primary-hover-underline);
-      --u-text-decoration: underline;
+      --v-color: var(--v-primary-hover);
+      --v-underline: var(--v-primary-hover-underline);
+      --v-text-decoration: underline;
     }
 
     &:focus-visible {
-      box-shadow: 0 0 0 var(--u-outline-width) var(--u-primary-focus);
+      box-shadow: 0 0 0 var(--v-outline-width) var(--v-primary-focus);
     }
 
     /* Secondary */
     &.secondary {
-      --u-color: var(--u-secondary);
-      --u-underline: var(--u-secondary-underline);
+      --v-color: var(--v-secondary);
+      --v-underline: var(--v-secondary-underline);
 
       &:is(
         [aria-current]:not([aria-current="false"]),
@@ -41,15 +41,15 @@
         :active,
         :focus
       ) {
-        --u-color: var(--u-secondary-hover);
-        --u-underline: var(--u-secondary-hover-underline);
+        --v-color: var(--v-secondary-hover);
+        --v-underline: var(--v-secondary-hover-underline);
       }
     }
 
     /* Contrast */
     &.contrast {
-      --u-color: var(--u-contrast);
-      --u-underline: var(--u-contrast-underline);
+      --v-color: var(--v-contrast);
+      --v-underline: var(--v-contrast-underline);
 
       &:is(
         [aria-current]:not([aria-current="false"]),
@@ -57,8 +57,8 @@
         :active,
         :focus
       ) {
-        --u-color: var(--u-contrast-hover);
-        --u-underline: var(--u-contrast-hover-underline);
+        --v-color: var(--v-contrast-hover);
+        --v-underline: var(--v-contrast-hover-underline);
       }
     }
   }

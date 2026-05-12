@@ -20,11 +20,11 @@
     /* Cells */
     :--th,
     :--td {
-      padding: calc(var(--u-spacing) / 2) var(--u-spacing);
-      border-bottom: var(--u-border-width) solid var(--u-table-border-color);
-      background-color: var(--u-background-color);
-      color: var(--u-color);
-      font-weight: var(--u-font-weight);
+      padding: calc(var(--v-spacing) / 2) var(--v-spacing);
+      border-bottom: var(--v-border-width) solid var(--v-table-border-color);
+      background-color: var(--v-background-color);
+      color: var(--v-color);
+      font-weight: var(--v-font-weight);
       text-align: left;
       text-align: start;
     }
@@ -33,7 +33,7 @@
     :--thead {
       :--th,
       :--td {
-        border-bottom: var(--u-border-width) solid var(--u-table-border-color);
+        border-bottom: var(--v-border-width) solid var(--v-table-border-color);
         border-top: 0;
       }
     }
@@ -42,7 +42,7 @@
     :--tfoot {
       :--th,
       :--td {
-        border-top: var(--u-border-width) solid var(--u-table-border-color);
+        border-top: var(--v-border-width) solid var(--v-table-border-color);
         border-bottom: 0;
       }
     }
@@ -51,7 +51,7 @@
     &.striped {
       :--tbody :--tr:nth-child(odd) :--th,
       :--tbody :--tr:nth-child(odd) :--td {
-        background-color: var(--u-table-row-stripped-background-color);
+        background-color: var(--v-table-row-stripped-background-color);
       }
     }
   }

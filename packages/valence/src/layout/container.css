@@ -8,8 +8,8 @@
     width: 100%;
     margin-right: auto;
     margin-left: auto;
-    padding-right: var(--u-spacing);
-    padding-left: var(--u-spacing);
+    padding-right: var(--v-spacing);
+    padding-left: var(--v-spacing);
   }
 
   .container {

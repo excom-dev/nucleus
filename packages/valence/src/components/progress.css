@@ -22,34 +22,34 @@
     appearance: none;
     width: 100%;
     height: 0.5rem;
-    margin-bottom: calc(var(--u-spacing) * 0.5);
+    margin-bottom: calc(var(--v-spacing) * 0.5);
     overflow: hidden;
 
     border: 0;
-    border-radius: var(--u-border-radius);
-    background-color: var(--u-progress-background-color);
+    border-radius: var(--v-border-radius);
+    background-color: var(--v-progress-background-color);
 
     /* IE10 uses `color` to set the bar background-color */
-    color: var(--u-progress-color);
+    color: var(--v-progress-color);
 
     &::-webkit-progress-bar {
-      border-radius: var(--u-border-radius);
+      border-radius: var(--v-border-radius);
       background: none;
     }
 
     &:--progress-attr-value:--progress-value {
-      background-color: var(--u-progress-color);
-      transition: inline-size var(--u-transition);
+      background-color: var(--v-progress-color);
+      transition: inline-size var(--v-transition);
     }
 
     /* Indeterminate state */
     @media (prefers-reduced-motion: no-preference) {
       &:--progress-attr-indeterminate {
-        background: var(--u-progress-background-color)
+        background: var(--v-progress-background-color)
           linear-gradient(
             to right,
-            var(--u-progress-color) 30%,
-            var(--u-progress-background-color) 30%
+            var(--v-progress-color) 30%,
+            var(--v-progress-background-color) 30%
           )
           top left / 150% 150% no-repeat;
         animation: progress-indeterminate 1s linear infinite;

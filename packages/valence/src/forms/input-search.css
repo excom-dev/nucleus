@@ -7,17 +7,17 @@
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
     &[type="search"] {
       padding-inline-start: calc(
-        var(--u-form-element-spacing-horizontal) + 1.75rem
+        var(--v-form-element-spacing-horizontal) + 1.75rem
       );
-      background-image: var(--u-icon-search);
+      background-image: var(--v-icon-search);
       background-position: center left
-        calc(var(--u-form-element-spacing-horizontal) + 0.125rem);
+        calc(var(--v-form-element-spacing-horizontal) + 0.125rem);
       background-size: 1rem auto;
       background-repeat: no-repeat;
 
       &[aria-invalid] {
         padding-inline-start: calc(
-          var(--u-form-element-spacing-horizontal) + 1.75rem
+          var(--v-form-element-spacing-horizontal) + 1.75rem
         ) !important;
         background-position:
           center left 1.125rem,
@@ -25,11 +25,11 @@
       }
 
       &[aria-invalid="false"] {
-        background-image: var(--u-icon-search), var(--u-icon-valid);
+        background-image: var(--v-icon-search), var(--v-icon-valid);
       }
 
       &[aria-invalid="true"] {
-        background-image: var(--u-icon-search), var(--u-icon-invalid);
+        background-image: var(--v-icon-search), var(--v-icon-invalid);
       }
     }
   }

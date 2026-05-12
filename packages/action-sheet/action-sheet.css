@@ -7,8 +7,8 @@
   background-color: #f7f7f7;
   overscroll-behavior-y: contain;
   transition-property: transform;
-  transition-timing-function: var(--u-ease-out);
-  transition-duration: var(--u-timing-standard);
+  transition-timing-function: var(--v-ease-out);
+  transition-duration: var(--v-timing-standard);
   &:not([$from-side]),
   &[$from-side="bottom"] {
     border-radius: 10px 10px 0px 0px;

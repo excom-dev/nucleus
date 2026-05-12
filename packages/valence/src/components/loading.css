@@ -11,7 +11,7 @@
       display: inline-block;
       width: 1em;
       height: 1em;
-      background-image: var(--u-icon-loading);
+      background-image: var(--v-icon-loading);
       background-size: 1em auto;
       background-repeat: no-repeat;
       content: "";
@@ -20,7 +20,7 @@
 
     &:not(:empty) {
       &::before {
-        margin-inline-end: calc(var(--u-spacing) * 0.5);
+        margin-inline-end: calc(var(--v-spacing) * 0.5);
       }
     }
 

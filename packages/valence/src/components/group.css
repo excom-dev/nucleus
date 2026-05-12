@@ -8,11 +8,11 @@
     display: inline-flex;
     position: relative;
     width: 100%;
-    margin-bottom: var(--u-spacing);
-    border-radius: var(--u-border-radius);
-    box-shadow: var(--u-group-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
+    margin-bottom: var(--v-spacing);
+    border-radius: var(--v-border-radius);
+    box-shadow: var(--v-group-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
     vertical-align: middle;
-    transition: box-shadow var(--u-transition);
+    transition: box-shadow var(--v-transition);
 
     > *,
     input:not([type="checkbox"], [type="radio"]),
@@ -44,7 +44,7 @@
     input:not([type="checkbox"], [type="radio"]),
     select {
       &:not(:first-child) {
-        margin-left: calc(var(--u-border-width) * -1);
+        margin-left: calc(var(--v-border-width) * -1);
       }
     }
 
@@ -56,7 +56,7 @@
 
     /* Group box shadow when a button is focused */
     &:has(:--button, [type="submit"]:focus) {
-      --u-group-box-shadow: var(--u-group-box-shadow-focus-with-button);
+      --v-group-box-shadow: var(--v-group-box-shadow-focus-with-button);
 
       input:not([type="checkbox"], [type="radio"]),
       select {
@@ -66,15 +66,15 @@
 
     /* Group box shadow when an input is focused */
     &:has(input:not([type="submit"], [type="button"]):focus, select:focus) {
-      --u-group-box-shadow: var(--u-group-box-shadow-focus-with-input);
+      --v-group-box-shadow: var(--v-group-box-shadow-focus-with-input);
 
       /* Adapt box shadow for buttons */
       :--button,
       [type="submit"] {
-        --u-button-box-shadow: 0 0 0 var(--u-border-width)
-          var(--u-primary-border);
-        --u-button-hover-box-shadow: 0 0 0 var(--u-border-width)
-          var(--u-primary-hover-border);
+        --v-button-box-shadow: 0 0 0 var(--v-border-width)
+          var(--v-primary-border);
+        --v-button-hover-box-shadow: 0 0 0 var(--v-border-width)
+          var(--v-primary-hover-border);
       }
     }
 

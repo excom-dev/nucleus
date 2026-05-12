@@ -93,14 +93,14 @@
         padding: 12px 10px 8px 10px;
         outline: none;
         border-radius: 4px;
-        color: var(--u-color-0);
-        border: 1px solid var(--u-stroke-0);
-        transition: border-color var(--u-timing-fast) var(--u-ease-out);
+        color: var(--v-color-0);
+        border: 1px solid var(--v-stroke-0);
+        transition: border-color var(--v-timing-fast) var(--v-ease-out);
         &:focus {
-          border-color: var(--u-cta-0) !important;
+          border-color: var(--v-cta-0) !important;
         }
         &::placeholder {
-          transition: color var(--u-timing-fast) var(--u-ease-out);
+          transition: color var(--v-timing-fast) var(--v-ease-out);
         }
       }
       label {
@@ -110,13 +110,13 @@
         top: -10px;
         left: 10px;
         background: transparent;
-        color: var(--u-color-0);
+        color: var(--v-color-0);
         padding: 2px;
         pointer-events: none;
         z-index: 1;
         transition:
-          top var(--u-timing-fast) var(--u-ease-out),
-          font-size var(--u-timing-fast) var(--u-ease-out);
+          top var(--v-timing-fast) var(--v-ease-out),
+          font-size var(--v-timing-fast) var(--v-ease-out);
         &::after {
           /* a line to hide input border behind label */
           content: "";
@@ -126,7 +126,7 @@
           width: 100%;
           height: 1px;
           z-index: -1;
-          background-color: var(--u-background-1);
+          background-color: var(--v-background-1);
         }
       }
 

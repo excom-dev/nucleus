@@ -29,131 +29,131 @@
   [type="submit"],
   [type="reset"],
   [type="file"]::file-selector-button {
-    --u-background-color: var(--u-primary-background);
-    --u-border-color: var(--u-primary-border);
-    --u-color: var(--u-primary-inverse);
-    --u-box-shadow: var(--u-button-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
-    padding: var(--u-form-element-spacing-vertical)
-      var(--u-form-element-spacing-horizontal);
-    border: var(--u-border-width) solid var(--u-border-color);
-    border-radius: var(--u-border-radius);
+    --v-background-color: var(--v-primary-background);
+    --v-border-color: var(--v-primary-border);
+    --v-color: var(--v-primary-inverse);
+    --v-box-shadow: var(--v-button-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
+    padding: var(--v-form-element-spacing-vertical)
+      var(--v-form-element-spacing-horizontal);
+    border: var(--v-border-width) solid var(--v-border-color);
+    border-radius: var(--v-border-radius);
     outline: none;
-    background-color: var(--u-background-color);
-    box-shadow: var(--u-box-shadow);
-    color: var(--u-color);
-    font-weight: var(--u-font-weight);
+    background-color: var(--v-background-color);
+    box-shadow: var(--v-box-shadow);
+    color: var(--v-color);
+    font-weight: var(--v-font-weight);
     font-size: 1rem;
-    line-height: var(--u-line-height);
+    line-height: var(--v-line-height);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
     user-select: none;
 
     transition:
-      background-color var(--u-transition),
-      border-color var(--u-transition),
-      color var(--u-transition),
-      box-shadow var(--u-transition);
+      background-color var(--v-transition),
+      border-color var(--v-transition),
+      color var(--v-transition),
+      box-shadow var(--v-transition);
 
     &:is([aria-current]:not([aria-current="false"])),
     &:is(:hover, :active, :focus) {
-      --u-background-color: var(--u-primary-hover-background);
-      --u-border-color: var(--u-primary-hover-border);
-      --u-box-shadow: var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
-      --u-color: var(--u-primary-inverse);
+      --v-background-color: var(--v-primary-hover-background);
+      --v-border-color: var(--v-primary-hover-border);
+      --v-box-shadow: var(--v-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0));
+      --v-color: var(--v-primary-inverse);
     }
 
     &:focus,
     &:is([aria-current]:not([aria-current="false"])):focus {
-      --u-box-shadow:
-        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
-        0 0 0 var(--u-outline-width) var(--u-primary-focus);
+      --v-box-shadow:
+        var(--v-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--v-outline-width) var(--v-primary-focus);
     }
   }
 
   [type="submit"],
   [type="reset"],
   [type="button"] {
-    margin-bottom: var(--u-spacing);
+    margin-bottom: var(--v-spacing);
   }
 
   /* Secondary */
   :is(:--button, [type="submit"]).secondary,
   [type="reset"],
   [type="file"]::file-selector-button {
-    --u-background-color: var(--u-secondary-background);
-    --u-border-color: var(--u-secondary-border);
-    --u-color: var(--u-secondary-inverse);
+    --v-background-color: var(--v-secondary-background);
+    --v-border-color: var(--v-secondary-border);
+    --v-color: var(--v-secondary-inverse);
     cursor: pointer;
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-background-color: var(--u-secondary-hover-background);
-      --u-border-color: var(--u-secondary-hover-border);
-      --u-color: var(--u-secondary-inverse);
+      --v-background-color: var(--v-secondary-hover-background);
+      --v-border-color: var(--v-secondary-hover-border);
+      --v-color: var(--v-secondary-inverse);
     }
 
     &:focus,
     &:is([aria-current]:not([aria-current="false"])):focus {
-      --u-box-shadow:
-        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
-        0 0 0 var(--u-outline-width) var(--u-secondary-focus);
+      --v-box-shadow:
+        var(--v-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--v-outline-width) var(--v-secondary-focus);
     }
   }
 
   /* Contrast */
   :is(:--button, [type="submit"]).contrast {
-    --u-background-color: var(--u-contrast-background);
-    --u-border-color: var(--u-contrast-border);
-    --u-color: var(--u-contrast-inverse);
+    --v-background-color: var(--v-contrast-background);
+    --v-border-color: var(--v-contrast-border);
+    --v-color: var(--v-contrast-inverse);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-background-color: var(--u-contrast-hover-background);
-      --u-border-color: var(--u-contrast-hover-border);
-      --u-color: var(--u-contrast-inverse);
+      --v-background-color: var(--v-contrast-hover-background);
+      --v-border-color: var(--v-contrast-hover-border);
+      --v-color: var(--v-contrast-inverse);
     }
 
     &:focus,
     &:is([aria-current]:not([aria-current="false"])):focus {
-      --u-box-shadow:
-        var(--u-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
-        0 0 0 var(--u-outline-width) var(--u-contrast-focus);
+      --v-box-shadow:
+        var(--v-button-hover-box-shadow, 0 0 0 rgba(0, 0, 0, 0)),
+        0 0 0 var(--v-outline-width) var(--v-contrast-focus);
     }
   }
 
   /* Outline (primary) */
   :is(:--button, [type="submit"]).outline,
   [type="reset"].outline {
-    --u-background-color: transparent;
-    --u-color: var(--u-primary);
-    --u-border-color: var(--u-primary);
+    --v-background-color: transparent;
+    --v-color: var(--v-primary);
+    --v-border-color: var(--v-primary);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-background-color: transparent;
-      --u-color: var(--u-primary-hover);
-      --u-border-color: var(--u-primary-hover);
+      --v-background-color: transparent;
+      --v-color: var(--v-primary-hover);
+      --v-border-color: var(--v-primary-hover);
     }
   }
 
   /* Outline (secondary) */
   :is(:--button, [type="submit"]).outline.secondary,
   [type="reset"].outline {
-    --u-color: var(--u-secondary);
-    --u-border-color: var(--u-secondary);
+    --v-color: var(--v-secondary);
+    --v-border-color: var(--v-secondary);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-color: var(--u-secondary-hover);
-      --u-border-color: var(--u-secondary-hover);
+      --v-color: var(--v-secondary-hover);
+      --v-border-color: var(--v-secondary-hover);
     }
   }
 
   /* Outline (contrast) */
   :is(:--button, [type="submit"]).outline.contrast {
-    --u-color: var(--u-contrast);
-    --u-border-color: var(--u-contrast);
+    --v-color: var(--v-contrast);
+    --v-border-color: var(--v-contrast);
 
     &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
-      --u-color: var(--u-contrast-hover);
-      --u-border-color: var(--u-contrast-hover);
+      --v-color: var(--v-contrast-hover);
+      --v-border-color: var(--v-contrast-hover);
     }
   }
 

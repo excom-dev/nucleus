@@ -5,7 +5,7 @@
 @define-mixin modal {
   :root,
   :host {
-    --u-scrollbar-width: 0px;
+    --v-scrollbar-width: 0px;
   }
 
   :--dialog {
@@ -24,15 +24,15 @@
     min-height: 100%;
     padding: 0;
     border: 0;
-    backdrop-filter: var(--u-modal-overlay-backdrop-filter);
-    background-color: var(--u-modal-overlay-background-color);
-    color: var(--u-color);
+    backdrop-filter: var(--v-modal-overlay-backdrop-filter);
+    background-color: var(--v-modal-overlay-background-color);
+    color: var(--v-color);
 
     /* Content */
     > :--article {
       width: 100%;
-      max-height: calc(100vh - var(--u-spacing) * 2);
-      margin: var(--u-spacing);
+      max-height: calc(100vh - var(--v-spacing) * 2);
+      margin: var(--v-spacing);
       overflow: auto;
 
       @media (min-width: 576px) {
@@ -51,7 +51,7 @@
         .close,
         :is(:--link, :--button)[rel="prev"] {
           margin: 0;
-          margin-left: var(--u-spacing);
+          margin-left: var(--v-spacing);
           padding: 0;
           float: right;
         }
@@ -64,7 +64,7 @@
           margin-bottom: 0;
 
           &:not(:first-of-type) {
-            margin-left: calc(var(--u-spacing) * 0.5);
+            margin-left: calc(var(--v-spacing) * 0.5);
           }
         }
       }
@@ -75,18 +75,18 @@
         display: block;
         width: 1rem;
         height: 1rem;
-        margin-top: calc(var(--u-spacing) * -1);
-        margin-bottom: var(--u-spacing);
+        margin-top: calc(var(--v-spacing) * -1);
+        margin-bottom: var(--v-spacing);
         margin-left: auto;
         border: none;
-        background-image: var(--u-icon-close);
+        background-image: var(--v-icon-close);
         background-position: center;
         background-size: auto 1rem;
         background-repeat: no-repeat;
         background-color: transparent;
         opacity: 0.5;
 
-        transition: opacity var(--u-transition);
+        transition: opacity var(--v-transition);
 
         &:is(
           [aria-current]:not([aria-current="false"]),
@@ -107,7 +107,7 @@
 
   /* Utilities */
   .modal-is-open {
-    padding-right: var(--u-scrollbar-width, 0px);
+    padding-right: var(--v-scrollbar-width, 0px);
     overflow: hidden;
     pointer-events: none;
     touch-action: none;

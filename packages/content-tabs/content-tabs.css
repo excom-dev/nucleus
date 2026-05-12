@@ -15,7 +15,7 @@
     }
     &.file-tabs {
       content-tab-header {
-        border: 1px solid var(--u-stroke-0);
+        border: 1px solid var(--v-stroke-0);
         border-bottom: 0;
         padding: 10px 15px;
         display: inline-block;
@@ -30,7 +30,7 @@
       &:not(:has(content-tab-header[is-open])) content-tab-header:first-of-type,
       content-tab-header[is-open] {
         @mixin util-nested-card;
-        color: var(--u-button-text-color);
+        color: var(--v-button-text-color);
         &::after {
           content: "";
           position: absolute;
@@ -43,7 +43,7 @@
       }
       &:not(:has(content-tab-body[is-open])) content-tab-body:first-of-type,
       content-tab-body[is-open] {
-        border: 1px solid var(--u-stroke-0);
+        border: 1px solid var(--v-stroke-0);
         padding: 15px;
         @mixin util-nested-card;
       }

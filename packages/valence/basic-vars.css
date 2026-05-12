@@ -9,7 +9,7 @@
  *   - Dark palette (auto via prefers-color-scheme + forced via [data-theme="dark"])
  *
  * Values are taken straight from Pico v2.1.1's compiled output,
- * with `--pico-*` renamed to `--u-*`.
+ * with `--pico-*` renamed to `--v-*`.
  * ============================================================ */
 
 @import "./src/mixins.basic.css";
@@ -24,79 +24,79 @@
   @media (min-width: 576px) {
     :host,
     :root {
-      --u-font-size: 106.25%;
+      --v-font-size: 106.25%;
     }
   }
   @media (min-width: 768px) {
     :host,
     :root {
-      --u-font-size: 112.5%;
+      --v-font-size: 112.5%;
     }
   }
   @media (min-width: 1024px) {
     :host,
     :root {
-      --u-font-size: 118.75%;
+      --v-font-size: 118.75%;
     }
   }
   @media (min-width: 1280px) {
     :host,
     :root {
-      --u-font-size: 125%;
+      --v-font-size: 125%;
     }
   }
   @media (min-width: 1536px) {
     :host,
     :root {
-      --u-font-size: 131.25%;
+      --v-font-size: 131.25%;
     }
   }
 
   /* Link */
   :--link {
-    --u-text-decoration: underline;
+    --v-text-decoration: underline;
   }
   :--link.contrast,
   :--link.secondary {
-    --u-text-decoration: underline;
+    --v-text-decoration: underline;
   }
 
   /* Typography */
   :--small {
-    --u-font-size: 0.875em;
+    --v-font-size: 0.875em;
   }
   :--heading {
-    --u-font-weight: 700;
+    --v-font-weight: 700;
   }
   :--h1 {
-    --u-font-size: 2rem;
-    --u-line-height: 1.125;
-    --u-typography-spacing-top: 3rem;
+    --v-font-size: 2rem;
+    --v-line-height: 1.125;
+    --v-typography-spacing-top: 3rem;
   }
   :--h2 {
-    --u-font-size: 1.75rem;
-    --u-line-height: 1.15;
-    --u-typography-spacing-top: 2.625rem;
+    --v-font-size: 1.75rem;
+    --v-line-height: 1.15;
+    --v-typography-spacing-top: 2.625rem;
   }
   :--h3 {
-    --u-font-size: 1.5rem;
-    --u-line-height: 1.175;
-    --u-typography-spacing-top: 2.25rem;
+    --v-font-size: 1.5rem;
+    --v-line-height: 1.175;
+    --v-typography-spacing-top: 2.25rem;
   }
   :--h4 {
-    --u-font-size: 1.25rem;
-    --u-line-height: 1.2;
-    --u-typography-spacing-top: 1.874rem;
+    --v-font-size: 1.25rem;
+    --v-line-height: 1.2;
+    --v-typography-spacing-top: 1.874rem;
   }
   :--h5 {
-    --u-font-size: 1.125rem;
-    --u-line-height: 1.225;
-    --u-typography-spacing-top: 1.6875rem;
+    --v-font-size: 1.125rem;
+    --v-line-height: 1.225;
+    --v-typography-spacing-top: 1.6875rem;
   }
   :--h6 {
-    --u-font-size: 1rem;
-    --u-line-height: 1.25;
-    --u-typography-spacing-top: 1.5rem;
+    --v-font-size: 1rem;
+    --v-line-height: 1.25;
+    --v-typography-spacing-top: 1.5rem;
   }
 
   /* Table */
@@ -104,8 +104,8 @@
   :--tfoot :--th,
   :--thead :--td,
   :--thead :--th {
-    --u-font-weight: 600;
-    --u-border-width: 0.1875rem;
+    --v-font-weight: 600;
+    --v-border-width: 0.1875rem;
   }
 
   /* Code */
@@ -113,10 +113,10 @@
   :--kbd,
   :--pre,
   :--samp {
-    --u-font-family: var(--u-font-family-monospace);
+    --v-font-family: var(--v-font-family-monospace);
   }
   :--kbd {
-    --u-font-weight: bolder;
+    --v-font-weight: bolder;
   }
 
   /* Inputs and Selects */
@@ -129,48 +129,48 @@
     [type="radio"],
     [type="file"]
   ) {
-    --u-outline-width: 0.0625rem;
+    --v-outline-width: 0.0625rem;
   }
   [type="search"] {
-    --u-border-radius: 5rem;
+    --v-border-radius: 5rem;
   }
 
   /* Checkboxes, Radios and Switches */
   [type="checkbox"],
   [type="radio"] {
-    --u-border-width: 0.125rem;
+    --v-border-width: 0.125rem;
   }
   [type="checkbox"][role="switch"] {
-    --u-border-width: 0.1875rem;
+    --v-border-width: 0.1875rem;
   }
 
   /* Dropdown */
   :--details.dropdown :--summary:not([role="button"]) {
-    --u-outline-width: 0.0625rem;
+    --v-outline-width: 0.0625rem;
   }
   :--nav :--details.dropdown :--summary:focus-visible {
-    --u-outline-width: 0.125rem;
+    --v-outline-width: 0.125rem;
   }
 
   /* Group / search */
   :--search {
-    --u-border-radius: 5rem;
+    --v-border-radius: 5rem;
   }
   :--group:has(:--button.secondary:focus, [type="submit"].secondary:focus),
   :--search:has(:--button.secondary:focus, [type="submit"].secondary:focus) {
-    --u-group-box-shadow-focus-with-button: 0 0 0 var(--u-outline-width)
-      var(--u-secondary-focus);
+    --v-group-box-shadow-focus-with-button: 0 0 0 var(--v-outline-width)
+      var(--v-secondary-focus);
   }
   :--group:has(:--button.contrast:focus, [type="submit"].contrast:focus),
   :--search:has(:--button.contrast:focus, [type="submit"].contrast:focus) {
-    --u-group-box-shadow-focus-with-button: 0 0 0 var(--u-outline-width)
-      var(--u-contrast-focus);
+    --v-group-box-shadow-focus-with-button: 0 0 0 var(--v-outline-width)
+      var(--v-contrast-focus);
   }
   :--group :--button,
   :--group [type="submit"],
   :--search :--button,
   :--search [type="submit"] {
-    --u-form-element-spacing-horizontal: 2rem;
+    --v-form-element-spacing-horizontal: 2rem;
   }
 
   /* Chevron icons — change icon color to white for accordion/dropdown buttons */
@@ -222,7 +222,7 @@
       [type="radio"],
       [type="file"]
     ) {
-    --u-form-element-focus-color: var(--u-primary-focus);
+    --v-form-element-focus-color: var(--v-primary-focus);
   }
 
   /* ============================================================
@@ -251,7 +251,7 @@
         [type="radio"],
         [type="file"]
       ) {
-      --u-form-element-focus-color: var(--u-primary-focus);
+      --v-form-element-focus-color: var(--v-primary-focus);
     }
     :host(:not([data-theme]))
       :--details
@@ -292,7 +292,7 @@
       [type="radio"],
       [type="file"]
     ) {
-    --u-form-element-focus-color: var(--u-primary-focus);
+    --v-form-element-focus-color: var(--v-primary-focus);
   }
   [data-theme="dark"]
     :--details
@@ -313,7 +313,7 @@
   [type="radio"],
   [type="range"],
   :--progress {
-    accent-color: var(--u-primary);
+    accent-color: var(--v-primary);
   }
 
   /* ============================================================
@@ -325,46 +325,46 @@
   :--section {
     /* sm */
     @media (min-width: 576px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.25);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.25);
     }
     /* md */
     @media (min-width: 768px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.5);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.5);
     }
     /* lg */
     @media (min-width: 1024px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.75);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.75);
     }
     /* xl */
     @media (min-width: 1280px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 2);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 2);
     }
     /* xxl */
     @media (min-width: 1536px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 2.25);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 2.25);
     }
   }
 
   :--article {
     @media (min-width: 576px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.25);
-      --u-block-spacing-horizontal: calc(var(--u-spacing) * 1.25);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.25);
+      --v-block-spacing-horizontal: calc(var(--v-spacing) * 1.25);
     }
     @media (min-width: 768px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.5);
-      --u-block-spacing-horizontal: calc(var(--u-spacing) * 1.5);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.5);
+      --v-block-spacing-horizontal: calc(var(--v-spacing) * 1.5);
     }
     @media (min-width: 1024px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 1.75);
-      --u-block-spacing-horizontal: calc(var(--u-spacing) * 1.75);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 1.75);
+      --v-block-spacing-horizontal: calc(var(--v-spacing) * 1.75);
     }
     @media (min-width: 1280px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 2);
-      --u-block-spacing-horizontal: calc(var(--u-spacing) * 2);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 2);
+      --v-block-spacing-horizontal: calc(var(--v-spacing) * 2);
     }
     @media (min-width: 1536px) {
-      --u-block-spacing-vertical: calc(var(--u-spacing) * 2.25);
-      --u-block-spacing-horizontal: calc(var(--u-spacing) * 2.25);
+      --v-block-spacing-vertical: calc(var(--v-spacing) * 2.25);
+      --v-block-spacing-horizontal: calc(var(--v-spacing) * 2.25);
     }
   }
 }

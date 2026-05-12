@@ -33,7 +33,7 @@
   }
 
   :--small {
-    font-size: var(--u-font-size);
+    font-size: var(--v-font-size);
   }
 
   :--address,
@@ -44,40 +44,40 @@
   :--pre,
   :--table {
     margin-top: 0;
-    margin-bottom: var(--u-typography-spacing-vertical);
-    color: var(--u-color);
+    margin-bottom: var(--v-typography-spacing-vertical);
+    color: var(--v-color);
     font-style: normal;
-    font-weight: var(--u-font-weight);
+    font-weight: var(--v-font-weight);
   }
 
   /* Headings */
   :--heading {
     margin-top: 0;
-    margin-bottom: var(--u-typography-spacing-vertical);
-    color: var(--u-color);
-    font-weight: var(--u-font-weight);
-    font-size: var(--u-font-size);
-    line-height: var(--u-line-height);
-    font-family: var(--u-font-family);
+    margin-bottom: var(--v-typography-spacing-vertical);
+    color: var(--v-color);
+    font-weight: var(--v-font-weight);
+    font-size: var(--v-font-size);
+    line-height: var(--v-line-height);
+    font-family: var(--v-font-family);
   }
 
   :--h1 {
-    --u-color: var(--u-h1-color);
+    --v-color: var(--v-h1-color);
   }
   :--h2 {
-    --u-color: var(--u-h2-color);
+    --v-color: var(--v-h2-color);
   }
   :--h3 {
-    --u-color: var(--u-h3-color);
+    --v-color: var(--v-h3-color);
   }
   :--h4 {
-    --u-color: var(--u-h4-color);
+    --v-color: var(--v-h4-color);
   }
   :--h5 {
-    --u-color: var(--u-h5-color);
+    --v-color: var(--v-h5-color);
   }
   :--h6 {
-    --u-color: var(--u-h6-color);
+    --v-color: var(--v-h6-color);
   }
 
   /* Margin-top for headings after a block */
@@ -94,18 +94,18 @@
     :--table
   ) {
     ~ :--heading {
-      margin-top: var(--u-typography-spacing-top);
+      margin-top: var(--v-typography-spacing-top);
     }
   }
 
   /* Paragraphs */
   :--p {
-    margin-bottom: var(--u-typography-spacing-vertical);
+    margin-bottom: var(--v-typography-spacing-vertical);
   }
 
   /* Heading group */
   :--hgroup {
-    margin-bottom: var(--u-typography-spacing-vertical);
+    margin-bottom: var(--v-typography-spacing-vertical);
 
     > * {
       margin-top: 0;
@@ -113,8 +113,8 @@
     }
 
     > *:not(:first-child):last-child {
-      --u-color: var(--u-muted-color);
-      --u-font-weight: unset;
+      --v-color: var(--v-muted-color);
+      --v-font-weight: unset;
       font-size: 1rem;
     }
   }
@@ -122,7 +122,7 @@
   /* Lists */
   :where(:--list) {
     :--li {
-      margin-bottom: calc(var(--u-typography-spacing-vertical) * 0.25);
+      margin-bottom: calc(var(--v-typography-spacing-vertical) * 0.25);
     }
   }
 
@@ -130,7 +130,7 @@
      1. Remove the margin on nested lists in Chrome, Edge, IE, and Safari */
   :where(:--dl, :--list) :where(:--dl, :--list) {
     margin: 0; /* 1 */
-    margin-top: calc(var(--u-typography-spacing-vertical) * 0.25);
+    margin-top: calc(var(--v-typography-spacing-vertical) * 0.25);
   }
 
   /* Square markers — only on `ul`-flavored lists, so use the
@@ -142,24 +142,24 @@
   /* Highlighted text */
   :--mark {
     padding: 0.125rem 0.25rem;
-    background-color: var(--u-mark-background-color);
-    color: var(--u-mark-color);
+    background-color: var(--v-mark-background-color);
+    color: var(--v-mark-color);
     vertical-align: baseline;
   }
 
   /* Blockquote */
   :--blockquote {
     display: block;
-    margin: var(--u-typography-spacing-vertical) 0;
-    padding: var(--u-spacing);
+    margin: var(--v-typography-spacing-vertical) 0;
+    padding: var(--v-spacing);
     border-right: none;
-    border-left: 0.25rem solid var(--u-blockquote-border-color);
-    border-inline-start: 0.25rem solid var(--u-blockquote-border-color);
+    border-left: 0.25rem solid var(--v-blockquote-border-color);
+    border-inline-start: 0.25rem solid var(--v-blockquote-border-color);
     border-inline-end: none;
 
     :--footer {
-      margin-top: calc(var(--u-typography-spacing-vertical) * 0.5);
-      color: var(--u-blockquote-footer-color);
+      margin-top: calc(var(--v-typography-spacing-vertical) * 0.5);
+      color: var(--v-blockquote-footer-color);
     }
   }
 
@@ -173,17 +173,17 @@
 
   /* Ins */
   :--ins {
-    color: var(--u-ins-color);
+    color: var(--v-ins-color);
     text-decoration: none;
   }
 
   /* Del */
   :--del {
-    color: var(--u-del-color);
+    color: var(--v-del-color);
   }
 
   /* Selection */
   ::selection {
-    background-color: var(--u-text-selection-color);
+    background-color: var(--v-text-selection-color);
   }
 }
