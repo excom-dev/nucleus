@@ -77,7 +77,7 @@
     }
 
     /* Open */
-    &:--details-attr-open {
+    &:--details--open {
       > :--summary {
         margin-bottom: var(--v-spacing);
 

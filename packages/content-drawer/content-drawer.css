@@ -21,7 +21,8 @@
       top: 0;
       left: 0;
       height: 100%;
-      transition: transform var(--v-timing-standard) var(--v-ease-out);
+      transition: transform var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
       &[is-open] {
         transform: translateX(0);
       }
@@ -35,7 +36,8 @@
       top: 0;
       right: 0;
       height: 100%;
-      transition: transform var(--v-timing-standard) var(--v-ease-out);
+      transition: transform var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
       &[is-open] {
         transform: translateX(0);
       }
@@ -49,7 +51,8 @@
       top: 0;
       left: 0;
       width: 100%;
-      transition: transform var(--v-timing-standard) var(--v-ease-out);
+      transition: transform var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
       &[is-open] {
         top: 0;
       }
@@ -66,7 +69,8 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      transition: transform var(--v-timing-standard) var(--v-ease-out);
+      transition: transform var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
       &[is-open] {
         transform: translateY(0);
       }
@@ -86,8 +90,9 @@
       background-color: #000;
       opacity: 0;
       transition:
-        opacity var(--v-timing-standard) var(--v-ease-out),
-        display var(--v-timing-standard) allow-discrete;
+        opacity var(--v-transition-duration-standard)
+          var(--v-transition-ease-out),
+        display var(--v-transition-duration-standard) allow-discrete;
     }
 
     &[is-open] ~ content-drawer-overlay {
@@ -109,7 +114,8 @@
       height: 100%;
       max-width: 0;
       width: 100%;
-      transition: max-width var(--v-timing-standard) var(--v-ease-out);
+      transition: max-width var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
       &[is-open] {
         max-width: var(--content-drawer-max-width, 200px);
       }

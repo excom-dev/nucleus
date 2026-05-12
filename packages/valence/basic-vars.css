@@ -1,14 +1,14 @@
 /* ============================================================
- * scheme: basic — Pico-faithful default scheme.
+ * theme: basic — Pico-faithful default theme.
  *
- * All variable declarations for the basic scheme live here:
+ * All variable declarations for the basic theme live here:
  *   - Global tokens (:root, :host)
  *   - Responsive font-size breakpoints
  *   - Element-level variable overrides (h1-h6, code, forms, …)
- *   - Light palette (default + [data-scheme="light"])
- *   - Dark palette (auto via prefers-color-scheme + forced via [data-scheme="dark"])
+ *   - Light scheme (default + [data-scheme="light"])
+ *   - Dark scheme (auto via prefers-color-scheme + forced via [data-scheme="dark"])
  *
- * Values are taken straight from Pico v2.1.1's compiled output,
+ * Values were taken from Pico v2.1.1's compiled output,
  * with `--pico-*` renamed to `--v-*`.
  * ============================================================ */
 

@@ -95,12 +95,14 @@
         border-radius: 4px;
         color: var(--v-color-0);
         border: 1px solid var(--v-stroke-0);
-        transition: border-color var(--v-timing-fast) var(--v-ease-out);
+        transition: border-color var(--v-transition-duration-fast)
+          var(--v-transition-ease-out);
         &:focus {
           border-color: var(--v-cta-0) !important;
         }
         &::placeholder {
-          transition: color var(--v-timing-fast) var(--v-ease-out);
+          transition: color var(--v-transition-duration-fast)
+            var(--v-transition-ease-out);
         }
       }
       label {
@@ -115,8 +117,9 @@
         pointer-events: none;
         z-index: 1;
         transition:
-          top var(--v-timing-fast) var(--v-ease-out),
-          font-size var(--v-timing-fast) var(--v-ease-out);
+          top var(--v-transition-duration-fast) var(--v-transition-ease-out),
+          font-size var(--v-transition-duration-fast)
+            var(--v-transition-ease-out);
         &::after {
           /* a line to hide input border behind label */
           content: "";

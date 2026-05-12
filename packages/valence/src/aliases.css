@@ -15,10 +15,14 @@
  *
  * Rules for creating reliable aliases:
  * - Do NOT create aliases for inimitable elements like input, textarea, etc.
- * - If matching special attribute like [open], must also use :is(dialog) to ensure it's applying to the correct element
+ * - If matching special state like [open], must also use :is(dialog) to ensure it's applying to the correct element
  * - When using :not(), must also ensure it's not applied to the wrong element by using :is(dialog) or similar
  * - Cannot use relational selectors like > or + because these aliases will sometimes be used in selectors like :not()
- * - When creating attribute aliases, use convention `:--{el}-attr-{attr}` to indicate it's an attribute alias
+ * - When creating state aliases:
+ *   - Use convention `:--{el}--{name}` to indicate it's a state alias
+ *   - Do not create class aliases for states. Use aria or data attributes instead.
+ *   - Assume usage will be nested/chained within the element's alias selector. (e.g. `:--details { &:--details--open { ... } }`)
+ *   - Ensure state check asserts against correct element where necessary. (e.g. `:not([aria-valuenow])` will break the native `progress` element)
  * - When selecting a pseudo element and its aliases, the pseudo element MUST have `&` and THE USAGE MUST BE NESTED. See `:--progress-value` for an example.
  * - There are two types of aliases:
  *   - Those that are completely synonymous with a tag. This file contains these. These synonyms MUST be exclusive to the @custom-selector and not used by any other selector.
@@ -27,15 +31,13 @@
 
 /* No ARIA role: HTML AAM maps <details> to no corresponding role. ARIA 1.3 mentions "group" but adoption is inconsistent and would collide with :--group. */
 @custom-selector :--details details, .atom-details;
-/* TRICKY - cannot simply do :not([open]) because it will match other elements that are not details */
-@custom-selector :--details-attr-open :is(details)[open], [aria-expanded="true"], .atom-details-attr-open;
+
+@custom-selector :--details--open [open], [aria-expanded="true"];
 /* No ARIA role: <summary>'s implicit role is "button" per HTML AAM, but exposing that here would collide with :--button. The disclosure state belongs on the parent <details>, not on summary. */
 @custom-selector :--summary summary, .atom-summary;
 
 @custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
-@custom-selector :--dialog-attr-open :is(dialog)[open], [aria-expanded="true"], .atom-dialog-attr-open;
-/* TRICKY - cannot simply do :not([open]) because it will match other elements that are not dialogs */
-@custom-selector :--dialog-attr-closed :is(dialog):not([open]), [aria-expanded="false"], .atom-dialog-attr-closed;
+@custom-selector :--dialog--open :is(dialog)[open], [aria-expanded="true"];
 
 @custom-selector :--header header, [role="header"], .atom-header;
 @custom-selector :--footer footer, [role="footer"], .atom-footer;
@@ -49,7 +51,7 @@
 @custom-selector :--link a, [role="link"], .atom-link;
 
 @custom-selector :--button button, [role="button"], [type="button"], .atom-button;
-@custom-selector :--button-attr-disabled :is(button, [type="button"], [type="submit"], [type="reset"])[disabled], [aria-disabled="true"], .atom-button-attr-disabled;
+@custom-selector :--button--disabled [disabled], [aria-disabled="true"];
 
 @custom-selector :--list ul, ol, [role="list"], .atom-list;
 @custom-selector :--li li, [role="listitem"], .atom-li;
@@ -60,9 +62,9 @@
 @custom-selector :--search [role="search"], .atom-search;
 
 @custom-selector :--progress progress, [role="progressbar"], .atom-progress;
-@custom-selector :--progress-attr-value :is(progress)[value], [aria-valuenow], .atom-progress-attr-value;
+@custom-selector :--progress--value [value], [aria-valuenow];
 @custom-selector :--progress-value :is(progress)::-webkit-progress-value, :is(progress)::-moz-progress-bar, :not(progress)::before;
-@custom-selector :--progress-attr-indeterminate :is(progress):indeterminate, :not(progress):is([role="progressbar"], .atom-progress):not([aria-valuenow], [atom-progress-attr-value]);
+@custom-selector :--progress--indeterminate :is(progress):indeterminate, :not(progress):not([aria-valuenow]);
 
 /* No ARIA role: <pre> maps to no corresponding role per HTML AAM. */
 @custom-selector :--pre pre, .atom-pre;

@@ -41,15 +41,5 @@
   @mixin tooltip;
 
   @mixin accessibility;
-  @mixin reduce-motion;
-
-  .unstyled {
-    /* opts out of all framework styling for a given element */
-    all: revert-layer !important;
-  }
-  .unstyled-all,
-  .unstyled-all * {
-    /* opts out of all framework styling for a given element and all its children */
-    all: revert-layer !important;
-  }
+  @mixin opt-outs;
 }

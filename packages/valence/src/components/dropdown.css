@@ -194,12 +194,12 @@
   }
 
   /* Button opened (inside container type accordion) */
-  :--details.dropdown:--details-attr-open > :--summary {
+  :--details.dropdown:--details--open > :--summary {
     margin-bottom: 0;
   }
 
   /* Menu opened — 1. Inside container type accordion */
-  :--details.dropdown:--details-attr-open > :--summary {
+  :--details.dropdown:--details--open > :--summary {
     + :--list {
       transform: scaleY(1);
       opacity: 1;
@@ -211,7 +211,7 @@
   }
 
   /* Close for dropdown (inside container type accordion) */
-  :--details.dropdown:--details-attr-open > :--summary {
+  :--details.dropdown:--details--open > :--summary {
     &::before {
       display: block;
       z-index: 1;

@@ -5,12 +5,12 @@
 
 @define-mixin global-vars {
   /* === Motion — Material's standard easing & durations === */
-  --v-ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --v-ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --v-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --v-timing-fast: 0.15s;
-  --v-timing-standard: 0.25s;
-  --v-timing-slow: 0.4s;
+  --v-transition-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --v-transition-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --v-transition-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --v-transition-duration-fast: 0.15s;
+  --v-transition-duration-standard: 0.25s;
+  --v-transition-duration-slow: 0.4s;
 
   /* === Z-index scale === */
   --v-z-base: 1;

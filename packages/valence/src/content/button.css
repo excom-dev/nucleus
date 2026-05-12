@@ -158,7 +158,7 @@
   }
 
   /* Button [disabled] */
-  :where(:--button, [type="submit"], [type="reset"]):--button-attr-disabled,
+  :where(:--button, [type="submit"], [type="reset"]):--button--disabled,
   :where(fieldset[disabled]) :is(:--button, [type="submit"], [type="reset"]) {
     opacity: 0.5;
     pointer-events: none;

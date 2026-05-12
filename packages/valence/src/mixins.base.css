@@ -45,4 +45,4 @@
 @import "./components/tooltip";
 
 @import "./utilities/accessibility";
-@import "./utilities/reduce-motion";
+@import "./utilities/opt-outs";

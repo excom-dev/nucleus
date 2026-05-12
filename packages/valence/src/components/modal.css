@@ -100,7 +100,7 @@
     }
 
     /* Closed state */
-    &:--dialog-attr-closed {
+    &:not(:--dialog--open) {
       display: none;
     }
   }

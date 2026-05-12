@@ -12,8 +12,9 @@
     background: lightgray;
 
     transition:
-      opacity var(--v-timing-standard) var(--v-ease-out),
-      transform var(--v-timing-standard) var(--v-ease-out);
+      opacity var(--v-transition-duration-standard) var(--v-transition-ease-out),
+      transform var(--v-transition-duration-standard)
+        var(--v-transition-ease-out);
     transition-delay: 150ms;
 
     &:not([is-open]) {

@@ -24,7 +24,17 @@
   --v-border-radius: 0.25rem;
   --v-border-width: 0.0625rem;
   --v-outline-width: 0.125rem;
-  --v-transition: 0.2s ease-in-out;
+
+  /* transitions */
+  --v-transition-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --v-transition-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --v-transition-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --v-transition-duration-fast: 0.15s;
+  --v-transition-duration-standard: 0.25s;
+  --v-transition-duration-slow: 0.4s;
+  --v-transition: var(--v-transition-duration-standard)
+    var(--v-transition-ease-out);
+
   --v-spacing: 1rem;
   --v-typography-spacing-vertical: 1rem;
   --v-block-spacing-vertical: var(--v-spacing);

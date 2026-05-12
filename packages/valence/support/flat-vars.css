@@ -5,12 +5,12 @@
 
 @define-mixin global-vars {
   /* === Motion === */
-  --v-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --v-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
-  --v-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --v-timing-fast: 0.15s;
-  --v-timing-standard: 0.25s;
-  --v-timing-slow: 0.8s;
+  --v-transition-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --v-transition-ease-in: cubic-bezier(0.55, 0.05, 0.7, 0.6);
+  --v-transition-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --v-transition-duration-fast: 0.15s;
+  --v-transition-duration-standard: 0.25s;
+  --v-transition-duration-slow: 0.8s;
 
   /* === Z-index scale === */
   --v-z-base: 1;
