@@ -1,4 +1,4 @@
-@import "@excom-dev/uikit-themes/src/util.agnostic.css";
+@import "@excom-dev/valence/src/util.agnostic.css";
 
 @layer {
   super-input:not(.unstyled) {

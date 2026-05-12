@@ -1,7 +1,7 @@
 {
-  "name": "@excom-dev/uikit-themes",
+  "name": "@excom-dev/valence",
   "version": "1.0.3",
-  "description": "uikit-themes library",
+  "description": "valence library",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -21,12 +21,12 @@
   },
   "repository": {
     "url": "excom-dev/monorepo",
-    "directory": "packages/uikit-themes"
+    "directory": "packages/valence"
   },
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/uikit-themes/support/docs/README.md",
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/valence/support/docs/README.md",
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [
-    "uikit-themes"
+    "valence"
   ],
   "excom": {
     "packageType": "library"

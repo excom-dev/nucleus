@@ -57,7 +57,7 @@ const cssConfig = {
       //      expanded BEFORE Vite's auto-injected `postcss-import` runs.
       //   2. As a nested plugin inside our own `postcss-import`, so that
       //      transitive `@import-glob`s inside imported files
-      //      (e.g. `uikit-themes/src/components.css`) are still expanded
+      //      (e.g. `valence/src/components.css`) are still expanded
       //      on the recursive pass.
       //
       // NOTE: in `vite dev`, Vite unshifts its own `postcss-import` to

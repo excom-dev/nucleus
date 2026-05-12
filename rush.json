@@ -64,8 +64,8 @@
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-themes",
-      "projectFolder": "packages/uikit-themes",
+      "packageName": "@excom-dev/valence",
+      "projectFolder": "packages/valence",
       "shouldPublish": true
     },
     {

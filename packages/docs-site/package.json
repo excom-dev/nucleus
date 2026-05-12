@@ -58,7 +58,7 @@
     "@excom-dev/uikit-router": "workspace:^",
     "@excom-dev/uikit-scroller": "workspace:^",
     "@excom-dev/uikit-shims": "workspace:^",
-    "@excom-dev/uikit-themes": "workspace:^",
+    "@excom-dev/valence": "workspace:^",
     "@excom-dev/uikit-utils": "workspace:^",
     "@excom-dev/web-authn": "workspace:^"
   },
