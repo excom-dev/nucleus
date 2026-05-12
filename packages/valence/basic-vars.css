@@ -1,12 +1,12 @@
 /* ============================================================
- * THEME: basic — Pico-faithful default theme.
+ * scheme: basic — Pico-faithful default scheme.
  *
- * All variable declarations for the basic theme live here:
+ * All variable declarations for the basic scheme live here:
  *   - Global tokens (:root, :host)
  *   - Responsive font-size breakpoints
  *   - Element-level variable overrides (h1-h6, code, forms, …)
- *   - Light palette (default + [data-theme="light"])
- *   - Dark palette (auto via prefers-color-scheme + forced via [data-theme="dark"])
+ *   - Light palette (default + [data-scheme="light"])
+ *   - Dark palette (auto via prefers-color-scheme + forced via [data-scheme="dark"])
  *
  * Values are taken straight from Pico v2.1.1's compiled output,
  * with `--pico-*` renamed to `--v-*`.
@@ -17,7 +17,7 @@
 @layer {
   :host,
   :root {
-    @mixin theme-constants;
+    @mixin scheme-constants;
   }
 
   /* Responsive root font size */
@@ -188,14 +188,14 @@
   }
 
   /* ============================================================
- * Light color scheme (default; forced with [data-theme="light"])
+ * Light color scheme (default; forced with [data-scheme="light"])
  * ============================================================ */
-  :host(:not([data-theme="dark"])),
-  :root:not([data-theme="dark"]),
-  [data-theme="light"] {
-    @mixin theme-light;
+  :host(:not([data-scheme="dark"])),
+  :root:not([data-scheme="dark"]),
+  [data-scheme="light"] {
+    @mixin scheme-light;
   }
-  :host(:not([data-theme="dark"]))
+  :host(:not([data-scheme="dark"]))
     input:is(
       [type="submit"],
       [type="button"],
@@ -204,7 +204,7 @@
       [type="radio"],
       [type="file"]
     ),
-  :root:not([data-theme="dark"])
+  :root:not([data-scheme="dark"])
     input:is(
       [type="submit"],
       [type="button"],
@@ -213,7 +213,7 @@
       [type="radio"],
       [type="file"]
     ),
-  [data-theme="light"]
+  [data-scheme="light"]
     input:is(
       [type="submit"],
       [type="button"],
@@ -229,11 +229,11 @@
  * Dark color scheme (auto via prefers-color-scheme: dark)
  * ============================================================ */
   @media only screen and (prefers-color-scheme: dark) {
-    :host(:not([data-theme])),
-    :root:not([data-theme]) {
-      @mixin theme-dark;
+    :host(:not([data-scheme])),
+    :root:not([data-scheme]) {
+      @mixin scheme-dark;
     }
-    :host(:not([data-theme]))
+    :host(:not([data-scheme]))
       input:is(
         [type="submit"],
         [type="button"],
@@ -242,7 +242,7 @@
         [type="radio"],
         [type="file"]
       ),
-    :root:not([data-theme])
+    :root:not([data-scheme])
       input:is(
         [type="submit"],
         [type="button"],
@@ -253,21 +253,21 @@
       ) {
       --v-form-element-focus-color: var(--v-primary-focus);
     }
-    :host(:not([data-theme]))
+    :host(:not([data-scheme]))
       :--details
       :--summary[role="button"].contrast:not(.outline)::after,
-    :root:not([data-theme])
+    :root:not([data-scheme])
       :--details
       :--summary[role="button"].contrast:not(.outline)::after {
       filter: brightness(0);
     }
-    :host(:not([data-theme]))
+    :host(:not([data-scheme]))
       [aria-busy="true"]:not(input, select, textarea).contrast:is(
         :--button,
         [type="submit"],
         [type="reset"]
       ):not(.outline)::before,
-    :root:not([data-theme])
+    :root:not([data-scheme])
       [aria-busy="true"]:not(input, select, textarea).contrast:is(
         :--button,
         [type="submit"],
@@ -278,12 +278,12 @@
   }
 
   /* ============================================================
- * Dark color scheme (forced with [data-theme="dark"])
+ * Dark color scheme (forced with [data-scheme="dark"])
  * ============================================================ */
-  [data-theme="dark"] {
-    @mixin theme-dark;
+  [data-scheme="dark"] {
+    @mixin scheme-dark;
   }
-  [data-theme="dark"]
+  [data-scheme="dark"]
     input:is(
       [type="submit"],
       [type="button"],
@@ -294,12 +294,12 @@
     ) {
     --v-form-element-focus-color: var(--v-primary-focus);
   }
-  [data-theme="dark"]
+  [data-scheme="dark"]
     :--details
     :--summary[role="button"].contrast:not(.outline)::after {
     filter: brightness(0);
   }
-  [data-theme="dark"]
+  [data-scheme="dark"]
     [aria-busy="true"]:not(input, select, textarea).contrast:is(
       :--button,
       [type="submit"],
