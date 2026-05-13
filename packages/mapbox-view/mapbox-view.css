@@ -1,7 +1,0 @@
-@layer {
-  mapbox-view:not(.unstyled) {
-    display: block;
-    height: 100%;
-    width: 100%;
-  }
-}

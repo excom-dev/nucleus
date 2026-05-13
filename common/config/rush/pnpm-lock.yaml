@@ -249,6 +249,9 @@ importers:
       '@excom-dev/web-authn':
         specifier: workspace:^
         version: link:../web-authn
+      marked:
+        specifier: ^18.0.3
+        version: 18.0.3
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^
@@ -491,30 +494,15 @@ importers:
       '@excom-dev/event-handler':
         specifier: workspace:^
         version: link:../event-handler
-      '@excom-dev/fetchable-element':
-        specifier: workspace:^
-        version: link:../fetchable-element
       '@excom-dev/include-content':
         specifier: workspace:^
         version: link:../include-content
-      '@excom-dev/listenable-element':
-        specifier: workspace:^
-        version: link:../listenable-element
-      '@excom-dev/mapbox-view':
-        specifier: workspace:^
-        version: link:../mapbox-view
       '@excom-dev/network-status':
         specifier: workspace:^
         version: link:../network-status
       '@excom-dev/nucleus':
         specifier: workspace:^
         version: link:../nucleus
-      '@excom-dev/pop-over':
-        specifier: workspace:^
-        version: link:../pop-over
-      '@excom-dev/present-element':
-        specifier: workspace:^
-        version: link:../present-element
       '@excom-dev/provider-fetch':
         specifier: workspace:^
         version: link:../provider-fetch
@@ -533,12 +521,6 @@ importers:
       '@excom-dev/quark-sheet':
         specifier: workspace:^
         version: link:../quark-sheet
-      '@excom-dev/renderable-element':
-        specifier: workspace:^
-        version: link:../renderable-element
-      '@excom-dev/routable-element':
-        specifier: workspace:^
-        version: link:../routable-element
       '@excom-dev/scroll-into-view':
         specifier: workspace:^
         version: link:../scroll-into-view
@@ -557,21 +539,6 @@ importers:
       '@excom-dev/super-input':
         specifier: workspace:^
         version: link:../super-input
-      '@excom-dev/uikit-logger':
-        specifier: workspace:^
-        version: link:../uikit-logger
-      '@excom-dev/uikit-router':
-        specifier: workspace:^
-        version: link:../uikit-router
-      '@excom-dev/uikit-scroller':
-        specifier: workspace:^
-        version: link:../uikit-scroller
-      '@excom-dev/uikit-shims':
-        specifier: workspace:^
-        version: link:../uikit-shims
-      '@excom-dev/uikit-utils':
-        specifier: workspace:^
-        version: link:../uikit-utils
       '@excom-dev/valence':
         specifier: workspace:^
         version: link:../valence
@@ -3019,6 +2986,11 @@ packages:
 
   mapbox-gl@3.17.0:
     resolution: {integrity: sha512-nCrDKRlr5di6xUksUDslNWwxroJ5yv1hT8pyVFtcpWJOOKsYQxF/wOFTMie8oxMnXeFkrz1Tl1TwA1XN1yX0KA==}
+
+  marked@18.0.3:
+    resolution: {integrity: sha512-7VT90JOkDeaRWpfjOReRGPEKn0ecdARBkDGL+tT1wZY0efPPqkUxLUSmzy/C7TIylQYJC9STISEsCHrqb/7VIA==}
+    engines: {node: '>= 20'}
+    hasBin: true
 
   martinez-polygon-clipping@0.7.4:
     resolution: {integrity: sha512-jBEwrKtA0jTagUZj2bnmb4Yg2s4KnJGRePStgI7bAVjtcipKiF39R4LZ2V/UT61jMYWrTcBhPazexeqd6JAVtw==}
@@ -6116,6 +6088,8 @@ snapshots:
       quickselect: 3.0.0
       supercluster: 8.0.1
       tinyqueue: 3.0.0
+
+  marked@18.0.3: {}
 
   martinez-polygon-clipping@0.7.4:
     dependencies:

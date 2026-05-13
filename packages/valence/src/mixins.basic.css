@@ -5,7 +5,7 @@
  * `mixins.default.css` without overrides. */
 
 @import "./mixins.default.css";
-@import "./util.agnostic.css";
+@import "./util.default.css";
 
 @define-mixin scheme-constants {
   --v-font-family-emoji:

@@ -1,0 +1,12 @@
+@import "@excom-dev/listenable-element/src/index.css";
+
+/* Aliases */
+@custom-selector :--scroll-into-view scroll-into-view, .atom-scroll-into-view;
+
+@define-mixin module-scroll-into-view {
+  :--scroll-into-view {
+    display: block;
+    position: relative;
+    @mixin listenable-element;
+  }
+}

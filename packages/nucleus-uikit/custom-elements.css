@@ -1,18 +1,18 @@
 /* Custom element styling */
 @import "@excom-dev/action-sheet/index.css";
-@import "@excom-dev/content-carousel/content-carousel.css";
-@import "@excom-dev/content-drawer/content-drawer.css";
-@import "@excom-dev/content-tabs/content-tabs.css";
-/* @import "@excom-dev/provider-fetch/provider-fetch.css"; */
-@import "@excom-dev/data-table/data-table.css";
-@import "@excom-dev/include-content/include-content.css";
-@import "@excom-dev/mapbox-view/mapbox-view.css";
-@import "@excom-dev/pop-over/pop-over.css";
-@import "@excom-dev/present-element/present-element.css";
-@import "@excom-dev/quark-sheet/quark-sheet.css";
-@import "@excom-dev/scroll-into-view/scroll-into-view.css";
-@import "@excom-dev/spa-route/spa-route.css";
-/* @import "@excom-dev/super-form/super-form.css"; */
-@import "@excom-dev/super-img/super-img.css";
-@import "@excom-dev/super-input/super-input.css";
-/* @import "@excom-dev/detect-features/detect-features.css"; */
+@import "@excom-dev/content-carousel/index.css";
+@import "@excom-dev/content-drawer/index.css";
+@import "@excom-dev/content-tabs/index.css";
+/* @import "@excom-dev/provider-fetch/index.css"; */
+@import "@excom-dev/data-table/index.css";
+@import "@excom-dev/include-content/index.css";
+/* @import "@excom-dev/mapbox-view/index.css";
+@import "@excom-dev/pop-over/index.css";
+@import "@excom-dev/present-element/index.css"; */
+@import "@excom-dev/quark-sheet/index.css";
+@import "@excom-dev/scroll-into-view/index.css";
+@import "@excom-dev/spa-route/index.css";
+/* @import "@excom-dev/super-form/index.css"; */
+/* @import "@excom-dev/super-img/index.css"; */
+@import "@excom-dev/super-input/index.css";
+/* @import "@excom-dev/detect-features/index.css"; */

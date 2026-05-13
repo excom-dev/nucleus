@@ -60,7 +60,8 @@
     "@excom-dev/uikit-shims": "workspace:^",
     "@excom-dev/valence": "workspace:^",
     "@excom-dev/uikit-utils": "workspace:^",
-    "@excom-dev/web-authn": "workspace:^"
+    "@excom-dev/web-authn": "workspace:^",
+    "marked": "^18.0.3"
   },
   "peerDependencies": {},
   "devDependencies": {

@@ -1,7 +1,29 @@
-@import "@excom-dev/valence/src/util.agnostic.css";
+@import "@excom-dev/valence/src/util.default.css";
 
-@layer {
-  super-input:not(.unstyled) {
+/* Aliases */
+@custom-selector :--super-input super-input, .atom-super-input;
+@custom-selector :--super-input--has-reflect-value [reflect-value], [data-reflect-value];
+@custom-selector :--super-input--has-current-value [current-value], [data-current-value];
+
+@define-mixin module-super-input {
+  --super-input-color: var(--v-color, inherit);
+  --super-input-background: var(--v-background-color, transparent);
+  --super-input-border-color: var(--v-form-element-border-color, currentColor);
+  --super-input-focus-color: var(
+    --v-form-element-focus-color,
+    var(--super-input-border-color)
+  );
+  --super-input-border-radius: var(--v-border-radius, 4px);
+  --super-input-border-width: var(--v-border-width, 1px);
+  --super-input-transition-duration: var(--v-transition-duration-fast, 0.15s);
+  --super-input-transition-ease: var(--v-transition-ease-out, ease-out);
+  --super-input-primary: var(--v-primary, blue);
+  --super-input-thumb-color: var(
+    --v-range-thumb-color,
+    var(--super-input-background)
+  );
+
+  :--super-input {
     &:has(input[type="range"]) {
       --slider-thumb-size: 44px;
       --slider-height: calc(var(--slider-thumb-size) + 36px);
@@ -25,7 +47,7 @@
       width: var(--slider-width, 100%);
       --slider-zero: calc(var(--slider-value) - var(--slider-min, 0));
       --slider-range: calc(var(--slider-max, 100) - var(--slider-min, 0));
-      /* (zero / range) * width; */
+      /* (zero / range) * width */
       --slider-number-raw: calc(
         calc(var(--slider-zero) / var(--slider-range)) *
           calc(var(--slider-width) - var(--slider-thumb-size))
@@ -35,26 +57,29 @@
         var(--slider-number-raw) + calc(var(--slider-thumb-size) / 2)
       );
       --slider-after-content: attr(current-value);
+
       input,
       &::before {
         position: absolute;
         bottom: calc(var(--slider-thumb-size) / 2);
       }
       &::before {
-        /* width is percentage taken from the current-value attribute */
         content: "";
         box-sizing: border-box;
         width: calc(var(--slider-number-raw) + var(--slider-width-offset));
         left: 0;
         height: var(--slider-before-height, 2px);
-        background: var(--slider-before-background, blue);
+        background: var(--slider-before-background, var(--super-input-primary));
         z-index: 3;
       }
       input {
         box-sizing: border-box;
         margin: 0;
         width: 100%;
-        background: var(--slider-input-background, white);
+        background: var(
+          --slider-input-background,
+          var(--super-input-background)
+        );
         height: var(--slider-input-height, 2px);
         outline: none;
         z-index: 2;
@@ -65,9 +90,15 @@
           cursor: grab;
           width: var(--slider-thumb-size);
           height: var(--slider-thumb-size);
-          background: var(--slider-thumb-background, white);
+          background: var(
+            --slider-thumb-background,
+            var(--super-input-thumb-color)
+          );
           border-radius: var(--slider-thumb-radius, 100%);
-          border: var(--slider-thumb-border, 1px solid blue);
+          border: var(
+            --slider-thumb-border,
+            var(--super-input-border-width) solid var(--super-input-primary)
+          );
           -webkit-appearance: none;
           appearance: none;
         }
@@ -83,26 +114,29 @@
         transform: var(--slider-after-transform, translate(-50%, 0));
       }
     }
+
     &.raised {
       display: block;
       position: relative;
       margin-top: 6px;
+
       input {
         @mixin util-nested-card;
         font-size: 16px;
         padding: 12px 10px 8px 10px;
         outline: none;
-        border-radius: 4px;
-        color: var(--v-color-0);
-        border: 1px solid var(--v-stroke-0);
-        transition: border-color var(--v-transition-duration-fast)
-          var(--v-transition-ease-out);
+        border-radius: var(--super-input-border-radius);
+        color: var(--super-input-color);
+        border: var(--super-input-border-width) solid
+          var(--super-input-border-color);
+        transition: border-color var(--super-input-transition-duration)
+          var(--super-input-transition-ease);
         &:focus {
-          border-color: var(--v-cta-0) !important;
+          border-color: var(--super-input-focus-color) !important;
         }
         &::placeholder {
-          transition: color var(--v-transition-duration-fast)
-            var(--v-transition-ease-out);
+          transition: color var(--super-input-transition-duration)
+            var(--super-input-transition-ease);
         }
       }
       label {
@@ -112,14 +146,15 @@
         top: -10px;
         left: 10px;
         background: transparent;
-        color: var(--v-color-0);
+        color: var(--super-input-color);
         padding: 2px;
         pointer-events: none;
         z-index: 1;
         transition:
-          top var(--v-transition-duration-fast) var(--v-transition-ease-out),
-          font-size var(--v-transition-duration-fast)
-            var(--v-transition-ease-out);
+          top var(--super-input-transition-duration)
+            var(--super-input-transition-ease),
+          font-size var(--super-input-transition-duration)
+            var(--super-input-transition-ease);
         &::after {
           /* a line to hide input border behind label */
           content: "";
@@ -129,14 +164,18 @@
           width: 100%;
           height: 1px;
           z-index: -1;
-          background-color: var(--v-background-1);
+          background-color: var(--super-input-background);
         }
       }
 
       /* if [reflect-value] is set, use top selector, which allows you to have no placeholder, but still conditionally raised label */
-      &[reflect-value]:not([current-value]):not(:has(input:focus)),
+      &:--super-input--has-reflect-value:not(:--super-input--has-current-value):not(
+          :has(input:focus)
+        ),
       /* if not set, fallback to vanilla placeholder selector */
-      &:not([reflect-value]):has(input:placeholder-shown):not(:has(input:focus)) {
+      &:not(:--super-input--has-reflect-value):has(input:placeholder-shown):not(
+          :has(input:focus)
+        ) {
         label {
           font-size: 16px;
           top: 10px;

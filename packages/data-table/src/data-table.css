@@ -1,0 +1,86 @@
+/* Aliases */
+@custom-selector :--data-table data-table, .atom-data-table;
+@custom-selector :--data-thead data-thead, .atom-data-thead;
+@custom-selector :--data-tbody data-tbody, .atom-data-tbody;
+@custom-selector :--data-tfoot data-tfoot, .atom-data-tfoot;
+@custom-selector :--data-tr data-tr, .atom-data-tr;
+@custom-selector :--data-th data-th, .atom-data-th;
+@custom-selector :--data-td data-td, .atom-data-td;
+@custom-selector :--data-tf data-tf, .atom-data-tf;
+@custom-selector :--data-th--sort-asc [sort-by="asc"], [aria-sort="ascending"];
+@custom-selector :--data-th--sort-desc [sort-by="desc"], [aria-sort="descending"];
+
+@define-mixin module-data-table {
+  --data-table-border-color: var(--v-table-border-color, black);
+  --data-table-border-width: var(--v-border-width, 2px);
+  --data-table-cell-border-width: var(--v-border-width, 1px);
+
+  :--data-table {
+    display: table;
+    table-layout: auto;
+    width: 100%;
+    border-collapse: collapse;
+    border: var(--data-table-border-width) solid var(--data-table-border-color);
+  }
+
+  :--data-thead {
+    display: table-header-group;
+    vertical-align: middle;
+    border-color: inherit;
+  }
+
+  :--data-th {
+    display: table-cell;
+    vertical-align: inherit;
+    font-weight: bold;
+    text-align: center;
+    border: var(--data-table-border-width) solid var(--data-table-border-color);
+    cursor: pointer;
+    user-select: none;
+
+    &:--data-th--sort-asc::after {
+      content: "▲";
+    }
+    &:--data-th--sort-desc::after {
+      content: "▼";
+    }
+  }
+
+  :--data-tbody {
+    display: table-row-group;
+    vertical-align: middle;
+    border-color: inherit;
+  }
+
+  :--data-tr {
+    display: table-row;
+    vertical-align: inherit;
+    border-color: inherit;
+
+    &.hidden {
+      display: none;
+    }
+  }
+
+  :--data-td {
+    display: table-cell;
+    vertical-align: inherit;
+    text-align: center;
+    border: var(--data-table-cell-border-width) solid
+      var(--data-table-border-color);
+  }
+
+  :--data-tfoot {
+    display: table-footer-group;
+    vertical-align: middle;
+    border-color: inherit;
+  }
+
+  :--data-tf {
+    display: table-cell;
+    vertical-align: inherit;
+    font-weight: bold;
+    text-align: center;
+    border: var(--data-table-border-width) solid var(--data-table-border-color);
+  }
+}
