@@ -7,7 +7,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin document {
+@define-mixin module-document {
   /* 1. Add border box sizing in all browsers (opinionated)
      2. Backgrounds do not repeat by default (opinionated) */
   *,

@@ -2,7 +2,7 @@
  * Card (<article>)
  */
 
-@define-mixin card {
+@define-mixin module-card {
   :--article {
     margin-bottom: var(--v-block-spacing-vertical);
     padding: var(--v-block-spacing-vertical) var(--v-block-spacing-horizontal);

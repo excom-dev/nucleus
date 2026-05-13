@@ -3,7 +3,7 @@
  * Minimal grid system with auto-layout columns
  */
 
-@define-mixin grid {
+@define-mixin module-grid {
   .grid {
     grid-column-gap: var(--v-grid-column-gap);
     grid-row-gap: var(--v-grid-row-gap);

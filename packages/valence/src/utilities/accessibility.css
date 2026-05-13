@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin accessibility {
+@define-mixin module-accessibility {
   /* Change the cursor on control elements in all browsers (opinionated) */
   [aria-controls] {
     cursor: pointer;

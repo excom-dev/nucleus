@@ -1,2 +1,8 @@
 @import "@excom-dev/nucleus-uikit/basic.css";
 @import "@excom-dev/valence/src/mixins.basic.css";
+
+@define-mixin action-sheet {
+    .atom-action-sheet {
+        background: red;
+    }
+}

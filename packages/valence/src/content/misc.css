@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin misc {
+@define-mixin module-misc {
   /* 1. Correct the inheritance of border color in Firefox
      2. Add the correct box sizing in Firefox */
   :--hr {

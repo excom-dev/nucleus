@@ -2,7 +2,7 @@
  * Input type datetime
  */
 
-@define-mixin input-date {
+@define-mixin module-input-date {
   /* `:not()` is needed to add specificity and avoid `!important` on padding */
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
     &:is(

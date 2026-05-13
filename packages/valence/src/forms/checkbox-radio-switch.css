@@ -2,7 +2,7 @@
  * Checkboxes, Radios and Switches
  */
 
-@define-mixin checkbox-radio-switch {
+@define-mixin module-checkbox-radio-switch {
   /* Labels — Not working in Firefox, which doesn't support `:has()` */
   :--label {
     &:has([type="checkbox"], [type="radio"]) {

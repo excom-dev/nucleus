@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin basics {
+@define-mixin module-basics {
   /* 1. Change the font styles in all browsers
      2. Remove the margin in Firefox and Safari */
   input,

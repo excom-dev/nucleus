@@ -2,7 +2,7 @@
  * Accordion (<details>)
  */
 
-@define-mixin accordion {
+@define-mixin module-accordion {
   :--details {
     display: block;
     margin-bottom: var(--v-spacing);

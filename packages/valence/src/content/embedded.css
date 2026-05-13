@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin embedded {
+@define-mixin module-embedded {
   /* Change the alignment on media elements in all browsers (opinionated) */
   :where(audio, canvas, iframe, :--img, svg, video) {
     vertical-align: middle;

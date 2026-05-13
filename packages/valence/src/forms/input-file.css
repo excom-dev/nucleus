@@ -2,7 +2,7 @@
  * Input type file
  */
 
-@define-mixin input-file {
+@define-mixin module-input-file {
   /* 1. Hack to display the outline on the focused file selector button
         with the forced overflow hidden on the input[type="file"] element. */
   [type="file"] {

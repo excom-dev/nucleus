@@ -2,7 +2,7 @@
  * Container
  */
 
-@define-mixin container {
+@define-mixin module-container {
   .container,
   .container-fluid {
     width: 100%;

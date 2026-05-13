@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin progress {
+@define-mixin module-progress {
   /* 1. Add the correct display in Edge 18- and IE
      2. Add the correct vertical alignment in Chrome, Edge, and Firefox */
   :--progress {

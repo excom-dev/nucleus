@@ -8,7 +8,7 @@
   transition-duration: 0s !important; /* 4 */
 }
 
-@define-mixin opt-outs {
+@define-mixin module-opt-outs {
   /* opts out of all framework styling for a given element */
   .unstyled,
   /* opts out of all framework styling for a given element and all its children */

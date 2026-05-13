@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin typography {
+@define-mixin module-typography {
   /* Inline text-formatting primitives — left as bare tags
      (highly tag-specific, custom elements rarely emit these) */
 

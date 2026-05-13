@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin table {
+@define-mixin module-table {
   /* 1. Collapse border spacing in all browsers (opinionated)
      2. Remove text indentation from table contents in Chrome, Edge, and Safari */
   :where(:--table) {

@@ -2,7 +2,7 @@
  * Link
  */
 
-@define-mixin link {
+@define-mixin module-link {
   :where(:--link:not(:--button)) {
     --v-color: var(--v-primary);
     --v-background-color: transparent;

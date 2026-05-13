@@ -6,7 +6,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin code {
+@define-mixin module-code {
   /* 1. Correct the inheritance and scaling of font size in all browsers
      2. Correct the odd `em` font sizing in all browsers */
   :--pre,

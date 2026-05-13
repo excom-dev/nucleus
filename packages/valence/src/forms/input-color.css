@@ -2,7 +2,7 @@
  * Input type color
  */
 
-@define-mixin input-color {
+@define-mixin module-input-color {
   [type="color"] {
     /* Wrapper */
     &::-webkit-color-swatch-wrapper {

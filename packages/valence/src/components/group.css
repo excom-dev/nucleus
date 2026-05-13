@@ -2,7 +2,7 @@
  * Group ([role="group"], [role="search"])
  */
 
-@define-mixin group {
+@define-mixin module-group {
   :--group,
   :--search {
     display: inline-flex;

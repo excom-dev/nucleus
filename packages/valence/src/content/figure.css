@@ -2,7 +2,7 @@
  * Figure
  */
 
-@define-mixin figure {
+@define-mixin module-figure {
   :--figure {
     display: block;
     margin: 0;

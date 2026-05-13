@@ -2,7 +2,7 @@
  * Modal (<dialog>)
  */
 
-@define-mixin modal {
+@define-mixin module-modal {
   :root,
   :host {
     --v-scrollbar-width: 0px;

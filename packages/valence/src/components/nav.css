@@ -5,7 +5,7 @@
  * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
  */
 
-@define-mixin nav {
+@define-mixin module-nav {
   /* Prevent VoiceOver from ignoring list semantics in Safari (opinionated) */
   :where(:--nav :--li)::before {
     float: left;

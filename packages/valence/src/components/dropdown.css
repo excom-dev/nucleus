@@ -2,7 +2,7 @@
  * Dropdown (details.dropdown)
  */
 
-@define-mixin dropdown {
+@define-mixin module-dropdown {
   /* Container */
   :--details.dropdown {
     position: relative;

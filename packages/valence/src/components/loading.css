@@ -2,7 +2,7 @@
  * Loading ([aria-busy=true])
  */
 
-@define-mixin loading {
+@define-mixin module-loading {
   /* Everything except form elements */
   [aria-busy="true"]:not(input, select, textarea, html, form) {
     white-space: nowrap;

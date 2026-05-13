@@ -1,45 +1,45 @@
 /* ============================================================
  * Apply all framework mixins inside a single cascade layer.
  *
- * Mixin definitions live in `mixins.base.css`; theme-specific
+ * Mixin definitions live in `mixins.default.css`; theme-specific
  * variable values live in `<theme>-vars.css`.
  * ============================================================ */
 
 @layer {
-  @mixin document;
-  @mixin landmarks;
-  @mixin section;
-  @mixin container;
-  @mixin grid;
-  @mixin overflow-auto;
+  @mixin module-document;
+  @mixin module-landmarks;
+  @mixin module-section;
+  @mixin module-container;
+  @mixin module-grid;
+  @mixin module-overflow-auto;
 
-  @mixin typography;
-  @mixin link;
-  @mixin button;
-  @mixin table;
-  @mixin embedded;
-  @mixin code;
-  @mixin figure;
-  @mixin misc;
+  @mixin module-typography;
+  @mixin module-link;
+  @mixin module-button;
+  @mixin module-table;
+  @mixin module-embedded;
+  @mixin module-code;
+  @mixin module-figure;
+  @mixin module-misc;
 
-  @mixin basics;
-  @mixin checkbox-radio-switch;
-  @mixin input-color;
-  @mixin input-date;
-  @mixin input-file;
-  @mixin input-range;
-  @mixin input-search;
+  @mixin module-basics;
+  @mixin module-checkbox-radio-switch;
+  @mixin module-input-color;
+  @mixin module-input-date;
+  @mixin module-input-file;
+  @mixin module-input-range;
+  @mixin module-input-search;
 
-  @mixin accordion;
-  @mixin card;
-  @mixin dropdown;
-  @mixin group;
-  @mixin loading;
-  @mixin modal;
-  @mixin nav;
-  @mixin progress;
-  @mixin tooltip;
+  @mixin module-accordion;
+  @mixin module-card;
+  @mixin module-dropdown;
+  @mixin module-group;
+  @mixin module-loading;
+  @mixin module-modal;
+  @mixin module-nav;
+  @mixin module-progress;
+  @mixin module-tooltip;
 
-  @mixin accessibility;
-  @mixin opt-outs;
+  @mixin module-accessibility;
+  @mixin module-opt-outs;
 }
