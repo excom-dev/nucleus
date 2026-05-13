@@ -1,4 +1,4 @@
-@mixin unanimated {
+@define-mixin unanimated {
   background-attachment: initial !important; /* 2 */
   animation-duration: 1ms !important; /* 1 */
   animation-delay: -1ms !important; /* 1 */
@@ -8,7 +8,7 @@
   transition-duration: 0s !important; /* 4 */
 }
 
-@mixin opt-outs {
+@define-mixin opt-outs {
   /* opts out of all framework styling for a given element */
   .unstyled,
   /* opts out of all framework styling for a given element and all its children */
