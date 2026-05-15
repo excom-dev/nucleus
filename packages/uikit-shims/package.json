@@ -29,6 +29,7 @@
     "uikit-shims"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }

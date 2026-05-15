@@ -29,6 +29,7 @@
     "uikit-logger"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }

@@ -33,6 +33,7 @@
     "uikit-router"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }

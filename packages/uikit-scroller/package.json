@@ -29,6 +29,7 @@
     "uikit-scroller"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }

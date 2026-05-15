@@ -53,6 +53,7 @@
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [],
   "excom": {
+    "documented": false,
     "packageType": "heft-rig"
   },
   "files": [

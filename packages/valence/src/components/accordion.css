@@ -42,8 +42,8 @@
         height: 1rem;
         position: absolute;
         right: 0;
-        top: 0;
-        transform: rotate(-90deg);
+        top: 50%;
+        transform: translateY(-50%) rotate(-90deg);
         background-image: var(--v-icon-chevron);
         background-position: right center;
         background-size: 1rem auto;
@@ -89,7 +89,7 @@
         }
 
         &::after {
-          transform: rotate(0);
+          transform: translateY(-50%) rotate(0);
         }
       }
 

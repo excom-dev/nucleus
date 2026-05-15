@@ -31,6 +31,7 @@
     "uikit-devtools"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }

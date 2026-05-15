@@ -189,22 +189,21 @@
         }
       }
     }
-
-    @keyframes tooltip-slide {
-      to {
-        transform: var(--v-tooltip-slide-to);
-        opacity: 1;
-      }
+  }
+  @keyframes tooltip-slide {
+    to {
+      transform: var(--v-tooltip-slide-to);
+      opacity: 1;
     }
+  }
 
-    @keyframes tooltip-caret-slide {
-      50% {
-        opacity: 0;
-      }
-      to {
-        transform: var(--v-tooltip-caret-slide-to);
-        opacity: 1;
-      }
+  @keyframes tooltip-caret-slide {
+    50% {
+      opacity: 0;
+    }
+    to {
+      transform: var(--v-tooltip-caret-slide-to);
+      opacity: 1;
     }
   }
 }

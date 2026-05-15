@@ -1,4 +1,7 @@
 import { marked } from "marked";
+import { flattenCem, type Cem, type ElementApi } from "./cem";
+
+export type { ElementApi } from "./cem";
 
 /**
  * Indexes every workspace package's docs assets so the aggregator can render
@@ -18,125 +21,158 @@ import { marked } from "marked";
  *                                                    in the install section
  *
  * This module never parses TypeScript. The element API is read straight out
- * of each package's CEM; composition is flattened by merging every mixin's
- * CEM (referenced by `mixins[].package`) into the consuming element's API.
- * Inherited entries carry `inheritedFrom` so the rendered table can label
- * them.
+ * of each package's CEM (see `./cem.ts`); composition is flattened by merging
+ * every `element-base` mixin's CEM (referenced by `mixins[].package`) into
+ * the consuming element's API.
  */
 
-// @ts-ignore vite
-const demoGlob = import.meta.glob(
-  "../../node_modules/@excom-dev/*/support/demos/*.html",
-  { query: "?raw", import: "default", eager: true },
-) as Record<string, string>;
+// --- PACKAGE_METAS Object ------------------------------------------------------
 
-// @ts-ignore vite
-const readmeGlob = import.meta.glob(
-  "../../node_modules/@excom-dev/*/support/docs/README.md",
-  { query: "?raw", import: "default", eager: true },
-) as Record<string, string>;
+export type PackageMeta = {
+  package?: PackageJson;
+  demos: Record<string, string>;
+  cssFiles: string[];
+  cem?: Cem;
+  readme?: string;
+};
 
-// @ts-ignore vite
-const cemGlob = import.meta.glob(
-  "../../node_modules/@excom-dev/*/support/custom-elements.json",
-  { eager: true },
-) as Record<string, { default: Cem }>;
-
-// @ts-ignore vite
-const pkgJsonGlob = import.meta.glob(
-  "../../node_modules/@excom-dev/*/package.json",
-  { eager: true },
-) as Record<string, { default: PackageJson }>;
-
-// Lazy glob — keys only. We never want to actually inline these CSS files
-// into the docs bundle; we only need to know which packages ship one so the
-// rendered "@import …" line can be conditionally shown.
-// @ts-ignore vite
-const cssFileGlob = import.meta.glob(
-  "../../node_modules/@excom-dev/*/*.css",
-);
+type PackageJson = {
+  name: string;
+  version: string;
+  description?: string;
+  peerDependencies?: Record<string, string>;
+  excom?: { packageType?: string; documented?: boolean };
+};
 
 const PKG_RE = /node_modules\/@excom-dev\/([^/]+)\//;
+const pkgOf = (p: string): string | undefined => PKG_RE.exec(p)?.[1];
+const fileNameOf = (p: string): string => p.split("/").pop()!;
+const newMeta = (): PackageMeta => ({ demos: {}, cssFiles: [] });
 
-const packageOf = (filePath: string): string | null =>
-  PKG_RE.exec(filePath)?.[1] ?? null;
+type Mutation = readonly [pkg: string, mutate: (m: PackageMeta) => void];
 
-const demos: Record<string, string> = {};
-const readmes: Record<string, string> = {};
-const cems: Record<string, Cem> = {};
-const pkgJsons: Record<string, PackageJson> = {};
-const cssFilesByPkg: Record<string, Set<string>> = {};
+const mutationsFromGlob = <V>(
+  glob: Record<string, V>,
+  project: (path: string, value: V) => Mutation | null,
+): Mutation[] =>
+  Object.entries(glob).flatMap(([path, value]) => {
+    const m = project(path, value);
+    return m ? [m] : [];
+  });
 
-for (const [path, html] of Object.entries(demoGlob)) {
-  const pkg = packageOf(path);
-  if (!pkg) continue;
-  const name = path
-    .split("/")
-    .pop()!
-    .replace(/\.html$/, "");
-  if (name === "index") continue;
-  demos[`${pkg}/${name}`] = html;
-}
+export const PACKAGE_METAS: Record<string, PackageMeta> = Object.fromEntries(
+  Object.entries(
+    [
+      ...mutationsFromGlob(
+        import.meta.glob(
+          "../../node_modules/@excom-dev/*/support/demos/*.html",
+          {
+            query: "?raw",
+            import: "default",
+            eager: true,
+          },
+        ) as Record<string, string>,
+        (path, html) => {
+          const pkg = pkgOf(path);
+          const name = fileNameOf(path).replace(/\.html$/, "");
+          return pkg && name !== "index"
+            ? [pkg, (m) => void (m.demos[name] = html)]
+            : null;
+        },
+      ),
+      ...mutationsFromGlob(
+        import.meta.glob(
+          "../../node_modules/@excom-dev/*/support/docs/README.md",
+          {
+            query: "?raw",
+            import: "default",
+            eager: true,
+          },
+        ) as Record<string, string>,
+        (path, md) => {
+          const pkg = pkgOf(path);
+          return pkg ? [pkg, (m) => void (m.readme = md)] : null;
+        },
+      ),
+      ...mutationsFromGlob(
+        import.meta.glob(
+          "../../node_modules/@excom-dev/*/support/custom-elements.json",
+          { eager: true },
+        ) as Record<string, { default: Cem }>,
+        (path, mod) => {
+          const pkg = pkgOf(path);
+          return pkg ? [pkg, (m) => void (m.cem = mod.default)] : null;
+        },
+      ),
+      ...mutationsFromGlob(
+        import.meta.glob("../../node_modules/@excom-dev/*/package.json", {
+          eager: true,
+        }) as Record<string, { default: PackageJson }>,
+        (path, mod) => {
+          const pkg = pkgOf(path);
+          return pkg ? [pkg, (m) => void (m.package = mod.default)] : null;
+        },
+      ),
+      ...mutationsFromGlob(
+        // Lazy glob — keys only. We never want to actually inline these CSS files
+        // into the docs bundle; we only need to know which packages ship one so the
+        // rendered "@import …" line can be conditionally shown.
+        import.meta.glob("../../node_modules/@excom-dev/*/*.css"),
+        (path) => {
+          const pkg = pkgOf(path);
+          return pkg ? [pkg, (m) => m.cssFiles.push(fileNameOf(path))] : null;
+        },
+      ),
+    ].reduce<Record<string, PackageMeta>>((acc, [pkg, mutate]) => {
+      mutate((acc[pkg] ??= newMeta()));
+      return acc;
+    }, {}),
+  ).filter(([, { package: pkgJson }]) => {
+    // Keep only packages that have opted into documentation: their
+    // `package.json` must carry an `excom.*` block, and that block must
+    // not set `documented: false`.
+    const excom = pkgJson?.excom;
+    return excom && excom.documented !== false;
+  }),
+);
 
-for (const [path, md] of Object.entries(readmeGlob)) {
-  const pkg = packageOf(path);
-  if (pkg) readmes[pkg] = md;
-}
+window.PACKAGE_METAS = PACKAGE_METAS;
 
-for (const [path, mod] of Object.entries(cemGlob)) {
-  const pkg = packageOf(path);
-  if (pkg) cems[pkg] = mod.default;
-}
+/**
+ * Resolves a `mixins[].package` reference (e.g. `@excom-dev/listenable-element`)
+ * to the CEM of an `element-base` package. Non-base packages — even if they
+ * happen to declare a mixin — are skipped so that only the intentional
+ * composition base layers contribute to the flattened element API.
+ */
+const cemForMixinRef = (ref: string): Cem | undefined => {
+  const meta = PACKAGE_METAS[ref.replace(/^@excom-dev\//, "")];
+  return meta?.package?.excom?.packageType === "element-base"
+    ? meta.cem
+    : undefined;
+};
 
-for (const [path, mod] of Object.entries(pkgJsonGlob)) {
-  const pkg = packageOf(path);
-  if (pkg) pkgJsons[pkg] = mod.default;
-}
+// --- Public API ---------------------------------------------------------
 
-for (const path of Object.keys(cssFileGlob)) {
-  const pkg = packageOf(path);
-  if (!pkg) continue;
-  const file = path.split("/").pop()!;
-  (cssFilesByPkg[pkg] ??= new Set()).add(file);
-}
 
-// Mixin CEMs are keyed by their `@excom-dev/<pkg>` package name so that
-// `mixins[].package` references resolve directly.
-const mixinCems: Record<string, Cem> = {};
-for (const [pkg, cem] of Object.entries(cems)) {
-  const decl = firstDeclaration(cem);
-  if (decl?.kind === "mixin") mixinCems[`@excom-dev/${pkg}`] = cem;
-}
 
-const packages = Array.from(
-  new Set([
-    ...Object.keys(readmes),
-    ...Object.keys(demos).map((k) => k.split("/")[0]),
-    ...Object.keys(cems),
-  ]),
-).sort();
+export const getPackagesByType = (type: string) => Object.keys(PACKAGE_METAS).filter((pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type);
 
-export const getPackageList = () => ({
-  libraries: packages.filter((pkg) => !cems[pkg]),
-  elements: packages.filter((pkg) => cems[pkg]),
-});
-
-export const getAllRoutes = () => packages;
+export const getAllRoutes = (): string[] => Object.keys(PACKAGE_METAS).sort();
 
 export const getPackageFromUrl = () => {
   const url = new URL(window.location.href);
   return url.pathname.split("/").pop();
 };
 
-export const getDemoSource = (key: string): string | undefined => demos[key];
+export const getElementApis = (pkg: string): ElementApi[] =>
+  flattenCem(PACKAGE_METAS[pkg]?.cem, cemForMixinRef);
 
-export const getElementApis = (pkg: string): ElementApi[] => {
-  const cem = cems[pkg];
-  return allDeclarations(cem).map(toFlatApi);
-};
+export const getMarkdown = (pkg: string): string | undefined =>
+  PACKAGE_METAS[pkg]?.readme;
 
-export const getMarkdown = (packageName: string): string => {
-  return readmes[packageName];
+export const getDemoSource = (key: string): string | undefined => {
+  const [pkg, name] = key.split("/");
+  return PACKAGE_METAS[pkg]?.demos[name];
 };
 
 /**
@@ -158,21 +194,21 @@ export type Installation = {
 };
 
 export const getInstallation = (pkg: string): Installation | undefined => {
-  const pkgJson = pkgJsons[pkg];
-  if (!pkgJson) return undefined;
-  return buildInstallation(pkgJson, cssFilesByPkg[pkg]);
+  const meta = PACKAGE_METAS[pkg];
+  if (!meta?.package) return undefined;
+  return buildInstallation(meta.package, meta.cssFiles);
 };
 
 function buildInstallation(
   pkgJson: PackageJson,
-  cssFiles: Set<string> | undefined,
+  cssFiles: string[],
 ): Installation {
   const { name, version, description } = pkgJson;
   const shortName = name.replace(/^@[^/]+\//, "");
   const packageType = pkgJson.excom?.packageType;
   const isElement = packageType === "nucleus-element";
   const cssCandidate = `${shortName}.css`;
-  const hasCss = cssFiles?.has(cssCandidate) ?? false;
+  const hasCss = cssFiles.includes(cssCandidate);
   return {
     name,
     shortName,
@@ -218,230 +254,10 @@ export const convertJsonMdToHtml = (
   return json;
 };
 
-// --- Types --------------------------------------------------------------
-
-/**
- * Flattened, render-friendly view of a CEM declaration. Composition is
- * resolved: entries contributed by mixins carry `inheritedFrom` set to the
- * contributing package identifier (e.g. `@excom-dev/listenable-element`).
- *
- * Attributes are pre-partitioned into `options` (writeable inputs) and
- * `state` (read-only outputs) by looking each attribute's `fieldName` up
- * in the merged `members[]` array.
- */
-export type ElementApi = {
-  tag?: string;
-  summary?: string;
-  kind: "class" | "mixin";
-  options: AttributeEntry[];
-  state: AttributeEntry[];
-  events: ApiEntry[];
-  slots: ApiEntry[];
-  cssProperties: ApiEntry[];
-  listens: ApiEntry[];
-  defaultActions: ApiEntry[];
-  expectedChildren: ApiEntry<{
-    relationship: "child" | "descendant";
-    selector: string;
-    required: boolean;
-  }>[];
-};
-
-type AttributeEntry = ApiEntry<{ type?: string }>;
-
-type ApiEntry<Extra = unknown> = {
-  name: string;
-  description: string;
-  fieldName?: string;
-  inheritedFrom?: string;
-} & Extra;
-
-type Cem = {
-  schemaVersion?: string;
-  modules?: {
-    declarations?: CemDeclaration[];
-  }[];
-};
-
-type PackageJson = {
-  name: string;
-  version: string;
-  description?: string;
-  peerDependencies?: Record<string, string>;
-  excom?: { packageType?: string };
-};
-
-type CemDeclaration = {
-  kind: "class" | "mixin";
-  name: string;
-  tagName?: string;
-  customElement?: boolean;
-  summary?: string;
-  description?: string;
-  attributes?: {
-    name: string;
-    type?: { text?: string };
-    description?: string;
-    fieldName?: string;
-  }[];
-  members?: {
-    kind: string;
-    name: string;
-    readonly?: boolean;
-  }[];
-  events?: { name: string; description?: string }[];
-  slots?: { name: string; description?: string }[];
-  cssProperties?: { name: string; description?: string }[];
-  mixins?: { name: string; package?: string }[];
-  _nucleus?: {
-    listens?: { name: string; description?: string }[];
-    defaultActions?: { name: string; description?: string }[];
-    expectedChildren?: {
-      relationship: "child" | "descendant";
-      selector: string;
-      required: boolean;
-      description?: string;
-    }[];
-  };
-};
-
-// --- Flattening ---------------------------------------------------------
-
-function firstDeclaration(cem: Cem | undefined): CemDeclaration | undefined {
-  return cem?.modules?.[0]?.declarations?.[0];
-}
-
-function allDeclarations(cem: Cem | undefined): CemDeclaration[] {
-  const out: CemDeclaration[] = [];
-  for (const mod of cem?.modules ?? []) {
-    for (const d of mod.declarations ?? []) out.push(d);
-  }
-  return out;
-}
-
-function toFlatApi(decl: CemDeclaration): ElementApi {
-  const api = blankApi(decl);
-  mergeFromDeclaration(api, decl);
-  for (const ref of decl.mixins ?? []) {
-    if (!ref.package) continue;
-    const mixin = firstDeclaration(mixinCems[ref.package]);
-    if (!mixin) continue;
-    // The mixin itself may declare further mixins — walk them too.
-    mergeTransitive(api, mixin, ref.package, new Set([ref.package]));
-  }
-  return api;
-}
-
-function blankApi(decl: CemDeclaration): ElementApi {
-  return {
-    tag: decl.tagName,
-    summary: decl.summary,
-    kind: decl.kind,
-    options: [],
-    state: [],
-    events: [],
-    slots: [],
-    cssProperties: [],
-    listens: [],
-    defaultActions: [],
-    expectedChildren: [],
-  };
-}
-
-function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
-  const readonlyByField = new Map<string, boolean>();
-  for (const m of decl.members ?? []) {
-    if (m.kind === "field") readonlyByField.set(m.name, !!m.readonly);
-  }
-  for (const a of decl.attributes ?? []) {
-    const ro = a.fieldName ? readonlyByField.get(a.fieldName) : false;
-    const entry: AttributeEntry = {
-      name: a.name,
-      type: a.type?.text,
-      description: a.description ?? "",
-      fieldName: a.fieldName,
-    };
-    (ro ? api.state : api.options).push(entry);
-  }
-  for (const e of decl.events ?? []) {
-    api.events.push({ name: e.name, description: e.description ?? "" });
-  }
-  for (const s of decl.slots ?? []) {
-    api.slots.push({ name: s.name, description: s.description ?? "" });
-  }
-  for (const c of decl.cssProperties ?? []) {
-    api.cssProperties.push({ name: c.name, description: c.description ?? "" });
-  }
-  for (const l of decl._nucleus?.listens ?? []) {
-    api.listens.push({ name: l.name, description: l.description ?? "" });
-  }
-  for (const d of decl._nucleus?.defaultActions ?? []) {
-    api.defaultActions.push({ name: d.name, description: d.description ?? "" });
-  }
-  for (const ld of decl._nucleus?.expectedChildren ?? []) {
-    api.expectedChildren.push({
-      name: `${ld.relationship}:${ld.selector}`,
-      relationship: ld.relationship,
-      selector: ld.selector,
-      required: ld.required,
-      description: ld.description ?? "",
-    });
-  }
-}
-
-function mergeTransitive(
-  api: ElementApi,
-  decl: CemDeclaration,
-  fromPackage: string,
-  seen: Set<string>,
-) {
-  const before = snapshot(api);
-  mergeFromDeclaration(api, decl);
-  tagInherited(api, before, fromPackage);
-
-  for (const ref of decl.mixins ?? []) {
-    if (!ref.package || seen.has(ref.package)) continue;
-    const next = new Set(seen).add(ref.package);
-    const nested = firstDeclaration(mixinCems[ref.package]);
-    if (!nested) continue;
-    mergeTransitive(api, nested, ref.package, next);
-  }
-}
-
-const COUNTED_KEYS = [
-  "options",
-  "state",
-  "events",
-  "slots",
-  "cssProperties",
-  "listens",
-  "defaultActions",
-  "expectedChildren",
-] as const;
-
-function snapshot(api: ElementApi): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const key of COUNTED_KEYS) out[key] = api[key].length;
-  return out;
-}
-
-function tagInherited(
-  api: ElementApi,
-  before: Record<string, number>,
-  fromPackage: string,
-) {
-  for (const key of COUNTED_KEYS) {
-    const arr = api[key] as ApiEntry[];
-    for (let i = before[key]; i < arr.length; i++) {
-      if (!arr[i].inheritedFrom) arr[i].inheritedFrom = fromPackage;
-    }
-  }
-}
-
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 export function renderMarkdown(md: string): string {
-  return marked.parse(md);
+  return marked.parse(md, { async: false });
 }

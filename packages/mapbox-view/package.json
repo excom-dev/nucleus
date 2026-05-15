@@ -39,6 +39,7 @@
     "custom-elements"
   ],
   "excom": {
+    "documented": false,
     "packageType": "nucleus-element"
   }
 }

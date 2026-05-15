@@ -1,5 +1,5 @@
-import { getDemoSource } from "./import-files";
-
+// @ts-ignore
+export const getDemoSource = (key: string): string | undefined => window.PACKAGE_METAS[key.split("/")[0]].demos[key.split("/")[1]];
 /**
  * <live-demo> renders an editable HTML snippet with a live preview.
  *

@@ -58,8 +58,8 @@
     "@excom-dev/uikit-router": "workspace:^",
     "@excom-dev/uikit-scroller": "workspace:^",
     "@excom-dev/uikit-shims": "workspace:^",
-    "@excom-dev/valence": "workspace:^",
     "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/valence": "workspace:^",
     "@excom-dev/web-authn": "workspace:^",
     "marked": "^18.0.3"
   },
@@ -70,5 +70,9 @@
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [
     "docs-site"
-  ]
+  ],
+  "excom": {
+    "documented": false,
+    "packageType": "other"
+  }
 }

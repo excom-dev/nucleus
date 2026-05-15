@@ -33,6 +33,7 @@
     "uikit-utils"
   ],
   "excom": {
+    "documented": false,
     "packageType": "library"
   }
 }
