@@ -1,5 +1,5 @@
 @define-mixin renderable-element {
-  &[delaying-paint] {
+  &[delaying-ready] {
     /* ensure this is always applied */
     display: none !important;
   }

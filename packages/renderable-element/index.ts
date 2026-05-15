@@ -92,14 +92,14 @@ const resolveRenderHost = (
  * calling `event.detail()` themselves (handy for orchestrating view
  * transitions or animations from a parent like `<spa-manager>`).
  *
- * @fires {tag}-render - Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `renderedOn` event fires (or immediately if `renderedOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later.
+ * @fires {tag}-render - Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later.
  * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal.
  * @fires {tag}-did-render - Dispatched after the template content has actually been placed into the host.
  * @fires {tag}-did-unrender - Dispatched after rendered children have been removed from the host.
  * @fires {tag}-error - Dispatched when the template promise rejects with anything other than an `AbortError`.
  */
 
-export interface RenderPromiseObject {
+export interface ReadyPromiseObject {
   promise: Promise<void>;
   resolve: (value: void) => void;
   reject: (reason?: any) => void;
@@ -189,14 +189,11 @@ export const RenderableElement = Nucleus.compose([
       hostRef: String,
       /**
        * @option
-       * Name of an event whose dispatch signals that downstream consumers
-       * are done reacting to the render (e.g. a parent has finished its
-       * view transition). The promise returned from the `render` event's
-       * `detail()` thunk only resolves once an event of this name fires
-       * on the element. While waiting, `delaying-paint` is set so CSS can
+       * Delays the natural "ready" state of the rendered children.
+       * Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can
        * hide the element until the paint is committed.
        */
-      renderedOn: String,
+      readyOn: String,
       /**
        * @option
        * Master switch for the render lifecycle. Setting it loads the
@@ -226,11 +223,11 @@ export const RenderableElement = Nucleus.compose([
       /**
        * @state
        * `true` between the `render` event firing and the matching
-       * `renderedOn` event resolving. Useful with CSS to hide the
+       * `readyOn` event resolving. Useful with CSS to hide the
        * element until a coordinated paint is ready (e.g.
-       * `:host([delaying-paint]) { display: none; }`).
+       * `:host([delaying-ready]) { display: none; }`).
        */
-      delayingPaint: Boolean,
+      delayingReady: Boolean,
       // private state
       templatePromise: Promise as unknown as ConstructorType<
         Promise<HTMLTemplateElement>
@@ -242,8 +239,8 @@ export const RenderableElement = Nucleus.compose([
       renderHost: Object as unknown as ConstructorType<
         Element | ShadowRoot | null
       >,
-      renderPromiseObject:
-        Object as unknown as ConstructorType<RenderPromiseObject>,
+      readyPromiseObject:
+        Object as unknown as ConstructorType<ReadyPromiseObject>,
     },
   }),
 ])
@@ -270,7 +267,7 @@ export const RenderableElement = Nucleus.compose([
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
-          !element.renderedOn && { resolveRenderPromise: [] },
+          !element.readyOn && { resolveReadyPromise: [] },
           {
             emits: [["element-rendered-children"], ["did-render"]],
           },
@@ -350,25 +347,22 @@ export const RenderableElement = Nucleus.compose([
         requestIdleCb(cb, 17);
       }
     },
-    resolveRenderPromise: ({ renderPromiseObject }) => {
-      // this method may be called multiple times, since renderedOn event may be emitted multiple times
-      renderPromiseObject?.resolve();
+    resolveReadyPromise: ({ readyPromiseObject }) => {
+      // this method may be called multiple times, since readyOn event may be emitted multiple times
+      readyPromiseObject?.resolve();
       return {
-        renderPromiseObject: null,
+        readyPromiseObject: null,
       };
     },
   })
-  .onPropChanged(
-    "renderedOn",
-    ({ renderedOn, resolveRenderPromise }, previous) => [
-      previous.renderedOn && {
-        removeListener: [previous.renderedOn, resolveRenderPromise],
-      },
-      renderedOn && {
-        addListener: [renderedOn, resolveRenderPromise],
-      },
-    ]
-  )
+  .onPropChanged("readyOn", ({ readyOn, resolveReadyPromise }, previous) => [
+    previous.readyOn && {
+      removeListener: [previous.readyOn, resolveReadyPromise],
+    },
+    readyOn && {
+      addListener: [readyOn, resolveReadyPromise],
+    },
+  ])
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],
   }))
@@ -450,20 +444,20 @@ export const RenderableElement = Nucleus.compose([
     ],
   }))
   .onPropSet("isActive", (element) => {
-    const { didLoad, attemptLoad, renderChildren, renderedOn } = element;
-    const renderPromiseObject = {} as unknown as RenderPromiseObject;
-    renderPromiseObject.promise = new Promise((resolve, reject) => {
-      renderPromiseObject.resolve = resolve;
-      renderPromiseObject.reject = reject;
+    const { didLoad, attemptLoad, renderChildren, readyOn } = element;
+    const readyPromiseObject = {} as unknown as ReadyPromiseObject;
+    readyPromiseObject.promise = new Promise((resolve, reject) => {
+      readyPromiseObject.resolve = resolve;
+      readyPromiseObject.reject = reject;
     });
-    if (renderedOn) {
-      renderPromiseObject!.promise.then(() => {
-        element.delayingPaint = false;
+    if (readyOn) {
+      readyPromiseObject!.promise.then(() => {
+        element.delayingReady = false;
       });
     }
     return [
-      renderedOn && { delayingPaint: true },
-      { renderPromiseObject },
+      readyOn && { delayingReady: true },
+      { readyPromiseObject },
       {
         emit: [
           "render",
@@ -474,7 +468,7 @@ export const RenderableElement = Nucleus.compose([
               } else {
                 renderChildren();
               }
-              return renderPromiseObject.promise;
+              return readyPromiseObject.promise;
             },
           },
         ],

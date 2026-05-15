@@ -75,17 +75,17 @@ take ownership of *when* the DOM mutation happens — exactly how
 <live-demo src="renderable-element/render-event"></live-demo>
 
 For a coordinated multi-element transition, pair this with
-`rendered-on` so `delaying-paint` stays set on the element until your
+`ready-on` so `delaying-ready` stays set on the element until your
 transition has actually committed:
 
 ```html
-<media-gated rendered-on="my-app-paint" media-query="(min-width: 900px)">
+<media-gated ready-on="my-app-paint" media-query="(min-width: 900px)">
   <template>...</template>
 </media-gated>
 ```
 
 ```css
-media-gated[delaying-paint] {
+media-gated[delaying-ready] {
   display: none;
 }
 ```

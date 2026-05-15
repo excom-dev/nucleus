@@ -1,5 +1,21 @@
-<div class="live-demo">
-    <quark-sheet>
-        
+<article role="region" aria-label="demo">
+    <quark-sheet default-module="/import-files">
+        $demoRef: getDemoRef(&);
+        include-content {
+            /* e.g. "/content-carousel/support/demos/demo.html"*/
+            template-ref: $demoRef;
+        }
+        text-editor {
+            src-file: $demoRef;
+        }
     </quark-sheet>
-</div>
+    <include-content is-active bypass-cache></include-content>
+    <event-handler
+        listen-for="simple-editor-change"
+        delay-ms="1000"
+        is-debounced
+        fire-event="include-content-reload"
+        target-ref="article[aria-label='demo']:has(:scope) include-content">
+            <simple-editor></simple-editor>
+    </event-handler>
+</article>

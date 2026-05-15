@@ -57,12 +57,12 @@
               "fieldName": "hostRef"
             },
             {
-              "name": "rendered-on",
+              "name": "ready-on",
               "type": {
                 "text": "string"
               },
-              "description": "Name of an event whose dispatch signals that downstream consumers are done reacting to the render (e.g. a parent has finished its view transition). The promise returned from the `render` event's `detail()` thunk only resolves once an event of this name fires on the element. While waiting, `delaying-paint` is set so CSS can hide the element until the paint is committed.",
-              "fieldName": "renderedOn"
+              "description": "Delays the natural \"ready\" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed.",
+              "fieldName": "readyOn"
             },
             {
               "name": "is-active",
@@ -97,12 +97,12 @@
               "fieldName": "isError"
             },
             {
-              "name": "delaying-paint",
+              "name": "delaying-ready",
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` between the `render` event firing and the matching `renderedOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-paint]) { display: none; }`).",
-              "fieldName": "delayingPaint"
+              "description": "`true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`).",
+              "fieldName": "delayingReady"
             }
           ],
           "members": [
@@ -158,13 +158,13 @@
             },
             {
               "kind": "field",
-              "name": "renderedOn",
+              "name": "readyOn",
               "type": {
                 "text": "string"
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Name of an event whose dispatch signals that downstream consumers are done reacting to the render (e.g. a parent has finished its view transition). The promise returned from the `render` event's `detail()` thunk only resolves once an event of this name fires on the element. While waiting, `delaying-paint` is set so CSS can hide the element until the paint is committed."
+              "description": "Delays the natural \"ready\" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed."
             },
             {
               "kind": "field",
@@ -208,19 +208,19 @@
             },
             {
               "kind": "field",
-              "name": "delayingPaint",
+              "name": "delayingReady",
               "type": {
                 "text": "boolean"
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` between the `render` event firing and the matching `renderedOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-paint]) { display: none; }`)."
+              "description": "`true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`)."
             }
           ],
           "events": [
             {
               "name": "{tag}-render",
-              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `renderedOn` event fires (or immediately if `renderedOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later."
+              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later."
             },
             {
               "name": "{tag}-unrender",

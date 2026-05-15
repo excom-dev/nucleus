@@ -36,18 +36,18 @@ describe("RenderableElement", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     const resolve = vi.fn();
     const reject = vi.fn();
-    el.renderPromiseObject = { resolve, reject };
-    el.resolveRenderPromise();
+    el.readyPromiseObject = { resolve, reject };
+    el.resolveReadyPromise();
     expect(resolve).toHaveBeenCalled();
     expect(reject).not.toHaveBeenCalled();
-    expect(el.renderPromiseObject).toBeNull();
+    expect(el.readyPromiseObject).toBeNull();
   });
 
-  it("resolveRenderPromise is a no-op when no promise object", () => {
+  it("resolveReadyPromise is a no-op when no promise object", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
-    el.renderPromiseObject = null;
-    el.resolveRenderPromise();
-    expect(el.renderPromiseObject).toBeNull();
+    el.readyPromiseObject = null;
+    el.resolveReadyPromise();
+    expect(el.readyPromiseObject).toBeNull();
   });
 
   it("has default preFetch of lazy", () => {
