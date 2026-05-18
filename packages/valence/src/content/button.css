@@ -42,7 +42,7 @@
     box-shadow: var(--v-box-shadow);
     color: var(--v-color);
     font-weight: var(--v-font-weight);
-    font-size: 1rem;
+    font-size: var(--v-font-size);
     line-height: var(--v-line-height);
     text-align: center;
     text-decoration: none;

@@ -1,47 +1,51 @@
-import type { ContentTabBody } from "./content-tab-body";
-import type { ContentTabHeader } from "./content-tab-header";
+import type { ContentTabsBody } from "./content-tabs-body";
+import type { ContentTabsHeader } from "./content-tabs-header";
 import { Nucleus } from "@excom-dev/nucleus";
 
-type TContentTabHeader = typeof ContentTabHeader.CustomElement;
-type TContentTabBody = typeof ContentTabBody.CustomElement;
+type TContentTabsHeader = typeof ContentTabsHeader.CustomElement;
+type TContentTabsBody = typeof ContentTabsBody.CustomElement;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
   props: {
-    // options
-    multiTab: Boolean,
+    // options:
+    // single (default), multi, toggle
+    tabType: String,
   },
-}).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
+}).onEvent("content-tabs-header-clicked", (element, e) => {
   e.stopPropagation();
   const headerToActivate = e.target?.closest(
-    "content-tab-header"
-  ) as unknown as TContentTabHeader;
+    "content-tabs-header"
+  ) as unknown as TContentTabsHeader;
   if (headerToActivate.parentElement) {
-    const allChildren = [...headerToActivate.parentElement.children] as Array<
-      TContentTabHeader | TContentTabBody
-    >;
-    const allHeaders = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-HEADER"
-    );
-    const allBodies = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-BODY"
-    );
+    const allHeaders = [
+      ...element.querySelectorAll(
+        "content-tabs-header:not(:scope content-tabs content-tabs-header)"
+      ),
+    ].filter(Boolean) as TContentTabsHeader[];
+    const allBodies = [
+      ...element.querySelectorAll(
+        "content-tabs-body:not(:scope content-tabs content-tabs-body)"
+      ),
+    ].filter(Boolean) as TContentTabsBody[];
     const indexToActivate = allHeaders.indexOf(headerToActivate);
     const bodyToActivate = allBodies[indexToActivate];
-    if (multiTab) {
-      headerToActivate.isOpen = !headerToActivate.isOpen;
-      bodyToActivate.isOpen = !bodyToActivate.isOpen;
-    } else {
+    if ([null, "single", "toggle"].includes(element.tabType)) {
       const headersToDeactivate = allHeaders.filter(
         (child) => child !== headerToActivate
       );
       const bodiesToDeactivate = allBodies.filter(
         (child) => child !== bodyToActivate
       );
-      headerToActivate.isOpen = true;
-      bodyToActivate.isOpen = true;
+      headerToActivate.isOpen =
+        element.tabType === "toggle" ? !headerToActivate.isOpen : true;
+      bodyToActivate.isOpen =
+        element.tabType === "toggle" ? !bodyToActivate.isOpen : true;
       headersToDeactivate.forEach((tab) => (tab.isOpen = false));
       bodiesToDeactivate.forEach((tab) => (tab.isOpen = false));
+    } else if (element.tabType === "multi") {
+      headerToActivate.isOpen = !headerToActivate.isOpen;
+      bodyToActivate.isOpen = !bodyToActivate.isOpen;
     }
   }
 });

@@ -24,6 +24,10 @@ yarn add @excom-dev/dialog-anchor
 import "@excom-dev/dialog-anchor";
 ```
 
+```css
+@import "@excom-dev/dialog-anchor/dialog-anchor.css";
+```
+
 ## API
 
 ### Options

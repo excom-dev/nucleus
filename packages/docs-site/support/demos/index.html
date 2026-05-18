@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="@excom-dev/valence/basic.css">
   <script type="module">
     import "@excom-dev/nucleus-uikit/index";
+    import "@excom-dev/dom-observer/index";
     import "./live-demo";
 
     // Build the package index and a spa-route per package. Pages are composed
@@ -118,6 +119,51 @@
     }
     spa-a:not([is-active]) {
       aria-current: none;
+    }
+    [data-demo] {
+      $demoRef: attr("data-demo");
+      template-ref: "/views/live-demo.html";
+      lazy-load: "";
+      .live-demo {
+        $src: formatCode(getDemoSource($demoRef));
+        [aria-label="preview"] {
+          template {
+            content: dangerousHtml($src);
+          }
+          include-content {
+            is-active: "";
+          }
+        }
+        [aria-label="copy"] {
+          on-click: copySource;
+        }
+        [aria-label="reset"] {
+          on-click: resetDemo($src);
+        }
+        [aria-label="github"] {
+          href: buildGitHubLink($demoRef);
+        }
+        footer {
+          content-tabs-header[is-open] button {
+            class: "outline atom-small";
+          }
+          content-tabs-header:not([is-open]) button {
+            class: "outline secondary atom-small";
+          }
+          .edit-code {
+            textarea {
+              content: $src;
+              on-input: updateTemplate, renderPre;
+            }
+            [data-highlight] {
+              content: dangerousHtml(renderLang($src, "html"));
+            }
+          }
+          .live-state dom-observer {
+            on-dom-observer-change: renderPre;
+          }
+        }
+      }
     }
   </quark-sheet>
 

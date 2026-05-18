@@ -151,6 +151,5 @@ The element gracefully degrades on browsers without Connection API support.
 <main>
     <h1>network-status demo</h1>
     <network-status></network-status>
-    <present-element target-ref="network-status" show-properties="data"></present-element>
 </main>
 ```

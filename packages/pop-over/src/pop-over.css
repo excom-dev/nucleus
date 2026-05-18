@@ -7,7 +7,7 @@
 @custom-selector :--pop-over--from-side-right [from-side="right"], [data-placement="right"];
 
 @define-mixin module-pop-over {
-  :--pop-over {
+  :root {
     --pop-over-background-color: var(--v-card-background-color, lightgray);
     --pop-over-color: var(--v-color, inherit);
     --pop-over-border-radius: var(--v-border-radius, 5px);
@@ -19,7 +19,9 @@
     );
     --pop-over-transition-ease: var(--v-transition-ease-out, ease-out);
     --pop-over-transition-delay: 150ms;
+  }
 
+  :--pop-over {
     position: absolute;
     z-index: 1;
     opacity: 1;

@@ -29,6 +29,7 @@
     "@excom-dev/detect-browser": "workspace:^",
     "@excom-dev/detect-features": "workspace:^",
     "@excom-dev/dialog-anchor": "workspace:^",
+    "@excom-dev/dom-observer": "workspace:^",
     "@excom-dev/event-handler": "workspace:^",
     "@excom-dev/fetchable-element": "workspace:^",
     "@excom-dev/include-content": "workspace:^",
@@ -39,7 +40,6 @@
     "@excom-dev/nucleus-quark-highlighter": "workspace:^",
     "@excom-dev/nucleus-uikit": "workspace:^",
     "@excom-dev/pop-over": "workspace:^",
-    "@excom-dev/present-element": "workspace:^",
     "@excom-dev/provider-fetch": "workspace:^",
     "@excom-dev/provider-geolocation": "workspace:^",
     "@excom-dev/provider-localstorage": "workspace:^",
@@ -61,7 +61,9 @@
     "@excom-dev/uikit-utils": "workspace:^",
     "@excom-dev/valence": "workspace:^",
     "@excom-dev/web-authn": "workspace:^",
-    "marked": "^18.0.3"
+    "htmlfy": "^1.0.0",
+    "marked": "^18.0.3",
+    "shiki": "^4.0.2"
   },
   "peerDependencies": {},
   "devDependencies": {

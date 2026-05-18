@@ -11,9 +11,11 @@
 @custom-selector :--data-th--sort-desc [sort-by="desc"], [aria-sort="descending"];
 
 @define-mixin module-data-table {
-  --data-table-border-color: var(--v-table-border-color, black);
-  --data-table-border-width: var(--v-border-width, 2px);
-  --data-table-cell-border-width: var(--v-border-width, 1px);
+  :root {
+    --data-table-border-color: var(--v-table-border-color, black);
+    --data-table-border-width: var(--v-border-width, 2px);
+    --data-table-cell-border-width: var(--v-border-width, 1px);
+  }
 
   :--data-table {
     display: table;

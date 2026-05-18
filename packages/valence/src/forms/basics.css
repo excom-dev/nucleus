@@ -14,7 +14,7 @@
   select,
   textarea {
     margin: 0; /* 2 */
-    font-size: 1rem; /* 1 */
+    font-size: var(--v-font-size); /* 1 */
     line-height: var(--v-line-height); /* 1 */
     font-family: inherit; /* 1 */
     letter-spacing: inherit; /* 2 */

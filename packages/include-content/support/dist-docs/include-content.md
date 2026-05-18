@@ -24,10 +24,6 @@ yarn add @excom-dev/include-content
 import "@excom-dev/include-content";
 ```
 
-```css
-@import "@excom-dev/include-content/include-content.css";
-```
-
 ## API
 
 ### Options
@@ -46,7 +42,7 @@ import "@excom-dev/include-content";
 | `pre-fetch` | `string` | Controls when the template is fetched, independently of when it is rendered. One of `lazy` (default — fetch on first activation), `eager` (fetch immediately on attribute set; `pre-fetch=""` is an alias), or `idle` (fetch via `requestIdleCallback`, falling back to a short timeout). | `@excom-dev/renderable-element` |
 | `persist-content` | `boolean` | When set, the resolved template node is reused instead of cloned on each render, so any state (form values, scroll position, subtree mutations) survives across unrender / render cycles. Without it, every render imports a fresh copy and the previous subtree is discarded. | `@excom-dev/renderable-element` |
 | `host-ref` | `string` | Configures where rendered children land. - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. | `@excom-dev/renderable-element` |
-| `rendered-on` | `string` | Name of an event whose dispatch signals that downstream consumers are done reacting to the render (e.g. a parent has finished its view transition). The promise returned from the `render` event's `detail()` thunk only resolves once an event of this name fires on the element. While waiting, `delaying-paint` is set so CSS can hide the element until the paint is committed. | `@excom-dev/renderable-element` |
+| `ready-on` | `string` | Delays the natural "ready" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed. | `@excom-dev/renderable-element` |
 | `is-active` | `boolean` | Master switch for the render lifecycle. Setting it loads the template (if not already loaded) and renders it into the host; unsetting it unrenders. Subclasses typically toggle this in response to their own conditions (e.g. visibility, route match). | `@excom-dev/renderable-element` |
 
 ### Expected Children
@@ -62,13 +58,13 @@ import "@excom-dev/include-content";
 | `is-loading` | `boolean` | `true` while the template fetch is in flight. | `@excom-dev/renderable-element` |
 | `did-load` | `boolean` | `true` once the template has been successfully resolved at least once. Cleared if `template-ref` changes or the template is fully unrendered (without `persist-content`). | `@excom-dev/renderable-element` |
 | `is-error` | `boolean` | `true` if the most recent template fetch rejected (excluding `AbortError`). The `error` event fires alongside this. | `@excom-dev/renderable-element` |
-| `delaying-paint` | `boolean` | `true` between the `render` event firing and the matching `renderedOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-paint]) { display: none; }`). | `@excom-dev/renderable-element` |
+| `delaying-ready` | `boolean` | `true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`). | `@excom-dev/renderable-element` |
 
 ### Fires
 
 | Name | Description | Inherited from |
 | --- | --- | --- |
-| `{tag}-render` | Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `renderedOn` event fires (or immediately if `renderedOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later. | `@excom-dev/renderable-element` |
+| `{tag}-render` | Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later. | `@excom-dev/renderable-element` |
 | `{tag}-unrender` | Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal. | `@excom-dev/renderable-element` |
 | `{tag}-did-render` | Dispatched after the template content has actually been placed into the host. | `@excom-dev/renderable-element` |
 | `{tag}-did-unrender` | Dispatched after rendered children have been removed from the host. | `@excom-dev/renderable-element` |
@@ -216,21 +212,18 @@ See `@excom-dev/renderable-element` for the pattern.
             <span>Normal Content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:first-of-type"></present-element>
     <hr>
     <include-content idle-load>
         <template>
             <span>Idle Content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(2)"></present-element>
     <hr>
     <include-content lazy-load>
         <template>
             <span>Lazy loaded content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(3)"></present-element>
     <hr>
     <include-content lazy-load lazy-unload>
         <template>
@@ -238,16 +231,13 @@ See `@excom-dev/renderable-element` for the pattern.
             <span>unloaded content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(4)"></present-element>
     <hr>
     <include-content template-ref="#foo-ref" idle-load lazy-unload></include-content>
-    <present-element target-ref="main include-content:nth-of-type(5)"></present-element>
     <hr>
     <template id="foo-ref">
         <span>Selector ref, idle load, lazy unload</span>
     </template>
     <include-content template-ref="/src/components/include-content/demo-url-ref.html" lazy-load pre-fetch="idle"></include-content>
-    <present-element target-ref="main include-content:nth-of-type(6)"></present-element>
 </main>
 ```
 

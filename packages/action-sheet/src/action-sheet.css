@@ -10,11 +10,14 @@
 @custom-selector :--action-sheet--is-open-3 [is-open="3"], [aria-expanded="true"][data-open="3"];
 
 @define-mixin module-action-sheet {
-  :--action-sheet {
+  :root {
     --action-sheet-closed: 101%;
     --action-sheet-open-full: 0%;
     --action-sheet-open-half: 50%;
     --action-sheet-open-peek: 80%;
+  }
+
+  :--action-sheet {
     /* transform-origin: bottom; */
     /* need to ensure the action-sheet is not visible, in the case of intersection observers on children */
     /*

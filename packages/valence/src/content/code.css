@@ -13,7 +13,7 @@
   :--code,
   :--kbd,
   :--samp {
-    font-size: 0.875em; /* 2 */
+    font-size: var(--v-font-size); /* 2 */
     font-family: var(--v-font-family); /* 1 */
   }
 

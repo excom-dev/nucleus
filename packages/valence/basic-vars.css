@@ -51,7 +51,6 @@
       --v-font-size: 131.25%;
     }
   }
-
   /* Link */
   :--link {
     --v-text-decoration: underline;
@@ -60,8 +59,34 @@
   :--link.secondary {
     --v-text-decoration: underline;
   }
-
   /* Typography */
+
+  :--button,
+  [type="submit"],
+  [type="reset"],
+  [type="file"]::file-selector-button {
+    --v-font-size: 1rem;
+  }
+
+  input,
+  optgroup,
+  select,
+  textarea {
+    --v-font-size: 1rem;
+  }
+
+  :--pre,
+  :--code,
+  :--kbd,
+  :--samp,
+  [role="tooltip"] {
+    --v-font-size: 0.875rem;
+  }
+
+  :--sub,
+  :--sup {
+    --v-font-size: 0.75em;
+  }
   :--small {
     --v-font-size: 0.875em;
   }

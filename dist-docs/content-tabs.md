@@ -24,26 +24,22 @@ yarn add @excom-dev/content-tabs
 import "@excom-dev/content-tabs";
 ```
 
-```css
-@import "@excom-dev/content-tabs/content-tabs.css";
-```
-
 ## Guide
 
 ```html
 <content-tabs>
     <!-- tabs -->
-    <content-tab-header active>
+    <content-tabs-header active>
         Orders
-    </content-tab-header>
-    <content-tab-header>
+    </content-tabs-header>
+    <content-tabs-header>
         Returns
-    </content-tab-header>
+    </content-tabs-header>
     <!-- bodies -->
-    <content-tab-body active name="orders">
+    <content-tabs-body active name="orders">
         This tab lists a users orders
-    </content-tab-body>
-    <content-tab-body name="returns">
+    </content-tabs-body>
+    <content-tabs-body name="returns">
         <include-content lazy-load>
             <template>
                 <div>
@@ -52,6 +48,6 @@ import "@excom-dev/content-tabs";
                 </div>
             </template>
         </include-content>
-    </content-tab-body>
+    </content-tabs-body>
 </content-tabs>
 ```

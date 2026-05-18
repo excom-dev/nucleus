@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dom-observer.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DomObserver",
+          "customElement": true,
+          "tagName": "dom-observer",
+          "description": "Resolves a target element via a CSS selector and fires a `dom-observer-change` event whenever that element mutates. Renders nothing of its own — pair it with `<event-handler>` (or Quark) to react to the changes. If `target-ref` does not match anything when the element connects, a document-level `MutationObserver` waits for a matching element to appear and then switches over to observing it. When the target is an `HTMLTemplateElement`, the `<template>` itself is observed (attribute/child mutations on the element), AND so is the template's `.content` `DocumentFragment` — otherwise mutations to the authored template children would be invisible (they don't live as descendants of the `<template>` element in the DOM tree).",
+          "attributes": [
+            {
+              "name": "target-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector used to resolve the element to observe. Resolved against `document`. If no element matches at connect time, the element waits for one to appear.",
+              "fieldName": "targetRef"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "targetRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector used to resolve the element to observe. Resolved against `document`. If no element matches at connect time, the element waits for one to appear."
+            }
+          ],
+          "events": [
+            {
+              "name": "{tag}-change",
+              "description": "Fires whenever the resolved target mutates. `event.detail.mutations` is the `MutationRecord[]` from the underlying `MutationObserver` callback."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DomObserver",
+          "declaration": {
+            "name": "DomObserver",
+            "module": "dom-observer.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "dom-observer",
+          "declaration": {
+            "name": "DomObserver",
+            "module": "dom-observer.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

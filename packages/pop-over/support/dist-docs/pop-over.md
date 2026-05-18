@@ -24,10 +24,6 @@ yarn add @excom-dev/pop-over
 import "@excom-dev/pop-over";
 ```
 
-```css
-@import "@excom-dev/pop-over/pop-over.css";
-```
-
 ## Guide
 
 ```html

@@ -1,5 +1,0 @@
-@import "./src/present-element.css";
-
-@layer {
-  @mixin module-present-element;
-}

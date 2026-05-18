@@ -2,38 +2,26 @@
 
 `<super-input>` is a thin wrapper around a native `<input>` that adds a few features, including:
 
-- **Live text-template formatting** — without
-  replacing the input element (e.g. phone numbers, dates, SSNs)
-- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without
-  forcing you to hand-manage `id`/`for`
-- **Custom validity messages** — surfaced through native `setCustomValidity()`,
-  so the browser's built-in validation UI shows your copy
+- **Live text formatting** — e.g. phone numbers, dates, SSNs
+- **Custom, native validity messages** — uses the browser's built-in validation UI to show your message
+- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without forcing you to hand-manage `id`/`for`
 
 It does **not** replace the native input. It enhances it. Everything you know
 about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,
 form submission, accessibility.
 
-## When to use
-
-Use `<super-input>` when you want formatted text input (phone, date, card)
-without reaching for a heavyweight input component, or when you want custom
-validation messages without writing ad-hoc JavaScript.
-
-Reach for something else if you need a fully custom input rendering (e.g. a
-date picker UI or tag/chip editor) — those belong to other components.
-
 ## Basic usage
 
 Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
 
-<live-demo src="super-input/basic"></live-demo>
+<include-content data-demo="@excom-dev/super-input/support/demos/comprehensive.html"></include-content>
 
 ## Formatting input as the user types
 
 Set `text-format` to a template using `x` as a digit placeholder. Everything
 else in the template is rendered as a literal.
 
-<live-demo src="super-input/with-format"></live-demo>
+<include-content data-demo="@excom-dev/super-input/support/demos/with-format.html"></include-content>
 
 Common templates:
 
@@ -49,7 +37,7 @@ validation.
 Set `invalid-message` and the browser's native validation UI will surface it
 when the input fails `pattern`, `required`, `min`, `max`, etc.
 
-<live-demo src="super-input/invalid-message"></live-demo>
+<include-content data-demo="@excom-dev/super-input/support/demos/invalid-message.html"></include-content>
 
 The message is installed via `setCustomValidity()` on the `invalid` event and
 cleared on the next `keydown`, so the input stops being marked invalid as
@@ -57,7 +45,7 @@ soon as the user tries again.
 
 ## Playground
 
-<live-demo src="super-input/playground"></live-demo>
+<include-content data-demo="@excom-dev/super-input/support/demos/playground.html"></include-content>
 
 ## Recipes
 

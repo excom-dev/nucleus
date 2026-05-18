@@ -5,6 +5,7 @@ import {
   expect,
   fixture,
   it,
+  spyFetch,
   vi,
   wait,
   waitForEvent,
@@ -418,5 +419,94 @@ describe("include-content host targeting (host-ref)", () => {
     expect(el.shadowRoot).not.toBeNull();
     expect(el.shadowRoot!.querySelector("p")?.textContent).toBe("moves");
     expect(el.querySelector("p")).toBeNull();
+  });
+});
+
+describe("include-content reload", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("re-fetches and re-renders when include-content-reload fires while active", async () => {
+    let nthCall = 0;
+    spyFetch(() => ({
+      body: `<p>render-${++nthCall}</p>`,
+      headers: new Headers({ "content-type": "text/html" }),
+    }));
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content template-ref="/reload-refetch.html"></include-content>`,
+    );
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+    expect(el.querySelector("p")?.textContent).toBe("render-1");
+
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.dispatchEvent(
+        new CustomEvent("include-content-reload", {
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    expect(el.querySelector("p")?.textContent).toBe("render-2");
+  });
+
+  it("does nothing when include-content-reload fires while inactive", async () => {
+    const fetchSpy = spyFetch({
+      body: "<p>x</p>",
+      headers: new Headers({ "content-type": "text/html" }),
+    });
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content template-ref="/reload-inactive.html"></include-content>`,
+    );
+
+    // not active -> no initial fetch
+    await wait(10);
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    el.dispatchEvent(
+      new CustomEvent("include-content-reload", {
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await wait(10);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(el.isLoading).toBeFalsy();
+    expect(el.didLoad).toBeFalsy();
+  });
+
+  it("clears the previous didLoad/templateContent before reloading", async () => {
+    let nthCall = 0;
+    spyFetch(() => ({
+      body: `<p>v${++nthCall}</p>`,
+      headers: new Headers({ "content-type": "text/html" }),
+    }));
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content template-ref="/reload-clears.html"></include-content>`,
+    );
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.isActive = true;
+    });
+    expect(el.didLoad).toBe(true);
+
+    // Reset state should occur inside the reload handler; observe the
+    // resulting fresh load by waiting for the next did-render.
+    await waitForEvent(el, "include-content-did-render", () => {
+      el.dispatchEvent(
+        new CustomEvent("include-content-reload", {
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    });
+    expect(el.didLoad).toBe(true);
+    expect(el.querySelector("p")?.textContent).toBe("v2");
   });
 });

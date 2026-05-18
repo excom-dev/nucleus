@@ -143,6 +143,11 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/dom-observer",
+      "projectFolder": "packages/dom-observer",
+      "shouldPublish": true
+    },
+    {
       "packageName": "@excom-dev/event-handler",
       "projectFolder": "packages/event-handler",
       "shouldPublish": true
@@ -165,11 +170,6 @@
     {
       "packageName": "@excom-dev/pop-over",
       "projectFolder": "packages/pop-over",
-      "shouldPublish": true
-    },
-    {
-      "packageName": "@excom-dev/present-element",
-      "projectFolder": "packages/present-element",
       "shouldPublish": true
     },
     {

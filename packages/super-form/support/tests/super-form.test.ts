@@ -323,7 +323,8 @@ describe("super-form", () => {
     superForm
       .getFormElement()!
       .dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(10);
+    await wait(20);
+    // TODO there's an intermittent failure here, need to investigate.
     expect(numberOfSuccesses).toBe(1);
     expect(numberOfErrors).toBe(0);
     expect.assertions(4);

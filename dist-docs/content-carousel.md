@@ -24,10 +24,6 @@ yarn add @excom-dev/content-carousel
 import "@excom-dev/content-carousel";
 ```
 
-```css
-@import "@excom-dev/content-carousel/content-carousel.css";
-```
-
 ## Guide
 
 ```html
@@ -74,10 +70,5 @@ Bugs:
       <h3>Item 3</h3>
     </content-carousel-slide>
   </content-carousel>
-
-  <present-element target-ref="main content-carousel"></present-element>
-  <present-element target-ref="main content-carousel-slide:first-of-type"></present-element>
-  <present-element target-ref="main content-carousel-slide:nth-of-type(2)"></present-element>
-  <present-element target-ref="main content-carousel-slide:last-of-type"></present-element>
 </main>
 ```

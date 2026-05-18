@@ -70,6 +70,24 @@ const resolveRenderHost = (
   return selectOne(ref, { scope: element });
 };
 
+const initTemplatePromise = async (
+  element,
+  opts: { forceBypassCache?: boolean } = {}
+) => {
+  const { templateRef, bypassCache, abortController } = element;
+  let templateValue;
+  try {
+    templateValue = await resolveTemplateContent(templateRef, {
+      scope: element,
+      bypassCache: bypassCache || opts.forceBypassCache,
+      reqInit: { signal: abortController.signal },
+    });
+  } catch (_) {
+    throw new Error(`Failed to find template: ${templateRef}`);
+  }
+  return templateValue;
+};
+
 /**
  * Composition base that resolves a `<template>` reference, fetches its
  * content (eagerly, on idle, lazily, or on demand), and renders / unrenders
@@ -120,6 +138,9 @@ export const RenderableElement = Nucleus.compose([
         prefixWithTag: true,
       },
       ["did-unrender"]: {
+        prefixWithTag: true,
+      },
+      ["reload"]: {
         prefixWithTag: true,
       },
       error: {
@@ -307,31 +328,23 @@ export const RenderableElement = Nucleus.compose([
         };
       }
     },
-    attemptLoad: (element) => {
-      const {
-        templateRef,
-        templatePromise,
-        bypassCache,
-        abortController,
-        isLoading,
-        didLoad,
-      } = element;
+    attemptLoad: (element, opts: { forceBypassCache?: boolean } = {}) => {
+      const { templatePromise, isLoading, didLoad } = element;
       return [
         !templatePromise &&
           !isLoading &&
           !didLoad && {
             isLoading: true,
             isError: false,
-            templatePromise: resolveTemplateContent(templateRef, {
-              scope: element,
-              bypassCache: bypassCache,
-              reqInit: { signal: abortController.signal },
-            }),
+            templatePromise: initTemplatePromise(element, opts),
           },
       ];
     },
-    // @ts-ignore TODO defineMethods
-    attemptPreFetch: ({ preFetch, isActive, attemptLoad }) => {
+    attemptPreFetch: (
+      // @ts-ignore TODO defineMethods
+      { preFetch, isActive, attemptLoad },
+      opts: { forceBypassCache?: boolean } = {}
+    ) => {
       // if pre-fetch is eager or empty attr || or if the element is active,
       if (["eager", ""].includes(preFetch as string) || isActive)
         return { attemptLoad: [] };
@@ -340,13 +353,28 @@ export const RenderableElement = Nucleus.compose([
           // this double-checks that `preFetch` was not changed in the meantime
           // Would use cancelIdleCallback, but it is not supported in Safari
           if (preFetch === "idle") {
-            attemptLoad();
+            attemptLoad(opts);
           }
         };
         // fallback: wait for next frame paint before fetching
         requestIdleCb(cb, 17);
       }
     },
+    templateChanged: (
+      { templatePromise, isActive },
+      opts: { forceBypassCache?: boolean } = {}
+    ) => [
+      templatePromise && {
+        setCancelledState: [],
+      },
+      {
+        didLoad: false,
+        isError: false,
+      },
+      // bypass the in-memory template cache so reload always reflects the
+      // latest source content (relevant when the templateRef is a URL).
+      isActive ? { attemptLoad: [opts] } : { attemptPreFetch: [opts] },
+    ],
     resolveReadyPromise: ({ readyPromiseObject }) => {
       // this method may be called multiple times, since readyOn event may be emitted multiple times
       readyPromiseObject?.resolve();
@@ -367,24 +395,12 @@ export const RenderableElement = Nucleus.compose([
     attemptPreFetch: [],
   }))
   // if templateRef is removed or changed to a different truthy value, reset state
-  .onPropChanged(
-    "templateRef",
-    ({ templateRef, templatePromise }, previous) =>
-      templateRef &&
-      previous.templateRef && [
-        templatePromise && {
-          setCancelledState: [],
-        },
-        {
-          didLoad: false,
-          isError: false,
-        },
-      ]
-  )
-  .onPropSet("templateRef", ({ isActive }) => [
-    // if isActive, start loading immediately, otherwise attempt pre-fetch
-    isActive ? { attemptLoad: [] } : { attemptPreFetch: [] },
-  ])
+  .onPropChanged("templateRef", () => ({
+    templateChanged: [],
+  }))
+  .onEventDefault("reload", () => ({
+    templateChanged: [{ forceBypassCache: true }],
+  }))
   // Re-target rendering when `hostRef` is set, changed, or unset. Items
   // are applied in order: clear the old host's children (so a kept host
   // — element, shadow root, or external selector target — is not left
@@ -417,9 +433,9 @@ export const RenderableElement = Nucleus.compose([
     },
     isActive && { renderChildren: [] },
   ])
-  .onPromiseRejected("templatePromise", (_, result) => {
+  .onPromiseRejected("templatePromise", (element, result) => {
     if (result.templatePromise?.name !== "AbortError") {
-      UIKitLogger.error("error: ", result);
+      UIKitLogger.error(element, result);
       return {
         templatePromise: null,
         isLoading: false,

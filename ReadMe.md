@@ -7,7 +7,6 @@
 
 ## Elements that need work (do not document)
 - mapbox-view
-- present-element (meta)
 - provider-localstorage
 - super-img
 

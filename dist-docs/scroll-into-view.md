@@ -24,10 +24,6 @@ yarn add @excom-dev/scroll-into-view
 import "@excom-dev/scroll-into-view";
 ```
 
-```css
-@import "@excom-dev/scroll-into-view/scroll-into-view.css";
-```
-
 ## API
 
 ### Options

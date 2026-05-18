@@ -24,6 +24,10 @@ yarn add @excom-dev/event-handler
 import "@excom-dev/event-handler";
 ```
 
+```css
+@import "@excom-dev/event-handler/event-handler.css";
+```
+
 ## API
 
 ### Options

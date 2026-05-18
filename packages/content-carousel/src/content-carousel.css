@@ -10,14 +10,16 @@
 @custom-selector :--content-carousel--slide-animation-fade [slide-animation="fade"], [data-slide-animation="fade"];
 
 @define-mixin module-content-carousel {
-  :--content-carousel {
+  :root {
     --content-carousel-slide-animation-duration: var(
       --v-transition-duration-standard,
       0.25s
     );
     --content-carousel-transition-ease: var(--v-transition-ease-out, ease-out);
     --content-carousel-button-size: 25px;
+  }
 
+  :--content-carousel {
     display: block;
     position: relative;
     overflow: hidden;

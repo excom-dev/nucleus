@@ -1,7 +1,7 @@
 {
-  "name": "@excom-dev/present-element",
-  "version": "1.0.3",
-  "description": "<present-element> custom element",
+  "name": "@excom-dev/dom-observer",
+  "version": "1.0.0",
+  "description": "<dom-observer> custom element that resolves a target via a CSS selector and fires events on its mutations.",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -19,7 +19,8 @@
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
-    "@excom-dev/nucleus": "workspace:^"
+    "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
@@ -27,14 +28,15 @@
   },
   "repository": {
     "url": "excom-dev/monorepo",
-    "directory": "packages/present-element"
+    "directory": "packages/dom-observer"
   },
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/present-element/support/docs/README.md",
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/dom-observer/support/docs/README.md",
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [
-    "present-element",
+    "dom-observer",
     "nucleus",
-    "custom-elements"
+    "custom-elements",
+    "mutation-observer"
   ],
   "excom": {
     "documented": false,

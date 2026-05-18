@@ -33,60 +33,60 @@
     },
     {
       "kind": "javascript-module",
-      "path": "content-tab-body.ts",
+      "path": "content-tabs-body.ts",
       "declarations": [
         {
           "kind": "class",
-          "name": "ContentTabBody",
+          "name": "ContentTabsBody",
           "customElement": true,
-          "tagName": "content-tab-body"
+          "tagName": "content-tabs-body"
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "ContentTabBody",
+          "name": "ContentTabsBody",
           "declaration": {
-            "name": "ContentTabBody",
-            "module": "content-tab-body.ts"
+            "name": "ContentTabsBody",
+            "module": "content-tabs-body.ts"
           }
         },
         {
           "kind": "custom-element-definition",
-          "name": "content-tab-body",
+          "name": "content-tabs-body",
           "declaration": {
-            "name": "ContentTabBody",
-            "module": "content-tab-body.ts"
+            "name": "ContentTabsBody",
+            "module": "content-tabs-body.ts"
           }
         }
       ]
     },
     {
       "kind": "javascript-module",
-      "path": "content-tab-header.ts",
+      "path": "content-tabs-header.ts",
       "declarations": [
         {
           "kind": "class",
-          "name": "ContentTabHeader",
+          "name": "ContentTabsHeader",
           "customElement": true,
-          "tagName": "content-tab-header"
+          "tagName": "content-tabs-header"
         }
       ],
       "exports": [
         {
           "kind": "js",
-          "name": "ContentTabHeader",
+          "name": "ContentTabsHeader",
           "declaration": {
-            "name": "ContentTabHeader",
-            "module": "content-tab-header.ts"
+            "name": "ContentTabsHeader",
+            "module": "content-tabs-header.ts"
           }
         },
         {
           "kind": "custom-element-definition",
-          "name": "content-tab-header",
+          "name": "content-tabs-header",
           "declaration": {
-            "name": "ContentTabHeader",
-            "module": "content-tab-header.ts"
+            "name": "ContentTabsHeader",
+            "module": "content-tabs-header.ts"
           }
         }
       ]

@@ -28,19 +28,14 @@ export const resolveTemplateContent = async (
   let templateContent: DocumentFragment | null;
   if (/^\/|^\.\/|^\.\.\/|^http/g.test(templateRef)) {
     // if templateRef is a URL
-    if (!options?.bypassCache) {
-      if (!TEMPLATES[templateRef]) {
-        // cache promise
-        TEMPLATES[templateRef] = fetchTemplate(templateRef, {
-          reqInit: options?.reqInit,
-        });
-      }
-      templateContent = await TEMPLATES[templateRef];
-    } else {
-      templateContent = await fetchTemplate(templateRef, {
+    if (options?.bypassCache || !TEMPLATES[templateRef]) {
+      // bypassCache: also refresh the cached entry so subsequent reads
+      // of the same templateRef see the latest content.
+      TEMPLATES[templateRef] = fetchTemplate(templateRef, {
         reqInit: options?.reqInit,
       });
     }
+    templateContent = await TEMPLATES[templateRef];
   } else {
     // else select from DOM
     const scope = (options?.scope || document) as Element;

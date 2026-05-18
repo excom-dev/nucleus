@@ -24,10 +24,6 @@ yarn add @excom-dev/action-sheet
 import "@excom-dev/action-sheet";
 ```
 
-```css
-@import "@excom-dev/action-sheet/action-sheet.css";
-```
-
 ## Guide
 
 ```html

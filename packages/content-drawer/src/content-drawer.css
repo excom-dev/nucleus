@@ -9,19 +9,21 @@
 @custom-selector :--content-drawer--from-side-bottom [from-side="bottom"], [data-placement="bottom"];
 
 @define-mixin module-content-drawer {
-  --content-drawer-transition-duration: var(
-    --v-transition-duration-standard,
-    0.25s
-  );
-  --content-drawer-transition-ease: var(--v-transition-ease-out, ease-out);
-  --content-drawer-relative-max-width: 200px;
-  --content-drawer-overlay-background-color: var(
-    --v-modal-overlay-background-color,
-    #000
-  );
-  --content-drawer-overlay-opacity: 0.15;
-  --content-drawer-z-index: 3;
-  --content-drawer-overlay-z-index: 2;
+  :root {
+    --content-drawer-transition-duration: var(
+      --v-transition-duration-standard,
+      0.25s
+    );
+    --content-drawer-transition-ease: var(--v-transition-ease-out, ease-out);
+    --content-drawer-relative-max-width: 200px;
+    --content-drawer-overlay-background-color: var(
+      --v-modal-overlay-background-color,
+      #000
+    );
+    --content-drawer-overlay-opacity: 0.15;
+    --content-drawer-z-index: 3;
+    --content-drawer-overlay-z-index: 2;
+  }
 
   *:has(> :--content-drawer) {
     position: relative;

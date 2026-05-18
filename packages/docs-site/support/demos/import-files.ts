@@ -1,4 +1,6 @@
 import { marked } from "marked";
+import { createHighlighter } from "shiki";
+import { prettify } from "htmlfy";
 import { flattenCem, type Cem, type ElementApi } from "./cem";
 
 export type { ElementApi } from "./cem";
@@ -153,9 +155,10 @@ const cemForMixinRef = (ref: string): Cem | undefined => {
 
 // --- Public API ---------------------------------------------------------
 
-
-
-export const getPackagesByType = (type: string) => Object.keys(PACKAGE_METAS).filter((pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type);
+export const getPackagesByType = (type: string) =>
+  Object.keys(PACKAGE_METAS).filter(
+    (pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type,
+  );
 
 export const getAllRoutes = (): string[] => Object.keys(PACKAGE_METAS).sort();
 
@@ -170,8 +173,11 @@ export const getElementApis = (pkg: string): ElementApi[] =>
 export const getMarkdown = (pkg: string): string | undefined =>
   PACKAGE_METAS[pkg]?.readme;
 
-export const getDemoSource = (key: string): string | undefined => {
-  const [pkg, name] = key.split("/");
+export const getDemoSource = (path: string): string | undefined => {
+  // path is like "@excom-dev/super-input/support/demos/basic.html"
+  const pathParts = path.split("/");
+  const pkg = pathParts[1];
+  const name = pathParts.slice(-1)[0].replace(/\.html$/, "");
   return PACKAGE_METAS[pkg]?.demos[name];
 };
 
@@ -261,3 +267,71 @@ function escapeHtml(s: string): string {
 export function renderMarkdown(md: string): string {
   return marked.parse(md, { async: false });
 }
+
+export function getDemoRef() {
+  return (
+    document.querySelector(
+      "include-content:has([aria-label='demo'])",
+    ) as HTMLElement
+  )?.dataset.demoRef;
+}
+
+const HIGHLIGHTERS = {
+  html: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["html"],
+  }),
+  javascript: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["javascript"],
+  }),
+  css: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["css"],
+  }),
+};
+
+export const renderLang = (val: string, lang: string) =>
+  HIGHLIGHTERS[lang].codeToHtml(val, {
+    lang,
+    theme: "github-dark",
+  });
+
+export function renderPre(e) {
+  const target = e.detail?.target || e.target;
+  e.target.parentElement.querySelector("[data-highlight]").innerHTML =
+    renderLang(formatCode(target.value ?? target.innerHTML), "html");
+}
+
+export function updateTemplate(e) {
+  const demoRoot = this.closest(".live-demo");
+  const template = demoRoot.querySelector("[aria-label='preview'] template");
+  template.innerHTML = e.target.value;
+}
+
+export function formatCode(s: string): string {
+  return prettify(s.replace(/\n+$/, ""), {
+    tag_wrap: 80,
+    content_wrap: 100,
+    ignore: ["style", "script", `quark-sheet`],
+  });
+}
+
+export function copySource(e) {
+  const template = e.target
+    .closest(".live-demo")
+    .querySelector("[aria-label='preview'] template");
+  navigator.clipboard.writeText(template.innerHTML);
+}
+
+export const resetDemo = (src: string) => (e) => {
+  const demoRoot = e.target.closest(".live-demo");
+  const textarea = demoRoot.querySelector("textarea");
+  textarea.value = src;
+  textarea.dispatchEvent(new Event("input", { bubbles: true }));
+};
+
+export const buildGitHubLink = (demoRef: string) => {
+  const demoFile = demoRef.split("@excom-dev/")[1];
+  return `https://github.com/excom-dev/monorepo/tree/main/packages/${demoFile}`;
+};

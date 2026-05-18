@@ -23,7 +23,3 @@ yarn add @excom-dev/quark-sheet
 ```ts
 import "@excom-dev/quark-sheet";
 ```
-
-```css
-@import "@excom-dev/quark-sheet/quark-sheet.css";
-```

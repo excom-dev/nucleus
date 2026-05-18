@@ -23,7 +23,3 @@ yarn add @excom-dev/super-img
 ```ts
 import "@excom-dev/super-img";
 ```
-
-```css
-@import "@excom-dev/super-img/super-img.css";
-```

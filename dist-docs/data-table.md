@@ -24,10 +24,6 @@ yarn add @excom-dev/data-table
 import "@excom-dev/data-table";
 ```
 
-```css
-@import "@excom-dev/data-table/data-table.css";
-```
-
 ## Guide
 
 TODO:

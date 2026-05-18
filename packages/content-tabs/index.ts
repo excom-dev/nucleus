@@ -1,33 +1,33 @@
-import { ContentTabBody } from "./content-tab-body";
-import { ContentTabHeader } from "./content-tab-header";
 import { ContentTabs } from "./content-tabs";
+import { ContentTabsBody } from "./content-tabs-body";
+import { ContentTabsHeader } from "./content-tabs-header";
 
 ContentTabs.define();
-ContentTabBody.define();
-ContentTabHeader.define();
+ContentTabsBody.define();
+ContentTabsHeader.define();
 
-export { ContentTabBody, ContentTabHeader, ContentTabs };
+export { ContentTabs,ContentTabsBody, ContentTabsHeader };
 
 type T_HTMLContentTabsElement = typeof ContentTabs.CustomElement;
-type T_HTMLContentTabBodyElement = typeof ContentTabBody.CustomElement;
-type T_HTMLContentTabHeaderElement = typeof ContentTabHeader.CustomElement;
+type T_HTMLContentTabsBodyElement = typeof ContentTabsBody.CustomElement;
+type T_HTMLContentTabsHeaderElement = typeof ContentTabsHeader.CustomElement;
 declare global {
   interface HTMLContentTabsElement extends T_HTMLContentTabsElement {}
-  interface HTMLContentTabBodyElement extends T_HTMLContentTabBodyElement {}
-  interface HTMLContentTabHeaderElement extends T_HTMLContentTabHeaderElement {}
+  interface HTMLContentTabsBodyElement extends T_HTMLContentTabsBodyElement {}
+  interface HTMLContentTabsHeaderElement extends T_HTMLContentTabsHeaderElement {}
   interface Window {
     HTMLContentTabsElement: HTMLContentTabsElement;
-    HTMLContentTabBodyElement: HTMLContentTabBodyElement;
-    HTMLContentTabHeaderElement: HTMLContentTabHeaderElement;
+    HTMLContentTabsBodyElement: HTMLContentTabsBodyElement;
+    HTMLContentTabsHeaderElement: HTMLContentTabsHeaderElement;
   }
   interface HTMLElementTagNameMap {
     "content-tabs": HTMLContentTabsElement;
-    "content-tab-body": HTMLContentTabBodyElement;
-    "content-tab-header": HTMLContentTabHeaderElement;
+    "content-tabs-body": HTMLContentTabsBodyElement;
+    "content-tabs-header": HTMLContentTabsHeaderElement;
   }
 }
 export type {
-  HTMLContentTabBodyElement,
-  HTMLContentTabHeaderElement,
+  HTMLContentTabsBodyElement,
   HTMLContentTabsElement,
+  HTMLContentTabsHeaderElement,
 };

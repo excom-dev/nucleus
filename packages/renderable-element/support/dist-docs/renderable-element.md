@@ -35,7 +35,7 @@ import { /* … */ } from "@excom-dev/renderable-element";
 | `pre-fetch` | `string` | Controls when the template is fetched, independently of when it is rendered. One of `lazy` (default — fetch on first activation), `eager` (fetch immediately on attribute set; `pre-fetch=""` is an alias), or `idle` (fetch via `requestIdleCallback`, falling back to a short timeout). |
 | `persist-content` | `boolean` | When set, the resolved template node is reused instead of cloned on each render, so any state (form values, scroll position, subtree mutations) survives across unrender / render cycles. Without it, every render imports a fresh copy and the previous subtree is discarded. |
 | `host-ref` | `string` | Configures where rendered children land. - unset (default): renders into the element's light DOM (the element itself is the host). - `"shadow"`: attaches an open shadow root on first render and places content there. - `"iframe"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element. |
-| `rendered-on` | `string` | Name of an event whose dispatch signals that downstream consumers are done reacting to the render (e.g. a parent has finished its view transition). The promise returned from the `render` event's `detail()` thunk only resolves once an event of this name fires on the element. While waiting, `delaying-paint` is set so CSS can hide the element until the paint is committed. |
+| `ready-on` | `string` | Delays the natural "ready" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed. |
 | `is-active` | `boolean` | Master switch for the render lifecycle. Setting it loads the template (if not already loaded) and renders it into the host; unsetting it unrenders. Subclasses typically toggle this in response to their own conditions (e.g. visibility, route match). |
 
 ### State (read-only)
@@ -45,13 +45,13 @@ import { /* … */ } from "@excom-dev/renderable-element";
 | `is-loading` | `boolean` | `true` while the template fetch is in flight. |
 | `did-load` | `boolean` | `true` once the template has been successfully resolved at least once. Cleared if `template-ref` changes or the template is fully unrendered (without `persist-content`). |
 | `is-error` | `boolean` | `true` if the most recent template fetch rejected (excluding `AbortError`). The `error` event fires alongside this. |
-| `delaying-paint` | `boolean` | `true` between the `render` event firing and the matching `renderedOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-paint]) { display: none; }`). |
+| `delaying-ready` | `boolean` | `true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`). |
 
 ### Fires
 
 | Name | Description |
 | --- | --- |
-| `{tag}-render` | Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `renderedOn` event fires (or immediately if `renderedOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later. |
+| `{tag}-render` | Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later. |
 | `{tag}-unrender` | Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal. |
 | `{tag}-did-render` | Dispatched after the template content has actually been placed into the host. |
 | `{tag}-did-unrender` | Dispatched after rendered children have been removed from the host. |
@@ -136,17 +136,17 @@ take ownership of *when* the DOM mutation happens — exactly how
 <live-demo src="renderable-element/render-event"></live-demo>
 
 For a coordinated multi-element transition, pair this with
-`rendered-on` so `delaying-paint` stays set on the element until your
+`ready-on` so `delaying-ready` stays set on the element until your
 transition has actually committed:
 
 ```html
-<media-gated rendered-on="my-app-paint" media-query="(min-width: 900px)">
+<media-gated ready-on="my-app-paint" media-query="(min-width: 900px)">
   <template>...</template>
 </media-gated>
 ```
 
 ```css
-media-gated[delaying-paint] {
+media-gated[delaying-ready] {
   display: none;
 }
 ```

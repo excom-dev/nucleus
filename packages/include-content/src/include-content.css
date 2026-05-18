@@ -9,12 +9,15 @@
 @custom-selector :--include-content--host-shadow [host-ref="shadow"], [data-host-ref="shadow"];
 
 @define-mixin module-include-content {
-  :--include-content {
+  :root {
     --include-content-transition-duration: var(
       --v-transition-duration-fast,
       0.15s
     );
     --include-content-transition-ease: var(--v-transition-ease-out, ease-in);
+  }
+
+  :--include-content {
     display: block;
 
     &:--include-content--lazy-load,

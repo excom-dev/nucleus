@@ -23,7 +23,3 @@ yarn add @excom-dev/mapbox-view
 ```ts
 import "@excom-dev/mapbox-view";
 ```
-
-```css
-@import "@excom-dev/mapbox-view/mapbox-view.css";
-```

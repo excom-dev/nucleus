@@ -24,10 +24,6 @@ yarn add @excom-dev/super-input
 import "@excom-dev/super-input";
 ```
 
-```css
-@import "@excom-dev/super-input/super-input.css";
-```
-
 ## API
 
 ### Options
@@ -89,7 +85,7 @@ date picker UI or tag/chip editor) — those belong to other components.
 
 Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
 
-<live-demo src="super-input/basic"></live-demo>
+<include-content is-active template-ref="/views/live-demo.html" data-demo-ref="/packages/super-input/support/demos/basic.html"></include-content>
 
 ## Formatting input as the user types
 
@@ -248,10 +244,6 @@ element.
     </super-input>
   </form>
 </event-handler>
-
-<h3>Live attributes</h3>
-<present-element target-ref="#demo-form super-input" class="break-attrs" ignore-attrs="class"></present-element>
-<present-element target-ref="#demo-form input" class="break-attrs"></present-element>
 ```
 
 ### with-format

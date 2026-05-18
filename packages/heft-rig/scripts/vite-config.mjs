@@ -1,7 +1,9 @@
 import postcssPresetEnv from "postcss-preset-env";
 import { access, readFile, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve, dirname, relative } from "node:path";
+import { resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import compression from "compression";
 import atImport from "postcss-import";
@@ -44,6 +46,22 @@ export async function createRigViteConfig({ mode, root, entry }) {
 const baseBuildConfig = {
   emptyOutDir: false,
   outDir: "./dist",
+};
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
 };
 
 const cssConfig = {
@@ -138,8 +156,9 @@ async function getConfig(
   packageRoot,
 ) {
   const configs = {
-    dev: () => {
+    dev: async () => {
       const entryUrl = entry ? "/" + relative(packageRoot, entry) : undefined;
+      const rushRoot = await findRushRoot(packageRoot);
       const plugins = [
         // `compression` is installed BEFORE Vite's internal middlewares so it
         // wraps subsequent res.write/res.end calls and can compress everything
@@ -169,6 +188,35 @@ async function getConfig(
                 req.url = entryUrl;
               }
               next();
+            });
+          },
+        });
+      }
+      // Serves files at `/packages/<pkg>/<...rest>` from the rush root.
+      // This lets the dev-server's demos site reference per-package
+      // assets (e.g. `<include-content template-ref="/packages/super-input/support/demos/basic.html">`)
+      // without needing each package's static files to live under the
+      // current Vite root.
+      if (rushRoot) {
+        plugins.push({
+          name: "serve-workspace-packages",
+          configureServer(server) {
+            server.middlewares.use(async (req, res, next) => {
+              const url = req.url?.split("?")[0];
+              if (!url || !url.startsWith("/packages/")) return next();
+              const abs = resolve(rushRoot, url.replace(/^\//, ""));
+              if (!abs.startsWith(resolve(rushRoot, "packages") + "/")) {
+                return next();
+              }
+              try {
+                const s = await stat(abs);
+                if (!s.isFile()) return next();
+              } catch {
+                return next();
+              }
+              const type = MIME[extname(abs).toLowerCase()] ?? "application/octet-stream";
+              res.setHeader("content-type", type);
+              createReadStream(abs).pipe(res);
             });
           },
         });

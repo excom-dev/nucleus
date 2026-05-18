@@ -29,21 +29,18 @@
             <span>Normal Content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:first-of-type"></present-element>
     <hr>
     <include-content idle-load>
         <template>
             <span>Idle Content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(2)"></present-element>
     <hr>
     <include-content lazy-load>
         <template>
             <span>Lazy loaded content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(3)"></present-element>
     <hr>
     <include-content lazy-load lazy-unload>
         <template>
@@ -51,14 +48,11 @@
             <span>unloaded content</span>
         </template>
     </include-content>
-    <present-element target-ref="main include-content:nth-of-type(4)"></present-element>
     <hr>
     <include-content template-ref="#foo-ref" idle-load lazy-unload></include-content>
-    <present-element target-ref="main include-content:nth-of-type(5)"></present-element>
     <hr>
     <template id="foo-ref">
         <span>Selector ref, idle load, lazy unload</span>
     </template>
     <include-content template-ref="/src/components/include-content/demo-url-ref.html" lazy-load pre-fetch="idle"></include-content>
-    <present-element target-ref="main include-content:nth-of-type(6)"></present-element>
 </main>

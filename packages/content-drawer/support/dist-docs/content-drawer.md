@@ -24,10 +24,6 @@ yarn add @excom-dev/content-drawer
 import "@excom-dev/content-drawer";
 ```
 
-```css
-@import "@excom-dev/content-drawer/content-drawer.css";
-```
-
 ## Guide
 
 ```html
