@@ -44,11 +44,14 @@ export class NucleusInternal {
 
   ctr: typeof NucleusInternal;
 
+  private element: TNucleusElement;
+  private elementRef: WeakRef<TNucleusElement>;
+
   eventListeners: EventListenerArgs[] = [];
   disconnectedEventListeners: EventListenerArgs[] = [];
   broadcastListeners: EventListenerArgs[] = [];
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
-  props: Obj = {};
+  propStore: Obj = {};
   queueManager = new QueueManager();
   batchManager: BatchManager;
   execDisconnect?: null | (() => void);
@@ -235,29 +238,24 @@ export class NucleusInternal {
       }
     });
   }
-  private _element: WeakRef<TNucleusElement>;
-  get element(): TNucleusElement {
-    return this._element.deref()!;
-  }
-  set element(v: TNucleusElement) {
-    this._element = new WeakRef(v);
-  }
 
   /* --- PROTECTED: INSTANCE LIFECYCLE CALLBACKS --- */
   constructor(element: TNucleusElement) {
     this.element = element;
+    this.elementRef = new WeakRef(element);
     this.ctr = this.constructor as unknown as typeof NucleusInternal;
     // defineProps should be called before methods are defined,
     // since methods are currently allowed to be defined in props.
     this.defineProps();
     this.ctr.runtimeConfig.methods.forEach(([name, fn]) => {
-      this.element[name] = fn.bind(this.element);
+      this.element[name] = fn.bind(this.elementRef);
     });
     this.batchManager = new BatchManager({
       execHandlerCtx: this.element,
       handlers: this.ctr.batchHandlers,
       // persist old prop values until element is mounted
-      clearNotifs: (notifs) => (this.element.isMounted ? {} : notifs),
+      clearNotifs: (notifs) =>
+        this.element.isMounted || this.element.wasMounted ? {} : notifs,
     });
     this.batchManager.notify("message:constructed", null);
     /* 
@@ -341,11 +339,25 @@ export class NucleusInternal {
     const propConfig = this.ctr.getPropConfig({ attr: name });
     if (propConfig) {
       const converter = Converter.type(propConfig.type);
-      const parsedOldVal = converter.attr.convert(oldValue);
-      const parsedNewVal = converter.attr.convert(newValue);
+      const parsedOldVal = converter.attr.convert(
+        propConfig.deserialize(oldValue)
+      );
+      const parsedNewVal = converter.attr.convert(
+        propConfig.deserialize(newValue)
+      );
       const propName = propConfig.prop;
-      if (parsedOldVal !== parsedNewVal) {
-        this.props[propName] = parsedNewVal;
+      const tokensEqual = (a: unknown[], b: unknown[]) =>
+        Array.isArray(a) &&
+        Array.isArray(b) &&
+        a.length === b.length &&
+        a.every((v, i) => v === b[i]);
+      const isTokens = propConfig.type === DOMTokenList;
+      // TODO can these be compared as raw attr strings?
+      if (
+        (!isTokens && parsedOldVal !== parsedNewVal) ||
+        (isTokens && !tokensEqual(parsedOldVal, parsedNewVal))
+      ) {
+        this.propStore[propName] = parsedNewVal;
         this.batchManager.notify(propName, parsedOldVal);
       }
     }
@@ -356,19 +368,24 @@ export class NucleusInternal {
     if (this.ctr.runtimeConfig.props) {
       Object.keys(this.ctr.runtimeConfig.props).forEach((propName) => {
         const propConfig = this.ctr.runtimeConfig.props[propName];
-        // props must be set this way, since there is no way to dynamically
+        // properties must be defined this way, since there is no way to dynamically
         // type or set/get the properties of a class. The typing is therefore
         // being done by `Nucleus()`, and setting/getting here.
         Object.defineProperty(this.element, propName, {
-          get: () => propConfig.get(this.element, this.props, propConfig),
+          get: () => propConfig.get(this.element, this.propStore, propConfig),
           set: (newValue) => {
             const oldValue = propConfig.get(
               this.element,
-              this.props,
+              this.propStore,
               propConfig
             );
             if (newValue !== oldValue) {
-              propConfig.set(this.element, this.props, propConfig, newValue);
+              propConfig.set(
+                this.element,
+                this.propStore,
+                propConfig,
+                newValue
+              );
               if (propConfig.notify === "prop") {
                 this.batchManager.notify(propName, oldValue);
               }
@@ -388,7 +405,7 @@ export class NucleusInternal {
         channelNames.forEach((channelName) => {
           CommonElement.addBroadcastListener.apply(this.element, [
             channelName,
-            handler.bind(this.element),
+            handler.bind(this.elementRef),
           ]);
         });
       }
@@ -400,7 +417,7 @@ export class NucleusInternal {
       eventNames.forEach((eventName) => {
         CommonElement.addListener.apply(this.element, [
           eventName,
-          handler.bind(this.element),
+          handler.bind(this.elementRef),
         ]);
       });
     });
@@ -428,7 +445,7 @@ export class NucleusInternal {
   private getAllRelatedChildElements() {
     return Object.values(this.ctr.runtimeConfig.props)
       .filter((p) => p.type === Element || p.type?.prototype instanceof Element)
-      .map((p) => p.get.call(this, this.element.attributes, this.props, p))
+      .map((p) => p.get.call(this, this.element.attributes, this.propStore, p))
       .filter((el) => isBuiltInElement(el) && this.element.contains(el));
   }
   private setConfiguredRenderRoot() {

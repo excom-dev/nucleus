@@ -431,3 +431,15 @@ export const objToAttrs = (
     })
   );
 };
+
+export const PropSerializer = {
+  dfault: {
+    serialize: (v: unknown) => v,
+    deserialize: (v: unknown) => v,
+  },
+  weak: {
+    serialize: (v: unknown) => (v ? new WeakRef(v) : v),
+    deserialize: (v: unknown | WeakRef<WeakKey>) =>
+      v instanceof WeakRef ? v.deref() : v,
+  },
+};

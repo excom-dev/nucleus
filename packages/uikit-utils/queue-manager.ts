@@ -11,18 +11,12 @@ type State = { status: QueueStatus; value?: any };
 type Config = {
   name?: QueueName;
   initialValue?: any;
-  forgetOldValue?: boolean;
 };
-type QueueCallback = (
-  state: State,
-  previousState: State | undefined,
-  config: Config
-) => any;
+type QueueCallback = (state: State, config: Config) => any;
 type OneOrManyCbs = QueueCallback | QueueCallback[];
 
 export class Queue {
   config: Config;
-  previousState: State;
   state: State;
   callbacks: {
     [key in QueueStatus]: Array<QueueCallback>;
@@ -43,13 +37,10 @@ export class Queue {
     this.config = {
       name: opts?.name,
       initialValue: opts?.initialValue,
-      forgetOldValue: opts?.forgetOldValue ?? false,
     };
     // need to wipe these to prevent memory leaks
     // @ts-expect-error - these are set in the subsequent call to _changeState
     this.state = undefined;
-    // @ts-expect-error - these are set in the subsequent call to _changeState
-    this.previousState = undefined;
     return this._changeState({ status: "pending", value: opts?.initialValue });
   }
 
@@ -144,7 +135,7 @@ export class Queue {
         this.callbacks[status].push(cb);
       }
       if (this.state.status === status) {
-        cb(this.state, this.previousState, this.config);
+        cb(this.state, this.config);
       }
     });
     return this;
@@ -159,9 +150,7 @@ export class Queue {
   private _once(status: QueueStatus, _cbs: OneOrManyCbs) {
     const callbacks = toArray(_cbs);
     const onceCb = () => {
-      callbacks.forEach((cb) =>
-        cb(this.state, this.previousState, this.config)
-      );
+      callbacks.forEach((cb) => cb(this.state, this.config));
       this._off(status, onceCb);
     };
     return this._on(status, onceCb);
@@ -178,18 +167,13 @@ export class Queue {
       return this;
     }
     if (this.isWaiting(status) || this.isWaiting(this?.state?.status)) {
-      if (!this.config?.forgetOldValue) {
-        this.previousState = { ...this.state };
-      }
       this.state = {
         value,
         status,
       };
       // This cloning is to prevent strange behavior if the callback
       // calls `.offResolved` or similar inside itself.
-      [...this.callbacks[status]].forEach((cb) =>
-        cb(this.state, this.previousState, this.config)
-      );
+      [...this.callbacks[status]].forEach((cb) => cb(this.state, this.config));
     }
     return this;
   }

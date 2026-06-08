@@ -91,3 +91,78 @@ export const deepClone = <T>(obj: T): T => {
     Object.entries(obj).map(([key, value]) => [key, deepClone(value)])
   ) as T;
 };
+
+export class WeakArray<T extends WeakKey> extends Array<WeakRef<T> | T> {
+  constructor(...items: T[]) {
+    super(
+      ...items.map((item) => {
+        // if item is not an object, return it
+        if (typeof item !== "object" || item === null) {
+          return item;
+        }
+        return new WeakRef(item);
+      })
+    );
+  }
+  deref(): T[] {
+    const result: T[] = [];
+    for (const item of this) {
+      const value = item instanceof WeakRef ? item.deref() : item;
+      if (value !== undefined) result.push(value);
+    }
+    return result;
+  }
+  get [Symbol.toStringTag]() {
+    return "WeakArray";
+  }
+  static get [Symbol.species]() {
+    return Array;
+  }
+}
+
+type Unwrap<T> =
+  T extends WeakRef<infer U> ? U : T extends { deref(): infer U } ? U : never;
+
+type UnwrapTuple<T extends readonly unknown[]> = {
+  [K in keyof T]: Unwrap<T[K]>;
+};
+type DiRef = WeakRef<WeakKey> | WeakArray<WeakKey>;
+
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "apply" }
+): R | undefined;
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "bind" }
+): (() => R) | undefined;
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "apply" | "bind" }
+): R | undefined | (() => R) {
+  const wrapper = () => {
+    const objs = refs.map((r) => r?.deref());
+    if (opts.optional || objs.every((r) => r)) {
+      return cb.apply(this, objs as UnwrapTuple<T>);
+    }
+  };
+  return opts.method === "apply" ? wrapper() : wrapper;
+}
+export const di = {
+  apply: <T extends readonly DiRef[], R>(
+    refs: [...T],
+    cb: (...args: UnwrapTuple<T>) => R,
+    opts?: { optional?: boolean }
+  ): R | undefined =>
+    _di(refs, cb, { optional: opts?.optional ?? false, method: "apply" }),
+
+  bind: <T extends readonly DiRef[], R>(
+    refs: [...T],
+    cb: (...args: UnwrapTuple<T>) => R,
+    opts?: { optional?: boolean }
+  ): (() => R) | undefined =>
+    _di(refs, cb, { optional: opts?.optional ?? false, method: "bind" }),
+};

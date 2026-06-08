@@ -61,7 +61,7 @@
     "@excom-dev/uikit-utils": "workspace:^",
     "@excom-dev/valence": "workspace:^",
     "@excom-dev/web-authn": "workspace:^",
-    "htmlfy": "^1.0.0",
+    "js-beautify": "^1.15.4",
     "marked": "^18.0.3",
     "shiki": "^4.0.2"
   },

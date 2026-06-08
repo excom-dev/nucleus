@@ -37,8 +37,14 @@ export const DataTable = Nucleus({
     filterValue: String,
     filterCasing: Boolean,
     // private state
-    activeDataTh: HTMLElement,
-    dataTbody: HTMLElement,
+    activeDataTh: {
+      type: HTMLElement,
+      store: "weak",
+    },
+    dataTbody: {
+      type: HTMLElement,
+      store: "weak",
+    },
   },
 })
   .onConnected((element) => {

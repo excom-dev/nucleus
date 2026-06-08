@@ -148,15 +148,18 @@ export interface OptsPropConfig {
   isValid?: null | ((value: any) => boolean);
   get?: (
     element: HTMLElement,
-    props: Record<string, unknown>,
+    propStore: Record<string, unknown>,
     propConfig: PropConfig
   ) => unknown;
   set?: (
     element: HTMLElement,
-    props: Record<string, unknown>,
+    propStore: Record<string, unknown>,
     propConfig: PropConfig,
     value: unknown
   ) => void;
+  serialize?: (value?: unknown) => unknown;
+  deserialize?: (value?: unknown) => unknown;
+  store?: "default" | "weak";
   /* TODO
    * https://developer.mozilla.org/en-US/docs/Web/API/CustomStateSet
    * Implement `CustomStateSet` - when added to the javascript element.matches(queryselector) method,

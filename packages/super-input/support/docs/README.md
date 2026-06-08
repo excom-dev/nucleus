@@ -1,20 +1,24 @@
 # super-input
 
-`<super-input>` is a thin wrapper around a native `<input>` that adds a few features, including:
+A lightweight element that wraps and upgrades the native `<input>` element.
+
+<include-content data-demo="@excom-dev/super-input/support/demos/comprehensive.html"></include-content>
+
+## Features
 
 - **Live text formatting** — e.g. phone numbers, dates, SSNs
 - **Custom, native validity messages** — uses the browser's built-in validation UI to show your message
-- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` without forcing you to hand-manage `id`/`for`
+- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` via `id`/`for`
+- **Familiar** — It does **not** replace the native input; it enhances it. Everything you know
+about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`, form submission, accessibility.
 
-It does **not** replace the native input. It enhances it. Everything you know
-about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`,
-form submission, accessibility.
+## Installation
 
-## Basic usage
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
 
 Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
-
-<include-content data-demo="@excom-dev/super-input/support/demos/comprehensive.html"></include-content>
 
 ## Formatting input as the user types
 
@@ -45,7 +49,6 @@ soon as the user tries again.
 
 ## Playground
 
-<include-content data-demo="@excom-dev/super-input/support/demos/playground.html"></include-content>
 
 ## Recipes
 

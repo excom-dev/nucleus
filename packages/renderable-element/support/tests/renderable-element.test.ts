@@ -37,16 +37,16 @@ describe("RenderableElement", () => {
     const resolve = vi.fn();
     const reject = vi.fn();
     el.readyPromiseObject = { resolve, reject };
-    el.resolveReadyPromise();
+    el.completeReadyPromise();
     expect(resolve).toHaveBeenCalled();
     expect(reject).not.toHaveBeenCalled();
     expect(el.readyPromiseObject).toBeNull();
   });
 
-  it("resolveReadyPromise is a no-op when no promise object", () => {
+  it("completeReadyPromise is a no-op when no promise object", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.readyPromiseObject = null;
-    el.resolveReadyPromise();
+    el.completeReadyPromise();
     expect(el.readyPromiseObject).toBeNull();
   });
 

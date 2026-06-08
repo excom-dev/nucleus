@@ -6,6 +6,7 @@ import {
   expect,
   it,
   Mock,
+  beforeEach,
   vi,
 } from "@excom-dev/heft-rig/node_modules/vitest";
 import {
@@ -14,20 +15,57 @@ import {
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { createElement } from "@excom-dev/uikit-utils";
 
+let serializeFn = (value: unknown) => value;
+let deserializeFn = (value: unknown) => value;
+
 const TestElement = Nucleus({
   tag: "test-element",
   props: {
-    myString: String,
+    myString: {
+      type: String,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
     myNumber: {
       type: Number,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
     },
-    myBoolean: Boolean,
-    myTokens: DOMTokenList,
-    myObject: Object,
-    myArray: Array,
-    pTag: HTMLParagraphElement,
-    myPromise: Promise,
-    data: Object,
+    myBoolean: {
+      type: Boolean,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    myTokens: {
+      type: DOMTokenList,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    myObject: {
+      type: Object,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    myArray: {
+      type: Array,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    pTag: {
+      type: HTMLParagraphElement,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    myPromise: {
+      type: Promise,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
+    data: {
+      type: Object,
+      serialize: (v) => serializeFn(v),
+      deserialize: (v) => deserializeFn(v),
+    },
   },
 })
   .defineMethods({
@@ -60,9 +98,24 @@ const TestElement = Nucleus({
   .onPropSet("pTag", vi.fn())
   .onPropUnset("pTag", vi.fn())
   // promise
+  .onPropChanged("myPromise", vi.fn())
+  .onPropSet("myPromise", vi.fn())
+  .onPropUnset("myPromise", vi.fn())
   .onPromiseResolved("myPromise", vi.fn())
   .onPromiseRejected("myPromise", vi.fn())
   .onPromiseCancelled("myPromise", vi.fn())
+  // object
+  .onPropChanged("myObject", vi.fn())
+  .onPropSet("myObject", vi.fn())
+  .onPropUnset("myObject", vi.fn())
+  // array
+  .onPropChanged("myArray", vi.fn())
+  .onPropSet("myArray", vi.fn())
+  .onPropUnset("myArray", vi.fn())
+  // data
+  .onPropChanged("data", vi.fn())
+  .onPropSet("data", vi.fn())
+  .onPropUnset("data", vi.fn())
   // event
   .onEvent("test-element-event", vi.fn())
   // default
@@ -82,127 +135,559 @@ declare global {
   }
 }
 
+interface PropTestMatrix {
+  property: {
+    name: string;
+    value: unknown;
+  };
+  attribute?: {
+    name: string;
+    value: unknown;
+  };
+  propIndex: number;
+  propChangedExpect: number;
+  propSetExpect: number;
+  propUnsetExpect: number;
+}
+
+const testProp = (
+  testElement: HTMLTestElementElement,
+  {
+    property,
+    attribute,
+    propIndex,
+    propChangedExpect,
+    propSetExpect,
+    propUnsetExpect,
+  }: PropTestMatrix,
+) => {
+  const { propChanged, propSet, propUnset } =
+    testElement._n_.ctr.builtConfig.lifecycles;
+  const oldValue = testElement[property.name];
+  // test property
+  const propertyTest = () => {
+    testElement[property.name] = property.value;
+    expect(testElement[property.name]).toStrictEqual(property.value);
+    if (attribute) {
+      expect(testElement.getAttribute(attribute.name)).toBe(
+        serializeFn(attribute.value),
+      );
+    }
+    expect(propChanged[propIndex][1]).toHaveBeenCalledTimes(propChangedExpect);
+    expect(propSet[propIndex][1]).toHaveBeenCalledTimes(propSetExpect);
+    expect(propUnset[propIndex][1]).toHaveBeenCalledTimes(propUnsetExpect);
+  };
+  // test attribute
+  const attributeTest = () => {
+    const attrVal = attribute!.value;
+    testElement[attrVal === null ? "removeAttribute" : "setAttribute"](
+      attribute!.name,
+      // @ts-expect-error
+      serializeFn(attrVal),
+    );
+    expect(testElement[property.name]).toStrictEqual(property.value);
+    expect(testElement.getAttribute(attribute!.name)).toBe(
+      serializeFn(attribute!.value),
+    );
+    expect(propChanged[propIndex][1]).toHaveBeenCalledTimes(propChangedExpect);
+    expect(propSet[propIndex][1]).toHaveBeenCalledTimes(propSetExpect);
+    expect(propUnset[propIndex][1]).toHaveBeenCalledTimes(propUnsetExpect);
+  };
+  propertyTest();
+  if (attribute) {
+    // test both directions if attribute is present
+    attributeTest();
+    testElement[property.name] = oldValue;
+    vi.clearAllMocks();
+    attributeTest();
+    propertyTest();
+  }
+  vi.clearAllMocks();
+};
+
+const testProps = (
+  testElement: HTMLTestElementElement,
+  matrices: PropTestMatrix[],
+) => {
+  matrices.forEach((matrix) => testProp(testElement, matrix));
+};
+
 describe("Nucleus: test-element", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    serializeFn = (v) => v;
+    deserializeFn = (v) => v;
+    vi.clearAllMocks();
   });
-  it("calls correct string prop callbacks", async () => {
+  let testElement: HTMLTestElementElement;
+  beforeEach(() => {
     document.body.innerHTML = `<test-element><p></p></test-element>`;
-    const testElement = document.querySelector("test-element")!;
-    const { propChanged, propSet, propUnset } =
-      testElement._n_.ctr.builtConfig.lifecycles;
-
-    // test setting
-    testElement.myString = "foo";
-    expect(propChanged[0][1]).toHaveBeenCalledTimes(1);
-    expect(propSet[0][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[0][1]).toHaveBeenCalledTimes(0);
-    // with empty value
-    testElement.myString = "";
-    expect(propChanged[0][1]).toHaveBeenCalledTimes(2);
-    expect(propSet[0][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[0][1]).toHaveBeenCalledTimes(0);
-    // test unsetting
-    testElement.myString = null;
-    expect(propChanged[0][1]).toHaveBeenCalledTimes(3);
-    expect(propSet[0][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[0][1]).toHaveBeenCalledTimes(1);
+    testElement = document.querySelector("test-element")!;
   });
+  const testMatrix1 = [
+    {
+      property: {
+        name: "myString",
+        value: "foo",
+      },
+      attribute: {
+        name: "my-string",
+        value: "foo",
+      },
+      propIndex: 0,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myString",
+        value: null,
+      },
+      attribute: {
+        name: "my-string",
+        value: null,
+      },
+      propIndex: 0,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+    {
+      property: {
+        name: "myString",
+        value: "",
+      },
+      attribute: {
+        name: "my-string",
+        value: "",
+      },
+      propIndex: 0,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+  ];
+  it("calls correct string prop callbacks", async () => {
+    testProps(testElement, testMatrix1);
+  });
+  it("calls correct string prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (typeof v === "string" ? `serialized:${v}` : v);
+    deserializeFn = (v) =>
+      typeof v === "string" ? (v as string).replace("serialized:", "") : v;
+    testProps(testElement, testMatrix1);
+  });
+
+  const testMatrix2 = [
+    {
+      property: {
+        name: "myNumber",
+        value: 1,
+      },
+      attribute: {
+        name: "my-number",
+        value: "1",
+      },
+      propIndex: 1,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myNumber",
+        value: 0,
+      },
+      attribute: {
+        name: "my-number",
+        value: "0",
+      },
+      propIndex: 1,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myNumber",
+        value: null,
+      },
+      attribute: {
+        name: "my-number",
+        value: null,
+      },
+      propIndex: 1,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
 
   it("calls correct number prop callbacks", async () => {
-    document.body.innerHTML = `<test-element><p></p></test-element>`;
-    const testElement = document.querySelector("test-element")!;
-    const { propChanged, propSet, propUnset } =
-      testElement._n_.ctr.builtConfig.lifecycles;
-
-    // test setting
-    testElement.myNumber = 1;
-    expect(propChanged[1][1]).toHaveBeenCalledTimes(1);
-    expect(propSet[1][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
-    // with other truthy value
-    testElement.myNumber = 0;
-    expect(propChanged[1][1]).toHaveBeenCalledTimes(2);
-    expect(propSet[1][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[1][1]).toHaveBeenCalledTimes(0);
-    // test unsetting
-    testElement.myNumber = null;
-    expect(propChanged[1][1]).toHaveBeenCalledTimes(3);
-    expect(propSet[1][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[1][1]).toHaveBeenCalledTimes(1);
+    testProps(testElement, testMatrix2);
   });
+
+  it("calls correct number prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (typeof v === "number" ? `serialized:${v}` : v);
+    deserializeFn = (v) =>
+      typeof v === "string" ? (v as string).replace("serialized:", "") : v;
+    testProps(testElement, testMatrix2);
+  });
+
+  const testMatrix3 = [
+    {
+      property: {
+        name: "myBoolean",
+        value: true,
+      },
+      attribute: {
+        name: "my-boolean",
+        value: "",
+      },
+      propIndex: 2,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myBoolean",
+        value: false,
+      },
+      attribute: {
+        name: "my-boolean",
+        value: null,
+      },
+      propIndex: 2,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
 
   it("calls correct boolean prop callbacks", async () => {
-    document.body.innerHTML = `<test-element><p></p></test-element>`;
-    const testElement = document.querySelector("test-element")!;
-    const { propChanged, propSet, propUnset } =
-      testElement._n_.ctr.builtConfig.lifecycles;
-
-    // test setting
-    testElement.myBoolean = true;
-    expect(propChanged[2][1]).toHaveBeenCalledTimes(1);
-    expect(propSet[2][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[2][1]).toHaveBeenCalledTimes(0);
-    // with empty value
-    testElement.myBoolean = false;
-    expect(propChanged[2][1]).toHaveBeenCalledTimes(2);
-    expect(propSet[2][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[2][1]).toHaveBeenCalledTimes(1);
+    testProps(testElement, testMatrix3);
   });
+
+  it("calls correct boolean prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (typeof v === "boolean" ? `serialized:${v}` : v);
+    deserializeFn = (v) =>
+      typeof v === "string" ? (v as string).replace("serialized:", "") : v;
+    testProps(testElement, testMatrix3);
+  });
+
+  const testMatrix4 = [
+    {
+      property: {
+        name: "myTokens",
+        value: ["foo", "bar"],
+      },
+      attribute: {
+        name: "my-tokens",
+        value: "foo bar",
+      },
+      propIndex: 3,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myTokens",
+        value: [],
+      },
+      attribute: {
+        name: "my-tokens",
+        value: "",
+      },
+      propIndex: 3,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myTokens",
+        value: null,
+      },
+      attribute: {
+        name: "my-tokens",
+        value: null,
+      },
+      propIndex: 3,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
 
   it("calls correct tokens prop callbacks", async () => {
-    document.body.innerHTML = `<test-element><p></p></test-element>`;
-    const testElement = document.querySelector("test-element")!;
-    const { propChanged, propSet, propUnset } =
-      testElement._n_.ctr.builtConfig.lifecycles;
-
-    // test setting
-    testElement.myTokens = ["foo", "bar"];
-    expect(propChanged[3][1]).toHaveBeenCalledTimes(1);
-    expect(propSet[3][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[3][1]).toHaveBeenCalledTimes(0);
-    // test empty
-    testElement.myTokens = [];
-    expect(propChanged[3][1]).toHaveBeenCalledTimes(2);
-    expect(propSet[3][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[3][1]).toHaveBeenCalledTimes(0);
-    // test unsetting
-    testElement.myTokens = null;
-    expect(propChanged[3][1]).toHaveBeenCalledTimes(3);
-    expect(propSet[3][1]).toHaveBeenCalledTimes(2);
-    expect(propUnset[3][1]).toHaveBeenCalledTimes(1);
+    testProps(testElement, testMatrix4);
   });
 
-  it("calls correct element prop callbacks and queues element mutations if not resolved yet", async () => {
-    const { connected, propChanged, propSet, propUnset } =
-      TestElement.builtConfig.lifecycles;
-    const p = createElement("p");
-    (connected[0][1] as Mock).mockImplementation(() => ({
-      pTag: p,
-    }));
-    (propSet[4][1] as Mock).mockImplementation(() => ({
-      pTag: {
-        autofocus: true,
+  it("calls correct tokens prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (typeof v === "string" ? `serialized:${v}` : v);
+    deserializeFn = (v) =>
+      typeof v === "string" ? (v as string).replace("serialized:", "") : v;
+    testProps(testElement, testMatrix4);
+  });
+
+  const p = createElement("p");
+  const testMatrix5A = [
+    {
+      property: {
+        name: "pTag",
+        value: p,
       },
+      propIndex: 4,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+  ];
+  const span = createElement("span");
+  const testMatrix5B = [
+    {
+      property: {
+        name: "pTag",
+        value: span,
+      },
+      propIndex: 4,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "pTag",
+        value: null,
+      },
+      propIndex: 4,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
+
+  it("calls correct element prop callbacks", async () => {
+    const { propSet } = TestElement.builtConfig.lifecycles;
+    (propSet[4][1] as Mock).mockImplementation(() => ({
+      pTag: { autofocus: true },
     }));
 
-    const testElement = createElement("test-element", {}, [p]);
-
-    expect(testElement.pTag).toBe(null);
-    document.body.appendChild(testElement);
-    expect(testElement.pTag.autofocus).toBe(true);
-
-    // test setting
-    expect(propChanged[4][1]).toHaveBeenCalledTimes(1);
-    expect(propSet[4][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[4][1]).toHaveBeenCalledTimes(0);
-    // with empty value
-    testElement.pTag = null;
-    expect(propChanged[4][1]).toHaveBeenCalledTimes(2);
-    expect(propSet[4][1]).toHaveBeenCalledTimes(1);
-    expect(propUnset[4][1]).toHaveBeenCalledTimes(1);
+    testProps(testElement, testMatrix5A);
+    expect(testElement.pTag!.autofocus).toBe(true);
+    testProps(testElement, testMatrix5B);
   });
 
+  it("calls correct element prop callbacks with serialize and deserialize", async () => {
+    const { propSet } = TestElement.builtConfig.lifecycles;
+    (propSet[4][1] as Mock).mockImplementation(() => ({
+      pTag: { autofocus: false },
+    }));
+    serializeFn = (v) => (v ? new WeakRef(v) : v);
+    // @ts-expect-error
+    deserializeFn = (v) => (v ? v.deref() : v);
+    testProps(testElement, testMatrix5A);
+    expect(testElement.pTag!.autofocus).toBe(false);
+    testProps(testElement, testMatrix5B);
+  });
+
+  const promise1 = new Promise((resolve) => resolve("resolved"));
+  const promise2 = new Promise((resolve) => resolve("resolved"));
+  const testMatrix6 = [
+    {
+      property: {
+        name: "myPromise",
+        value: promise1,
+      },
+      propIndex: 5,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myPromise",
+        value: promise2,
+      },
+      propIndex: 5,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myPromise",
+        value: null,
+      },
+      propIndex: 5,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
+
+  it("calls correct promise prop callbacks", async () => {
+    testProps(testElement, testMatrix6);
+  });
+
+  it("calls correct promise prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (v ? new WeakRef(v) : v);
+    // @ts-expect-error
+    deserializeFn = (v) => (v ? v.deref() : v);
+    testProps(testElement, testMatrix6);
+  });
+
+  const obj = { foo: "bar" };
+  const testMatrix7A = [
+    {
+      property: {
+        name: "myObject",
+        value: obj,
+      },
+      propIndex: 6,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myObject",
+        value: obj,
+      },
+      propIndex: 6,
+      propChangedExpect: 0,
+      propSetExpect: 0,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myObject",
+        // test with identical object
+        value: { foo: "bar" },
+      },
+      propIndex: 6,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myObject",
+        value: null,
+      },
+      propIndex: 6,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
+  const testMatrix7B = [
+    {
+      property: {
+        name: "myObject",
+        value: obj,
+      },
+      propIndex: 6,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myObject",
+        value: obj,
+      },
+      propIndex: 6,
+      // UNLIKE A, this test will notify because JSON.stringify/parse will create a new object
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+  ];
+
+  it("calls correct object prop callbacks", async () => {
+    testProps(testElement, testMatrix7A);
+  });
+  it("calls correct object prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (v ? { b: v } : v);
+    deserializeFn = (v) => (v ? (v as { b: unknown }).b : v);
+    testProps(testElement, testMatrix7A);
+  });
+  it("calls correct object prop callbacks with serialize and deserialize B", async () => {
+    serializeFn = (v) => (v ? JSON.stringify(v) : v);
+    deserializeFn = (v) => (v ? JSON.parse(v as string) : v);
+    testProps(testElement, testMatrix7B);
+  });
+
+  const arr = [1, 2, 3];
+  const testMatrix8 = [
+    {
+      property: {
+        name: "myArray",
+        value: arr,
+      },
+      propIndex: 7,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "myArray",
+        value: null,
+      },
+      propIndex: 7,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
+
+  it("calls correct array prop callbacks", async () => {
+    testProps(testElement, testMatrix8);
+  });
+  it("calls correct array prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (v ? new WeakRef(v) : v);
+    // @ts-expect-error
+    deserializeFn = (v) => (v ? v.deref() : v);
+    testProps(testElement, testMatrix8);
+  });
+
+  const d = { foo: "bar" };
+  const testMatrix9 = [
+    {
+      property: {
+        name: "data",
+        value: d,
+      },
+      propIndex: 8,
+      propChangedExpect: 1,
+      propSetExpect: 1,
+      propUnsetExpect: 0,
+    },
+    {
+      property: {
+        name: "data",
+        value: null,
+      },
+      propIndex: 8,
+      propChangedExpect: 1,
+      propSetExpect: 0,
+      propUnsetExpect: 1,
+    },
+  ];
+
+  it("calls correct data prop callbacks", async () => {
+    testProps(testElement, testMatrix9);
+  });
+  it("calls correct data prop callbacks with serialize and deserialize", async () => {
+    serializeFn = (v) => (v ? new WeakRef(v) : v);
+    // @ts-expect-error
+    deserializeFn = (v) => (v ? v.deref() : v);
+    testProps(testElement, testMatrix9);
+  });
   afterAll(() => {
     vi.clearAllMocks();
   });

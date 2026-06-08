@@ -4,10 +4,12 @@ import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 import { hashObject } from "@excom-dev/hash-object";
 import {
+  di,
   getChildren,
   isPojo,
   isPrimitive,
   resolveTemplateContent,
+  WeakArray,
 } from "@excom-dev/uikit-utils";
 
 const pathval = (obj: any, path: string) => {
@@ -65,6 +67,7 @@ export const resolveVariable = ({
   variable: string | string[];
   options: QuarkOptions;
 }) => {
+  const elRef = new WeakRef(element);
   const hostInternal = getQuarkInternal(
     options.rule?.quarkInstance.host.deref()
   );
@@ -80,18 +83,20 @@ export const resolveVariable = ({
     find: () => (arr?: Record<string, any>[], pv?: string, value?: any) =>
       arr?.find((a) => pathval(a, pv || "") === value),
     reverse: () => (arr: any[]) => arr?.slice().reverse(),
-    item: (): unknown | undefined | null => {
-      const itemEl = element.closest("[q-loop] > *");
-      if (itemEl) {
-        return getQuarkInternal(itemEl as HTMLElement).getLoopItem();
-      }
-    },
-    index: (): number | undefined => {
-      const itemEl = element.closest("[q-loop] > *");
-      if (itemEl) {
-        return getQuarkInternal(itemEl as HTMLElement).getLoopIndex();
-      }
-    },
+    item: (): unknown | undefined | null =>
+      di.apply([elRef], (el) => {
+        const itemEl = el.closest("[q-loop] > *");
+        if (itemEl) {
+          return getQuarkInternal(itemEl as HTMLElement).getLoopItem();
+        }
+      }),
+    index: (): number | undefined =>
+      di.apply([elRef], (el) => {
+        const itemEl = el.closest("[q-loop] > *");
+        if (itemEl) {
+          return getQuarkInternal(itemEl as HTMLElement).getLoopIndex();
+        }
+      }),
     preventDefault:
       () =>
       (e: Event): void =>
@@ -103,12 +108,16 @@ export const resolveVariable = ({
     data:
       () =>
       (selector: string): unknown | undefined | null =>
-        // in [""] notation to make TS happy
-        element.closest(selector)?.["data"],
+        di.apply(
+          [elRef],
+          (el) =>
+            // in [""] notation to make TS happy
+            el.closest(selector)?.["data"]
+        ),
     attr:
       () =>
-      (attrName: string): string | null =>
-        element?.getAttribute(attrName),
+      (attrName: string): string | null | undefined =>
+        di.apply([elRef], (el) => el?.getAttribute(attrName)),
     ternary:
       () =>
       (condition: boolean, trueValue: any, falseValue?: any): any =>
@@ -129,140 +138,153 @@ export const resolveVariable = ({
       },
     dangerousHtml:
       () =>
-      (result: string): ExpressionResult => {
-        if (isPrimitive(typeof result)) {
-          return {
-            type: "html",
-            value: result as string,
-            after: () => {
-              if (result.length) {
-                element.dispatchEvent(
-                  new CustomEvent("element-rendered-children", {
-                    bubbles: true,
-                  })
-                );
-              }
-            },
-          };
-        }
-      },
-    iterate:
-      () =>
-      async (result, templateRef, keyProperty): Promise<ExpressionResult> => {
-        const templateHtml = await resolveTemplateContent(
-          templateRef || ":scope > template",
-          {
-            scope: element,
-          }
-          // template needs cloning, otherwise it will be removed from the DOM
-        );
-        const isArray = Array.isArray(result);
-        const isObject = !isArray && isPojo(result);
-        if (isArray || isObject) {
-          element.setAttribute("q-loop", "");
-          const existingChildren = getChildren(element).otherChildren;
-          const entriesResult = isArray
-            ? result.map((item, index) => [index, item])
-            : Object.entries(result);
-          if (entriesResult.length) {
-            QuarkLogger.info({
-              method: "iterate",
-              runId: options.runId,
-              result: [[entriesResult]],
-              options,
-            });
-            const changedElements: Node[] = [];
-            const returnChildren = entriesResult.map(
-              ([resultIndex, resultItem]) => {
-                const resultKey = keyProperty
-                  ? resultItem[keyProperty]
-                  : hashObject(resultItem);
-                const existingChild = existingChildren.find((el) => {
-                  // TODO account for scenario where data matches multiple elements
-                  return (
-                    resultKey ===
-                    getQuarkInternal(el as HTMLElement).getLoopKey()
-                  );
-                });
-                if (!existingChild) {
-                  // if key is not found, create new element
-                  const newChild = setLoopData(
-                    document.importNode(templateHtml, true) as Element,
-                    resultIndex,
-                    resultItem,
-                    // use hash for key if key property is not provided
-                    !keyProperty ? resultKey : hashObject(resultItem),
-                    resultKey
-                  );
-                  changedElements.push(newChild);
-                  return newChild;
-                } else {
-                  const hash = !keyProperty
-                    ? resultKey
-                    : hashObject(resultItem);
-                  const internal = getQuarkInternal(
-                    existingChild as HTMLElement
-                  );
-                  let didChange = false;
-
-                  if (resultIndex !== internal.getLoopIndex()) {
-                    // if data was re-ordered, update index
-                    setLoopData(existingChild, resultIndex);
-                    didChange = true;
-                  }
-                  const existingHash = internal.getLoopHash();
-                  const existingKey = internal.getLoopKey();
-                  if (hash !== existingHash) {
-                    // if data changed, update data and hash. If hash and key were the same, update key with new hash
-                    setLoopData(
-                      existingChild,
-                      undefined,
-                      resultItem,
-                      hash,
-                      existingHash === existingKey ? hash : undefined
-                    );
-                    didChange = true;
-                  }
-                  if (didChange) {
-                    // if nothing changed, do nothing
-                    changedElements.push(existingChild);
-                  }
-                  return existingChild;
-                }
-              }
-            );
+      (result: string): ExpressionResult =>
+        di.apply([elRef], (el) => {
+          if (isPrimitive(typeof result)) {
             return {
-              type: "nodes",
-              value: returnChildren as Node[],
+              type: "html",
+              value: result as string,
               after: () => {
-                if (entriesResult.length === changedElements.length) {
-                  // if all items changed, emit render event on parent
-                  element.dispatchEvent(
+                if (result.length) {
+                  el.dispatchEvent(
                     new CustomEvent("element-rendered-children", {
                       bubbles: true,
                     })
                   );
-                } else {
-                  // else if not all items changed, emit render event on each changed item
-                  changedElements.forEach((el) => {
-                    el.dispatchEvent(
-                      new CustomEvent("element-rendered-self", {
-                        bubbles: true,
-                      })
-                    );
-                  });
                 }
               },
             };
-          } else {
-            // remove all children except template
-            return {
-              type: "nodes",
-              value: [],
-            };
           }
-        }
-      },
+        }),
+    iterate:
+      () =>
+      (
+        result,
+        templateRef,
+        keyProperty
+      ): Promise<ExpressionResult> | undefined =>
+        di.apply([elRef], async (el) => {
+          const templateHtml = await resolveTemplateContent(
+            templateRef || ":scope > template",
+            {
+              scope: el,
+            }
+            // template needs cloning, otherwise it will be removed from the DOM
+          );
+          const isArray = Array.isArray(result);
+          const isObject = !isArray && isPojo(result);
+          if (isArray || isObject) {
+            el.setAttribute("q-loop", "");
+            const existingChildren = getChildren(el).otherChildren;
+            const entriesResult = isArray
+              ? result.map((item, index) => [index, item])
+              : Object.entries(result);
+            if (entriesResult.length) {
+              QuarkLogger.info({
+                method: "iterate",
+                runId: options.runId,
+                result: [[entriesResult]],
+                options,
+              });
+              const changedElements: Node[] = [];
+              const returnChildren = entriesResult.map(
+                ([resultIndex, resultItem]) => {
+                  const resultKey = keyProperty
+                    ? resultItem[keyProperty]
+                    : hashObject(resultItem);
+                  const existingChild = existingChildren.find((c) => {
+                    // TODO account for scenario where data matches multiple elements
+                    return (
+                      resultKey ===
+                      getQuarkInternal(c as HTMLElement).getLoopKey()
+                    );
+                  });
+                  if (!existingChild) {
+                    // if key is not found, create new element
+                    const newChild = setLoopData(
+                      document.importNode(templateHtml, true) as Element,
+                      resultIndex,
+                      resultItem,
+                      // use hash for key if key property is not provided
+                      !keyProperty ? resultKey : hashObject(resultItem),
+                      resultKey
+                    );
+                    changedElements.push(newChild);
+                    return newChild;
+                  } else {
+                    const hash = !keyProperty
+                      ? resultKey
+                      : hashObject(resultItem);
+                    const internal = getQuarkInternal(
+                      existingChild as HTMLElement
+                    );
+                    let didChange = false;
+
+                    if (resultIndex !== internal.getLoopIndex()) {
+                      // if data was re-ordered, update index
+                      setLoopData(existingChild, resultIndex);
+                      didChange = true;
+                    }
+                    const existingHash = internal.getLoopHash();
+                    const existingKey = internal.getLoopKey();
+                    if (hash !== existingHash) {
+                      // if data changed, update data and hash. If hash and key were the same, update key with new hash
+                      setLoopData(
+                        existingChild,
+                        undefined,
+                        resultItem,
+                        hash,
+                        existingHash === existingKey ? hash : undefined
+                      );
+                      didChange = true;
+                    }
+                    if (didChange) {
+                      // if nothing changed, do nothing
+                      changedElements.push(existingChild);
+                    }
+                    return existingChild;
+                  }
+                }
+              );
+              return {
+                type: "nodes" as const,
+                value: returnChildren as Node[],
+                after: di.bind(
+                  [
+                    elRef,
+                    new WeakArray(...changedElements),
+                    new WeakArray(...entriesResult),
+                  ],
+                  (el, changedElements, entriesResult) => {
+                    if (entriesResult.length === changedElements.length) {
+                      // if all items changed, emit render event on parent
+                      el.dispatchEvent(
+                        new CustomEvent("element-rendered-children", {
+                          bubbles: true,
+                        })
+                      );
+                    } else {
+                      // else if not all items changed, emit render event on each changed item
+                      changedElements.forEach((c) => {
+                        c.dispatchEvent(
+                          new CustomEvent("element-rendered-self", {
+                            bubbles: true,
+                          })
+                        );
+                      });
+                    }
+                  }
+                ),
+              };
+            } else {
+              // remove all children except template
+              return {
+                type: "nodes" as const,
+                value: [],
+              };
+            }
+          }
+        }),
   };
   if (typeof variable === "string") {
     if (variable in customVars) {

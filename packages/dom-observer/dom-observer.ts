@@ -62,7 +62,7 @@ export const DomObserver = Nucleus({
       // @ts-ignore TODO defineMethods
       const { targetRef, setTargetElement } = element;
       if (!targetRef) return;
-      const targetElement = selectOne(element.targetRef, {
+      const targetElement = selectOne(targetRef, {
         scope: element,
       });
       if (targetElement) {
@@ -98,8 +98,8 @@ export const DomObserver = Nucleus({
         targetFindingObserver: null,
       };
     },
-    notifyChange: (_, target: HTMLElement, mutations: MutationRecord[]) => ({
-      emit: ["change", { detail: { target, mutations } }],
+    notifyChange: ({ targetElement }, mutations: MutationRecord[] = []) => ({
+      emit: ["change", { detail: { target: targetElement, mutations } }],
     }),
   })
   .onPropChanged(
@@ -115,35 +115,32 @@ export const DomObserver = Nucleus({
       ];
     }
   )
-  .onPropChanged("targetElement", (element, previous) => {
-    const { targetElement, targetChangeObserver } = element;
-    if (previous.targetElement && targetChangeObserver) {
-      targetChangeObserver.disconnect();
-      return { targetChangeObserver: null };
-    }
-    if (targetElement) {
-      const observer = new MutationObserver((mutations) => {
-        element.notifyChange(targetElement, mutations);
-      });
-      const init: MutationObserverInit = {
-        attributes: true,
-        childList: true,
-        characterData: true,
-        subtree: true,
-      };
-      observer.observe(targetElement, init);
-      // A `<template>`'s authored content lives on its `.content`
-      // DocumentFragment, not as DOM descendants — observe both so
-      // mutations to either surface as a single change stream.
-      if (targetElement instanceof HTMLTemplateElement) {
-        observer.observe(targetElement.content, init);
+  .onPropChanged(
+    "targetElement",
+    ({ targetElement, targetChangeObserver, notifyChange }, previous) => {
+      if (previous.targetElement && targetChangeObserver) {
+        targetChangeObserver.disconnect();
+        return { targetChangeObserver: null };
       }
-      return [
-        { targetChangeObserver: observer },
-        { notifyChange: [targetElement, []] },
-      ];
+      if (targetElement) {
+        const observer = new MutationObserver(notifyChange);
+        const init: MutationObserverInit = {
+          attributes: true,
+          childList: true,
+          characterData: true,
+          subtree: true,
+        };
+        observer.observe(targetElement, init);
+        // A `<template>`'s authored content lives on its `.content`
+        // DocumentFragment, not as DOM descendants — observe both so
+        // mutations to either surface as a single change stream.
+        if (targetElement instanceof HTMLTemplateElement) {
+          observer.observe(targetElement.content, init);
+        }
+        return [{ targetChangeObserver: observer }, { notifyChange: [] }];
+      }
     }
-  })
+  )
   .onDisconnected(
     ({ isMoving, targetChangeObserver, targetFindingObserver }) => {
       if (isMoving) return;

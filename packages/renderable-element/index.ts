@@ -88,6 +88,21 @@ const initTemplatePromise = async (
   return templateValue;
 };
 
+export interface PromiseObject {
+  promise: Promise<void>;
+  resolve: (value: void) => void;
+  reject: (reason?: any) => void;
+}
+
+const makePromiseObject = () => {
+  const readyPromiseObject = {} as unknown as PromiseObject;
+  readyPromiseObject.promise = new Promise((resolve, reject) => {
+    readyPromiseObject.resolve = resolve;
+    readyPromiseObject.reject = reject;
+  });
+  return readyPromiseObject;
+};
+
 /**
  * Composition base that resolves a `<template>` reference, fetches its
  * content (eagerly, on idle, lazily, or on demand), and renders / unrenders
@@ -116,12 +131,6 @@ const initTemplatePromise = async (
  * @fires {tag}-did-unrender - Dispatched after rendered children have been removed from the host.
  * @fires {tag}-error - Dispatched when the template promise rejects with anything other than an `AbortError`.
  */
-
-export interface ReadyPromiseObject {
-  promise: Promise<void>;
-  resolve: (value: void) => void;
-  reject: (reason?: any) => void;
-}
 
 export const RenderableElement = Nucleus.compose([
   AbortableElement,
@@ -260,8 +269,7 @@ export const RenderableElement = Nucleus.compose([
       renderHost: Object as unknown as ConstructorType<
         Element | ShadowRoot | null
       >,
-      readyPromiseObject:
-        Object as unknown as ConstructorType<ReadyPromiseObject>,
+      readyPromiseObject: Object as unknown as ConstructorType<PromiseObject>,
     },
   }),
 ])
@@ -273,6 +281,7 @@ export const RenderableElement = Nucleus.compose([
         isLoading: false,
         didLoad: false,
         isError: false,
+        delayingReady: false,
       },
     ],
     renderChildren: (element) => {
@@ -288,7 +297,7 @@ export const RenderableElement = Nucleus.compose([
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
-          !element.readyOn && { resolveReadyPromise: [] },
+          !element.readyOn && { completeReadyPromise: [] },
           {
             emits: [["element-rendered-children"], ["did-render"]],
           },
@@ -360,7 +369,7 @@ export const RenderableElement = Nucleus.compose([
         requestIdleCb(cb, 17);
       }
     },
-    templateChanged: (
+    changeTemplate: (
       { templatePromise, isActive },
       opts: { forceBypassCache?: boolean } = {}
     ) => [
@@ -375,20 +384,36 @@ export const RenderableElement = Nucleus.compose([
       // latest source content (relevant when the templateRef is a URL).
       isActive ? { attemptLoad: [opts] } : { attemptPreFetch: [opts] },
     ],
-    resolveReadyPromise: ({ readyPromiseObject }) => {
+    completeReadyPromise: (
+      { readyPromiseObject },
+      action: "resolve" | "reject" = "resolve"
+    ) => {
       // this method may be called multiple times, since readyOn event may be emitted multiple times
-      readyPromiseObject?.resolve();
+      readyPromiseObject?.[action]();
       return {
         readyPromiseObject: null,
       };
     },
+    readyContent: () => ({
+      delayingReady: false,
+    }),
+    renderCallback: ({ isActive, didLoad, readyPromiseObject }) =>
+      // need to check `isActive` again because
+      // 1. we don't know if/when the consumer will call this
+      // 2. if the load was cancelled (`isActive`: false) in the interim
+      isActive
+        ? [
+            !didLoad ? { attemptLoad: [] } : { renderChildren: [] },
+            { returns: readyPromiseObject?.promise },
+          ]
+        : { readyPromiseObject: null },
   })
-  .onPropChanged("readyOn", ({ readyOn, resolveReadyPromise }, previous) => [
+  .onPropChanged("readyOn", ({ readyOn, completeReadyPromise }, previous) => [
     previous.readyOn && {
-      removeListener: [previous.readyOn, resolveReadyPromise],
+      removeListener: [previous.readyOn, completeReadyPromise],
     },
     readyOn && {
-      addListener: [readyOn, resolveReadyPromise],
+      addListener: [readyOn, completeReadyPromise],
     },
   ])
   .onPropSet("preFetch", () => ({
@@ -396,10 +421,10 @@ export const RenderableElement = Nucleus.compose([
   }))
   // if templateRef is removed or changed to a different truthy value, reset state
   .onPropChanged("templateRef", () => ({
-    templateChanged: [],
+    changeTemplate: [],
   }))
   .onEventDefault("reload", () => ({
-    templateChanged: [{ forceBypassCache: true }],
+    changeTemplate: [{ forceBypassCache: true }],
   }))
   // Re-target rendering when `hostRef` is set, changed, or unset. Items
   // are applied in order: clear the old host's children (so a kept host
@@ -447,48 +472,37 @@ export const RenderableElement = Nucleus.compose([
       UIKitLogger.debug("templatePromise was aborted");
     }
   })
-  .onPropUnset("isActive", ({ unrenderChildren }) => ({
-    emit: [
-      // even though these events are emitted synchronously, it's still
-      // necessary to emit them in order, for listening parents to behave
-      // correctly.
-      "unrender",
-      {
-        // do not return promise, as this operation is sync
-        detail: unrenderChildren,
-      },
-    ],
-  }))
-  .onPropSet("isActive", (element) => {
-    const { didLoad, attemptLoad, renderChildren, readyOn } = element;
-    const readyPromiseObject = {} as unknown as ReadyPromiseObject;
-    readyPromiseObject.promise = new Promise((resolve, reject) => {
-      readyPromiseObject.resolve = resolve;
-      readyPromiseObject.reject = reject;
-    });
+  .onPropUnset("isActive", ({ unrenderChildren, isLoading, delayingReady }) => {
+    return isLoading || delayingReady
+      ? [
+          {
+            setCancelledState: [],
+          },
+          { emit: ["aborted"] },
+          { completeReadyPromise: ["resolve"] },
+        ]
+      : {
+          emit: [
+            // even though these events are emitted synchronously, it's still
+            // necessary to emit them in order, for listening parents to behave
+            // correctly.
+            "unrender",
+            {
+              // do not return promise, as this operation is sync
+              detail: unrenderChildren,
+            },
+          ],
+        };
+  })
+  .onPropSet("isActive", ({ readyOn, renderCallback, readyContent }) => {
+    const readyPromiseObject = makePromiseObject();
     if (readyOn) {
-      readyPromiseObject!.promise.then(() => {
-        element.delayingReady = false;
-      });
+      readyPromiseObject!.promise.then(readyContent);
     }
     return [
       readyOn && { delayingReady: true },
       { readyPromiseObject },
-      {
-        emit: [
-          "render",
-          {
-            detail: () => {
-              if (!didLoad) {
-                attemptLoad();
-              } else {
-                renderChildren();
-              }
-              return readyPromiseObject.promise;
-            },
-          },
-        ],
-      },
+      { emit: ["render", { detail: renderCallback }] },
     ];
   })
   .onEventDefault("render", (_, { detail }) => {

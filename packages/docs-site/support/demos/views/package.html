@@ -1,14 +1,15 @@
 <quark-sheet default-module="/import-files">
+    $packageName: getPackageFromUrl();
+    $packageMeta: getPackageMeta($packageName);
     .doc-page {
-      $installData: getInstallation(getPackageFromUrl());
-      $apiData: convertJsonMdToHtml(getElementApis(getPackageFromUrl()));
+      $installData: getInstallation($packageName);
+      $apiData: convertJsonMdToHtml(getElementApis($packageName));
+      data-package-type: $packageMeta?.package?.excom?.packageType;
+      &[data-package-type="nucleus-element"] h1 {
+        class: "html-tag";
+      }
       #install-section {
-        [bind-pkg-name] { content: $installData?.name; }
-        [bind-pkg-version] { content: $installData?.version; }
-        [bind-pkg-description] { content: $installData?.description; }
-        [bind-install-pnpm] { content: $installData?.install.pnpm; }
         [bind-install-npm] { content: $installData?.install.npm; }
-        [bind-install-yarn] { content: $installData?.install.yarn; }
         [bind-import-js] { content: $installData?.imports.js; }
         [bind-import-css] { content: $installData?.imports.css; }
         [bind-import-css-block] {
@@ -133,7 +134,7 @@
       }
     }
     .md-content {
-      $mdData: renderMarkdown(getMarkdown(getPackageFromUrl()));
+      $mdData: renderMarkdown($packageMeta?.readme);
       content: dangerousHtml($mdData);
     }
 </quark-sheet>
@@ -154,48 +155,7 @@
             <content-tabs-header>Code</content-tabs-header>
 
             <content-tabs-body>
-                <article id="install-section">
-                    <header>
-                        <hgroup>
-                            <h2><code bind-pkg-name></code> <small>v<span bind-pkg-version></span></small></h2>
-                            <p bind-pkg-description></p>
-                        </hgroup>
-                    </header>
-
-                    <section>
-                        <h3>Add to your project</h3>
-                        <pre data-language="bash"><code bind-install-pnpm></code></pre>
-                        <pre data-language="bash"><code bind-install-npm></code></pre>
-                        <pre data-language="bash"><code bind-install-yarn></code></pre>
-                    </section>
-
-                    <section>
-                        <h3>Import</h3>
-                        <pre data-language="ts"><code bind-import-js></code></pre>
-                        <pre bind-import-css-block data-language="css"><code bind-import-css></code></pre>
-                    </section>
-
-                    <details bind-peers>
-                        <summary>Peer dependencies <span bind-peers-length></span></summary>
-                        <p>Packages a consumer must install alongside this one. Workspace deps are bundled.</p>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Package</th>
-                                    <th>Version</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <template>
-                                    <tr>
-                                        <td><code bind-name></code></td>
-                                        <td><span bind-version></span></td>
-                                    </tr>
-                                </template>
-                            </tbody>
-                        </table>
-                    </details>
-                </article>
+                
             </content-tabs-body>
 
             <content-tabs-body id="elements-apis">

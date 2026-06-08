@@ -1,0 +1,41 @@
+<section id="install-section">
+    <p>This package is available in the <spa-a role="link" route-href="/packages/nucleus-uikit">UIKit</spa-a>. Or it can be used by
+        itself:</p>
+    <content-tabs class="underline">
+        <content-tabs-header is-open>
+            Package Manager
+        </content-tabs-header>
+        <content-tabs-header>
+            CDN
+        </content-tabs-header>
+        <content-tabs-body>
+            <pre data-language="bash"><code bind-install-npm></code></pre>
+            Usage:
+            <pre data-language="ts"><code bind-import-js></code></pre>
+            <pre bind-import-css-block data-language="css"><code bind-import-css></code></pre>
+        </content-tabs-body>
+        <content-tabs-body>
+
+        </content-tabs-body>
+    </content-tabs>
+    <details bind-peers>
+        <summary>Peer dependencies <span bind-peers-length></span></summary>
+        <p>Packages a consumer must install alongside this one. Workspace deps are bundled.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Package</th>
+                    <th>Version</th>
+                </tr>
+            </thead>
+            <tbody>
+                <template>
+                    <tr>
+                        <td><code bind-name></code></td>
+                        <td><span bind-version></span></td>
+                    </tr>
+                </template>
+            </tbody>
+        </table>
+    </details>
+</section>

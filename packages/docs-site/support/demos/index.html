@@ -9,12 +9,6 @@
   <script type="module">
     import "@excom-dev/nucleus-uikit/index";
     import "@excom-dev/dom-observer/index";
-    import "./live-demo";
-
-    // Build the package index and a spa-route per package. Pages are composed
-    // of small custom elements (<live-demo>) that each self-render from the
-    // package name — so authoring a new package's docs only means writing its
-    // README.md + demo .html snippets.
   </script>
   <link rel="stylesheet" href="./index.css">
   <style>
@@ -108,7 +102,7 @@
         content: item;
       }
     }
-    spa-manager {
+    #spa-manager {
       content: iterate(getAllRoutes());
       spa-route {
         route-href: "/packages/" + item;
@@ -214,13 +208,11 @@
       </nav>
     </aside>
 
-    <section>
-      <spa-manager>
-        <template>
-          <spa-route template-ref="/views/package.html"></spa-route>
-        </template>
-      </spa-manager>
-    </section>
+    <div id="spa-manager">
+      <template>
+        <spa-route template-ref="/views/package.html"></spa-route>
+      </template>
+    </div>
   </main>
 
   <footer>

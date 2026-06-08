@@ -25,7 +25,6 @@ describe("queue-manager", () => {
     expect(queue.state.value).toBe("initial");
     expect(queue.config.name).toBe("testQueue2");
     expect(queue.config.initialValue).toBe("initial");
-    expect(queue.config.forgetOldValue).toBe(false);
 
     // getQueue (new queue)
     expect(queueManager.getQueue("testQueue")).toBeDefined();
@@ -35,9 +34,6 @@ describe("queue-manager", () => {
     expect(
       queueManager.getQueue("testQueue").config.initialValue
     ).toBeUndefined();
-    expect(queueManager.getQueue("testQueue").config.forgetOldValue).toBe(
-      false
-    );
 
     // getQueue (existing queue)
     const existingQueue = queueManager.getQueue("testQueue2");
@@ -46,7 +42,6 @@ describe("queue-manager", () => {
     expect(existingQueue.state.value).toBe("initial");
     expect(existingQueue.config.name).toBe("testQueue2");
     expect(existingQueue.config.initialValue).toBe("initial");
-    expect(existingQueue.config.forgetOldValue).toBe(false);
 
     // deleteQueue
     expect(queueManager.deleteQueue("testQueue2")).toBe(true);
@@ -61,7 +56,6 @@ describe("queue-manager", () => {
     expect(queue.state.value).toBe("foo");
     expect(queue.config.name).toBe("testQueue");
     expect(queue.config.initialValue).toBe("foo");
-    expect(queue.config.forgetOldValue).toBe(false);
 
     const resolveCb = vi.fn(() => {});
 
@@ -76,7 +70,6 @@ describe("queue-manager", () => {
         status: "resolved",
         value: "success",
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
@@ -96,13 +89,8 @@ describe("queue-manager", () => {
         value: "success",
       },
       {
-        status: "pending",
-        value: "foo",
-      },
-      {
         name: "testQueue",
         initialValue: "foo",
-        forgetOldValue: false,
       }
     );
     queue.offResolved(newResolvedCallback);
@@ -113,8 +101,6 @@ describe("queue-manager", () => {
     queue.offRejected(doNotCall);
     queue.offCancelled(doNotCall);
     expect(queue.state.status).toBe("pending");
-    expect(queue.previousState?.status).toBe(undefined);
-    expect(queue.previousState?.value).toBe(undefined);
 
     // should reject
     const rejectCb = vi.fn(() => {});
@@ -129,7 +115,6 @@ describe("queue-manager", () => {
         status: "rejected",
         value: new Error("fail"),
       },
-      expect.objectContaining({ value: "foo" }),
       expect.anything()
     );
     expect(queue.state.status).toBe("rejected");
@@ -158,7 +143,6 @@ describe("queue-manager", () => {
         status: "resolved",
         value: "final success",
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
@@ -187,7 +171,6 @@ describe("queue-manager", () => {
         status: "rejected",
         value: new Error("final fail"),
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("rejected");
@@ -218,7 +201,6 @@ describe("queue-manager", () => {
         status: "cancelled",
         value: new Error("cancelled"),
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("cancelled");
@@ -238,7 +220,6 @@ describe("queue-manager", () => {
         status: "resolved",
         value: "once success",
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("resolved");
@@ -261,7 +242,6 @@ describe("queue-manager", () => {
         status: "cancelled",
         value: new Error("cancelled"),
       },
-      expect.anything(),
       expect.anything()
     );
     expect(queue.state.status).toBe("cancelled");
@@ -269,27 +249,5 @@ describe("queue-manager", () => {
     queue.offCancelled(cancelCb);
     queue.offResolved(doNotCall);
     queue.offRejected(doNotCall);
-  });
-
-  // should not track previous state if forgetOldValue is true
-  it("Queue forgetOldValue", () => {
-    const queueManager = new QueueManager();
-    const queue = queueManager.getQueue("testQueueForget", {
-      initialValue: "foo",
-      forgetOldValue: true,
-    });
-    expect(queue.state.status).toBe("pending");
-    expect(queue.state.value).toBe("foo");
-    queue.resolve("success");
-    expect(queue.state.status).toBe("resolved");
-    expect(queue.state.value).toBe("success");
-    expect(queue.previousState).toBeUndefined();
-    queue.reset();
-    expect(queue.state.status).toBe("pending");
-    expect(queue.previousState).toBeUndefined();
-    queue.reject("new error");
-    expect(queue.state.status).toBe("rejected");
-    expect(queue.state.value).toBe("new error");
-    expect(queue.previousState).toBeUndefined();
   });
 });

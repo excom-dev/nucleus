@@ -5,5 +5,6 @@ export const ContentTabsBody = Nucleus({
   props: {
     // hybrid
     isOpen: Boolean,
+    tabName: String,
   },
 });

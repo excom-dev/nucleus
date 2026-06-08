@@ -44,7 +44,7 @@ export function effector<
   const wrapper = function (
     ..._args: Parameters<T>
   ): typeof delayNextTask extends true ? Promise<unknown> : unknown {
-    const el: El = this;
+    const el: El = this instanceof WeakRef ? this.deref() : this;
 
     return execWhenReady(delayNextTask ? wait(0) : undefined, () => {
       let r;
@@ -200,8 +200,11 @@ export const processEffectorResult = (
               prop: key,
             })?.type
         );
+
+        // this is stored in variable because it will likely call a getter
+        const elementProp = element[key];
         if (
-          typeof element[key] === "function" &&
+          typeof elementProp === "function" &&
           (!propType || propType === Function)
         ) {
           // This propType check is necessary. In the future, additions to the native element APIs may cause
@@ -213,11 +216,11 @@ export const processEffectorResult = (
             if (!isArray) {
               throwCallError(element, key, value);
             }
-            tasks.functions.push(() => element[key](...value));
+            tasks.functions.push(() => elementProp.call(element, ...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            tasks.props.other.push(() => Object.assign(element[key], value));
+            tasks.props.other.push(() => Object.assign(elementProp, value));
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -240,13 +243,13 @@ export const processEffectorResult = (
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             tasks.childEffects.push(() => {
-              if (!(element[key] instanceof Element)) {
+              if (!(elementProp instanceof Element)) {
                 throw new NucleusError(
                   `Cannot set properties of \`${key}\` on element. Element must be set as a property first.`
                 );
               }
               processEffectorResult(
-                element[key] as TNucleusElement,
+                elementProp as TNucleusElement,
                 value,
                 element,
                 opts

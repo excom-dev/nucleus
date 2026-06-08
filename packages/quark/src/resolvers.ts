@@ -67,11 +67,9 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
   // DONT JUDGE MEEEEEEE
   const scopedEval = (scope: Record<string, any>, script: string) => {
     try {
-      return Function(
-        `"use strict"; const {${Object.keys(scope).join(
-          ","
-        )}} = this; return(${script})`
-      ).bind(scope)();
+      return new Function("scope", `with(scope) { return (${script}); }`)(
+        scope
+      );
     } catch (error) {
       QuarkLogger.error({
         method: "resolveExpression",

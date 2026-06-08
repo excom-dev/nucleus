@@ -9,8 +9,8 @@
 @define-mixin module-content-tabs {
   :root {
     --content-tabs-border-color: var(--v-muted-border-color, currentColor);
-    --content-tabs-border-width: var(--v-border-width, 1px);
-    --content-tabs-color-active: var(--v-color, inherit);
+    --content-tabs-border-width: var(--v-border-width, 2px);
+    --content-tabs-color-active: var(--v-color-primary, inherit);
     --content-tabs-header-padding: 10px 15px;
     --content-tabs-body-padding: var(--v-spacing, 15px);
     --content-tabs-active-indicator-height: 2px;
@@ -48,7 +48,7 @@
         :--content-tabs-header:first-of-type,
       :--content-tabs-header:--content-tab--is-open {
         @mixin util-nested-card;
-        color: var(--content-tabs-color-active);
+        color: var(--v-primary);
 
         &::after {
           content: "";
@@ -67,6 +67,20 @@
           var(--content-tabs-border-color);
         padding: var(--content-tabs-body-padding);
         @mixin util-nested-card;
+      }
+    }
+    &.underline {
+      /* paper style tabs */
+      :--content-tabs-header {
+        border-bottom: 2px solid transparent;
+        padding: var(--content-tabs-header-padding);
+        &:--content-tab--is-open {
+          color: var(--v-primary);
+          border-color: var(--v-primary-border);
+        }
+      }
+      :--content-tabs-body:--content-tab--is-open {
+        margin-top: 8px;
       }
     }
   }

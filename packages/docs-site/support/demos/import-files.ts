@@ -1,6 +1,6 @@
 import { marked } from "marked";
 import { createHighlighter } from "shiki";
-import { prettify } from "htmlfy";
+import { html } from "js-beautify";
 import { flattenCem, type Cem, type ElementApi } from "./cem";
 
 export type { ElementApi } from "./cem";
@@ -158,7 +158,7 @@ const cemForMixinRef = (ref: string): Cem | undefined => {
 export const getPackagesByType = (type: string) =>
   Object.keys(PACKAGE_METAS).filter(
     (pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type,
-  );
+  ).sort();
 
 export const getAllRoutes = (): string[] => Object.keys(PACKAGE_METAS).sort();
 
@@ -170,8 +170,8 @@ export const getPackageFromUrl = () => {
 export const getElementApis = (pkg: string): ElementApi[] =>
   flattenCem(PACKAGE_METAS[pkg]?.cem, cemForMixinRef);
 
-export const getMarkdown = (pkg: string): string | undefined =>
-  PACKAGE_METAS[pkg]?.readme;
+export const getPackageMeta = (pkg: string): PackageMeta | undefined =>
+  PACKAGE_METAS[pkg];
 
 export const getDemoSource = (path: string): string | undefined => {
   // path is like "@excom-dev/super-input/support/demos/basic.html"
@@ -291,11 +291,12 @@ const HIGHLIGHTERS = {
   }),
 };
 
-export const renderLang = (val: string, lang: string) =>
-  HIGHLIGHTERS[lang].codeToHtml(val, {
+export const renderLang = (val: string, lang: string) => {
+  return HIGHLIGHTERS[lang].codeToHtml(val, {
     lang,
     theme: "github-dark",
   });
+};
 
 export function renderPre(e) {
   const target = e.detail?.target || e.target;
@@ -310,10 +311,8 @@ export function updateTemplate(e) {
 }
 
 export function formatCode(s: string): string {
-  return prettify(s.replace(/\n+$/, ""), {
-    tag_wrap: 80,
-    content_wrap: 100,
-    ignore: ["style", "script", `quark-sheet`],
+  return html(s.replace(/\n+$/, ""), {
+    "wrap_line_length": 80,
   });
 }
 

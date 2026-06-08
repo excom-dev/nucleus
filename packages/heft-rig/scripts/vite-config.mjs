@@ -192,6 +192,29 @@ async function getConfig(
           },
         });
       }
+      // Strip Vite's auto-injected `<script type="module" src="/@vite/client">`
+      // from every HTML response that ISN'T the page entry. Vite's built-in
+      // dev hook injects the client script into ANY HTML it serves so that
+      // the file picks up HMR when navigated to directly — but our docs site
+      // fetches sub-templates (e.g. `/views/package.html`) via
+      // `<include-content>` and grafts them into a document that already
+      // loaded the client. The duplicate tag opens a redundant HMR
+      // WebSocket every time a template lands in the DOM. The entry HTML
+      // still gets the client; sub-templates inherit HMR from the host.
+      plugins.push({
+        name: "strip-vite-client-from-subtemplates",
+        transformIndexHtml: {
+          order: "post",
+          handler(html, ctx) {
+            const path = ctx.path?.split("?")[0];
+            if (!entryUrl || path === entryUrl) return html;
+            return html.replace(
+              /<script\b[^>]*\/@vite\/client[^>]*><\/script>\s*/g,
+              "",
+            );
+          },
+        },
+      });
       // Serves files at `/packages/<pkg>/<...rest>` from the rush root.
       // This lets the dev-server's demos site reference per-package
       // assets (e.g. `<include-content template-ref="/packages/super-input/support/demos/basic.html">`)
