@@ -6,7 +6,7 @@ ContentTabs.define();
 ContentTabsBody.define();
 ContentTabsHeader.define();
 
-export { ContentTabs,ContentTabsBody, ContentTabsHeader };
+export { ContentTabs, ContentTabsBody, ContentTabsHeader };
 
 type T_HTMLContentTabsElement = typeof ContentTabs.CustomElement;
 type T_HTMLContentTabsBodyElement = typeof ContentTabsBody.CustomElement;
