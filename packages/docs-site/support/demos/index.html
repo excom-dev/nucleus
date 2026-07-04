@@ -102,7 +102,7 @@
         content: item;
       }
     }
-    #spa-manager {
+    spa-manager {
       content: iterate(getAllRoutes());
       spa-route {
         route-href: "/packages/" + item;
@@ -208,11 +208,11 @@
       </nav>
     </aside>
 
-    <div id="spa-manager">
+    <spa-manager>
       <template>
         <spa-route template-ref="/views/package.html"></spa-route>
       </template>
-    </div>
+    </spa-manager>
   </main>
 
   <footer>

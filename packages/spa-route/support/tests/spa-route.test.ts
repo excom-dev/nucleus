@@ -232,6 +232,109 @@ describe("spa-route / spa-a", () => {
   });
 });
 
+describe("spa-manager rapid navigation", () => {
+  afterEach(() => {
+    window.location.href = "/";
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("drains route callbacks queued while a view transition is in flight", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/a"><template>A</template></spa-route>
+        <spa-route route-href="/b"><template>B</template></spa-route>
+        <spa-route route-href="/c"><template>C</template></spa-route>
+      </spa-manager>
+      <spa-a route-href="/a"></spa-a>
+      <spa-a route-href="/b"></spa-a>
+      <spa-a route-href="/c"></spa-a>
+    `;
+    const spaManager = document.querySelector(
+      "spa-manager",
+    ) as HTMLSpaManagerElement;
+    const routes = Array.from(
+      document.querySelectorAll("spa-route"),
+    ) as HTMLSpaRouteElement[];
+    const [spaRouteA, spaRouteB, spaRouteC] = routes;
+    const links = Array.from(
+      document.querySelectorAll("spa-a"),
+    ) as HTMLSpaAElement[];
+    const [spaAA, spaAB, spaAC] = links;
+
+    // Cold first nav: no transition (hasRendered is still false), so the
+    // route renders synchronously and we land on /a cleanly.
+    await waitForEvent(spaRouteA, "element-rendered-children", () => {
+      spaAA.dispatchEvent(new Event("click"));
+    });
+    expect(spaRouteA.isActive).toBe(true);
+    expect(spaManager.hasRendered).toBe(true);
+
+    // Controllable transition shim: capture each in-flight transition so we
+    // can resolve its `finished` promise on our own schedule.
+    const inFlight: Array<{ complete: () => void }> = [];
+    vi.spyOn(document, "startViewTransition").mockImplementation(
+      // @ts-ignore happy-dom test shim signature
+      ({ update }: { update: () => Promise<unknown> }) => {
+        update();
+        let complete!: () => void;
+        const finished = new Promise<void>((resolve) => {
+          complete = resolve;
+        });
+        inFlight.push({ complete });
+        return {
+          ready: Promise.resolve(),
+          finished,
+          cancel: () => {},
+        } as unknown as ViewTransition;
+      },
+    );
+
+    // Click B. Transition 1 starts (update runs synchronously inside the
+    // shim, swapping the DOM), but `finished` is held open.
+    spaAB.dispatchEvent(new Event("click"));
+    await wait(0);
+    expect(inFlight.length).toBe(1);
+    expect(spaRouteA.isActive).toBe(false);
+    expect(spaRouteB.isActive).toBe(true);
+    expect(spaManager.isTransitioning).toBe(true);
+
+    // Click C while transition 1 is still in flight. The route props flip,
+    // and the new render/unrender callbacks must be queued for the next
+    // transition — not lost when transition 1 cleans up.
+    spaAC.dispatchEvent(new Event("click"));
+    await wait(0);
+    expect(spaRouteB.isActive).toBe(false);
+    expect(spaRouteC.isActive).toBe(true);
+    expect(spaManager.routeCallbacks!.length).toBeGreaterThan(0);
+    // Still only one transition started — the queued callbacks are waiting.
+    expect(inFlight.length).toBe(1);
+
+    // Resolve transition 1. `doCleanup` should see pending callbacks and
+    // kick off a second transition automatically.
+    const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
+    inFlight[0].complete();
+    await wait(0);
+    expect(inFlight.length).toBe(2);
+
+    // Resolve transition 2. Now we drain to empty and emit `rendered`.
+    inFlight[1].complete();
+    await renderedPromise;
+
+    expect(spaManager.isTransitioning).toBe(false);
+    expect(spaManager.routeCallbacks).toEqual([]);
+    // Final DOM: only C is rendered.
+    expect(spaRouteA.querySelector("template")).not.toBeNull();
+    expect(
+      Array.from(spaRouteA.children).some((c) => c.tagName !== "TEMPLATE"),
+    ).toBe(false);
+    expect(
+      Array.from(spaRouteB.children).some((c) => c.tagName !== "TEMPLATE"),
+    ).toBe(false);
+    expect(spaRouteC.textContent).toContain("C");
+  });
+});
+
 describe("spa-route host targeting (host-ref)", () => {
   afterEach(() => {
     window.location.href = "/";

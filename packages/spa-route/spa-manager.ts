@@ -156,28 +156,37 @@ export const SpaManager = Nucleus.compose([
         e.preventDefault();
         return [
           { routeCallbacks },
-          // if no existing callbacks, this is the first cb. fire event
-          !element.routeCallbacks?.length && {
-            emit: ["spa-manager-will-transition"],
-          },
+          // Only kick off a new transition when nothing is in flight
+          !element.isTransitioning &&
+            !element.routeCallbacks?.length && {
+              emit: ["spa-manager-will-transition"],
+            },
         ];
       } else {
         return { hasRendered: true };
       }
     },
-    doCleanup: () => [
-      {
-        executingTransition: false,
-      },
-      {
-        emit: ["spa-manager-rendered"],
-      },
-    ],
+    doCleanup: ({ routeCallbacks }) => {
+      // If new callbacks arrived while transitioning, do another transition
+      return routeCallbacks?.length
+        ? { updateRoutes: [true] }
+        : [
+            {
+              executingTransition: false,
+            },
+            {
+              emit: ["spa-manager-rendered"],
+            },
+          ];
+    },
     updateRoutes: (element, doTransition: boolean) => {
       // @ts-ignore TODO defineMethods
-      const { routeCallbacks, doCleanup, data } = element;
+      const { doCleanup, data } = element;
+      // Any callbacks that arrived while transitioning will be picked up by `doCleanup`
+      const callbacks = element.routeCallbacks || [];
+      element.routeCallbacks = [];
       const runUpdate = () => {
-        const promises = routeCallbacks!
+        const promises = callbacks
           .map((cb) => cb())
           .filter((p: any) => p instanceof Promise);
         return new Promise((resolve) => {
