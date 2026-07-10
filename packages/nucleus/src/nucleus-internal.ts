@@ -1,5 +1,6 @@
 import { CommonElement } from "./common-element";
 import { PROTECTED_PROP_NAMES } from "./constants";
+import { injectRendererIfNeeded, publicize } from "./devtools-hook";
 import {
   LifecycleConfigs,
   registerLifecycle,
@@ -75,6 +76,9 @@ export class NucleusInternal {
       this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
       customElements.define(tag, this.CustomElement, options);
+      // First define() after a hook is installed registers the renderer.
+      // Late-attaching consumers should call `attachDevtools()` instead.
+      injectRendererIfNeeded();
     } else {
       UIKitLogger.warn(
         `Attempted to define Nucleus element "${tag}", but it's already defined.`
@@ -258,6 +262,10 @@ export class NucleusInternal {
         this.element.isMounted || this.element.wasMounted ? {} : notifs,
     });
     this.batchManager.notify("message:constructed", null);
+    publicize(["nucleus", "constructed"], {
+      weakElement: this.elementRef,
+      tag: this.ctr.builtConfig.tag,
+    });
     /* 
       There are two Scenarios of construction/connection:
        1. Element is constructed and connected in the same tick (via HTML parser or .innerHTML=)
@@ -277,6 +285,7 @@ export class NucleusInternal {
   connectedCallback() {
     // If reconnecting
     const execConnect = () => {
+      const isFirstMount = !this.element.wasMounted;
       if (this.element.wasMounted) {
         this.reconnectListeners();
       } else {
@@ -289,6 +298,12 @@ export class NucleusInternal {
         if (!this.element.wasMounted) {
           this.batchManager.notify("message:first-mount", null);
         }
+      });
+      publicize(["nucleus", "connected"], {
+        weakElement: this.elementRef,
+        tag: this.ctr.builtConfig.tag,
+        isMoving: this.element.isMoving,
+        isFirstMount,
       });
     };
     if (!this.execDisconnect) {
@@ -320,6 +335,11 @@ export class NucleusInternal {
         this.element.isMounted = false;
       });
       this.disconnectListeners();
+      publicize(["nucleus", "disconnected"], {
+        weakElement: this.elementRef,
+        tag: this.ctr.builtConfig.tag,
+        isMoving: this.element.isMoving,
+      });
     };
     this.execDisconnect = () => {
       _execDisconnect();
@@ -503,7 +523,18 @@ export class NucleusInternal {
       if (doLock) this.batchManager.lock();
       fn();
     } finally {
-      if (doLock) this.batchManager.unlock();
+      if (doLock) {
+        // Capture before unlock — flushHandlers clears notifs via clearNotifs.
+        const changedProps = Object.keys(this.batchManager.notifs);
+        this.batchManager.unlock();
+        if (changedProps.length) {
+          publicize(["nucleus", "commit"], {
+            weakElement: this.elementRef,
+            tag: this.ctr.builtConfig.tag,
+            changedProps,
+          });
+        }
+      }
     }
   }
 }

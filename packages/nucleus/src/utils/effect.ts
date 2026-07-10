@@ -1,6 +1,7 @@
 import { CommonElement } from "../common-element";
 import type { IgnoredEffectorResult } from "../constants";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
+import { publicize } from "../devtools-hook";
 import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
@@ -93,6 +94,15 @@ export function effector<
           exec();
         }
       } catch (error) {
+        if (el) {
+          const err = error as { message?: string; name?: string } | null;
+          publicize(["nucleus", "error"], {
+            weakElement: new WeakRef(el as unknown as Element),
+            tag: (el as unknown as Element).localName,
+            errorMessage: err?.message ? String(err.message) : String(error),
+            errorName: err?.name ? String(err.name) : undefined,
+          });
+        }
         // if error lifecycle handler, notify, else throw
         if (
           // @ts-ignore
