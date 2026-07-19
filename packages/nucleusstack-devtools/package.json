@@ -1,0 +1,41 @@
+{
+  "name": "@excom-dev/nucleusstack-devtools",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Chrome DevTools extension — Elements Lifecycle sidebar for Nucleusstack lifecycles",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "wxt build",
+    "build:watch": "wxt",
+    "format": "node -e \"console.log('nucleusstack-devtools: format via prettier locally if needed')\"",
+    "test": "node -e \"console.log('nucleusstack-devtools: no unit tests yet')\"",
+    "coverage": "node -e \"console.log('nucleusstack-devtools: no coverage yet')\"",
+    "dev": "wxt",
+    "zip": "wxt zip",
+    "compile": "tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {},
+  "peerDependencies": {},
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:^",
+    "typescript": "^5.9.2",
+    "wxt": "^0.20.5"
+  },
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "nucleusstack-devtools",
+    "nucleusstack",
+    "devtools",
+    "chrome-extension",
+    "wxt"
+  ],
+  "excom": {
+    "documented": false,
+    "packageType": "other"
+  }
+}

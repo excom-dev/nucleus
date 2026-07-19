@@ -64,7 +64,6 @@ export type DevtoolsHook = {
 export type NucleusDevtoolsHook = DevtoolsHook;
 
 declare global {
-   
   var __NUCLEUSSTACK_DEVTOOLS_HOOK__: DevtoolsHook | undefined;
 }
 
@@ -87,31 +86,52 @@ export const pathMatches = (
   pattern.length <= path.length &&
   pattern.every((token, i) => token === "*" || token === path[i]);
 
-const snapshotValue = (value: unknown): unknown => {
-  if (value == null) return value;
-  const t = typeof value;
-  if (t === "string" || t === "number" || t === "boolean") return value;
-  if (t === "function") return "[Function]";
-  if (t === "symbol") return String(value);
-  if (value instanceof WeakRef) {
-    const deref = value.deref();
-    return deref === undefined ? null : snapshotValue(deref);
+/**
+ * Deep JSON-safe clone for DevTools payloads. Uses JSON.stringify so only
+ * plain data crosses into the extension (avoids cross-realm Object pitfalls).
+ * Non-POJOs (Promise, Map, …) become `{ $constructor: "Promise" }`.
+ */
+export const toJsonSafe = (value: unknown): unknown => {
+  const seen = new WeakSet<object>();
+  try {
+    return JSON.parse(
+      JSON.stringify(value, (_key, v) => {
+        if (typeof v === "function") {
+          return { $constructor: "Function" };
+        }
+        if (typeof v === "bigint") return String(v);
+        if (typeof v === "symbol") return String(v);
+        if (v instanceof WeakRef) {
+          const deref = v.deref();
+          return deref === undefined ? null : deref;
+        }
+        if (v instanceof Node) {
+          return {
+            $node: (v as Element).localName ?? v.nodeName,
+            id: (v as Element).id || null,
+          };
+        }
+        if (v && typeof v === "object") {
+          if (seen.has(v as object)) return { $constructor: "Circular" };
+          if (!Array.isArray(v)) {
+            const proto = Object.getPrototypeOf(v);
+            const isPojo = proto === Object.prototype || proto === null;
+            if (!isPojo) {
+              return {
+                $constructor:
+                  (v as object).constructor?.name ||
+                  Object.prototype.toString.call(v),
+              };
+            }
+          }
+          seen.add(v as object);
+        }
+        return v;
+      })
+    );
+  } catch {
+    return { $unserializable: true };
   }
-  if (value instanceof Node) {
-    return {
-      $node: (value as Element).localName ?? value.nodeName,
-      id: (value as Element).id || null,
-    };
-  }
-  if (Array.isArray(value)) {
-    return value.map(snapshotValue);
-  }
-  if (t === "object") {
-    return {
-      $object: (value as object).constructor?.name || "Object",
-    };
-  }
-  return String(value);
 };
 
 const renderer: NucleusRenderer = {
@@ -125,7 +145,7 @@ const renderer: NucleusRenderer = {
     const props: Record<string, unknown> = {};
     for (const name of propNames) {
       try {
-        props[name] = snapshotValue(el[name as keyof typeof el]);
+        props[name] = toJsonSafe(el[name as keyof typeof el]);
       } catch {
         props[name] = "[unreadable]";
       }
@@ -170,6 +190,7 @@ export const attachDevtools = (hook: DevtoolsHook) => {
 
 /**
  * Publish a DevTools event. No-op when no hook is installed.
+ * Meta (except `weakElement`) is JSON-cloned in-page before crossing to the hook.
  *
  * @example
  * publicize(["nucleus", "constructed"], { weakElement, tag })
@@ -179,5 +200,11 @@ export const publicize = (
   path: PublicizePath,
   meta: PublicizeMeta = {}
 ): void => {
-  getDevtoolsHook()?.publicize?.(path, meta);
+  const hook = getDevtoolsHook();
+  if (!hook?.publicize) return;
+  const { weakElement, ...rest } = meta;
+  hook.publicize(path, {
+    ...(toJsonSafe(rest) as PublicizeMeta),
+    ...(weakElement ? { weakElement } : {}),
+  });
 };

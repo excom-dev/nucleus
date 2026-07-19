@@ -168,6 +168,27 @@ describe("Nucleus DevTools hook", () => {
     expect(snap!.propNames).toContain("label");
   });
 
+  it("publicizes effect with effector signature and output", async () => {
+    installHook();
+    attachDevtools((globalThis as any)[NUCLEUSSTACK_DEVTOOLS_HOOK_KEY]);
+
+    const el = fixture<HTMLElement>(`<test-probe-el></test-probe-el>`);
+    await wait(0);
+    publications.length = 0;
+
+    (el as any).label = "updated";
+    await wait(0);
+
+    const effects = ofPath("nucleus", "effect").filter(
+      (p) => p.meta.signature === 'onPropSet("label")',
+    );
+    expect(effects.length).toBeGreaterThanOrEqual(1);
+    expect(effects[0].meta.tag).toBe("test-probe-el");
+    expect(effects[0].meta.effect).toEqual({});
+    expect(effects[0].meta.lockDepth).toBeGreaterThanOrEqual(1);
+    expect((effects[0].meta.weakElement as WeakRef<Element>).deref()).toBe(el);
+  });
+
   it("publicizes error when an effector throws", async () => {
     installHook();
     attachDevtools((globalThis as any)[NUCLEUSSTACK_DEVTOOLS_HOOK_KEY]);

@@ -141,6 +141,8 @@ export const isChildEffect = (val: unknown, propConfig: PropConfig) =>
     propConfig.type?.prototype instanceof Element) &&
   isPojo(val);
 
+const effectLockDepth = new WeakMap<object, number>();
+
 export const processEffectorResult = (
   // skipping type for element (should extend NucleusElement) - expensive
   element: any,
@@ -296,13 +298,34 @@ export const processEffectorResult = (
       tasks.props.data();
     };
 
+    const bm = nInternalInstance?.batchManager;
+    const lockDepth = (effectLockDepth.get(element) ?? 0) + 1;
+    effectLockDepth.set(element, lockDepth);
+    publicize(["nucleus", "effect"], {
+      weakElement: new WeakRef(element as Element),
+      tag: element.localName,
+      signature: opts?.trigger?._logSignature ?? null,
+      effect,
+      lockDepth,
+      oldProps: bm?.notifs,
+      newProps: bm
+        ? Object.fromEntries(
+            Object.entries(bm.notifs).map(([key]) => [key, element[key]])
+          )
+        : undefined,
+    });
+
+    // Console nesting still relies on lockLevels when nq-debug is on.
     devUtils?.then((m) => m?.logLockStart(element, opts));
 
-    execEffect();
-    // fire events last, indicating that everything is done
-    tasks.events.fire.forEach((fn) => fn());
-
-    devUtils?.then((m) => m?.logLockEnd(element));
+    try {
+      execEffect();
+      // fire events last, indicating that everything is done
+      tasks.events.fire.forEach((fn) => fn());
+    } finally {
+      effectLockDepth.set(element, lockDepth - 1);
+      devUtils?.then((m) => m?.logLockEnd(element));
+    }
   }
   return returnValue;
 };

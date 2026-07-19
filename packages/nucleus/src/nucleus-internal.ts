@@ -31,10 +31,6 @@ import {
   QueueManager,
 } from "@excom-dev/uikit-utils";
 
-// START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDevtools();
-// END DEV UTILS
-
 export class NucleusInternal {
   static builtConfig: BuiltConfig;
   static runtimeConfig: RuntimeConfig;
@@ -88,7 +84,8 @@ export class NucleusInternal {
   static defineMethods(methods: Record<string, AnyFunction>) {
     const entries = Object.entries(methods);
     entries.forEach(([name, fn]) => {
-      devUtils?.then((m) => m?.setDebugMethodSignature(fn, name));
+      (fn as AnyFunction & { _logSignature?: string })._logSignature =
+        `${name}(...)`;
       if (typeof fn !== "function") {
         throw new Error(`Method ${name} is not a function`);
       }

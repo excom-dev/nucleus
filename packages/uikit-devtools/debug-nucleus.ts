@@ -52,7 +52,7 @@ export const setDebugLifecycleSignature = (
 ) => {
   fn._logSignature = `on${
     lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
-  }(${nameArray.map((name) => `"${name}"`).join(", ")})`;
+  }([${nameArray.map((name) => `"${name}"`).join(", ")}])`;
 };
 
 export const setDebugMethodSignature = (fn: any, methodName: string) => {

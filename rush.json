@@ -15,6 +15,10 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/nucleusstack-devtools",
+      "projectFolder": "packages/nucleusstack-devtools"
+    },
+    {
       "packageName": "@excom-dev/nucleus-uikit",
       "projectFolder": "packages/nucleus-uikit",
       "shouldPublish": true
