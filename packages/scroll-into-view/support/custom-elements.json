@@ -1,0 +1,136 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "scroll-into-view.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ScrollIntoView",
+          "customElement": true,
+          "tagName": "scroll-into-view",
+          "mixins": [
+            {
+              "name": "ListenableElement",
+              "package": "@excom-dev/listenable-element"
+            }
+          ],
+          "description": "Scrolls an element into view, based on configuration. By default it scrolls itself into view when connected to the DOM; combine with the inherited `listen-for` attribute to scroll on clicks, custom events, etc.",
+          "attributes": [
+            {
+              "name": "target-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector of element to scroll to. Defaults to self.",
+              "fieldName": "targetRef"
+            },
+            {
+              "name": "scroll-align",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`.",
+              "fieldName": "scrollAlign"
+            },
+            {
+              "name": "scroll-offset",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar.",
+              "fieldName": "scrollOffset"
+            },
+            {
+              "name": "scroll-behavior",
+              "type": {
+                "text": "string"
+              },
+              "description": "Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`.",
+              "fieldName": "scrollBehavior"
+            },
+            {
+              "name": "if-needed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Only scroll if the target isn't already fully visible.",
+              "fieldName": "ifNeeded"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "targetRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector of element to scroll to. Defaults to self."
+            },
+            {
+              "kind": "field",
+              "name": "scrollAlign",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns inside the scrollport. Each token is `start`, `center`, `end`, `nearest`, or `none` (skip alignment on that axis). Defaults to `nearest start`."
+            },
+            {
+              "kind": "field",
+              "name": "scrollOffset",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`. For instance: useful for leaving room for a sticky header or sidebar."
+            },
+            {
+              "kind": "field",
+              "name": "scrollBehavior",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Scroll animation: `auto`, `smooth`, or `instant`. Defaults to `auto`."
+            },
+            {
+              "kind": "field",
+              "name": "ifNeeded",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Only scroll if the target isn't already fully visible."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ScrollIntoView",
+          "declaration": {
+            "name": "ScrollIntoView",
+            "module": "scroll-into-view.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "scroll-into-view",
+          "declaration": {
+            "name": "ScrollIntoView",
+            "module": "scroll-into-view.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

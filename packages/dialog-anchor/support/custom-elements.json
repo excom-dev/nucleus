@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "dialog-anchor.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DialogAnchor",
+          "customElement": true,
+          "tagName": "dialog-anchor",
+          "mixins": [
+            {
+              "name": "ListenableElement",
+              "package": "@excom-dev/listenable-element"
+            }
+          ],
+          "description": "Click target that opens or closes a `<dialog>` without any JavaScript. Wrap a button (or any clickable content) in `<dialog-anchor>` and point it at a sibling `<dialog>` via `target-ref`, or let it find the nearest ancestor `<dialog>` automatically.",
+          "attributes": [
+            {
+              "name": "target-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`.",
+              "fieldName": "targetRef"
+            },
+            {
+              "name": "is-modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open the dialog as a modal (blocks the rest of the page) instead of a non-modal popover.",
+              "fieldName": "isModal"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "targetRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`."
+            },
+            {
+              "kind": "field",
+              "name": "isModal",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Open the dialog as a modal (blocks the rest of the page) instead of a non-modal popover."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "DialogAnchor",
+          "declaration": {
+            "name": "DialogAnchor",
+            "module": "dialog-anchor.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "dialog-anchor",
+          "declaration": {
+            "name": "DialogAnchor",
+            "module": "dialog-anchor.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

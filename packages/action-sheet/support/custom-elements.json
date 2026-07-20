@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "action-sheet.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ActionSheet",
+          "customElement": true,
+          "tagName": "action-sheet"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ActionSheet",
+          "declaration": {
+            "name": "ActionSheet",
+            "module": "action-sheet.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "action-sheet",
+          "declaration": {
+            "name": "ActionSheet",
+            "module": "action-sheet.ts"
+          }
+        }
+      ]
+    }
+  ]
+}
