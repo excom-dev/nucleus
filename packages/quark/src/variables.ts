@@ -9,7 +9,6 @@ import {
   isPojo,
   isPrimitive,
   resolveTemplateContent,
-  WeakArray,
 } from "@excom-dev/uikit-utils";
 
 const pathval = (obj: any, path: string) => {
@@ -249,32 +248,25 @@ export const resolveVariable = ({
               return {
                 type: "nodes" as const,
                 value: returnChildren as Node[],
-                after: di.bind(
-                  [
-                    elRef,
-                    new WeakArray(...changedElements),
-                    new WeakArray(...entriesResult),
-                  ],
-                  (el, changedElements, entriesResult) => {
-                    if (entriesResult.length === changedElements.length) {
-                      // if all items changed, emit render event on parent
-                      el.dispatchEvent(
-                        new CustomEvent("element-rendered-children", {
+                after: di.bind([elRef], (el) => {
+                  if (entriesResult.length === changedElements.length) {
+                    // if all items changed, emit render event on parent
+                    el.dispatchEvent(
+                      new CustomEvent("element-rendered-children", {
+                        bubbles: true,
+                      })
+                    );
+                  } else {
+                    // else if not all items changed, emit render event on each changed item
+                    changedElements.forEach((c) => {
+                      c.dispatchEvent(
+                        new CustomEvent("element-rendered-self", {
                           bubbles: true,
                         })
                       );
-                    } else {
-                      // else if not all items changed, emit render event on each changed item
-                      changedElements.forEach((c) => {
-                        c.dispatchEvent(
-                          new CustomEvent("element-rendered-self", {
-                            bubbles: true,
-                          })
-                        );
-                      });
-                    }
+                    });
                   }
-                ),
+                }),
               };
             } else {
               // remove all children except template

@@ -1,7 +1,7 @@
 import { NucleusError } from "./nucleus-error";
 import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
-import { isChildEffect } from "./utils";
+import { isChildEffect, setDebugLifecycleSignature } from "./utils";
 import {
   Converter,
   ExecHandlerFn,
@@ -248,9 +248,7 @@ export const registerLifecycle = (
   fn: AnyFunction
 ) => {
   const nameArray = unique(toArray(nameArg));
-  (fn as AnyFunction & { _logSignature?: string })._logSignature = `on${
-    lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
-  }([${nameArray.map((name) => `"${name}"`).join(", ")}])`;
+  setDebugLifecycleSignature(fn, lifecycleName, nameArray);
   ctr.builtConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };

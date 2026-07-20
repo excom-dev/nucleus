@@ -20,6 +20,7 @@ import {
   createBuiltConfig,
   createRuntimeConfig,
   isBuiltInElement,
+  setDebugMethodSignature,
 } from "./utils";
 import { importDevtools } from "@excom-dev/uikit-devtools";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
@@ -84,8 +85,7 @@ export class NucleusInternal {
   static defineMethods(methods: Record<string, AnyFunction>) {
     const entries = Object.entries(methods);
     entries.forEach(([name, fn]) => {
-      (fn as AnyFunction & { _logSignature?: string })._logSignature =
-        `${name}(...)`;
+      setDebugMethodSignature(fn, name);
       if (typeof fn !== "function") {
         throw new Error(`Method ${name} is not a function`);
       }

@@ -5,7 +5,6 @@ import { publicize } from "../devtools-hook";
 import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
-import { importDevtools } from "@excom-dev/uikit-devtools";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import {
   execWhenReady,
@@ -15,8 +14,6 @@ import {
   wait,
 } from "@excom-dev/uikit-utils";
 
-// START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDevtools();
 // END DEV UTILS
 
 type _EffectorFn = AnyFunction & { _effectorSrc?: AnyFunction };
@@ -155,8 +152,6 @@ export const processEffectorResult = (
   if (isPojo(_effectorResult)) {
     const effect = _effectorResult as Obj;
     const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
-
-    devUtils?.then((m) => m?.logEffect(element, effect, opts));
 
     const tasks: any = {
       returns: () => {},
@@ -315,17 +310,31 @@ export const processEffectorResult = (
         : undefined,
     });
 
-    // Console nesting still relies on lockLevels when nq-debug is on.
-    devUtils?.then((m) => m?.logLockStart(element, opts));
-
     try {
       execEffect();
       // fire events last, indicating that everything is done
       tasks.events.fire.forEach((fn) => fn());
     } finally {
       effectLockDepth.set(element, lockDepth - 1);
-      devUtils?.then((m) => m?.logLockEnd(element));
     }
   }
   return returnValue;
+};
+
+export const setDebugLifecycleSignature = (
+  fn: AnyFunction,
+  lifecycleName: string,
+  nameArray: string[]
+) => {
+  (fn as AnyFunction & { _logSignature?: string })._logSignature = `on${
+    lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
+  }([${nameArray.map((name) => `"${name}"`).join(", ")}])`;
+};
+
+export const setDebugMethodSignature = (
+  fn: AnyFunction,
+  methodName: string
+) => {
+  (fn as AnyFunction & { _logSignature?: string })._logSignature =
+    `${methodName}(...)`;
 };

@@ -571,6 +571,9 @@ importers:
 
   ../../packages/nucleusstack-devtools:
     devDependencies:
+      '@excom-dev/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
       typescript:
         specifier: ^5.9.2
         version: 5.9.3
