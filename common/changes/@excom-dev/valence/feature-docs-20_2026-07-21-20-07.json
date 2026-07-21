@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/valence",
+      "comment": "new css framework",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/valence"
+}
