@@ -115,7 +115,9 @@ jobs:
         run: ln -sf common/config/rush/pnpm-lock.yaml pnpm-lock.yaml
 
       - name: Generate CycloneDX SBOM
-        run: pnpm dlx @cyclonedx/cdxgen -t pnpm --no-install-deps --no-babel -o bom.json
+        # --spec-version 1.6: cdxgen >=12.8 emits CycloneDX 1.7 by default,
+        # which grype/syft cannot decode yet ("sbom format not recognized").
+        run: pnpm dlx @cyclonedx/cdxgen -t pnpm --no-install-deps --no-babel --spec-version 1.6 -o bom.json
 
       - name: Upload SBOM as Artifact
         uses: actions/upload-artifact@v4

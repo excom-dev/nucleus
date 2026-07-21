@@ -326,9 +326,14 @@ export const setDebugLifecycleSignature = (
   lifecycleName: string,
   nameArray: string[]
 ) => {
+  // Mirror the call-site syntax: a single name is registered as a bare
+  // string (`onPropSet("label")`), multiple names as an array
+  // (`onPropSet(["a", "b"])`).
+  const quoted = nameArray.map((name) => `"${name}"`).join(", ");
+  const args = nameArray.length === 1 ? quoted : `[${quoted}]`;
   (fn as AnyFunction & { _logSignature?: string })._logSignature = `on${
     lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
-  }([${nameArray.map((name) => `"${name}"`).join(", ")}])`;
+  }(${args})`;
 };
 
 export const setDebugMethodSignature = (
