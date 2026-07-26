@@ -367,7 +367,7 @@ function renderDeclSections(lines, decl, { headingLevel }) {
   if (decl._nucleus.expectedChildren.length) {
     renderTable(
       lines,
-      `${h(1)} Expected Children`,
+      `${h(1)} Recognized Children`,
       ["Relationship", "Selector", "Required", "Description"],
       decl._nucleus.expectedChildren,
       (c) => [

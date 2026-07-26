@@ -80,7 +80,7 @@
   :--kbd,
   :--samp,
   [role="tooltip"] {
-    --v-font-size: 0.875rem;
+    --v-font-size: 0.75em;
   }
 
   :--sub,

@@ -105,6 +105,7 @@
 @custom-selector :--ul ul, .atom-ul;
 @custom-selector :--ol ol, .atom-ol;
 @custom-selector :--small small, .atom-small;
+@custom-selector :--note [role="note"], .atom-note;
 @custom-selector :--b b, .atom-b;
 @custom-selector :--strong strong, .atom-strong;
 @custom-selector :--sub sub, .atom-sub;

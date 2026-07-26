@@ -1,0 +1,140 @@
+<div id="api-reference">
+    <template>
+        <article class="nested">
+            <header>
+                <hgroup>
+                    <h2><code bind-tag></code></h2>
+                </hgroup>
+            </header>
+
+            <details bind-options class="accordion">
+                <summary>Options <small role="note" bind-options-length></small></summary>
+                <small role="note">Attributes/properties used for configuring <code bind-tag></code>.</small>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Attribute / Property</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template>
+                            <tr>
+                                <td>
+                                    <code bind-attribute></code>
+                                    <code bind-property></code>
+                                </td>
+                                <td><span bind-type></span></td>
+                                <td><span bind-description></span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </details>
+
+            <details bind-state class="accordion">
+                <summary>State <small role="note" bind-state-length></small></summary>
+                <small role="note">Read-only attributes/properties that can be hooked into for the sake of styling (CSS) and state
+                    orchestration
+                    (Quark).</small>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Attribute / Property</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template>
+                            <tr>
+                                <td>
+                                    <code bind-attribute></code>
+                                    <code bind-property></code>
+                                </td>
+                                <td><span bind-type></span></td>
+                                <td><span bind-description></span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </details>
+
+            <details bind-children class="accordion">
+                <summary>Recognized Children <small role="note" bind-children-length></small></summary>
+                <small role="note">Child or descendant elements are recognized by <code bind-tag></code> and relevant to its
+                    functionality.
+                </small>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Selector</th>
+                            <th>Relationship</th>
+                            <th>Required</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template>
+                            <tr>
+                                <td><code bind-selector></code></td>
+                                <td><span bind-relationship></span></td>
+                                <td><span bind-required></span></td>
+                                <td><span bind-description></span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </details>
+            <details bind-events class="accordion">
+                <summary>Dispatches <small role="note" bind-events-length></small></summary>
+                <small role="note">Events that <code bind-tag></code> fires. "Default Actions" is subsequent logic executed by the
+                    element
+                    if
+                    <code>e.preventDefault()</code> is not called on the event.
+                </small>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Default Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template>
+                            <tr>
+                                <td><code bind-name></code></td>
+                                <td><span bind-description></span></td>
+                                <td><span bind-defaultaction></span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </details>
+
+            <details bind-listens class="accordion">
+                <summary>Listens for <small role="note" bind-listens-length></small></summary>
+                <small role="note">Events that <code bind-tag></code> listens for which will trigger subsequent actions.</small>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template>
+                            <tr>
+                                <td><code bind-name></code></td>
+                                <td><span bind-description></span></td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </details>
+
+        </article>
+    </template>
+</div>

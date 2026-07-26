@@ -114,6 +114,9 @@
     spa-a:not([is-active]) {
       aria-current: none;
     }
+    main {
+      on-copy-source: copySource;
+    }
     [data-demo] {
       $demoRef: attr("data-demo");
       template-ref: "/views/live-demo.html";
@@ -127,9 +130,6 @@
           include-content {
             is-active: "";
           }
-        }
-        [aria-label="copy"] {
-          on-click: copySource;
         }
         [aria-label="reset"] {
           on-click: resetDemo($src);
@@ -154,10 +154,19 @@
             }
           }
           .live-state dom-observer {
-            on-dom-observer-change: renderPre;
+            on-dom-observer-change: renderPreFormatted;
           }
         }
       }
+    }
+    #advanced-docs-switch input {
+      on-change: toggleAdvancedDocs;
+    }
+    main[data-advanced-docs] include-content[bind-advanced-docs] {
+      is-active: "";
+    }
+    main:not([data-advanced-docs]) include-content[bind-advanced-docs] {
+      is-active: none;
     }
   </quark-sheet>
 
@@ -213,6 +222,13 @@
         <spa-route template-ref="/views/package.html"></spa-route>
       </template>
     </spa-manager>
+
+    <div id="advanced-docs-switch">
+      <label>
+        <small role="note">Advanced Docs</small>
+        <input role="switch" type="checkbox" name="terms">
+      </label>
+    </div>
   </main>
 
   <footer>

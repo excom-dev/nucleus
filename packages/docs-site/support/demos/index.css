@@ -1,6 +1,13 @@
 @import "@excom-dev/nucleus-uikit/basic.css";
 @import "@excom-dev/valence/src/mixins.basic.css";
 
+:root {
+  --v-code-background-color: hsl(
+    from var(--v-text-selection-color) h calc(s * 0.3) l
+  );
+  --v-code-color: hsl(from var(--v-primary) h calc(s * 0.6) l);
+}
+
 .live-demo {
   border: 1px solid var(--v-muted-border-color);
   box-shadow: none;
@@ -11,7 +18,7 @@
   --vert-spacing: calc(var(--v-block-spacing-vertical) / 1.5);
   --horz-spacing: calc(var(--v-block-spacing-horizontal) / 1.2);
 
-  [aria-label="copy"],
+  [fire-event="copy-source"],
   [aria-label="reset"] {
     &:active {
       background-color: var(--v-primary);
@@ -21,7 +28,7 @@
   [aria-label="preview"] {
     padding: 50px;
     margin: 0;
-    background: linear-gradient(320deg,#341336 15%,#10173a 100%);
+    background: linear-gradient(320deg, #341336 15%, #10173a 100%);
   }
 
   > footer {
@@ -114,6 +121,9 @@
     background: var(--v-card-sectioning-background-color);
     border-color: var(--v-muted-border-color);
   }
+  &:active {
+    background: var(--v-primary-hover-background);
+  }
 
   svg {
     width: 1.2rem;
@@ -127,7 +137,7 @@ main > *:not(aside) {
 }
 
 [bind-elements] li spa-a {
-  --v-font-size: .88rem;
+  --v-font-size: 0.88rem;
 }
 [bind-elements] li spa-a,
 .html-tag {
@@ -140,5 +150,145 @@ main > *:not(aside) {
   &::after {
     content: ">";
     color: var(--v-secondary-focus);
+  }
+}
+
+/* Radix-style checkmarks on the Features list (see radix-ui.com docs). */
+#md-features ~ ul:first-of-type {
+  padding-inline-start: 0;
+
+  > li {
+    list-style: none;
+    position: relative;
+    padding-inline-start: 2.2em;
+    font-size: 0.8rem;
+    color: var(--v-muted-color);
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+    }
+    &::before {
+      top: 0.35em;
+      width: 1.4em;
+      height: 1.4em;
+      /* Relative color: keep L/H, boost chroma so the muted teal reads greener */
+      background-color: oklch(
+        from var(--v-form-element-valid-border-color) l calc(c * 5) h
+      );
+      opacity: 0.3;
+      border-radius: 100%;
+    }
+    &::after {
+      top: 0.45em;
+      left: 0.09em;
+      width: 1.2em;
+      height: 1.2em;
+      background-color: oklch(from var(--v-ins-color) l calc(c * 5) h);
+      /* Radix CheckIcon path */
+      mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15" fill="none"><path d="M11.4669 3.72684C11.7558 3.91574 11.8369 4.30308 11.648 4.59198L7.39799 11.092C7.29783 11.2452 7.13556 11.3467 6.95402 11.3699C6.77247 11.3931 6.58989 11.3354 6.45446 11.2124L3.70446 8.71241C3.44905 8.48022 3.43023 8.08494 3.66242 7.82953C3.89461 7.57412 4.28989 7.55529 4.5453 7.78749L6.75292 9.79441L10.6018 3.90792C10.7907 3.61902 11.178 3.53795 11.4669 3.72684Z" fill="black"/></svg>')
+        center / contain no-repeat;
+      -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 15 15" fill="none"><path d="M11.4669 3.72684C11.7558 3.91574 11.8369 4.30308 11.648 4.59198L7.39799 11.092C7.29783 11.2452 7.13556 11.3467 6.95402 11.3699C6.77247 11.3931 6.58989 11.3354 6.45446 11.2124L3.70446 8.71241C3.44905 8.48022 3.43023 8.08494 3.66242 7.82953C3.89461 7.57412 4.28989 7.55529 4.5453 7.78749L6.75292 9.79441L10.6018 3.90792C10.7907 3.61902 11.178 3.53795 11.4669 3.72684Z" fill="black"/></svg>')
+        center / contain no-repeat;
+    }
+    strong:first-of-type {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--v-color);
+      &::after {
+        content: " — ";
+        color: var(--v-muted-color);
+        margin: 0 8px;
+      }
+    }
+    code {
+      font-size: 0.7rem;
+    }
+  }
+}
+
+#api-reference {
+  article header {
+    display: none;
+  }
+  article:has(+ article) header {
+    display: block;
+  }
+  article {
+    --v-spacing: 0.5rem;
+    table {
+      --v-spacing: 0.8rem;
+      code {
+        white-space: pre;
+      }
+    }
+    details {
+      td:has([bind-attribute]) {
+        [bind-attribute] {
+          margin-bottom: 8px;
+        }
+        [bind-attribute],
+        [bind-property] {
+          width: min-content;
+          display: block;
+        }
+      }
+    }
+  }
+}
+
+details.accordion {
+  border-top: 1px solid var(--v-multiply-color-1);
+  padding: 0;
+  margin: 0;
+  summary {
+    padding: calc(var(--v-spacing) * 2) 0;
+    small {
+      display: inline;
+      margin-left: 4px;
+    }
+  }
+  &:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.height-constrained {
+  max-height: 80vh;
+}
+
+#advanced-docs-switch {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  z-index: 1000;
+  background: var(--v-background-color);
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid var(--v-muted-border-color);
+  small {
+    display: inline;
+    margin: 0 8px;
+  }
+}
+
+.compressed {
+  --v-spacing: 0.5rem;
+}
+
+*:has(> [bind-copy-button]) {
+  position: relative;
+  [bind-copy-button] {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1000;
+    background: var(--v-background-color);
+    border-radius: 4px;
   }
 }

@@ -6,11 +6,11 @@ A lightweight element that wraps and upgrades the native `<input>` element.
 
 ## Features
 
-- **Live text formatting** — e.g. phone numbers, dates, SSNs
-- **Custom, native validity messages** — uses the browser's built-in validation UI to show your message
-- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` via `id`/`for`
-- **Familiar** — It does **not** replace the native input; it enhances it. Everything you know
-about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`, form submission, accessibility.
+- **Live text formatting** e.g. phone numbers, dates, SSNs
+- **Custom, native validity messages** uses the browser's built-in validation UI to show your message
+- **Auto-labeling** it stitches a sibling `<label>` to the `<input>` via `id`/`for`
+- **Familiar** It does **not** replace the native input; it enhances it. Everything you know
+about `<input>` still applies.
 
 ## Installation
 
@@ -20,10 +20,15 @@ about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`, form
 
 Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
 
-## Formatting input as the user types
+### API Reference
 
-Set `text-format` to a template using `x` as a digit placeholder. Everything
-else in the template is rendered as a literal.
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Formatting input as the user types
+
+Set `text-format` to a template using `x` as a character placeholder.
 
 <include-content data-demo="@excom-dev/super-input/support/demos/with-format.html"></include-content>
 
@@ -36,10 +41,11 @@ Common templates:
 The wrapped `<input>` sees the formatted value. Pair with `pattern` for
 validation.
 
-## Custom validity messages
+#### Custom validity messages
 
 Set `invalid-message` and the browser's native validation UI will surface it
-when the input fails `pattern`, `required`, `min`, `max`, etc.
+when the input fails. Use the native `pattern`, `required`, `min`, `max`, etc for validation.
+Try submitting the form in the demo below with an invalid phone number.
 
 <include-content data-demo="@excom-dev/super-input/support/demos/invalid-message.html"></include-content>
 
@@ -99,13 +105,3 @@ el.dispatchEvent(new Event("super-input-stepdown"));
 
 Propagation is stopped inside the handler so the event does not escape the
 element.
-
-## Accessibility
-
-- Always include a `<label>`. `auto-label` wires up the `for`/`id` link, but
-  it does not invent label text. The `<label>` text is what screen readers
-  announce.
-- `invalid-message` flows through `setCustomValidity()`, which assistive
-  technologies already understand.
-- `text-format` reformats the visible value only; it does not interpose in the
-  input's `type` or `pattern`, so keyboards on mobile still follow those.

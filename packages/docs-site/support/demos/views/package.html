@@ -9,15 +9,15 @@
         class: "html-tag";
       }
       #install-section {
-        [bind-install-npm] { content: $installData?.install.npm; }
-        [bind-import-js] { content: $installData?.imports.js; }
-        [bind-import-css] { content: $installData?.imports.css; }
-        [bind-import-css-block] {
+        [bind-cdn] { content: dangerousHtml(renderLang($installData?.cdn, "html")); }
+        [bind-install-npm] { content: dangerousHtml(renderLang($installData?.install.npm, "bash")); }
+        [bind-import-js] { content: dangerousHtml(renderLang($installData?.imports.js, "js")); }
+        [bind-import-css] {
           data-length: $installData?.imports.css?.length || 0;
+          content: dangerousHtml(renderLang($installData?.imports.css, "css"));
         }
-        [bind-peers-length] {
-          content: " (" + ($installData?.peerDependencies?.length || 0) + ")";
-        }
+        [bind-import-html] { content: dangerousHtml(renderLang($installData?.imports.html, "html")); }
+        [bind-peers-length] { content: " (" + ($installData?.peerDependencies?.length || 0) + ")"; }
         [bind-peers] {
           data-length: $installData?.peerDependencies?.length || 0;
           tbody {
@@ -26,109 +26,67 @@
             [bind-version] { content: item.version; }
           }
         }
+        [bind-export-files] {
+          content: iterate(getExportedFiles($packageName));
+          [bind-export-file-key] { content: index; }
+          [bind-export-file-values] { content: iterate(item); }
+          [bind-export-file-value-type] { content: index + ": "; }
+          [bind-export-file-value] { content: item; }
+        }
       }
-      #elements-apis {
+      #api-reference {
         content: iterate($apiData);
-        [bind-tag] {
-          content: "<" + item.tag + ">";
-        }
-        [bind-summary] {
-          content: dangerousHtml(item.summary);
-        }
-        [bind-options-length] {
-          content: " (" + item.options?.length + ")";
-        }
+        [bind-tag] { content: "<" + item.tag + ">"; }
+        [bind-options-length] { content: " (" + item.options?.length + ")"; }
         [bind-options] {
           data-length: item.options?.length || 0;
           tbody {
             content: iterate(item.options);
-            [bind-attribute] {
-              content: item.name;
-            }
-            [bind-property] {
-              content: item.fieldName;
-            }
-            [bind-type] {
-              content: item.type;
-            }
-            [bind-description] {
-              content: dangerousHtml(item.description);
-            }
+            [bind-attribute] { content: item.name; }
+            [bind-property] { content: item.fieldName; }
+            [bind-type] { content: item.type; }
+            [bind-description] { content: dangerousHtml(item.description); }
           }
         }
-        [bind-state-length] {
-          content: " (" + item.state?.length + ")";
-        }
+        [bind-state-length] { content: " (" + item.state?.length + ")"; }
         [bind-state] {
           data-length: item.state?.length || 0;
           tbody {
             content: iterate(item.state);
-            [bind-attribute] {
-              content: item.name;
-            }
-            [bind-property] {
-              content: item.fieldName;
-            }
-            [bind-type] {
-              content: item.type;
-            }
-            [bind-description] {
-              content: dangerousHtml(item.description);
-            }
+            [bind-attribute] { content: item.name; }
+            [bind-property] { content: item.fieldName; }
+            [bind-type] { content: item.type; }
+            [bind-description] { content: dangerousHtml(item.description); }
           }
         }
-        [bind-children-length] {
-          content: " (" + item.expectedChildren?.length + ")";
-        }
+        [bind-children-length] { content: " (" + item.expectedChildren?.length + ")"; }
         [bind-children] {
           data-length: item.expectedChildren?.length || 0;
           tbody {
             content: iterate(item.expectedChildren);
-            [bind-selector] {
-              content: item.selector;
-            }
-            [bind-relationship] {
-              content: item.relationship;
-            }
-            [bind-required] {
-              content: item.required;
-            }
-            [bind-description] {
-              content: dangerousHtml(item.description);
-            }
+            [bind-selector] { content: item.selector; }
+            [bind-relationship] { content: item.relationship; }
+            [bind-required] { content: item.required; }
+            [bind-description] { content: dangerousHtml(item.description); }
           }
         }
-        [bind-listens-length] {
-          content: " (" + item.listens?.length + ")";
-        }
+        [bind-listens-length] { content: " (" + item.listens?.length + ")"; }
         [bind-listens] {
           data-length: item.listens?.length || 0;
           tbody {
             content: iterate(item.listens);
-            [bind-name] {
-              content: item.name;
-            }
-            [bind-description] {
-              content: dangerousHtml(item.description);
-            }
+            [bind-name] { content: item.name; }
+            [bind-description] { content: dangerousHtml(item.description); }
           }
         }
-        [bind-events-length] {
-          content: " (" + item.events?.length + ")";
-        }
+        [bind-events-length] { content: " (" + item.events?.length + ")"; }
         [bind-events] {
           data-length: item.events?.length || 0;
           tbody {
             content: iterate(item.events);
-            [bind-name] {
-              content: item.name;
-            }
-            [bind-description] {
-              content: dangerousHtml(item.description);
-            }
-            [bind-defaultaction] {
-              content: dangerousHtml(item.description);
-            }
+            [bind-name] { content: item.name; }
+            [bind-description] { content: dangerousHtml(item.description); }
+            [bind-defaultaction] { content: dangerousHtml(item.description); }
           }
         }
       }
@@ -136,6 +94,14 @@
     .md-content {
       $mdData: renderMarkdown($packageMeta?.readme);
       content: dangerousHtml($mdData);
+    }
+    include-content[data-language] {
+      on-include-content-render: upgradeTemplateCode;
+      /* this is a bit of a hack to ensure the event listener is added before element is-active */
+      is-active: "";
+    }
+    [bind-copy-button] {
+      content: template("#copy-source-button");
     }
 </quark-sheet>
 
@@ -147,148 +113,11 @@
 
 <div class="doc-page">
     <article class="md-content"></article>
-
-    <content-drawer from-side="bottom" is-open>
-        <content-tabs class="file-tabs">
-            <content-tabs-header is-open>Install</content-tabs-header>
-            <content-tabs-header>APIs</content-tabs-header>
-            <content-tabs-header>Code</content-tabs-header>
-
-            <content-tabs-body>
-                
-            </content-tabs-body>
-
-            <content-tabs-body id="elements-apis">
-                <template>
-                    <article>
-                        <header>
-                            <hgroup>
-                                <h2><code bind-tag></code></h2>
-                                <p bind-summary></p>
-                            </hgroup>
-                        </header>
-
-                        <details bind-events>
-                            <summary>Dispatches <span bind-events-length></span></summary>
-                            <p>Events that <code bind-tag></code> fires. "Default Actions" is subsequent logic executed by the element if <code>e.preventDefault()</code> is not called on the event.</p>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                        <th>Default Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template>
-                                        <tr>
-                                            <td><span bind-name></span></td>
-                                            <td><span bind-description></span></td>
-                                            <td><span bind-defaultaction></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </details>
-
-                        <details bind-listens>
-                            <summary>Listens for <span bind-listens-length></span></summary>
-                            <p>Events that <code bind-tag></code> listens for which will trigger subsequent actions.</p>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template>
-                                        <tr>
-                                            <td><span bind-name></span></td>
-                                            <td><span bind-description></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </details>
-
-                        <details bind-children>
-                            <summary>Expected Children <span bind-children-length></span></summary>
-                            <p>Child or descendant elements are recognized by <code bind-tag></code> and relevant to its functionality.</p>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Selector</th>
-                                        <th>Relationship</th>
-                                        <th>Required</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template>
-                                        <tr>
-                                            <td><span bind-selector></span></td>
-                                            <td><span bind-relationship></span></td>
-                                            <td><span bind-required></span></td>
-                                            <td><span bind-description></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </details>
-
-                        <details bind-state>
-                            <summary>State <span bind-state-length></span></summary>
-                            <p>Read-only attributes/properties that can be hooked into for the sake of styling (CSS) and state orchestration (Quark).</p>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Attribute</th>
-                                        <th>Property</th>
-                                        <th>Type</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template>
-                                        <tr>
-                                            <td><span bind-attribute></span></td>
-                                            <td><span bind-property></span></td>
-                                            <td><span bind-type></span></td>
-                                            <td><span bind-description></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </details>
-
-                        <details bind-options open>
-                            <summary>Options <span bind-options-length></span></summary>
-                            <p>Attributes/properties used for configuring <code bind-tag></code>.</p>
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Attribute</th>
-                                        <th>Property</th>
-                                        <th>Type</th>
-                                        <th>Description</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <template>
-                                        <tr>
-                                            <td><span bind-attribute></span></td>
-                                            <td><span bind-property></span></td>
-                                            <td><span bind-type></span></td>
-                                            <td><span bind-description></span></td>
-                                        </tr>
-                                    </template>
-                                </tbody>
-                            </table>
-                        </details>
-                    </article>
-                </template>
-            </content-tabs-body>
-        </content-tabs>
-    </content-drawer>
+    <template id="copy-source-button">
+      <event-handler target-ref="pre:has(+ [bind-copy-button] > :scope)"
+          fire-event="copy-source" role="tooltip" aria-description="Copy source" aria-label="copy"
+          class="atom-button icon-button">
+          <img src="/img/copy.svg" />
+      </event-handler>
+    </template>
 </div>

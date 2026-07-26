@@ -38,12 +38,19 @@ export type PackageMeta = {
   readme?: string;
 };
 
+interface PackageJsonExports {
+  [key: string]:
+    | string
+    | { import?: string; require?: string; types?: string; default?: string };
+}
+
 type PackageJson = {
   name: string;
   version: string;
   description?: string;
   peerDependencies?: Record<string, string>;
   excom?: { packageType?: string; documented?: boolean };
+  exports?: PackageJsonExports;
 };
 
 const PKG_RE = /node_modules\/@excom-dev\/([^/]+)\//;
@@ -156,9 +163,9 @@ const cemForMixinRef = (ref: string): Cem | undefined => {
 // --- Public API ---------------------------------------------------------
 
 export const getPackagesByType = (type: string) =>
-  Object.keys(PACKAGE_METAS).filter(
-    (pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type,
-  ).sort();
+  Object.keys(PACKAGE_METAS)
+    .filter((pkg) => PACKAGE_METAS[pkg].package?.excom?.packageType === type)
+    .sort();
 
 export const getAllRoutes = (): string[] => Object.keys(PACKAGE_METAS).sort();
 
@@ -194,8 +201,9 @@ export type Installation = {
   version: string;
   description?: string;
   packageType?: string;
-  install: { npm: string; pnpm: string; yarn: string };
-  imports: { js: string; css?: string };
+  install: { npm: string };
+  imports: { js: string; css?: string; html?: string };
+  cdn?: string;
   peerDependencies: { name: string; version: string }[];
 };
 
@@ -213,7 +221,7 @@ function buildInstallation(
   const shortName = name.replace(/^@[^/]+\//, "");
   const packageType = pkgJson.excom?.packageType;
   const isElement = packageType === "nucleus-element";
-  const cssCandidate = `${shortName}.css`;
+  const cssCandidate = `index.css`;
   const hasCss = cssFiles.includes(cssCandidate);
   return {
     name,
@@ -221,22 +229,37 @@ function buildInstallation(
     version,
     description,
     packageType,
+    cdn: isElement
+      ? `<script type="module" src="https://cdn.jsdelivr.net/npm/${name}@${version}"></script>\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/${name}@${version}">`
+      : undefined,
     install: {
       npm: `npm install ${name}`,
-      pnpm: `pnpm add ${name}`,
-      yarn: `yarn add ${name}`,
     },
     imports: {
       js: isElement
         ? `import "${name}";`
         : `import { /* … */ } from "${name}";`,
-      css: hasCss ? `@import "${name}/${cssCandidate}";` : undefined,
+      css: hasCss ? `@import "${name}";` : undefined,
+      html: isElement
+        ? `<!-- import path to node_modules will depend on your build setup -->\n<script type="module" src="${name}"></script>\n<link rel="stylesheet" href="${name}">`
+        : undefined,
     },
     peerDependencies: Object.entries(pkgJson.peerDependencies ?? {}).map(
       ([n, v]) => ({ name: n, version: v }),
     ),
   };
 }
+
+export const getExportedFiles = (pkg: string): PackageJsonExports => {
+  // exportedFiles will be empty in dev site, run build then apply-exports. Make sure to clean it up afterwards.
+  return Object.fromEntries(
+    Object.entries(PACKAGE_METAS[pkg]?.package?.exports ?? {})
+      // filter out ./dist/ aliases
+      .filter(([k]) => !k.startsWith("./dist/"))
+      .map(([k, v]) => [k, typeof v === "string" ? { default: v } : v]),
+    // .toSorted((a, b) => a[0].localeCompare(b[0])),
+  );
+};
 
 // recursively iterates through all objects and
 // 1. and escapes HTML entities
@@ -248,10 +271,6 @@ export const convertJsonMdToHtml = (
   for (const key in json) {
     if (typeof json[key] === "string") {
       json[key] = escapeHtml(json[key]);
-      json[key] = json[key].replace(
-        /```([\s\S]*?)```/g,
-        '<pre data-language="$1">$2</pre>',
-      );
       json[key] = json[key].replace(/`([^`]+)`/g, "<code>$1</code>");
     } else if (typeof json[key] === "object") {
       json[key] = convertJsonMdToHtml(json[key]);
@@ -263,9 +282,32 @@ export const convertJsonMdToHtml = (
 function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
+function unescapeHtml(s: string): string {
+  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+}
+
+marked.use({
+  renderer: {
+    heading({ tokens, depth }) {
+      const text = this.parser.parseInline(tokens);
+      const slug = text
+        .replace(/<[^>]+>/g, "")
+        .toLowerCase()
+        .replace(/[^\w]+/g, "-")
+        .replace(/^-|-$/g, "");
+      return `<h${depth} id="md-${slug}">${text}</h${depth}>\n`;
+    },
+    // Fenced blocks → inert <template> so raw HTML samples don't render,
+    // then the [data-language] Quark rule highlights via renderLang().
+    code({ text, lang }) {
+      const language = (lang ?? "").split(/\s+/)[0] ?? "";
+      return `<include-content data-language="${escapeHtml(language)}"><template>${escapeHtml(text)}</template></include-content>\n`;
+    },
+  },
+});
 
 export function renderMarkdown(md: string): string {
-  return marked.parse(md, { async: false });
+  return md ? marked.parse(md, { async: false }) : "";
 }
 
 export function getDemoRef() {
@@ -281,28 +323,68 @@ const HIGHLIGHTERS = {
     themes: ["github-dark"],
     langs: ["html"],
   }),
-  javascript: await createHighlighter({
+  js: await createHighlighter({
     themes: ["github-dark"],
     langs: ["javascript"],
+  }),
+  ts: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["typescript"],
   }),
   css: await createHighlighter({
     themes: ["github-dark"],
     langs: ["css"],
   }),
+  bash: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["bash"],
+  }),
+  txt: await createHighlighter({
+    themes: ["github-dark"],
+    langs: ["text"],
+  }),
 };
 
-export const renderLang = (val: string, lang: string) => {
-  return HIGHLIGHTERS[lang].codeToHtml(val, {
+// Empty `.line` spans collapse to 0 height in the overlay (so trailing
+// newlines disappear and the textarea caret drifts). A ZWSP keeps the
+// line box. Also normalize CR / CRLF so Windows-style endings split.
+const preserveEmptyLines = {
+  line(node: { children: Array<{ type: string; value?: string }> }) {
+    if (node.children.length === 0) {
+      node.children.push({ type: "text", value: "\u200B" });
+    }
+  },
+};
+
+export const renderLang = (
+  val: string,
+  lang: string,
+  { includeCopyButton = false }: { includeCopyButton?: boolean } = {},
+) => {
+  if (!val) return "";
+  let html = HIGHLIGHTERS[lang].codeToHtml(val.replace(/\r\n?/g, "\n"), {
     lang,
     theme: "github-dark",
+    transformers: [preserveEmptyLines],
   });
+  if (includeCopyButton) {
+    html += `<div bind-copy-button></div>`;
+  }
+  return html;
 };
 
-export function renderPre(e) {
-  const target = e.detail?.target || e.target;
-  e.target.parentElement.querySelector("[data-highlight]").innerHTML =
-    renderLang(formatCode(target.value ?? target.innerHTML), "html");
-}
+export const _renderPre =
+  ({ shouldFormat }: { shouldFormat: boolean }) =>
+  (e) => {
+    const target = e.detail?.target || e.target;
+    const value = target.value ?? target.innerHTML;
+    e.target.parentElement.querySelector("[data-highlight]").innerHTML =
+      renderLang(shouldFormat ? formatCode(value) : value, "html");
+  };
+
+export const renderPreFormatted = _renderPre({ shouldFormat: true });
+
+export const renderPre = _renderPre({ shouldFormat: false });
 
 export function updateTemplate(e) {
   const demoRoot = this.closest(".live-demo");
@@ -312,15 +394,16 @@ export function updateTemplate(e) {
 
 export function formatCode(s: string): string {
   return html(s.replace(/\n+$/, ""), {
-    "wrap_line_length": 80,
+    wrap_line_length: 80,
   });
 }
 
 export function copySource(e) {
-  const template = e.target
-    .closest(".live-demo")
-    .querySelector("[aria-label='preview'] template");
-  navigator.clipboard.writeText(template.innerHTML);
+  // some templates are code examples, some are real elements
+  const isCodeText = e.target.matches?.(".shiki");
+  navigator.clipboard.writeText(
+    e.target[isCodeText ? "textContent" : "innerHTML"],
+  );
 }
 
 export const resetDemo = (src: string) => (e) => {
@@ -333,4 +416,22 @@ export const resetDemo = (src: string) => (e) => {
 export const buildGitHubLink = (demoRef: string) => {
   const demoFile = demoRef.split("@excom-dev/")[1];
   return `https://github.com/excom-dev/monorepo/tree/main/packages/${demoFile}`;
+};
+
+export const toggleAdvancedDocs = (e) => {
+  if (e.target.checked) {
+    document.querySelector("main")!.dataset.advancedDocs = "";
+  } else {
+    delete document.querySelector("main")!.dataset.advancedDocs;
+  }
+};
+
+export const upgradeTemplateCode = (e) => {
+  const template = e.target.querySelector("template");
+  const language = e.target.getAttribute("data-language");
+  const content = template.innerHTML;
+  if (!content) return;
+  template.innerHTML = renderLang(unescapeHtml(content), language || "txt", {
+    includeCopyButton: true,
+  });
 };

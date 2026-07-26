@@ -148,8 +148,8 @@
   --v-form-element-valid-focus-color: var(
     --v-form-element-valid-active-border-color
   );
-  --v-multiply-color-0: rgba(0, 0, 0, 0.04);
-  --v-multiply-color-1: rgba(0, 0, 0, 0.08);
+  --v-multiply-color-0: rgba(0, 0, 0, 0.02);
+  --v-multiply-color-1: rgba(0, 0, 0, 0.04);
   --v-switch-background-color: #bfc7d9;
   --v-switch-checked-background-color: var(--v-primary-background);
   --v-switch-color: #fff;
@@ -266,8 +266,8 @@
   --v-form-element-valid-focus-color: var(
     --v-form-element-valid-active-border-color
   );
-  --v-multiply-color-0: rgba(255, 255, 255, 0.04);
-  --v-multiply-color-1: rgba(255, 255, 255, 0.08);
+  --v-multiply-color-0: rgba(255, 255, 255, 0.02);
+  --v-multiply-color-1: rgba(255, 255, 255, 0.04);
   --v-switch-background-color: #333c4e;
   --v-switch-checked-background-color: var(--v-primary-background);
   --v-switch-color: #fff;

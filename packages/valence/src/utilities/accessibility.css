@@ -46,4 +46,20 @@
   [dir="rtl"] {
     direction: rtl;
   }
+
+  .show-scrollbar {
+    overflow-y: scroll;
+    &::-webkit-scrollbar {
+      -webkit-appearance: none;
+      width: 8px;
+      height: 8px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--v-muted-color);
+      border-radius: 4px;
+    }
+  }
 }

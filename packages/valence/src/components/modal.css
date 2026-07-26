@@ -72,16 +72,18 @@
       /* Close icon */
       .close,
       :is(:--link, :--button)[rel="prev"] {
+        --v-modal-close-icon-size: calc(1rem * var(--v-line-height));
         display: block;
-        width: 1rem;
-        height: 1rem;
+        width: var(--v-modal-close-icon-size);
+        height: var(--v-modal-close-icon-size);
         margin-top: calc(var(--v-spacing) * -1);
         margin-bottom: var(--v-spacing);
         margin-left: auto;
         border: none;
         background-image: var(--v-icon-close);
         background-position: center;
-        background-size: auto 1rem;
+        /* scale icon to fit line height, but don't exceed 1.25rem */
+        background-size: auto min(var(--v-modal-close-icon-size), 1.25rem);
         background-repeat: no-repeat;
         background-color: transparent;
         opacity: 0.5;

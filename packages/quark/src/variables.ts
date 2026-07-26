@@ -116,7 +116,17 @@ export const resolveVariable = ({
     attr:
       () =>
       (attrName: string): string | null | undefined =>
-        di.apply([elRef], (el) => el?.getAttribute(attrName)),
+        di.apply([elRef], (el) => {
+          if (attrName === "content") {
+            return el?.innerHTML;
+          } else {
+            return el?.getAttribute(attrName);
+          }
+        }),
+    closest:
+      () =>
+      (selector: string): unknown | undefined | null =>
+        di.apply([elRef], (el) => el.closest(selector)),
     ternary:
       () =>
       (condition: boolean, trueValue: any, falseValue?: any): any =>
@@ -154,6 +164,31 @@ export const resolveVariable = ({
               },
             };
           }
+        }),
+    template:
+      () =>
+      (templateRef: string): Promise<ExpressionResult> | undefined =>
+        di.apply([elRef], async (el) => {
+          const templateHtml = await resolveTemplateContent(
+            templateRef || ":scope > template",
+            {
+              scope: el,
+            }
+            // template needs cloning, otherwise it will be removed from the DOM
+          );
+          const node = document.importNode(templateHtml, true) as Node;
+          return {
+            type: "nodes" as const,
+            value: [node],
+            after: di.bind([elRef], (el) => {
+              // if all items changed, emit render event on parent
+              el.dispatchEvent(
+                new CustomEvent("element-rendered-children", {
+                  bubbles: true,
+                })
+              );
+            }),
+          };
         }),
     iterate:
       () =>
