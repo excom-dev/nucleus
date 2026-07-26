@@ -2,6 +2,29 @@
   "name": "@excom-dev/provider-fetch",
   "entries": [
     {
+      "version": "1.0.7",
+      "tag": "@excom-dev/provider-fetch_v1.0.7",
+      "date": "Sun, 26 Jul 2026 02:02:28 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "f"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/fetchable-element\" to `^1.0.7`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-logger\" to `^1.0.4`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.6",
       "tag": "@excom-dev/provider-fetch_v1.0.6",
       "date": "Fri, 13 Feb 2026 07:16:51 GMT",

@@ -2,6 +2,23 @@
   "name": "@excom-dev/provider-orientation",
   "entries": [
     {
+      "version": "1.0.6",
+      "tag": "@excom-dev/provider-orientation_v1.0.6",
+      "date": "Sun, 26 Jul 2026 02:02:28 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "f"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.4`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.5",
       "tag": "@excom-dev/provider-orientation_v1.0.5",
       "date": "Tue, 03 Mar 2026 12:30:26 GMT",

@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/listenable-element",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "ListenableElement base for Nucleus elements",
   "license": "MIT",
   "engines": {

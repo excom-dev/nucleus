@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/include-content",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<include-content> custom element",
   "license": "MIT",
   "engines": {

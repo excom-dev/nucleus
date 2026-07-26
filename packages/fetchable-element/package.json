@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/fetchable-element",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "FetchableElement base for Nucleus elements",
   "license": "MIT",
   "engines": {

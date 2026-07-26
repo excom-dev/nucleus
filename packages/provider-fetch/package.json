@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/provider-fetch",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "<provider-fetch> custom element",
   "license": "MIT",
   "engines": {

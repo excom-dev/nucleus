@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/web-authn",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "<web-authn> custom element",
   "license": "MIT",
   "engines": {

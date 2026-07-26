@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/content-tabs",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<content-tabs> custom element",
   "license": "MIT",
   "engines": {

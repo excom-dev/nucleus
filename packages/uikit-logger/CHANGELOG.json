@@ -2,6 +2,18 @@
   "name": "@excom-dev/uikit-logger",
   "entries": [
     {
+      "version": "1.0.4",
+      "tag": "@excom-dev/uikit-logger_v1.0.4",
+      "date": "Sun, 26 Jul 2026 02:02:28 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "f"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.3",
       "tag": "@excom-dev/uikit-logger_v1.0.3",
       "date": "Fri, 13 Feb 2026 07:16:51 GMT",

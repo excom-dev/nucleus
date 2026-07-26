@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/super-input",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<super-input> custom element",
   "license": "MIT",
   "engines": {

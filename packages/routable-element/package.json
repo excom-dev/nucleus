@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/routable-element",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "RoutableElement base for Nucleus elements",
   "license": "MIT",
   "engines": {

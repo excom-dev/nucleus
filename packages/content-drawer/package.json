@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/content-drawer",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<content-drawer> custom element",
   "license": "MIT",
   "engines": {

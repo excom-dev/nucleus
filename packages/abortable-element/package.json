@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/abortable-element",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "AbortableElement base for Nucleus elements",
   "license": "MIT",
   "engines": {

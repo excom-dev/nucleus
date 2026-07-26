@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/action-sheet",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "<action-sheet> custom element",
   "license": "MIT",
   "engines": {

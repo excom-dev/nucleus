@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/event-handler",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "<event-handler> custom element",
   "license": "MIT",
   "engines": {

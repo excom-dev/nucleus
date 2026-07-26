@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/pop-over",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<pop-over> custom element",
   "license": "MIT",
   "engines": {

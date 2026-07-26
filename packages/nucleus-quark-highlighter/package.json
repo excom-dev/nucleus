@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/nucleus-quark-highlighter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "displayName": "Nucleus & Quark Syntax Highlighter",
   "description": "VSCode plugin for Nucleus HTML and Quark syntax highlighting.",
   "license": "MIT",

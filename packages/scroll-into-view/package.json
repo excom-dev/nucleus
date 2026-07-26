@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/scroll-into-view",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "<scroll-into-view> custom element",
   "license": "MIT",
   "engines": {

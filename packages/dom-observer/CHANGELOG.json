@@ -1,4 +1,25 @@
 {
   "name": "@excom-dev/dom-observer",
-  "entries": []
+  "entries": [
+    {
+      "version": "1.0.1",
+      "tag": "@excom-dev/dom-observer_v1.0.1",
+      "date": "Sun, 26 Jul 2026 02:02:28 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "new el"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom-dev/nucleus\" to `^1.0.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom-dev/uikit-utils\" to `^1.0.4`"
+          }
+        ]
+      }
+    }
+  ]
 }

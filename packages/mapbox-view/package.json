@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/mapbox-view",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "<mapbox-view> custom element",
   "license": "MIT",
   "engines": {

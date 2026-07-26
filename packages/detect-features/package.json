@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/detect-features",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<detect-features> custom element",
   "license": "MIT",
   "engines": {

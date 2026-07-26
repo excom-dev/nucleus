@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/quark-sheet",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "<quark-sheet> custom element",
   "license": "MIT",
   "engines": {

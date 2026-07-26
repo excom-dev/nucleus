@@ -1,6 +1,6 @@
 {
   "name": "@excom-dev/renderable-element",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "RenderableElement base for Nucleus elements",
   "license": "MIT",
   "engines": {
