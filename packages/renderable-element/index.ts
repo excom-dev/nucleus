@@ -57,7 +57,7 @@ const resolveRenderHost = (
             return;
           }
           element.renderHost = iframe!.contentDocument.body;
-          if (element.isActive && element.didLoad) {
+          if (element.isActive && element.templateContent) {
             element.renderChildren();
           }
         },
@@ -297,6 +297,7 @@ export const RenderableElement = Nucleus.compose([
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
+          !element.persistContent && { templateContent: null },
           !element.readyOn && { completeReadyPromise: [] },
           {
             emits: [["element-rendered-children"], ["did-render"]],
@@ -308,12 +309,9 @@ export const RenderableElement = Nucleus.compose([
       if (element.hostRef && !element.renderHost) return;
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
-        return [
-          !element.persistContent && { templateContent: null, didLoad: false },
-          {
-            emits: [["element-unrendered-children"], ["did-unrender"]],
-          },
-        ];
+        return {
+          emits: [["element-unrendered-children"], ["did-unrender"]],
+        };
       }
     },
     setupRenderHost: (element) => ({
@@ -338,11 +336,11 @@ export const RenderableElement = Nucleus.compose([
       }
     },
     attemptLoad: (element, opts: { forceBypassCache?: boolean } = {}) => {
-      const { templatePromise, isLoading, didLoad } = element;
+      const { templatePromise, isLoading, templateContent } = element;
       return [
         !templatePromise &&
           !isLoading &&
-          !didLoad && {
+          !templateContent && {
             isLoading: true,
             isError: false,
             templatePromise: initTemplatePromise(element, opts),
@@ -397,13 +395,13 @@ export const RenderableElement = Nucleus.compose([
     readyContent: () => ({
       delayingReady: false,
     }),
-    renderCallback: ({ isActive, didLoad, readyPromiseObject }) =>
+    renderCallback: ({ isActive, templateContent, readyPromiseObject }) =>
       // need to check `isActive` again because
       // 1. we don't know if/when the consumer will call this
       // 2. if the load was cancelled (`isActive`: false) in the interim
       isActive
         ? [
-            !didLoad ? { attemptLoad: [] } : { renderChildren: [] },
+            !templateContent ? { attemptLoad: [] } : { renderChildren: [] },
             { returns: readyPromiseObject?.promise },
           ]
         : { readyPromiseObject: null },
@@ -442,11 +440,11 @@ export const RenderableElement = Nucleus.compose([
   // the iframe and returns null while it loads; the trailing
   // `renderChildren` no-ops, and the iframe's load handler re-triggers
   // `renderChildren` once the body is ready.
-  .onPropChanged("hostRef", ({ isActive, didLoad }, previous) => [
+  .onPropChanged("hostRef", ({ isActive, templateContent }, previous) => [
     isActive && previous.hostRef !== "iframe" && { clearHostChildren: [] },
     previous.hostRef === "iframe" && { teardownIframeHost: [] },
     { setupRenderHost: [] },
-    isActive && didLoad && { renderChildren: [] },
+    isActive && templateContent && { renderChildren: [] },
   ])
   .onPromiseResolved("templatePromise", ({ isActive }, result) => [
     {
