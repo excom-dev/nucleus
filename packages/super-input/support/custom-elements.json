@@ -13,14 +13,6 @@
           "description": "Wrapper around a native `<input>` that adds live text formatting, auto-labeling, and a reflected value attribute. Does not replace the input — enhances it. Pair it with `<super-form>` for form-level submission handling.",
           "attributes": [
             {
-              "name": "reflect-value",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
-              "fieldName": "reflectValue"
-            },
-            {
               "name": "text-format",
               "type": {
                 "text": "string"
@@ -35,6 +27,14 @@
               },
               "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message.",
               "fieldName": "invalidMessage"
+            },
+            {
+              "name": "reflect-value",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
+              "fieldName": "reflectValue"
             },
             {
               "name": "auto-label",
@@ -56,16 +56,6 @@
           "members": [
             {
               "kind": "field",
-              "name": "reflectValue",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "public",
-              "readonly": false,
-              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free."
-            },
-            {
-              "kind": "field",
               "name": "textFormat",
               "type": {
                 "text": "string"
@@ -83,6 +73,16 @@
               "privacy": "public",
               "readonly": false,
               "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message."
+            },
+            {
+              "kind": "field",
+              "name": "reflectValue",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free."
             },
             {
               "kind": "field",
