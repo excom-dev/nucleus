@@ -144,12 +144,92 @@
       "disableBuildCache": true
     },
     {
+      "name": "build:docs-index",
+      "commandKind": "global",
+      "summary": "Aggregate per-element docs into <repo>/dist-docs",
+      "description": "Mirrors every packages/<pkg>/support/dist-docs/<element>.md into <repo>/dist-docs/, then writes llms.txt (index) and llms-full.txt (concatenation) for AI consumers.",
+      "shellCommand": "node packages/heft-rig/scripts/build-docs-index.mjs"
+    },
+    {
       "name": "clean",
       "commandKind": "global",
-      "summary": "Clean package build and coverage output",
-      "description": "Cleans package build and coverage output.",
-      "shellCommand": "rm -rf packages/*/dist packages/*/coverage"
-    }
+      "summary": "Clean package build, coverage, and docs output",
+      "description": "Cleans package build, coverage, and docs output (dist, coverage, support/custom-elements.json, support/dist-docs, repo-level dist-docs).",
+      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/custom-elements.json packages/*/support/dist-docs dist-docs"
+    },
+    {
+      "name": "build:cem",
+      "commandKind": "bulk",
+      "summary": "Emit Custom Elements Manifests",
+      "description": "Runs each project's build:cem script. Nucleus element packages emit support/custom-elements.json via the heft-rig analyzer.",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": true,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "name": "rebuild:cem",
+      "commandKind": "bulk",
+      "summary": "Re-emit Custom Elements Manifests without caching",
+      "description": "Runs each project's build:cem script without incremental caching, forcing every package to re-emit its CEM even if no inputs changed.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node -e \"const p=require('./package.json');if(!p.scripts||!p.scripts['build:cem'])process.exit(0);require('child_process').execSync('pnpm run build:cem',{stdio:'inherit'})\"",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": true,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    },
+    {
+      "name": "build:docs",
+      "commandKind": "bulk",
+      "summary": "Render per-package Markdown documentation",
+      "description": "Runs each project's build:docs script. Nucleus element packages render support/dist-docs/<element>.md (one per element) from their own CEM and any upstream mixin CEMs (via the heft-rig renderer).",
+      "safeForSimultaneousRushProcesses": false,
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": true,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
+    {
+      "name": "rebuild:docs",
+      "commandKind": "bulk",
+      "summary": "Re-render per-package Markdown documentation without caching",
+      "description": "Runs each project's build:docs script without incremental caching, forcing every package to re-render its Markdown even if no inputs changed.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "node -e \"const p=require('./package.json');if(!p.scripts||!p.scripts['build:docs'])process.exit(0);require('child_process').execSync('pnpm run build:docs',{stdio:'inherit'})\"",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": true,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": false,
+      "watchForChanges": false,
+      "disableBuildCache": true
+    },
+    {
+      "name": "format-package-json",
+      "commandKind": "bulk",
+      "summary": "Format package.json",
+      "description": "Formats package.json for each project.",
+      "safeForSimultaneousRushProcesses": false,
+      "shellCommand": "cd \"$RUSH_PROJECT_FOLDER\" && node ../heft-rig/scripts/format-package-json.mjs",
+      "enableParallelism": true,
+      "ignoreDependencyOrder": false,
+      "ignoreMissingScript": false,
+      "allowWarningsInSuccessfulBuild": true,
+      "incremental": true,
+      "watchForChanges": false,
+      "disableBuildCache": false
+    },
     // {
     //   /**
     //    * (Required) Determines the type of custom command.

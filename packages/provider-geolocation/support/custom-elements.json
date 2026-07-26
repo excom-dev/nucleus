@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "provider-geolocation.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ProviderGeolocation",
+          "customElement": true,
+          "tagName": "provider-geolocation"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ProviderGeolocation",
+          "declaration": {
+            "name": "ProviderGeolocation",
+            "module": "provider-geolocation.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "provider-geolocation",
+          "declaration": {
+            "name": "ProviderGeolocation",
+            "module": "provider-geolocation.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

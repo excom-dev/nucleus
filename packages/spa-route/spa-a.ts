@@ -4,22 +4,60 @@ import { Nucleus } from "@excom-dev/nucleus";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
-import { bindParamsToString } from "@excom-dev/uikit-utils";
 
+/**
+ * SPA link is a clickable/listenable element and navigates the app
+ * without a full page reload. Set `route-href` to the
+ * destination URL; the element automatically reflects whether that URL
+ * is currently or previously active so you can style it via CSS.
+ *
+ * @example
+ * <spa-a route-href="/pricing">
+ *   Pricing
+ * </spa-a>
+ *
+ * @example
+ * <!-- Replace the current history entry instead of pushing a new one -->
+ * <spa-a route-href="/login" route-action="replace">
+ *   Sign in
+ * </spa-a>
+ */
 export const SpaA = Nucleus.compose([
   ListenableElement,
   RoutableElement,
   Nucleus({
     tag: "spa-a",
     props: {
-      // options
+      /**
+       * @option
+       * How to navigate when clicked: `push` (default) adds a history
+       * entry, `replace` swaps the current one, `back` / `forward` walk
+       * the browser history.
+       */
       routeAction: String,
+      /**
+       * @option
+       * Title to apply to `document.title` after navigation.
+       */
       documentTitle: String,
+      /**
+       * @option
+       * Space-separated View Transition types to apply to the navigation
+       * (see the CSS View Transitions API).
+       */
       transitionTypes: DOMTokenList,
-      // state
+      /**
+       * @state
+       * `true` while the current URL matches `route-href`. Style active
+       * links with `spa-a[is-active] { ... }`.
+       */
       isActive: Boolean,
+      /**
+       * @state
+       * `true` when the previous URL matched `route-href`. Useful for
+       * animating outgoing links during navigation.
+       */
       wasActive: Boolean,
-      // private
       routeInstance: UIKitRoute,
     },
   }),
@@ -28,7 +66,6 @@ export const SpaA = Nucleus.compose([
     actionHandler: ({
       routeAction,
       routeHref,
-      attributes,
       documentTitle,
       transitionTypes,
     }) => {
@@ -38,9 +75,8 @@ export const SpaA = Nucleus.compose([
         uikitRouter.forward();
       } else if (routeHref) {
         // if cannot go back or forward, fallback to push if route-href is set
-        const href = bindParamsToString(routeHref, "param", attributes);
         uikitRouter[routeAction === "replace" ? "replaceState" : "pushState"]({
-          url: href,
+          url: routeHref,
           title: documentTitle ?? undefined,
           ttypes: transitionTypes ?? undefined,
         });
@@ -55,19 +91,16 @@ export const SpaA = Nucleus.compose([
         );
       }
     },
-    routeChanged: ({ routeHref, attributes }, { move, previous, next }) => {
-      const href = bindParamsToString(routeHref!, "param", attributes, {
-        preserveMissing: true,
-      });
+    routeChanged: ({ routeHref }, { move, previous, next }) => {
       return {
-        isActive: urlMatchesHref(location.href, href),
+        isActive: urlMatchesHref(location.href, routeHref!),
         wasActive:
           // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
           move === "back" && next?.url
-            ? urlMatchesHref(next.url, href)
+            ? urlMatchesHref(next.url, routeHref!)
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
               ["forward", "push", "replace"].includes(move) && previous?.url
-              ? urlMatchesHref(previous.url, href)
+              ? urlMatchesHref(previous.url, routeHref!)
               : false,
       };
     },
@@ -81,10 +114,10 @@ export const SpaA = Nucleus.compose([
       }
   )
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, handleEvent, isMoving }) =>
+    ({ listenFor, listenForLifecycle, handleEvent, isMoving }) =>
       !isMoving &&
-      !triggerOn?.length &&
-      !triggerOnLifecycle?.length && {
+      !listenFor?.length &&
+      !listenForLifecycle?.length && {
         addListener: ["click", handleEvent],
       }
   );

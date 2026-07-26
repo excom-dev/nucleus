@@ -15,8 +15,21 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom-dev/nucleusstack-devtools",
+      "projectFolder": "packages/nucleusstack-devtools"
+    },
+    {
       "packageName": "@excom-dev/nucleus-uikit",
       "projectFolder": "packages/nucleus-uikit",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom-dev/docs-site",
+      "projectFolder": "packages/docs-site"
+    },
+    {
+      "packageName": "@excom-dev/nucleus-quark-highlighter",
+      "projectFolder": "packages/nucleus-quark-highlighter",
       "shouldPublish": true
     },
     {
@@ -52,6 +65,11 @@
     {
       "packageName": "@excom-dev/uikit-scroller",
       "projectFolder": "packages/uikit-scroller",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom-dev/valence",
+      "projectFolder": "packages/valence",
       "shouldPublish": true
     },
     {
@@ -129,8 +147,13 @@
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/event-trigger",
-      "projectFolder": "packages/event-trigger",
+      "packageName": "@excom-dev/dom-observer",
+      "projectFolder": "packages/dom-observer",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom-dev/event-handler",
+      "projectFolder": "packages/event-handler",
       "shouldPublish": true
     },
     {
@@ -151,11 +174,6 @@
     {
       "packageName": "@excom-dev/pop-over",
       "projectFolder": "packages/pop-over",
-      "shouldPublish": true
-    },
-    {
-      "packageName": "@excom-dev/present-element",
-      "projectFolder": "packages/present-element",
       "shouldPublish": true
     },
     {

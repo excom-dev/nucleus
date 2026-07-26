@@ -1,4 +1,4 @@
-import { isNumber } from "./common";
+import { isNumber, isPojo } from "./common";
 
 export const createElement = (
   tagName,
@@ -204,24 +204,6 @@ export const attributesToObject = (
     attributesToEntries(attributes, attrNamespace, attrFormatter)
   );
 };
-// e.g. "/users/:id" -> "/users/123"
-export const bindParamsToString = (
-  str: string,
-  attrNamespace: string,
-  _attributes: NamedNodeMap | Record<string, string>,
-  options: { preserveMissing?: boolean } = { preserveMissing: false }
-) => {
-  const attrs =
-    _attributes instanceof NamedNodeMap
-      ? attributesToObject(_attributes)
-      : _attributes;
-  return str.replace(/:([a-zA-Z_-]+)/g, (_, p1) => {
-    const attrName = `${attrNamespace ? attrNamespace + "-" : ""}${camelToDash(
-      p1
-    )}`;
-    return attrs[attrName] || (options.preserveMissing ? `:${p1}` : "");
-  });
-};
 
 type AttrType =
   | typeof Boolean
@@ -295,7 +277,7 @@ export const Converter = {
     prop: {
       convert: (propValue: unknown) => {
         if (Array.isArray(propValue)) {
-          return propValue.filter((v) => !isNullish(v)).join(" ");
+          return propValue.filter((v) => !isNullish(v) && v !== "").join(" ");
         } else {
           return null;
         }
@@ -304,10 +286,37 @@ export const Converter = {
       defaultValue: null,
     },
   },
+  nonPrimitive: {
+    attr: {
+      convert: (_: AttrValue) => {
+        throw new Error("Cannot convert non-primitive to attribute");
+      },
+      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      defaultValue: null,
+    },
+    prop: {
+      convert: (propValue: unknown) => {
+        try {
+          return Array.isArray(propValue)
+            ? propValue.length + ""
+            : isPojo(propValue)
+              ? Object.keys(propValue as Record<string, unknown>).length + ""
+              : !!propValue
+                ? ""
+                : null;
+        } catch (error) {
+          return !!propValue ? "" : null;
+        }
+      },
+      isTruthy: (propValue: unknown) => !isNullish(propValue),
+      defaultValue: null,
+    },
+  },
   getAttrName: (propName: string) => camelToDash(propName),
   getPropName: (attrName: string) => dashToCamel(attrName),
   type: <T>(
-    type: T
+    type: T,
+    options?: { convertNonPrimitives?: boolean }
   ): T extends AttrType ? (typeof Converter)["string"] : void => {
     switch (type) {
       case String:
@@ -319,8 +328,16 @@ export const Converter = {
       case DOMTokenList:
         return Converter.tokens;
       default:
-        if (typeof type === "string") {
+        if (
+          ["string", "number", "boolean", "tokens"].includes(type as string)
+        ) {
           return Converter[type];
+        } else if (options?.convertNonPrimitives) {
+          if (isNullish(type)) {
+            return undefined;
+          } else {
+            return Converter.nonPrimitive;
+          }
         } else {
           return undefined;
         }
@@ -388,45 +405,41 @@ export const dashToCamel = (str: string): string =>
 export const camelToDash = (str: string): string =>
   str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
 
-type Obj = Record<string, any>;
-const bulkConvertVal = (val: unknown) => {
-  return Array.isArray(val)
-    ? val.length + ""
-    : val === true
-      ? ""
-      : val === false
-        ? null
-        : isNullish(val)
-          ? null
-          : val + "";
-};
-
-const bulkBuildAttrs = (
-  result: Obj,
-  key: string,
-  value: Obj,
-  { prefix, lowerCase }: { prefix?: string; lowerCase?: boolean }
-): void => {
-  const method = lowerCase ? "toLowerCase" : "toString";
-  if (value?.constructor === Object) {
-    Object.entries(value).forEach(([k, v]) => {
-      result[`${prefix}${key[method]()}-${k}`] = bulkConvertVal(v);
-    });
-  } else {
-    result[`${prefix}${key[method]()}`] = bulkConvertVal(value);
-  }
-};
-
 export const objToAttrs = (
-  obj: Obj,
+  obj: Record<string, unknown>,
   options: {
-    lowerCase?: boolean;
+    preserveKey?: boolean;
     prefix?: string;
-  } = { lowerCase: true, prefix: "" }
-): Obj => {
-  const props = {};
-  Object.entries(obj).forEach(([key, val]) => {
-    bulkBuildAttrs(props, key, val, options);
-  });
-  return props;
+    convertNonPrimitives?: boolean;
+  } = {}
+): Record<string, string | null> => {
+  const prefix = typeof options.prefix === "string" ? options.prefix : "";
+  return Object.fromEntries(
+    Object.entries(obj).map(([key, val]) => {
+      const valType =
+        Array.isArray(val) &&
+        val.every((v) => typeof v === "string" || isNullish(v))
+          ? DOMTokenList
+          : typeof val;
+      const converter = Converter.type(valType, {
+        convertNonPrimitives: options?.convertNonPrimitives,
+      });
+      return [
+        `${prefix}${options?.preserveKey ? key.toLowerCase() : camelToDash(key)}`,
+        converter?.prop.convert(val) ?? null,
+      ];
+    })
+  );
+};
+
+export const PropSerializer = {
+  dfault: {
+    serialize: (v: unknown) => v,
+    deserialize: (v: unknown) => v,
+  },
+  weak: {
+    serialize: (v: unknown) => (v ? new WeakRef(v) : v),
+    deserialize: (v: unknown | WeakRef<WeakKey>) =>
+      v instanceof WeakRef ? v.deref() : v,
+  },
 };

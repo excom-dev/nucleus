@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/web-authn",
+      "comment": "f",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/web-authn"
+}

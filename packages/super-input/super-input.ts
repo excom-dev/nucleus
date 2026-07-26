@@ -12,7 +12,7 @@ const formatValue = (
   value: string,
   selection: number,
   textFormat: string,
-  parseFormat?: string | null
+  parseFormat?: string
 ) => {
   const parser = templateParser(parseFormat ?? textFormat, parseDigit);
   const formatter = templateFormatter(textFormat);
@@ -20,91 +20,128 @@ const formatValue = (
     .text;
 };
 
+/**
+ * Wrapper around a native `<input>` that adds live text formatting, auto-labeling, and
+ * a reflected value attribute. Does not replace the input — enhances it. Pair it with
+ * `<super-form>` for form-level submission handling.
+ *
+ * @descendant input - Required native `<input>` to enhance.
+ * @descendant ?label - Optional native `<label>`. When `auto-label` is set,
+ *   its `for` attribute is linked to the input's `id`.
+ *
+ * @example Basic
+ * <super-input auto-label>
+ *   <label>Name</label>
+ *   <input />
+ * </super-input>
+ *
+ * @example With text formatting
+ * <super-input text-format="(xxx) xxx-xxxx" auto-label>
+ *   <label>Phone</label>
+ *   <input pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
+ * </super-input>
+ */
 export const SuperInput = Nucleus({
   tag: "super-input",
   props: {
-    // options
-    reflectsValue: Boolean,
-    // e.g. xx-xx-xxxx or xx/xx/xxxx
+    /**
+     * @option
+     * When set, the current input value is mirrored to the `current-value`
+     * attribute so CSS and selectors can respond to it. Off by default because
+     * reflecting every keystroke is not free.
+     */
+    reflectValue: Boolean,
+    /**
+     * @option
+     * Pattern defining visible formatting. Use `x` for any digit and any
+     * other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`,
+     * `xxx-xx-xxxx`. When set, the input value is live-formatted on every
+     * keystroke.
+     */
     textFormat: String,
+    /**
+     * @option
+     * If set, this message is installed via `setCustomValidity()` when the
+     * native `invalid` event fires, and cleared on the next `keydown`. Makes
+     * built-in HTML validation surface a custom message.
+     */
     invalidMessage: String,
-    // state
-    hasValue: Boolean,
+    /**
+     * @option
+     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
+     */
+    autoLabel: Boolean,
+    /**
+     * @state
+     * Actively reflects the input's value when `reflect-value` is set.
+     */
     currentValue: String,
-    inputElement: HTMLInputElement,
+    _inputElement: HTMLInputElement,
   },
 })
   .defineMethods({
-    setCurrentValue: (_, { target }) => ({
-      currentValue: target.value,
-    }),
-    handleBeforeInput: ({ textFormat }, e: InputEvent) => {
-      const target = e.target as HTMLInputElement;
-      const val = target.value + (e.data || "");
-      if (textFormat && val && val.length > target.value.length) {
-        e.preventDefault();
+    doFormat: ({ textFormat, _inputElement }, parseFormat?: string) => {
+      if ((!!textFormat || parseFormat) && _inputElement?.value) {
         return {
-          inputElement: {
-            value: formatValue(val, target.selectionEnd ?? 0, textFormat),
+          _inputElement: {
+            value: formatValue(
+              _inputElement!.value,
+              _inputElement!.selectionEnd ?? 0,
+              textFormat ?? "",
+              parseFormat
+            ),
           },
         };
       }
     },
+    setCurrentValue: ({ reflectValue, _inputElement }) => ({
+      currentValue: reflectValue ? _inputElement?.value || null : null,
+    }),
+    handleInput: ({ reflectValue }) => [
+      {
+        doFormat: [],
+      },
+      reflectValue && {
+        setCurrentValue: [],
+      },
+    ],
     handleInvalid: ({ invalidMessage }) =>
       invalidMessage && {
-        inputElement: {
+        _inputElement: {
           setCustomValidity: [invalidMessage],
         },
       },
     handleValid: () => ({
-      inputElement: {
+      _inputElement: {
         setCustomValidity: [""],
       },
     }),
   })
   .onConnected((el) => ({
-    inputElement: el.querySelector("input"),
+    _inputElement: el.querySelector("input"),
   }))
-  .onEvent("keyup", (_, e) => {
-    return {
-      hasValue: !!(e.target as HTMLInputElement)?.value,
-    };
-  })
-  // in the uncommon scenario where an input needs to be reformatted programatically
-  .onPropChanged(
-    "textFormat",
-    ({ inputElement, textFormat }, previous) =>
-      inputElement?.value && {
-        inputElement: {
-          value: formatValue(
-            inputElement.value,
-            -1,
-            textFormat || "",
-            previous?.textFormat
-          ),
-        },
-      }
-  )
   // formatting
-  .onPropChanged("textFormat", ({ textFormat, handleBeforeInput }) => ({
-    toggleListeners: [["beforeinput", handleBeforeInput, !!textFormat]],
-  }))
-
   .onPropChanged(
-    ["reflectsValue", "inputElement"],
-    ({ reflectsValue, inputElement, setCurrentValue }) =>
-      !!inputElement && {
-        currentValue: reflectsValue ? inputElement.value : null,
-        inputElement: {
-          toggleListeners: [["input", setCurrentValue, !!reflectsValue]],
+    ["_inputElement", "reflectValue", "textFormat"],
+    ({ _inputElement, reflectValue, textFormat, handleInput }, previous) => [
+      // in the uncommon scenario where an input needs to be reformatted programatically
+      { doFormat: [previous?.textFormat ?? undefined] },
+      { setCurrentValue: [] },
+      _inputElement && {
+        _inputElement: {
+          // both tasks need to be called from within the same handler because the tasks need to be run in order
+          toggleListeners: [
+            ["input", handleInput, reflectValue || !!textFormat],
+          ],
         },
-      }
+      },
+    ]
   )
   .onPropChanged(
-    ["invalidMessage", "inputElement"],
-    ({ invalidMessage, inputElement, handleInvalid, handleValid }) =>
-      !!inputElement && {
-        inputElement: {
+    ["_inputElement", "invalidMessage"],
+    ({ _inputElement, invalidMessage, handleInvalid, handleValid }) =>
+      !!_inputElement && {
+        _inputElement: {
           toggleListeners: [
             ["invalid", handleInvalid, !!invalidMessage],
             ["keydown", handleValid, !!invalidMessage],
@@ -112,25 +149,47 @@ export const SuperInput = Nucleus({
         },
       }
   )
-  .onEvent("super-input-increment", ({ inputElement }, e) => {
+  .onPropChanged(["_inputElement", "autoLabel"], (ce) => {
+    const { _inputElement, autoLabel } = ce;
+    const labelElement = ce.querySelector("label");
+    if (_inputElement && autoLabel && labelElement) {
+      const labelValue =
+        _inputElement.id ||
+        labelElement.htmlFor ||
+        "super-input-" + Math.random().toString(36).substring(2, 10);
+      _inputElement.id = labelValue;
+      labelElement.htmlFor = labelValue;
+    }
+  })
+  /**
+   * @listens super-input-stepup - Dispatch this event at the element to
+   *   increment the wrapped numeric `<input>` by its `step` (or `1`).
+   *   Propagation is stopped so the event does not escape the element.
+   */
+  .onEvent("super-input-stepup", ({ _inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!inputElement && {
-        inputElement: {
+      !!_inputElement && {
+        _inputElement: {
           value: (
-            Number(inputElement.value || 0) + Number(inputElement.step || 1)
+            Number(_inputElement.value || 0) + Number(_inputElement.step || 1)
           ).toString(),
         },
       }
     );
   })
-  .onEvent("super-input-decrement", ({ inputElement }, e) => {
+  /**
+   * @listens super-input-stepdown - Dispatch this event at the element to
+   *   decrement the wrapped numeric `<input>` by its `step` (or `1`).
+   *   Propagation is stopped so the event does not escape the element.
+   */
+  .onEvent("super-input-stepdown", ({ _inputElement }, e) => {
     e.stopPropagation();
     return (
-      !!inputElement && {
-        inputElement: {
+      !!_inputElement && {
+        _inputElement: {
           value: (
-            Number(inputElement.value || 0) - Number(inputElement.step || 1)
+            Number(_inputElement.value || 0) - Number(_inputElement.step || 1)
           ).toString(),
         },
       }

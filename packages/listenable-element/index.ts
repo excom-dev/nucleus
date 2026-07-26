@@ -1,24 +1,93 @@
 import { Nucleus } from "@excom-dev/nucleus";
 import { debounce } from "throttle-debounce";
 
+/**
+ * Composition base that wires up event and lifecycle listening. Not a
+ * registered element on its own (tag is intentionally `noop-tag`) —
+ * compose it via `Nucleus.compose([ListenableElement, ...])` and the
+ * consumer element inherits every attribute declared below.
+ */
 export const ListenableElement = Nucleus({
   tag: "noop-tag",
   props: {
-    // options
-    // used by subclasses
-    triggerOn: DOMTokenList,
-    triggerOnLifecycle: DOMTokenList,
+    /**
+     * @option
+     * Space-separated list of event names to listen for on the element.
+     * Defaults to `click` when unset.
+     */
+    listenFor: DOMTokenList,
+    /**
+     * @option
+     * Space-separated list of lifecycle names to listen for. Valid values
+     * are `connected`, `disconnected`, and `adopted`.
+     */
+    listenForLifecycle: DOMTokenList,
+    /**
+     * @option
+     * When set, every distinct event name in `listen-for` and every
+     * lifecycle in `listen-for-lifecycle` are only handled once.
+     * Subsequent occurrences are silently dropped.
+     */
+    listenOnce: Boolean,
+    /**
+     * @option
+     * CSS selector used to filter events by `event.target`. Only events
+     * whose target matches will be handled.
+     */
     selectorFilter: String,
+    /**
+     * @option
+     * Space-separated list of keyboard keys (case-insensitive) that
+     * `KeyboardEvent`s must match to be handled. Compared
+     * against `event.key.toLowerCase()`. Empty or unset disables the
+     * filter.
+     */
     keycodeFilter: DOMTokenList,
+    /**
+     * @option
+     * Space-separated list of `location.pathname` values that must
+     * include the current URL for to be handled. Empty or unset
+     * disables the filter — useful for route-aware behaviors without
+     * adding extra route components.
+     */
     pathnameFilter: DOMTokenList,
+    /**
+     * @option
+     * Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag.
+     */
     preventDefault: Boolean,
+    /**
+     * @option
+     * Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag.
+     */
     stopPropagation: Boolean,
+    /**
+     * @option
+     * If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event.
+     * A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse.
+     */
     vibrateMs: Number,
+    /**
+     * @option
+     * Delays handling of matched events by this many milliseconds.
+     */
     delayMs: Number,
+    /**
+     * @option
+     * When set together with `delay-ms`, coalesces a burst of events
+     * into a single trailing call after the delay elapses with no further events.
+     * Equivalent to a standard debounce.
+     */
     isDebounced: Boolean,
-    // defined by subclasses
+    // Subclass hooks; not surfaced as attributes (the analyzer skips
+    // Function-typed props).
     debouncedActionHandler: Function,
     actionHandler: Function,
+    // private state
+    _lifecycleTracker: {
+      type: Array<"connected" | "disconnected" | "adopted">,
+      defaultValue: () => [] as Array<"connected" | "disconnected" | "adopted">,
+    },
   },
 })
   .defineMethods({
@@ -56,40 +125,58 @@ export const ListenableElement = Nucleus({
         }
       }
     },
+    shouldLifecycleOnce: (
+      { listenForLifecycle, listenOnce, _lifecycleTracker },
+      lc: "connected" | "adopted" | "disconnected"
+    ) => {
+      const willRun =
+        listenForLifecycle?.includes(lc) &&
+        (!listenOnce || !_lifecycleTracker.includes(lc));
+      return [
+        willRun && {
+          // track that the lifecycle has been run once
+          _lifecycleTracker: [..._lifecycleTracker, lc],
+        },
+        {
+          returns: willRun,
+        },
+      ];
+    },
   })
   .onConnected(
-    ({ triggerOnLifecycle, isMoving }) =>
+    ({ isMoving, shouldLifecycleOnce }) =>
       !isMoving &&
-      triggerOnLifecycle?.includes("connected") && {
-        handleEvent: ["connected"],
-      }
+      shouldLifecycleOnce("connected") && { handleEvent: ["connected"] }
   )
   .onAdopted(
-    ({ triggerOnLifecycle }) =>
-      triggerOnLifecycle?.includes("adopted") && {
-        handleEvent: ["adopted"],
-      }
+    ({ shouldLifecycleOnce }) =>
+      shouldLifecycleOnce("adopted") && { handleEvent: ["adopted"] }
   )
   .onDisconnected(
-    ({ triggerOnLifecycle, isMoving }) =>
+    ({ isMoving, shouldLifecycleOnce }) =>
       !isMoving &&
       // dispatching when element is not connected seems... not very useful?
-      triggerOnLifecycle?.includes("disconnected") && {
-        handleEvent: ["disconnected"],
-      }
+      shouldLifecycleOnce("disconnected") && { handleEvent: ["disconnected"] }
   )
-  .onPropChanged("triggerOn", ({ triggerOn, handleEvent }, previous) => [
-    {
-      removeListeners: previous?.triggerOn?.length
-        ? previous.triggerOn.map((k) => [k, handleEvent])
-        : [["click", handleEvent]],
-    },
-    {
-      addListeners: triggerOn?.length
-        ? triggerOn.map((k) => [k, handleEvent])
-        : [["click", handleEvent]],
-    },
-  ])
+  .onPropChanged(
+    "listenFor",
+    ({ listenFor, handleEvent, listenOnce }, previous) => [
+      {
+        removeListeners: previous?.listenFor?.length
+          ? previous.listenFor.map((k) => [k, handleEvent])
+          : [["click", handleEvent]],
+      },
+      {
+        addListeners: listenFor?.length
+          ? listenFor.map((k) => [
+              k,
+              handleEvent,
+              listenOnce ? { once: true } : undefined,
+            ])
+          : [["click", handleEvent, listenOnce ? { once: true } : undefined]],
+      },
+    ]
+  )
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {
       debouncedActionHandler: isDebounced

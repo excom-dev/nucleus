@@ -1,34 +1,37 @@
-import "../../index";
 import {
   afterEach,
   describe,
   expect,
+  fixture,
   it,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 describe("dialog-anchor", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
+
   it("opens and closes dialog properly", async () => {
-    document.body.innerHTML = `
-        <div>
-            <dialog-anchor target-ref="dialog" id="c"></dialog-anchor>
-        </div>
-        <dialog>
-            <dialog-anchor id="b"></dialog-anchor>
-        </dialog>
-        <dialog-anchor is-modal target-ref="dialog:has(+:scope)" id="a"></dialog-anchor>
-    `;
+    fixture<HTMLDivElement>(
+      `<div>
+        <dialog-anchor target-ref="dialog" id="c"></dialog-anchor>
+      </div>
+      <dialog>
+        <dialog-anchor id="b"></dialog-anchor>
+      </dialog>
+      <dialog-anchor is-modal target-ref="dialog:has(+:scope)" id="a"></dialog-anchor>`,
+    );
     const dialogAnchor1 = document.querySelector(
-      "#a"
+      "#a",
     ) as HTMLDialogAnchorElement;
     const dialogAnchor2 = document.querySelector(
-      "#b"
+      "#b",
     ) as HTMLDialogAnchorElement;
     const dialogAnchor3 = document.querySelector(
-      "#c"
+      "#c",
     ) as HTMLDialogAnchorElement;
     const dialog = document.querySelector("dialog")!;
     const showSpy = vi.spyOn(dialog, "show");

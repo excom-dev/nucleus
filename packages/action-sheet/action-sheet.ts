@@ -6,9 +6,12 @@ export const ActionSheet = Nucleus({
     // options
     disappearAfter: Number,
     singletonName: String,
-    anchorSide: String,
+    fromSide: String,
     // hybrid
-    isOpen: Number,
+    isOpen: {
+      type: Number,
+      isValid: (value: number) => value >= 0,
+    },
     // private state
     timeoutId: Object as unknown as ConstructorType<
       ReturnType<typeof setTimeout>

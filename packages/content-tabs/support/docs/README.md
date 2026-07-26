@@ -1,17 +1,17 @@
 ```html
 <content-tabs>
     <!-- tabs -->
-    <content-tab-header active>
+    <content-tabs-header active>
         Orders
-    </content-tab-header>
-    <content-tab-header>
+    </content-tabs-header>
+    <content-tabs-header>
         Returns
-    </content-tab-header>
+    </content-tabs-header>
     <!-- bodies -->
-    <content-tab-body active name="orders">
+    <content-tabs-body active name="orders">
         This tab lists a users orders
-    </content-tab-body>
-    <content-tab-body name="returns">
+    </content-tabs-body>
+    <content-tabs-body name="returns">
         <include-content lazy-load>
             <template>
                 <div>
@@ -20,6 +20,6 @@
                 </div>
             </template>
         </include-content>
-    </content-tab-body>
+    </content-tabs-body>
 </content-tabs>
 ```

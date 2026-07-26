@@ -1,11 +1,14 @@
 import { createServer } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
+import path from "node:path";
 
 const packageRoot = process.cwd();
+const indexHtmlPath = path.resolve(packageRoot, "support/demos/index.html");
+
 const config = await createRigViteConfig({
   mode: "dev",
-  root: packageRoot,
-  entry: undefined,
+  root: path.resolve(packageRoot, "support/demos"),
+  entry: indexHtmlPath,
 });
 
 const server = await createServer(config);

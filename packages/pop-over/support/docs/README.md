@@ -1,9 +1,9 @@
 ```html
 <div>
     <a>
-        <event-trigger trigger-on="click" trigger-emits="pop-over-open" target-ref="#pop-over-1">Link to somewhere</event-trigger>
+        <event-handler listen-for="click" fire-event="pop-over-open" target-ref="#pop-over-1">Link to somewhere</event-handler>
         <pop-over id="pop-over-1" inert position="top">
-            <event-trigger trigger-on="click" trigger-emits="pop-over-close">X</event-trigger>
+            <event-handler listen-for="click" fire-event="pop-over-close">X</event-handler>
             I'm Top Tip
         </pop-over>
     </a>

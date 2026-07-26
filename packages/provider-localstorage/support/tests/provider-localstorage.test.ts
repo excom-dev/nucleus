@@ -1,16 +1,18 @@
-import "../../index";
 import {
   afterEach,
   describe,
   expect,
+  fixture,
   it,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 describe("provider-localstorage", () => {
   afterEach(() => {
     document.body.innerHTML = "";
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("reads data from localStorage", () => {
@@ -21,12 +23,14 @@ describe("provider-localstorage", () => {
     });
     store.set("test-key", JSON.stringify({ ok: true }));
 
-    const el = document.createElement("provider-localstorage");
-    document.body.appendChild(el);
+    const el = fixture<HTMLProviderLocalstorageElement>(
+      `<provider-localstorage></provider-localstorage>`,
+    );
     el.setAttribute("key-name", "test-key");
 
+    expect(el).dom.to.equalTag(
+      `<provider-localstorage is-success key-name="test-key"></provider-localstorage>`,
+    );
     expect(el.data).toEqual({ ok: true });
-    expect(el.isSuccess).toBe(true);
-    expect(el.isError).toBe(false);
   });
 });

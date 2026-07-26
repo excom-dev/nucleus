@@ -1,3 +1,5 @@
+type Falsy = false | 0 | "" | null | undefined;
+
 export const toArray = <T>(val: T) =>
   (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
@@ -7,19 +9,19 @@ export const isPojo = (obj: unknown): boolean => {
   return proto === Object.prototype || proto === null;
 };
 
-export const deepMerge = <T1 extends object, T2 extends object>(
-  target: T1,
-  source: T2
-): T1 & T2 => {
-  const output = Object.assign({}, target);
-  Object.keys(source).forEach((key) => {
-    if (isPojo(source[key]) && key in target) {
-      output[key] = deepMerge(target[key], source[key]);
-    } else {
-      output[key] = source[key];
-    }
-  });
-  return output as T1 & T2;
+export const deepMerge = <T extends object>(...objects: (T | Falsy)[]): T => {
+  return objects.reduce<T>((acc, source) => {
+    if (!source) return acc;
+    const output = Object.assign({}, acc);
+    Object.keys(source).forEach((key) => {
+      if (isPojo(source[key]) && key in acc) {
+        output[key] = deepMerge(acc[key], source[key]);
+      } else {
+        output[key] = source[key];
+      }
+    });
+    return output;
+  }, {} as T);
 };
 
 export const pathJoin = (parts: string[], sep?: string) => {
@@ -61,6 +63,20 @@ export const execWhenReady = (valOrPromise, cb) => {
 
 export const isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
 
+export const deleteUndefined = <T extends Record<string, any>>(
+  obj: T,
+  opts?: { nested?: boolean }
+): T => {
+  Object.keys(obj).forEach((key) => {
+    if (obj[key] === undefined) {
+      delete obj[key];
+    } else if (opts?.nested && isPojo(obj[key])) {
+      deleteUndefined(obj[key], opts);
+    }
+  });
+  return obj;
+};
+
 export const unique = <T>(arr: T[]): T[] =>
   arr.filter((v, i, a) => a.indexOf(v) === i);
 
@@ -74,4 +90,51 @@ export const deepClone = <T>(obj: T): T => {
   return Object.fromEntries(
     Object.entries(obj).map(([key, value]) => [key, deepClone(value)])
   ) as T;
+};
+
+type Unwrap<T> =
+  T extends WeakRef<infer U> ? U : T extends { deref(): infer U } ? U : never;
+
+type UnwrapTuple<T extends readonly unknown[]> = {
+  [K in keyof T]: Unwrap<T[K]>;
+};
+type DiRef = WeakRef<WeakKey>;
+
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "apply" }
+): R | undefined;
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "bind" }
+): (() => R) | undefined;
+function _di<T extends readonly DiRef[], R>(
+  refs: [...T],
+  cb: (...args: UnwrapTuple<T>) => R,
+  opts: { optional: boolean; method: "apply" | "bind" }
+): R | undefined | (() => R) {
+  const wrapper = () => {
+    const objs = refs.map((r) => r?.deref());
+    if (opts.optional || objs.every((r) => r)) {
+      return cb.apply(this, objs as UnwrapTuple<T>);
+    }
+  };
+  return opts.method === "apply" ? wrapper() : wrapper;
+}
+export const di = {
+  apply: <T extends readonly DiRef[], R>(
+    refs: [...T],
+    cb: (...args: UnwrapTuple<T>) => R,
+    opts?: { optional?: boolean }
+  ): R | undefined =>
+    _di(refs, cb, { optional: opts?.optional ?? false, method: "apply" }),
+
+  bind: <T extends readonly DiRef[], R>(
+    refs: [...T],
+    cb: (...args: UnwrapTuple<T>) => R,
+    opts?: { optional?: boolean }
+  ): (() => R) | undefined =>
+    _di(refs, cb, { optional: opts?.optional ?? false, method: "bind" }),
 };

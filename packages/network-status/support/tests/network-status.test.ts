@@ -1,21 +1,22 @@
-import "../../index";
 import {
   afterAll,
   afterEach,
   beforeAll,
   describe,
   expect,
+  fixture,
   it,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import "../../index";
 
 describe("network-status", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
 
   beforeAll(() => {
-    // Mock navigator.onLine
     Object.defineProperty(navigator, "onLine", {
       writable: true,
       value: true,
@@ -33,13 +34,13 @@ describe("network-status", () => {
     });
     (navigator as any).connection = mockNetworkConnection;
 
-    const networkStatus = document.createElement("network-status");
-    document.body.appendChild(networkStatus);
+    const networkStatus = fixture<HTMLNetworkStatusElement>(
+      `<network-status></network-status>`,
+    );
 
-    // state when connected
-    expect(networkStatus.isOnline).toBe(true);
-    expect(networkStatus.connectionType).toBe("cellular");
-    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus).dom.to.equalTag(
+      `<network-status connection-type="cellular" effective-type="4g" is-mounted is-online></network-status>`,
+    );
     expect(networkStatus.data?.downlink).toBe(10);
     expect(networkStatus.data?.rtt).toBe(50);
     expect(networkStatus.data?.lastOnline).toBeDefined();
@@ -48,9 +49,9 @@ describe("network-status", () => {
     // Simulate going offline
     Object.defineProperty(navigator, "onLine", { value: false });
     window.dispatchEvent(new Event("offline"));
-    expect(networkStatus.isOnline).toBe(false);
-    expect(networkStatus.connectionType).toBe("cellular");
-    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus).dom.to.equalTag(
+      `<network-status connection-type="cellular" effective-type="4g" is-mounted></network-status>`,
+    );
     expect(networkStatus.data?.downlink).toBe(10);
     expect(networkStatus.data?.rtt).toBe(50);
     expect(networkStatus.data?.lastOnline).toBeDefined();
@@ -59,9 +60,9 @@ describe("network-status", () => {
     // Simulate going online
     Object.defineProperty(navigator, "onLine", { value: true });
     window.dispatchEvent(new Event("online"));
-    expect(networkStatus.isOnline).toBe(true);
-    expect(networkStatus.connectionType).toBe("cellular");
-    expect(networkStatus.effectiveType).toBe("4g");
+    expect(networkStatus).dom.to.equalTag(
+      `<network-status connection-type="cellular" effective-type="4g" is-mounted is-online></network-status>`,
+    );
     expect(networkStatus.data?.downlink).toBe(10);
     expect(networkStatus.data?.rtt).toBe(50);
     expect(networkStatus.data?.lastOnline).toBeDefined();
@@ -73,9 +74,9 @@ describe("network-status", () => {
     (mockNetworkConnection as any).downlink = 20;
     (mockNetworkConnection as any).rtt = 100;
     mockNetworkConnection.dispatchEvent(new Event("change"));
-    expect(networkStatus.isOnline).toBe(true);
-    expect(networkStatus.connectionType).toBe("wifi");
-    expect(networkStatus.effectiveType).toBe(null);
+    expect(networkStatus).dom.to.equalTag(
+      `<network-status connection-type="wifi" is-mounted is-online></network-status>`,
+    );
     expect(networkStatus.data?.downlink).toBe(20);
     expect(networkStatus.data?.rtt).toBe(100);
     expect(networkStatus.data?.lastOnline).toBeDefined();

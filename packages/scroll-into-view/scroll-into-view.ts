@@ -4,20 +4,56 @@ import { scrollElementIntoView } from "@excom-dev/uikit-scroller";
 import { selectOne } from "@excom-dev/uikit-utils";
 import { isNumber } from "@excom-dev/uikit-utils";
 
+/**
+ * Scrolls an element into view, based on configuration. By default it scrolls
+ * itself into view when connected to the DOM; combine with the inherited
+ * `listen-for` attribute to scroll on clicks, custom events, etc.
+ *
+ * @example
+ * <!-- Jump to a section on click -->
+ * <scroll-into-view target-ref="#pricing" listen-for="click">
+ *   See pricing
+ * </scroll-into-view>
+ */
 export const ScrollIntoView = Nucleus.compose([
   ListenableElement,
   Nucleus({
     tag: "scroll-into-view",
     props: {
-      // options
+      /**
+       * @option
+       * CSS selector of element to scroll to. Defaults to self.
+       */
       targetRef: String,
-      targetRoot: String,
+      /**
+       * @option
+       * Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns
+       * inside the scrollport. Each token is `start`, `center`, `end`,
+       * `nearest`, or `none` (skip alignment on that axis). Defaults to
+       * `nearest start`.
+       */
       scrollAlign: {
         type: DOMTokenList,
+        isValid: (value: string) =>
+          ["start", "center", "end", "nearest", "none"].includes(value),
         defaultValue: () => ["nearest", "start"],
       },
+      /**
+       * @option
+       * Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`.
+       * For instance: useful for leaving room for a sticky header or sidebar.
+       */
       scrollOffset: { type: DOMTokenList, defaultValue: () => ["0", "0"] },
+      /**
+       * @option
+       * Scroll animation: `auto`, `smooth`, or `instant`. Defaults to
+       * `auto`.
+       */
       scrollBehavior: { type: String, defaultValue: () => "auto" },
+      /**
+       * @option
+       * Only scroll if the target isn't already fully visible.
+       */
       ifNeeded: Boolean,
     },
   }),
@@ -27,7 +63,6 @@ export const ScrollIntoView = Nucleus.compose([
       const target = (
         element.targetRef
           ? selectOne(element.targetRef, {
-              root: element.targetRoot || undefined,
               scope: element,
             })
           : element
@@ -35,8 +70,8 @@ export const ScrollIntoView = Nucleus.compose([
       requestAnimationFrame(() => {
         // wait until after next paint to scroll
         setTimeout(() => {
-          const scrollInline = element.scrollAlign[0];
-          const scrollBlock = element.scrollAlign[1];
+          const scrollInline = element.scrollAlign[0] || "nearest";
+          const scrollBlock = element.scrollAlign[1] || "start";
           const offsetX = Number(element.scrollOffset[0]);
           const offsetY = Number(element.scrollOffset[1]);
           scrollElementIntoView(target, {
@@ -58,10 +93,10 @@ export const ScrollIntoView = Nucleus.compose([
     },
   })
   .onConnected(
-    ({ triggerOn, triggerOnLifecycle, isMoving }) =>
+    ({ listenFor, listenForLifecycle, isMoving }) =>
       !isMoving &&
-      !triggerOn?.length &&
-      !triggerOnLifecycle?.length && {
+      !listenFor?.length &&
+      !listenForLifecycle?.length && {
         handleEvent: ["connected"],
       }
   );

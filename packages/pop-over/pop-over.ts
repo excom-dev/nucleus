@@ -4,7 +4,7 @@ export const PopOver = Nucleus({
   tag: "pop-over",
   props: {
     // options
-    anchorSide: String,
+    fromSide: String,
     // hybrid
     isOpen: Boolean,
   },

@@ -1,0 +1,7 @@
+@define-mixin listenable-element {
+  &[listen-for*="click"],
+  &[listen-for*="mouse"],
+  &:not([listen-for]):not([listen-for-lifecycle]) {
+    cursor: pointer;
+  }
+}

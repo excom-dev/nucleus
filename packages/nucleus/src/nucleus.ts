@@ -1,3 +1,4 @@
+import { attachDevtools } from "./devtools-hook";
 import { NucleusElement } from "./nucleus-element";
 import { NucleusInternal } from "./nucleus-internal";
 import { ElementBuilder, OptsConfig } from "./types";
@@ -25,6 +26,7 @@ export function Nucleus<CustomTypes, Conf extends OptsConfig>(
 
 Nucleus.DOM = DOM;
 Nucleus.compose = compose;
+Nucleus.attachDevtools = attachDevtools;
 
 if (import.meta.env.DEV) {
   // @ts-ignore remove in favor of devtools and/or umd approach

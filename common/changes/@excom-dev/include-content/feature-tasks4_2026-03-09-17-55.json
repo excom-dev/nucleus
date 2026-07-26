@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/include-content",
+      "comment": "f",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/include-content"
+}

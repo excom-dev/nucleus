@@ -5,6 +5,7 @@ import {
 } from "../constants";
 import { LifecycleConfigMap } from "../lifecycle-configs";
 import { Nucleus } from "../nucleus";
+import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type {
   BuiltConfig,
@@ -23,6 +24,7 @@ import {
   isNullish,
   isPojo,
   isPrimitiveConstructor,
+  PropSerializer,
 } from "@excom-dev/uikit-utils";
 import { getAttr, setAttr } from "@excom-dev/uikit-utils";
 import { deepClone, unique } from "@excom-dev/uikit-utils";
@@ -31,40 +33,67 @@ export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
 
 const defaultGetProp = (
-  element: HTMLElement,
-  props: Record<string, unknown>,
+  element: TNucleusElement,
+  propStore: Record<string, unknown>,
   propConfig: PropConfig
 ) => {
-  if (
-    (props.hasOwnProperty(propConfig.prop) && propConfig.attr) ||
-    !propConfig.attr
-  ) {
-    /*
-      This first condition is used by all props and some attrs.
-      In the case of attrs, this is a half-perf optimization.
-      If the attr is in observedAttributes, we store
-      it in props object (in attributeChangedCallback)
-      and can therefore pull the value directly from there
-      If it's not, we call getAttribute() and parse it.
-      TODO determine if it's faster to have all attrs notify
-      and read them all from props
-    */
-    if (isNullish(props[propConfig.prop])) {
-      props[propConfig.prop] = propConfig.defaultValue();
+  const validatePropValue = (
+    value: unknown,
+    { canSetDefault = false }: { canSetDefault: boolean }
+  ) => {
+    const isTokens = propConfig.type === DOMTokenList;
+    // if the value is invalid or nullish, use the default value
+    const isValid = (v) => !propConfig.isValid || propConfig.isValid(v);
+    if (isNullish(value) || (!isTokens && !isValid(value))) {
+      const defaultValue = propConfig.defaultValue();
+      if (canSetDefault) {
+        // serialization for attrs only happens for setAttr()
+        // since defaultValues are only properties, no serializing here
+        propStore[propConfig.prop] = propConfig.attr
+          ? defaultValue
+          : propConfig.serialize(defaultValue);
+      }
+      return defaultValue;
     }
-    return props[propConfig.prop];
-  } else {
-    return (
-      Converter.type(propConfig.type).attr.convert(
-        getAttr(element, propConfig.attr as string)
-      ) ?? propConfig.defaultValue()
+    if (isTokens) {
+      return !propConfig.isValid ? value : (value as string[]).filter(isValid);
+    }
+    return value;
+  };
+  if (propStore.hasOwnProperty(propConfig.prop) && propConfig.attr) {
+    /*
+      This condition is used by some attrs. This is a perf optimization.
+      If the attr is in observedAttributes, we store
+      it in propStore object (in attributeChangedCallback)
+      by passing { canSetDefault: true } to validatePropValue,
+      and can therefore pull the value directly from there
+      in subsequent reads.
+      If it's not, we call getAttribute() and parse it in
+      in the second condition.
+      TODO determine if it's faster to have all attrs notify
+      and read them all from propStore
+    */
+    return validatePropValue(propStore[propConfig.prop], {
+      canSetDefault: true,
+    });
+  } else if (!propConfig.attr) {
+    // prop to prop
+    return validatePropValue(
+      propConfig.deserialize(propStore[propConfig.prop]),
+      { canSetDefault: true }
     );
+  } else {
+    // attr to prop
+    const val = Converter.type(propConfig.type).attr.convert(
+      propConfig.deserialize(getAttr(element, propConfig.attr as string))
+    );
+    return validatePropValue(val, { canSetDefault: false });
   }
 };
 
 const defaultSetProp = (
-  element: HTMLElement,
-  props: Record<string, unknown>,
+  element: TNucleusElement,
+  propStore: Record<string, unknown>,
   propConfig: PropConfig,
   value: unknown
 ) => {
@@ -74,10 +103,12 @@ const defaultSetProp = (
     setAttr(
       element,
       attrName,
-      Converter.type(propConfig.type).prop.convert(value)
+      // prop to attr
+      propConfig.serialize(Converter.type(propConfig.type).prop.convert(value))
     );
   } else {
-    props[name] = value;
+    // prop to prop
+    propStore[name] = propConfig.serialize(value);
     if (
       propConfig.type === Promise ||
       propConfig.type?.prototype instanceof Promise
@@ -107,6 +138,12 @@ export const createPropConfig = (
       "Incorrect property config: " + JSON.stringify(name)
     );
   }
+  const serializer =
+    typeof configuredObject.store === "string"
+      ? PropSerializer[configuredObject.store] || PropSerializer.dfault
+      : typeof configuredObject.store === "object"
+        ? configuredObject.store
+        : PropSerializer.dfault;
   const result = {
     prop: name,
     attr: isPrimitiveConstructor(configuredObject.type)
@@ -114,9 +151,13 @@ export const createPropConfig = (
       : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
+    isValid: configuredObject.isValid ?? null,
     notify: false as const,
     get: defaultGetProp,
     set: defaultSetProp,
+    serialize: serializer.serialize,
+    deserialize: serializer.deserialize,
+    store: configuredObject.store || "default",
     ...configuredObject,
     type: configuredObject.type,
   };
@@ -173,7 +214,6 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
   props: Object.keys(optsConfig.props || {}).reduce((acc, propName) => {
     acc[propName] = createPropConfig(
       propName,
-
       optsConfig.props[propName],
       false
     );

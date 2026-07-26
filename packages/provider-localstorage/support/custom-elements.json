@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "provider-localstorage.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ProviderLocalstorage",
+          "customElement": true,
+          "tagName": "provider-localstorage"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ProviderLocalstorage",
+          "declaration": {
+            "name": "ProviderLocalstorage",
+            "module": "provider-localstorage.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "provider-localstorage",
+          "declaration": {
+            "name": "ProviderLocalstorage",
+            "module": "provider-localstorage.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

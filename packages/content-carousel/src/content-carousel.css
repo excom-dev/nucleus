@@ -1,0 +1,161 @@
+/* Aliases */
+@custom-selector :--content-carousel content-carousel, .atom-content-carousel;
+@custom-selector :--content-carousel-slide content-carousel-slide, .atom-content-carousel-slide;
+@custom-selector :--content-carousel--is-active [is-active], [aria-current];
+@custom-selector :--content-carousel--last-move [last-move], [data-last-move];
+@custom-selector :--content-carousel--last-move-forward [last-move="forward"], [data-last-move="forward"];
+@custom-selector :--content-carousel--last-move-back [last-move="back"], [data-last-move="back"];
+@custom-selector :--content-carousel--slide-animation [slide-animation], [data-slide-animation];
+@custom-selector :--content-carousel--slide-animation-slide [slide-animation="slide"], [data-slide-animation="slide"];
+@custom-selector :--content-carousel--slide-animation-fade [slide-animation="fade"], [data-slide-animation="fade"];
+
+@define-mixin module-content-carousel {
+  :root {
+    --content-carousel-slide-animation-duration: var(
+      --v-transition-duration-standard,
+      0.25s
+    );
+    --content-carousel-transition-ease: var(--v-transition-ease-out, ease-out);
+    --content-carousel-button-size: 25px;
+  }
+
+  :--content-carousel {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    height: auto;
+    white-space: nowrap;
+
+    .content-carousel-button-back {
+      position: absolute;
+      top: calc(50% - calc(var(--content-carousel-button-size) / 2));
+      left: 0;
+      width: var(--content-carousel-button-size);
+      height: var(--content-carousel-button-size);
+      cursor: pointer;
+      z-index: 3;
+    }
+    .content-carousel-button-next {
+      position: absolute;
+      top: calc(50% - calc(var(--content-carousel-button-size) / 2));
+      right: 0;
+      width: var(--content-carousel-button-size);
+      height: var(--content-carousel-button-size);
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    :--content-carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* slide / default */
+    &:not(:--content-carousel--slide-animation),
+    &:--content-carousel--slide-animation-slide {
+      :--content-carousel-slide {
+        animation-duration: var(--content-carousel-slide-animation-duration);
+        opacity: 0;
+        z-index: -1;
+      }
+      /* Initial state. No animation. */
+      &:not(:--content-carousel--last-move) :--content-carousel-slide {
+        &:--content-carousel--is-active {
+          transform: translateX(0);
+          opacity: 1;
+          z-index: 2;
+        }
+        &:not(:--content-carousel--is-active) {
+          opacity: 0;
+          z-index: 1;
+        }
+      }
+      &:--content-carousel--last-move-forward :--content-carousel-slide {
+        &:--content-carousel--is-active {
+          animation-name: right-to-center;
+          opacity: 1;
+          z-index: 2;
+        }
+        &:not(:--content-carousel--is-active):has(
+            + &:--content-carousel--is-active
+          ),
+        &:first-of-type:--content-carousel--is-active ~ &:last-of-type {
+          animation-name: center-to-left;
+          opacity: 1;
+          z-index: 1;
+        }
+      }
+      &:--content-carousel--last-move-back :--content-carousel-slide {
+        &:--content-carousel--is-active {
+          animation-name: left-to-center;
+          opacity: 1;
+          z-index: 2;
+        }
+        &:--content-carousel--is-active + &:not(:--content-carousel--is-active),
+        &:first-of-type:not(:--content-carousel--is-active):has(
+            ~ &:last-of-type:--content-carousel--is-active
+          ) {
+          animation-name: center-to-right;
+          opacity: 1;
+          z-index: 1;
+        }
+      }
+    }
+
+    /* fade */
+    &:--content-carousel--slide-animation-fade {
+      :--content-carousel-slide {
+        opacity: 0;
+        z-index: 1;
+        transition: opacity var(--content-carousel-transition-ease);
+        transition-duration: var(--content-carousel-slide-animation-duration);
+        &:--content-carousel--is-active {
+          opacity: 1;
+          z-index: 2;
+        }
+        &:not(:--content-carousel--is-active) {
+          opacity: 0;
+          z-index: 1;
+        }
+      }
+    }
+  }
+
+  @keyframes right-to-center {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+  @keyframes center-to-left {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes left-to-center {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+  @keyframes center-to-right {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}

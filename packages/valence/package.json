@@ -1,0 +1,34 @@
+{
+  "name": "@excom-dev/valence",
+  "version": "1.0.3",
+  "description": "valence library",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+  },
+  "dependencies": {},
+  "peerDependencies": {},
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/valence"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/valence/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "valence"
+  ],
+  "excom": {
+    "packageType": "library"
+  }
+}

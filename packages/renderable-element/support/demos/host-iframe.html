@@ -1,0 +1,28 @@
+<p>Rendering into an injected <code>&lt;iframe&gt;</code> isolates styles, scripts, and the document context entirely.</p>
+
+<style>
+  .iframe-demo include-content {
+    display: block;
+    border: 1px dashed currentColor;
+    padding: 8px;
+  }
+  .iframe-demo include-content > iframe {
+    width: 100%;
+    height: 140px;
+    border: none;
+    background: white;
+  }
+</style>
+
+<div class="iframe-demo">
+  <include-content is-active host-ref="iframe">
+    <template>
+      <style>
+        body { font-family: system-ui; padding: 12px; color: #333; }
+        h4 { color: navy; margin: 0 0 4px; }
+      </style>
+      <h4>Hello from inside the iframe</h4>
+      <p>This subtree was rendered into <code>iframe.contentDocument.body</code>.</p>
+    </template>
+  </include-content>
+</div>

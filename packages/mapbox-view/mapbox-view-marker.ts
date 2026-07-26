@@ -5,13 +5,12 @@ import type {
   TMapboxglMarkerOptions,
 } from "./src/types";
 import {
-  deleteUndefined,
   parseCoordsFromTokens,
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { selectOne } from "@excom-dev/uikit-utils";
+import { deleteUndefined, selectOne } from "@excom-dev/uikit-utils";
 
 // Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
 
@@ -109,6 +108,7 @@ export const MapboxViewMarker = Nucleus({
 type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
 const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
+  // @ts-ignore
   return deleteUndefined({
     element: element.pinTag
       ? document.createElement(element.pinTag)
@@ -116,7 +116,8 @@ const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
     offset: parseCoordsFromTokens(element.pinOffset),
     color: element.pinColor,
     scale: element.pinScale,
-    anchor: element.pinAnchor,
+    anchor: (element.pinAnchor ||
+      undefined) as TMapboxglMarkerOptions["anchor"],
     draggable: element.pinDraggable,
     rotation: element.pinRotation,
     rotationAlignment: element.pinRotationAlignment,

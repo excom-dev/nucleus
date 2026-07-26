@@ -1,11 +1,10 @@
 import { CommonElement } from "../common-element";
 import type { IgnoredEffectorResult } from "../constants";
 import { IGNORED_FUNC_VALUES, PROPS_TO_DEEP_MERGE } from "../constants";
-import { EffectMethods } from "../effect-methods";
+import { publicize } from "../devtools-hook";
 import type { NucleusElement as TNucleusElement } from "../nucleus-element";
 import { NucleusError } from "../nucleus-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
-import { importDevtools } from "@excom-dev/uikit-devtools";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import {
   execWhenReady,
@@ -15,10 +14,6 @@ import {
   wait,
 } from "@excom-dev/uikit-utils";
 
-type AnyElement = TNucleusElement | Element;
-
-// START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDevtools();
 // END DEV UTILS
 
 type _EffectorFn = AnyFunction & { _effectorSrc?: AnyFunction };
@@ -47,7 +42,7 @@ export function effector<
   const wrapper = function (
     ..._args: Parameters<T>
   ): typeof delayNextTask extends true ? Promise<unknown> : unknown {
-    const el: El = this;
+    const el: El = this instanceof WeakRef ? this.deref() : this;
 
     return execWhenReady(delayNextTask ? wait(0) : undefined, () => {
       let r;
@@ -89,18 +84,28 @@ export function effector<
         }
       };
       try {
-        if ((el as unknown as AnyElement)?._n_?.batch) {
-          (el as unknown as AnyElement)?._n_.batch(exec);
+        // @ts-ignore
+        if (el?._n_?.batch) {
+          (el as unknown as TNucleusElement)?._n_.batch(exec);
         } else {
           exec();
         }
       } catch (error) {
+        if (el) {
+          const err = error as { message?: string; name?: string } | null;
+          publicize(["nucleus", "error"], {
+            weakElement: new WeakRef(el as unknown as Element),
+            tag: (el as unknown as Element).localName,
+            errorMessage: err?.message ? String(err.message) : String(error),
+            errorName: err?.name ? String(err.name) : undefined,
+          });
+        }
         // if error lifecycle handler, notify, else throw
         if (
-          (el as unknown as AnyElement)?._n_?.ctr?.runtimeConfig?.lifecycles
-            ?.error?.length > 0
+          // @ts-ignore
+          el?._n_?.ctr?.runtimeConfig?.lifecycles?.error?.length > 0
         ) {
-          (el as unknown as AnyElement)?._n_.batchManager.notify(
+          (el as unknown as TNucleusElement)?._n_.batchManager.notify(
             "message:error",
             error
           );
@@ -133,6 +138,8 @@ export const isChildEffect = (val: unknown, propConfig: PropConfig) =>
     propConfig.type?.prototype instanceof Element) &&
   isPojo(val);
 
+const effectLockDepth = new WeakMap<object, number>();
+
 export const processEffectorResult = (
   // skipping type for element (should extend NucleusElement) - expensive
   element: any,
@@ -146,8 +153,6 @@ export const processEffectorResult = (
     const effect = _effectorResult as Obj;
     const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
 
-    devUtils?.then((m) => m?.logEffect(element, effect, opts));
-
     const tasks: any = {
       returns: () => {},
       events: {
@@ -155,7 +160,6 @@ export const processEffectorResult = (
         add: [],
         fire: [],
       },
-      methods: [],
       props: {
         elements: [],
         other: [],
@@ -188,13 +192,6 @@ export const processEffectorResult = (
             CommonElement[key].apply(element, value)
           );
         }
-      } else if (typeof EffectMethods[key] === "function") {
-        if (!IGNORED_FUNC_VALUES.includes(value)) {
-          if (!isArray) {
-            throwCallError(element, key, value);
-          }
-          tasks.methods.push(() => EffectMethods[key].apply(element, value));
-        }
       } else {
         // BUG: unfortunately, happy-dom does not define property keys on elements, so this check breaks
         // tests. Added `!import.meta.env.TEST` check to avoid throwing error in tests, but it means
@@ -210,8 +207,11 @@ export const processEffectorResult = (
               prop: key,
             })?.type
         );
+
+        // this is stored in variable because it will likely call a getter
+        const elementProp = element[key];
         if (
-          typeof element[key] === "function" &&
+          typeof elementProp === "function" &&
           (!propType || propType === Function)
         ) {
           // This propType check is necessary. In the future, additions to the native element APIs may cause
@@ -223,11 +223,11 @@ export const processEffectorResult = (
             if (!isArray) {
               throwCallError(element, key, value);
             }
-            tasks.functions.push(() => element[key](...value));
+            tasks.functions.push(() => elementProp.call(element, ...value));
           }
         } else if (PROPS_TO_DEEP_MERGE.includes(key)) {
           try {
-            tasks.props.other.push(() => Object.assign(element[key], value));
+            tasks.props.other.push(() => Object.assign(elementProp, value));
           } catch (e) {
             throw new NucleusError(
               `Cannot set property \`${key}\` on ${element.localName} ${
@@ -250,13 +250,13 @@ export const processEffectorResult = (
           } else if (isPojo(value)) {
             // if the element is being updated with pojo
             tasks.childEffects.push(() => {
-              if (!(element[key] instanceof Element)) {
+              if (!(elementProp instanceof Element)) {
                 throw new NucleusError(
                   `Cannot set properties of \`${key}\` on element. Element must be set as a property first.`
                 );
               }
               processEffectorResult(
-                element[key] as TNucleusElement,
+                elementProp as TNucleusElement,
                 value,
                 element,
                 opts
@@ -280,7 +280,6 @@ export const processEffectorResult = (
       // remove should come before add
       tasks.events.remove.forEach((fn) => fn());
       tasks.events.add.forEach((fn) => fn());
-      tasks.methods.forEach((fn) => fn());
       // elements should come before childEffects
       tasks.props.elements.forEach((fn) => fn());
       tasks.childEffects.forEach((fn) => fn());
@@ -294,13 +293,53 @@ export const processEffectorResult = (
       tasks.props.data();
     };
 
-    devUtils?.then((m) => m?.logLockStart(element, opts));
+    const bm = nInternalInstance?.batchManager;
+    const lockDepth = (effectLockDepth.get(element) ?? 0) + 1;
+    effectLockDepth.set(element, lockDepth);
+    publicize(["nucleus", "effect"], {
+      weakElement: new WeakRef(element as Element),
+      tag: element.localName,
+      signature: opts?.trigger?._logSignature ?? null,
+      effect,
+      lockDepth,
+      oldProps: bm?.notifs,
+      newProps: bm
+        ? Object.fromEntries(
+            Object.entries(bm.notifs).map(([key]) => [key, element[key]])
+          )
+        : undefined,
+    });
 
-    execEffect();
-    // fire events last, indicating that everything is done
-    tasks.events.fire.forEach((fn) => fn());
-
-    devUtils?.then((m) => m?.logLockEnd(element));
+    try {
+      execEffect();
+      // fire events last, indicating that everything is done
+      tasks.events.fire.forEach((fn) => fn());
+    } finally {
+      effectLockDepth.set(element, lockDepth - 1);
+    }
   }
   return returnValue;
+};
+
+export const setDebugLifecycleSignature = (
+  fn: AnyFunction,
+  lifecycleName: string,
+  nameArray: string[]
+) => {
+  // Mirror the call-site syntax: a single name is registered as a bare
+  // string (`onPropSet("label")`), multiple names as an array
+  // (`onPropSet(["a", "b"])`).
+  const quoted = nameArray.map((name) => `"${name}"`).join(", ");
+  const args = nameArray.length === 1 ? quoted : `[${quoted}]`;
+  (fn as AnyFunction & { _logSignature?: string })._logSignature = `on${
+    lifecycleName.charAt(0).toUpperCase() + lifecycleName.slice(1)
+  }(${args})`;
+};
+
+export const setDebugMethodSignature = (
+  fn: AnyFunction,
+  methodName: string
+) => {
+  (fn as AnyFunction & { _logSignature?: string })._logSignature =
+    `${methodName}(...)`;
 };

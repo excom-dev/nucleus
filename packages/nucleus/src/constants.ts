@@ -1,5 +1,4 @@
 import { CommonElement } from "./common-element";
-import { EffectMethods } from "./effect-methods";
 import type { DefaultConfig } from "./types";
 import { camelToDash } from "@excom-dev/uikit-utils";
 
@@ -69,10 +68,9 @@ export const PROTECTED_PROP_NAMES = [
   "broadcastListeners",
   "disconnectedBroadcastListeners",
   "props",
+  "propStore",
   "queueManager",
   "debug",
-  // EffectMethods properties
-  ...Object.keys(EffectMethods),
   // CommonElement properties
   ...Object.keys(CommonElement),
   // Element static properties

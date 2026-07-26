@@ -1,0 +1,80 @@
+{
+  "name": "@excom-dev/docs-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Live demo + API docs portal for every workspace package",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
+  },
+  "dependencies": {
+    "@excom-dev/abortable-element": "workspace:^",
+    "@excom-dev/action-sheet": "workspace:^",
+    "@excom-dev/content-carousel": "workspace:^",
+    "@excom-dev/content-drawer": "workspace:^",
+    "@excom-dev/content-tabs": "workspace:^",
+    "@excom-dev/data-table": "workspace:^",
+    "@excom-dev/detect-browser": "workspace:^",
+    "@excom-dev/detect-features": "workspace:^",
+    "@excom-dev/dialog-anchor": "workspace:^",
+    "@excom-dev/dom-observer": "workspace:^",
+    "@excom-dev/event-handler": "workspace:^",
+    "@excom-dev/fetchable-element": "workspace:^",
+    "@excom-dev/include-content": "workspace:^",
+    "@excom-dev/listenable-element": "workspace:^",
+    "@excom-dev/mapbox-view": "workspace:^",
+    "@excom-dev/network-status": "workspace:^",
+    "@excom-dev/nucleus": "workspace:^",
+    "@excom-dev/nucleus-quark-highlighter": "workspace:^",
+    "@excom-dev/nucleus-uikit": "workspace:^",
+    "@excom-dev/pop-over": "workspace:^",
+    "@excom-dev/provider-fetch": "workspace:^",
+    "@excom-dev/provider-geolocation": "workspace:^",
+    "@excom-dev/provider-localstorage": "workspace:^",
+    "@excom-dev/provider-orientation": "workspace:^",
+    "@excom-dev/quark": "workspace:^",
+    "@excom-dev/quark-sheet": "workspace:^",
+    "@excom-dev/renderable-element": "workspace:^",
+    "@excom-dev/routable-element": "workspace:^",
+    "@excom-dev/scroll-into-view": "workspace:^",
+    "@excom-dev/service-worker": "workspace:^",
+    "@excom-dev/spa-route": "workspace:^",
+    "@excom-dev/super-form": "workspace:^",
+    "@excom-dev/super-img": "workspace:^",
+    "@excom-dev/super-input": "workspace:^",
+    "@excom-dev/uikit-logger": "workspace:^",
+    "@excom-dev/uikit-router": "workspace:^",
+    "@excom-dev/uikit-scroller": "workspace:^",
+    "@excom-dev/uikit-shims": "workspace:^",
+    "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/valence": "workspace:^",
+    "@excom-dev/web-authn": "workspace:^",
+    "js-beautify": "^1.15.4",
+    "marked": "^18.0.3",
+    "shiki": "^4.0.2"
+  },
+  "peerDependencies": {},
+  "devDependencies": {
+    "@excom-dev/heft-rig": "workspace:^"
+  },
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "docs-site"
+  ],
+  "excom": {
+    "documented": false,
+    "packageType": "other"
+  }
+}

@@ -1,0 +1,87 @@
+@import "@excom-dev/valence/src/util.default.css";
+
+/* Aliases */
+@custom-selector :--content-tabs content-tabs, .atom-content-tabs;
+@custom-selector :--content-tabs-header content-tabs-header, .atom-content-tabs-header;
+@custom-selector :--content-tabs-body content-tabs-body, .atom-content-tabs-body;
+@custom-selector :--content-tab--is-open [is-open], [aria-selected="true"];
+
+@define-mixin module-content-tabs {
+  :root {
+    --content-tabs-border-color: var(--v-muted-border-color, currentColor);
+    --content-tabs-border-width: var(--v-border-width, 2px);
+    --content-tabs-color-active: var(--v-color-primary, inherit);
+    --content-tabs-header-padding: 10px 15px;
+    --content-tabs-body-padding: var(--v-spacing, 15px);
+    --content-tabs-active-indicator-height: 2px;
+  }
+
+  :--content-tabs {
+    :--content-tabs-header {
+      cursor: pointer;
+      position: relative;
+    }
+    :--content-tabs-body {
+      display: none;
+    }
+    :--content-tabs-body:--content-tab--is-open {
+      display: block;
+    }
+
+    &.file-tabs {
+      :--content-tabs-header {
+        border: var(--content-tabs-border-width) solid
+          var(--content-tabs-border-color);
+        border-bottom: 0;
+        padding: var(--content-tabs-header-padding);
+        display: inline-block;
+        margin-right: -5px;
+
+        &:not(:last-of-type) {
+          border-right: 0;
+        }
+        :--content-tabs-body {
+          margin-top: -1px;
+        }
+      }
+      &:not(:has(:--content-tabs-header:--content-tab--is-open))
+        :--content-tabs-header:first-of-type,
+      :--content-tabs-header:--content-tab--is-open {
+        @mixin util-nested-card;
+        color: var(--v-primary);
+
+        &::after {
+          content: "";
+          position: absolute;
+          bottom: calc(var(--content-tabs-border-width) * -1);
+          left: 0;
+          width: 100%;
+          height: var(--content-tabs-active-indicator-height);
+          @mixin util-nested-card;
+        }
+      }
+      &:not(:has(:--content-tabs-body:--content-tab--is-open))
+        :--content-tabs-body:first-of-type,
+      :--content-tabs-body:--content-tab--is-open {
+        border: var(--content-tabs-border-width) solid
+          var(--content-tabs-border-color);
+        padding: var(--content-tabs-body-padding);
+        @mixin util-nested-card;
+      }
+    }
+    &.underline {
+      /* paper style tabs */
+      :--content-tabs-header {
+        border-bottom: 2px solid transparent;
+        padding: var(--content-tabs-header-padding);
+        &:--content-tab--is-open {
+          color: var(--v-primary);
+          border-color: var(--v-primary-border);
+        }
+      }
+      :--content-tabs-body:--content-tab--is-open {
+        margin-top: 8px;
+      }
+    }
+  }
+}

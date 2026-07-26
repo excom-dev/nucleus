@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "modules": [
+    {
+      "kind": "javascript-module",
+      "path": "provider-orientation.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "ProviderOrientation",
+          "customElement": true,
+          "tagName": "provider-orientation"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ProviderOrientation",
+          "declaration": {
+            "name": "ProviderOrientation",
+            "module": "provider-orientation.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "provider-orientation",
+          "declaration": {
+            "name": "ProviderOrientation",
+            "module": "provider-orientation.ts"
+          }
+        }
+      ]
+    }
+  ]
+}

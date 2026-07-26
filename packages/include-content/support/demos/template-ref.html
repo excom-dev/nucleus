@@ -1,0 +1,9 @@
+<template id="hero-template">
+  <article style="padding: 12px; border: 1px solid currentColor; border-radius: 4px;">
+    <h3>Shared template</h3>
+    <p>Both <code>&lt;include-content&gt;</code> elements below render this same template by selector.</p>
+  </article>
+</template>
+
+<include-content is-active template-ref="#hero-template"></include-content>
+<include-content idle-load template-ref="#hero-template"></include-content>

@@ -1,0 +1,9 @@
+/**
+ * Overflow auto
+ */
+
+@define-mixin module-overflow-auto {
+  .overflow-auto {
+    overflow: auto;
+  }
+}

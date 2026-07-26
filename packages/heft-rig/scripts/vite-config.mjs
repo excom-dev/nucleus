@@ -1,10 +1,16 @@
 import postcssPresetEnv from "postcss-preset-env";
 import { access, readFile, writeFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
+import { stat } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, relative, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import compression from "compression";
 import atImport from "postcss-import";
+import postcssCustomSelectors from "postcss-custom-selectors";
+import importExtGlob from "postcss-import-ext-glob";
 import postcssMixins from "postcss-mixins";
+import postcssNesting from "postcss-nesting";
 import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
 // import { analyzer } from 'vite-bundle-analyzer'
@@ -42,26 +48,99 @@ const baseBuildConfig = {
   outDir: "./dist",
 };
 
-const nodeResolve = createRequire(import.meta.url);
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".gif": "image/gif",
+  ".webp": "image/webp",
+  ".txt": "text/plain; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+};
 
 const cssConfig = {
   postcss: {
     plugins: [
+      // `postcss-import-ext-glob` rewrites `@import-glob "pattern"` into
+      // concrete `@import "/abs/path"` statements so that `postcss-import`
+      // can inline them. We register it twice:
+      //
+      //   1. At the top of the chain, so globs in the entry file get
+      //      expanded BEFORE Vite's auto-injected `postcss-import` runs.
+      //   2. As a nested plugin inside our own `postcss-import`, so that
+      //      transitive `@import-glob`s inside imported files
+      //      (e.g. `valence/src/components.css`) are still expanded
+      //      on the recursive pass.
+      //
+      // NOTE: in `vite dev`, Vite unshifts its own `postcss-import` to
+      // position 0 of `postcssPlugins` whenever the entry CSS contains
+      // any `@import`. That instance has no glob support, so any
+      // `@import-glob` inside files that Vite pre-resolves (i.e. files
+      // pulled in via bare-specifier `@import "@scope/pkg/..."`) will be
+      // dropped on the floor. To stay portable across `dev` and `build`,
+      // CSS files that may be transitively imported by another package
+      // should NOT use `@import-glob`; they should list their imports
+      // explicitly. The glob plugin remains useful for entries inside
+      // the package being built (where Vite's atImport doesn't run
+      // before us).
+      importExtGlob(),
       atImport({
-        resolve(id, basedir) {
-          if (id.startsWith(".") || id.startsWith("/")) return undefined;
-          try {
-            return nodeResolve.resolve(id, { paths: [basedir] });
-          } catch {
-            return undefined;
-          }
-        },
+        plugins: [importExtGlob()],
       }),
       postcssMixins,
+      // `postcss-custom-selectors` expands `@custom-selector :--name a, b, c;`
+      // definitions and substitutes references like `:--name` (or
+      // `:--name:hover`) with the underlying selector list. We use this to
+      // declare semantic atom aliases once (`:--article` -> `article,
+      // [role="article"], .atom-article`) and reuse them across components
+      // without resorting to nested `@mixin atom` ladders.
+      //
+      // Order: must run AFTER `postcss-mixins` (so any `:--name` references
+      // produced by mixin bodies still get substituted) and BEFORE
+      // `postcss-nesting` (so nested rules see the substituted selector
+      // lists when they're flattened).
+      //
+      // `preserve: false` (default) drops the `@custom-selector` definitions
+      // from the final CSS output.
+      postcssCustomSelectors(),
+      // Run `postcss-nesting` standalone (instead of via postcss-preset-env's
+      // `nesting-rules` feature) so that we can pass the
+      // `noIsPseudoSelector: true` option. postcss-preset-env@10 silently
+      // drops options that aren't on its internal allow-list, so the option
+      // would otherwise be ignored.
+      //
+      // We also explicitly request `edition: "2021"`. As of postcss-nesting
+      // 14 (the `2024-02` edition is default), the `:is(...)` wrapping for
+      // selector-list parents was made non-optional to follow the latest
+      // CSS Nesting spec exactly. We opt back into the older edition here
+      // because:
+      //   - Every framework rule is wrapped in `@layer { }`, so consumer
+      //     overrides always win regardless of intra-framework specificity
+      //     — the spec-mandated `:is()` wrapping has no observable benefit
+      //     for our cascade.
+      //   - The framework's atom-alias mixins emit selector lists
+      //     (`tag, [role=tag], .atom-tag`) on essentially every rule, so
+      //     the wrapping otherwise dominates the output and produces
+      //     unreadable, deeply-nested `:is(...)` chains.
+      //
+      // Caveat: the `2021` edition is documented as eventually-removed, so
+      // if a future major bump of postcss-nesting drops it we'll need to
+      // either pin the version or revisit (e.g. write the `:is()` wrapper
+      // ourselves at source via `:where()`/`:is()` in the atom mixin).
+      postcssNesting({
+        edition: "2021",
+        noIsPseudoSelector: true,
+      }),
       postcssPresetEnv({
         stage: 3,
         features: {
-          "nesting-rules": true,
+          "nesting-rules": false,
         },
         warnForUnsupportedFeatures: false, // Suppress warnings
       }),
@@ -77,18 +156,107 @@ async function getConfig(
   packageRoot,
 ) {
   const configs = {
-    dev: () => ({
-      css: cssConfig,
-      server: {
-        port: 3001, // must be a port other than 5173
-        host: true,
-        watch: {
-          usePolling: true,
-          // leave default ignored (node_modules), or explicitly:
-          ignored: ["**/node_modules/**"],
+    dev: async () => {
+      const entryUrl = entry ? "/" + relative(packageRoot, entry) : undefined;
+      const rushRoot = await findRushRoot(packageRoot);
+      const plugins = [
+        // `compression` is installed BEFORE Vite's internal middlewares so it
+        // wraps subsequent res.write/res.end calls and can compress everything
+        // Vite serves (transformed JS, CSS, HTML, etc.). The middleware
+        // negotiates content-encoding via the request's Accept-Encoding header
+        // and skips already-compressed types automatically. Threshold defaults
+        // to 1KB; lowered to 0 here so even small CSS payloads report a
+        // realistic transfer size in the browser's network panel — useful for
+        // gauging production gzip size during dev.
+        {
+          name: "dev-server-gzip",
+          configureServer(server) {
+            server.middlewares.use(
+              compression({
+                threshold: 0,
+              }),
+            );
+          },
         },
-      },
-    }),
+      ];
+      if (entryUrl) {
+        plugins.push({
+          name: "serve-demo-html",
+          configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+              if (req.url === "/") {
+                req.url = entryUrl;
+              }
+              next();
+            });
+          },
+        });
+      }
+      // Strip Vite's auto-injected `<script type="module" src="/@vite/client">`
+      // from every HTML response that ISN'T the page entry. Vite's built-in
+      // dev hook injects the client script into ANY HTML it serves so that
+      // the file picks up HMR when navigated to directly — but our docs site
+      // fetches sub-templates (e.g. `/views/package.html`) via
+      // `<include-content>` and grafts them into a document that already
+      // loaded the client. The duplicate tag opens a redundant HMR
+      // WebSocket every time a template lands in the DOM. The entry HTML
+      // still gets the client; sub-templates inherit HMR from the host.
+      plugins.push({
+        name: "strip-vite-client-from-subtemplates",
+        transformIndexHtml: {
+          order: "post",
+          handler(html, ctx) {
+            const path = ctx.path?.split("?")[0];
+            if (!entryUrl || path === entryUrl) return html;
+            return html.replace(
+              /<script\b[^>]*\/@vite\/client[^>]*><\/script>\s*/g,
+              "",
+            );
+          },
+        },
+      });
+      // Serves files at `/packages/<pkg>/<...rest>` from the rush root.
+      // This lets the dev-server's demos site reference per-package
+      // assets (e.g. `<include-content template-ref="/packages/super-input/support/demos/basic.html">`)
+      // without needing each package's static files to live under the
+      // current Vite root.
+      if (rushRoot) {
+        plugins.push({
+          name: "serve-workspace-packages",
+          configureServer(server) {
+            server.middlewares.use(async (req, res, next) => {
+              const url = req.url?.split("?")[0];
+              if (!url || !url.startsWith("/packages/")) return next();
+              const abs = resolve(rushRoot, url.replace(/^\//, ""));
+              if (!abs.startsWith(resolve(rushRoot, "packages") + "/")) {
+                return next();
+              }
+              try {
+                const s = await stat(abs);
+                if (!s.isFile()) return next();
+              } catch {
+                return next();
+              }
+              const type = MIME[extname(abs).toLowerCase()] ?? "application/octet-stream";
+              res.setHeader("content-type", type);
+              createReadStream(abs).pipe(res);
+            });
+          },
+        });
+      }
+      return {
+        css: cssConfig,
+        plugins,
+        server: {
+          port: 3001,
+          host: true,
+          watch: {
+            usePolling: true,
+            ignored: ["**/node_modules/**"],
+          },
+        },
+      };
+    },
     test: async () => {
       // Try to find setup.ts in common locations
       const possibleSetupPaths = [

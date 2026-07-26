@@ -22,7 +22,7 @@ export const getQuarkInternal = (_el): InstanceType<typeof QuarkInternal> => {
 };
 
 export class QuarkInternal {
-  element: WeakRef<HTMLElement>;
+  element: HTMLElement;
   loop: {
     item?: any;
     index?: any;
@@ -44,7 +44,7 @@ export class QuarkInternal {
   constructor(_element: HTMLElement) {
     const element = _element as unknown as TQuarkElement;
     if (!element._q_) {
-      this.element = new WeakRef(element);
+      this.element = element;
       element._q_ = this;
     }
   }
@@ -182,14 +182,12 @@ export class QuarkInternal {
     name: string,
     value: string | null | undefined | unknown | boolean
   ) {
-    const elementRef = this.element.deref();
-    if (!elementRef) return;
     const instance = this.getInstance(quarkHash);
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
     const shouldRemove = isNullish(_val);
-    const oldVal = elementRef.getAttribute(name);
+    const oldVal = this.element.getAttribute(name);
     if (_val !== oldVal) {
-      elementRef[shouldRemove ? "removeAttribute" : "setAttribute"](
+      this.element[shouldRemove ? "removeAttribute" : "setAttribute"](
         name,
         _val as string
       );
@@ -239,20 +237,16 @@ export class QuarkInternal {
   }
 
   removeListeners(quarkHash, ruleId, eventType, fnList: EventListener[]) {
-    const elementRef = this.element.deref();
-    if (!elementRef) return;
     const listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     fnList.forEach((fn) => {
       if (fn) {
-        elementRef.removeEventListener(eventType, fn);
+        this.element.removeEventListener(eventType, fn);
         listenerArray[listenerArray.indexOf(fn)] = undefined;
       }
     });
   }
 
   setOrderedListeners(quarkHash, ruleId, eventType, fnList) {
-    const elementRef = this.element.deref();
-    if (!elementRef) return;
     let listenerArray = this.getListeners(quarkHash, ruleId, eventType);
     if (fnList.length !== listenerArray.length) {
       // remove all listeners
@@ -263,7 +257,7 @@ export class QuarkInternal {
     if (listenerArray.length === 0) {
       fnList.forEach((fn) => {
         if (fn) {
-          elementRef.addEventListener(eventType, fn);
+          this.element.addEventListener(eventType, fn);
         }
         listenerArray.push(fn);
       });
@@ -275,16 +269,16 @@ export class QuarkInternal {
           if (!isSameListener) {
             // if the function is different, remove the old listener and add the new one
             if (existingListener) {
-              elementRef.removeEventListener(eventType, existingListener);
+              this.element.removeEventListener(eventType, existingListener);
             }
             if (fn) {
-              elementRef.addEventListener(eventType, fn);
+              this.element.addEventListener(eventType, fn);
             }
             listenerArray[index] = fn;
           }
         } else {
           // if the function is undefined, remove the listener
-          elementRef.removeEventListener(eventType, listenerArray[index]);
+          this.element.removeEventListener(eventType, listenerArray[index]);
           listenerArray[index] = undefined;
         }
       });

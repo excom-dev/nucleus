@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "ES2020",
     "module": "ESNext",
-    "lib": ["ES2022", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "ES2021.WeakRef", "DOM", "DOM.Iterable"],
     "moduleResolution": "bundler",
     "declaration": true,
     "declarationMap": true,

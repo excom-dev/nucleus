@@ -33,10 +33,6 @@ export const EASINGS = {
     }
   },
 };
-export const deleteUndefined = (obj: Record<string, any>) => {
-  Object.keys(obj).forEach((key) => obj[key] === undefined && delete obj[key]);
-  return obj;
-};
 export const parseCoordsFromTokens = (
   tokens: string[] | null = [],
   offsetTokens: string[] | null = []

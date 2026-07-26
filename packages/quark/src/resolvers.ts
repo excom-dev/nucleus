@@ -67,11 +67,9 @@ const resolveExpression = ({ element, options, value }: ContextField) => {
   // DONT JUDGE MEEEEEEE
   const scopedEval = (scope: Record<string, any>, script: string) => {
     try {
-      return Function(
-        `"use strict"; const {${Object.keys(scope).join(
-          ","
-        )}} = this; return(${script})`
-      ).bind(scope)();
+      return new Function("scope", `with(scope) { return (${script}); }`)(
+        scope
+      );
     } catch (error) {
       QuarkLogger.error({
         method: "resolveExpression",
@@ -143,6 +141,8 @@ export const FIELD_RESOLVERS = {
     const elementInternal = getQuarkInternal(element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "data-",
+      convertNonPrimitives: true,
+      preserveKey: false,
     });
     schedulePaint(() => {
       const attrsToRemove = elementInternal.getAllAttrs(hash);
@@ -165,6 +165,8 @@ export const FIELD_RESOLVERS = {
     const elementInternal = getQuarkInternal(element);
     const result = objToAttrs(resolveExpression(args) || {}, {
       prefix: "aria-",
+      convertNonPrimitives: true,
+      preserveKey: false,
     });
     schedulePaint(() => {
       const attrsToRemove = elementInternal.getAllAttrs(hash);

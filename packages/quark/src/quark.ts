@@ -13,24 +13,37 @@ import type {
 import { getQuarkHost, getQuarkMin, QuarkLogger, stringToHash } from "./utils";
 
 interface TQuarkRegistry {
-  sheets: Quark[];
+  sheets: WeakRef<Quark>[];
+  add: (sheet: Quark) => void;
+  remove: (sheet: Quark) => void;
   findRules: (selectorOrId: string | number) => Rule[];
 }
 
 const QuarkRegistry: TQuarkRegistry = {
   sheets: [],
-  findRules: (selectorOrId: string | number) => {
-    return QuarkRegistry.sheets.flatMap((q: any) =>
-      q.rules.filter((r: any) => {
-        const isNumber = typeof selectorOrId === "number";
-        return isNumber
-          ? r.id === selectorOrId
-          : String(r.selector)
-              .split(" ")
-              .slice(-1)[0]
-              .includes(String(selectorOrId));
-      })
+  add: (sheet: Quark) => {
+    QuarkRegistry.sheets.push(new WeakRef(sheet));
+  },
+  remove: (sheet: Quark) => {
+    QuarkRegistry.sheets = QuarkRegistry.sheets.filter(
+      (q: WeakRef<Quark>) => q.deref() !== sheet
     );
+  },
+  findRules: (selectorOrId: string | number) => {
+    return QuarkRegistry.sheets
+      .map((q: WeakRef<Quark>) => q.deref())
+      .filter((q: Quark | undefined) => q)
+      .flatMap((q: Quark) =>
+        q.rules.filter((r: Rule) => {
+          const isNumber = typeof selectorOrId === "number";
+          return isNumber
+            ? r.id === selectorOrId
+            : String(r.selector)
+                .split(" ")
+                .slice(-1)[0]
+                .includes(String(selectorOrId));
+        })
+      );
   },
 };
 
@@ -59,7 +72,7 @@ export class Quark {
   allAttrs: string[] = [];
   // `isRunningRules` is for debouncing
   isRunningRules = false;
-  runRules = () => {
+  runRules() {
     const mapToRun = new Map(this.ELEMENTS_TO_MATCH);
     this.ELEMENTS_TO_MATCH.clear();
     mapToRun.forEach((_, element) => {
@@ -70,7 +83,7 @@ export class Quark {
     if (mapToRun.size) {
       this.run(mapToRun);
     }
-  };
+  }
   queueRunRules = ({
     element,
     attribute,
@@ -211,7 +224,7 @@ export class Quark {
       sheetElement.setAttribute("q-id", this.hash);
       const elementInternal = getQuarkInternal(this.host);
       elementInternal.addModules(this.hash, modules);
-      QuarkRegistry.sheets.push(this);
+      QuarkRegistry.add(this);
       this.runAll();
       if (this.options.observe) {
         this.allAttrs = this.reduceAttrs();
@@ -231,11 +244,7 @@ export class Quark {
   }
 
   unregister() {
-    // remove quark from ALL_QUARKS
-    const qi = QuarkRegistry.sheets.findIndex((q) => q.hash === this.hash);
-    if (qi > -1) {
-      QuarkRegistry.sheets.splice(qi, 1);
-    }
+    QuarkRegistry.remove(this);
     unobserve(this.observer, this.listenerConfig);
     this.observer = null;
     this.provisionListeners = [];
@@ -292,13 +301,13 @@ export class Quark {
     });
   }
 
-  private reduceAttrs = () => {
+  private reduceAttrs() {
     const attrs = new Set<string>();
     this.rules.forEach((rule) => {
       rule?.attrs?.forEach((attr) => attrs.add(attr));
     });
     return Array.from(attrs);
-  };
+  }
 }
 
 function generateID() {

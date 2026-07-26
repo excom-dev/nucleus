@@ -1,25 +1,44 @@
 {
   "name": "@excom-dev/super-form",
   "version": "1.0.6",
+  "description": "<super-form> custom element",
+  "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
   },
   "type": "module",
-  "description": "super-form component",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
     "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
     "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
+    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
-    "@excom-dev/nucleus": "workspace:^",
     "@excom-dev/fetchable-element": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom-dev/nucleus": "workspace:^"
   },
+  "peerDependencies": {},
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^",
     "@excom-dev/uikit-logger": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/super-form"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/super-form/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "super-form",
+    "nucleus",
+    "custom-elements"
+  ],
+  "excom": {
+    "packageType": "nucleus-element"
   }
 }

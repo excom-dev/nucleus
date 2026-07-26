@@ -50,6 +50,13 @@ export async function runFullBuild(packageRoot = process.cwd()) {
     recursive: true,
     force: true,
   });
+  // Packages with no root-level entry files (e.g. demo/docs-only packages)
+  // have nothing to build or export; bail before buildExports scans a
+  // `dist` directory that was never created.
+  if (!builds.length) {
+    console.log(`No build entry files found in ${packageRoot}; skipping.`);
+    return;
+  }
   await Promise.all(
     builds.map(async (info) =>
       build(

@@ -1,0 +1,8 @@
+/* Aliases */
+@custom-selector :--quark-sheet quark-sheet, .atom-quark-sheet;
+
+@define-mixin module-quark-sheet {
+  :--quark-sheet {
+    display: none;
+  }
+}

@@ -18,6 +18,7 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/dist-docs": true,
   },
 
   "search.exclude": {
@@ -38,6 +39,7 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/dist-docs": true,
   },
 
   "files.exclude": {
@@ -55,9 +57,11 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/dist-docs": true,
   },
 
   "search.followSymlinks": false,
+  "diffEditor.ignoreTrimWhitespace": true,
 
   "typescript.disableAutomaticTypeAcquisition": true,
   "typescript.preferences.includePackageJsonAutoImports": "off",

@@ -1,0 +1,290 @@
+:root {
+  color-scheme: light dark;
+  --fg: CanvasText;
+  --muted: color-mix(in srgb, CanvasText 55%, Canvas);
+  --line: color-mix(in srgb, CanvasText 18%, Canvas);
+  --sig: color-mix(in srgb, CanvasText 92%, Canvas);
+  --accent: color-mix(in srgb, CanvasText 70%, #b8860b);
+  --string: color-mix(in srgb, CanvasText 40%, #2e7d32);
+  --number: color-mix(in srgb, CanvasText 40%, #1565c0);
+  --key: color-mix(in srgb, CanvasText 70%, Canvas);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, sans-serif;
+  --details-duration: 160ms;
+  --details-ease: ease-out;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font: 12px/1.4 var(--sans);
+  color: var(--fg);
+  background: Canvas;
+  overflow-x: hidden;
+}
+
+main {
+  padding: 8px 10px 16px;
+}
+
+header {
+  margin-block-end: 8px;
+  padding-block-end: 6px;
+  border-block-end: 1px solid var(--line);
+}
+
+#selection {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+#selection[data-empty] {
+  color: var(--muted);
+}
+
+#empty {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
+#lifecycle-calls {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  > li {
+    --lock-depth: 0;
+    padding-inline-start: calc(var(--lock-depth) * 12px);
+    &:has(+li:not([style*="--lock-depth: 0;"])) details {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+  }
+}
+
+#lifecycle-calls details[data-role="lifecycle"] {
+  border-block-end: 1px solid var(--line);
+  padding-block: 2px 6px;
+  overflow: clip;
+}
+
+#lifecycle-calls details[data-role="lifecycle"] > summary {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: baseline;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--mono);
+}
+
+#lifecycle-calls details[data-role="lifecycle"] > summary::-webkit-details-marker {
+  display: none;
+}
+
+#lifecycle-calls details[data-role="lifecycle"] > summary::before {
+  content: "▸";
+  color: var(--muted);
+  width: 1ch;
+}
+
+#lifecycle-calls details[data-role="lifecycle"][open] > summary::before {
+  content: "▾";
+}
+
+#lifecycle-calls strong {
+  font-weight: 600;
+  color: var(--accent);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#lifecycle-calls time {
+  font-size: 10px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+#lifecycle-calls [data-role="body"] {
+  margin-block-start: 4px;
+  padding-inline-start: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#lifecycle-calls section details[open] > summary {
+  color: transparent;
+}
+
+#lifecycle-calls summary {
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+#lifecycle-calls section[data-role="effect"],
+#lifecycle-calls section[data-role="old-props"],
+#lifecycle-calls section[data-role="new-props"] {
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+#lifecycle-calls section h2 {
+  margin: 0 0 2px;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+#lifecycle-calls section[data-role="old-props"],
+#lifecycle-calls section[data-role="new-props"] {
+  color: var(--muted);
+}
+
+/* Nested JSON tree */
+#lifecycle-calls [data-role="tree-root"] {
+  display: block;
+  width: 100%;
+}
+
+#lifecycle-calls details[data-kind="object"],
+#lifecycle-calls details[data-kind="array"] {
+  display: inline-block;
+  vertical-align: top;
+  max-width: 100%;
+  overflow: clip;
+}
+
+#lifecycle-calls details[data-kind] > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--sig);
+  display: inline;
+}
+
+#lifecycle-calls details[data-kind] > summary::-webkit-details-marker {
+  display: none;
+}
+
+#lifecycle-calls details[data-kind] > summary::before {
+  content: "▸ ";
+  color: var(--muted);
+}
+
+#lifecycle-calls details[data-kind][open] > summary::before {
+  content: "▾ ";
+}
+
+/* Pure-CSS details open/close (same approach as Valence accordion) */
+#lifecycle-calls details::details-content {
+  interpolate-size: allow-keywords;
+  height: 0;
+  opacity: 0;
+  overflow: clip;
+  transition-property: height, opacity, content-visibility;
+  transition-duration: var(--details-duration);
+  transition-timing-function: var(--details-ease);
+  transition-behavior: allow-discrete;
+}
+
+#lifecycle-calls details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+#lifecycle-calls [data-role="entries"] {
+  margin: 2px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+#lifecycle-calls [data-role="entry"] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 6px;
+  align-items: baseline;
+  min-width: 0;
+}
+
+/*
+ * Open entry-level details: keep key + caret on one inline line; body is a
+ * block box so it breaks underneath at full width (same at every nest depth).
+ * Avoids display:contents, which breaks under nested open details.
+ */
+#lifecycle-calls [data-role="entry"]:has(> dd > details[open]) {
+  display: block;
+}
+
+#lifecycle-calls [data-role="entry"]:has(> dd > details[open]) > dt,
+#lifecycle-calls [data-role="entry"]:has(> dd > details[open]) > dd {
+  display: inline;
+}
+
+#lifecycle-calls [data-role="entry"] > dd > details[open] {
+  display: inline;
+  max-width: none;
+  vertical-align: baseline;
+}
+
+#lifecycle-calls [data-role="entry"] > dd > details[open] > summary {
+  display: inline;
+  padding-left: 5px;
+}
+
+#lifecycle-calls [data-role="entry"] > dd > details[open] > [data-role="entries"] {
+  /* Block-in-inline → forced line break; width uses the entry containing block */
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 1px solid var(--line);
+  min-width: 0;
+}
+
+#lifecycle-calls dt {
+  margin: 0;
+  color: var(--key);
+}
+
+#lifecycle-calls dt::after {
+  content: ":";
+}
+
+#lifecycle-calls dd {
+  margin: 0;
+  min-width: 0;
+}
+
+#lifecycle-calls [data-kind="string"] {
+  color: var(--string);
+}
+
+#lifecycle-calls [data-kind="number"],
+#lifecycle-calls [data-kind="boolean"] {
+  color: var(--number);
+}
+
+#lifecycle-calls [data-kind="null"],
+#lifecycle-calls [data-kind="undefined"] {
+  color: var(--muted);
+  font-style: italic;
+}
+
+#lifecycle-calls [data-kind="constructor"],
+#lifecycle-calls [data-kind="node"] {
+  color: var(--accent);
+  font-style: italic;
+}

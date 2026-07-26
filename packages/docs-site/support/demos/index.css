@@ -1,0 +1,144 @@
+@import "@excom-dev/nucleus-uikit/basic.css";
+@import "@excom-dev/valence/src/mixins.basic.css";
+
+.live-demo {
+  border: 1px solid var(--v-muted-border-color);
+  box-shadow: none;
+  padding: 0px;
+  background-color: var(--v-background-color);
+  --v-block-spacing-horizontal: 20px;
+  --v-block-spacing-vertical: 20px;
+  --vert-spacing: calc(var(--v-block-spacing-vertical) / 1.5);
+  --horz-spacing: calc(var(--v-block-spacing-horizontal) / 1.2);
+
+  [aria-label="copy"],
+  [aria-label="reset"] {
+    &:active {
+      background-color: var(--v-primary);
+    }
+  }
+
+  [aria-label="preview"] {
+    padding: 50px;
+    margin: 0;
+    background: linear-gradient(320deg,#341336 15%,#10173a 100%);
+  }
+
+  > footer {
+    margin: 0;
+    padding: var(--vert-spacing) var(--horz-spacing);
+    ul {
+      margin: 0 0;
+      gap: 12px;
+    }
+    li {
+      margin: 0;
+      padding: 0;
+    }
+    [data-highlight],
+    textarea {
+      margin: 0;
+      font-size: 0.75rem !important;
+      padding: 0 0 0 8px;
+      grid-area: 1 / 1;
+      font: inherit;
+      line-height: inherit;
+      white-space: pre;
+      overflow-wrap: normal;
+      tab-size: 2;
+      border-radius: 0px;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+    }
+    textarea {
+      border: none;
+      --v-box-shadow: none !important;
+      margin: 0;
+      background: transparent;
+      color: transparent;
+      caret-color: var(--v-color);
+      outline: none;
+      resize: none;
+      border-left: 2px solid var(--v-form-element-border-color);
+      transition: border-left-color var(--v-transition);
+      &:focus {
+        border-left-color: var(--v-form-element-focus-color);
+      }
+    }
+    [data-highlight] {
+      pointer-events: none;
+      overflow: auto;
+      border-left: 2px solid transparent;
+      pre {
+        margin: 0;
+        font: inherit;
+        line-height: inherit;
+        white-space: pre;
+        tab-size: 2;
+        min-height: 100%;
+        background: transparent !important;
+      }
+      code {
+        padding: 0 !important;
+      }
+    }
+    :has(> [data-highlight]) {
+      margin-top: var(--vert-spacing);
+      display: grid;
+      position: relative;
+      font-family: var(--v-font-family-monospace);
+      line-height: 1.5;
+      overflow: hidden;
+    }
+  }
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 4px;
+  background: transparent;
+  color: var(--v-muted-color);
+  border: 1px solid transparent;
+  border-radius: var(--v-border-radius);
+  cursor: pointer;
+  text-decoration: none;
+  &:hover,
+  &:focus-visible {
+    color: var(--v-color);
+    background: var(--v-card-sectioning-background-color);
+    border-color: var(--v-muted-border-color);
+  }
+
+  svg {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+}
+
+main > *:not(aside) {
+  /* move article up */
+  margin-top: calc(var(--v-block-spacing-vertical) * -1);
+}
+
+[bind-elements] li spa-a {
+  --v-font-size: .88rem;
+}
+[bind-elements] li spa-a,
+.html-tag {
+  font-family: var(--v-font-family-monospace);
+  font-size: calc(var(--v-font-size) * 0.9);
+  &::before {
+    content: "<";
+    color: var(--v-secondary-focus);
+  }
+  &::after {
+    content: ">";
+    color: var(--v-secondary-focus);
+  }
+}

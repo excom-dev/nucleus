@@ -1,6 +1,14 @@
 import { AbortableElement } from "@excom-dev/abortable-element";
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
+import {
+  deepMerge,
+  deleteUndefined,
+  formToJson,
+  jsonToSearchParams,
+  mergeSearchParamsIntoUrl,
+  selectOne,
+} from "@excom-dev/uikit-utils";
 
 type FetchResponse = {
   bodyUsed: boolean;
@@ -14,12 +22,18 @@ type FetchResponse = {
   body: unknown;
 };
 
+type FetchInit = {
+  url: string;
+  payload: unknown;
+  requestInit: RequestInit;
+};
+
 export const FetchableElement = Nucleus.compose([
   AbortableElement,
   Nucleus({
     tag: "noop-tag",
     events: {
-      load: {
+      loading: {
         prefixWithTag: true,
       },
       success: {
@@ -28,15 +42,42 @@ export const FetchableElement = Nucleus.compose([
       error: {
         prefixWithTag: true,
       },
-      trigger: {
-        prefixWithTag: true,
-      },
     },
     props: {
       // options
-      fetchCacheControl: String,
-      fetchRedirect: String,
-      fetchCredentials: String,
+      formRef: String,
+      // this option forces a body
+      hasBody: Boolean,
+      apiUrl: {
+        type: String,
+        defaultValue: () => "",
+      },
+      apiMethod: {
+        type: String,
+        defaultValue: () => "GET",
+      },
+      // headers
+      headerAccept: {
+        type: String,
+        defaultValue: () => "application/json",
+      },
+      headerContentType: {
+        type: String,
+        defaultValue: () => "application/json",
+      },
+      headerCacheControl: {
+        type: String,
+        defaultValue: () => null,
+      },
+      // fetch options
+      fetchRedirect: {
+        type: String,
+        defaultValue: () => null,
+      },
+      fetchCredentials: {
+        type: String,
+        defaultValue: () => "include",
+      },
 
       // public state
       isLoading: Boolean,
@@ -50,12 +91,19 @@ export const FetchableElement = Nucleus.compose([
   }),
 ])
   .defineMethods({
+    doFetch: ({ fetchPromise }, fetchArgs: [string, RequestInit]) =>
+      fetchArgs.length === 2 && [
+        fetchPromise && { setCancelledState: [] },
+        {
+          setLoadingState: [fetchArgs[0], fetchArgs[1]],
+        },
+      ],
     setLoadingState: (
       { abortController },
       url: string,
       reqInit: RequestInit = {}
     ) => ({
-      fetchPromise: doFetch(url, {
+      fetchPromise: callFetch(url, {
         signal: abortController.signal,
         ...reqInit,
         ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
@@ -63,19 +111,19 @@ export const FetchableElement = Nucleus.compose([
       isLoading: true,
       isSuccess: false,
       isError: false,
+      emit: ["loading"],
     }),
-    setCancelledState: ({ fetchPromise }) =>
-      fetchPromise && [
-        {
-          doAbort: [],
-        },
-        {
-          fetchPromise: null,
-          isLoading: false,
-          isSuccess: false,
-          isError: false,
-        },
-      ],
+    setCancelledState: () => [
+      {
+        doAbort: [],
+      },
+      {
+        fetchPromise: null,
+        isLoading: false,
+        isSuccess: false,
+        isError: false,
+      },
+    ],
     setSuccessState: (_, data: any) => [
       {
         fetchPromise: null,
@@ -99,32 +147,120 @@ export const FetchableElement = Nucleus.compose([
         { emit: ["error", { detail: data }] },
       ];
     },
-  })
-  .onEventDefault(
-    "load",
-    (_, { detail }) =>
-      detail.length === 2 && [
-        { cancelPromise: ["fetchPromise"] },
+    getFormElement: (element) => ({
+      returns: element.formRef
+        ? element.formRef === ":scope form"
+          ? // perf optimization: if default selector (:scope form), use querySelector instead of selectOne (which is global)
+            // selectOne would still work regardless
+            element.querySelector("form")
+          : selectOne(element.formRef, { scope: element })
+        : null,
+    }),
+    getFetchArgs: (
+      {
+        apiMethod,
+        apiUrl,
+        hasBody,
+        headerAccept,
+        headerContentType,
+        headerCacheControl,
+        fetchRedirect,
+        fetchCredentials,
+        // @ts-expect-error
+        getFormElement,
+      },
+      customFetchArgs: [string, RequestInit]
+    ): [string, RequestInit] => {
+      const form = getFormElement();
+      const fetchInit: FetchInit = deepMerge(
+        // defaults (lowest priority)
+        // custom element attributes
         {
-          // TODO this was broken when calling cancelPromise in setLoadingState (old abortController). TBD architectural remedy
-          setLoadingState: [detail[0], detail[1]],
+          url: apiUrl,
+          payload: {},
+          requestInit: {
+            method: apiMethod,
+            headers: {
+              Accept: headerAccept || undefined,
+              "Content-Type": headerContentType || undefined,
+              "Cache-Control": headerCacheControl || undefined,
+            },
+            credentials: fetchCredentials || undefined,
+            redirect: fetchRedirect || undefined,
+          },
         },
-      ]
-  )
-  .onPromiseCancelled("fetchPromise", () => ({
-    setCancelledState: [],
-  }))
+        // form data (medium priority)
+        form &&
+          deleteUndefined(
+            {
+              // pick attrs, not methods, since we want to ignore defaults (we have our own)
+              url: form.getAttribute("action") || undefined,
+              payload: formToJson(form),
+              requestInit: {
+                method: form.getAttribute("method") || undefined,
+                headers: {
+                  "Content-Type": form.getAttribute("enctype") || undefined,
+                },
+              },
+            },
+            { nested: true }
+          ),
+        // custom fetch args (highest priority)
+        {
+          ...(customFetchArgs?.[0] ? { url: customFetchArgs?.[0] } : {}),
+          requestInit: customFetchArgs?.[1] || {},
+        }
+      );
+
+      // ensure method is uppercase
+      fetchInit.requestInit.method =
+        fetchInit.requestInit.method!.toUpperCase();
+
+      // check if req should have a body
+      const _hasBody =
+        hasBody ||
+        ["POST", "PUT", "PATCH"].includes(fetchInit.requestInit.method || "");
+
+      // merge search params into url
+      const url = mergeSearchParamsIntoUrl(
+        fetchInit.url,
+        _hasBody ? new URLSearchParams() : jsonToSearchParams(fetchInit.payload)
+      );
+
+      // if no body from args passed, build it from the payload
+      if (!fetchInit.requestInit.body) {
+        fetchInit.requestInit.body = fetchInit.payload as BodyInit;
+      }
+
+      if (!_hasBody) {
+        delete fetchInit.requestInit.body;
+        delete fetchInit.requestInit.headers!["Content-Type"];
+      }
+
+      return {
+        // @ts-ignore TODO need to type `returns`
+        returns: [
+          url,
+          deleteUndefined(fetchInit.requestInit, { nested: true }),
+        ],
+      };
+    },
+  })
   .onPromiseResolved("fetchPromise", (_, result) => ({
     setSuccessState: [result.fetchPromise],
   }))
   .onPromiseRejected("fetchPromise", (_, result) => ({
     setErrorState: [result.fetchPromise],
   }))
-  .onDisconnected(() => ({
-    setCancelledState: [],
-  }));
+  .onDisconnected(
+    ({ fetchPromise, isMoving }) =>
+      !isMoving &&
+      fetchPromise && {
+        setCancelledState: [],
+      }
+  );
 
-async function doFetch(
+async function callFetch(
   url: string,
   options: RequestInit
 ): Promise<FetchResponse | undefined> {

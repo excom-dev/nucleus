@@ -1,7 +1,5 @@
 import { FetchableElement } from "@excom-dev/fetchable-element";
 import { Nucleus } from "@excom-dev/nucleus";
-import { bindParamsToString, deepMerge } from "@excom-dev/uikit-utils";
-import { formToJson } from "@excom-dev/uikit-utils";
 import {
   startAuthentication,
   startRegistration,
@@ -13,28 +11,36 @@ export const WebAuthn = Nucleus.compose([
     tag: "web-authn",
     props: {
       // options
+      formRef: {
+        type: String,
+        // if reffing a form that is not a descendant, this element will not hear the `submit` event and thus must be triggered manually via `super-form-trigger` event
+        defaultValue: () => ":scope form",
+      },
+      apiMethod: {
+        type: String,
+        defaultValue: () => "POST",
+      },
       // url to fetch verification information from, for either register or authenticate
       optionsUrl: String,
       // "register" or "authenticate"
       startMethod: String,
       // url to send verification information to, for either register or authenticate
       verifyUrl: String,
-      // state
-      formElement: HTMLFormElement,
       // private
       optionsPromise: Promise,
     },
   }),
 ])
-  .onConnected((el) => ({
-    formElement: el.querySelector("form"),
-  }))
-  .onEvent(
-    "submit",
-    ({ verifyUrl, optionsUrl, startMethod, formElement }, e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
+  .defineMethods({
+    doSubmit: ({
+      verifyUrl,
+      optionsUrl,
+      startMethod,
+      apiMethod,
+      getFetchArgs,
+      getFormElement,
+    }) => {
+      const formElement = getFormElement();
       if (!verifyUrl || !optionsUrl || !startMethod || !formElement) {
         console.error("Missing required attributes for WebAuthn");
         return {
@@ -46,19 +52,39 @@ export const WebAuthn = Nucleus.compose([
       }
 
       return {
+        isLoading: true,
         optionsPromise: doAuth({
-          optionsUrl,
+          fetchArgs: getFetchArgs([optionsUrl, { method: apiMethod }]),
           startMethod,
-          formData: formToJson(formElement),
         }),
       };
-    }
-  )
-  .onPromiseResolved("optionsPromise", ({ verifyUrl }, result) => {
-    return {
-      emit: ["trigger", { detail: [verifyUrl, result.optionsPromise] }],
-    };
+    },
   })
+  .onEvent("submit", (_, e) => {
+    e.preventDefault();
+    return { doSubmit: [] };
+  })
+  .onEvent("web-authn-trigger", (_, e) => {
+    e.stopPropagation();
+    return { doSubmit: [] };
+  })
+  .onEventDefault("web-authn-submit", (_, { detail }) => ({
+    doFetch: [detail[0], detail[1]],
+  }))
+  .onPromiseResolved(
+    "optionsPromise",
+    ({ verifyUrl, apiMethod, getFetchArgs }, result) => ({
+      emit: [
+        "web-authn-submit",
+        {
+          detail: getFetchArgs([
+            verifyUrl,
+            { method: apiMethod, body: result.optionsPromise },
+          ]),
+        },
+      ],
+    })
+  )
   .onPromiseRejected("optionsPromise", (_, result) => {
     console.error("WebAuthn error:", result.optionsPromise);
     return {
@@ -74,66 +100,19 @@ export const WebAuthn = Nucleus.compose([
         },
       ],
     };
-  })
-  .onEvent(
-    "trigger",
-    ({ attributes, fetchCacheControl, fetchRedirect, fetchCredentials }, e) => {
-      e.stopPropagation();
-      const { detail = {} } = e;
-      const url = bindParamsToString(detail[0], "param", attributes);
-      const body = detail[1];
-      return {
-        emit: [
-          "load",
-          {
-            detail: [
-              url,
-              deepMerge(
-                {
-                  method: "POST",
-                  headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                    ...(fetchCacheControl && {
-                      "Cache-Control": fetchCacheControl,
-                    }),
-                  },
-                  ...(["follow", "error", "manual"].includes(
-                    // required to make TS happy... <eyeroll>
-                    fetchRedirect as string
-                  ) && {
-                    redirect: fetchRedirect,
-                  }),
-                  ...(fetchCredentials
-                    ? { credentials: fetchCredentials }
-                    : { credentials: "include" }),
-                  body,
-                },
-                detail?.[1] || {}
-              ),
-            ],
-          },
-        ],
-      };
-    }
-  );
+  });
 
 async function doAuth({
-  optionsUrl,
+  fetchArgs,
   startMethod,
-  formData,
 }: {
-  optionsUrl: string;
+  fetchArgs: [string, RequestInit];
   startMethod: string;
-  formData: Record<string, unknown>;
 }) {
   // 1. Call the optionsUrl endpoint to get the options
-  const response = await fetch(optionsUrl, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(formData),
+  const response = await fetch(fetchArgs[0], {
+    ...fetchArgs[1],
+    body: JSON.stringify(fetchArgs[1].body),
   });
 
   if (!response.ok) {

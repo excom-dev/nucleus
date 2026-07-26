@@ -1,11 +1,12 @@
 {
   "name": "@excom-dev/hash-object",
   "version": "1.0.3",
+  "description": "hash-object library",
+  "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
   },
   "type": "module",
-  "description": "Hash object utility.",
   "scripts": {
     "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
     "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
@@ -14,7 +15,20 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs"
   },
   "dependencies": {},
+  "peerDependencies": {},
   "devDependencies": {
     "@excom-dev/heft-rig": "workspace:^"
+  },
+  "repository": {
+    "url": "excom-dev/monorepo",
+    "directory": "packages/hash-object"
+  },
+  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/hash-object/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "keywords": [
+    "hash-object"
+  ],
+  "excom": {
+    "packageType": "library"
   }
 }

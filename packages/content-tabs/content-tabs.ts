@@ -1,47 +1,79 @@
-import type { ContentTabBody } from "./content-tab-body";
-import type { ContentTabHeader } from "./content-tab-header";
-import { Nucleus } from "@excom-dev/nucleus";
+import type { ContentTabsBody } from "./content-tabs-body";
+import type { ContentTabsHeader } from "./content-tabs-header";
+import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
-type TContentTabHeader = typeof ContentTabHeader.CustomElement;
-type TContentTabBody = typeof ContentTabBody.CustomElement;
+type TContentTabsHeader = typeof ContentTabsHeader.CustomElement;
+type TContentTabsBody = typeof ContentTabsBody.CustomElement;
 
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
   props: {
-    // options
-    multiTab: Boolean,
+    // options:
+    // single (default), multi, toggle
+    tabType: String,
+
+    // private state
+    _headersToSync: Array as unknown as ConstructorType<TContentTabsHeader[]>,
+    _mutationQueued: Boolean,
   },
-}).onEvent("content-tab-header-clicked", ({ multiTab }, e) => {
-  e.stopPropagation();
-  const headerToActivate = e.target?.closest(
-    "content-tab-header"
-  ) as unknown as TContentTabHeader;
-  if (headerToActivate.parentElement) {
-    const allChildren = [...headerToActivate.parentElement.children] as Array<
-      TContentTabHeader | TContentTabBody
-    >;
-    const allHeaders = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-HEADER"
-    );
-    const allBodies = allChildren.filter(
-      (child) => child.tagName === "CONTENT-TAB-BODY"
-    );
-    const indexToActivate = allHeaders.indexOf(headerToActivate);
-    const bodyToActivate = allBodies[indexToActivate];
-    if (multiTab) {
-      headerToActivate.isOpen = !headerToActivate.isOpen;
-      bodyToActivate.isOpen = !bodyToActivate.isOpen;
-    } else {
-      const headersToDeactivate = allHeaders.filter(
-        (child) => child !== headerToActivate
-      );
-      const bodiesToDeactivate = allBodies.filter(
-        (child) => child !== bodyToActivate
-      );
-      headerToActivate.isOpen = true;
-      bodyToActivate.isOpen = true;
-      headersToDeactivate.forEach((tab) => (tab.isOpen = false));
-      bodiesToDeactivate.forEach((tab) => (tab.isOpen = false));
+})
+  .defineMethods({
+    getHeaders: (element) => ({
+      returns: [
+        ...element.querySelectorAll(
+          "content-tabs-header:not(:scope content-tabs content-tabs-header)"
+        ),
+      ].filter(Boolean) as TContentTabsHeader[],
+    }),
+    getBodies: (element) => ({
+      returns: [
+        ...element.querySelectorAll(
+          `content-tabs-body:not(:scope content-tabs content-tabs-body)`
+        ),
+      ].filter(Boolean) as TContentTabsBody[],
+    }),
+    // @ts-expect-error - TODO: method typing
+    _syncBodies: ({ _headersToSync, getHeaders, getBodies }) => {
+      const allHeaders = getHeaders();
+      const allBodies = getBodies();
+      [...new Set(_headersToSync)].forEach((header) => {
+        const body = allBodies.find((body, bodyIndex) => {
+          if (header.tabName) {
+            return body.tabName === header.tabName;
+          }
+          return bodyIndex === allHeaders.indexOf(header);
+        });
+        if (body) {
+          body.isOpen = header.isOpen;
+        }
+      });
+      return { _headersToSync: [], _mutationQueued: false };
+    },
+    // @ts-expect-error - TODO: method typing
+    _queueSyncBodies: ({ _mutationQueued, _syncBodies }) => {
+      if (!_mutationQueued) {
+        // `<content-tabs>` and associated elements require very heavy DOM querying, so we cache and batch what we can.
+        queueMicrotask(_syncBodies);
+        return { _mutationQueued: true };
+      }
+    },
+    _queueSyncBody: ({ _headersToSync }, header) => [
+      { _headersToSync: [...(_headersToSync || []), header] },
+      { _queueSyncBodies: [] },
+    ],
+  })
+  .onEvent("content-tabs-header-opened", (element, e) => {
+    // close other headers
+    e.stopPropagation();
+    if ([null, "single", "toggle"].includes(element.tabType)) {
+      element
+        .getHeaders()
+        // e.target is the header that was opened
+        .filter((header) => header !== e.target)
+        .forEach((header) => (header.isOpen = false));
     }
-  }
-});
+  })
+  .onDisconnected(
+    ({ isMoving }) =>
+      !isMoving && { _headersToSync: null, _mutationQueued: false }
+  );

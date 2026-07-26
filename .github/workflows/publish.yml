@@ -32,6 +32,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node common/scripts/install-run-rush.js publish
       - run: node .github/scripts/run-rush-for-changes.mjs build --verbose
+      - run: node common/scripts/install-run-rush.js build:docs
+      - run: node common/scripts/install-run-rush.js build:docs-index
       - name: Apply versions and commit
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

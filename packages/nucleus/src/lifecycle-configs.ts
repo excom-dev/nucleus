@@ -1,17 +1,13 @@
 import { NucleusError } from "./nucleus-error";
 import type { NucleusInternal as NucleusInternalType } from "./nucleus-internal";
 import { AnyFunction, EffectorOptions } from "./types";
-import { isChildEffect } from "./utils";
-import { importDevtools } from "@excom-dev/uikit-devtools";
+import { isChildEffect, setDebugLifecycleSignature } from "./utils";
 import {
   Converter,
   ExecHandlerFn,
   toArray,
   unique,
 } from "@excom-dev/uikit-utils";
-
-// START DEV UTILS - ONLY IMPORTED IN DEV MODE
-const devUtils = importDevtools();
 
 interface TLifecycleConfig {
   key: string;
@@ -252,9 +248,7 @@ export const registerLifecycle = (
   fn: AnyFunction
 ) => {
   const nameArray = unique(toArray(nameArg));
-  devUtils?.then((m) =>
-    m?.setDebugLifecycleSignature(fn, lifecycleName, nameArray)
-  );
+  setDebugLifecycleSignature(fn, lifecycleName, nameArray);
   ctr.builtConfig.lifecycles[lifecycleName].push([nameArray, fn]);
   return ctr;
 };

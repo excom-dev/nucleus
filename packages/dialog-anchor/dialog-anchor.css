@@ -1,0 +1,7 @@
+@import "@excom-dev/listenable-element/src/index.css";
+
+@layer {
+  dialog-anchor:not(.unstyled) {
+    @mixin listenable-element;
+  }
+}
