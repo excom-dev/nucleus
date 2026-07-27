@@ -18,9 +18,11 @@
  * composed element is a render-time concern.
  *
  * Nucleus-specific tags that CEM has no vocabulary for (`@listens`,
- * `@default-action`, `@child`, `@descendant`) are stashed in a namespaced
- * `_nucleus` object on the declaration so CEM validators ignore them but
- * downstream renderers can pick them up.
+ * `@default-action`, `@child`, `@descendant`, and CSS `@cssclass` from
+ * stylesheets) are stashed in a namespaced `_nucleus` object on the
+ * declaration so CEM validators ignore them but downstream renderers can
+ * pick them up. CSS custom properties from `src/*.css` (`@cssproperty`)
+ * merge into the spec `cssProperties` field via `build-cem.mjs`.
  *
  * This analyzer is a pragmatic regex shim. Swapping in
  * `@custom-elements-manifest/analyzer` with a Nucleus plugin later would

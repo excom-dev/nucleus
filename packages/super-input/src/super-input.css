@@ -1,5 +1,10 @@
 @import "@excom-dev/valence/src/util.default.css";
 
+/**
+ * Styles for `<super-input>`.
+ * @element super-input
+ */
+
 /* Aliases */
 @custom-selector :--super-input super-input, .atom-super-input;
 @custom-selector :--super-input--has-reflect-value
@@ -43,24 +48,83 @@
 
 @define-mixin module-super-input {
   :root {
+    /**
+     * Foreground / label color.
+     * @cssproperty
+     * @syntax <color>
+     */
     --super-input-color: var(--v-color, inherit);
+    /**
+     * Surface background behind the control (and raised-label mask).
+     * @cssproperty
+     * @syntax <color>
+     */
     --super-input-bg: var(--v-form-element-background-color, transparent);
+    /**
+     * Default border color for raised inputs.
+     * @cssproperty
+     * @syntax <color>
+     */
     --super-input-border-color: var(
       --v-form-element-border-color,
       currentColor
     );
+    /**
+     * Focus ring / focus border color.
+     * @cssproperty
+     * @syntax <color>
+     */
     --super-input-focus-color: var(
       --v-form-element-focus-color,
       var(--super-input-border-color)
     );
+    /**
+     * Corner radius for raised inputs.
+     * @cssproperty
+     * @syntax <length>
+     */
     --super-input-border-radius: var(--v-border-radius, 4px);
+    /**
+     * Border width for raised inputs.
+     * @cssproperty
+     * @syntax <length>
+     */
     --super-input-border-width: var(--v-border-width, 1px);
+    /**
+     * Duration for border / label transitions.
+     * @cssproperty
+     * @syntax <time>
+     */
     --super-input-transition-duration: var(--v-transition-duration-fast, 0.15s);
+    /**
+     * Easing for border / label transitions.
+     * @cssproperty
+     * @syntax *
+     */
     --super-input-transition-ease: var(--v-transition-ease-out, ease-out);
+    /**
+     * Accent color (range fill, thumb border, focus chrome).
+     * @cssproperty
+     * @syntax <color>
+     */
     --super-input-primary: var(--v-primary, blue);
+    /**
+     * Gap between a floating label and the control.
+     * @cssproperty
+     * @syntax <length>
+     */
     --super-input-label-margin-bottom: calc(21px * 0.375);
-    /* the 16px is font-size, but don't have a solid valence variable to use here */
+    /**
+     * Base font size for the control and value readout.
+     * @cssproperty
+     * @syntax <length>
+     */
     --super-input-font-size: 16px;
+    /**
+     * Computed label line box height (used when a `<label>` is present).
+     * @cssproperty
+     * @syntax <length>
+     */
     --super-input-label-height: calc(
       var(--v-line-height, 1.5) * var(--super-input-font-size)
     );
@@ -68,47 +132,105 @@
 
   :--super-input {
     &:has(input[type="range"]) {
+      /**
+       * Host height for range layout (thumb + value readout).
+       * @cssproperty
+       * @syntax <length>
+       */
       --super-input-height: calc(var(--super-input-thumb-size) + 36px);
+      /**
+       * Host width for range layout.
+       * @cssproperty
+       * @syntax <length> | <percentage>
+       */
       --super-input-width: 100%;
-      /* Default values in case attr() syntax not supported */
+      /**
+       * Range minimum. Prefer setting on the host (or via CSS) — CSS cannot
+       * read the child input's `min` attribute from the parent.
+       * @cssproperty
+       * @syntax <number>
+       */
       --super-input-min: 0;
+      /**
+       * Range maximum. Prefer setting on the host (or via CSS).
+       * @cssproperty
+       * @syntax <number>
+       */
       --super-input-max: 100;
+      /**
+       * Current range value used for fill / readout positioning. With
+       * `reflect-value`, may be driven from `attr(current-value)` where
+       * typed `attr()` is supported.
+       * @cssproperty
+       * @syntax <number>
+       */
       --super-input-value: 50;
       /* START this will not work in safari or firefox yet */
       --super-input-value: attr(current-value type(<number>));
       /* END */
+      /** @internal */
       --super-input-zero: calc(
         var(--super-input-value) - var(--super-input-min, 0)
       );
+      /** @internal */
       --super-input-range: calc(
         var(--super-input-max, 100) - var(--super-input-min, 0)
       );
-      /* (zero / range) * width */
+      /** @internal */
       --super-input-number-raw: calc(
         calc(var(--super-input-zero) / var(--super-input-range)) *
           calc(var(--super-input-width) - var(--super-input-thumb-size))
       );
-      /* ::after content left */
+      /** @internal Fill / readout progress position along the track. */
       --super-input-progress: calc(
         var(--super-input-number-raw) + calc(var(--super-input-thumb-size) / 2)
       );
+      /**
+       * Diameter of the range thumb.
+       * @cssproperty
+       * @syntax <length>
+       */
       --super-input-thumb-size: 44px;
+      /**
+       * Range thumb fill color.
+       * @cssproperty
+       * @syntax <color>
+       */
       --super-input-thumb-color: var(
         --v-range-thumb-color,
         var(--super-input-bg)
       );
+      /**
+       * Active track / accent color for the range fill.
+       * @cssproperty
+       * @syntax <color>
+       */
       --super-input-accent: var(--super-input-primary, blue);
 
+      /**
+       * Height of the range track.
+       * @cssproperty
+       * @syntax <length>
+       */
       --super-input-track-height: 2px;
 
+      /** @internal */
       --super-input-value-content: attr(current-value);
+      /** @internal */
       --super-input-value-bottom: var(--super-input-thumb-size);
+      /** @internal */
       --super-input-value-transform: translate(-50%, 0);
 
       display: block;
       position: relative;
       box-sizing: border-box;
       font-size: var(--super-input-font-size);
+      /**
+       * Font weight for the range value readout.
+       * @cssproperty --super-input-font-weight
+       * @syntax <number> | <integer>
+       * @default 700
+       */
       font-weight: var(--super-input-font-weight, 700);
       height: var(--super-input-height, 100%);
       width: var(--super-input-width, 100%);
@@ -167,6 +289,11 @@
       }
     }
 
+    /**
+     * Raised / floating-label text field appearance. Apply as
+     * `class="raised"` on `<super-input>` wrapping a text-like `<input>`.
+     * @cssclass
+     */
     &.raised {
       display: block;
       position: relative;

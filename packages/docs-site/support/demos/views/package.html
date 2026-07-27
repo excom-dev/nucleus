@@ -36,13 +36,15 @@
       }
       #api-reference {
         content: iterate($apiData);
+        bind-length: $apiData?.length || 0;
         [bind-tag] { content: "<" + item.tag + ">"; }
         [bind-options-length] { content: " (" + item.options?.length + ")"; }
+        [bind-dialog] { content: template("#description-dialog"); }
         [bind-options] {
           data-length: item.options?.length || 0;
           tbody {
             content: iterate(item.options);
-            [bind-attribute] { content: item.name; }
+            [bind-name] { content: item.name; }
             [bind-property] { content: item.fieldName; }
             [bind-type] { content: item.type; }
             [bind-description] { content: dangerousHtml(item.description); }
@@ -53,7 +55,7 @@
           data-length: item.state?.length || 0;
           tbody {
             content: iterate(item.state);
-            [bind-attribute] { content: item.name; }
+            [bind-name] { content: item.name; }
             [bind-property] { content: item.fieldName; }
             [bind-type] { content: item.type; }
             [bind-description] { content: dangerousHtml(item.description); }
@@ -64,7 +66,7 @@
           data-length: item.expectedChildren?.length || 0;
           tbody {
             content: iterate(item.expectedChildren);
-            [bind-selector] { content: item.selector; }
+            [bind-name] { content: item.selector; }
             [bind-relationship] { content: item.relationship; }
             [bind-required] { content: item.required; }
             [bind-description] { content: dangerousHtml(item.description); }
@@ -87,6 +89,26 @@
             [bind-name] { content: item.name; }
             [bind-description] { content: dangerousHtml(item.description); }
             [bind-defaultaction] { content: dangerousHtml(item.description); }
+          }
+        }
+        [bind-css-classes-length] { content: " (" + item.cssClasses?.length + ")"; }
+        [bind-css-classes] {
+          data-length: item.cssClasses?.length || 0;
+          tbody {
+            content: iterate(item.cssClasses);
+            [bind-name] { content: "." + item.name; }
+            [bind-description] { content: dangerousHtml(item.description); }
+          }
+        }
+        [bind-css-properties-length] { content: " (" + item.cssProperties?.length + ")"; }
+        [bind-css-properties] {
+          data-length: item.cssProperties?.length || 0;
+          tbody {
+            content: iterate(item.cssProperties);
+            [bind-name] { content: item.name; }
+            [bind-syntax] { content: unescapeCssType(item.syntax); }
+            [bind-default] { content: item.default; }
+            [bind-description] { content: dangerousHtml(item.description); }
           }
         }
       }

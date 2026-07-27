@@ -16,6 +16,9 @@
  *     the analyzer, so mixed packages stay safe.
  *   - `index.ts` is used as a fallback *only* when no sibling source
  *     defines an element (e.g. packages whose main file is an index).
+ *   - Stylesheets under `src/` (`src/<shortName>.css`, `src/index.css`,
+ *     then any other `src/*.css`) are scanned for `@cssproperty` /
+ *     `@cssclass` docs and merged onto matching declarations.
  *
  * Packages that don't contain any Nucleus element produce no CEM.
  */
@@ -26,6 +29,10 @@ import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
 import { analyzeSource, makeImportResolver } from "./cem-analyze.mjs";
+import {
+  analyzeCss,
+  mergeCssDocsIntoDeclaration,
+} from "./cem-analyze-css.mjs";
 
 const EXCLUDED_ROOT_FILES = new Set(["index.ts", "vite.config.ts"]);
 
@@ -59,6 +66,16 @@ export async function buildCem(packageRoot = process.cwd()) {
 
   if (!modules.length) return;
 
+  for (const cssPath of await discoverCss(packageRoot, shortName)) {
+    const cssSrc = await readFile(cssPath, "utf8");
+    const cssApi = analyzeCss(cssSrc);
+    if (!cssApi.cssProperties.length && !cssApi.cssClasses.length) continue;
+    const targets = findTargetDeclarations(modules, cssApi, shortName);
+    for (const decl of targets) {
+      mergeCssDocsIntoDeclaration(decl, cssApi);
+    }
+  }
+
   modules.sort(compareModulesForPackage(shortName));
 
   const outDir = path.resolve(packageRoot, "support");
@@ -88,6 +105,41 @@ async function discoverSources(packageRoot) {
     out.push({ modulePath: name, src });
   }
   return out;
+}
+
+async function discoverCss(packageRoot, shortName) {
+  const srcDir = path.resolve(packageRoot, "src");
+  if (!existsSync(srcDir)) return [];
+
+  const preferred = [`${shortName}.css`, "index.css"];
+  const entries = await readdir(srcDir, { withFileTypes: true });
+  const names = entries
+    .filter((e) => e.isFile() && e.name.endsWith(".css"))
+    .map((e) => e.name);
+
+  const ordered = [];
+  for (const name of preferred) {
+    if (names.includes(name)) ordered.push(name);
+  }
+  for (const name of names.sort()) {
+    if (!ordered.includes(name)) ordered.push(name);
+  }
+  return ordered.map((name) => path.resolve(srcDir, name));
+}
+
+function findTargetDeclarations(modules, cssApi, shortName) {
+  const tag = cssApi.element ?? shortName;
+  const matched = [];
+  const fallback = [];
+  for (const mod of modules) {
+    for (const decl of mod.declarations ?? []) {
+      if (decl.customElement || decl.kind === "mixin") {
+        fallback.push(decl);
+      }
+      if (decl.tagName === tag) matched.push(decl);
+    }
+  }
+  return matched.length ? matched : fallback;
 }
 
 // When multiple element modules live in the same package, the one matching

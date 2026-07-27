@@ -236,6 +236,7 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
       listens: [...(decl._nucleus?.listens ?? [])],
       defaultActions: [...(decl._nucleus?.defaultActions ?? [])],
       expectedChildren: [...(decl._nucleus?.expectedChildren ?? [])],
+      cssClasses: [...(decl._nucleus?.cssClasses ?? [])],
     },
   };
 
@@ -266,8 +267,8 @@ function mergeInherited(target, source, fromPackage) {
       }
     }
   }
-  for (const key of ["listens", "defaultActions"]) {
-    for (const entry of source._nucleus[key]) {
+  for (const key of ["listens", "defaultActions", "cssClasses"]) {
+    for (const entry of source._nucleus[key] ?? []) {
       if (!target._nucleus[key].some((e) => e.name === entry.name)) {
         target._nucleus[key].push(tag(entry));
       }
@@ -350,7 +351,8 @@ function renderDeclSections(lines, decl, { headingLevel }) {
     decl._nucleus.defaultActions.length ||
     decl.slots.length ||
     decl._nucleus.expectedChildren.length ||
-    decl.cssProperties.length;
+    decl.cssProperties.length ||
+    decl._nucleus.cssClasses.length;
 
   if (!hasApi) return;
 
@@ -427,9 +429,23 @@ function renderDeclSections(lines, decl, { headingLevel }) {
     renderTable(
       lines,
       `${h(1)} CSS Custom Properties`,
-      ["Name", "Description"],
+      ["Name", "Syntax", "Default", "Description"],
       decl.cssProperties,
-      (c) => [`\`${c.name}\``, c.description ?? ""],
+      (c) => [
+        `\`${c.name}\``,
+        c.syntax ? `\`${c.syntax}\`` : "",
+        c.default ? `\`${c.default}\`` : "",
+        c.description ?? "",
+      ],
+    );
+  }
+  if (decl._nucleus.cssClasses.length) {
+    renderTable(
+      lines,
+      `${h(1)} CSS Classes`,
+      ["Name", "Description"],
+      decl._nucleus.cssClasses,
+      (c) => [`\`.${c.name}\``, c.description ?? ""],
     );
   }
 }

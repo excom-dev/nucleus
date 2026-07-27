@@ -40,7 +40,12 @@ export type CemDeclaration = {
   }[];
   events?: { name: string; description?: string }[];
   slots?: { name: string; description?: string }[];
-  cssProperties?: { name: string; description?: string }[];
+  cssProperties?: {
+    name: string;
+    description?: string;
+    syntax?: string;
+    default?: string;
+  }[];
   mixins?: { name: string; package?: string }[];
   _nucleus?: {
     listens?: { name: string; description?: string }[];
@@ -51,6 +56,7 @@ export type CemDeclaration = {
       required: boolean;
       description?: string;
     }[];
+    cssClasses?: { name: string; description?: string }[];
   };
 };
 
@@ -69,7 +75,8 @@ export type ElementApi = {
   state: AttributeEntry[];
   events: ApiEntry[];
   slots: ApiEntry[];
-  cssProperties: ApiEntry[];
+  cssProperties: ApiEntry<{ syntax?: string; default?: string }>[];
+  cssClasses: ApiEntry[];
   listens: ApiEntry[];
   defaultActions: ApiEntry[];
   expectedChildren: ApiEntry<{
@@ -147,6 +154,7 @@ function blankApi(decl: CemDeclaration): ElementApi {
     events: [],
     slots: [],
     cssProperties: [],
+    cssClasses: [],
     listens: [],
     defaultActions: [],
     expectedChildren: [],
@@ -175,7 +183,15 @@ function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
     api.slots.push({ name: s.name, description: s.description ?? "" });
   }
   for (const c of decl.cssProperties ?? []) {
-    api.cssProperties.push({ name: c.name, description: c.description ?? "" });
+    api.cssProperties.push({
+      name: c.name,
+      description: c.description ?? "",
+      syntax: c.syntax,
+      default: c.default,
+    });
+  }
+  for (const c of decl._nucleus?.cssClasses ?? []) {
+    api.cssClasses.push({ name: c.name, description: c.description ?? "" });
   }
   for (const l of decl._nucleus?.listens ?? []) {
     api.listens.push({ name: l.name, description: l.description ?? "" });
@@ -220,6 +236,7 @@ const COUNTED_KEYS = [
   "events",
   "slots",
   "cssProperties",
+  "cssClasses",
   "listens",
   "defaultActions",
   "expectedChildren",

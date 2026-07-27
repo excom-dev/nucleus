@@ -212,19 +212,54 @@ main > *:not(aside) {
   }
 }
 
+include-content[bind-advanced-docs] {
+  interpolate-size: allow-keywords;
+  display: flow-root;
+  transition-property: height, opacity, content-visibility;
+  transition-duration: var(--v-transition-duration-standard);
+  transition-timing-function: var(--v-transition-ease-out);
+  transition-behavior: allow-discrete;
+  &[is-active] {
+    height: auto;
+    opacity: 1;
+    padding: var(--v-spacing);
+    border-radius: 4px;
+    background-color: color-mix(
+      in srgb,
+      var(--v-form-element-valid-border-color) 10%,
+      transparent
+    );
+    &::before {
+      content: "Advanced Docs";
+      display: inline-block;
+      margin-bottom: var(--v-spacing);
+    }
+  }
+  &:not([is-active]) {
+    /* won't transition height back since lazy loaded */
+    height: 0;
+    opacity: 0;
+    content-visibility: hidden;
+  }
+}
+
 #api-reference {
-  article header {
+  &[bind-length="1"] > article > header {
+    /* if only one element in the API reference, hide the unnecessary header */
     display: none;
   }
-  article:has(+ article) header {
-    display: block;
+  > article {
+    padding-top: 0;
+    padding-bottom: 0;
   }
   article {
     --v-spacing: 0.5rem;
     table {
       --v-spacing: 0.8rem;
       code {
-        white-space: pre;
+        word-break: keep-all; /* Prevents breaking at hyphens for alphabetic languages */
+        overflow-wrap: normal; /* Ensures text only breaks at standard spaces */
+        hyphens: none;
       }
     }
     details {

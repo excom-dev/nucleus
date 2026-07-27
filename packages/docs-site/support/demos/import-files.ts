@@ -436,3 +436,7 @@ export const upgradeTemplateCode = (e) => {
     includeCopyButton: true,
   });
 };
+
+export const unescapeCssType = (type: string): string => {
+  return type.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+};
