@@ -26,9 +26,13 @@
   }
 
   [aria-label="preview"] {
-    padding: 50px;
+    padding: var(--v-spacing);
     margin: 0;
     background: linear-gradient(320deg, #341336 15%, #10173a 100%);
+    > * {
+      max-width: 500px;
+      margin: 0 auto;
+    }
   }
 
   > footer {

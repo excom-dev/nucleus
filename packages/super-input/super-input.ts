@@ -67,15 +67,15 @@ export const SuperInput = Nucleus({
      */
     reflectValue: Boolean,
     /**
-     * @option
-     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
-     */
-    autoLabel: Boolean,
-    /**
      * @state
      * Actively reflects the input's value when `reflect-value` is set.
      */
     currentValue: String,
+    /**
+     * @option
+     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
+     */
+    autoLabel: Boolean,
     _inputElement: HTMLInputElement,
   },
 })

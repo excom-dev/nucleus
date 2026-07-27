@@ -318,31 +318,31 @@ export function getDemoRef() {
   )?.dataset.demoRef;
 }
 
-const HIGHLIGHTERS = {
-  html: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["html"],
-  }),
-  js: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["javascript"],
-  }),
-  ts: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["typescript"],
-  }),
-  css: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["css"],
-  }),
-  bash: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["bash"],
-  }),
-  txt: await createHighlighter({
-    themes: ["github-dark"],
-    langs: ["text"],
-  }),
+// One highlighter for all docs languages — Oniguruma WASM is not GC'd, so
+// multiple createHighlighter() calls (and HMR recreations without dispose)
+// retain heaps until a full reload.
+const highlighter = await createHighlighter({
+  themes: ["github-dark"],
+  langs: ["html", "javascript", "typescript", "css", "bash", "text"],
+});
+
+if (import.meta.hot) {
+  import.meta.hot.dispose(() => {
+    highlighter.dispose();
+  });
+}
+
+/** Short keys used in Quark / markdown → Shiki language ids. */
+const SHIKI_LANG: Record<string, string> = {
+  html: "html",
+  js: "javascript",
+  javascript: "javascript",
+  ts: "typescript",
+  typescript: "typescript",
+  css: "css",
+  bash: "bash",
+  txt: "text",
+  text: "text",
 };
 
 // Empty `.line` spans collapse to 0 height in the overlay (so trailing
@@ -362,8 +362,9 @@ export const renderLang = (
   { includeCopyButton = false }: { includeCopyButton?: boolean } = {},
 ) => {
   if (!val) return "";
-  let html = HIGHLIGHTERS[lang].codeToHtml(val.replace(/\r\n?/g, "\n"), {
-    lang,
+  const shikiLang = SHIKI_LANG[lang] ?? lang;
+  let html = highlighter.codeToHtml(val.replace(/\r\n?/g, "\n"), {
+    lang: shikiLang,
     theme: "github-dark",
     transformers: [preserveEmptyLines],
   });

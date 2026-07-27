@@ -7,14 +7,22 @@
  */
 
 @define-mixin module-button {
-  /* 1. Change the font styles in all browsers
-     2. Remove the margin on controls in Safari
-     3. Show the overflow in Edge */
-  button {
+  :is(:--button) {
+    /* 1. Change the font styles in all browsers
+       2. Remove the margin on controls in Safari
+       3. Show the overflow in Edge */
     margin: 0; /* 2 */
     overflow: visible; /* 3 */
     font-family: inherit; /* 1 */
     text-transform: none; /* 1 */
+    /* aliases must use `button` user-agent styles */
+    padding-block: 1px;
+    padding-inline: 6px;
+    text-indent: 0px;
+    text-shadow: none;
+    display: inline-block;
+    letter-spacing: normal;
+    text-rendering: auto;
   }
 
   /* Correct the inability to style buttons in iOS and Safari */
