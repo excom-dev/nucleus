@@ -37,20 +37,20 @@
               "fieldName": "reflectValue"
             },
             {
-              "name": "auto-label",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
-              "fieldName": "autoLabel"
-            },
-            {
               "name": "current-value",
               "type": {
                 "text": "string"
               },
               "description": "Actively reflects the input's value when `reflect-value` is set.",
               "fieldName": "currentValue"
+            },
+            {
+              "name": "auto-label",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
+              "fieldName": "autoLabel"
             }
           ],
           "members": [
@@ -86,16 +86,6 @@
             },
             {
               "kind": "field",
-              "name": "autoLabel",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "public",
-              "readonly": false,
-              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`."
-            },
-            {
-              "kind": "field",
               "name": "currentValue",
               "type": {
                 "text": "string"
@@ -103,6 +93,16 @@
               "privacy": "public",
               "readonly": true,
               "description": "Actively reflects the input's value when `reflect-value` is set."
+            },
+            {
+              "kind": "field",
+              "name": "autoLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`."
             }
           ],
           "_nucleus": {
