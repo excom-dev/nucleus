@@ -25,9 +25,6 @@ Wrap a native `<input>` and optionally a `<label>`. Nothing else is required.
 
 <include-content is-active template-ref="/views/api-reference.html"></include-content>
 
-#### Notes
-- If you wish to opt out of its CSS styles, use `all: revert-layer`. Valence ships this as `.unstyled` and `.unstyled-all` for the entire tree.
-
 ### Examples
 
 #### Formatting input as the user types

@@ -169,7 +169,8 @@
 
                 <details bind-css-properties class="accordion">
                     <summary>CSS Variables <small role="note" bind-css-properties-length></small></summary>
-                    <small role="note">Public CSS variables for theming <code bind-tag></code>.</small>
+                    <small role="note">Public CSS variables for theming <code bind-tag></code>. If you wish to opt-out of these styles on a case-to-case basis, use property <code>all: revert-layer</code>. Valence.css ships this as
+                        <code>.unstyled</code> and <code>.unstyled-all</code> for the entire tree.</small>
                     <table>
                         <thead>
                             <tr>
@@ -198,8 +199,8 @@
     </div>
     <template id="description-dialog">
         <span>
-            <event-handler target-ref=":scope + [popover]" command-name="toggle-popover" class="atom-button icon-button"><img
-                    src="/img/copy.svg"></event-handler>
+            <event-handler target-ref=":scope + [popover]" command-name="toggle-popover"
+                class="atom-button icon-button"><img src="/img/copy.svg"></event-handler>
             <div popover data-placement="top">
                 <span bind-description></span>
             </div>
