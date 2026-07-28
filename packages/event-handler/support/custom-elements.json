@@ -35,6 +35,14 @@
               "fieldName": "fireEvent"
             },
             {
+              "name": "command-name",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Space-separated list of command names to execute when a matched input event fires. Uses native Command API by temporarily attaching a hidden button to the document body. See the native Command API for more details.",
+              "fieldName": "commandName"
+            },
+            {
               "name": "not-bubbles",
               "type": {
                 "text": "boolean"
@@ -95,6 +103,16 @@
               "privacy": "public",
               "readonly": false,
               "description": "Space-separated list of event names to dispatch when a matched input event fires. Each name produces a separate `CustomEvent` with the same merged `detail`. Ignored when `mutate-target` is set."
+            },
+            {
+              "kind": "field",
+              "name": "commandName",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Space-separated list of command names to execute when a matched input event fires. Uses native Command API by temporarily attaching a hidden button to the document body. See the native Command API for more details."
             },
             {
               "kind": "field",
