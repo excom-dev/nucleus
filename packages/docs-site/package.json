@@ -39,7 +39,6 @@
     "@excom-dev/nucleus": "workspace:^",
     "@excom-dev/nucleus-quark-highlighter": "workspace:^",
     "@excom-dev/nucleus-uikit": "workspace:^",
-    "@excom-dev/pop-over": "workspace:^",
     "@excom-dev/provider-fetch": "workspace:^",
     "@excom-dev/provider-geolocation": "workspace:^",
     "@excom-dev/provider-localstorage": "workspace:^",

@@ -1,0 +1,45 @@
+{
+  "shortName": "quark-sheet",
+  "package": {
+    "name": "@excom-dev/quark-sheet",
+    "version": "1.0.3",
+    "description": "<quark-sheet> custom element",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {},
+  "installation": {
+    "name": "@excom-dev/quark-sheet",
+    "shortName": "quark-sheet",
+    "version": "1.0.3",
+    "description": "<quark-sheet> custom element",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/quark-sheet@1.0.3\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/quark-sheet@1.0.3\">",
+    "install": {
+      "npm": "npm install @excom-dev/quark-sheet"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/quark-sheet\";",
+      "css": "@import \"@excom-dev/quark-sheet\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/quark-sheet\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/quark-sheet\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "quark-sheet",
+      "kind": "class",
+      "attributes": [],
+      "events": [],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [],
+      "defaultActions": [],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

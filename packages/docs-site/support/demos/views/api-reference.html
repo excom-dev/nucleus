@@ -198,17 +198,11 @@
     </div>
     <template id="description-dialog">
         <span>
-            <dialog-anchor target-ref=":scope + dialog" class="atom-button icon-button"><img
-                    src="/img/copy.svg"></dialog-anchor>
-            <dialog class="compressed">
-                <article>
-                    <header>
-                        <dialog-anchor class="atom-button" rel="prev"></dialog-anchor>
-                        <p><code bind-name></code></p>
-                    </header>
-                    <p bind-description></p>
-                </article>
-            </dialog>
+            <event-handler target-ref=":scope + [popover]" command-name="toggle-popover" class="atom-button icon-button"><img
+                    src="/img/copy.svg"></event-handler>
+            <div popover data-placement="top">
+                <span bind-description></span>
+            </div>
         </span>
     </template>
 </div>

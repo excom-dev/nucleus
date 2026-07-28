@@ -14,10 +14,21 @@
  *                                                  flatten composition
  *   - `support/docs/README.md`                   - prose documentation
  *                                                  (attached to the
- *                                                  primary element only)
+ *                                                  primary element only).
+ *                                                  Acts as the document
+ *                                                  skeleton: placeholders
+ *                                                  are expanded in place
+ *                                                  so the built Markdown
+ *                                                  mirrors the docs site.
  *   - `support/demos/*.html` (excluding index)   - runnable snippets
  *                                                  (attached to the
  *                                                  primary element only)
+ *
+ * README placeholders (same markers the docs site resolves):
+ *   - `<include-content data-demo="NAME">`       → fenced HTML demo source
+ *   - `<live-demo src="pkg/NAME">`               → fenced HTML demo source
+ *   - `template-ref="/views/install-section.html"` → install/import block
+ *   - `template-ref="/views/api-reference.html"` → CEM API tables
  *
  * Output filenames:
  *   - For class elements: the element's tag name, e.g. `spa-a.md`.
@@ -289,6 +300,34 @@ function mergeInherited(target, source, fromPackage) {
 // --- Markdown rendering -------------------------------------------------
 
 function renderElementMarkdown({ decl, readme, demos, installation }) {
+  const demoList = demos ?? [];
+
+  // Prefer the package README as the document skeleton (same structure the
+  // docs site renders). Placeholders expand in place; install / API / demos
+  // that were never referenced are appended so packages that haven't
+  // adopted the include markers still get a complete AI-facing doc.
+  if (readme) {
+    const { markdown, usedInstall, usedApi, usedDemos } = expandReadmeIncludes(
+      readme,
+      { decl, demos: demoList, installation },
+    );
+    const lines = [markdown.trim(), ""];
+    if (!usedInstall && installation) {
+      renderInstallationSection(lines, installation);
+    }
+    if (!usedApi) {
+      renderDeclSections(lines, decl, { headingLevel: 2 });
+    }
+    const unusedDemos = demoList.filter((d) => !usedDemos.has(d.name));
+    if (unusedDemos.length) {
+      lines.push("## Demo sources", "");
+      for (const d of unusedDemos) {
+        lines.push(`### ${d.name}`, "", "```html", d.source, "```", "");
+      }
+    }
+    return lines.join("\n");
+  }
+
   const lines = [];
   const title = decl.tagName ? `\`<${decl.tagName}>\`` : decl.name;
   lines.push(`# ${title}`, "");
@@ -304,21 +343,90 @@ function renderElementMarkdown({ decl, readme, demos, installation }) {
     renderInstallationSection(lines, installation);
   }
   renderDeclSections(lines, decl, { headingLevel: 2 });
-
-  if (readme) {
-    lines.push("## Guide", "", readme.trim(), "");
-  }
-  if (demos && demos.length) {
+  if (demoList.length) {
     lines.push("## Demo sources", "");
-    for (const d of demos) {
+    for (const d of demoList) {
       lines.push(`### ${d.name}`, "", "```html", d.source, "```", "");
     }
   }
   return lines.join("\n");
 }
 
+/**
+ * Expands docs-site include markers inside a README into Markdown so the
+ * built file mirrors what the portal shows after Quark resolves them.
+ */
+function expandReadmeIncludes(readme, { decl, demos, installation }) {
+  const demosByName = new Map(demos.map((d) => [d.name, d]));
+  const usedDemos = new Set();
+  let usedInstall = false;
+  let usedApi = false;
+
+  const replaceTag = (full, tagName, attrs) => {
+    const demoName =
+      getAttr(attrs, "data-demo") ??
+      (tagName === "live-demo" ? demoNameFromSrc(getAttr(attrs, "src")) : undefined);
+    if (demoName) {
+      const demo = demosByName.get(demoName);
+      if (!demo) return full;
+      usedDemos.add(demoName);
+      return `\n\`\`\`html\n${demo.source}\n\`\`\`\n`;
+    }
+
+    const templateRef = getAttr(attrs, "template-ref") ?? "";
+    if (templateRef.includes("install-section")) {
+      usedInstall = true;
+      if (!installation) return "";
+      const lines = [];
+      renderInstallationBody(lines, installation);
+      return `\n${lines.join("\n")}\n`;
+    }
+    if (templateRef.includes("api-reference")) {
+      usedApi = true;
+      const lines = [];
+      // Nested under the README's `### API Reference` heading.
+      renderDeclSections(lines, decl, {
+        headingLevel: 3,
+        skipOuterHeading: true,
+      });
+      return lines.length ? `\n${lines.join("\n")}\n` : "";
+    }
+
+    // Unknown include — leave the marker so it's obvious in review.
+    return full;
+  };
+
+  const markdown = readme
+    .replace(
+      /<(include-content|live-demo)\b([^>]*)\/>/gi,
+      (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
+    )
+    .replace(
+      /<(include-content|live-demo)\b([^>]*)>(?:[\s\S]*?<\/\1>)?/gi,
+      (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
+    );
+
+  return { markdown, usedInstall, usedApi, usedDemos };
+}
+
+function getAttr(attrs, name) {
+  const re = new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "i");
+  return attrs.match(re)?.[1];
+}
+
+function demoNameFromSrc(src) {
+  if (!src) return undefined;
+  const trimmed = src.replace(/\/+$/, "");
+  const slash = trimmed.lastIndexOf("/");
+  return slash >= 0 ? trimmed.slice(slash + 1) : trimmed;
+}
+
 function renderInstallationSection(lines, installation) {
   lines.push("## Installation", "");
+  renderInstallationBody(lines, installation);
+}
+
+function renderInstallationBody(lines, installation) {
   lines.push(`\`${installation.name}\` v${installation.version}`, "");
   lines.push("```bash", installation.install.pnpm, "```", "");
   lines.push("```bash", installation.install.npm, "```", "");
@@ -339,7 +447,7 @@ function renderInstallationSection(lines, installation) {
   }
 }
 
-function renderDeclSections(lines, decl, { headingLevel }) {
+function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = false }) {
   const h = (n) => "#".repeat(headingLevel + n);
 
   const { options, state } = partitionAttributes(decl);
@@ -356,7 +464,9 @@ function renderDeclSections(lines, decl, { headingLevel }) {
 
   if (!hasApi) return;
 
-  lines.push(`${h(0)} API`, "");
+  if (!skipOuterHeading) {
+    lines.push(`${h(0)} API`, "");
+  }
   if (options.length) {
     renderTable(
       lines,

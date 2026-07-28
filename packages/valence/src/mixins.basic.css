@@ -49,6 +49,7 @@
   --v-group-box-shadow-focus-with-input: 0 0 0 0.0625rem
     var(--v-form-element-border-color);
   --v-modal-overlay-backdrop-filter: blur(0.375rem);
+  --v-popover-max-width: 20rem;
   --v-nav-element-spacing-vertical: 1rem;
   --v-nav-element-spacing-horizontal: 0.5rem;
   --v-nav-link-spacing-vertical: 0.5rem;
@@ -174,6 +175,10 @@
   --v-dropdown-hover-background-color: #eff1f4;
   --v-loading-spinner-opacity: 0.5;
   --v-modal-overlay-background-color: rgba(232, 234, 237, 0.75);
+  --v-popover-background-color: #fff;
+  --v-popover-border-color: #eff1f4;
+  --v-popover-box-shadow: var(--v-box-shadow);
+  --v-popover-color: var(--v-color);
   --v-progress-background-color: #dfe3eb;
   --v-progress-color: var(--v-primary-background);
   --v-tooltip-background-color: var(--v-contrast-background);
@@ -292,6 +297,10 @@
   --v-dropdown-hover-background-color: #202632;
   --v-loading-spinner-opacity: 0.5;
   --v-modal-overlay-background-color: rgba(7.5, 8.5, 10, 0.75);
+  --v-popover-background-color: #181c25;
+  --v-popover-border-color: #202632;
+  --v-popover-box-shadow: var(--v-box-shadow);
+  --v-popover-color: var(--v-color);
   --v-progress-background-color: #202632;
   --v-progress-color: var(--v-primary-background);
   --v-tooltip-background-color: var(--v-contrast-background);

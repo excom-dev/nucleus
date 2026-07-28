@@ -180,14 +180,10 @@ export const getElementApis = (pkg: string): ElementApi[] =>
 export const getPackageMeta = (pkg: string): PackageMeta | undefined =>
   PACKAGE_METAS[pkg];
 
-export const getDemoSource = (path: string): string | undefined => {
-  // path is like "@excom-dev/super-input/support/demos/basic.html"
-  const pathParts = path.split("/");
-  const pkg = pathParts[1];
-  const name = pathParts.slice(-1)[0].replace(/\.html$/, "");
-  return PACKAGE_METAS[pkg]?.demos[name];
-};
-
+export const getDemoSource = (
+  pkgName: string,
+  demoName: string,
+): string | undefined => PACKAGE_METAS[pkgName]?.demos[demoName];
 /**
  * Per-package install metadata derived purely from package.json + the
  * presence of a `<shortname>.css` file at the package root. Mirrors the
@@ -318,15 +314,15 @@ export function getDemoRef() {
   )?.dataset.demoRef;
 }
 
-// One highlighter for all docs languages — Oniguruma WASM is not GC'd, so
-// multiple createHighlighter() calls (and HMR recreations without dispose)
-// retain heaps until a full reload.
 const highlighter = await createHighlighter({
   themes: ["github-dark"],
   langs: ["html", "javascript", "typescript", "css", "bash", "text"],
 });
 
 if (import.meta.hot) {
+  // Oniguruma WASM is not GC'd, so
+  // multiple createHighlighter() calls (and HMR recreations without dispose)
+  // retain heaps until a full reload.
   import.meta.hot.dispose(() => {
     highlighter.dispose();
   });
@@ -414,10 +410,8 @@ export const resetDemo = (src: string) => (e) => {
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
-export const buildGitHubLink = (demoRef: string) => {
-  const demoFile = demoRef.split("@excom-dev/")[1];
-  return `https://github.com/excom-dev/monorepo/tree/main/packages/${demoFile}`;
-};
+export const buildGitHubLink = (packageName: string, demoName: string) =>
+  `https://github.com/excom-dev/monorepo/tree/main/packages/${packageName}/support/demos/${demoName}.html`;
 
 export const toggleAdvancedDocs = (e) => {
   if (e.target.checked) {

@@ -1,0 +1,162 @@
+{
+  "shortName": "content-drawer",
+  "package": {
+    "name": "@excom-dev/content-drawer",
+    "version": "1.0.3",
+    "description": "<content-drawer> custom element",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {
+    "from-side": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + content-drawer\" fire-event=\"content-drawer-toggle\">\n    Toggle drawer\n  </event-handler>\n  <content-drawer from-side=\"right\">\n    <nav>Menu</nav>\n  </content-drawer>\n  <content-drawer-overlay></content-drawer-overlay>\n</section>\n",
+    "modal": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + content-drawer\" fire-event=\"content-drawer-toggle\">\n    Toggle drawer\n  </event-handler>\n  <content-drawer is-modal>\n    <nav>Menu</nav>\n  </content-drawer>\n  <content-drawer-overlay></content-drawer-overlay>\n</section>\n",
+    "simple": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + content-drawer\" fire-event=\"content-drawer-toggle\">\n    Toggle drawer\n  </event-handler>\n  <content-drawer is-modal>\n    <nav>Menu</nav>\n  </content-drawer>\n  <content-drawer-overlay></content-drawer-overlay>\n</section>\n"
+  },
+  "readme": "<h1 id=\"md-content-drawer\">content-drawer</h1>\n<p>Slide-in drawer panel for nav menus, filters, and side panels — any edge.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Any edge</strong> Left (default), right, top, or bottom via <code>from-side</code></li>\n<li><strong>Event-driven</strong> Open / close / toggle with <code>&lt;event-handler&gt;</code></li>\n<li><strong>Modal dismiss</strong> Outside click + Escape via <code>is-modal</code></li>\n<li><strong>Dismiss overlay</strong> Pair with <code>&lt;content-drawer-overlay&gt;</code> for a scrim</li>\n<li><strong>Layout modes</strong> Overlay (default), <code>.relative</code>, <code>.sticky</code>, or <code>.fixed</code></li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Put content inside <code>&lt;content-drawer&gt;</code> and fire <code>content-drawer-open</code>,\n<code>content-drawer-close</code>, or <code>content-drawer-toggle</code> at it. Its parent\nautomatically becomes <code>position: relative; overflow: hidden</code>, so give the\nparent a real size along the drawer&#39;s axis.</p>\n<include-content data-language=\"html\"><template>&lt;event-handler role=\"button\" target-ref=\":scope + content-drawer\" fire-event=\"content-drawer-toggle\"&gt;\n  Toggle drawer\n&lt;/event-handler&gt;\n&lt;content-drawer&gt;\n  &lt;nav&gt;Menu&lt;/nav&gt;\n&lt;/content-drawer&gt;</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-modal-dismiss\">Modal dismiss</h4>\n<p><code>is-modal</code> closes the drawer on outside click or Escape. Place\n<code>&lt;content-drawer-overlay&gt;</code> as the immediate next sibling after\n<code>&lt;content-drawer&gt;</code> for a dismissible backdrop.</p>\n<p><include-content data-demo=\"modal\"></include-content></p>\n<h4 id=\"md-from-the-right\">From the right</h4>\n<p><code>from-side=&quot;right&quot;</code> slides from the right edge instead of the default\nleft.</p>\n<p><include-content data-demo=\"from-side\"></include-content></p>\n",
+  "installation": {
+    "name": "@excom-dev/content-drawer",
+    "shortName": "content-drawer",
+    "version": "1.0.3",
+    "description": "<content-drawer> custom element",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/content-drawer@1.0.3\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/content-drawer@1.0.3\">",
+    "install": {
+      "npm": "npm install @excom-dev/content-drawer"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/content-drawer\";",
+      "css": "@import \"@excom-dev/content-drawer\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/content-drawer\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/content-drawer\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "content-drawer",
+      "summary": "Slide-in drawer panel — left, right, top, or bottom.",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "from-side",
+          "type": "string",
+          "description": "Edge the drawer slides from.",
+          "fieldName": "fromSide",
+          "surface": "option",
+          "default": "\"left\"",
+          "values": "\"left\" | \"right\" | \"top\" | \"bottom\""
+        },
+        {
+          "name": "is-modal",
+          "type": "boolean",
+          "description": "Dismiss on outside click or Escape. Unset = dismiss only by firing <code>content-drawer-close</code> yourself.",
+          "fieldName": "isModal",
+          "surface": "option"
+        },
+        {
+          "name": "is-open",
+          "type": "boolean",
+          "description": "Open state. Toggle directly, or via the <code>content-drawer-open</code> / <code>-close</code> / <code>-toggle</code> events.",
+          "fieldName": "isOpen",
+          "surface": "hybrid"
+        }
+      ],
+      "events": [],
+      "slots": [],
+      "cssProperties": [
+        {
+          "name": "--content-drawer-max-width",
+          "description": "Overrides <code>--content-drawer-relative-max-width</code> for this drawer only.",
+          "syntax": "<length>"
+        },
+        {
+          "name": "--content-drawer-overlay-background-color",
+          "description": "<code>&lt;content-drawer-overlay&gt;</code> background color.",
+          "syntax": "<color>",
+          "default": "#000"
+        },
+        {
+          "name": "--content-drawer-overlay-opacity",
+          "description": "<code>&lt;content-drawer-overlay&gt;</code> opacity while visible.",
+          "syntax": "<number>",
+          "default": "0.15"
+        },
+        {
+          "name": "--content-drawer-overlay-z-index",
+          "description": "Stack order for <code>&lt;content-drawer-overlay&gt;</code>.",
+          "syntax": "<integer>",
+          "default": "2"
+        },
+        {
+          "name": "--content-drawer-relative-max-width",
+          "description": "Max width when open in <code>.relative</code> mode, used unless <code>--content-drawer-max-width</code> is set.",
+          "syntax": "<length>",
+          "default": "200px"
+        },
+        {
+          "name": "--content-drawer-transition-duration",
+          "description": "Slide transition duration.",
+          "syntax": "<time>",
+          "default": "0.25s"
+        },
+        {
+          "name": "--content-drawer-transition-ease",
+          "description": "Slide transition easing.",
+          "syntax": "<easing-function>",
+          "default": "ease-out"
+        },
+        {
+          "name": "--content-drawer-z-index",
+          "description": "Stack order for the drawer panel.",
+          "syntax": "<integer>",
+          "default": "3"
+        }
+      ],
+      "cssClasses": [
+        {
+          "name": "fixed",
+          "description": "<code>position: fixed</code> instead of the default <code>absolute</code> placement."
+        },
+        {
+          "name": "relative",
+          "description": "In-flow mode: the drawer participates in layout and animates <code>max-width</code> instead of overlaying via <code>position</code>, pushing sibling content aside as it opens. Currently only affects the default (<code>left</code>) <code>from-side</code>."
+        },
+        {
+          "name": "sticky",
+          "description": "<code>position: sticky</code> instead of the default <code>absolute</code> placement."
+        }
+      ],
+      "listens": [
+        {
+          "name": "content-drawer-close",
+          "description": "Closes the drawer (<code>is-open</code> unset)."
+        },
+        {
+          "name": "content-drawer-open",
+          "description": "Opens the drawer (<code>is-open</code> set)."
+        },
+        {
+          "name": "content-drawer-toggle",
+          "description": "Toggles open / closed."
+        }
+      ],
+      "defaultActions": [],
+      "expectedChildren": []
+    },
+    {
+      "tag": "content-drawer-overlay",
+      "summary": "Click-to-dismiss overlay — immediate next sibling of <code>&lt;content-drawer&gt;</code>.",
+      "kind": "class",
+      "attributes": [],
+      "events": [],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [],
+      "defaultActions": [],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

@@ -39,6 +39,10 @@
 @custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
 @custom-selector :--dialog--open :is(dialog)[open], [aria-expanded="true"];
 
+/* Popover is a global HTML attribute (Popover API), not a tag. */
+@custom-selector :--popover [popover], .atom-popover;
+@custom-selector :--popover--open :popover-open, [aria-expanded="true"];
+
 @custom-selector :--header header, [role="header"], .atom-header;
 @custom-selector :--footer footer, [role="footer"], .atom-footer;
 

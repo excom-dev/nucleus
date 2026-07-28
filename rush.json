@@ -172,11 +172,6 @@
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/pop-over",
-      "projectFolder": "packages/pop-over",
-      "shouldPublish": true
-    },
-    {
       "packageName": "@excom-dev/provider-fetch",
       "projectFolder": "packages/provider-fetch",
       "shouldPublish": true

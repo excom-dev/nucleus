@@ -41,6 +41,7 @@
 @import "./components/loading";
 @import "./components/modal";
 @import "./components/nav";
+@import "./components/popover";
 @import "./components/progress";
 @import "./components/tooltip";
 

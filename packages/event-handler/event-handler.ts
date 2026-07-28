@@ -71,6 +71,14 @@ export const EventHandler = Nucleus.compose([
       fireEvent: DOMTokenList,
       /**
        * @option
+       * Space-separated list of command names to execute when a matched
+       * input event fires. Uses native Command API by temporarily
+       * attaching a hidden button to the document body. See the native
+       * Command API for more details.
+       */
+      commandName: DOMTokenList,
+      /**
+       * @option
        * Dispatches outgoing events with `bubbles: false`. By default
        * outgoing events bubble.
        */
@@ -137,7 +145,7 @@ export const EventHandler = Nucleus.compose([
           const v = Converter.type(typeof value)?.prop.convert(value);
           setAttr(target, key, v !== undefined ? v : value);
         });
-      } else if (element.fireEvent?.length) {
+      } else if (element.fireEvent?.length || element.commandName?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
           element.formRef
             ? formToJson(
@@ -154,8 +162,12 @@ export const EventHandler = Nucleus.compose([
             attrFormatters.event
           ),
         };
-        return element.fireEvent?.map((eventName) => {
-          return {
+        return [
+          // TODO need to revamp Nucleus' event API to support command events and other event constructors
+          ...(element.commandName || [])?.map((commandName) => ({
+            invokeCommand: [target, { command: commandName, source: element }],
+          })),
+          ...(element.fireEvent || [])?.map((eventName) => ({
             emit: [
               eventName,
               {
@@ -169,9 +181,18 @@ export const EventHandler = Nucleus.compose([
                 target,
               },
             ],
-          };
-        });
+          })),
+        ];
       }
+    },
+    invokeCommand: (_, target, commandData) => {
+      const proxy = document.createElement("button");
+      proxy.style.display = "none";
+      document.body.appendChild(proxy);
+      proxy.commandForElement = target;
+      proxy.command = commandData.command;
+      proxy.click();
+      proxy.remove();
     },
   })
   .onConnected(

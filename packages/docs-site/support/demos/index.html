@@ -119,10 +119,11 @@
     }
     [data-demo] {
       $demoRef: attr("data-demo");
+      $packageName: getPackageFromUrl();
       template-ref: "/views/live-demo.html";
       lazy-load: "";
       .live-demo {
-        $src: formatCode(getDemoSource($demoRef));
+        $src: formatCode(getDemoSource($packageName, $demoRef));
         [aria-label="preview"] {
           template {
             content: dangerousHtml($src);
@@ -135,7 +136,7 @@
           on-click: resetDemo($src);
         }
         [aria-label="github"] {
-          href: buildGitHubLink($demoRef);
+          href: buildGitHubLink($packageName, $demoRef);
         }
         footer {
           content-tabs-header[is-open] button {
