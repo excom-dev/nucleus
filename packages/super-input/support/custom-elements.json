@@ -62,7 +62,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke."
+              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -72,7 +75,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message."
+              "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -82,7 +88,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free."
+              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -92,7 +101,10 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "Actively reflects the input's value when `reflect-value` is set."
+              "description": "Actively reflects the input's value when `reflect-value` is set.",
+              "_nucleus": {
+                "surface": "state"
+              }
             },
             {
               "kind": "field",
@@ -102,7 +114,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`."
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
           ],
           "_nucleus": {
