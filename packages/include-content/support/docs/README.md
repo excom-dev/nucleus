@@ -21,8 +21,7 @@ One-stop shop for rendering a view when & where you need it — lazy-loading/unl
 
 ## Usage
 
-Put a `<template>` inside (or set `template-ref`) and pick when it should
-appear.
+Put a `<template>` inside (or set `template-ref`) and pick when it should appear.
 
 ```html
 <include-content lazy-load template-ref="/path/to/view.html"></include-content>
@@ -36,25 +35,19 @@ appear.
 
 #### Template include
 
-Break your app into smaller views. Point `template-ref` at a `<template>` or
-URL with `is-active` to render it immediately.
+Break your app into smaller views. Point `template-ref` at a `<template>` or URL with `is-active` to render it immediately. For conditional rendering, use Quark or JS to toggle `is-active`.
 
 <include-content data-demo="template-include"></include-content>
 
 #### Lazy Load & Unload
 
-`lazy-load` waits until on screen; `lazy-unload` removes it when it leaves.
-Give the host a real `min-height` so the trigger isn't ambiguous. Tune with
-`observer-root`, `observer-root-margin`, `observer-threshold`, and
-`observer-delay` — e.g. expand the margin to pre-render before the user scrolls to it. If remote template, pair with `pre-fetch="idle"` to warm the
-cache early.
+`lazy-load` waits until on screen; `lazy-unload` removes it when it leaves. Give the host a real `min-height` so the trigger isn't ambiguous. Tune with `observer-root`, `observer-root-margin`, `observer-threshold`, and `observer-delay` — e.g. expand the margin to pre-render before the user scrolls to it. If remote template, pair with `pre-fetch="idle"` to warm the cache early.
 
 <include-content data-demo="lazy"></include-content>
 
 #### Portal elsewhere
 
-By default content lands in the element's light DOM. Set `host-ref` to
-`shadow`, `iframe`, or any CSS selector to render somewhere else.
+By default content lands in the element's light DOM. Set `host-ref` to `shadow`, `iframe`, or any CSS selector to render somewhere else.
 
 <include-content data-demo="portal"></include-content>
 
