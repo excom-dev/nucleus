@@ -21,7 +21,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads.",
+              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads. Can use `:scope` to relatively select elements: e.g. `main:has(:scope) > template`",
               "fieldName": "templateRef",
               "default": ":scope > template",
               "values": [
@@ -134,7 +134,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads.",
+              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads. Can use `:scope` to relatively select elements: e.g. `main:has(:scope) > template`",
               "default": ":scope > template",
               "_nucleus": {
                 "surface": "option"
