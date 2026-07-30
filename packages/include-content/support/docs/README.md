@@ -21,7 +21,7 @@ One-stop shop for rendering a view when & where you need it — lazy-loading/unl
 
 ## Usage
 
-Put a `<template>` inside (or set `template-ref`) and pick when it should appear.
+Put a `<template>` inside (or set `template-ref`) and pick when it should appear. For conditional rendering, use Quark or JS to toggle `is-active`.
 
 ```html
 <include-content lazy-load template-ref="/path/to/view.html"></include-content>
@@ -35,7 +35,7 @@ Put a `<template>` inside (or set `template-ref`) and pick when it should appear
 
 #### Template include
 
-Break your app into smaller views. Point `template-ref` at a `<template>` or URL with `is-active` to render it immediately. For conditional rendering, use Quark or JS to toggle `is-active`.
+Break your app into smaller views. Point `template-ref` at a `<template>` or URL with `is-active` to render it immediately.
 
 <include-content data-demo="template-include"></include-content>
 
