@@ -2,31 +2,28 @@ import { Nucleus } from "@excom-dev/nucleus";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
 
 /**
- * Composition base that makes an element route-aware. Not a registered
- * element on its own — compose it via
- * `Nucleus.compose([RoutableElement, ...])` and the consumer element
- * gains the attributes and behaviors below.
+ * Composition base that makes an element route-aware. Subclasses implement `routeChanged` to react when the URL matches. Used by `<spa-route>`, `<spa-a>`, and `<spa-manager>`.
+ *
+ * @summary URL matching for Nucleus elements.
  */
 export const RoutableElement = Nucleus({
   tag: "noop-tag",
   props: {
     /**
      * @option
-     * URL pattern to match against the current route. Supports named
-     * placeholders (e.g. `/users/:id`) and wildcards. Either this or
-     * `route-regex` must be set for the element to react to navigation.
+     * URL pattern to match. Supports named placeholders (`/users/:id`) and wildcards. Set this or `route-regex`.
+     * @values <path pattern>
      */
     routeHref: String,
     /**
      * @option
-     * Regular expression string to match against the current URL, as an
-     * alternative to `route-href` when you need more flexibility.
+     * RegExp source string matched against the current URL — alternative to `route-href` for catch-alls / advanced patterns.
+     * @values <RegExp source>
      */
     routeRegex: String,
     /**
      * @option
-     * Also match when the current URL is a nested path of `route-href`
-     * (e.g. `/users` matches `/users/42`).
+     * Also match nested paths of `route-href` (e.g. `/users` stays active on `/users/42`). Essential for layout routes and nested SPAs.
      */
     matchNested: Boolean,
     routeInstance: UIKitRoute,

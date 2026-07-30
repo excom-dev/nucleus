@@ -153,6 +153,7 @@ function toFlatApi(
     mergeTransitive(api, mixin, ref.package, new Set([ref.package]), resolveMixinCem);
   }
   attachDefaultActions(api);
+  sortApiCollections(api);
   return api;
 }
 
@@ -302,6 +303,30 @@ function attachDefaultActions(api: ElementApi) {
     const action = byName.get(e.name);
     if (action) e.defaultAction = action;
   }
+}
+
+const SURFACE_ORDER: Record<AttributeSurface, number> = {
+  option: 0,
+  hybrid: 1,
+  state: 2,
+};
+
+function byName(a: { name: string }, b: { name: string }): number {
+  return a.name.localeCompare(b.name);
+}
+
+function sortApiCollections(api: ElementApi) {
+  api.attributes.sort(
+    (a, b) =>
+      SURFACE_ORDER[a.surface] - SURFACE_ORDER[b.surface] || byName(a, b),
+  );
+  api.events.sort(byName);
+  api.slots.sort(byName);
+  api.cssProperties.sort(byName);
+  api.cssClasses.sort(byName);
+  api.listens.sort(byName);
+  api.defaultActions.sort(byName);
+  api.expectedChildren.sort(byName);
 }
 
 function mergeTransitive(

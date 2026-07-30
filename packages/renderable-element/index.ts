@@ -185,7 +185,8 @@ export const RenderableElement = Nucleus.compose([
       /**
        * @option
        * Source `<template>` — in-document selector or remote URL.
-       * Changing mid-flight aborts and reloads.
+       * Changing mid-flight aborts and reloads. Can use `:scope` to
+       * relatively select elements: e.g. `main:has(:scope) > template`
        * @default :scope > template
        * @values <CSS Selector> | <URL>
        */

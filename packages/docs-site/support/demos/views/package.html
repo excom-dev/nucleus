@@ -37,7 +37,6 @@
       [bind-src-link] { href: buildGitHubLink($packageName); }
       #api-reference {
         content: iterate($apiData);
-        bind-length: $apiData?.length || 0;
         [bind-tag] { content: "<" + item.tag + ">"; }
         /* details 1 */
         [bind-attributes-length] { content: "(" + (item.attributes?.length || 0) + ")"; }

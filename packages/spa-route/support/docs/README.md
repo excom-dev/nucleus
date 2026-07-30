@@ -1,136 +1,245 @@
-`@excom-dev/spa-route` is the SPA primitive for excom's component model.
-It ships three elements that work together:
+# spa-route
 
-- **`<spa-manager>`** — coordinates a group of routes. Batches their
-  render / unrender into a single `document.startViewTransition()` per
-  navigation, re-emits navigation lifecycle events, and (optionally)
-  handles touch edge-swipe back / forward.
-- **`<spa-route>`** — one screen. Activates and renders its
-  `<template>` whenever the current URL matches `route-href`, then
-  unrenders on the way out.
-- **`<spa-a>`** — a routing-aware link. Uses `uikitRouter` for
-  navigation instead of the browser's default, and reflects whether
-  its `route-href` is the active URL so you can style it.
+Build a full SPA from HTML alone — screens, links, and view transitions.
 
-> The live demos below use `route-href` paths under `/__demo/...` so
-> they don't collide with the docs site's own routes. Clicking a link
-> still updates the URL — use your browser's back button to return to
-> this page.
+> This site is a live demo... inspect its HTML! Other live demos of spa-route coming soon.
 
-## A minimal SPA
+```html
+<spa-manager>
+  <spa-route route-href="/" template-ref="/views/home.html"></spa-route>
+  <spa-route route-href="/about" template-ref="/views/about.html"></spa-route>
+</spa-manager>
 
-<live-demo src="spa-route/minimal"></live-demo>
+<nav>
+  <spa-a route-href="/">Home</spa-a>
+  <spa-a route-href="/about">About</spa-a>
+</nav>
+```
 
-The CSS rule that styles the active link is the standard pattern:
+## Features
+
+- **Zero JS routing** Screens and links declared in HTML
+- **Pure CSS View Transitions** Write CSS, get beautiful animations between routes
+- **Active / was-active** Style current and outgoing links & screens (nav chrome, card expansion)
+- **Nested layouts** Keep a parent route mounted under child paths
+- **404 fallbacks** Catch-alls that only fire when nothing else matched
+- **History actions** Push, replace, back, forward from a link
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Wrap screens in `<spa-manager>`, give each `<spa-route>` a `route-href`, and link with `<spa-a>`.
+
+```html
+<!-- Optional SPA manager for View Transitions and batched router config -->
+<spa-manager>
+  <!-- SPA routing -->
+  <spa-route route-href="/" template-ref="/views/home.html"></spa-route>
+  <spa-route route-href="/about" template-ref="/views/about.html"></spa-route>
+</spa-manager>
+<nav>
+  <!-- SPA links -->
+  <spa-a route-href="/">Home</spa-a>
+  <spa-a route-href="/about">About</spa-a>
+</nav>
+```
+
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Minimal SPA
+
+Three routes, three links. Active links style via `spa-a[is-active]`.
+
+```html
+<spa-manager>
+  <nav>
+    <spa-a route-href="/home">Home</spa-a>
+    <spa-a route-href="/users">Users</spa-a>
+    <spa-a route-href="/about">About</spa-a>
+    <spa-a route-href="/contact">Contact</spa-a>
+  </nav>
+  <spa-route route-href="/home">
+    <template>
+      <h3>Welcome</h3>
+      <p>Mounted because the URL matched <code>/home</code>.</p>
+    </template>
+  </spa-route>
+  <spa-route route-href="/users">
+    <template>
+      <h3>Users</h3>
+      <ul>
+        <li>Ada</li>
+        <li>Linus</li>
+        <li>Grace</li>
+      </ul>
+    </template>
+  </spa-route>
+  <spa-route route-href="/about" template-ref="/this/view/is/remote.html"></spa-route>
+  <spa-route route-href="/contact" template-ref="#this-view-is-dom-selected"></spa-route>
+</spa-manager>
+
+<template id="this-view-is-dom-selected">foo@bar.com</template>
+```
 
 ```css
 spa-a[is-active] {
   font-weight: bold;
   pointer-events: none;
+  text-decoration: none;
 }
 ```
 
-## Active and outgoing styling
+#### Nested layout & 404
 
-Both `<spa-a>` and `<spa-route>` expose `is-active` and `was-active`
-attributes. `was-active` is set briefly during a navigation away,
-which is enough to drive an exit animation:
+`match-nested` keeps a layout mounted under child paths. `is-fallback` with `route-regex=".*"` is a 404 that only activates when no preceding sibling matched.
 
-```css
-spa-route { transition: opacity 0.2s; }
-spa-route:not([is-active]):not([was-active]) { opacity: 0; }
-spa-route[was-active] { opacity: 0; }
+```html
+<spa-manager>
+  <nav>
+    <spa-a route-href="/users">Users list</spa-a>
+    <spa-a route-href="/users/42">User 42</spa-a>
+    <spa-a route-href="/missing">Missing page</spa-a>
+  </nav>
+  <spa-route route-href="/users" match-nested>
+    <template>
+      <section>
+        <h3>Users layout</h3>
+        <spa-manager>
+          <spa-route route-href="/users">
+            <template><p>List of users.</p></template>
+          </spa-route>
+          <spa-route route-href="/users/:id">
+            <template><p>Detail for a single user.</p></template>
+          </spa-route>
+        </spa-manager>
+      </section>
+    </template>
+  </spa-route>
+  <spa-route route-regex=".*?view=admin.*" template-ref="/views/admin-sidebar.html"></spa-route>
+  <spa-route route-regex=".*" is-fallback>
+    <template>
+      <section>
+        <h3>404</h3>
+        <p>Catch-all — only when no preceding sibling matched.</p>
+      </section>
+    </template>
+  </spa-route>
+</spa-manager>
 ```
 
-For richer transitions, prefer the View Transition API — see below.
+#### History actions
 
-## Nested and fallback routes
+`route-action="back"` / `"forward"` walk history; `"replace"` swaps the current entry instead of pushing.
 
-Use `match-nested` to keep a layout mounted under its child routes,
-and `is-fallback` for a 404 catch-all that only activates when no
-preceding sibling matched. Click "Missing page" in the demo to see
-the fallback fire.
-
-<live-demo src="spa-route/nested-fallback"></live-demo>
-
-## Programmatic navigation
-
-`<spa-a>` covers most cases declaratively. Use `route-action="back"` /
-`"forward"` to walk history, and `route-action="replace"` to swap the
-current entry instead of pushing a new one.
-
-<live-demo src="spa-route/programmatic-nav"></live-demo>
-
-For navigation from JavaScript, use `uikitRouter` directly:
-
-```ts
-import { uikitRouter } from "@excom-dev/uikit-router";
-
-uikitRouter.pushState({ url: "/users/42", title: "User 42" });
+```html
+<spa-manager>
+  <nav>
+    <spa-a route-action="back">‹ Back</spa-a>
+    <spa-a route-action="forward">Forward ›</spa-a>
+    <spa-a route-href="/one">Push /one</spa-a>
+    <spa-a route-href="/two">Push /two</spa-a>
+    <spa-a route-href="/login" route-action="replace">
+      Replace with /login
+    </spa-a>
+  </nav>
+  <spa-route route-href="/one">
+    <template><p>You're on <code>/one</code>.</p></template>
+  </spa-route>
+  <spa-route route-href="/two">
+    <template><p>You're on <code>/two</code>.</p></template>
+  </spa-route>
+  <spa-route route-href="/login">
+    <template>
+      <p>You're on <code>/login</code> — this entry replaced the
+        previous one in history.</p>
+    </template>
+  </spa-route>
+</spa-manager>
 ```
 
-## View Transitions
+#### View Transitions
 
-`<spa-manager>` automatically wraps every navigation in
-`document.startViewTransition()` (where supported and not opted out).
-Style the transition with the standard `::view-transition-*`
-pseudo-elements; CSS-side `view-transition-name` declarations on
-shared elements drive cross-route morphs.
+`<spa-manager>` wraps each navigation in `document.startViewTransition()` (when supported). Style with `::view-transition-*`; set per-link types via `transition-types` (e.g. card expansion); opt a route out with `no-transition`.
 
 ```css
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.25s;
 }
+```
 
-/* opt a single navigation type out */
-::view-transition-group(root):active-view-transition-type(route-back) {
-  animation: none;
+#### View Transitions - Localized
+If you had a list of cards, and clicking on one expanded it to the detail view (and vice versa, contracting), you would acheive it similarly to the code example below. This technique relies on styling the `<spa-a>` with its `[is-active]` (incoming view) and `[was-active]` (outgoing view).
+
+```html
+<spa-manager>
+  <spa-route id="route-list" route-href="/list">
+    <template>
+      <spa-a route-href="/detail/123" transition-types="card-morph" class="mini-card">
+        Go to detail
+      </spa-a>
+    </template>
+  </spa-route>
+  <spa-route id="route-detail" route-href="/detail/:id">
+    <template>
+      <article id="detail-card" class="card">
+        <!-- other content here -->
+      </article>
+    </template>
+  </spa-route>
+</spa-manager>
+```
+
+```css
+html:active-view-transition-type(card-morph) {
+  #route-list spa-a[transition-types="card-morph"][was-active], /* outgoing list card (forward) */
+  #route-list spa-a[transition-types="card-morph"][is-active], /* incoming list card (back) */
+  #detail-card /* detail card (forward & back) */ {
+    contain: layout;
+    height: fit-content;
+    view-transition-name: card-morph;
+  }
+}
+::view-transition-old(card-morph),
+::view-transition-new(card-morph) {
+  mix-blend-mode: normal;
+  height: 100%;
+  width: 100%;
+  will-change: opacity;
+  animation-fill-mode: both;
+}
+::view-transition-old(card-morph) {
+  animation-name: fade-out 1s ease;
+}
+::view-transition-new(card-morph) {
+  animation-name: fade-in 1s ease;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 ```
 
-Per-link transition types can be set via `transition-types` on the
-link, and a route can opt out entirely with `no-transition`.
-
-## Touch edge-swipe navigation
+#### Touch edge-swipe
+On touch devices, horizontal drags from within `overscroll-x-threshold` of an edge trigger back / forward. Use `"none"` to block overscroll without navigating. Useful for preventing native swipes in Safari, which visually break SPAs.
 
 ```html
 <spa-manager overscroll-behavior-x="navigate"></spa-manager>
 ```
 
-On touch devices, horizontal drags from within `overscroll-x-threshold`
-pixels of the left or right edge trigger `router.back()` /
-`router.forward()`. Use `overscroll-behavior-x="none"` to suppress the
-browser's default overscroll without navigating.
 
-## Scroll restoration
+#### Scroll restoration
 
-Forward navigations restore the recorded scroll position with
-`scroll-behavior` (default `instant`); back navigations snap
-immediately. Override on a per-route basis:
+Forward navigations restore scroll with `scroll-behavior` (default `instant`); back snaps immediately. Override per route with `preserve-forward-scroll` / `reset-back-scroll`.
 
-```html
-<!-- never adjust scroll on entry -->
-<spa-route route-href="/keep-position" preserve-forward-scroll>
-  <template>...</template>
-</spa-route>
-
-<!-- ignore the saved back-scroll position -->
-<spa-route route-href="/users/:id" reset-back-scroll>
-  <template>...</template>
-</spa-route>
-```
-
-## Loading remote screens
-
-Each `<spa-route>` inherits `template-ref` from
-`@excom-dev/renderable-element`, so a screen can be a remote HTML
-fragment — useful for code-splitting screens by URL.
-
-```html
-<spa-route
-  route-href="/big-screen"
-  template-ref="/screens/big-screen.html"
-  pre-fetch="idle"
-></spa-route>
-```

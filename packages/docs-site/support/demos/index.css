@@ -262,14 +262,25 @@ include-content[bind-advanced-docs] {
 }
 
 #api-reference {
-  &[bind-length="1"] > article > header {
-    /* if only one element in the API reference, hide the unnecessary header */
-    display: none;
+  /* START annoying, complex spacing hack due to pico's header weirdness */
+  &:not(:has(> article + article)) {
+    > article {
+      padding-top: 0;
+      > header {
+        display: none;
+      }
+    }
+  }
+  &:has(> article + article) > article > header {
+    margin-bottom: 0;
   }
   > article {
-    padding-top: 0;
     padding-bottom: 0;
+    > header hgroup {
+      margin-bottom: 0;
+    }
   }
+  /* END hack */
   article {
     --v-spacing: 0.5rem;
     table {

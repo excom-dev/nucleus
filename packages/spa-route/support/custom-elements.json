@@ -20,14 +20,15 @@
               "package": "@excom-dev/routable-element"
             }
           ],
-          "description": "One screen of a single-page app. Set `route-href` (or `route-regex`) to the URL pattern this route matches; the element activates and renders its `<template>` whenever the current URL matches, and unrenders on navigation away. Place inside a `<spa-manager>` to coordinate view transitions and shared scroll behavior across sibling routes. Composed from `RenderableElement` (template loading + render lifecycle) and `RoutableElement` (URL matching), so every option from those mixins is available — for example `template-ref` to point at a remote fragment, or `match-nested` to keep the route active for child paths.",
+          "summary": "Declarative SPA screen — URL match → render.",
+          "description": "One screen of a single-page app. Matches `route-href` / `route-regex`, then renders its `<template>` while active and unrenders on the way out. Place inside `<spa-manager>` for view transitions and coordinated scroll.",
           "attributes": [
             {
               "name": "no-transition",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, opts this route out of the parent `<spa-manager>`'s View Transition. The route still renders/unrenders normally; it just does so without the cross-fade animation.",
+              "description": "Opt this route out of the parent `<spa-manager>` View Transition. Still renders/unrenders — just without the cross-fade.",
               "fieldName": "noTransition"
             },
             {
@@ -35,15 +36,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "`ScrollBehavior` value (`auto`, `instant`, `smooth`) used when restoring forward-navigation scroll position. Defaults to `instant`. Ignored on `back` navigations (those snap immediately unless `reset-back-scroll` is set).",
-              "fieldName": "scrollBehavior"
+              "description": "Scroll restoration behavior on forward navigations (`push` / `replace` / `forward`). Ignored on `back` (those snap unless `reset-back-scroll`).",
+              "fieldName": "scrollBehavior",
+              "default": "instant",
+              "values": [
+                "auto",
+                "instant",
+                "smooth"
+              ]
             },
             {
               "name": "reset-back-scroll",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, `back` navigations onto this route do not restore the previously recorded scroll position; the route is left scrolled to wherever the user already was.",
+              "description": "Skip restoring the saved scroll position on `back` into this route.",
               "fieldName": "resetBackScroll"
             },
             {
@@ -51,7 +58,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, forward navigations (`push`, `replace`, `forward`) do not adjust scroll position on activation, leaving the page scrolled to wherever it was before the route became active.",
+              "description": "Leave scroll unchanged on forward entry (`push` / `replace` / `forward`).",
               "fieldName": "preserveForwardScroll"
             },
             {
@@ -59,7 +66,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Marks this route as a fallback: it will only activate if it matches *and* no earlier-in-DOM sibling `<spa-route>` is already active. Use for catch-all 404 routes alongside a permissive `route-regex` like `.*`.",
+              "description": "Only activate when this route matches *and* no earlier sibling `<spa-route>` is already active. Pair with a permissive `route-regex` (e.g. `.*`) for 404 catch-alls.",
               "fieldName": "isFallback"
             },
             {
@@ -67,7 +74,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` immediately after the route was last active, while a navigation away is still in flight. Useful for animating outgoing routes (e.g. `spa-route[was-active] { … }`).",
+              "description": "Set briefly while navigating away. Style outgoing screens / card-expansion exits with `spa-route[was-active]`.",
               "fieldName": "wasActive"
             }
           ],
@@ -80,7 +87,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, opts this route out of the parent `<spa-manager>`'s View Transition. The route still renders/unrenders normally; it just does so without the cross-fade animation.",
+              "description": "Opt this route out of the parent `<spa-manager>` View Transition. Still renders/unrenders — just without the cross-fade.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -93,7 +100,8 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "`ScrollBehavior` value (`auto`, `instant`, `smooth`) used when restoring forward-navigation scroll position. Defaults to `instant`. Ignored on `back` navigations (those snap immediately unless `reset-back-scroll` is set).",
+              "description": "Scroll restoration behavior on forward navigations (`push` / `replace` / `forward`). Ignored on `back` (those snap unless `reset-back-scroll`).",
+              "default": "instant",
               "_nucleus": {
                 "surface": "option"
               }
@@ -106,7 +114,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, `back` navigations onto this route do not restore the previously recorded scroll position; the route is left scrolled to wherever the user already was.",
+              "description": "Skip restoring the saved scroll position on `back` into this route.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -119,7 +127,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, forward navigations (`push`, `replace`, `forward`) do not adjust scroll position on activation, leaving the page scrolled to wherever it was before the route became active.",
+              "description": "Leave scroll unchanged on forward entry (`push` / `replace` / `forward`).",
               "_nucleus": {
                 "surface": "option"
               }
@@ -132,7 +140,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Marks this route as a fallback: it will only activate if it matches *and* no earlier-in-DOM sibling `<spa-route>` is already active. Use for catch-all 404 routes alongside a permissive `route-regex` like `.*`.",
+              "description": "Only activate when this route matches *and* no earlier sibling `<spa-route>` is already active. Pair with a permissive `route-regex` (e.g. `.*`) for 404 catch-alls.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -145,7 +153,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` immediately after the route was last active, while a navigation away is still in flight. Useful for animating outgoing routes (e.g. `spa-route[was-active] { … }`).",
+              "description": "Set briefly while navigating away. Style outgoing screens / card-expansion exits with `spa-route[was-active]`.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -157,7 +165,7 @@
                 "relationship": "child",
                 "selector": "template",
                 "required": true,
-                "description": "The screen's content. Cloned (or reused, with `persist-content`) into the route on activation."
+                "description": "Screen content. Cloned (or reused with `persist-content`) on activation."
               }
             ]
           }
@@ -201,22 +209,30 @@
               "package": "@excom-dev/routable-element"
             }
           ],
-          "description": "SPA link is a clickable/listenable element and navigates the app without a full page reload. Set `route-href` to the destination URL; the element automatically reflects whether that URL is currently or previously active so you can style it via CSS.",
+          "summary": "Declarative SPA link with active-state styling.",
+          "description": "SPA link — navigates without a full page reload. Set `route-href` to the destination; `is-active` / `was-active` reflect match state for CSS (nav highlighting, card-expansion exits, etc.).",
           "attributes": [
             {
               "name": "route-action",
               "type": {
                 "text": "string"
               },
-              "description": "How to navigate when clicked: `push` (default) adds a history entry, `replace` swaps the current one, `back` / `forward` walk the browser history.",
-              "fieldName": "routeAction"
+              "description": "Navigation mode when activated (default click).",
+              "fieldName": "routeAction",
+              "default": "push",
+              "values": [
+                "push",
+                "replace",
+                "back",
+                "forward"
+              ]
             },
             {
               "name": "document-title",
               "type": {
                 "text": "string"
               },
-              "description": "Title to apply to `document.title` after navigation.",
+              "description": "Sets `document.title` after navigation.",
               "fieldName": "documentTitle"
             },
             {
@@ -224,15 +240,18 @@
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated View Transition types to apply to the navigation (see the CSS View Transitions API).",
-              "fieldName": "transitionTypes"
+              "description": "Space-separated View Transition types for this navigation (CSS View Transitions API). Useful for shared-element morphs like card expansion.",
+              "fieldName": "transitionTypes",
+              "values": [
+                "<token>…"
+              ]
             },
             {
               "name": "match-hash",
               "type": {
                 "text": "boolean"
               },
-              "description": "Whether to strictly match the URL hash when checking if the current URL matches `route-href` when setting `is-active`.",
+              "description": "Require the URL hash to match when setting `is-active`.",
               "fieldName": "matchHash"
             },
             {
@@ -240,7 +259,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` while the current URL matches `route-href`. Style active links with `spa-a[is-active] { ... }`.",
+              "description": "Current URL matches `route-href`. Style with `spa-a[is-active]`.",
               "fieldName": "isActive"
             },
             {
@@ -248,7 +267,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` when the previous URL matched `route-href`. Useful for animating outgoing links during navigation.",
+              "description": "Previous URL matched `route-href`. Style outgoing links / card-expansion exits with `spa-a[was-active]`.",
               "fieldName": "wasActive"
             }
           ],
@@ -261,7 +280,8 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "How to navigate when clicked: `push` (default) adds a history entry, `replace` swaps the current one, `back` / `forward` walk the browser history.",
+              "description": "Navigation mode when activated (default click).",
+              "default": "push",
               "_nucleus": {
                 "surface": "option"
               }
@@ -274,7 +294,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Title to apply to `document.title` after navigation.",
+              "description": "Sets `document.title` after navigation.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -287,7 +307,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated View Transition types to apply to the navigation (see the CSS View Transitions API).",
+              "description": "Space-separated View Transition types for this navigation (CSS View Transitions API). Useful for shared-element morphs like card expansion.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -300,7 +320,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Whether to strictly match the URL hash when checking if the current URL matches `route-href` when setting `is-active`.",
+              "description": "Require the URL hash to match when setting `is-active`.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -313,7 +333,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` while the current URL matches `route-href`. Style active links with `spa-a[is-active] { ... }`.",
+              "description": "Current URL matches `route-href`. Style with `spa-a[is-active]`.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -326,7 +346,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` when the previous URL matched `route-href`. Useful for animating outgoing links during navigation.",
+              "description": "Previous URL matched `route-href`. Style outgoing links / card-expansion exits with `spa-a[was-active]`.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -368,14 +388,15 @@
               "package": "@excom-dev/routable-element"
             }
           ],
-          "description": "Coordinator for a group of `<spa-route>` children. Listens for each route's `spa-route-render` / `spa-route-unrender` events, batches the resulting DOM updates into a single `document.startViewTransition()` call (when supported and not opted out), and re-emits navigation lifecycle events (`spa-manager-push`, `spa-manager-back`, etc.) so the surrounding app can react. The manager also implements the touch-driven edge-swipe navigation used for native-feeling back / forward gestures (see `overscroll-behavior-x`).",
+          "summary": "SPA shell — view transitions, swipe nav, route orchestration.",
+          "description": "Coordinates sibling `<spa-route>` children: batches their render / unrender into one View Transition per navigation, re-emits nav lifecycle events, and optionally handles touch edge-swipe back / forward.",
           "attributes": [
             {
               "name": "transition-first-render",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, the very first activation of the manager (initial page load) is animated with a View Transition. By default the first render is committed synchronously to avoid an animation on cold load.",
+              "description": "Animate the very first activation (cold load) with a View Transition. Off by default so the initial paint is instant.",
               "fieldName": "transitionFirstRender"
             },
             {
@@ -383,7 +404,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, this manager opts out of View Transitions entirely. Equivalent to setting `no-transition` on every child route.",
+              "description": "Disable View Transitions for every child route.",
               "fieldName": "noTransition"
             },
             {
@@ -391,7 +412,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Maximum time, in milliseconds, to wait for child render promises (e.g. async template fetches) before forcibly resolving the transition. Defaults to `2000`. Set higher if you routinely render routes that fetch large remote templates.",
+              "description": "Max wait (ms) for child render promises before forcing the transition to resolve. Raise for slow remote templates.",
               "fieldName": "renderTimeout",
               "default": 2000
             },
@@ -400,15 +421,19 @@
               "type": {
                 "text": "string"
               },
-              "description": "Controls the touch edge-swipe gesture on touch-capable devices. - unset (default): no gesture handling. - `\"none\"`: prevent default scroll/overscroll behavior on horizontal edge swipes, but do not navigate. - `\"navigate\"`: same as `none`, plus calls `router.back()` / `router.forward()` when the gesture crosses the threshold.",
-              "fieldName": "overscrollBehaviorX"
+              "description": "Touch edge-swipe on touch devices. `none` blocks horizontal overscroll; `navigate` also calls back / forward past the threshold.",
+              "fieldName": "overscrollBehaviorX",
+              "values": [
+                "none",
+                "navigate"
+              ]
             },
             {
               "name": "overscroll-x-threshold",
               "type": {
                 "text": "number"
               },
-              "description": "Pixel distance from each horizontal edge within which a touch start qualifies as an edge swipe. Defaults to `40`.",
+              "description": "Edge inset (px) where a touch start counts as an edge swipe.",
               "fieldName": "overscrollXThreshold",
               "default": 40
             },
@@ -417,7 +442,7 @@
               "type": {
                 "text": "number"
               },
-              "description": "Caps the number of router history states retained in memory (scroll positions, transition types, etc). Forwards to `uikitRouter.MAX_STATES`. Unset uses the router's default.",
+              "description": "Cap retained router history states (scroll positions, transition types, etc.).",
               "fieldName": "maxStates"
             },
             {
@@ -425,15 +450,21 @@
               "type": {
                 "text": "string"
               },
-              "description": "The last navigation direction observed (`push`, `replace`, `back`, `forward`). Useful for picking transition styles in CSS.",
-              "fieldName": "lastMove"
+              "description": "Last navigation direction (`push` / `replace` / `back` / `forward`). Pick CSS transition styles from this.",
+              "fieldName": "lastMove",
+              "values": [
+                "push",
+                "replace",
+                "back",
+                "forward"
+              ]
             },
             {
               "name": "active-url",
               "type": {
                 "text": "string"
               },
-              "description": "The URL string of the currently active route, mirrored from the router. Updates on every navigation.",
+              "description": "URL of the currently active route.",
               "fieldName": "activeUrl"
             },
             {
@@ -441,7 +472,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` while a View Transition is in flight for this manager. Cleared once the transition's `finished` promise resolves.",
+              "description": "A View Transition is in flight.",
               "fieldName": "isTransitioning"
             },
             {
@@ -449,7 +480,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` once the manager has committed at least one render. Used internally to gate `transition-first-render`; also handy for hiding loading shells on initial paint.",
+              "description": "At least one render has committed. Gates `transition-first-render`; useful for hiding loading shells.",
               "fieldName": "hasRendered"
             }
           ],
@@ -462,7 +493,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, the very first activation of the manager (initial page load) is animated with a View Transition. By default the first render is committed synchronously to avoid an animation on cold load.",
+              "description": "Animate the very first activation (cold load) with a View Transition. Off by default so the initial paint is instant.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -475,7 +506,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, this manager opts out of View Transitions entirely. Equivalent to setting `no-transition` on every child route.",
+              "description": "Disable View Transitions for every child route.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -488,7 +519,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Maximum time, in milliseconds, to wait for child render promises (e.g. async template fetches) before forcibly resolving the transition. Defaults to `2000`. Set higher if you routinely render routes that fetch large remote templates.",
+              "description": "Max wait (ms) for child render promises before forcing the transition to resolve. Raise for slow remote templates.",
               "default": 2000,
               "_nucleus": {
                 "surface": "option"
@@ -502,7 +533,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Controls the touch edge-swipe gesture on touch-capable devices. - unset (default): no gesture handling. - `\"none\"`: prevent default scroll/overscroll behavior on horizontal edge swipes, but do not navigate. - `\"navigate\"`: same as `none`, plus calls `router.back()` / `router.forward()` when the gesture crosses the threshold.",
+              "description": "Touch edge-swipe on touch devices. `none` blocks horizontal overscroll; `navigate` also calls back / forward past the threshold.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -515,7 +546,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Pixel distance from each horizontal edge within which a touch start qualifies as an edge swipe. Defaults to `40`.",
+              "description": "Edge inset (px) where a touch start counts as an edge swipe.",
               "default": 40,
               "_nucleus": {
                 "surface": "option"
@@ -529,7 +560,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Caps the number of router history states retained in memory (scroll positions, transition types, etc). Forwards to `uikitRouter.MAX_STATES`. Unset uses the router's default.",
+              "description": "Cap retained router history states (scroll positions, transition types, etc.).",
               "_nucleus": {
                 "surface": "option"
               }
@@ -542,7 +573,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "The last navigation direction observed (`push`, `replace`, `back`, `forward`). Useful for picking transition styles in CSS.",
+              "description": "Last navigation direction (`push` / `replace` / `back` / `forward`). Pick CSS transition styles from this.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -555,7 +586,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "The URL string of the currently active route, mirrored from the router. Updates on every navigation.",
+              "description": "URL of the currently active route.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -568,7 +599,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` while a View Transition is in flight for this manager. Cleared once the transition's `finished` promise resolves.",
+              "description": "A View Transition is in flight.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -581,7 +612,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` once the manager has committed at least one render. Used internally to gate `transition-first-render`; also handy for hiding loading shells on initial paint.",
+              "description": "At least one render has committed. Gates `transition-first-render`; useful for hiding loading shells.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -590,50 +621,56 @@
           "events": [
             {
               "name": "spa-manager-will-transition",
-              "description": "Cancelable. Dispatched once per navigation, just before the View Transition is started. `preventDefault()` to suppress the transition for this navigation."
+              "description": "Cancelable. Once per navigation, just before the View Transition starts. `preventDefault()` skips the transition for this navigation."
             },
             {
               "name": "spa-manager-transition",
-              "description": "Dispatched after `document.startViewTransition()` has been called. `event.detail.transition` is the `ViewTransition` returned by the API."
+              "description": "After `document.startViewTransition()` is called. `event.detail.transition` is the `ViewTransition` instance."
             },
             {
               "name": "spa-manager-rendered",
-              "description": "Dispatched after the transition (or fallback synchronous render) has finished and routes are settled."
+              "description": "After the transition (or synchronous fallback) finishes and routes are settled."
             },
             {
               "name": "spa-manager-error",
-              "description": "Re-emitted when any child `spa-route` fires a `spa-route-error`. `event.detail` mirrors the source error."
+              "description": "Re-emitted when a child fires `spa-route-error`. `event.detail` mirrors the source error."
             },
             {
               "name": "spa-manager-push",
-              "description": "Dispatched on `pushState` navigations."
+              "description": "On `pushState` navigations."
             },
             {
               "name": "spa-manager-replace",
-              "description": "Dispatched on `replaceState` navigations."
+              "description": "On `replaceState` navigations."
             },
             {
               "name": "spa-manager-back",
-              "description": "Dispatched on `back` navigations."
+              "description": "On `back` navigations."
             },
             {
               "name": "spa-manager-forward",
-              "description": "Dispatched on `forward` navigations."
+              "description": "On `forward` navigations."
             }
           ],
           "_nucleus": {
             "listens": [
               {
                 "name": "spa-route-render",
-                "description": "From child routes. Queues their render callback for the next batched transition."
+                "description": "Queues the child's render callback for the next batched transition."
               },
               {
                 "name": "spa-route-unrender",
-                "description": "From child routes. Queues their unrender callback (sequenced before renders so the outgoing route leaves before the incoming one mounts)."
+                "description": "Queues the child's unrender callback (runs before renders so the outgoing route leaves first)."
               },
               {
                 "name": "spa-route-error",
-                "description": "From child routes. Falls back to a non-transitioned update and re-emits as `spa-manager-error`."
+                "description": "Falls back to a non-transitioned update and re-emits as `spa-manager-error`."
+              }
+            ],
+            "defaultActions": [
+              {
+                "name": "spa-manager-will-transition",
+                "description": "Starts the batched View Transition (or synchronous update when transitions are unavailable / opted out)."
               }
             ],
             "expectedChildren": [
@@ -641,7 +678,7 @@
                 "relationship": "descendant",
                 "selector": "spa-route",
                 "required": true,
-                "description": "The routes this manager coordinates. Their render lifecycle is intercepted and batched into a single view transition per navigation."
+                "description": "Routes this manager coordinates. Their render lifecycle is intercepted and batched into one view transition per navigation."
               }
             ]
           }

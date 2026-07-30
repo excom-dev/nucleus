@@ -116,7 +116,7 @@
         content: item;
       }
     }
-    spa-manager {
+    spa-manager:not(spa-route *) {
       content: iterate(getAllRoutes());
       spa-route {
         route-href: "/packages/" + item;
@@ -130,6 +130,15 @@
     }
     main {
       on-copy-source: copySource;
+      &[data-advanced-docs] include-content[bind-advanced-docs] {
+        is-active: "";
+      }
+      &:not([data-advanced-docs]) include-content[bind-advanced-docs] {
+        is-active: none;
+      }
+    }
+    #advanced-docs-switch input {
+      on-change: toggleAdvancedDocs;
     }
     [data-demo] {
       $demoRef: attr("data-demo");
@@ -173,15 +182,6 @@
           }
         }
       }
-    }
-    #advanced-docs-switch input {
-      on-change: toggleAdvancedDocs;
-    }
-    main[data-advanced-docs] include-content[bind-advanced-docs] {
-      is-active: "";
-    }
-    main:not([data-advanced-docs]) include-content[bind-advanced-docs] {
-      is-active: none;
     }
   </quark-sheet>
 

@@ -2,81 +2,72 @@ import { Nucleus } from "@excom-dev/nucleus";
 import { debounce } from "throttle-debounce";
 
 /**
- * Composition base that wires up event and lifecycle listening. Not a
- * registered element on its own (tag is intentionally `noop-tag`) —
- * compose it via `Nucleus.compose([ListenableElement, ...])` and the
- * consumer element inherits every attribute declared below.
+ * Composition base that wires event and lifecycle listening. Subclasses implement `actionHandler`. Used by `<spa-a>`, `<event-handler>`, and similar interactive elements.
+ *
+ * @summary Declarative event / lifecycle listening for Nucleus elements.
  */
 export const ListenableElement = Nucleus({
   tag: "noop-tag",
   props: {
     /**
      * @option
-     * Space-separated list of event names to listen for on the element.
-     * Defaults to `click` when unset.
+     * Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).
+     * @values <EventName>…
      */
     listenFor: DOMTokenList,
     /**
      * @option
-     * Space-separated list of lifecycle names to listen for. Valid values
-     * are `connected`, `disconnected`, and `adopted`.
+     * Space-separated element lifecycles to handle.
+     * @values connected | disconnected | adopted
      */
     listenForLifecycle: DOMTokenList,
     /**
      * @option
-     * When set, every distinct event name in `listen-for` and every
-     * lifecycle in `listen-for-lifecycle` are only handled once.
-     * Subsequent occurrences are silently dropped.
+     * Handle each distinct event name / lifecycle at most once.
      */
     listenOnce: Boolean,
     /**
      * @option
-     * CSS selector used to filter events by `event.target`. Only events
-     * whose target matches will be handled.
+     * Only handle events whose `event.target` matches this CSS selector.
+     * @values <CSS Selector>
      */
     selectorFilter: String,
     /**
      * @option
-     * Space-separated list of keyboard keys (case-insensitive) that
-     * `KeyboardEvent`s must match to be handled. Compared
-     * against `event.key.toLowerCase()`. Empty or unset disables the
-     * filter.
+     * Space-separated `KeyboardEvent.key` values (case-insensitive) that must match.
+     * @values <key>…
      */
     keycodeFilter: DOMTokenList,
     /**
      * @option
-     * Space-separated list of `location.pathname` values that must
-     * include the current URL for to be handled. Empty or unset
-     * disables the filter — useful for route-aware behaviors without
-     * adding extra route components.
+     * Only handle when `location.pathname` is one of these values — route-aware behaviors without a separate router element.
+     * @values <pathname>…
      */
     pathnameFilter: DOMTokenList,
     /**
      * @option
-     * Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag.
+     * Call `preventDefault()` on matched events (ignored for lifecycles).
      */
     preventDefault: Boolean,
     /**
      * @option
-     * Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag.
+     * Call `stopPropagation()` on matched events (ignored for lifecycles).
      */
     stopPropagation: Boolean,
     /**
      * @option
-     * If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event.
-     * A value of `0` (e.g. `vibrate-ms=""`) is treated as the default 20ms pulse.
+     * Vibrate on handle (`navigator.vibrate`). Empty / `0` uses a 20ms pulse.
+     * @default 20 (when attribute is present with no value)
      */
     vibrateMs: Number,
     /**
      * @option
-     * Delays handling of matched events by this many milliseconds.
+     * Delay handling by this many milliseconds.
      */
     delayMs: Number,
     /**
      * @option
-     * When set together with `delay-ms`, coalesces a burst of events
-     * into a single trailing call after the delay elapses with no further events.
-     * Equivalent to a standard debounce.
+     * With `delay-ms`, coalesce bursts into one trailing call (debounce).
      */
     isDebounced: Boolean,
     // Subclass hooks; not surfaced as attributes (the analyzer skips

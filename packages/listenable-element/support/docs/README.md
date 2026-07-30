@@ -1,0 +1,76 @@
+# listenable-element
+
+Declarative event and lifecycle listening for Nucleus elements —
+filter, debounce, vibrate, and hand off to your `actionHandler`.
+
+## Features
+
+- **Event / lifecycle hooks** Listen for DOM events or `connected` /
+  `disconnected` / `adopted`
+- **Target filters** Selector, keycode, and pathname gates
+- **Debounce / delay** Coalesce noisy input
+- **preventDefault / stopPropagation** Declarative event hygiene
+- **Haptic pulse** Optional `vibrate-ms` on handle
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Compose `ListenableElement` and implement `actionHandler`. Concrete
+consumers include `<spa-a>` and `<event-handler>`.
+
+```ts
+import { Nucleus } from "@excom-dev/nucleus";
+import { ListenableElement } from "@excom-dev/listenable-element";
+
+export const TapLog = Nucleus.compose([
+  ListenableElement,
+  Nucleus({ tag: "tap-log" }),
+])
+  .defineMethods({
+    actionHandler: (_el, e) => {
+      console.log("handled", e.type);
+    },
+  });
+
+TapLog.define();
+```
+
+```html
+<tap-log listen-for="click keydown" keycode-filter="enter">
+  Tap or Enter
+</tap-log>
+```
+
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Default click → navigate
+
+`<spa-a>` inherits this base and defaults to click when `listen-for`
+is unset:
+
+```html
+<spa-a route-href="/pricing">Pricing</spa-a>
+```
+
+#### Filter & debounce
+
+```html
+<event-handler
+  listen-for="input"
+  delay-ms="200"
+  is-debounced
+  fire-event="search-query"
+>
+  <input name="q" />
+</event-handler>
+```
+
+See `<event-handler>` and `<spa-a>` package docs for more examples
+built on this mixin.

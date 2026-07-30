@@ -8,30 +8,37 @@
         {
           "kind": "mixin",
           "name": "RoutableElement",
-          "description": "Composition base that makes an element route-aware. Not a registered element on its own — compose it via `Nucleus.compose([RoutableElement, ...])` and the consumer element gains the attributes and behaviors below.",
+          "summary": "URL matching for Nucleus elements.",
+          "description": "Composition base that makes an element route-aware. Subclasses implement `routeChanged` to react when the URL matches. Used by `<spa-route>`, `<spa-a>`, and `<spa-manager>`.",
           "attributes": [
             {
               "name": "route-href",
               "type": {
                 "text": "string"
               },
-              "description": "URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation.",
-              "fieldName": "routeHref"
+              "description": "URL pattern to match. Supports named placeholders (`/users/:id`) and wildcards. Set this or `route-regex`.",
+              "fieldName": "routeHref",
+              "values": [
+                "<path pattern>"
+              ]
             },
             {
               "name": "route-regex",
               "type": {
                 "text": "string"
               },
-              "description": "Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility.",
-              "fieldName": "routeRegex"
+              "description": "RegExp source string matched against the current URL — alternative to `route-href` for catch-alls / advanced patterns.",
+              "fieldName": "routeRegex",
+              "values": [
+                "<RegExp source>"
+              ]
             },
             {
               "name": "match-nested",
               "type": {
                 "text": "boolean"
               },
-              "description": "Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`).",
+              "description": "Also match nested paths of `route-href` (e.g. `/users` stays active on `/users/42`). Essential for layout routes and nested SPAs.",
               "fieldName": "matchNested"
             }
           ],
@@ -44,7 +51,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "URL pattern to match against the current route. Supports named placeholders (e.g. `/users/:id`) and wildcards. Either this or `route-regex` must be set for the element to react to navigation."
+              "description": "URL pattern to match. Supports named placeholders (`/users/:id`) and wildcards. Set this or `route-regex`.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -54,7 +64,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Regular expression string to match against the current URL, as an alternative to `route-href` when you need more flexibility."
+              "description": "RegExp source string matched against the current URL — alternative to `route-href` for catch-alls / advanced patterns.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -64,7 +77,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Also match when the current URL is a nested path of `route-href` (e.g. `/users` matches `/users/42`)."
+              "description": "Also match nested paths of `route-href` (e.g. `/users` stays active on `/users/42`). Essential for layout routes and nested SPAs.",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
           ]
         }

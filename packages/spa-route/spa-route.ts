@@ -4,16 +4,9 @@ import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitRouteData } from "@excom-dev/uikit-router";
 
 /**
- * One screen of a single-page app. Set `route-href` (or `route-regex`) to
- * the URL pattern this route matches; the element activates and renders
- * its `<template>` whenever the current URL matches, and unrenders on
- * navigation away. Place inside a `<spa-manager>` to coordinate view
- * transitions and shared scroll behavior across sibling routes.
+ * One screen of a single-page app. Matches `route-href` / `route-regex`, then renders its `<template>` while active and unrenders on the way out. Place inside `<spa-manager>` for view transitions and coordinated scroll.
  *
- * Composed from `RenderableElement` (template loading + render lifecycle)
- * and `RoutableElement` (URL matching), so every option from those mixins
- * is available — for example `template-ref` to point at a remote
- * fragment, or `match-nested` to keep the route active for child paths.
+ * @summary Declarative SPA screen — URL match → render.
  *
  * @example
  * <spa-manager>
@@ -34,7 +27,7 @@ import { UIKitRouteData } from "@excom-dev/uikit-router";
  *   </spa-route>
  * </spa-manager>
  *
- * @child template - The screen's content. Cloned (or reused, with `persist-content`) into the route on activation.
+ * @child template - Screen content. Cloned (or reused with `persist-content`) on activation.
  */
 export const SpaRoute = Nucleus.compose([
   RenderableElement,
@@ -44,53 +37,38 @@ export const SpaRoute = Nucleus.compose([
     props: {
       /**
        * @option
-       * When set, opts this route out of the parent `<spa-manager>`'s
-       * View Transition. The route still renders/unrenders normally;
-       * it just does so without the cross-fade animation.
+       * Opt this route out of the parent `<spa-manager>` View Transition. Still renders/unrenders — just without the cross-fade.
        */
       noTransition: Boolean,
       /**
        * @option
-       * `ScrollBehavior` value (`auto`, `instant`, `smooth`) used when
-       * restoring forward-navigation scroll position. Defaults to
-       * `instant`. Ignored on `back` navigations (those snap immediately
-       * unless `reset-back-scroll` is set).
+       * Scroll restoration behavior on forward navigations (`push` / `replace` / `forward`). Ignored on `back` (those snap unless `reset-back-scroll`).
+       * @default instant
+       * @values auto | instant | smooth
        */
       scrollBehavior: String,
       /**
        * @option
-       * When set, `back` navigations onto this route do not restore the
-       * previously recorded scroll position; the route is left scrolled
-       * to wherever the user already was.
+       * Skip restoring the saved scroll position on `back` into this route.
        */
       resetBackScroll: Boolean,
       /**
        * @option
-       * When set, forward navigations (`push`, `replace`, `forward`) do
-       * not adjust scroll position on activation, leaving the page
-       * scrolled to wherever it was before the route became active.
+       * Leave scroll unchanged on forward entry (`push` / `replace` / `forward`).
        */
       preserveForwardScroll: Boolean,
       /**
        * @option
-       * Marks this route as a fallback: it will only activate if it
-       * matches *and* no earlier-in-DOM sibling `<spa-route>` is already
-       * active. Use for catch-all 404 routes alongside a permissive
-       * `route-regex` like `.*`.
+       * Only activate when this route matches *and* no earlier sibling `<spa-route>` is already active. Pair with a permissive `route-regex` (e.g. `.*`) for 404 catch-alls.
        */
       isFallback: Boolean,
       /**
        * @state
-       * `true` immediately after the route was last active, while a
-       * navigation away is still in flight. Useful for animating outgoing
-       * routes (e.g. `spa-route[was-active] { … }`).
+       * Set briefly while navigating away. Style outgoing screens / card-expansion exits with `spa-route[was-active]`.
        */
       wasActive: Boolean,
       /**
-       * The `UIKitRouteData` payload passed to `routeChanged` for the
-       * current activation, augmented with this element's options
-       * (`route-href`, `match-nested`, `scroll-behavior`, etc). `null`
-       * when the route is inactive. Not reflected as an attribute.
+       * Active route payload for this activation (`null` when inactive). Not reflected as an attribute.
        */
       data: Object as unknown as ConstructorType<UIKitRouteData>,
       // private
