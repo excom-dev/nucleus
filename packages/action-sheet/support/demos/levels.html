@@ -1,0 +1,21 @@
+<section>
+  <event-handler role="button" target-ref=":scope ~ action-sheet" fire-event="action-sheet-open"
+    detail-is-open="0">
+    Full (100%)
+  </event-handler>
+  <event-handler role="button" target-ref=":scope ~ action-sheet" fire-event="action-sheet-open"
+    detail-is-open="1">
+    Half (50%)
+  </event-handler>
+  <event-handler role="button" target-ref=":scope ~ action-sheet" fire-event="action-sheet-open"
+    detail-is-open="2">
+    Peek (25%)
+  </event-handler>
+  <action-sheet>
+    <header>
+      <event-handler role="button" rel="prev" fire-event="action-sheet-close" aria-label="Close"></event-handler>
+      <h2>Peek levels</h2>
+    </header>
+    <p>Full / half / peek via <code>detail-is-open</code>.</p>
+  </action-sheet>
+</section>

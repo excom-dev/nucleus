@@ -4,14 +4,58 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 type T_HTMLContentCarouselSlideElement =
   typeof ContentCarouselSlide.CustomElement;
 
+/**
+ * Rotates a set of slides — swipe-free, event-driven, auto-play optional.
+ * Pair with `<event-handler>` for nav buttons; fires a change event other
+ * elements can react to.
+ *
+ * @summary Slide rotator — auto-play, manual nav, slide or fade transition.
+ *
+ * @descendant content-carousel-slide - Slides to rotate through. The first,
+ *   or whichever has `is-active`, is shown initially.
+ *
+ * @listens content-carousel-back - Shows the previous slide (wraps to last).
+ *   Stops auto-play.
+ * @listens content-carousel-next - Shows the next slide (wraps to first).
+ *   Stops auto-play.
+ *
+ * @fires content-carousel-slide-changed - After any slide change, manual or
+ *   auto. `event.detail` is `{ activeSlide, previousSlide }`.
+ *
+ * @example
+ * <content-carousel auto-play="5">
+ *   <content-carousel-slide is-active>One</content-carousel-slide>
+ *   <content-carousel-slide>Two</content-carousel-slide>
+ * </content-carousel>
+ */
 export const ContentCarousel = Nucleus({
   tag: "content-carousel",
   props: {
-    // options
+    /**
+     * @option
+     * Seconds between automatic slide advances. Unset disables auto-play.
+     */
     autoPlay: Number,
+    /**
+     * @option
+     * Transition used when the active slide changes.
+     * @values slide | fade
+     * @default slide
+     */
     slideAnimation: String,
-    // public state
+    /**
+     * @state
+     * Direction of the most recent slide change — drives the CSS
+     * animation direction.
+     * @values forward | back
+     */
     lastMove: String,
+    /**
+     * @option
+     * @state
+     * Set automatically after manual navigation to pause auto-play. Set
+     * it directly to pause / resume auto-play programmatically.
+     */
     autoPlayStopped: Boolean,
     // private state
     autoPlayIntervalId: Object as unknown as ConstructorType<

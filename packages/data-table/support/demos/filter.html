@@ -1,0 +1,19 @@
+<div>
+  <input placeholder="Filter by name…" />
+  <data-table>
+    <data-thead>
+      <data-tr>
+        <data-th column-type="string">Name</data-th>
+        <data-th column-type="number">Age</data-th>
+      </data-tr>
+    </data-thead>
+    <data-tbody>
+      <data-tr><data-td>Ada</data-td><data-td>36</data-td></data-tr>
+      <data-tr><data-td>Bea</data-td><data-td>29</data-td></data-tr>
+      <data-tr><data-td>Cy</data-td><data-td>41</data-td></data-tr>
+    </data-tbody>
+  </data-table>
+  <quark-sheet default-module="/demo-utils">
+    input { on-input: setDataTableFilterValue; }
+  </quark-sheet>
+</div>

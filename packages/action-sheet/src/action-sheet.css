@@ -1,3 +1,11 @@
+@import "@excom-dev/valence/src/aliases.css";
+@import "@excom-dev/valence/src/components/modal.css";
+
+/**
+ * Styles for `<action-sheet>`.
+ * @element action-sheet
+ */
+
 /* Aliases */
 @custom-selector :--action-sheet action-sheet, .atom-action-sheet;
 @custom-selector :--action-sheet--from-side [from-side], [data-placement];
@@ -11,10 +19,34 @@
 
 @define-mixin module-action-sheet {
   :root {
+    /**
+     * Off-screen translate amount (closed).
+     * @cssproperty
+     * @syntax <percentage>
+     * @default 101%
+     */
     --action-sheet-closed: 101%;
+    /**
+     * Full-open translate (`is-open="0"`).
+     * @cssproperty
+     * @syntax <percentage>
+     * @default 0%
+     */
     --action-sheet-open-full: 0%;
+    /**
+     * Half-open translate (`is-open="1"`).
+     * @cssproperty
+     * @syntax <percentage>
+     * @default 50%
+     */
     --action-sheet-open-half: 50%;
-    --action-sheet-open-peek: 80%;
+    /**
+     * Peek translate (`is-open="2"`).
+     * @cssproperty
+     * @syntax <percentage>
+     * @default 80%
+     */
+    --action-sheet-open-peek: 75%;
   }
 
   :--action-sheet {
@@ -33,12 +65,22 @@
     display: block;
     position: fixed;
     z-index: 1;
-    overflow-y: scroll;
     background-color: var(--v-card-background-color, #f7f7f7);
     overscroll-behavior-y: contain;
     transition-property: transform;
     transition-timing-function: var(--v-transition-ease-out, ease-out);
     transition-duration: var(--v-transition-duration-standard, 0.25s);
+
+    /**
+     * Close control — empty `.close` / `[rel="prev"]`
+     * button or link (theme close icon).
+     * @cssclass close
+     */
+    @mixin modal-inner;
+    overflow-y: scroll;
+    margin: 0;
+    padding: var(--v-spacing);
+
     &:not(:--action-sheet--from-side),
     &:--action-sheet--from-side-bottom {
       border-radius: var(--v-border-radius, 10px) var(--v-border-radius, 10px)

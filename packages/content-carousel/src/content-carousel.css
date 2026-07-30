@@ -1,3 +1,8 @@
+/**
+ * Styles for `<content-carousel>`.
+ * @element content-carousel
+ */
+
 /* Aliases */
 @custom-selector :--content-carousel content-carousel, .atom-content-carousel;
 @custom-selector :--content-carousel-slide content-carousel-slide, .atom-content-carousel-slide;
@@ -11,11 +16,29 @@
 
 @define-mixin module-content-carousel {
   :root {
+    /**
+     * Length of the slide / fade transition.
+     * @cssproperty
+     * @syntax <time>
+     * @default 0.25s
+     */
     --content-carousel-slide-animation-duration: var(
       --v-transition-duration-standard,
       0.25s
     );
+    /**
+     * Easing used for the fade transition.
+     * @cssproperty
+     * @syntax <easing-function>
+     * @default ease-out
+     */
     --content-carousel-transition-ease: var(--v-transition-ease-out, ease-out);
+    /**
+     * Width / height of the nav buttons.
+     * @cssproperty
+     * @syntax <length>
+     * @default 25px
+     */
     --content-carousel-button-size: 25px;
   }
 
@@ -27,6 +50,11 @@
     height: auto;
     white-space: nowrap;
 
+    /**
+     * Positions an element (e.g. `<event-handler>`) as the "previous
+     * slide" nav control.
+     * @cssclass
+     */
     .content-carousel-button-back {
       position: absolute;
       top: calc(50% - calc(var(--content-carousel-button-size) / 2));
@@ -36,6 +64,11 @@
       cursor: pointer;
       z-index: 3;
     }
+    /**
+     * Positions an element (e.g. `<event-handler>`) as the "next slide"
+     * nav control.
+     * @cssclass
+     */
     .content-carousel-button-next {
       position: absolute;
       top: calc(50% - calc(var(--content-carousel-button-size) / 2));

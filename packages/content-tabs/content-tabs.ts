@@ -5,11 +5,31 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 type TContentTabsHeader = typeof ContentTabsHeader.CustomElement;
 type TContentTabsBody = typeof ContentTabsBody.CustomElement;
 
+/**
+ * Tabs / accordion primitive. Click a `<content-tabs-header>` to show its
+ * paired `<content-tabs-body>` — pair by matching `tab-name`, or by
+ * position when both are unnamed. Nested `<content-tabs>` groups are
+ * isolated from their ancestors.
+ *
+ * @summary Tabs / accordion — single, multi, or toggle selection.
+ *
+ * @listens content-tabs-header-opened - Closes sibling headers when
+ *   `tab-type` is `single` (default) or `toggle`.
+ *
+ * @child content-tabs-header - Clickable tab headers.
+ * @child content-tabs-body - Panels shown / hidden to match their header.
+ */
 export const ContentTabs = Nucleus({
   tag: "content-tabs",
   props: {
-    // options:
-    // single (default), multi, toggle
+    /**
+     * @option
+     * Selection mode. `single` opens one header at a time (radio-like);
+     * `multi` allows any number open at once (accordion); `toggle` is
+     * like `single`, but re-clicking the open header closes it.
+     * @values single | multi | toggle
+     * @default single
+     */
     tabType: String,
 
     // private state

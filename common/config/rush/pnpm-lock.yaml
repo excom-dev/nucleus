@@ -31,6 +31,9 @@ importers:
       '@excom-dev/uikit-utils':
         specifier: workspace:^
         version: link:../uikit-utils
+      '@excom-dev/valence':
+        specifier: workspace:^
+        version: link:../valence
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^

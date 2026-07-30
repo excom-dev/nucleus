@@ -1,98 +1,69 @@
-TODO:
+# data-table
 
-1. Make lifecycles/events so devs can easily hook into them via quark/event listeners
-2. Paginate?
+Sortable, filterable tables from plain custom tags — one behavior owner
+(`<data-table>` + `<data-th>`), everything else is CSS.
 
+<include-content data-demo="simple"></include-content>
 
+## Features
 
-```js
-// <quark-sheet>
-//     data-table {
-//         on-data-table-sort: $sortTable;
-//         on-event: ["data-th-sort", $sortTable];
-//         onEvent("data-th-sort", $sortTable)
-//     }
-// </quark-sheet>
+- **Sort** Click a `<data-th>` to sort by string, number, or date
+- **Filter** `filter-value` hides non-matching rows
+- **Export** Fire `data-table-export` to download rows as CSV
+- **Plain structural tags** `<data-thead>` / `<data-tbody>` / `<data-tr>` /
+  `<data-td>` are CSS-only — no registration cost
 
-const sortTable = (e) => {
-  const { sortBy, type, data } = e;
-  e.preventDefault();
+## Installation
 
-  e.target.emit("data-table-render", {
-    detail: data.sort((a, b) => {
-      if (type === "number") {
-        return sortBy ? a[type] - b[type] : b[type] - a[type];
-      } else {
-        return sortBy
-          ? a[type].localeCompare(b[type])
-          : b[type].localeCompare(a[type]);
-      }
-    }),
-  });
-};
-```
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Only `<data-table>` and `<data-th>` are registered custom elements.
+`<data-thead>`, `<data-tbody>`, `<data-tr>`, `<data-td>`, `<data-tfoot>`,
+and `<data-tf>` are plain tags — this package's CSS styles them as
+`display: table-*` (or apply the equivalent `.atom-data-*` classes).
 
 ```html
 <data-table>
-    <!-- 
-    Phase 1
-    - Listens to the `data-th-sort` event to sort the table.
-    - Orchestrate sorting of rows as well as the sort-by attribute of the data-th elements, which is a singleton.
-    - Prior to sorting, it fires a `data-th-sorting` event.
-    - Converts the tbody into array of elements to sort
-    - Sorts the rows
-    Phase 2
-    - Listens to the `data-th-filter` event to filter the table.
-    Phase 3
-    - Listens to the `data-th-paginate` event to paginate the table.
-    -->
-    <thead>
-        <data-th type="string">
-            <!--
-                - Fires the `data-th-sort` event when clicked.
-            -->
-            Name
-        </data-th>
-        <data-th type="number" sort-by="asc">
-            Age
-        </data-th>
-        <data-th type="date">
-            Birthday
-        </data-th>
-        <data-th type="boolean">
-            Is Married
-        </data-th>
-    </thead>
-    <tbody>
-        <tr>
-            <td>
-                1
-            </td>
-            <td>
-                John
-            </td>
-            <td>
-                Doe
-            </td>
-            <td>
-                25
-            </td>
-        </tr>
-        <tr>
-            <td>
-                2
-            </td>
-            <td>
-                Jane
-            </td>
-            <td>
-                Doe
-            </td>
-            <td>
-                23
-            </td>
-        </tr>
-    </tbody>
+  <data-thead>
+    <data-tr>
+      <data-th column-type="string" sort-by="asc">Name</data-th>
+      <data-th column-type="number">Age</data-th>
+    </data-tr>
+  </data-thead>
+  <data-tbody>
+    <data-tr><data-td>Ada</data-td><data-td>36</data-td></data-tr>
+    <data-tr><data-td>Bea</data-td><data-td>29</data-td></data-tr>
+  </data-tbody>
 </data-table>
-
 ```
+
+`<data-tbody>` is required — sorting and filtering both operate on its
+`<data-tr>` children.
+
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Sort columns
+
+Click a header to sort; `column-type` (`string` / `number` / `date`) picks
+the comparator. `sort-by="asc"` on Name sorts ascending on connect.
+
+<include-content data-demo="simple"></include-content>
+
+#### Filter rows
+
+Set `filter-value` to hide non-matching rows. Matching is case-insensitive
+unless `filter-casing` is set. Demo below wires an `<input>` via Quark.
+
+<include-content data-demo="filter"></include-content>
+
+#### Export to CSV
+
+Fire `data-table-export` at the table to download its rows as CSV.
+
+<include-content data-demo="export"></include-content>

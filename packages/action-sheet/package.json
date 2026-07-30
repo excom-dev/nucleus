@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/valence": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {

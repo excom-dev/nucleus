@@ -9,7 +9,163 @@
           "kind": "class",
           "name": "ContentDrawer",
           "customElement": true,
-          "tagName": "content-drawer"
+          "tagName": "content-drawer",
+          "summary": "Slide-in drawer panel — left, right, top, or bottom.",
+          "description": "Panel that slides in from an edge of its positioned parent — nav drawers, filter panels, side menus. Drive open / close / toggle via events; pair with `<content-drawer-overlay>` for a dismissible scrim.",
+          "attributes": [
+            {
+              "name": "from-side",
+              "type": {
+                "text": "string"
+              },
+              "description": "Edge the drawer slides from.",
+              "fieldName": "fromSide",
+              "default": "left",
+              "values": [
+                "left",
+                "right",
+                "top",
+                "bottom"
+              ]
+            },
+            {
+              "name": "is-modal",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Dismiss on outside click or Escape. Unset = dismiss only by firing `content-drawer-close` yourself.",
+              "fieldName": "isModal"
+            },
+            {
+              "name": "is-open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open state. Toggle directly, or via the `content-drawer-open` / `-close` / `-toggle` events.",
+              "fieldName": "isOpen"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "fromSide",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Edge the drawer slides from.",
+              "default": "left",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isModal",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Dismiss on outside click or Escape. Unset = dismiss only by firing `content-drawer-close` yourself.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Open state. Toggle directly, or via the `content-drawer-open` / `-close` / `-toggle` events.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "content-drawer-open",
+                "description": "Opens the drawer (`is-open` set)."
+              },
+              {
+                "name": "content-drawer-close",
+                "description": "Closes the drawer (`is-open` unset)."
+              },
+              {
+                "name": "content-drawer-toggle",
+                "description": "Toggles open / closed."
+              }
+            ],
+            "cssClasses": [
+              {
+                "name": "sticky",
+                "description": "`position: sticky` instead of the default `absolute` placement."
+              },
+              {
+                "name": "fixed",
+                "description": "`position: fixed` instead of the default `absolute` placement."
+              },
+              {
+                "name": "relative",
+                "description": "In-flow mode: the drawer participates in layout and animates `max-width` instead of overlaying via `position`, pushing sibling content aside as it opens. Currently only affects the default (`left`) `from-side`."
+              }
+            ]
+          },
+          "cssProperties": [
+            {
+              "name": "--content-drawer-transition-duration",
+              "description": "Slide transition duration.",
+              "syntax": "<time>",
+              "default": "0.25s"
+            },
+            {
+              "name": "--content-drawer-transition-ease",
+              "description": "Slide transition easing.",
+              "syntax": "<easing-function>",
+              "default": "ease-out"
+            },
+            {
+              "name": "--content-drawer-relative-max-width",
+              "description": "Max width when open in `.relative` mode, used unless `--content-drawer-max-width` is set.",
+              "syntax": "<length>",
+              "default": "200px"
+            },
+            {
+              "name": "--content-drawer-overlay-background-color",
+              "description": "`<content-drawer-overlay>` background color.",
+              "syntax": "<color>",
+              "default": "#000"
+            },
+            {
+              "name": "--content-drawer-overlay-opacity",
+              "description": "`<content-drawer-overlay>` opacity while visible.",
+              "syntax": "<number>",
+              "default": "0.15"
+            },
+            {
+              "name": "--content-drawer-z-index",
+              "description": "Stack order for the drawer panel.",
+              "syntax": "<integer>",
+              "default": "3"
+            },
+            {
+              "name": "--content-drawer-overlay-z-index",
+              "description": "Stack order for `<content-drawer-overlay>`.",
+              "syntax": "<integer>",
+              "default": "2"
+            },
+            {
+              "name": "--content-drawer-max-width",
+              "description": "Overrides `--content-drawer-relative-max-width` for this drawer only.",
+              "syntax": "<length>"
+            }
+          ]
         }
       ],
       "exports": [
@@ -39,7 +195,9 @@
           "kind": "class",
           "name": "ContentDrawerOverlay",
           "customElement": true,
-          "tagName": "content-drawer-overlay"
+          "tagName": "content-drawer-overlay",
+          "summary": "Click-to-dismiss overlay — immediate next sibling of `<content-drawer>`.",
+          "description": "Click-to-dismiss scrim for a sibling `<content-drawer>`. Place it as the immediate next sibling after `<content-drawer>` under the same parent; clicking it fires `content-drawer-close` at that drawer."
         }
       ],
       "exports": [

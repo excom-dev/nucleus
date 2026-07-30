@@ -276,6 +276,12 @@ include-content[bind-advanced-docs] {
   }
   > article {
     padding-bottom: 0;
+    &:not(:has(tbody tr))::after {
+      /* If all tables are empty */
+      content: "No APIs to display.";
+      display: block;
+      padding: var(--v-spacing);
+    }
     > header hgroup {
       margin-bottom: 0;
     }

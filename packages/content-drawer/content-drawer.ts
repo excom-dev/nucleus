@@ -1,14 +1,39 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { CloseWatcher } from "@excom-dev/uikit-shims";
 
+/**
+ * Panel that slides in from an edge of its positioned parent — nav
+ * drawers, filter panels, side menus. Drive open / close / toggle via
+ * events; pair with `<content-drawer-overlay>` for a dismissible scrim.
+ *
+ * @summary Slide-in drawer panel — left, right, top, or bottom.
+ *
+ * @listens content-drawer-open - Opens the drawer (`is-open` set).
+ * @listens content-drawer-close - Closes the drawer (`is-open` unset).
+ * @listens content-drawer-toggle - Toggles open / closed.
+ */
 export const ContentDrawer = Nucleus({
   tag: "content-drawer",
   props: {
-    // options
+    /**
+     * @option
+     * Edge the drawer slides from.
+     * @values left | right | top | bottom
+     * @default left
+     */
     fromSide: String,
-    // isModal means drawer is globally dismissable via click outside or escape key
+    /**
+     * @option
+     * Dismiss on outside click or Escape. Unset = dismiss only by firing
+     * `content-drawer-close` yourself.
+     */
     isModal: Boolean,
-    // hybrid
+    /**
+     * @option
+     * @state
+     * Open state. Toggle directly, or via the `content-drawer-open` /
+     * `-close` / `-toggle` events.
+     */
     isOpen: Boolean,
     // private state
     closeWatcher: Object as unknown as ConstructorType<CloseWatcher>,

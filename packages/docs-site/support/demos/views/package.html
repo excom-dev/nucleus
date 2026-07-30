@@ -37,7 +37,7 @@
       [bind-src-link] { href: buildGitHubLink($packageName); }
       #api-reference {
         content: iterate($apiData);
-        [bind-tag] { content: "<" + item.tag + ">"; }
+        [bind-tag] { content: item.tag; }
         /* details 1 */
         [bind-attributes-length] { content: "(" + (item.attributes?.length || 0) + ")"; }
         [bind-attributes] tbody {
@@ -109,7 +109,7 @@
     <template id="copy-source-button">
       <event-handler target-ref="pre:has(+ [bind-copy-button] > :scope)"
           fire-event="copy-source" role="tooltip" aria-description="Copy source" aria-label="copy"
-          class="atom-button icon-button">
+          role="button" class="icon-button">
           <img src="/img/copy.svg" />
       </event-handler>
     </template>

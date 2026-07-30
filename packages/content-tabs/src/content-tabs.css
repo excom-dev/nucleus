@@ -1,5 +1,12 @@
 @import "@excom-dev/valence/src/util.default.css";
 
+/**
+ * Styles for `<content-tabs>`, `<content-tabs-header>`, and
+ * `<content-tabs-body>`. Primary layout lives on the `content-tabs`
+ * mixin; headers / bodies are styled via nested selectors.
+ * @element content-tabs
+ */
+
 /* Aliases */
 @custom-selector :--content-tabs content-tabs, .atom-content-tabs;
 @custom-selector :--content-tabs-header content-tabs-header, .atom-content-tabs-header;
@@ -8,11 +15,41 @@
 
 @define-mixin module-content-tabs {
   :root {
+    /**
+     * Border color for `.file-tabs` headers / bodies.
+     * @cssproperty
+     * @syntax <color>
+     */
     --content-tabs-border-color: var(--v-muted-border-color, currentColor);
+    /**
+     * Border width for `.file-tabs` headers / bodies.
+     * @cssproperty
+     * @syntax <length>
+     */
     --content-tabs-border-width: var(--v-border-width, 2px);
+    /**
+     * Text color for the active header in `.underline`.
+     * @cssproperty
+     * @syntax <color>
+     */
     --content-tabs-color-active: var(--v-color-primary, inherit);
+    /**
+     * Padding for each header.
+     * @cssproperty
+     * @syntax <length>{1,4}
+     */
     --content-tabs-header-padding: 10px 15px;
+    /**
+     * Padding for each body in `.file-tabs`.
+     * @cssproperty
+     * @syntax <length>{1,4}
+     */
     --content-tabs-body-padding: var(--v-spacing, 15px);
+    /**
+     * Height of the `.file-tabs` active-tab accent bar.
+     * @cssproperty
+     * @syntax <length>
+     */
     --content-tabs-active-indicator-height: 2px;
   }
 
@@ -20,6 +57,7 @@
     :--content-tabs-header {
       cursor: pointer;
       position: relative;
+      user-select: none;
     }
     :--content-tabs-body {
       display: none;
@@ -28,6 +66,11 @@
       display: block;
     }
 
+    /**
+     * File-explorer look — headers render as bordered folder tabs joined
+     * to the active body.
+     * @cssclass
+     */
     &.file-tabs {
       :--content-tabs-header {
         border: var(--content-tabs-border-width) solid
@@ -69,8 +112,12 @@
         @mixin util-nested-card;
       }
     }
+    /**
+     * Paper / underline look — the active header gets a bottom accent
+     * border instead of a bordered card.
+     * @cssclass
+     */
     &.underline {
-      /* paper style tabs */
       :--content-tabs-header {
         border-bottom: 2px solid transparent;
         padding: var(--content-tabs-header-padding);

@@ -1,7 +1,7 @@
 <super-input>
     <label>Favorite even number</label>
     <input type="number" step="2" value="48" />
-    <event-handler fire-event="super-input-stepup" class="atom-button">+2 (bubbles)</event-handler>
+    <event-handler fire-event="super-input-stepup" role="button">+2 (bubbles)</event-handler>
 </super-input>
-<event-handler target-ref="*:has(+ :scope)" fire-event="super-input-stepdown" class="atom-button">-2 (using
+<event-handler target-ref="*:has(+ :scope)" fire-event="super-input-stepdown" role="button">-2 (using
     target)</event-handler>

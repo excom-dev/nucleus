@@ -1,27 +1,85 @@
+/**
+ * Styles for `<content-drawer>`.
+ * @element content-drawer
+ */
+
 /* Aliases */
 @custom-selector :--content-drawer content-drawer, .atom-content-drawer;
-@custom-selector :--content-drawer-overlay content-drawer-overlay, .atom-content-drawer-overlay;
+@custom-selector :--content-drawer-overlay
+  content-drawer-overlay,
+  .atom-content-drawer-overlay;
 @custom-selector :--content-drawer--is-open [is-open], [aria-expanded="true"];
 @custom-selector :--content-drawer--from-side [from-side], [data-placement];
-@custom-selector :--content-drawer--from-side-left [from-side="left"], [data-placement="left"];
-@custom-selector :--content-drawer--from-side-right [from-side="right"], [data-placement="right"];
-@custom-selector :--content-drawer--from-side-top [from-side="top"], [data-placement="top"];
-@custom-selector :--content-drawer--from-side-bottom [from-side="bottom"], [data-placement="bottom"];
+@custom-selector :--content-drawer--from-side-left
+  [from-side="left"],
+  [data-placement="left"];
+@custom-selector :--content-drawer--from-side-right
+  [from-side="right"],
+  [data-placement="right"];
+@custom-selector :--content-drawer--from-side-top
+  [from-side="top"],
+  [data-placement="top"];
+@custom-selector :--content-drawer--from-side-bottom
+  [from-side="bottom"],
+  [data-placement="bottom"];
 
 @define-mixin module-content-drawer {
   :root {
+    /**
+     * Slide transition duration.
+     * @cssproperty
+     * @syntax <time>
+     * @default 0.25s
+     */
     --content-drawer-transition-duration: var(
       --v-transition-duration-standard,
       0.25s
     );
+    /**
+     * Slide transition easing.
+     * @cssproperty
+     * @syntax <easing-function>
+     * @default ease-out
+     */
     --content-drawer-transition-ease: var(--v-transition-ease-out, ease-out);
+    /**
+     * Max width when open in `.relative` mode, used unless
+     * `--content-drawer-max-width` is set.
+     * @cssproperty
+     * @syntax <length>
+     * @default 200px
+     */
     --content-drawer-relative-max-width: 200px;
+    /**
+     * `<content-drawer-overlay>` background color.
+     * @cssproperty
+     * @syntax <color>
+     * @default #000
+     */
     --content-drawer-overlay-background-color: var(
       --v-modal-overlay-background-color,
       #000
     );
+    /**
+     * `<content-drawer-overlay>` opacity while visible.
+     * @cssproperty
+     * @syntax <number>
+     * @default 0.15
+     */
     --content-drawer-overlay-opacity: 0.15;
+    /**
+     * Stack order for the drawer panel.
+     * @cssproperty
+     * @syntax <integer>
+     * @default 3
+     */
     --content-drawer-z-index: 3;
+    /**
+     * Stack order for `<content-drawer-overlay>`.
+     * @cssproperty
+     * @syntax <integer>
+     * @default 2
+     */
     --content-drawer-overlay-z-index: 2;
   }
 
@@ -34,10 +92,20 @@
     display: block;
     position: absolute;
     z-index: var(--content-drawer-z-index);
+    background: var(--v-card-background-color, #f7f7f7);
+    box-shadow: 2px 0 16px rgba(0, 0, 0, 0.08);
 
+    /**
+     * `position: sticky` instead of the default `absolute` placement.
+     * @cssclass
+     */
     &.sticky {
       position: sticky;
     }
+    /**
+     * `position: fixed` instead of the default `absolute` placement.
+     * @cssclass
+     */
     &.fixed {
       position: fixed;
     }
@@ -128,6 +196,13 @@
     }
   }
 
+  /**
+   * In-flow mode: the drawer participates in layout and animates
+   * `max-width` instead of overlaying via `position`, pushing sibling
+   * content aside as it opens. Currently only affects the default
+   * (`left`) `from-side`.
+   * @cssclass
+   */
   :--content-drawer.relative {
     display: block;
     position: relative;
@@ -142,6 +217,12 @@
       transition: max-width var(--content-drawer-transition-duration)
         var(--content-drawer-transition-ease);
       &:--content-drawer--is-open {
+        /**
+         * Overrides `--content-drawer-relative-max-width` for this
+         * drawer only.
+         * @cssproperty --content-drawer-max-width
+         * @syntax <length>
+         */
         max-width: var(
           --content-drawer-max-width,
           var(--content-drawer-relative-max-width)
