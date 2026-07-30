@@ -1,5 +1,16 @@
 <div>
-  <input placeholder="Filter by name…" />
+  <event-handler target-ref=":scope + data-table" fire-event="data-table-filter" form-ref=":scope form"
+    listen-for="input">
+    <form>
+      <fieldset role="group">
+          <input name="detail.filterValue" placeholder="Filter table…" />
+          <label>
+            Case-sensitive
+            <input name="detail.filterCasing" role="switch" type="checkbox" />
+          </label>
+      </fieldset>
+    </form>
+  </event-handler>
   <data-table>
     <data-thead>
       <data-tr>
@@ -13,7 +24,4 @@
       <data-tr><data-td>Cy</data-td><data-td>41</data-td></data-tr>
     </data-tbody>
   </data-table>
-  <quark-sheet default-module="/demo-utils">
-    input { on-input: setDataTableFilterValue; }
-  </quark-sheet>
 </div>

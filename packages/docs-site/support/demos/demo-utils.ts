@@ -9,14 +9,3 @@ export const setOutputFromDetail = (e: CustomEvent) => {
   if (!output) return;
   output.textContent = JSON.stringify(e.detail ?? {});
 };
-
-/** Mirror an input's value onto a sibling `<data-table filter-value>`. */
-export const setDataTableFilterValue = (e: Event) => {
-  const input = e.currentTarget as HTMLInputElement;
-  const table = input.parentElement?.querySelector(
-    "data-table"
-  ) as HTMLElement | null;
-  if (!table) return;
-  if (input.value) table.setAttribute("filter-value", input.value);
-  else table.removeAttribute("filter-value");
-};

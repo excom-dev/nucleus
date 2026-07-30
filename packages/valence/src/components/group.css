@@ -38,6 +38,21 @@
       }
     }
 
+    :--label:has(input[role="switch"]) {
+      background-color: var(--v-form-element-background-color);
+      border: var(--v-border-width) solid var(--v-form-element-border-color);
+      border-left: none;
+      border-top-right-radius: var(--v-border-radius);
+      border-bottom-right-radius: var(--v-border-radius);
+      padding: var(--v-form-element-spacing-vertical)
+        var(--v-form-element-spacing-horizontal);
+      white-space: nowrap;
+      input {
+        margin-left: calc(var(--v-spacing) * 0.5);
+        margin-right: calc(var(--v-spacing) * 0.5);
+      }
+    }
+
     :--button,
     [type="submit"],
     [type="reset"],

@@ -56,6 +56,11 @@ type SortableTypes = keyof typeof SORTER_MAP.asc;
  * @listens data-table-export - Dispatch this at the element to build a CSV
  *   from its `data-tr` / `data-td` / `data-th` text content and download
  *   it (no default action to prevent — this listener always runs).
+ * @listens data-table-filter - Sets `filter-value` / `filter-casing` from
+ *   `event.detail`. Shape: `{ filterValue?: string, filterCasing?: boolean }`.
+ *   Omitted fields keep their current values. Pair with `<event-handler
+ *   fire-event="data-table-filter">` and form fields named
+ *   `detail.filterValue` / `detail.filterCasing` for live search.
  *
  * @fires data-table-sort - Cancelable. Dispatched when the active sort
  *   column / direction changes: on connect (if a `data-th` already has
@@ -220,4 +225,11 @@ export const DataTable = Nucleus({
     } else {
       trs.forEach((tr) => tr.classList.remove("hidden"));
     }
+  })
+  .onEvent("data-table-filter", ({ filterValue, filterCasing }, event) => {
+    event.stopPropagation();
+    return {
+      filterValue: event.detail?.filterValue ?? filterValue,
+      filterCasing: event.detail?.filterCasing ?? filterCasing,
+    };
   });

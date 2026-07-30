@@ -48,17 +48,11 @@ and `<data-tf>` are plain tags — this package's CSS styles them as
 
 ### Examples
 
-#### Sort columns
-
-Click a header to sort; `column-type` (`string` / `number` / `date`) picks
-the comparator. `sort-by="asc"` on Name sorts ascending on connect.
-
-<include-content data-demo="simple"></include-content>
-
 #### Filter rows
 
-Set `filter-value` to hide non-matching rows. Matching is case-insensitive
-unless `filter-casing` is set. Demo below wires an `<input>` via Quark.
+Fire `data-table-filter` with `{ filterValue, filterCasing }` in
+`event.detail` — or set `filter-value` / `filter-casing` directly. Matching
+is case-insensitive unless `filter-casing` is set.
 
 <include-content data-demo="filter"></include-content>
 

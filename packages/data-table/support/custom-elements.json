@@ -77,6 +77,10 @@
               {
                 "name": "data-table-export",
                 "description": "Dispatch this at the element to build a CSV from its `data-tr` / `data-td` / `data-th` text content and download it (no default action to prevent — this listener always runs)."
+              },
+              {
+                "name": "data-table-filter",
+                "description": "Sets `filter-value` / `filter-casing` from `event.detail`. Shape: `{ filterValue?: string, filterCasing?: boolean }`. Omitted fields keep their current values. Pair with `<event-handler fire-event=\"data-table-filter\">` and form fields named `detail.filterValue` / `detail.filterCasing` for live search."
               }
             ],
             "defaultActions": [
@@ -140,6 +144,18 @@
               "description": "Width of the borders between individual cells (`data-th` / `data-td`).",
               "syntax": "<length>",
               "default": "1px"
+            },
+            {
+              "name": "--data-table-cell-spacing-vertical",
+              "description": "Vertical cell spacing (padding).",
+              "syntax": "<length>",
+              "default": "8px"
+            },
+            {
+              "name": "--data-table-cell-spacing-horizontal",
+              "description": "Horizontal cell spacing — also insets the sort ▲/▼ indicator.",
+              "syntax": "<length>",
+              "default": "4px"
             }
           ]
         }

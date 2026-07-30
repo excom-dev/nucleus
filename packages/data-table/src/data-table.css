@@ -44,6 +44,20 @@
      * @default 1px
      */
     --data-table-cell-border-width: var(--v-border-width, 1px);
+    /**
+     * Vertical cell spacing (padding).
+     * @cssproperty
+     * @syntax <length>
+     * @default 8px
+     */
+    --data-table-cell-spacing-vertical: var(--v-spacing, 8px);
+    /**
+     * Horizontal cell spacing — also insets the sort ▲/▼ indicator.
+     * @cssproperty
+     * @syntax <length>
+     * @default 4px
+     */
+    --data-table-cell-spacing-horizontal: calc(var(--v-spacing, 8px) * 0.5);
   }
 
   :--data-table {
@@ -68,12 +82,17 @@
     border: var(--data-table-border-width) solid var(--data-table-border-color);
     cursor: pointer;
     user-select: none;
+    position: relative;
 
     &:--data-th--sort-asc::after {
       content: "▲";
+      position: absolute;
+      right: var(--data-table-cell-spacing-horizontal);
     }
     &:--data-th--sort-desc::after {
       content: "▼";
+      position: absolute;
+      right: var(--data-table-cell-spacing-horizontal);
     }
   }
 
