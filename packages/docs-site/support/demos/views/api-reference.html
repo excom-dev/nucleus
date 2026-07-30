@@ -40,37 +40,6 @@
                     </table>
                 </details>
 
-                <details bind-children class="accordion">
-                    <summary>Recognized Elements <small role="note" bind-children-length></small></summary>
-                    <small role="note">Child or descendant elements are recognized by <code bind-tag></code> and
-                        relevant to
-                        its
-                        functionality.
-                    </small>
-                    <table>
-                        <thead class="sticky">
-                            <tr>
-                                <th>Element</th>
-                                <th>Relationship</th>
-                                <th>Required</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
-                                <tr>
-                                    <td>
-                                        <span bind-name></span>
-                                        <include-content template-ref="#description-popover" is-active
-                                            class="unstyled"></include-content>
-                                    </td>
-                                    <td><span bind-relationship></span></td>
-                                    <td><span bind-required></span></td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </details>
-
                 <details bind-events class="accordion">
                     <summary>Events <small role="note" bind-events-length></small></summary>
                     <section bind-dispatches>
@@ -122,6 +91,36 @@
                     </section>
                 </details>
 
+                <details bind-children class="accordion">
+                    <summary>Recognized Elements <small role="note" bind-children-length></small></summary>
+                    <small role="note">Child or descendant elements are recognized by <code bind-tag></code> and
+                        relevant to
+                        its
+                        functionality.
+                    </small>
+                    <table>
+                        <thead class="sticky">
+                            <tr>
+                                <th>Element</th>
+                                <th>Relationship</th>
+                                <th>Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template>
+                                <tr>
+                                    <td>
+                                        <span bind-name></span>
+                                        <include-content template-ref="#description-popover" is-active
+                                            class="unstyled"></include-content>
+                                    </td>
+                                    <td><span bind-relationship></span></td>
+                                    <td><span bind-required></span></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </details>
 
                 <details bind-css-classes class="accordion">
                     <summary>Styles <small role="note" bind-styles-length></small></summary>
