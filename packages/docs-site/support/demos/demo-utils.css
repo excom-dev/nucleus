@@ -36,3 +36,52 @@
     padding: calc(var(--v-spacing, 1rem) * 0.5);
   }
 }
+
+#demo-event-handler-fire-event > :first-child,
+#demo-event-handler-retarget > :first-child,
+#demo-event-handler-debounce > :first-child {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--v-spacing, 1rem) * 0.5);
+
+  output {
+    font-family: var(--v-font-family-monospace, monospace);
+    font-size: 0.875em;
+    display: block;
+  }
+}
+
+#demo-event-handler-fire-event > :first-child,
+#demo-event-handler-retarget > :first-child,
+#demo-event-handler-debounce > :first-child,
+#demo-event-handler-with-as > :first-child,
+#demo-event-handler-enter-close > :first-child,
+#demo-event-handler-command-dialog > :first-child {
+  event-handler:not(:has(form)):not([listen-for]) {
+    display: inline-block;
+    width: fit-content;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+}
+
+#demo-event-handler-with-as,
+#demo-event-handler-enter-close {
+  padding-bottom: 0;
+
+  > :first-child {
+    position: relative;
+    margin: 0;
+    height: 160px;
+    overflow: hidden;
+
+    action-sheet {
+      position: absolute;
+      background: var(--v-code-background-color);
+      &,
+      h2 {
+        border-radius: 4px;
+      }
+    }
+  }
+}

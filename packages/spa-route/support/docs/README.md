@@ -176,7 +176,7 @@ spa-a[is-active] {
 ```
 
 #### View Transitions - Localized
-If you had a list of cards, and clicking on one expanded it to the detail view (and vice versa, contracting), you would acheive it similarly to the code example below. This technique relies on styling the `<spa-a>` with its `[is-active]` (incoming view) and `[was-active]` (outgoing view).
+If you had a list of cards, and clicking on one expanded it to the detail view (and vice versa, contracting), you would achieve it similarly to the code example below. This technique relies on styling the `<spa-a>` with its `[is-active]` (incoming view) and `[was-active]` (outgoing view).
 
 ```html
 <spa-manager>

@@ -1,0 +1,11 @@
+<div>
+  <section>
+    <event-handler fire-event="cart-add" detail-sku="sku-1">
+      Add to cart
+    </event-handler>
+    <output>Waiting…</output>
+  </section>
+  <quark-sheet default-module="/demo-utils">
+    section { on-cart-add: setOutputFromDetail; }
+  </quark-sheet>
+</div>

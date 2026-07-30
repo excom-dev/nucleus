@@ -16,38 +16,48 @@
               "package": "@excom-dev/listenable-element"
             }
           ],
-          "description": "Declarative event handling element. Listens for one set of events (configured via the inherited `listen-for` / `listen-for-lifecycle` attributes from `ListenableElement`, defaulting to `click`) and either dispatches a different set of events on an optionally configured target element or mutates a target's attributes. The optional payload comes from `detail-*` / `attr-*` attributes and an optionally configured `<form>`.",
+          "summary": "Rewire clicks / inputs into events, commands, or attribute writes.",
+          "description": "Declarative bridge between DOM events and app actions. Listens (default `click`) and either fires custom events, runs native Commands, or mutates a target's attributes. Payload comes from `detail-*` / `attr-*` attributes and an optional `<form>` via `form-ref`.",
           "attributes": [
             {
               "name": "target-ref",
               "type": {
                 "text": "string"
               },
-              "description": "CSS selector resolved globally. When set, dispatched events fire on (and attribute mutations apply to) the target element. When unset, events fire on itself. Can use :scope in this selector to relatively target elements. (e.g. `:scope ~ form`)",
-              "fieldName": "targetRef"
+              "description": "Where outgoing events / mutations / commands apply. Unset = this element. Supports `:scope` for relative targeting (e.g. `:scope ~ dialog`).",
+              "fieldName": "targetRef",
+              "values": [
+                "<CSS Selector>"
+              ]
             },
             {
               "name": "fire-event",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of event names to dispatch when a matched input event fires. Each name produces a separate `CustomEvent` with the same merged `detail`. Ignored when `mutate-target` is set.",
-              "fieldName": "fireEvent"
+              "description": "Space-separated event names to dispatch on the target. Each name gets the same merged `detail`. Ignored when `mutate-target` is set. Pair with `detail-*` attributes for static detail fields.",
+              "fieldName": "fireEvent",
+              "values": [
+                "<EventName>…"
+              ]
             },
             {
               "name": "command-name",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of command names to execute when a matched input event fires. Uses native Command API by temporarily attaching a hidden button to the document body. See the native Command API for more details.",
-              "fieldName": "commandName"
+              "description": "Space-separated native Command names to invoke on the target (via a temporary `<button command>`). See the HTML Command API.",
+              "fieldName": "commandName",
+              "values": [
+                "<command>…"
+              ]
             },
             {
               "name": "not-bubbles",
               "type": {
                 "text": "boolean"
               },
-              "description": "Dispatches outgoing events with `bubbles: false`. By default outgoing events bubble.",
+              "description": "Outgoing events use `bubbles: false` (default: bubble).",
               "fieldName": "notBubbles"
             },
             {
@@ -55,7 +65,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Dispatches outgoing events with `cancelable: false`. By default outgoing events are cancelable.",
+              "description": "Outgoing events use `cancelable: false` (default: cancelable).",
               "fieldName": "notCancelable"
             },
             {
@@ -63,7 +73,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Dispatches outgoing events with `composed: false`. By default outgoing events cross shadow DOM boundaries.",
+              "description": "Outgoing events use `composed: false` (default: composed / cross shadow roots).",
               "fieldName": "notComposed"
             },
             {
@@ -71,15 +81,18 @@
               "type": {
                 "text": "string"
               },
-              "description": "CSS selector for a `<form>` whose serialized fields are merged into the dispatched event's `detail` (or applied to the target as attributes when `mutate-target` is set).",
-              "fieldName": "formRef"
+              "description": "`<form>` whose fields merge into event `detail`, or become attributes when `mutate-target` is set.",
+              "fieldName": "formRef",
+              "values": [
+                "<CSS Selector>"
+              ]
             },
             {
               "name": "mutate-target",
               "type": {
                 "text": "boolean"
               },
-              "description": "Switches the element's behavior from \"dispatch an event on the target\" to \"set attributes on the target\". The attributes are sourced from `attr-*` attributes on this element plus any referenced form's serialized fields.",
+              "description": "Write attributes on the target instead of firing events. Sources: `attr-*` on this element plus `form-ref` fields.",
               "fieldName": "mutateTarget"
             }
           ],
@@ -92,7 +105,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "CSS selector resolved globally. When set, dispatched events fire on (and attribute mutations apply to) the target element. When unset, events fire on itself. Can use :scope in this selector to relatively target elements. (e.g. `:scope ~ form`)"
+              "description": "Where outgoing events / mutations / commands apply. Unset = this element. Supports `:scope` for relative targeting (e.g. `:scope ~ dialog`).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -102,7 +118,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of event names to dispatch when a matched input event fires. Each name produces a separate `CustomEvent` with the same merged `detail`. Ignored when `mutate-target` is set."
+              "description": "Space-separated event names to dispatch on the target. Each name gets the same merged `detail`. Ignored when `mutate-target` is set. Pair with `detail-*` attributes for static detail fields.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -112,7 +131,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of command names to execute when a matched input event fires. Uses native Command API by temporarily attaching a hidden button to the document body. See the native Command API for more details."
+              "description": "Space-separated native Command names to invoke on the target (via a temporary `<button command>`). See the HTML Command API.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -122,7 +144,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Dispatches outgoing events with `bubbles: false`. By default outgoing events bubble."
+              "description": "Outgoing events use `bubbles: false` (default: bubble).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -132,7 +157,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Dispatches outgoing events with `cancelable: false`. By default outgoing events are cancelable."
+              "description": "Outgoing events use `cancelable: false` (default: cancelable).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -142,7 +170,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Dispatches outgoing events with `composed: false`. By default outgoing events cross shadow DOM boundaries."
+              "description": "Outgoing events use `composed: false` (default: composed / cross shadow roots).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -152,7 +183,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "CSS selector for a `<form>` whose serialized fields are merged into the dispatched event's `detail` (or applied to the target as attributes when `mutate-target` is set)."
+              "description": "`<form>` whose fields merge into event `detail`, or become attributes when `mutate-target` is set.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -162,9 +196,20 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Switches the element's behavior from \"dispatch an event on the target\" to \"set attributes on the target\". The attributes are sourced from `attr-*` attributes on this element plus any referenced form's serialized fields."
+              "description": "Write attributes on the target instead of firing events. Sources: `attr-*` on this element plus `form-ref` fields.",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssClasses": [
+              {
+                "name": "unstyled",
+                "description": "Skip the pointer cursor from the listenable mixin."
+              }
+            ]
+          }
         }
       ],
       "exports": [

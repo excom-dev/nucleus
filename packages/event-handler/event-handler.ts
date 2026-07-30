@@ -22,29 +22,27 @@ const attrFormatters = {
 };
 
 /**
- * Declarative event handling element. Listens for one set of events
- * (configured via the inherited `listen-for` / `listen-for-lifecycle`
- * attributes from `ListenableElement`, defaulting to `click`) and either
- * dispatches a different set of events on an optionally configured target element or mutates a
- * target's attributes. The optional payload comes from `detail-*` /
- * `attr-*` attributes and an optionally configured `<form>`.
+ * Declarative bridge between DOM events and app actions. Listens (default
+ * `click`) and either fires custom events, runs native Commands, or mutates
+ * a target's attributes. Payload comes from `detail-*` / `attr-*` attributes
+ * and an optional `<form>` via `form-ref`.
+ *
+ * @summary Rewire clicks / inputs into events, commands, or attribute writes.
  *
  * @example
- * <!-- listen for event and dispatch a new event -->
- * <event-handler fire-event="super-form-success" fire-event="login-succeeded">
- *   ...
- * </event-handler>
- * @example
- * <!-- Re-dispatch a click as <my-app-action> on the document with {detail: {source: 'cta'}} in event data -->
- * <event-handler fire-event="my-app-action" detail-source="cta">
- *   Sign up
+ * <event-handler fire-event="cart-add" detail-sku="sku-1">
+ *   Add to cart
  * </event-handler>
  *
  * @example
- * <!-- Set a title on a link, based on an input's value -->
- * <event-handler mutate-target target-ref="#my-link" form-ref=":scope form" listen-for="input">
+ * <event-handler
+ *   mutate-target
+ *   target-ref="#panel"
+ *   form-ref=":scope form"
+ *   listen-for="change"
+ * >
  *   <form>
- *     <input name="title" />
+ *     <input type="checkbox" name="open" />
  *   </form>
  * </event-handler>
  */
@@ -55,59 +53,54 @@ export const EventHandler = Nucleus.compose([
     props: {
       /**
        * @option
-       * CSS selector resolved globally. When set, dispatched
-       * events fire on (and attribute mutations apply to) the target
-       * element. When unset, events fire on itself. Can use :scope in
-       * this selector to relatively target elements. (e.g. `:scope ~ form`)
+       * Where outgoing events / mutations / commands apply. Unset = this
+       * element. Supports `:scope` for relative targeting (e.g.
+       * `:scope ~ dialog`).
+       * @values <CSS Selector>
        */
       targetRef: String,
       /**
        * @option
-       * Space-separated list of event names to dispatch when a matched
-       * input event fires. Each name produces a separate `CustomEvent`
-       * with the same merged `detail`. Ignored when `mutate-target` is
-       * set.
+       * Space-separated event names to dispatch on the target. Each name
+       * gets the same merged `detail`. Ignored when `mutate-target` is set.
+       * Pair with `detail-*` attributes for static detail fields.
+       * @values <EventName>…
        */
       fireEvent: DOMTokenList,
       /**
        * @option
-       * Space-separated list of command names to execute when a matched
-       * input event fires. Uses native Command API by temporarily
-       * attaching a hidden button to the document body. See the native
-       * Command API for more details.
+       * Space-separated native Command names to invoke on the target (via a
+       * temporary `<button command>`). See the HTML Command API.
+       * @values <command>…
        */
       commandName: DOMTokenList,
       /**
        * @option
-       * Dispatches outgoing events with `bubbles: false`. By default
-       * outgoing events bubble.
+       * Outgoing events use `bubbles: false` (default: bubble).
        */
       notBubbles: Boolean,
       /**
        * @option
-       * Dispatches outgoing events with `cancelable: false`. By default
-       * outgoing events are cancelable.
+       * Outgoing events use `cancelable: false` (default: cancelable).
        */
       notCancelable: Boolean,
       /**
        * @option
-       * Dispatches outgoing events with `composed: false`. By default
-       * outgoing events cross shadow DOM boundaries.
+       * Outgoing events use `composed: false` (default: composed / cross
+       * shadow roots).
        */
       notComposed: Boolean,
       /**
        * @option
-       * CSS selector for a `<form>` whose serialized fields are
-       * merged into the dispatched event's `detail` (or applied to the
-       * target as attributes when `mutate-target` is set).
+       * `<form>` whose fields merge into event `detail`, or become
+       * attributes when `mutate-target` is set.
+       * @values <CSS Selector>
        */
       formRef: String,
       /**
        * @option
-       * Switches the element's behavior from "dispatch an event on the
-       * target" to "set attributes on the target". The attributes are
-       * sourced from `attr-*` attributes on this element plus any
-       * referenced form's serialized fields.
+       * Write attributes on the target instead of firing events. Sources:
+       * `attr-*` on this element plus `form-ref` fields.
        */
       mutateTarget: Boolean,
     },

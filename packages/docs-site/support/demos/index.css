@@ -27,11 +27,11 @@
   }
 
   [aria-label="preview"] {
-    padding: var(--v-spacing);
     margin: 0;
     background: linear-gradient(320deg, #341336 15%, #10173a 100%);
     > * {
-      min-height: 120px;
+      padding: var(--v-spacing);
+      min-height: 180px;
       max-width: 500px;
       margin: 0 auto;
     }

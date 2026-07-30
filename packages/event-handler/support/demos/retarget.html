@@ -1,0 +1,12 @@
+<div>
+  <output>Waiting…</output>
+  <event-handler target-ref="output:has(+ :scope)" fire-event="demo-ping"
+    detail-label="pong">
+    Ping previous output
+  </event-handler>
+  <quark-sheet default-module="/demo-utils">
+    output {
+      on-demo-ping: setOutputFromDetail;
+    }
+  </quark-sheet>
+</div>

@@ -1,0 +1,16 @@
+@import "@excom-dev/listenable-element/src/index.css";
+
+/**
+ * Styles for `<event-handler>`.
+ * @element event-handler
+ */
+
+/**
+ * Skip the pointer cursor from the listenable mixin.
+ * @cssclass unstyled
+ */
+@define-mixin module-event-handler {
+  event-handler:not(.unstyled) {
+    @mixin listenable-element;
+  }
+}
