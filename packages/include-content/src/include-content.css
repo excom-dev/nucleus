@@ -1,5 +1,10 @@
 @import "@excom-dev/renderable-element/src/index.css";
 
+/**
+ * Styles for `<include-content>`.
+ * @element include-content
+ */
+
 /* Aliases */
 @custom-selector :--include-content include-content, .atom-include-content;
 @custom-selector :--include-content--lazy-load [lazy-load], [data-lazy-load];
@@ -10,10 +15,22 @@
 
 @define-mixin module-include-content {
   :root {
+    /**
+     * Fade-in duration.
+     * @cssproperty
+     * @syntax <time>
+     * @default 0.15s
+     */
     --include-content-transition-duration: var(
       --v-transition-duration-fast,
       0.15s
     );
+    /**
+     * Fade-in easing.
+     * @cssproperty
+     * @syntax *
+     * @default ease-in
+     */
     --include-content-transition-ease: var(--v-transition-ease-out, ease-in);
   }
 
@@ -26,7 +43,12 @@
       min-width: 10px;
     }
 
-    &:not(.custom-fade) {
+    /**
+     * Skip the built-in fade — bring your own animation / view transition.
+     * Also opts-out if the element is portalling content elsewhere ([host-ref])
+     * @cssclass instant
+     */
+    &:not(.instant):not([host-ref]) {
       opacity: 0;
       transition: opacity var(--include-content-transition-duration)
         var(--include-content-transition-ease);

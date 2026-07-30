@@ -93,7 +93,7 @@ export const FetchableElement = Nucleus.compose([
   .defineMethods({
     doFetch: ({ fetchPromise }, fetchArgs: [string, RequestInit]) =>
       fetchArgs.length === 2 && [
-        fetchPromise && { setCancelledState: [] },
+        fetchPromise && { setCanceledState: [] },
         {
           setLoadingState: [fetchArgs[0], fetchArgs[1]],
         },
@@ -113,7 +113,7 @@ export const FetchableElement = Nucleus.compose([
       isError: false,
       emit: ["loading"],
     }),
-    setCancelledState: () => [
+    setCanceledState: () => [
       {
         doAbort: [],
       },
@@ -256,7 +256,7 @@ export const FetchableElement = Nucleus.compose([
     ({ fetchPromise, isMoving }) =>
       !isMoving &&
       fetchPromise && {
-        setCancelledState: [],
+        setCanceledState: [],
       }
   );
 

@@ -1,0 +1,19 @@
+<div>
+  <event-handler listen-for="change" mutate-target
+    target-ref=":scope ~ include-content" form-ref=":scope form">
+    <form>
+      <label>
+        <input type="checkbox" name="is-active" checked />
+        Active
+      </label>
+    </form>
+  </event-handler>
+  <include-content is-active persist-content>
+    <template>
+      <label>
+        Type, then toggle Active —
+        <input type="text" placeholder="value is kept" />
+      </label>
+    </template>
+  </include-content>
+</div>

@@ -8,55 +8,32 @@
                     </hgroup>
                 </header>
 
-                <details bind-options class="accordion">
-                    <summary>Options <small role="note" bind-options-length></small></summary>
-                    <small role="note">Attributes/properties used for configuring <code bind-tag></code>.</small>
+                <details bind-attributes class="accordion">
+                    <summary>Attributes <small role="note" bind-attributes-length></small></summary>
+                    <small role="note">Role — <code>option</code> is configurable, <code>state</code>
+                        is managed by the element (read-only), or <code>hybrid</code> which is both.</small>
                     <table>
-                        <thead>
+                        <thead class="sticky">
                             <tr>
+                                <th>Role</th>
                                 <th>Attribute</th>
-                                <th>Property</th>
                                 <th>Type</th>
+                                <th>Values</th>
+                                <th>Default</th>
                             </tr>
                         </thead>
                         <tbody>
                             <template>
                                 <tr>
+                                    <td><span bind-role></span></td>
                                     <td>
                                         <code bind-name></code>
-                                        <span bind-dialog></span>
+                                        <include-content template-ref="#description-popover" is-active
+                                            class="unstyled"></include-content>
                                     </td>
-                                    <td><code bind-property></code></td>
                                     <td><span bind-type></span></td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </details>
-
-                <details bind-state class="accordion">
-                    <summary>State <small role="note" bind-state-length></small></summary>
-                    <small role="note">Read-only attributes/properties that can be hooked into for the sake of styling
-                        (CSS)
-                        and state
-                        orchestration
-                        (Quark).</small>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Attribute</th>
-                                <th>Property</th>
-                                <th>Type</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
-                                <tr>
-                                    <td><code bind-name></code>
-                                        <span bind-dialog></span>
-                                    </td>
-                                    <td><code bind-property></code></td>
-                                    <td><span bind-type></span></td>
+                                    <td><code bind-values></code></td>
+                                    <td><code bind-default></code></td>
                                 </tr>
                             </template>
                         </tbody>
@@ -64,16 +41,16 @@
                 </details>
 
                 <details bind-children class="accordion">
-                    <summary>Recognized Children <small role="note" bind-children-length></small></summary>
+                    <summary>Recognized Elements <small role="note" bind-children-length></small></summary>
                     <small role="note">Child or descendant elements are recognized by <code bind-tag></code> and
                         relevant to
                         its
                         functionality.
                     </small>
                     <table>
-                        <thead>
+                        <thead class="sticky">
                             <tr>
-                                <th>Selector</th>
+                                <th>Element</th>
                                 <th>Relationship</th>
                                 <th>Required</th>
                             </tr>
@@ -82,8 +59,9 @@
                             <template>
                                 <tr>
                                     <td>
-                                        <code bind-name></code>
-                                        <span bind-dialog></span>
+                                        <span bind-name></span>
+                                        <include-content template-ref="#description-popover" is-active
+                                            class="unstyled"></include-content>
                                     </td>
                                     <td><span bind-relationship></span></td>
                                     <td><span bind-required></span></td>
@@ -92,117 +70,136 @@
                         </tbody>
                     </table>
                 </details>
+
                 <details bind-events class="accordion">
-                    <summary>Dispatches <small role="note" bind-events-length></small></summary>
-                    <small role="note">Events that <code bind-tag></code> fires. "Default Actions" is subsequent logic
-                        executed by the
-                        element
-                        if
-                        <code>e.preventDefault()</code> is not called on the event.
-                    </small>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Default Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
+                    <summary>Events <small role="note" bind-events-length></small></summary>
+                    <section bind-dispatches>
+                        <small role="note">Dispatches — events that <code bind-tag></code> fires and their default actions.</small>
+                        <table>
+                            <thead class="sticky">
                                 <tr>
-                                    <td>
-                                        <code bind-name></code>
-                                        <span bind-dialog></span>
-                                    </td>
-                                    <td><span bind-defaultaction></span></td>
+                                    <th>Dispatch</th>
+                                    <th>
+                                        <span>Default Action</span>
+                                        <include-content template-ref="#defaultaction-popover" is-active
+                                            class="unstyled"></include-content>
+                                    </th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <template>
+                                    <tr>
+                                        <td>
+                                            <code bind-name></code>
+                                            <include-content template-ref="#description-popover" is-active
+                                                class="unstyled"></include-content>
+                                        </td>
+                                        <td><span bind-defaultaction></span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section bind-listens>
+                        <small role="note">Listeners — events that <code bind-tag></code> listens for which will trigger subsequent
+                            actions.</small>
+                        <table>
+                            <thead class="sticky">
+                                <tr>
+                                    <th>Listener</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template>
+                                    <tr>
+                                        <td><code bind-name></code></td>
+                                        <td><span bind-description></span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </section>
                 </details>
 
-                <details bind-listens class="accordion">
-                    <summary>Listens for <small role="note" bind-listens-length></small></summary>
-                    <small role="note">Events that <code bind-tag></code> listens for which will trigger subsequent
-                        actions.</small>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
-                                <tr>
-                                    <td>
-                                        <code bind-name></code>
-                                        <span bind-dialog></span>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </details>
 
                 <details bind-css-classes class="accordion">
-                    <summary>CSS Classes <small role="note" bind-css-classes-length></small></summary>
-                    <small role="note">Optional host classes that change the appearance of <code
-                            bind-tag></code>.</small>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
+                    <summary>Styles <small role="note" bind-styles-length></small></summary>
+                    <section bind-css-classes>
+                        <small role="note">Classes — optional classes that change the appearance of <code
+                                bind-tag></code>.</small>
+                        <table>
+                            <thead class="sticky">
                                 <tr>
-                                    <td>
-                                        <code bind-name></code>
-                                        <span bind-dialog></span>
-                                    </td>
+                                    <th>Class</th>
+                                    <th>Description</th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
-                </details>
-
-                <details bind-css-properties class="accordion">
-                    <summary>CSS Variables <small role="note" bind-css-properties-length></small></summary>
-                    <small role="note">Public CSS variables for theming <code bind-tag></code>. If you wish to opt-out of these styles on a case-to-case basis, use property <code>all: revert-layer</code>. Valence.css ships this as
-                        <code>.unstyled</code> and <code>.unstyled-all</code> for the entire tree.</small>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Syntax</th>
-                                <th>Default</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template>
+                            </thead>
+                            <tbody>
+                                <template>
+                                    <tr>
+                                        <td><code bind-name></code></td>
+                                        <td><span bind-description></span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section bind-css-properties>
+                        <small role="note">Variables — public CSS variables for theming <code bind-tag></code>. Opt-out: <include-content template-ref="#optout-popover" is-active class="unstyled"></include-content></small>
+                        <table>
+                            <thead class="sticky">
                                 <tr>
-                                    <td>
-                                        <code bind-name></code>
-                                        <span bind-dialog></span>
-                                    </td>
-                                    <td><code bind-syntax></code></td>
-                                    <td><code bind-default></code></td>
+                                    <th>Variable</th>
+                                    <th>Syntax</th>
+                                    <th>Default</th>
                                 </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <template>
+                                    <tr>
+                                        <td><code bind-name></code></td>
+                                        <td><code bind-syntax></code></td>
+                                        <td><code bind-default></code></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </section>
                 </details>
-
             </article>
         </template>
     </div>
-    <template id="description-dialog">
+    <small role="note">
+        View Source <a bind-src-link target="_blank"><img src="/img/external-link.svg" class="atom-button icon-button"></a>
+    </small>
+    <template id="description-popover">
         <span>
             <event-handler target-ref=":scope + [popover]" command-name="toggle-popover"
-                class="atom-button icon-button"><img src="/img/copy.svg"></event-handler>
+                class="atom-button icon-button"><img src="/img/question.svg"></event-handler>
             <div popover data-placement="top">
                 <span bind-description></span>
+                <small role="note"><code bind-property></code></small>
+            </div>
+        </span>
+    </template>
+    <template id="defaultaction-popover">
+        <span>
+            <event-handler target-ref=":scope + [popover]" command-name="toggle-popover"
+                class="atom-button icon-button"><img src="/img/question.svg"></event-handler>
+            <div popover data-placement="top">
+                A "default action" is subsequent logic executed by the element if <code>e.preventDefault()</code> is not
+                synchronously called on the event.
+            </div>
+        </span>
+    </template>
+    <template id="optout-popover">
+        <span>
+            <event-handler target-ref=":scope + [popover]" command-name="toggle-popover"
+                class="atom-button icon-button"><img src="/img/question.svg"></event-handler>
+            <div popover data-placement="top">
+                If you wish to opt-out of these styles on a case-to-case basis, use property <code>all: revert-layer</code>.
+                Valence.css ships this as <code>.unstyled</code> and <code>.unstyled-all</code> for the entire tree.
             </div>
         </span>
     </template>

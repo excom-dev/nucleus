@@ -143,6 +143,12 @@
     :--li {
       margin: 0 !important;
       padding: calc(var(--v-nav-element-spacing-vertical) * 0.25) 0 !important;
+      :--list:--tree {
+        /* sub-tree margin */
+        margin-left: calc(
+          var(--v-nav-element-spacing-horizontal) * 1.5
+        ) !important;
+      }
     }
     :--link {
       margin: 0;

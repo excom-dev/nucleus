@@ -155,7 +155,7 @@
       "commandKind": "global",
       "summary": "Clean package build, coverage, and docs output",
       "description": "Cleans package build, coverage, and docs output (dist, coverage, support/custom-elements.json, support/dist-docs, repo-level dist-docs).",
-      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/custom-elements.json packages/*/support/dist-docs dist-docs"
+      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/dist-docs dist-docs"
     },
     {
       "name": "build:cem",

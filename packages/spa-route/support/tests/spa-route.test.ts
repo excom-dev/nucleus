@@ -524,5 +524,12 @@ describe("utils", () => {
     expect(urlMatchesHref("/a#foo", "/a/#bar")).toBe(false);
     expect(urlMatchesHref("/a#foo", "/a/#foo/bar")).toBe(false);
     expect(urlMatchesHref("/a#foo/bar", "/a/#foo")).toBe(false);
+    expect(urlMatchesHref("/a/b", "/a/b#foo")).toBe(false);
+    // same tests with ignoreHash: true
+    expect(urlMatchesHref("/a", "/a#foo", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a", "/a/#bar", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a", "/a/#foo/bar", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a", "/a/#foo/bar", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a/b", "/a/b#foo", { ignoreHash: true })).toBe(true);
   });
 });

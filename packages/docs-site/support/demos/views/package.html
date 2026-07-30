@@ -9,14 +9,14 @@
         class: "html-tag";
       }
       #install-section {
-        [bind-cdn] { content: dangerousHtml(renderLang($installData?.cdn, "html")); }
-        [bind-install-npm] { content: dangerousHtml(renderLang($installData?.install.npm, "bash")); }
-        [bind-import-js] { content: dangerousHtml(renderLang($installData?.imports.js, "js")); }
+        [bind-cdn] { content: dangerousHtml(renderLangCopy($installData?.cdn, "html")); }
+        [bind-install-npm] { content: dangerousHtml(renderLangCopy($installData?.install.npm, "bash")); }
+        [bind-import-js] { content: dangerousHtml(renderLangCopy($installData?.imports.js, "js")); }
         [bind-import-css] {
           data-length: $installData?.imports.css?.length || 0;
-          content: dangerousHtml(renderLang($installData?.imports.css, "css"));
+          content: dangerousHtml(renderLangCopy($installData?.imports.css, "css"));
         }
-        [bind-import-html] { content: dangerousHtml(renderLang($installData?.imports.html, "html")); }
+        [bind-import-html] { content: dangerousHtml(renderLangCopy($installData?.imports.html, "html")); }
         [bind-peers-length] { content: " (" + ($installData?.peerDependencies?.length || 0) + ")"; }
         [bind-peers] {
           data-length: $installData?.peerDependencies?.length || 0;
@@ -34,82 +34,61 @@
           [bind-export-file-value] { content: item; }
         }
       }
+      [bind-src-link] { href: buildGitHubLink($packageName); }
       #api-reference {
         content: iterate($apiData);
         bind-length: $apiData?.length || 0;
         [bind-tag] { content: "<" + item.tag + ">"; }
-        [bind-options-length] { content: " (" + item.options?.length + ")"; }
-        [bind-dialog] { content: template("#description-dialog"); }
-        [bind-options] {
-          data-length: item.options?.length || 0;
-          tbody {
-            content: iterate(item.options);
-            [bind-name] { content: item.name; }
-            [bind-property] { content: item.fieldName; }
-            [bind-type] { content: item.type; }
-            [bind-description] { content: dangerousHtml(item.description); }
+        /* details 1 */
+        [bind-attributes-length] { content: "(" + (item.attributes?.length || 0) + ")"; }
+        [bind-attributes] tbody {
+          content: iterate(item.attributes);
+          [bind-name] { content: item.name; }
+          [bind-property] { content: item.fieldName; }
+          [bind-role] {
+            data-role: item.surface;
+            content: item.surface;
           }
+          [bind-type] { content: item.type; }
+          [bind-default] { content: unescapeHtml(pickDefault(item)); }
+          [bind-values] { content: unescapeHtml(item.values); }
+          [bind-description] { content: dangerousHtml(item.description); }
         }
-        [bind-state-length] { content: " (" + item.state?.length + ")"; }
-        [bind-state] {
-          data-length: item.state?.length || 0;
-          tbody {
-            content: iterate(item.state);
-            [bind-name] { content: item.name; }
-            [bind-property] { content: item.fieldName; }
-            [bind-type] { content: item.type; }
-            [bind-description] { content: dangerousHtml(item.description); }
-          }
-        }
+        /* details 2 */
         [bind-children-length] { content: " (" + item.expectedChildren?.length + ")"; }
-        [bind-children] {
-          data-length: item.expectedChildren?.length || 0;
-          tbody {
-            content: iterate(item.expectedChildren);
-            [bind-name] { content: item.selector; }
-            [bind-relationship] { content: item.relationship; }
-            [bind-required] { content: item.required; }
-            [bind-description] { content: dangerousHtml(item.description); }
-          }
+        [bind-children] tbody {
+          content: iterate(item.expectedChildren);
+          [bind-name] { content: item.selector; }
+          [bind-relationship] { content: item.relationship; }
+          [bind-required] { content: item.required; }
+          [bind-description] { content: dangerousHtml(item.description); }
         }
-        [bind-listens-length] { content: " (" + item.listens?.length + ")"; }
-        [bind-listens] {
-          data-length: item.listens?.length || 0;
-          tbody {
-            content: iterate(item.listens);
-            [bind-name] { content: item.name; }
-            [bind-description] { content: dangerousHtml(item.description); }
-          }
+        /* details 3 */
+        [bind-events-length] { content: addLengths(item.events, item.listens); }
+        [bind-dispatches] tbody {
+          content: iterate(item.events);
+          [bind-name] { content: item.name; }
+          [bind-description] { content: dangerousHtml(item.description); }
+          [bind-defaultaction] { content: dangerousHtml(item.defaultAction); }
         }
-        [bind-events-length] { content: " (" + item.events?.length + ")"; }
-        [bind-events] {
-          data-length: item.events?.length || 0;
-          tbody {
-            content: iterate(item.events);
-            [bind-name] { content: item.name; }
-            [bind-description] { content: dangerousHtml(item.description); }
-            [bind-defaultaction] { content: dangerousHtml(item.description); }
-          }
+        [bind-listens] tbody {
+          content: iterate(item.listens);
+          [bind-name] { content: item.name; }
+          [bind-description] { content: dangerousHtml(item.description); }
         }
-        [bind-css-classes-length] { content: " (" + item.cssClasses?.length + ")"; }
-        [bind-css-classes] {
-          data-length: item.cssClasses?.length || 0;
-          tbody {
-            content: iterate(item.cssClasses);
-            [bind-name] { content: "." + item.name; }
-            [bind-description] { content: dangerousHtml(item.description); }
-          }
+        /* details 4 */
+        [bind-styles-length] { content: addLengths(item.cssClasses, item.cssProperties); }
+        [bind-css-classes] tbody {
+          content: iterate(item.cssClasses);
+          [bind-name] { content: "." + item.name; }
+          [bind-description] { content: dangerousHtml(item.description); }
         }
-        [bind-css-properties-length] { content: " (" + item.cssProperties?.length + ")"; }
-        [bind-css-properties] {
-          data-length: item.cssProperties?.length || 0;
-          tbody {
-            content: iterate(item.cssProperties);
-            [bind-name] { content: item.name; }
-            [bind-syntax] { content: unescapeCssType(item.syntax); }
-            [bind-default] { content: item.default; }
-            [bind-description] { content: dangerousHtml(item.description); }
-          }
+        [bind-css-properties] tbody {
+          content: iterate(item.cssProperties);
+          [bind-name] { content: item.name; }
+          [bind-syntax] { content: unescapeCssType(item.syntax); }
+          [bind-default] { content: item.default; }
+          [bind-description] { content: dangerousHtml(item.description); }
         }
       }
     }
@@ -126,13 +105,6 @@
       content: template("#copy-source-button");
     }
 </quark-sheet>
-
-<style>
-    .doc-page [data-length="0"] {
-        display: none;
-    }
-</style>
-
 <div class="doc-page">
     <article class="md-content"></article>
     <template id="copy-source-button">

@@ -184,7 +184,7 @@ describe("web-authn", () => {
   it("emits error when startRegistration rejects", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mockOptionsEndpoint();
-    mockStartRegistration.mockRejectedValue(new Error("User cancelled"));
+    mockStartRegistration.mockRejectedValue(new Error("User canceled"));
 
     const el = fixture<HTMLWebAuthnElement>(
       `<web-authn options-url="/api/options" verify-url="/api/verify" start-method="register">

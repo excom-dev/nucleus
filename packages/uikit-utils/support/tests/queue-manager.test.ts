@@ -61,7 +61,7 @@ describe("queue-manager", () => {
 
     queue.onResolved(resolveCb);
     queue.onRejected(doNotCall);
-    queue.onCancelled(doNotCall);
+    queue.onCanceled(doNotCall);
 
     queue.resolve("success");
     expect(resolveCb).toHaveBeenCalledTimes(1);
@@ -77,7 +77,7 @@ describe("queue-manager", () => {
 
     // should not call since it was resolved
     queue.reject(new Error("fail"));
-    queue.cancel(new Error("cancelled"));
+    queue.cancel(new Error("canceled"));
 
     // should immediately invoke callbacks if registered during active state
     const newResolvedCallback = vi.fn(() => {});
@@ -99,13 +99,13 @@ describe("queue-manager", () => {
     queue.reset();
     queue.offResolved(resolveCb);
     queue.offRejected(doNotCall);
-    queue.offCancelled(doNotCall);
+    queue.offCanceled(doNotCall);
     expect(queue.state.status).toBe("pending");
 
     // should reject
     const rejectCb = vi.fn(() => {});
     queue.onResolved(doNotCall);
-    queue.onCancelled(doNotCall);
+    queue.onCanceled(doNotCall);
     queue.onRejected(rejectCb);
 
     queue.reject(new Error("fail"));
@@ -121,14 +121,14 @@ describe("queue-manager", () => {
     expect(queue.state.value.message).toBe("fail");
     queue.offRejected(rejectCb);
     queue.offResolved(doNotCall);
-    queue.offCancelled(doNotCall);
+    queue.offCanceled(doNotCall);
 
     // settle promise (resolve)
     queue.reset();
     const resolveCb2 = vi.fn(() => {});
     queue.onResolved(resolveCb2);
     queue.onRejected(doNotCall);
-    queue.onCancelled(doNotCall);
+    queue.onCanceled(doNotCall);
     queue.settle(
       new Promise((resolve) => {
         setTimeout(() => {
@@ -149,13 +149,13 @@ describe("queue-manager", () => {
     expect(queue.state.value).toBe("final success");
     queue.offResolved(resolveCb2);
     queue.offRejected(doNotCall);
-    queue.offCancelled(doNotCall);
+    queue.offCanceled(doNotCall);
 
     // settle promise (reject)
     queue.reset();
     const rejectCb2 = vi.fn(() => {});
     queue.onResolved(doNotCall);
-    queue.onCancelled(doNotCall);
+    queue.onCanceled(doNotCall);
     queue.onRejected(rejectCb2);
     queue.settle(
       new Promise((_, reject) => {
@@ -177,14 +177,14 @@ describe("queue-manager", () => {
     expect(queue.state.value.message).toBe("final fail");
     queue.offRejected(rejectCb2);
     queue.offResolved(doNotCall);
-    queue.offCancelled(doNotCall);
+    queue.offCanceled(doNotCall);
 
     // settle promise (cancel)
     queue.reset();
     const cancelCb2 = vi.fn(() => {});
     queue.onResolved(doNotCall);
     queue.onRejected(doNotCall);
-    queue.onCancelled(cancelCb2);
+    queue.onCanceled(cancelCb2);
     queue.settle(
       new Promise((resolve) => {
         setTimeout(() => {
@@ -193,19 +193,19 @@ describe("queue-manager", () => {
       })
     );
     expect(cancelCb2).toHaveBeenCalledTimes(0);
-    queue.cancel(new Error("cancelled"));
+    queue.cancel(new Error("canceled"));
     expect(cancelCb2).toHaveBeenCalledTimes(1);
     await wait(1);
     expect(cancelCb2).toHaveBeenCalledWith(
       {
-        status: "cancelled",
-        value: new Error("cancelled"),
+        status: "canceled",
+        value: new Error("canceled"),
       },
       expect.anything()
     );
-    expect(queue.state.status).toBe("cancelled");
-    expect(queue.state.value.message).toBe("cancelled");
-    queue.offCancelled(cancelCb2);
+    expect(queue.state.status).toBe("canceled");
+    expect(queue.state.value.message).toBe("canceled");
+    queue.offCanceled(cancelCb2);
     queue.offResolved(doNotCall);
     queue.offRejected(doNotCall);
 
@@ -234,19 +234,19 @@ describe("queue-manager", () => {
     const cancelCb = vi.fn(() => {});
     queue.onResolved(doNotCall);
     queue.onRejected(doNotCall);
-    queue.onCancelled(cancelCb);
-    queue.cancel(new Error("cancelled"));
+    queue.onCanceled(cancelCb);
+    queue.cancel(new Error("canceled"));
     expect(cancelCb).toHaveBeenCalledTimes(1);
     expect(cancelCb).toHaveBeenCalledWith(
       {
-        status: "cancelled",
-        value: new Error("cancelled"),
+        status: "canceled",
+        value: new Error("canceled"),
       },
       expect.anything()
     );
-    expect(queue.state.status).toBe("cancelled");
-    expect(queue.state.value.message).toBe("cancelled");
-    queue.offCancelled(cancelCb);
+    expect(queue.state.status).toBe("canceled");
+    expect(queue.state.value.message).toBe("canceled");
+    queue.offCanceled(cancelCb);
     queue.offResolved(doNotCall);
     queue.offRejected(doNotCall);
   });

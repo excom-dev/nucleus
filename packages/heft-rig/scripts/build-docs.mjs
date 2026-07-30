@@ -266,7 +266,24 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
     const mixinFlat = await flattenDeclaration(mixinDecl, packageRoot, next);
     mergeInherited(out, mixinFlat, ref.package);
   }
+  applyTagPlaceholders(out);
   return out;
+}
+
+/** Replace `{tag}` in event / listens / default-action names with the real tag. */
+function applyTagPlaceholders(decl) {
+  const tag = decl.tagName && decl.tagName !== "noop-tag" ? decl.tagName : undefined;
+  if (!tag) return;
+  const rewrite = (entry) => ({
+    ...entry,
+    name: String(entry.name ?? "").replaceAll("{tag}", tag),
+    description: entry.description
+      ? String(entry.description).replaceAll("{tag}", tag)
+      : entry.description,
+  });
+  decl.events = (decl.events ?? []).map(rewrite);
+  decl._nucleus.listens = (decl._nucleus.listens ?? []).map(rewrite);
+  decl._nucleus.defaultActions = (decl._nucleus.defaultActions ?? []).map(rewrite);
 }
 
 function mergeInherited(target, source, fromPackage) {
@@ -396,13 +413,17 @@ function expandReadmeIncludes(readme, { decl, demos, installation }) {
     return full;
   };
 
+  // Only empty placeholder tags (`<include-content …></include-content>` /
+  // `<live-demo …></live-demo>` / self-closing). Requiring an empty body
+  // avoids matching inline code like `` `<include-content>` `` in prose,
+  // which would otherwise swallow the next real `</include-content>`.
   const markdown = readme
     .replace(
       /<(include-content|live-demo)\b([^>]*)\/>/gi,
       (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
     )
     .replace(
-      /<(include-content|live-demo)\b([^>]*)>(?:[\s\S]*?<\/\1>)?/gi,
+      /<(include-content|live-demo)\b([^>]*)>\s*<\/\1>/gi,
       (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
     );
 
@@ -450,10 +471,9 @@ function renderInstallationBody(lines, installation) {
 function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = false }) {
   const h = (n) => "#".repeat(headingLevel + n);
 
-  const { options, state } = partitionAttributes(decl);
+  const attributes = annotateAttributeSurfaces(decl);
   const hasApi =
-    options.length ||
-    state.length ||
+    attributes.length ||
     decl.events.length ||
     decl._nucleus.listens.length ||
     decl._nucleus.defaultActions.length ||
@@ -467,19 +487,28 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
   if (!skipOuterHeading) {
     lines.push(`${h(0)} API`, "");
   }
-  if (options.length) {
+  if (attributes.length) {
     renderTable(
       lines,
-      `${h(1)} Options`,
-      ["Name", "Type", "Description"],
-      options,
-      (a) => [`\`${a.name}\``, typeText(a.type), a.description ?? ""],
+      `${h(1)} Attributes`,
+      ["Name", "Surface", "Type", "Default", "Values", "Description"],
+      attributes,
+      (a) => [
+        `\`${a.name}\``,
+        a.surface,
+        typeText(a.type),
+        a.default !== undefined
+          ? `\`${JSON.stringify(coerceDefault(a.default, typeTextRaw(a.type)))}\``
+          : "",
+        valuesText(a.values),
+        a.description ?? "",
+      ],
     );
   }
   if (decl._nucleus.expectedChildren.length) {
     renderTable(
       lines,
-      `${h(1)} Recognized Children`,
+      `${h(1)} Recognized Elements`,
       ["Relationship", "Selector", "Required", "Description"],
       decl._nucleus.expectedChildren,
       (c) => [
@@ -488,15 +517,6 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
         c.required ? "yes" : "no",
         c.description ?? "",
       ],
-    );
-  }
-  if (state.length) {
-    renderTable(
-      lines,
-      `${h(1)} State (read-only)`,
-      ["Name", "Type", "Description"],
-      state,
-      (a) => [`\`${a.name}\``, typeText(a.type), a.description ?? ""],
     );
   }
   if (decl.slots.length) {
@@ -560,21 +580,25 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
   }
 }
 
-// Splits attributes into "options" (writeable) and "state" (read-only)
-// by looking up each attribute's `fieldName` in the merged `members[]`
-// array. An attribute with no linked field is treated as an option.
-function partitionAttributes(decl) {
-  const readonlyByField = new Map();
+// Annotates each attribute with `surface` from the linked field's
+// `_nucleus.surface` (falling back to readonly → state / else option for
+// older CEMs). Keeps a single Attributes table instead of segregating
+// options vs state.
+function annotateAttributeSurfaces(decl) {
+  const surfaceByField = new Map();
   for (const m of decl.members) {
-    if (m.kind === "field") readonlyByField.set(m.name, !!m.readonly);
+    if (m.kind !== "field") continue;
+    surfaceByField.set(
+      m.name,
+      m._nucleus?.surface ?? (m.readonly ? "state" : "option"),
+    );
   }
-  const options = [];
-  const state = [];
-  for (const a of decl.attributes) {
-    const ro = a.fieldName ? readonlyByField.get(a.fieldName) : false;
-    (ro ? state : options).push(a);
-  }
-  return { options, state };
+  return (decl.attributes ?? []).map((a) => ({
+    ...a,
+    surface: a.fieldName
+      ? (surfaceByField.get(a.fieldName) ?? "option")
+      : "option",
+  }));
 }
 
 function renderTable(lines, heading, headers, rows, renderRow) {
@@ -600,6 +624,42 @@ function typeText(type) {
   if (typeof type === "string") return `\`${type}\``;
   if (type.text) return `\`${type.text}\``;
   return "";
+}
+
+function typeTextRaw(type) {
+  if (!type) return undefined;
+  if (typeof type === "string") return type;
+  return type.text;
+}
+
+function valuesText(values) {
+  if (!values?.length) return "";
+  return values.map((v) => `\`${formatValueToken(v)}\``).join(" \\| ");
+}
+
+/** Quote enum literals; leave freeform `@values` tokens as authored. */
+function formatValueToken(v) {
+  if (
+    typeof v === "number" ||
+    typeof v === "boolean" ||
+    v === "" ||
+    /^(true|false|-?\d+(?:\.\d+)?)$/.test(v) ||
+    /^[\w.-]+$/.test(v)
+  ) {
+    return JSON.stringify(v);
+  }
+  return v;
+}
+
+/** Older CEMs stored number/boolean defaults as strings. */
+function coerceDefault(value, type) {
+  if (typeof value !== "string") return value;
+  if (type === "number" && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+  if (type === "boolean") {
+    if (value === "true") return true;
+    if (value === "false") return false;
+  }
+  return value;
 }
 
 function inheritedCell(from) {

@@ -13,6 +13,8 @@
 
 // --- Types --------------------------------------------------------------
 
+export type AttributeSurface = "option" | "state" | "hybrid";
+
 export type Cem = {
   schemaVersion?: string;
   modules?: {
@@ -32,11 +34,15 @@ export type CemDeclaration = {
     type?: { text?: string };
     description?: string;
     fieldName?: string;
+    default?: string | number | boolean;
+    /** Allowed values for enumerated attributes (CEM extension). */
+    values?: string[];
   }[];
   members?: {
     kind: string;
     name: string;
     readonly?: boolean;
+    _nucleus?: { surface?: AttributeSurface };
   }[];
   events?: { name: string; description?: string }[];
   slots?: { name: string; description?: string }[];
@@ -63,17 +69,16 @@ export type CemDeclaration = {
 /**
  * Flattened, render-friendly view of a CEM declaration.
  *
- * Attributes are pre-partitioned into `options` (writeable inputs) and
- * `state` (read-only outputs) by looking each attribute's `fieldName` up
- * in the merged `members[]` array.
+ * Attributes are a single collection; each entry's `surface` is
+ * `"option" | "state" | "hybrid"` (from the member's `_nucleus.surface`,
+ * falling back to `readonly` for older CEMs).
  */
 export type ElementApi = {
   tag?: string;
   summary?: string;
   kind: "class" | "mixin";
-  options: AttributeEntry[];
-  state: AttributeEntry[];
-  events: ApiEntry[];
+  attributes: AttributeEntry[];
+  events: ApiEntry<{ defaultAction?: string }>[];
   slots: ApiEntry[];
   cssProperties: ApiEntry<{ syntax?: string; default?: string }>[];
   cssClasses: ApiEntry[];
@@ -86,7 +91,13 @@ export type ElementApi = {
   }>[];
 };
 
-export type AttributeEntry = ApiEntry<{ type?: string }>;
+export type AttributeEntry = ApiEntry<{
+  type?: string;
+  default?: string;
+  /** Pipe-joined enum literals for display, e.g. `"" | "eager" | "lazy"`. */
+  values?: string;
+  surface: AttributeSurface;
+}>;
 
 export type ApiEntry<Extra = unknown> = {
   name: string;
@@ -133,7 +144,7 @@ function toFlatApi(
   resolveMixinCem: ResolveMixinCem,
 ): ElementApi {
   const api = blankApi(decl);
-  mergeFromDeclaration(api, decl);
+  mergeFromDeclaration(api, decl, api.tag);
   for (const ref of decl.mixins ?? []) {
     if (!ref.package) continue;
     const mixin = firstDeclaration(resolveMixinCem(ref.package));
@@ -141,6 +152,7 @@ function toFlatApi(
     // The mixin itself may declare further mixins — walk them too.
     mergeTransitive(api, mixin, ref.package, new Set([ref.package]), resolveMixinCem);
   }
+  attachDefaultActions(api);
   return api;
 }
 
@@ -149,8 +161,7 @@ function blankApi(decl: CemDeclaration): ElementApi {
     tag: decl.tagName,
     summary: decl.summary,
     kind: decl.kind,
-    options: [],
-    state: [],
+    attributes: [],
     events: [],
     slots: [],
     cssProperties: [],
@@ -161,23 +172,44 @@ function blankApi(decl: CemDeclaration): ElementApi {
   };
 }
 
-function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
-  const readonlyByField = new Map<string, boolean>();
+function mergeFromDeclaration(
+  api: ElementApi,
+  decl: CemDeclaration,
+  tagForPlaceholder?: string,
+) {
+  const tag = resolveTagForPlaceholder(tagForPlaceholder ?? api.tag, decl);
+  const surfaceByField = new Map<string, AttributeSurface>();
   for (const m of decl.members ?? []) {
-    if (m.kind === "field") readonlyByField.set(m.name, !!m.readonly);
+    if (m.kind !== "field") continue;
+    surfaceByField.set(
+      m.name,
+      m._nucleus?.surface ?? (m.readonly ? "state" : "option"),
+    );
   }
   for (const a of decl.attributes ?? []) {
-    const ro = a.fieldName ? readonlyByField.get(a.fieldName) : false;
+    const surface: AttributeSurface = a.fieldName
+      ? (surfaceByField.get(a.fieldName) ?? "option")
+      : "option";
     const entry: AttributeEntry = {
       name: a.name,
       type: a.type?.text,
       description: a.description ?? "",
       fieldName: a.fieldName,
+      surface,
     };
-    (ro ? api.state : api.options).push(entry);
+    if (a.default !== undefined) {
+      entry.default = JSON.stringify(coerceDefault(a.default, a.type?.text));
+    }
+    if (a.values?.length) {
+      entry.values = a.values.map(formatValueToken).join(" | ");
+    }
+    api.attributes.push(entry);
   }
   for (const e of decl.events ?? []) {
-    api.events.push({ name: e.name, description: e.description ?? "" });
+    api.events.push({
+      name: applyTagPlaceholder(e.name, tag),
+      description: applyTagPlaceholder(e.description ?? "", tag),
+    });
   }
   for (const s of decl.slots ?? []) {
     api.slots.push({ name: s.name, description: s.description ?? "" });
@@ -194,10 +226,16 @@ function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
     api.cssClasses.push({ name: c.name, description: c.description ?? "" });
   }
   for (const l of decl._nucleus?.listens ?? []) {
-    api.listens.push({ name: l.name, description: l.description ?? "" });
+    api.listens.push({
+      name: applyTagPlaceholder(l.name, tag),
+      description: applyTagPlaceholder(l.description ?? "", tag),
+    });
   }
   for (const d of decl._nucleus?.defaultActions ?? []) {
-    api.defaultActions.push({ name: d.name, description: d.description ?? "" });
+    api.defaultActions.push({
+      name: applyTagPlaceholder(d.name, tag),
+      description: applyTagPlaceholder(d.description ?? "", tag),
+    });
   }
   for (const ld of decl._nucleus?.expectedChildren ?? []) {
     api.expectedChildren.push({
@@ -210,6 +248,62 @@ function mergeFromDeclaration(api: ElementApi, decl: CemDeclaration) {
   }
 }
 
+/** Prefer a real consumer tag over mixin placeholders like `noop-tag`. */
+function resolveTagForPlaceholder(
+  preferred: string | undefined,
+  decl: CemDeclaration,
+): string | undefined {
+  if (preferred && preferred !== "noop-tag") return preferred;
+  if (decl.tagName && decl.tagName !== "noop-tag") return decl.tagName;
+  return preferred;
+}
+
+function applyTagPlaceholder(text: string, tag?: string): string {
+  if (!tag || tag === "noop-tag") return text;
+  return text.replaceAll("{tag}", tag);
+}
+
+/**
+ * Enum literals (`""`, `"eager"`, …) are shown quoted via JSON.stringify.
+ * Freeform `@values` tokens (`<CSS Selector>`, …) are shown as authored.
+ */
+function formatValueToken(v: string | number | boolean): string {
+  if (
+    typeof v === "number" ||
+    typeof v === "boolean" ||
+    v === "" ||
+    /^(true|false|-?\d+(?:\.\d+)?)$/.test(v) ||
+    /^[\w.-]+$/.test(v)
+  ) {
+    return JSON.stringify(v);
+  }
+  return String(v);
+}
+
+/**
+ * Older CEMs stored number/boolean defaults as strings (`"0"`). Coerce so
+ * `JSON.stringify` prints `0` / `true` instead of `"0"` / `"true"`.
+ */
+function coerceDefault(value: unknown, type?: string): unknown {
+  if (typeof value !== "string") return value;
+  if (type === "number" && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+  if (type === "boolean") {
+    if (value === "true") return true;
+    if (value === "false") return false;
+  }
+  return value;
+}
+
+/** Fold matching default-action copy onto each dispatched event for the UI. */
+function attachDefaultActions(api: ElementApi) {
+  if (!api.defaultActions.length) return;
+  const byName = new Map(api.defaultActions.map((d) => [d.name, d.description]));
+  for (const e of api.events) {
+    const action = byName.get(e.name);
+    if (action) e.defaultAction = action;
+  }
+}
+
 function mergeTransitive(
   api: ElementApi,
   decl: CemDeclaration,
@@ -218,7 +312,7 @@ function mergeTransitive(
   resolveMixinCem: ResolveMixinCem,
 ) {
   const before = snapshot(api);
-  mergeFromDeclaration(api, decl);
+  mergeFromDeclaration(api, decl, api.tag);
   tagInherited(api, before, fromPackage);
 
   for (const ref of decl.mixins ?? []) {
@@ -231,8 +325,7 @@ function mergeTransitive(
 }
 
 const COUNTED_KEYS = [
-  "options",
-  "state",
+  "attributes",
   "events",
   "slots",
   "cssProperties",

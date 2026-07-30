@@ -202,7 +202,7 @@ export const createBuiltConfig = (optsConfig: OptsConfig): BuiltConfig => ({
     error: optsConfig.lifecycles?.error || [],
     promiseResolved: optsConfig.lifecycles?.promiseResolved || [],
     promiseRejected: optsConfig.lifecycles?.promiseRejected || [],
-    promiseCancelled: optsConfig.lifecycles?.promiseCancelled || [],
+    promiseCanceled: optsConfig.lifecycles?.promiseCanceled || [],
     broadcast: optsConfig.lifecycles?.broadcast || [],
     event: optsConfig.lifecycles?.event || [],
     eventDefault: optsConfig.lifecycles?.eventDefault || [],
@@ -355,9 +355,9 @@ export const compose = <T extends any[]>(inheriting: [...T]) => {
                 ...acc.lifecycles.promiseRejected,
                 ...conf.lifecycles.promiseRejected,
               ],
-              promiseCancelled: [
-                ...acc.lifecycles.promiseCancelled,
-                ...conf.lifecycles.promiseCancelled,
+              promiseCanceled: [
+                ...acc.lifecycles.promiseCanceled,
+                ...conf.lifecycles.promiseCanceled,
               ],
               broadcast: [
                 ...acc.lifecycles.broadcast,

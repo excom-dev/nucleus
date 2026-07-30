@@ -56,6 +56,10 @@
         border-bottom: var(--v-border-width) solid var(--v-table-border-color);
         border-top: 0;
       }
+      &.sticky :--th {
+        position: sticky;
+        top: var(--v-table-sticky-top);
+      }
     }
 
     /* Footer */

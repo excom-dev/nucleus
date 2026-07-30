@@ -1,34 +1,13 @@
 import { Nucleus } from "@excom-dev/nucleus";
 import { RenderableElement } from "@excom-dev/renderable-element";
 import { requestIdleCb } from "@excom-dev/uikit-shims";
+import { selectOne } from "@excom-dev/uikit-utils";
 
 /**
- * Composable building block for including template content on demand.
- * Resolves a `<template>` (via the inherited `template-ref`), then
- * activates rendering eagerly, on idle, on viewport intersection, or any
- * combination — without forcing consumers to write their own
- * IntersectionObserver / `requestIdleCallback` glue.
+ * Renders a `<template>` / remote HTML on demand — when visible, when idle,
+ * or immediately. Common cases need no app JavaScript.
  *
- * `include-content` does not own an opinion about *what* the template
- * contains: any HTML works, including remote fragments fetched via
- * `template-ref="…url…"`. Combine with `lazy-load` to defer offscreen
- * sections, `lazy-unload` to release them again when scrolled away, or
- * `idle-load` to backfill non-critical content after first paint.
- *
- * @example
- * <!-- Defer rendering until scrolled near the viewport -->
- * <include-content lazy-load>
- *   <template>
- *     <heavy-widget></heavy-widget>
- *   </template>
- * </include-content>
- *
- * @example
- * <!-- Stream a remote HTML fragment after the page is idle -->
- * <include-content idle-load template-ref="/fragments/footer.html">
- * </include-content>
- *
- * @child template - The source template whose content is rendered when active. Required unless `template-ref` resolves to something other than a child `<template>`.
+ * @summary Declarative view rendering — lazy (un)load, idle, conditional.
  */
 export const IncludeContent = Nucleus.compose([
   RenderableElement,
@@ -37,55 +16,61 @@ export const IncludeContent = Nucleus.compose([
     props: {
       /**
        * @option
-       * When set and the element is not already active, schedules a
-       * one-shot activation via `requestIdleCallback` (with a short
-       * timeout fallback). Useful for non-critical content that should
-       * be loaded after first paint without blocking it.
+       * Activate after first paint, when the browser is idle. Useful for
+       * below-the-fold / secondary views that should not compete with
+       * critical content.
        */
       idleLoad: Boolean,
       /**
        * @option
-       * When set, the element only activates once it intersects the
-       * viewport (or the configured `observer-root`). Pairs with
-       * `lazy-unload` to release the rendered subtree again on exit.
+       * Activate when this element is on screen. Pair with
+       * `lazy-unload` for lazy load and lazy unload of views.
        */
       lazyLoad: Boolean,
       /**
        * @option
-       * When set, the element deactivates (and unrenders) as soon as it
-       * leaves the viewport / `observer-root`. Combine with `lazy-load`
-       * for full virtualization, or with eager activation to clean up
-       * after a first render.
+       * Deactivate (unrender) when no longer on screen. Use with
+       * `lazy-load` to free DOM for off-screen views.
        */
       lazyUnload: Boolean,
       /**
        * @option
-       * CSS selector for the IntersectionObserver root. Defaults to the
-       * viewport when unset. Resolved with `document.querySelector` at
-       * observer creation time.
+       * Scroll container for lazy load / unload. Defaults to the
+       * viewport.
+       * @values <CSS Selector>
        */
       observerRoot: String,
       /**
        * @option
-       * Forwarded to `IntersectionObserverInit.rootMargin`. Defaults to
-       * `"-1px -1px -1px -1px"` so elements positioned exactly at the
-       * viewport edge (e.g. via `top: 100vh`) are not considered visible
-       * until they actually scroll in.
+       * How far outside the root counts as "visible". Expand (e.g.
+       * `500px`) to lazy-load a view *before* it enters the viewport so
+       * users never see an empty slot; shrink (default `-1px`) so
+       * edge-flush elements wait until they truly enter.
+       * @default -1px -1px -1px -1px
+       * @values <length> | <percentage>
        */
-      observerRootMargin: String,
+      observerRootMargin: {
+        type: String,
+        defaultValue: () => "-1px -1px -1px -1px",
+      },
       /**
        * @option
-       * Forwarded to `IntersectionObserverInit.threshold`. Use a value
-       * between `0` and `1` to require a fraction of the element to be
-       * visible before activating.
+       * Fraction of the element that must be visible (`0`–`1`) before
+       * activating.
        */
       observerThreshold: Number,
       /**
        * @option
-       * Forwarded to `IntersectionObserverInit.delay` (Intersection
-       * Observer v2). Browsers that don't implement v2 ignore it.
+       * Minimum time visible before activating (ms). Ignored where
+       * unsupported. Useful for ensuring lazy load is not triggered
+       * when a programmatic smooth scroll zips the user right past
+       * the element.
+       * @default 0
        */
-      observerDelay: Number,
+      observerDelay: {
+        type: Number,
+        defaultValue: () => 0,
+      },
       // private state
       observer: IntersectionObserver,
     },
@@ -119,14 +104,16 @@ export const IncludeContent = Nucleus.compose([
             element.determineActive,
             {
               root: element.observerRoot
-                ? document.querySelector(element.observerRoot)
+                ? selectOne(element.observerRoot, {
+                    scope: element,
+                  })
                 : null,
               // Defaults to -1px all the way around, so elements that are styled as
               // top: 100vh (or 100% or whatever) will not be considered visible
-              rootMargin: element.observerRootMargin ?? "-1px -1px -1px -1px",
+              rootMargin: element.observerRootMargin,
               threshold: element.observerThreshold ?? undefined,
               // intersection observer spec v2, typescript not updated yet
-              delay: element.observerDelay ?? 0,
+              delay: element.observerDelay,
             }
           ),
         };

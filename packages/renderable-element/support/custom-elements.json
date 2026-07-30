@@ -21,15 +21,20 @@
               "type": {
                 "text": "string"
               },
-              "description": "Selector or URL used to resolve the source `<template>`. Defaults to `\":scope > template\"`, which picks up the first direct `<template>` child. Accepts any value supported by `resolveTemplateContent`: in-document CSS selectors, remote URLs (fetched on demand), etc. Changing it mid-flight aborts the previous request and reloads.",
-              "fieldName": "templateRef"
+              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads.",
+              "fieldName": "templateRef",
+              "default": ":scope > template",
+              "values": [
+                "<CSS Selector>",
+                "<URL>"
+              ]
             },
             {
               "name": "bypass-cache",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, the underlying template fetch skips the in-memory response cache and forces a fresh network round-trip. Only meaningful for `template-ref` values that resolve to a URL.",
+              "description": "Skip the in-memory response cache (URL `template-ref` only).",
               "fieldName": "bypassCache"
             },
             {
@@ -37,15 +42,22 @@
               "type": {
                 "text": "string"
               },
-              "description": "Controls when the template is fetched, independently of when it is rendered. One of `lazy` (default — fetch on first activation), `eager` (fetch immediately on attribute set; `pre-fetch=\"\"` is an alias), or `idle` (fetch via `requestIdleCallback`, falling back to a short timeout).",
-              "fieldName": "preFetch"
+              "description": "When to fetch the template, independent of when it renders. `\"\"` aliases `eager`.",
+              "fieldName": "preFetch",
+              "default": "lazy",
+              "values": [
+                "",
+                "eager",
+                "idle",
+                "lazy"
+              ]
             },
             {
               "name": "persist-content",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, the resolved template node is reused instead of cloned on each render, so any state (form values, scroll position, subtree mutations) survives across unrender / render cycles. Without it, every render imports a fresh copy and the previous subtree is discarded.",
+              "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
               "fieldName": "persistContent"
             },
             {
@@ -53,23 +65,31 @@
               "type": {
                 "text": "string"
               },
-              "description": "Configures where rendered children land. - unset (default): renders into the element's light DOM (the element itself is the host). - `\"shadow\"`: attaches an open shadow root on first render and places content there. - `\"iframe\"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element.",
-              "fieldName": "hostRef"
+              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` / `iframe` isolate; any other value is a portal selector.",
+              "fieldName": "hostRef",
+              "values": [
+                "shadow",
+                "iframe",
+                "<CSS Selector>"
+              ]
             },
             {
               "name": "ready-on",
               "type": {
                 "text": "string"
               },
-              "description": "Delays the natural \"ready\" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed.",
-              "fieldName": "readyOn"
+              "description": "Event name that marks rendered children \"ready\". Until it fires, `delaying-ready` is set so CSS can hide the host for a coordinated paint / view transition.",
+              "fieldName": "readyOn",
+              "values": [
+                "<Event Name>"
+              ]
             },
             {
               "name": "is-active",
               "type": {
                 "text": "boolean"
               },
-              "description": "Master switch for the render lifecycle. Setting it loads the template (if not already loaded) and renders it into the host; unsetting it unrenders. Subclasses typically toggle this in response to their own conditions (e.g. visibility, route match).",
+              "description": "Master switch. Set to load (if needed) and render; unset to unrender. Drive from visibility, route match, hover, etc.",
               "fieldName": "isActive"
             },
             {
@@ -77,7 +97,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` while the template fetch is in flight.",
+              "description": "Template fetch in flight.",
               "fieldName": "isLoading"
             },
             {
@@ -85,7 +105,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` once the template has been successfully resolved at least once. Cleared if `template-ref` changes or the template is fully unrendered (without `persist-content`).",
+              "description": "Template resolved at least once. Cleared when `template-ref` changes or content is fully unrendered (without `persist-content`).",
               "fieldName": "didLoad"
             },
             {
@@ -93,7 +113,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` if the most recent template fetch rejected (excluding `AbortError`). The `error` event fires alongside this.",
+              "description": "Latest template fetch rejected (excluding abort). Fires with the `error` event.",
               "fieldName": "isError"
             },
             {
@@ -101,7 +121,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "`true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`).",
+              "description": "Between `render` and the matching `ready-on` event. Hook with CSS for coordinated paints / view transitions.",
               "fieldName": "delayingReady"
             }
           ],
@@ -114,7 +134,11 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Selector or URL used to resolve the source `<template>`. Defaults to `\":scope > template\"`, which picks up the first direct `<template>` child. Accepts any value supported by `resolveTemplateContent`: in-document CSS selectors, remote URLs (fetched on demand), etc. Changing it mid-flight aborts the previous request and reloads."
+              "description": "Source `<template>` — in-document selector or remote URL. Changing mid-flight aborts and reloads.",
+              "default": ":scope > template",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -124,7 +148,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, the underlying template fetch skips the in-memory response cache and forces a fresh network round-trip. Only meaningful for `template-ref` values that resolve to a URL."
+              "description": "Skip the in-memory response cache (URL `template-ref` only).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -134,7 +161,11 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Controls when the template is fetched, independently of when it is rendered. One of `lazy` (default — fetch on first activation), `eager` (fetch immediately on attribute set; `pre-fetch=\"\"` is an alias), or `idle` (fetch via `requestIdleCallback`, falling back to a short timeout)."
+              "description": "When to fetch the template, independent of when it renders. `\"\"` aliases `eager`.",
+              "default": "lazy",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -144,7 +175,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, the resolved template node is reused instead of cloned on each render, so any state (form values, scroll position, subtree mutations) survives across unrender / render cycles. Without it, every render imports a fresh copy and the previous subtree is discarded."
+              "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -154,7 +188,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Configures where rendered children land. - unset (default): renders into the element's light DOM (the element itself is the host). - `\"shadow\"`: attaches an open shadow root on first render and places content there. - `\"iframe\"`: appends an `<iframe>` child and renders into its `body`, isolating styles, scripts, and the document context from the host page. - any other value: treated as a CSS selector and resolved with `selectOne()` against this element's scope; rendered into the selected element."
+              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` / `iframe` isolate; any other value is a portal selector.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -164,7 +201,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Delays the natural \"ready\" state of the rendered children. Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can hide the element until the paint is committed."
+              "description": "Event name that marks rendered children \"ready\". Until it fires, `delaying-ready` is set so CSS can hide the host for a coordinated paint / view transition.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -174,7 +214,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Master switch for the render lifecycle. Setting it loads the template (if not already loaded) and renders it into the host; unsetting it unrenders. Subclasses typically toggle this in response to their own conditions (e.g. visibility, route match)."
+              "description": "Master switch. Set to load (if needed) and render; unset to unrender. Drive from visibility, route match, hover, etc.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
             },
             {
               "kind": "field",
@@ -184,7 +227,10 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` while the template fetch is in flight."
+              "description": "Template fetch in flight.",
+              "_nucleus": {
+                "surface": "state"
+              }
             },
             {
               "kind": "field",
@@ -194,7 +240,10 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` once the template has been successfully resolved at least once. Cleared if `template-ref` changes or the template is fully unrendered (without `persist-content`)."
+              "description": "Template resolved at least once. Cleared when `template-ref` changes or content is fully unrendered (without `persist-content`).",
+              "_nucleus": {
+                "surface": "state"
+              }
             },
             {
               "kind": "field",
@@ -204,7 +253,10 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` if the most recent template fetch rejected (excluding `AbortError`). The `error` event fires alongside this."
+              "description": "Latest template fetch rejected (excluding abort). Fires with the `error` event.",
+              "_nucleus": {
+                "surface": "state"
+              }
             },
             {
               "kind": "field",
@@ -214,17 +266,20 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "`true` between the `render` event firing and the matching `readyOn` event resolving. Useful with CSS to hide the element until a coordinated paint is ready (e.g. `:host([delaying-ready]) { display: none; }`)."
+              "description": "Between `render` and the matching `ready-on` event. Hook with CSS for coordinated paints / view transitions.",
+              "_nucleus": {
+                "surface": "state"
+              }
             }
           ],
           "events": [
             {
               "name": "{tag}-render",
-              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later."
+              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `ready-on` event fires (or immediately if `ready-on` is unset). Call `preventDefault()` to defer rendering and invoke `event.detail()` later."
             },
             {
               "name": "{tag}-unrender",
-              "description": "Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal."
+              "description": "Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. Call `preventDefault()` to defer the removal."
             },
             {
               "name": "{tag}-did-render",
@@ -238,7 +293,37 @@
               "name": "{tag}-error",
               "description": "Dispatched when the template promise rejects with anything other than an `AbortError`."
             }
-          ]
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "{tag}-reload",
+                "description": "Dispatch this event at the element to force a template reload (useful after remote content changes)."
+              }
+            ],
+            "defaultActions": [
+              {
+                "name": "{tag}-render",
+                "description": "Invokes `event.detail()` to load (if needed) and render the template into the host."
+              },
+              {
+                "name": "{tag}-unrender",
+                "description": "Invokes `event.detail()` to remove rendered children from the host."
+              },
+              {
+                "name": "{tag}-reload",
+                "description": "Aborts any in-flight fetch and re-resolves the template, forcing a cache bypass for URL refs."
+              }
+            ],
+            "expectedChildren": [
+              {
+                "relationship": "child",
+                "selector": "template",
+                "required": false,
+                "description": "Optional immediate `<template>` child used when `template-ref` is the default `\":scope > template\"`. Not required when `template-ref` points at a selector or URL elsewhere."
+              }
+            ]
+          }
         }
       ],
       "exports": [

@@ -20,6 +20,19 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      --navbar-height: 64px;
+    }
+
+    body>header {
+      height: var(--navbar-height);
+      line-height: var(--navbar-height);
+      &,
+      * {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
     }
 
     body>header,
@@ -51,10 +64,10 @@
     }
 
     body>main {
-      max-width: 1600px;
+      max-width: 100%;
       width: 100%;
-      margin-inline: auto;
-      padding-inline: var(--v-spacing);
+      margin: 0;
+      padding: calc(var(--v-spacing) * 0.5) 0;
       display: grid;
       grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
       gap: calc(var(--v-spacing) * 1.5);
@@ -62,6 +75,7 @@
     }
 
     body>main>aside {
+      padding-left: 24px;
       position: sticky;
       top: calc(var(--v-spacing) * 4);
       max-height: calc(100vh - var(--v-spacing) * 5);
@@ -88,13 +102,13 @@
 <body>
   <quark-sheet default-module="/import-files">
     #package-links {
-      [bind-elements] ul {
+      [bind-elements] ul:not(ul ul) {
         content: iterate(getPackagesByType("nucleus-element"));
       }
-      [bind-libraries] ul {
+      [bind-libraries] ul:not(ul ul) {
         content: iterate(getPackagesByType("library"));
       }
-      [bind-element-bases] ul {
+      [bind-element-bases] ul:not(ul ul) {
         content: iterate(getPackagesByType("element-base"));
       }
       li spa-a {
@@ -125,11 +139,11 @@
       .live-demo {
         $src: formatCode(getDemoSource($packageName, $demoRef));
         [aria-label="preview"] {
-          template {
-            content: dangerousHtml($src);
-          }
-          include-content {
+          /* IMPORTANT - immediate child selector is crucial for demos that also have include-content. Will infinitely recurse otherwise. */
+          > template { content: dangerousHtml($src); }
+          > include-content {
             is-active: "";
+            id: setDemoId($packageName, $demoRef);
           }
         }
         [aria-label="reset"] {
@@ -211,7 +225,19 @@
         <template id="template-tree">
           <ul role="tree">
             <template>
-              <li><spa-a role="link" class="secondary"></spa-a></li>
+              <li>
+                <spa-a role="link" class="secondary"></spa-a>
+                <ul role="tree">
+                  <li><a href="#md-installation" class="secondary">Installation</a></li>
+                  <li>
+                    <a href="#md-usage" class="secondary">Usage</a>
+                    <ul role="tree">
+                      <li><a href="#md-api-reference" class="secondary">API Reference</a></li>
+                      <li><a href="#md-examples" class="secondary">Examples</a></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
             </template>
           </ul>
         </template>

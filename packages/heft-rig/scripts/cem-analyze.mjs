@@ -251,8 +251,8 @@ function primitiveTypeFor(name) {
 }
 
 // Builds CEM `attributes[]` and a parallel `members[]` of class fields
-// from inline JSDoc on each prop. The `@option` / `@state` tag controls
-// whether the linked field is `readonly` (default: option, i.e. writeable).
+// from inline JSDoc on each prop. `@option` / `@state` (or both → hybrid)
+// set `_nucleus.surface`; only pure state fields are `readonly`.
 // The same JSDoc description is used for both so a CEM consumer that only
 // reads `members[]` doesn't lose context.
 function extractInlineSurface(propsBody) {
@@ -368,33 +368,153 @@ function entryToSurface(entry) {
   const mappedType = primitiveTypeFor(typeName);
   if (!mappedType) return null;
 
-  // `@state` marks the prop as element-managed output (readonly from a
-  // consumer's perspective). Any other prop is treated as an `@option`.
-  // The tag itself is stripped from the rendered description.
-  const isState = /(^|\n)\s*\*?\s*@state\b/.test(entry.comment);
+  // `@option` / `@state` (or both → hybrid) describe how the prop surfaces
+  // to consumers. Tags are stripped from the rendered description.
+  //   option  — writeable configuration
+  //   state   — read-only, element-managed output
+  //   hybrid  — writeable AND useful as live state (CSS / Quark)
+  const hasOption = /(^|\n)\s*\*?\s*@option\b/.test(entry.comment);
+  const hasState = /(^|\n)\s*\*?\s*@state\b/.test(entry.comment);
+  const surface =
+    hasOption && hasState ? "hybrid" : hasState ? "state" : "option";
   const description = cleanJsDocBody(stripKindTags(entry.comment));
+  // Manual `@values` / `@default` win over values inferred from
+  // `isValid: […].includes(…)` / `defaultValue: () => …`.
+  const values =
+    extractJsDocValues(entry.comment) ?? extractEnumValues(value);
+  const defaultValue =
+    extractJsDocDefault(entry.comment) ?? extractDefaultValue(value);
+  // Type stays the primitive (`string`, `boolean`, …). Enumerations and
+  // freeform tokens belong in `values`, not `type.text`.
   const type = { text: mappedType };
 
+  const attribute = {
+    name: camelToKebab(entry.name),
+    type,
+    description,
+    fieldName: entry.name,
+  };
+  if (defaultValue !== undefined) attribute.default = defaultValue;
+  // Allowed values for enumerated / constrained attributes. Not a
+  // first-class CEM field yet (see CEM issue #51); emitted so docs /
+  // tooling can render an explicit Values column.
+  if (values?.length) attribute.values = values;
+
   return {
-    attribute: {
-      name: camelToKebab(entry.name),
-      type,
-      description,
-      fieldName: entry.name,
-    },
+    attribute,
     field: {
       kind: "field",
       name: entry.name,
       type,
       privacy: "public",
-      readonly: isState,
+      // Only pure state is readonly in CEM; hybrid stays assignable.
+      readonly: surface === "state",
       description,
+      ...(defaultValue !== undefined ? { default: defaultValue } : {}),
+      _nucleus: { surface },
     },
   };
 }
 
+/**
+ * Pulls the string/number/boolean returned by `defaultValue: () => …`.
+ * Only handles simple literal arrow bodies (the Nucleus convention).
+ */
+function extractDefaultValue(propValue) {
+  const m =
+    /\bdefaultValue\s*:\s*\(\s*\)\s*=>\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|-?\d+(?:\.\d+)?|true|false)/.exec(
+      propValue,
+    );
+  if (!m) return undefined;
+  return parseLiteral(m[1]);
+}
+
+/**
+ * Pulls the array passed to `.includes(...)` inside an `isValid` arrow —
+ * Nucleus's conventional enum check:
+ *   isValid: (v) => ["", "eager", "idle", "lazy"].includes(v)
+ */
+function extractEnumValues(propValue) {
+  const isValidIdx = propValue.search(/\bisValid\s*:/);
+  if (isValidIdx < 0) return undefined;
+  const slice = propValue.slice(isValidIdx);
+  const m =
+    /\[\s*((?:(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|-?\d+(?:\.\d+)?|true|false)\s*,\s*)*(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|-?\d+(?:\.\d+)?|true|false))\s*\]\s*\.includes/.exec(
+      slice,
+    );
+  if (!m) return undefined;
+  return m[1].split(",").map((part) => parseLiteral(part.trim()));
+}
+
+/**
+ * Parses a JS literal token into a JSON-typed value so CEM `default` /
+ * `values` keep number/boolean identity (docs can `JSON.stringify` without
+ * spuriously quoting `0` as `"0"`).
+ */
+function parseLiteral(raw) {
+  const q = raw[0];
+  if (q === '"' || q === "'" || q === "`") {
+    return raw
+      .slice(1, -1)
+      .replace(/\\([\\'"`nrt])/g, (_, ch) =>
+        ch === "n" ? "\n" : ch === "r" ? "\r" : ch === "t" ? "\t" : ch,
+      );
+  }
+  if (raw === "true") return true;
+  if (raw === "false") return false;
+  if (/^-?\d+(?:\.\d+)?$/.test(raw)) return Number(raw);
+  return raw;
+}
+
+/**
+ * `@values <token> | <token> | …` — freeform or literal tokens for the
+ * Values column. Pipe-separated; surrounding quotes on a token are stripped.
+ */
+function extractJsDocValues(comment) {
+  const rest = extractJsDocTagRest(comment, "values");
+  if (rest === undefined) return undefined;
+  const parts = rest
+    .split("|")
+    .map((p) => {
+      const t = p.trim();
+      if (!t) return undefined;
+      const q = t[0];
+      if (
+        (q === '"' || q === "'" || q === "`") &&
+        t.length >= 2 &&
+        t[t.length - 1] === q
+      ) {
+        return parseLiteral(t);
+      }
+      return t;
+    })
+    .filter((p) => p !== undefined);
+  return parts.length ? parts : undefined;
+}
+
+/** `@default <value>` — rest of the line (quotes stripped when present). */
+function extractJsDocDefault(comment) {
+  // `(?!-)` so `@default-action` is not treated as `@default`.
+  const rest = extractJsDocTagRest(comment, "default(?!-)");
+  if (rest === undefined || rest === "") return undefined;
+  return parseLiteral(rest);
+}
+
+function extractJsDocTagRest(comment, tagPattern) {
+  const re = new RegExp(
+    `(?:^|\\n)\\s*\\*?\\s*@${tagPattern}\\b[ \\t]*([^\\n]*)`,
+  );
+  const m = re.exec(comment);
+  if (!m) return undefined;
+  return m[1].trim();
+}
+
 function stripKindTags(comment) {
-  return comment.replace(/^[ \t]*\*?[ \t]*@(?:option|state)\b[^\n]*\n?/gm, "");
+  // `(?!-)` keeps `@default-action` out of the `@default` strip.
+  return comment.replace(
+    /^[ \t]*\*?[ \t]*@(?:option|state|values|default(?!-))\b[^\n]*\n?/gm,
+    "",
+  );
 }
 
 // --- JSDoc tag collection -----------------------------------------------

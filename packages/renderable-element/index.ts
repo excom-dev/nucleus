@@ -125,11 +125,36 @@ const makePromiseObject = () => {
  * calling `event.detail()` themselves (handy for orchestrating view
  * transitions or animations from a parent like `<spa-manager>`).
  *
- * @fires {tag}-render - Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `readyOn` event fires (or immediately if `readyOn` is unset). `preventDefault()` to defer rendering and call `event.detail()` later.
- * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. `preventDefault()` to defer the removal.
- * @fires {tag}-did-render - Dispatched after the template content has actually been placed into the host.
- * @fires {tag}-did-unrender - Dispatched after rendered children have been removed from the host.
- * @fires {tag}-error - Dispatched when the template promise rejects with anything other than an `AbortError`.
+ * @fires {tag}-render - Cancelable. Dispatched when the element becomes
+ *   active and is about to place template content into the host.
+ *   `event.detail` is a thunk that performs the load (if not already
+ *   loaded) and renders the children, returning a Promise that resolves
+ *   once the corresponding `ready-on` event fires (or immediately if
+ *   `ready-on` is unset). Call `preventDefault()` to defer rendering and
+ *   invoke `event.detail()` later.
+ * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes
+ *   inactive. `event.detail` is a thunk that removes the rendered
+ *   children. Call `preventDefault()` to defer the removal.
+ * @fires {tag}-did-render - Dispatched after the template content has
+ *   actually been placed into the host.
+ * @fires {tag}-did-unrender - Dispatched after rendered children have been
+ *   removed from the host.
+ * @fires {tag}-error - Dispatched when the template promise rejects with
+ *   anything other than an `AbortError`.
+ *
+ * @default-action {tag}-render - Invokes `event.detail()` to load (if
+ *   needed) and render the template into the host.
+ * @default-action {tag}-unrender - Invokes `event.detail()` to remove
+ *   rendered children from the host.
+ * @default-action {tag}-reload - Aborts any in-flight fetch and re-resolves
+ *   the template, forcing a cache bypass for URL refs.
+ *
+ * @listens {tag}-reload - Dispatch this event at the element to force a
+ *   template reload (useful after remote content changes).
+ *
+ * @child ?template - Optional immediate `<template>` child used when
+ *   `template-ref` is the default `":scope > template"`. Not required when
+ *   `template-ref` points at a selector or URL elsewhere.
  */
 
 export const RenderableElement = Nucleus.compose([
@@ -159,12 +184,10 @@ export const RenderableElement = Nucleus.compose([
     props: {
       /**
        * @option
-       * Selector or URL used to resolve the source `<template>`. Defaults
-       * to `":scope > template"`, which picks up the first direct
-       * `<template>` child. Accepts any value supported by
-       * `resolveTemplateContent`: in-document CSS selectors, remote URLs
-       * (fetched on demand), etc. Changing it mid-flight aborts the
-       * previous request and reloads.
+       * Source `<template>` — in-document selector or remote URL.
+       * Changing mid-flight aborts and reloads.
+       * @default :scope > template
+       * @values <CSS Selector> | <URL>
        */
       templateRef: {
         type: String,
@@ -172,18 +195,14 @@ export const RenderableElement = Nucleus.compose([
       },
       /**
        * @option
-       * When set, the underlying template fetch skips the in-memory
-       * response cache and forces a fresh network round-trip. Only
-       * meaningful for `template-ref` values that resolve to a URL.
+       * Skip the in-memory response cache (URL `template-ref` only).
        */
       bypassCache: Boolean,
       /**
        * @option
-       * Controls when the template is fetched, independently of when it
-       * is rendered. One of `lazy` (default — fetch on first activation),
-       * `eager` (fetch immediately on attribute set; `pre-fetch=""` is an
-       * alias), or `idle` (fetch via `requestIdleCallback`, falling back
-       * to a short timeout).
+       * When to fetch the template, independent of when it renders.
+       * `""` aliases `eager`.
+       * @default lazy
        */
       preFetch: {
         type: String,
@@ -195,67 +214,55 @@ export const RenderableElement = Nucleus.compose([
       },
       /**
        * @option
-       * When set, the resolved template node is reused instead of cloned
-       * on each render, so any state (form values, scroll position,
-       * subtree mutations) survives across unrender / render cycles.
-       * Without it, every render imports a fresh copy and the previous
-       * subtree is discarded.
+       * Reuse the same nodes across unrender / render so form values,
+       * scroll position, and subtree state survive toggles.
        */
       persistContent: Boolean,
       /**
        * @option
-       * Configures where rendered children land.
-       * - unset (default): renders into the element's light DOM (the
-       *   element itself is the host).
-       * - `"shadow"`: attaches an open shadow root on first render and
-       *   places content there.
-       * - `"iframe"`: appends an `<iframe>` child and renders into its
-       *   `body`, isolating styles, scripts, and the document context
-       *   from the host page.
-       * - any other value: treated as a CSS selector and resolved with
-       *   `selectOne()` against this element's scope; rendered into the
-       *   selected element.
+       * Where rendered children land. Unset = this element's light DOM.
+       * `shadow` / `iframe` isolate; any other value is a portal
+       * selector.
+       * @values shadow | iframe | <CSS Selector>
        */
       hostRef: String,
       /**
        * @option
-       * Delays the natural "ready" state of the rendered children.
-       * Value is the event name to listen for to resolve the ready promise. `delaying-ready` is set so CSS can
-       * hide the element until the paint is committed.
+       * Event name that marks rendered children "ready". Until it fires,
+       * `delaying-ready` is set so CSS can hide the host for a
+       * coordinated paint / view transition.
+       * @values <Event Name>
        */
       readyOn: String,
       /**
        * @option
-       * Master switch for the render lifecycle. Setting it loads the
-       * template (if not already loaded) and renders it into the host;
-       * unsetting it unrenders. Subclasses typically toggle this in
-       * response to their own conditions (e.g. visibility, route match).
+       * @state
+       * Master switch. Set to load (if needed) and render; unset to
+       * unrender. Drive from visibility, route match, hover, etc.
        */
       isActive: Boolean,
       /**
        * @state
-       * `true` while the template fetch is in flight.
+       * Template fetch in flight.
        */
       isLoading: Boolean,
       /**
        * @state
-       * `true` once the template has been successfully resolved at least
-       * once. Cleared if `template-ref` changes or the template is fully
-       * unrendered (without `persist-content`).
+       * Template resolved at least once. Cleared when `template-ref`
+       * changes or content is fully unrendered (without
+       * `persist-content`).
        */
       didLoad: Boolean,
       /**
        * @state
-       * `true` if the most recent template fetch rejected (excluding
-       * `AbortError`). The `error` event fires alongside this.
+       * Latest template fetch rejected (excluding abort). Fires with
+       * the `error` event.
        */
       isError: Boolean,
       /**
        * @state
-       * `true` between the `render` event firing and the matching
-       * `readyOn` event resolving. Useful with CSS to hide the
-       * element until a coordinated paint is ready (e.g.
-       * `:host([delaying-ready]) { display: none; }`).
+       * Between `render` and the matching `ready-on` event. Hook with
+       * CSS for coordinated paints / view transitions.
        */
       delayingReady: Boolean,
       // private state
@@ -274,7 +281,7 @@ export const RenderableElement = Nucleus.compose([
   }),
 ])
   .defineMethods({
-    setCancelledState: () => [
+    setCanceledState: () => [
       { doAbort: [] },
       {
         templatePromise: null,
@@ -372,7 +379,7 @@ export const RenderableElement = Nucleus.compose([
       opts: { forceBypassCache?: boolean } = {}
     ) => [
       templatePromise && {
-        setCancelledState: [],
+        setCanceledState: [],
       },
       {
         didLoad: false,
@@ -398,7 +405,7 @@ export const RenderableElement = Nucleus.compose([
     renderCallback: ({ isActive, templateContent, readyPromiseObject }) =>
       // need to check `isActive` again because
       // 1. we don't know if/when the consumer will call this
-      // 2. if the load was cancelled (`isActive`: false) in the interim
+      // 2. if the load was canceled (`isActive`: false) in the interim
       isActive
         ? [
             !templateContent ? { attemptLoad: [] } : { renderChildren: [] },
@@ -474,7 +481,7 @@ export const RenderableElement = Nucleus.compose([
     return isLoading || delayingReady
       ? [
           {
-            setCancelledState: [],
+            setCanceledState: [],
           },
           { emit: ["aborted"] },
           { completeReadyPromise: ["resolve"] },

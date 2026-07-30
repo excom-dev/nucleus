@@ -156,11 +156,11 @@ export class NucleusInternal {
   static offPromiseRejected(names, fn) {
     return unregisterLifecycle(this, "promiseRejected", names, fn);
   }
-  static onPromiseCancelled(names, fn) {
-    return registerLifecycle(this, "promiseCancelled", names, fn);
+  static onPromiseCanceled(names, fn) {
+    return registerLifecycle(this, "promiseCanceled", names, fn);
   }
-  static offPromiseCancelled(names, fn) {
-    return unregisterLifecycle(this, "promiseCancelled", names, fn);
+  static offPromiseCanceled(names, fn) {
+    return unregisterLifecycle(this, "promiseCanceled", names, fn);
   }
   static onBroadcast(names, fn) {
     return registerLifecycle(this, "broadcast", names, fn);

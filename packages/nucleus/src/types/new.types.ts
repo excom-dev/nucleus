@@ -114,11 +114,11 @@ export interface ElementBuilder<
     fn: Effector<CE, Effect<Props>, [Record<Name, Error>]>
   ): this;
   offPromiseRejected(name: keyof Props, fn: AnyFunction): this;
-  onPromiseCancelled(
+  onPromiseCanceled(
     name: keyof Props,
     fn: Effector<CE, Effect<Props>, [Partial<Props>]>
   ): this;
-  offPromiseCancelled(name: keyof Props, fn: AnyFunction): this;
+  offPromiseCanceled(name: keyof Props, fn: AnyFunction): this;
   onBroadcast(
     name: string,
     fn: Effector<

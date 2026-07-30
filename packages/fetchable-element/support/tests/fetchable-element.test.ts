@@ -63,16 +63,16 @@ describe("FetchableElement", () => {
     UIKitLogger.unsuppress();
   });
 
-  it("setCancelledState resets state when fetch is active", () => {
+  it("setCanceledState resets state when fetch is active", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.fetchPromise = Promise.resolve();
-    el.setCancelledState();
+    el.setCanceledState();
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
   });
 
-  it("setCancelledState is a no-op when no active fetch", () => {
+  it("setCanceledState is a no-op when no active fetch", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
-    const result = el.setCancelledState();
+    const result = el.setCanceledState();
     expect(result).toBeFalsy();
   });
 

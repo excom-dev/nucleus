@@ -1,103 +1,65 @@
-`<include-content>` is the simplest concrete subclass of
-`RenderableElement`. Wrap a `<template>` (or point `template-ref` at a
-remote fragment) and pick when it should activate: eagerly, on idle, or
-on viewport intersection.
+# include-content
 
-## Eager
+One-stop shop for rendering a view when & where you need it — lazy-loading/unloading, conditional rendering, portalling… no app JS required.
 
-Renders immediately on connect. Useful when you just want the
-`<template>`-wrapped subtree to participate in the document.
+<include-content data-demo="simple"></include-content>
 
-<live-demo src="include-content/eager"></live-demo>
+## Features
 
-## Idle
+- **Zero JS** Sophisticated UX from a simple HTML-only API
+- **Lazy (un)load** Lazy load and lazy unload your views
+- **Eager / idle** Prioritize critical content; defer the rest
+- **Prefetch** Warm templates so they're ready on activate
+- **Shared / remote templates** Point at a DOM `<template>` or URL
+- **Choose the host** Portal into light DOM, shadow, iframe, or any selector
+- **Keep state** Reuse the same tree across toggles
+- **Animatable** Built-in fade, or bring your own with `.instant`
 
-Defers activation to `requestIdleCallback` (with a short timeout
-fallback) so the work happens after first paint.
+## Installation
 
-<live-demo src="include-content/idle"></live-demo>
+<include-content is-active template-ref="/views/install-section.html"></include-content>
 
-## Lazy load on intersection
+## Usage
 
-Activates the first time the element scrolls into view. Combine with
-`lazy-unload` to unrender again when it leaves — handy for long lists.
-
-<live-demo src="include-content/lazy"></live-demo>
-
-> **Tip:** when lazy-loading, give the element a sensible
-> `min-height` / `min-width` so the IntersectionObserver fires at the
-> right moment. Otherwise dozens of zero-height placeholders all
-> intersect at once.
-
-## Tuning the IntersectionObserver
-
-Scope the observer with `observer-root` (a CSS selector for the scroll
-container), tune sensitivity with `observer-root-margin` /
-`observer-threshold`, and (where supported) require sustained
-visibility via `observer-delay`:
-
-<live-demo src="include-content/observer-tuning"></live-demo>
-
-## Reusing a template by selector
-
-`template-ref` accepts any selector (resolved against the element's
-scope). Multiple `<include-content>` elements can render the same
-template — useful for de-duplicating markup.
-
-<live-demo src="include-content/template-ref"></live-demo>
-
-## Remote fragments
-
-`template-ref` also accepts a URL: the fragment is fetched on
-activation and rendered into the host. Combine with `pre-fetch="idle"`
-to warm the cache before the user scrolls into view.
+Put a `<template>` inside (or set `template-ref`) and pick when it should
+appear.
 
 ```html
-<include-content
-  template-ref="/fragments/footer.html"
-  lazy-load
-  pre-fetch="idle"
-></include-content>
+<include-content lazy-load template-ref="/path/to/view.html"></include-content>
 ```
 
-## Choosing where the content lands (`host-ref`)
+### API Reference
 
-By default, the resolved template content is placed into the
-`<include-content>` element's own light DOM — it inherits the page's
-styles and participates in the surrounding flow.
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
 
-`host-ref` lets you redirect that content somewhere else.
+### Examples
 
-### Shadow DOM
+#### Template include
 
-`host-ref="shadow"` attaches an open shadow root on first render and
-places the content there. Use this when you need style isolation —
-the surrounding page's CSS can't reach into the rendered subtree.
+Break your app into smaller views. Point `template-ref` at a `<template>` or
+URL with `is-active` to render it immediately.
 
-<live-demo src="include-content/host-shadow"></live-demo>
+<include-content data-demo="template-include"></include-content>
 
-### Iframe
+#### Lazy Load & Unload
 
-`host-ref="iframe"` injects an `<iframe>` child and renders into its
-`body`. This isolates not just CSS but also the entire document
-context: scripts, globals, even the URL bar all behave as a separate
-document. Useful for fully sandboxed widgets.
+`lazy-load` waits until on screen; `lazy-unload` removes it when it leaves.
+Give the host a real `min-height` so the trigger isn't ambiguous. Tune with
+`observer-root`, `observer-root-margin`, `observer-threshold`, and
+`observer-delay` — e.g. expand the margin to pre-render before the user scrolls to it. If remote template, pair with `pre-fetch="idle"` to warm the
+cache early.
 
-<live-demo src="include-content/host-iframe"></live-demo>
+<include-content data-demo="lazy"></include-content>
 
-### A separate element by selector
+#### Portal elsewhere
 
-Any other value is treated as a CSS selector and resolved with
-`selectOne()` against this element's scope. The template lands in
-the selected element's light DOM — handy for portaling content into
-a sidebar, a layout slot, or any out-of-tree mount point without
-moving the `<include-content>` declaration.
+By default content lands in the element's light DOM. Set `host-ref` to
+`shadow`, `iframe`, or any CSS selector to render somewhere else.
 
-<live-demo src="include-content/host-selector"></live-demo>
+<include-content data-demo="portal"></include-content>
 
-## Coordinating with parent transitions
+#### Keep tree state
 
-`include-content` inherits the cancelable `render` / `unrender` events
-from `RenderableElement`, so any parent (or sibling) can intercept the
-update and run it inside a `document.startViewTransition()` if needed.
-See `@excom-dev/renderable-element` for the pattern.
+`persist-content` reuses the same nodes so elements are guaranteed to keep their implicit state across toggles.
+
+<include-content data-demo="persist-content"></include-content>

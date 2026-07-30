@@ -47,6 +47,11 @@ export const SpaA = Nucleus.compose([
        */
       transitionTypes: DOMTokenList,
       /**
+       * @option
+       * Whether to strictly match the URL hash when checking if the current URL matches `route-href` when setting `is-active`.
+       */
+      matchHash: Boolean,
+      /**
        * @state
        * `true` while the current URL matches `route-href`. Style active
        * links with `spa-a[is-active] { ... }`.
@@ -91,16 +96,20 @@ export const SpaA = Nucleus.compose([
         );
       }
     },
-    routeChanged: ({ routeHref }, { move, previous, next }) => {
+    routeChanged: ({ routeHref, matchHash }, { move, previous, next }) => {
       return {
-        isActive: urlMatchesHref(location.href, routeHref!),
+        isActive: urlMatchesHref(location.href, routeHref!, {
+          ignoreHash: !matchHash,
+        }),
         wasActive:
           // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
           move === "back" && next?.url
-            ? urlMatchesHref(next.url, routeHref!)
+            ? urlMatchesHref(next.url, routeHref!, { ignoreHash: !matchHash })
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
               ["forward", "push", "replace"].includes(move) && previous?.url
-              ? urlMatchesHref(previous.url, routeHref!)
+              ? urlMatchesHref(previous.url, routeHref!, {
+                  ignoreHash: !matchHash,
+                })
               : false,
       };
     },

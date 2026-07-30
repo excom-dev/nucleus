@@ -226,7 +226,7 @@ function buildInstallation(
     description,
     packageType,
     cdn: isElement
-      ? `<script type="module" src="https://cdn.jsdelivr.net/npm/${name}@${version}"></script>\n<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/${name}@${version}">`
+      ? `<script type="module" src="https://unpkg.com/${name}@${version}"></script>\n<link rel="stylesheet" href="https://unpkg.com/${name}@${version}">`
       : undefined,
     install: {
       npm: `npm install ${name}`,
@@ -237,7 +237,7 @@ function buildInstallation(
         : `import { /* … */ } from "${name}";`,
       css: hasCss ? `@import "${name}";` : undefined,
       html: isElement
-        ? `<!-- import path to node_modules will depend on your build setup -->\n<script type="module" src="${name}"></script>\n<link rel="stylesheet" href="${name}">`
+        ? `<!-- import path to \`node_modules\` will depend on your build setup -->\n<script type="module" src="/node_modules/${name}"></script>\n<link rel="stylesheet" href="/node_modules/${name}">`
         : undefined,
     },
     peerDependencies: Object.entries(pkgJson.peerDependencies ?? {}).map(
@@ -275,11 +275,15 @@ export const convertJsonMdToHtml = (
   return json;
 };
 
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+function escapeHtml(s?: string): string {
+  return s
+    ? s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    : "";
 }
-function unescapeHtml(s: string): string {
-  return s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+export function unescapeHtml(s?: string): string {
+  return s
+    ? s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    : "";
 }
 
 marked.use({
@@ -369,6 +373,8 @@ export const renderLang = (
   }
   return html;
 };
+export const renderLangCopy = (val: string, lang: string) =>
+  renderLang(val, lang, { includeCopyButton: true });
 
 export const _renderPre =
   ({ shouldFormat }: { shouldFormat: boolean }) =>
@@ -410,8 +416,10 @@ export const resetDemo = (src: string) => (e) => {
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
-export const buildGitHubLink = (packageName: string, demoName: string) =>
-  `https://github.com/excom-dev/monorepo/tree/main/packages/${packageName}/support/demos/${demoName}.html`;
+export const buildGitHubLink = (packageName: string, demoName?: string): string => {
+  const demoPath = demoName ? `support/demos/${demoName}.html` : "";
+  return `https://github.com/excom-dev/monorepo/tree/main/packages/${packageName}/${demoPath}`;
+};
 
 export const toggleAdvancedDocs = (e) => {
   if (e.target.checked) {
@@ -433,4 +441,16 @@ export const upgradeTemplateCode = (e) => {
 
 export const unescapeCssType = (type: string): string => {
   return type.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+};
+
+export const addLengths = (a: any, b: any): string => {
+  return "(" + (parseInt(a?.length ?? "0") + parseInt(b?.length ?? "0")) + ")";
+};
+
+export const pickDefault = (item: any): string => {
+  return item.type === "boolean" ? "false" : (item.default ?? "null");
+};
+
+export const setDemoId = (packageName: string, demoRef: string): string => {
+  return `demo-${packageName}-${demoRef}`;
 };

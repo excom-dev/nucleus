@@ -1,5 +1,6 @@
 @import "@excom-dev/nucleus-uikit/basic.css";
 @import "@excom-dev/valence/src/mixins.basic.css";
+@import "./demo-utils.css";
 
 :root {
   --v-code-background-color: hsl(
@@ -30,6 +31,7 @@
     margin: 0;
     background: linear-gradient(320deg, #341336 15%, #10173a 100%);
     > * {
+      min-height: 120px;
       max-width: 500px;
       margin: 0 auto;
     }
@@ -137,11 +139,17 @@
 
 main > *:not(aside) {
   /* move article up */
-  margin-top: calc(var(--v-block-spacing-vertical) * -1);
+  margin-top: calc(var(--v-block-spacing-vertical) * -0.5);
 }
 
-[bind-elements] li spa-a {
-  --v-font-size: 0.88rem;
+#package-links {
+  ul:not(ul ul) spa-a:not([is-active]) + ul {
+    /* hide hash link sub-tree if parent is not active */
+    display: none;
+  }
+  [bind-elements] li spa-a {
+    --v-font-size: 0.88rem;
+  }
 }
 [bind-elements] li spa-a,
 .html-tag {
@@ -243,6 +251,16 @@ include-content[bind-advanced-docs] {
   }
 }
 
+.doc-page {
+  [data-length="0"] {
+    /* hide elements if there are no items */
+    display: none;
+  }
+  [id] {
+    scroll-margin-top: 120px;
+  }
+}
+
 #api-reference {
   &[bind-length="1"] > article > header {
     /* if only one element in the API reference, hide the unnecessary header */
@@ -255,14 +273,40 @@ include-content[bind-advanced-docs] {
   article {
     --v-spacing: 0.5rem;
     table {
+      --v-table-sticky-top: var(--navbar-height);
       --v-spacing: 0.8rem;
       code {
         word-break: keep-all; /* Prevents breaking at hyphens for alphabetic languages */
         overflow-wrap: normal; /* Ensures text only breaks at standard spaces */
         hyphens: none;
       }
+      tbody > :nth-child(1 of tr:has([bind-role][data-role="option"])),
+      tbody > :nth-child(1 of tr:has([bind-role][data-role="hybrid"])),
+      tbody > :nth-child(1 of tr:has([bind-role][data-role="state"])) {
+        /* add extra spacing to the first row of each role group */
+        border-top: 28px solid var(--v-multiply-color-1);
+      }
+      tbody > tr:first-of-type {
+        border-top: none !important;
+      }
+      *:has(> [bind-property]:empty) {
+        display: none;
+      }
+      *:has(> [bind-property]:not(:empty)) {
+        margin-bottom: 0;
+        &::before {
+          content: "JS property: ";
+        }
+      }
     }
-    details {
+    > details {
+      &,
+      section {
+        &:has(tbody):not(:has(tbody tr)) {
+          /* hide details if there are no table rows */
+          display: none;
+        }
+      }
       td:has([bind-attribute]) {
         [bind-attribute] {
           margin-bottom: 8px;
@@ -318,6 +362,8 @@ details.accordion {
 
 .compressed {
   --v-spacing: 0.5rem;
+  --v-form-element-spacing-vertical: calc(0.75rem / 2);
+  --v-form-element-spacing-horizontal: calc(0.75rem / 2);
 }
 
 *:has(> [bind-copy-button]) {
