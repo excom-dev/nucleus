@@ -179,7 +179,11 @@ export const EventHandler = Nucleus.compose([
       }
     },
     invokeCommand: (_, target, commandData) => {
-      const proxy = document.createElement("button");
+      // HTML Command Invokers API — not yet in lib.dom typings everywhere.
+      const proxy = document.createElement("button") as HTMLButtonElement & {
+        commandForElement: Element;
+        command: string;
+      };
       proxy.style.display = "none";
       document.body.appendChild(proxy);
       proxy.commandForElement = target;

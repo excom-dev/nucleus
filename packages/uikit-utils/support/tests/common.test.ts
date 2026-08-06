@@ -123,8 +123,8 @@ describe("common", () => {
   it("toJsonSafe: defaults for DOM, WeakRef, and non-POJOs", () => {
     const el = document.createElement("div");
     el.id = "x";
-    expect(utils.toJsonSafe(el)).to.equal("<DIV>");
-    expect(utils.toJsonSafe(document.createTextNode("t"))).to.equal("<3>");
+    expect(utils.toJsonSafe(el)).to.equal("<HTMLDivElement>");
+    expect(utils.toJsonSafe(document.createTextNode("t"))).to.equal("<Text>");
     expect(utils.toJsonSafe(new WeakRef(el))).to.equal("<WeakRef>");
     expect(utils.toJsonSafe(Promise.resolve(1))).to.match(/^</);
     expect(utils.toJsonSafe(new Map())).to.match(/^</);
@@ -135,7 +135,7 @@ describe("common", () => {
     circular.self = circular;
     expect(utils.toJsonSafe(circular)).to.deep.equal({
       a: 1,
-      self: { $constructor: "Circular" },
+      self: "<Circular>",
     });
     expect(utils.toJsonSafe(Object.assign(Object.create(null), { a: 1 }))).to.deep.equal({
       a: 1,
