@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/provider-orientation",
+      "comment": "",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom-dev/provider-orientation"
+}
