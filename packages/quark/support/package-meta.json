@@ -1,0 +1,29 @@
+{
+  "shortName": "quark",
+  "package": {
+    "name": "@excom-dev/quark",
+    "version": "1.0.4",
+    "description": "Quark",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "library"
+    }
+  },
+  "demos": {},
+  "installation": {
+    "name": "@excom-dev/quark",
+    "shortName": "quark",
+    "version": "1.0.4",
+    "description": "Quark",
+    "packageType": "library",
+    "install": {
+      "npm": "npm install @excom-dev/quark"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/quark\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [],
+  "exportedFiles": {}
+}

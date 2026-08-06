@@ -1,0 +1,61 @@
+{
+  "shortName": "dom-observer",
+  "package": {
+    "name": "@excom-dev/dom-observer",
+    "version": "1.0.1",
+    "description": "<dom-observer> custom element that resolves a target via a CSS selector and fires events on its mutations.",
+    "peerDependencies": {},
+    "excom": {
+      "documented": true,
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {
+    "simple": "<div>\n  <section>\n    <dom-observer target-ref=\":scope + details\"></dom-observer>\n    <details id=\"do-watched\">\n      <summary>Toggle me — mutates the \"open\" attribute</summary>\n      <p>Toggling this\n        fired <code>dom-observer-change</code>.</p>\n    </details>\n    <output class=\"atom-pre\" style=\"white-space: pre;\"></output>\n  </section>\n  <quark-sheet default-module=\"/demo-utils\">\n    section {\n      on-dom-observer-change: appendOutputFromDetail;\n    }\n  </quark-sheet>\n</div>"
+  },
+  "readme": "<h1 id=\"md-dom-observer\">dom-observer</h1>\n<p>Fire an event whenever a configured element mutates.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Mutation events</strong> Fires <code>dom-observer-change</code> on target changes</li>\n<li><strong>Selector-based</strong> <code>target-ref</code> resolves any element, anywhere</li>\n<li><strong>Waits for its target</strong> No matching element yet? It watches for one</li>\n<li><strong>Fires once immediately</strong> An empty-<code>mutations</code> fire on resolve lets\nlisteners seed from current state</li>\n<li><strong><code>&lt;template&gt;</code>-aware</strong> Also observes a template&#39;s <code>.content</code> fragment</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Point <code>target-ref</code> at any selector, then react to <code>dom-observer-change</code>\nwith <code>&lt;event-handler&gt;</code> (or Quark).</p>\n<include-content data-language=\"html\"><template>&lt;dom-observer target-ref=\"#watched\"&gt;&lt;/dom-observer&gt;\n&lt;event-handler listen-for=\"dom-observer-change\" target-ref=\"#log\"&gt;\n  &lt;!-- runs on every #watched mutation, and once on attach --&gt;\n&lt;/event-handler&gt;</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-waiting-for-the-target-to-exist\">Waiting for the target to exist</h4>\n<p>If nothing matches <code>target-ref</code> at connect time, <code>&lt;dom-observer&gt;</code> watches\nthe document for a match and switches over automatically — no glue code:</p>\n<include-content data-language=\"html\"><template>&lt;dom-observer target-ref=\"article#late\"&gt;&lt;/dom-observer&gt;</template></include-content>\n<h4 id=\"md-observing-a-lt-template-gt\">Observing a <code>&lt;template&gt;</code></h4>\n<p>A <code>&lt;template&gt;</code>&#39;s authored content lives on its <code>.content</code>\n<code>DocumentFragment</code>, not as DOM descendants of the <code>&lt;template&gt;</code> itself.\n<code>&lt;dom-observer&gt;</code> observes both, so mutations to either surface through the\nsame event stream:</p>\n<include-content data-language=\"html\"><template>&lt;template id=\"rows\"&gt;\n  &lt;li&gt;seed&lt;/li&gt;\n&lt;/template&gt;\n&lt;dom-observer target-ref=\"#rows\"&gt;&lt;/dom-observer&gt;</template></include-content>\n",
+  "installation": {
+    "name": "@excom-dev/dom-observer",
+    "shortName": "dom-observer",
+    "version": "1.0.1",
+    "description": "<dom-observer> custom element that resolves a target via a CSS selector and fires events on its mutations.",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/dom-observer@1.0.1\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/dom-observer@1.0.1\">",
+    "install": {
+      "npm": "npm install @excom-dev/dom-observer"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/dom-observer\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/dom-observer\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/dom-observer\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "dom-observer",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "target-ref",
+          "type": "string",
+          "description": "CSS selector used to resolve the element to observe. Resolved against <code>document</code>. If no element matches at connect time, the element waits for one to appear.",
+          "fieldName": "targetRef",
+          "surface": "option"
+        }
+      ],
+      "events": [
+        {
+          "name": "dom-observer-change",
+          "description": "Fires whenever the resolved target mutates, and once immediately (with <code>mutations: []</code>) as soon as the target is resolved so listeners can seed from current state. <code>event.detail</code> is <code>{ target, mutations }</code>, where <code>mutations</code> is the <code>MutationRecord[]</code> from the underlying <code>MutationObserver</code> callback (empty on that first fire)."
+        }
+      ],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [],
+      "defaultActions": [],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

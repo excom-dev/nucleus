@@ -1,0 +1,29 @@
+{
+  "shortName": "nucleus-uikit",
+  "package": {
+    "name": "@excom-dev/nucleus-uikit",
+    "version": "1.0.21",
+    "description": "nucleus-uikit library",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "library"
+    }
+  },
+  "demos": {},
+  "installation": {
+    "name": "@excom-dev/nucleus-uikit",
+    "shortName": "nucleus-uikit",
+    "version": "1.0.21",
+    "description": "nucleus-uikit library",
+    "packageType": "library",
+    "install": {
+      "npm": "npm install @excom-dev/nucleus-uikit"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/nucleus-uikit\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [],
+  "exportedFiles": {}
+}
