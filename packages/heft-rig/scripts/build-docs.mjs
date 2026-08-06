@@ -6,7 +6,7 @@
  *
  * Inputs (all optional except the CEM):
  *   - `support/custom-elements.json`             - this package's CEM
- *                                                  (emitted by build:cem)
+ *                                                  (emitted by build:package-metas)
  *   - `node_modules/@<scope>/<pkg>/support/
  *      custom-elements.json`                     - upstream packages'
  *                                                  CEMs, looked up via

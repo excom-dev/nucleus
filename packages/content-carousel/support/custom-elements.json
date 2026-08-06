@@ -137,12 +137,12 @@
             ],
             "cssClasses": [
               {
-                "name": "content-carousel-button-back",
-                "description": "Positions an element (e.g. `<event-handler>`) as the \"previous slide\" nav control."
+                "name": "atom-content-carousel-prev",
+                "description": "Positions a direct child with `rel=\"prev\"` (or `.atom-content-carousel-prev`) as the \"previous slide\" nav control."
               },
               {
-                "name": "content-carousel-button-next",
-                "description": "Positions an element (e.g. `<event-handler>`) as the \"next slide\" nav control."
+                "name": "atom-content-carousel-next",
+                "description": "Positions a direct child with `rel=\"next\"` (or `.atom-content-carousel-next`) as the \"next slide\" nav control."
               }
             ]
           },
@@ -161,7 +161,7 @@
             },
             {
               "name": "--content-carousel-button-size",
-              "description": "Width / height of the nav buttons.",
+              "description": "Min-width of the nav buttons.",
               "syntax": "<length>",
               "default": "25px"
             }

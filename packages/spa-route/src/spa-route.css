@@ -13,7 +13,10 @@
 @define-mixin module-spa-route {
   :--spa-route {
     display: block;
-    @mixin renderable-element;
+    &:not([is-active][was-active]) {
+      /* do not hide the element if it's the one being re-activated */
+      @mixin renderable-element;
+    }
   }
   :--spa-a {
     @mixin listenable-element;

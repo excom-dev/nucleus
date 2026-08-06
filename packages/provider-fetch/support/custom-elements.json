@@ -15,7 +15,53 @@
               "name": "FetchableElement",
               "package": "@excom-dev/fetchable-element"
             }
-          ]
+          ],
+          "description": "Zero-JS `fetch()` — composes `FetchableElement` and auto-fetches whenever `api-url` is set (or changes) while not `is-paused`. Trigger a manual re-fetch from anywhere by dispatching `provider-fetch-trigger` at the element (`<event-handler fire-event=\"provider-fetch-trigger\">` is the common way). All request-building attributes (`api-method`, headers, `form-ref`, …) and lifecycle state (`is-loading` / `is-success` / `is-error` / `data`) are inherited from `FetchableElement` — see that package's docs for the full attribute list.",
+          "attributes": [
+            {
+              "name": "is-paused",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Pause auto-fetch. While set, `api-url` changes are ignored; `provider-fetch-trigger` still works.",
+              "fieldName": "isPaused"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "isPaused",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Pause auto-fetch. While set, `api-url` changes are ignored; `provider-fetch-trigger` still works.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "provider-fetch-submit",
+              "description": "Internal — dispatched whenever a fetch is about to run (auto-fetch or `provider-fetch-trigger`). `event.detail` is `[url, requestInit]` as built by `getFetchArgs()`. Cancelable; default action calls `doFetch()`."
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "provider-fetch-trigger",
+                "description": "Dispatch this event (optionally with `event.detail` as custom `[url, requestInit]` overrides) to force a re-fetch. Propagation is stopped so ancestor `<provider-fetch>` elements don't also react to it."
+              }
+            ],
+            "defaultActions": [
+              {
+                "name": "provider-fetch-submit",
+                "description": "Calls `doFetch(url, requestInit)` with the event's detail."
+              }
+            ]
+          }
         }
       ],
       "exports": [

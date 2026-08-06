@@ -1,0 +1,206 @@
+{
+  "shortName": "super-form",
+  "package": {
+    "name": "@excom-dev/super-form",
+    "version": "1.0.6",
+    "description": "<super-form> custom element",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {
+    "external-trigger": "<section>\n  <super-form class=\"atom-article grid\">\n    <form action=\"https://httpbin.org/post\" method=\"post\">\n      <label>\n        Nickname\n        <input type=\"text\" name=\"nickname\" placeholder=\"John\" required>\n      </label>\n    </form>\n    <ul></ul>\n    <ul></ul>\n    <template id=\"demo-super-form-item\">\n      <li class=\"atom-code\"></li>\n    </template>\n  </super-form>\n  <event-handler role=\"button\" target-ref=\"super-form:has(~:scope)\" fire-event=\"super-form-trigger\">\n    Save (outside the form)\n  </event-handler>\n  <style>\n    #demo-super-form-external-trigger { max-width: none; }\n    #demo-super-form-external-trigger super-form {\n      &[is-loading] {\n        opacity: 0.5;\n        border: 1px dashed yellow;\n      }\n      &[is-success] { border: 1px solid green; }\n      &[is-error] {\n        border: 1px solid red;\n        &::before { content: \"An error occurred.\"; }\n      }\n      ul:first-of-type::before { content: \"Submitted JSON:\"; }\n      ul:last-of-type::before { content: \"Response data:\"; }\n      li { display: block; }\n    }\n  </style>\n  <quark-sheet>\n    super-form[is-success] {\n      $res: data(&);\n      li { content: index + \": \" + item; }\n      ul:first-of-type { content: iterate($res.body.json, \"#demo-super-form-item\"); }\n      ul:last-of-type { content: iterate($res, \"#demo-super-form-item\"); }\n    }\n  </quark-sheet>\n</section>\n",
+    "simple": "<section>\n  <super-form>\n    <form action=\"https://httpbin.org/post\" method=\"post\">\n      <input type=\"text\" name=\"name\" placeholder=\"Your name\" required>\n      <button type=\"submit\">Submit</button>\n    </form>\n    <h4></h4>\n    <span></span>\n  </super-form>\n  <quark-sheet>\n    super-form[is-success] {\n      $res: data(&);\n      h4 { content: \"Echoed name: \" + $res.body.json.name; }\n    }\n    super-form {\n      $res: data(&);\n      span { content: \"HTTP status code: \" + $res?.status || \"\"; }\n    }\n  </quark-sheet>\n  <style>\n    #demo-super-form-simple super-form[is-loading] {\n      animation: pulse 1s linear infinite;\n      pointer-events: none;\n    }\n    @keyframes pulse {\n      0% { opacity: 0.2; }\n      50% { opacity: 0.6; }\n      100% { opacity: 0.2; }\n    }\n  </style>\n</section>\n"
+  },
+  "readme": "<h1 id=\"md-super-form\">super-form</h1>\n<p>Submit AJAX requests with HTML forms. Pair it with Quark to render the response.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Makes AJAX requests</strong> JSON payload is built from each input&#39;s <code>name</code> and <code>type</code> attributes</li>\n<li><strong>Progressively enhanced</strong> Doesn&#39;t replace the native <code>form</code>; it enhances it. Everything you know about <code>form</code> and <code>input</code> still applies.</li>\n<li><strong>Provides data</strong> Use Quark to render the response</li>\n<li><strong>Add&#39;l custom event trigger</strong> <code>super-form-trigger</code> submits programmatically</li>\n<li><strong>Highly configurable</strong> Headers, credentials, redirect, etc</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Just wrap a regular form. Form fields become a JSON payload via their <code>name</code>: dot-separated names nest, and a trailing <code>[]</code> collects same-named fields into an array. <code>input[type]</code> determines the type conversion.</p>\n<include-content data-language=\"html\"><template>&lt;super-form&gt;\n  &lt;form action=\"/api/signup\" method=\"post\"&gt;\n    &lt;input name=\"isAvailable\" type=\"checkbox\"&gt; &lt;!-- -&gt; { isAvailable: true } --&gt;\n    &lt;input name=\"address.city\" value=\"Anytown\"&gt; &lt;!-- -&gt; { address: { city: \"Anytown\" } } --&gt;\n    &lt;input name=\"tags[]\" value=\"smart\"&gt;\n    &lt;input name=\"tags[]\" value=\"kind\"&gt; &lt;!-- -&gt; { tags: [\"smart\", \"kind\"] } --&gt;\n    &lt;button type=\"submit\"&gt;Sign up&lt;/button&gt;\n  &lt;/form&gt;\n&lt;/super-form&gt;</template></include-content>\n<p>Hook the lifecycle state with CSS:</p>\n<include-content data-language=\"css\"><template>super-form[is-loading] { /* form currently submitting, show loading spinner */ }\nsuper-form[is-error]::before { content: \"An error occurred.\" }</template></include-content>\n<p>Or Quark:</p>\n<include-content data-language=\"scss\"><template>super-form[is-success] {\n  $res: data(&amp;).body;\n  span { content: $res.json.email; }\n}</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-comprehensive\">Comprehensive</h4>\n<p>This example shows loading state, error state, rendering, and triggering from outside the form.</p>\n<p><include-content data-demo=\"external-trigger\"></include-content></p>\n",
+  "installation": {
+    "name": "@excom-dev/super-form",
+    "shortName": "super-form",
+    "version": "1.0.6",
+    "description": "<super-form> custom element",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/super-form@1.0.6\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/super-form@1.0.6\">",
+    "install": {
+      "npm": "npm install @excom-dev/super-form"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/super-form\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/super-form\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/super-form\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "super-form",
+      "summary": "Zero-JS <code>fetch()</code> submit for a plain <code>&lt;form&gt;</code>.",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "api-method",
+          "type": "string",
+          "description": "HTTP method used when the form itself has no <code>method</code>.",
+          "fieldName": "apiMethod",
+          "surface": "option",
+          "default": "\"POST\""
+        },
+        {
+          "name": "api-method",
+          "type": "string",
+          "description": "HTTP method. Always uppercased before the request is sent.",
+          "fieldName": "apiMethod",
+          "surface": "option",
+          "default": "\"GET\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "api-url",
+          "type": "string",
+          "description": "Endpoint URL. When the request has no body, the JSON payload (from <code>form-ref</code> or custom <code>doFetch()</code> args) is merged in as query params instead.",
+          "fieldName": "apiUrl",
+          "surface": "option",
+          "default": "\"\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "fetch-credentials",
+          "type": "string",
+          "description": "<code>RequestInit.credentials</code> mode.",
+          "fieldName": "fetchCredentials",
+          "surface": "option",
+          "default": "\"include\"",
+          "values": "\"omit\" | \"same-origin\" | \"include\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "fetch-redirect",
+          "type": "string",
+          "description": "<code>RequestInit.redirect</code> mode. Unset defers to the browser default (<code>follow</code>).",
+          "fieldName": "fetchRedirect",
+          "surface": "option",
+          "values": "\"follow\" | \"error\" | \"manual\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "form-ref",
+          "type": "string",
+          "description": "CSS selector for the <code>&lt;form&gt;</code> to intercept. The form&#39;s <code>action</code> / <code>method</code> / <code>enctype</code> take priority over <code>api-url</code> / <code>api-method</code> below. Must be a descendant to be heard directly — point elsewhere and trigger via <code>super-form-trigger</code> instead.",
+          "fieldName": "formRef",
+          "surface": "option",
+          "default": "\":scope form\"",
+          "values": "<CSS Selector>"
+        },
+        {
+          "name": "form-ref",
+          "type": "string",
+          "description": "CSS selector for a <code>&lt;form&gt;</code> to source the request from — its <code>action</code> (URL), <code>method</code>, <code>enctype</code> (Content-Type), and field values (as the JSON payload) all take priority over the matching attributes below. Omit to build the request entirely from attributes / custom <code>doFetch()</code> args.",
+          "fieldName": "formRef",
+          "surface": "option",
+          "values": "<CSS Selector>",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "has-body",
+          "type": "boolean",
+          "description": "Force a request body even for methods that don&#39;t imply one (<code>GET</code> / <code>HEAD</code>). Already implied for <code>POST</code> / <code>PUT</code> / <code>PATCH</code>.",
+          "fieldName": "hasBody",
+          "surface": "option",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-accept",
+          "type": "string",
+          "description": "<code>Accept</code> request header.",
+          "fieldName": "headerAccept",
+          "surface": "option",
+          "default": "\"application/json\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-cache-control",
+          "type": "string",
+          "description": "<code>Cache-Control</code> request header. Unset by default (browser default caching applies).",
+          "fieldName": "headerCacheControl",
+          "surface": "option",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-content-type",
+          "type": "string",
+          "description": "<code>Content-Type</code> request header. Dropped entirely when the request has no body.",
+          "fieldName": "headerContentType",
+          "surface": "option",
+          "default": "\"application/json\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-error",
+          "type": "boolean",
+          "description": "The most recent request failed (non-2xx status, network error, or a thrown error other than <code>AbortError</code>). Fires with the <code>error</code> event.",
+          "fieldName": "isError",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-loading",
+          "type": "boolean",
+          "description": "A request is currently in flight.",
+          "fieldName": "isLoading",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-success",
+          "type": "boolean",
+          "description": "The most recent request resolved successfully. Mutually exclusive with <code>is-error</code>.",
+          "fieldName": "isSuccess",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        }
+      ],
+      "events": [
+        {
+          "name": "super-form-error",
+          "description": "Dispatched when the request fails — non-2xx status, network error, or a thrown error. <code>event.detail</code> is the error payload (see <code>data</code>). Not dispatched for aborted requests.",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "super-form-loading",
+          "description": "Dispatched immediately before the request is sent.",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "super-form-submit",
+          "description": "Internal — dispatched whenever a submit is about to run (real <code>submit</code> or <code>super-form-trigger</code>). <code>event.detail</code> is <code>[url, requestInit]</code> as built by <code>getFetchArgs()</code>. Cancelable; default action calls <code>doFetch()</code>.",
+          "defaultAction": "Calls <code>doFetch(url, requestInit)</code> with the event&#39;s detail."
+        },
+        {
+          "name": "super-form-success",
+          "description": "Dispatched when the request resolves successfully. <code>event.detail</code> is the parsed response (see <code>data</code>).",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        }
+      ],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [
+        {
+          "name": "submit",
+          "description": "The default action of the <code>&lt;form&gt;</code> matched by <code>form-ref</code> (or any descendant <code>&lt;form&gt;</code>); prevented, then converted into <code>super-form-submit</code>."
+        },
+        {
+          "name": "super-form-trigger",
+          "description": "Dispatch this event (optionally with <code>event.detail</code> as custom <code>[url, requestInit]</code> overrides) to submit programmatically — the only option when <code>form-ref</code> points to a form that isn&#39;t a descendant, since this element can&#39;t hear its <code>submit</code> event directly. Propagation is stopped so ancestor <code>&lt;super-form&gt;</code> elements don&#39;t also react to it."
+        }
+      ],
+      "defaultActions": [
+        {
+          "name": "super-form-submit",
+          "description": "Calls <code>doFetch(url, requestInit)</code> with the event&#39;s detail."
+        }
+      ],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

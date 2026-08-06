@@ -126,6 +126,27 @@ const PACKAGE_TYPE_DEFAULTS = {
     },
     keywords: [`${_name}`],
   }),
+  site: ({ _name }) => ({
+    description: `${_name} site`,
+    engines: { node: ">=24.13.0" },
+    type: "module",
+    scripts: {
+      build: "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+      "build:watch":
+        "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+      dev: "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
+      preview: "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    },
+    dependencies: {},
+    peerDependencies: {},
+    devDependencies: {
+      "@excom-dev/heft-rig": "workspace:^",
+    },
+    keywords: [`${_name}`, "site"],
+  }),
 };
 
 const buildPackageJson = (packageConfig) => {

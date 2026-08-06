@@ -6,6 +6,7 @@ export * from "@excom-dev/data-table";
 export * from "@excom-dev/detect-browser";
 export * from "@excom-dev/detect-features";
 export * from "@excom-dev/dialog-anchor";
+export * from "@excom-dev/dom-observer";
 export * from "@excom-dev/event-handler";
 export * from "@excom-dev/include-content";
 export * from "@excom-dev/network-status";

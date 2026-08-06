@@ -104,4 +104,158 @@ describe("common", () => {
       ),
     ).to.deep.equal({ a: { b: { d: 3 } } });
   });
+
+  it("toJsonSafe: defaults for primitives, functions, and POJOs", () => {
+    expect(utils.toJsonSafe(null)).to.equal(null);
+    expect(utils.toJsonSafe(1)).to.equal(1);
+    expect(utils.toJsonSafe("hi")).to.equal("hi");
+    expect(utils.toJsonSafe(true)).to.equal(true);
+    expect(utils.toJsonSafe(1n)).to.equal("1");
+    expect(utils.toJsonSafe(Symbol("s"))).to.equal("Symbol(s)");
+    expect(utils.toJsonSafe(() => {})).to.equal("<Function>");
+    expect(utils.toJsonSafe({ a: 1, b: { c: 2 } })).to.deep.equal({
+      a: 1,
+      b: { c: 2 },
+    });
+    expect(utils.toJsonSafe([1, { a: 2 }])).to.deep.equal([1, { a: 2 }]);
+  });
+
+  it("toJsonSafe: defaults for DOM, WeakRef, and non-POJOs", () => {
+    const el = document.createElement("div");
+    el.id = "x";
+    expect(utils.toJsonSafe(el)).to.equal("<DIV>");
+    expect(utils.toJsonSafe(document.createTextNode("t"))).to.equal("<3>");
+    expect(utils.toJsonSafe(new WeakRef(el))).to.equal("<WeakRef>");
+    expect(utils.toJsonSafe(Promise.resolve(1))).to.match(/^</);
+    expect(utils.toJsonSafe(new Map())).to.match(/^</);
+  });
+
+  it("toJsonSafe: circular refs and null-prototype objects", () => {
+    const circular: Record<string, unknown> = { a: 1 };
+    circular.self = circular;
+    expect(utils.toJsonSafe(circular)).to.deep.equal({
+      a: 1,
+      self: { $constructor: "Circular" },
+    });
+    expect(utils.toJsonSafe(Object.assign(Object.create(null), { a: 1 }))).to.deep.equal({
+      a: 1,
+    });
+  });
+
+  it("deepCompare: primitives and identity", () => {
+    expect(utils.deepCompare(1, 1)).to.be.true;
+    expect(utils.deepCompare("a", "a")).to.be.true;
+    expect(utils.deepCompare(true, true)).to.be.true;
+    expect(utils.deepCompare(null, null)).to.be.true;
+    expect(utils.deepCompare(undefined, undefined)).to.be.true;
+    expect(utils.deepCompare(NaN, NaN)).to.be.true;
+    expect(utils.deepCompare(1, 2)).to.be.false;
+    expect(utils.deepCompare("a", "b")).to.be.false;
+    expect(utils.deepCompare(null, undefined)).to.be.false;
+    expect(utils.deepCompare(1, "1")).to.be.false;
+    expect(utils.deepCompare(0, false)).to.be.false;
+    const ref = {};
+    expect(utils.deepCompare(ref, ref)).to.be.true;
+  });
+
+  it("deepCompare: nested POJOs and arrays", () => {
+    expect(utils.deepCompare({ a: 1 }, { a: 1 })).to.be.true;
+    expect(utils.deepCompare({ a: 1 }, { a: 2 })).to.be.false;
+    expect(utils.deepCompare({ a: 1 }, { a: 1, b: 2 })).to.be.false;
+    expect(utils.deepCompare({ a: 1, b: 2 }, { b: 2, a: 1 })).to.be.true;
+    expect(
+      utils.deepCompare(
+        { a: { b: [1, { c: 2 }] } },
+        { a: { b: [1, { c: 2 }] } },
+      ),
+    ).to.be.true;
+    expect(
+      utils.deepCompare(
+        { a: { b: [1, { c: 2 }] } },
+        { a: { b: [1, { c: 3 }] } },
+      ),
+    ).to.be.false;
+    expect(utils.deepCompare([1, 2, 3], [1, 2, 3])).to.be.true;
+    expect(utils.deepCompare([1, 2, 3], [1, 2])).to.be.false;
+    expect(utils.deepCompare([1, [2, 3]], [1, [2, 3]])).to.be.true;
+    expect(utils.deepCompare([], [])).to.be.true;
+    expect(utils.deepCompare({}, {})).to.be.true;
+    expect(utils.deepCompare([], {})).to.be.false;
+    expect(utils.deepCompare({ 0: 1 }, [1])).to.be.false;
+    expect(
+      utils.deepCompare(Object.assign(Object.create(null), { a: 1 }), { a: 1 }),
+    ).to.be.true;
+  });
+
+  it("deepCompare: unknown constructors use ===", () => {
+    class MyUser {
+      constructor(public name: string) {}
+    }
+    const user = new MyUser("ada");
+    expect(utils.deepCompare(user, user)).to.be.true;
+    expect(utils.deepCompare(user, new MyUser("ada"))).to.be.false;
+    expect(utils.deepCompare({ user }, { user })).to.be.true;
+    expect(utils.deepCompare({ user }, { user: new MyUser("ada") })).to.be.false;
+    expect(utils.deepCompare([user], [user])).to.be.true;
+    expect(utils.deepCompare([user], [new MyUser("ada")])).to.be.false;
+    expect(utils.deepCompare(new Date(0), new Date(0))).to.be.false;
+    expect(utils.deepCompare(/a/, /a/)).to.be.false;
+    const el = document.createElement("div");
+    expect(utils.deepCompare(el, el)).to.be.true;
+    expect(utils.deepCompare(el, document.createElement("div"))).to.be.false;
+  });
+
+  it("toJsonSafe: custom serializers override defaults (devtools shape)", () => {
+    // Mirrors packages/nucleus/src/devtools-hook.ts serializers.
+    const serializers = {
+      function: () => ({ $constructor: "Function" }),
+      WeakRef: (value: WeakRef<WeakKey>) => {
+        const deref = value.deref();
+        return deref === undefined ? null : deref;
+      },
+      Node: (value: Node) => ({
+        $node: value.nodeName,
+      }),
+      Element: (value: Element) => ({
+        $element: value.localName ?? value.nodeName,
+        id: value.id || null,
+      }),
+      UnknownObject: (value: unknown) => ({
+        $constructor:
+          (value as object).constructor?.name ||
+          Object.prototype.toString.call(value),
+      }),
+    };
+
+    const el = document.createElement("span");
+    el.id = "probe";
+    const text = document.createTextNode("hi");
+
+    expect(utils.toJsonSafe(() => {}, serializers)).to.deep.equal({
+      $constructor: "Function",
+    });
+    expect(utils.toJsonSafe(el, serializers)).to.deep.equal({
+      $element: "span",
+      id: "probe",
+    });
+    expect(utils.toJsonSafe(text, serializers)).to.deep.equal({
+      $node: "#text",
+    });
+    expect(utils.toJsonSafe(new WeakRef(el), serializers)).to.deep.equal({
+      $element: "span",
+      id: "probe",
+    });
+    expect(utils.toJsonSafe(new WeakRef({ a: 1 }), serializers)).to.deep.equal({
+      a: 1,
+    });
+    expect(utils.toJsonSafe(Promise.resolve(), serializers)).to.deep.equal({
+      $constructor: "Promise",
+    });
+    expect(
+      utils.toJsonSafe({ fn: () => {}, nested: { el } }, serializers),
+    ).to.deep.equal({
+      fn: { $constructor: "Function" },
+      nested: { el: { $element: "span", id: "probe" } },
+    });
+  });
 });

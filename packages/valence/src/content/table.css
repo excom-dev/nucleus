@@ -58,6 +58,7 @@
       }
       &.sticky :--th {
         position: sticky;
+        z-index: 2;
         top: var(--v-table-sticky-top);
       }
     }

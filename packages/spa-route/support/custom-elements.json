@@ -24,6 +24,19 @@
           "description": "One screen of a single-page app. Matches `route-href` / `route-regex`, then renders its `<template>` while active and unrenders on the way out. Place inside `<spa-manager>` for view transitions and coordinated scroll.",
           "attributes": [
             {
+              "name": "same-route",
+              "type": {
+                "text": "string"
+              },
+              "description": "When this route matches while already active, `reuse` keeps the rendered tree and updates route data; `refresh` tears down and re-renders. Use `refresh` for param-driven screens (e.g. `/users/:id` → `/users/2`); `reuse` when only route data should change (e.g. `/logs/:view`). Pair with `scroll-set-disabled` to leave the viewport untouched.",
+              "fieldName": "sameRoute",
+              "default": "reuse",
+              "values": [
+                "reuse",
+                "refresh"
+              ]
+            },
+            {
               "name": "no-transition",
               "type": {
                 "text": "boolean"
@@ -32,12 +45,12 @@
               "fieldName": "noTransition"
             },
             {
-              "name": "scroll-behavior",
+              "name": "scroll-reset-behavior",
               "type": {
                 "text": "string"
               },
-              "description": "Scroll restoration behavior on forward navigations (`push` / `replace` / `forward`). Ignored on `back` (those snap unless `reset-back-scroll`).",
-              "fieldName": "scrollBehavior",
+              "description": "`window.scrollTo` behavior when this route applies a scroll reset / restore.",
+              "fieldName": "scrollResetBehavior",
               "default": "instant",
               "values": [
                 "auto",
@@ -46,20 +59,42 @@
               ]
             },
             {
-              "name": "reset-back-scroll",
+              "name": "scroll-reset-x",
               "type": {
-                "text": "boolean"
+                "text": "tokenlist"
               },
-              "description": "Skip restoring the saved scroll position on `back` into this route.",
-              "fieldName": "resetBackScroll"
+              "description": "Navigation moves that reset scroll X to `0`. Moves omitted here restore the saved X for that history entry instead.",
+              "fieldName": "scrollResetX",
+              "default": "push replace",
+              "values": [
+                "push",
+                "replace",
+                "back",
+                "forward"
+              ]
             },
             {
-              "name": "preserve-forward-scroll",
+              "name": "scroll-reset-y",
+              "type": {
+                "text": "tokenlist"
+              },
+              "description": "Navigation moves that reset scroll Y to `0`. Moves omitted here restore the saved Y for that history entry instead.",
+              "fieldName": "scrollResetY",
+              "default": "push replace",
+              "values": [
+                "push",
+                "replace",
+                "back",
+                "forward"
+              ]
+            },
+            {
+              "name": "scroll-set-disabled",
               "type": {
                 "text": "boolean"
               },
-              "description": "Leave scroll unchanged on forward entry (`push` / `replace` / `forward`).",
-              "fieldName": "preserveForwardScroll"
+              "description": "Disable all scroll reset / restore for this route.",
+              "fieldName": "scrollSetDisabled"
             },
             {
               "name": "is-fallback",
@@ -81,6 +116,20 @@
           "members": [
             {
               "kind": "field",
+              "name": "sameRoute",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "When this route matches while already active, `reuse` keeps the rendered tree and updates route data; `refresh` tears down and re-renders. Use `refresh` for param-driven screens (e.g. `/users/:id` → `/users/2`); `reuse` when only route data should change (e.g. `/logs/:view`). Pair with `scroll-set-disabled` to leave the viewport untouched.",
+              "default": "reuse",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
               "name": "noTransition",
               "type": {
                 "text": "boolean"
@@ -94,13 +143,13 @@
             },
             {
               "kind": "field",
-              "name": "scrollBehavior",
+              "name": "scrollResetBehavior",
               "type": {
                 "text": "string"
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Scroll restoration behavior on forward navigations (`push` / `replace` / `forward`). Ignored on `back` (those snap unless `reset-back-scroll`).",
+              "description": "`window.scrollTo` behavior when this route applies a scroll reset / restore.",
               "default": "instant",
               "_nucleus": {
                 "surface": "option"
@@ -108,26 +157,41 @@
             },
             {
               "kind": "field",
-              "name": "resetBackScroll",
+              "name": "scrollResetX",
               "type": {
-                "text": "boolean"
+                "text": "tokenlist"
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Skip restoring the saved scroll position on `back` into this route.",
+              "description": "Navigation moves that reset scroll X to `0`. Moves omitted here restore the saved X for that history entry instead.",
+              "default": "push replace",
               "_nucleus": {
                 "surface": "option"
               }
             },
             {
               "kind": "field",
-              "name": "preserveForwardScroll",
+              "name": "scrollResetY",
+              "type": {
+                "text": "tokenlist"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Navigation moves that reset scroll Y to `0`. Moves omitted here restore the saved Y for that history entry instead.",
+              "default": "push replace",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "scrollSetDisabled",
               "type": {
                 "text": "boolean"
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Leave scroll unchanged on forward entry (`push` / `replace` / `forward`).",
+              "description": "Disable all scroll reset / restore for this route.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -159,7 +223,19 @@
               }
             }
           ],
+          "events": [
+            {
+              "name": "spa-route-reprovision",
+              "description": "Cancelable. Same route stayed active but params changed (`same-route=\"reuse\"`). `event.detail` is a thunk that updates route data and resolves the ready promise. `<spa-manager>` batches this into the View Transition like render/unrender."
+            }
+          ],
           "_nucleus": {
+            "defaultActions": [
+              {
+                "name": "spa-route-reprovision",
+                "description": "Invokes `event.detail()` to apply the new provision."
+              }
+            ],
             "expectedChildren": [
               {
                 "relationship": "child",
@@ -400,6 +476,14 @@
               "fieldName": "transitionFirstRender"
             },
             {
+              "name": "transition-delay",
+              "type": {
+                "text": "number"
+              },
+              "description": "Delay (ms) before starting the batched View Transition. Gives late sibling render/unrender events time to queue, or room for last-second DOM work. Unset / `null` starts synchronously.",
+              "fieldName": "transitionDelay"
+            },
+            {
               "name": "no-transition",
               "type": {
                 "text": "boolean"
@@ -494,6 +578,19 @@
               "privacy": "public",
               "readonly": false,
               "description": "Animate the very first activation (cold load) with a View Transition. Off by default so the initial paint is instant.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "transitionDelay",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Delay (ms) before starting the batched View Transition. Gives late sibling render/unrender events time to queue, or room for last-second DOM work. Unset / `null` starts synchronously.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -661,6 +758,10 @@
               {
                 "name": "spa-route-unrender",
                 "description": "Queues the child's unrender callback (runs before renders so the outgoing route leaves first)."
+              },
+              {
+                "name": "spa-route-reprovision",
+                "description": "Queues a same-route param update (reuse) into the next batched transition."
               },
               {
                 "name": "spa-route-error",

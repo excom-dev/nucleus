@@ -12,6 +12,22 @@
           "description": "Composition base that wires event and lifecycle listening. Subclasses implement `actionHandler`. Used by `<spa-a>`, `<event-handler>`, and similar interactive elements.",
           "attributes": [
             {
+              "name": "host-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "Listen on another element / `window` / `document` — e.g. Escape to dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used with `listen-for`. Not compatible with `listen-for-lifecycle`. The selector MUST resolve when `host-ref` is set — it will not wait for a match to appear.",
+              "fieldName": "hostRef",
+              "values": [
+                "<CSS Selector>",
+                "window",
+                "document",
+                "html",
+                "body",
+                "head"
+              ]
+            },
+            {
               "name": "listen-for",
               "type": {
                 "text": "tokenlist"
@@ -48,7 +64,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Only handle events whose `event.target` matches this CSS selector.",
+              "description": "Only handle events whose `event.target` matches this CSS selector. Does not support `:scope` in the selector.",
               "fieldName": "selectorFilter",
               "values": [
                 "<CSS Selector>"
@@ -121,6 +137,19 @@
           "members": [
             {
               "kind": "field",
+              "name": "hostRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Listen on another element / `window` / `document` — e.g. Escape to dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used with `listen-for`. Not compatible with `listen-for-lifecycle`. The selector MUST resolve when `host-ref` is set — it will not wait for a match to appear.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
               "name": "listenFor",
               "type": {
                 "text": "tokenlist"
@@ -166,7 +195,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Only handle events whose `event.target` matches this CSS selector.",
+              "description": "Only handle events whose `event.target` matches this CSS selector. Does not support `:scope` in the selector.",
               "_nucleus": {
                 "surface": "option"
               }

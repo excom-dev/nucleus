@@ -2,7 +2,7 @@
 
 export * from "@open-wc/semantic-dom-diff";
 export * from "vitest";
-import { vi } from "vitest";
+import {  vi } from "vitest";
 
 declare global {
   namespace Chai {
@@ -12,12 +12,13 @@ declare global {
         options?: import("@open-wc/semantic-dom-diff/get-diffable-html").DiffOptions
       ): void;
       toMatchListeners(expected: Record<string, number>): void;
+      toContainListeners(expected: Record<string, number>): void;
     }
   }
   var getEventListeners: (
-    element: HTMLElement
+    target: EventTarget
   ) => Record<string, EventListener[]>;
-  var clearEventListeners: (element: HTMLElement) => void;
+  var clearEventListeners: (target: EventTarget) => void;
 }
 
 const _waitFor = ({

@@ -33,8 +33,8 @@ and `<data-tf>` are plain tags — this package's CSS styles them as
     </data-tr>
   </data-thead>
   <data-tbody>
-    <data-tr><data-td>Ada</data-td><data-td>36</data-td></data-tr>
-    <data-tr><data-td>Bea</data-td><data-td>29</data-td></data-tr>
+    <data-tr><data-td>Adam</data-td><data-td>36</data-td></data-tr>
+    <data-tr><data-td>Beau</data-td><data-td>29</data-td></data-tr>
   </data-tbody>
 </data-table>
 ```

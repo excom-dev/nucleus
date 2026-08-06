@@ -1,3 +1,5 @@
+import { toJsonSafe } from "@excom-dev/uikit-utils";
+
 /**
  * Nucleusstack DevTools probe — React-style global hook.
  *
@@ -91,47 +93,34 @@ export const pathMatches = (
  * plain data crosses into the extension (avoids cross-realm Object pitfalls).
  * Non-POJOs (Promise, Map, …) become `{ $constructor: "Promise" }`.
  */
-export const toJsonSafe = (value: unknown): unknown => {
-  const seen = new WeakSet<object>();
-  try {
-    return JSON.parse(
-      JSON.stringify(value, (_key, v) => {
-        if (typeof v === "function") {
-          return { $constructor: "Function" };
-        }
-        if (typeof v === "bigint") return String(v);
-        if (typeof v === "symbol") return String(v);
-        if (v instanceof WeakRef) {
-          const deref = v.deref();
-          return deref === undefined ? null : deref;
-        }
-        if (v instanceof Node) {
-          return {
-            $node: (v as Element).localName ?? v.nodeName,
-            id: (v as Element).id || null,
-          };
-        }
-        if (v && typeof v === "object") {
-          if (seen.has(v as object)) return { $constructor: "Circular" };
-          if (!Array.isArray(v)) {
-            const proto = Object.getPrototypeOf(v);
-            const isPojo = proto === Object.prototype || proto === null;
-            if (!isPojo) {
-              return {
-                $constructor:
-                  (v as object).constructor?.name ||
-                  Object.prototype.toString.call(v),
-              };
-            }
-          }
-          seen.add(v as object);
-        }
-        return v;
-      })
-    );
-  } catch {
-    return { $unserializable: true };
-  }
+const serializers: Record<string, (value: unknown) => unknown> = {
+  function: (_: unknown) => {
+    return { $constructor: "Function" };
+  },
+  WeakRef: (value: WeakRef<WeakKey>) => {
+    const deref = value.deref();
+    return deref === undefined ? null : deref;
+  },
+  Node: (value: Node) => {
+    return {
+      $node: value.nodeName,
+    };
+  },
+  Element: (value: Element) => {
+    return {
+      $element: value.localName ?? value.nodeName,
+      id: value.id || null,
+    };
+  },
+  UnknownObject: (value: unknown) => {
+    return {
+      $constructor:
+        (value as object).constructor?.name ||
+        Object.prototype.toString.call(value),
+    };
+  },
+  Circular: () => ({ $constructor: "Circular" }),
+  Failed: () => ({ $unserializable: true }),
 };
 
 const renderer: NucleusRenderer = {
@@ -145,7 +134,7 @@ const renderer: NucleusRenderer = {
     const props: Record<string, unknown> = {};
     for (const name of propNames) {
       try {
-        props[name] = toJsonSafe(el[name as keyof typeof el]);
+        props[name] = toJsonSafe(el[name as keyof typeof el], serializers);
       } catch {
         props[name] = "[unreadable]";
       }
@@ -204,7 +193,7 @@ export const publicize = (
   if (!hook?.publicize) return;
   const { weakElement, ...rest } = meta;
   hook.publicize(path, {
-    ...(toJsonSafe(rest) as PublicizeMeta),
+    ...(toJsonSafe(rest, serializers) as PublicizeMeta),
     ...(weakElement ? { weakElement } : {}),
   });
 };

@@ -9,7 +9,293 @@
           "kind": "class",
           "name": "DetectBrowser",
           "customElement": true,
-          "tagName": "detect-browser"
+          "tagName": "detect-browser",
+          "summary": "CSS-selectable browser, OS, and device metadata.",
+          "description": "Zero-JS browser / OS / device metadata provider. Sets attributes once on connect so plain CSS can target Safari, iOS, standalone (installed PWA) mode, touch devices, and more — no app JavaScript required. Values with no CSS-friendly attribute form (full user agent, language list, hardware hints) live on the `.data` property instead.",
+          "attributes": [
+            {
+              "name": "browser-name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Detected browser family.",
+              "fieldName": "browserName",
+              "values": [
+                "chrome",
+                "firefox",
+                "safari",
+                "edge",
+                "opera",
+                "internet explorer"
+              ]
+            },
+            {
+              "name": "browser-version",
+              "type": {
+                "text": "string"
+              },
+              "description": "Browser version, as reported by the user agent string.",
+              "fieldName": "browserVersion"
+            },
+            {
+              "name": "browser-engine",
+              "type": {
+                "text": "string"
+              },
+              "description": "Rendering engine.",
+              "fieldName": "browserEngine",
+              "values": [
+                "blink",
+                "gecko",
+                "webkit",
+                "trident"
+              ]
+            },
+            {
+              "name": "browser-vendor",
+              "type": {
+                "text": "string"
+              },
+              "description": "`navigator.vendor`, lowercased.",
+              "fieldName": "browserVendor"
+            },
+            {
+              "name": "operating-system",
+              "type": {
+                "text": "string"
+              },
+              "description": "Detected OS and, where available, version.",
+              "fieldName": "operatingSystem",
+              "values": [
+                "windows 10+",
+                "windows 8.1",
+                "windows 8",
+                "windows 7",
+                "macos <version>",
+                "android",
+                "ios",
+                "linux"
+              ]
+            },
+            {
+              "name": "operating-platform",
+              "type": {
+                "text": "string"
+              },
+              "description": "`navigator.userAgentData.platform` (falls back to `navigator.platform`), lowercased.",
+              "fieldName": "operatingPlatform"
+            },
+            {
+              "name": "device-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Coarse device class inferred from the user agent string.",
+              "fieldName": "deviceType",
+              "values": [
+                "mobile",
+                "desktop"
+              ]
+            },
+            {
+              "name": "is-touch",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Present when the device reports touch support.",
+              "fieldName": "isTouch"
+            },
+            {
+              "name": "is-standalone",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Present when running in standalone / installed PWA mode.",
+              "fieldName": "isStandalone"
+            },
+            {
+              "name": "language-id",
+              "type": {
+                "text": "string"
+              },
+              "description": "`navigator.language`, lowercased.",
+              "fieldName": "languageId"
+            },
+            {
+              "name": "cookies-enabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Present when `navigator.cookieEnabled` is `true`.",
+              "fieldName": "cookiesEnabled"
+            },
+            {
+              "name": "do-not-track",
+              "type": {
+                "text": "string"
+              },
+              "description": "`navigator.doNotTrack`, as reported by the browser.",
+              "fieldName": "doNotTrack"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "browserName",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Detected browser family.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "browserVersion",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Browser version, as reported by the user agent string.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "browserEngine",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Rendering engine.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "browserVendor",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`navigator.vendor`, lowercased.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "operatingSystem",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Detected OS and, where available, version.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "operatingPlatform",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`navigator.userAgentData.platform` (falls back to `navigator.platform`), lowercased.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "deviceType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Coarse device class inferred from the user agent string.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isTouch",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Present when the device reports touch support.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isStandalone",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Present when running in standalone / installed PWA mode.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "languageId",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`navigator.language`, lowercased.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "cookiesEnabled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Present when `navigator.cookieEnabled` is `true`.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "doNotTrack",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "`navigator.doNotTrack`, as reported by the browser.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            }
+          ]
         }
       ],
       "exports": [

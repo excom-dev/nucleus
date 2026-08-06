@@ -123,6 +123,7 @@ export class UIKitRouter {
         const lastPopStateIndex = this.getStateIndex(this.currentStateId);
         const currentStateIndex = this.getStateIndex(history.state?.id);
         if (lastPopStateIndex < currentStateIndex) {
+          this.setScrollData(this.states[lastPopStateIndex]);
           this.setSessionData({
             currentTempData: {
               move: "forward",
@@ -132,6 +133,7 @@ export class UIKitRouter {
             },
           });
         } else if (lastPopStateIndex > currentStateIndex) {
+          this.setScrollData(this.states[lastPopStateIndex]);
           this.setSessionData({
             currentTempData: {
               move: "back",
@@ -142,6 +144,7 @@ export class UIKitRouter {
           });
         }
       } else {
+        // should we set scroll data here?
         this.setSessionData({
           currentTempData: {
             move: "back",
@@ -282,18 +285,22 @@ export class UIKitRouter {
   private beforePushState() {
     const index = this.getStateIndex(history.state?.id);
     const currentState = this.getActiveState(index);
-    if (window.scrollY) {
-      // if not zero, store scrollY
-      currentState.scrollY = window.scrollY;
-    }
-    if (window.scrollX) {
-      // if not zero, store scrollX
-      currentState.scrollX = window.scrollX;
-    }
+    this.setScrollData(currentState);
     // if there were any states after the current one, remove them (e.g. went back, then click on new state)
     this.setSessionData({
       states: this.states.slice(0, index + 1),
     });
+  }
+
+  private setScrollData(state: UIKitRouteState) {
+    if (window.scrollY) {
+      // if not zero, store scrollY
+      state.scrollY = window.scrollY;
+    }
+    if (window.scrollX) {
+      // if not zero, store scrollX
+      state.scrollX = window.scrollX;
+    }
   }
 
   private getStateIndex(id) {

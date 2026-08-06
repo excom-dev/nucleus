@@ -37,11 +37,6 @@
       background: none;
     }
 
-    &:--progress--value:--progress-value {
-      background-color: var(--v-progress-color);
-      transition: inline-size var(--v-transition);
-    }
-
     /* Indeterminate state */
     @media (prefers-reduced-motion: no-preference) {
       &:--progress--indeterminate {
@@ -54,10 +49,24 @@
           top left / 150% 150% no-repeat;
         animation: progress-indeterminate 1s linear infinite;
 
-        &:--progress--value:--progress-value {
+        &:--progress-bar {
           background-color: transparent;
         }
       }
+    }
+  }
+  /* PSEUDO ELEMENTS NOT COMPATIBLE WITH CUSTOM SELECTORS. */
+  :is(progress):--progress--value::-webkit-progress-value,
+  :is(progress):--progress--value::-moz-progress-bar,
+  :is(:--progress-aliases):--progress--value::before {
+    background-color: var(--v-progress-color);
+    transition: inline-size var(--v-transition);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(progress):indeterminate::-webkit-progress-value,
+    :is(progress):indeterminate::-moz-progress-bar,
+    :is(:--progress-aliases):not(:--progress--value)::before {
+      background-color: transparent;
     }
   }
 

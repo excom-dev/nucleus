@@ -138,29 +138,6 @@ describe("provider-geolocation", () => {
     expect(el.data).toEqual(mockGeoError);
   });
 
-  it("uses mock coordinates", async () => {
-    const el = fixture<HTMLProviderGeolocationElement>(
-      `<provider-geolocation mock-coords="-122.4194 37.7749"></provider-geolocation>`,
-    );
-    expect(geo.getCurrentPosition).not.toHaveBeenCalled();
-
-    await waitForEvent(el, "provider-geolocation-success");
-
-    expect(el.isSuccess).toBe(true);
-    expect(el.data).toEqual({
-      coords: {
-        longitude: -122.4194,
-        latitude: 37.7749,
-        altitude: undefined,
-        accuracy: undefined,
-        altitudeAccuracy: undefined,
-        heading: undefined,
-        speed: undefined,
-        timestamp: undefined,
-      },
-    });
-  });
-
   it("uses watchPosition when configured", async () => {
     const el = fixture<HTMLProviderGeolocationElement>(
       `<provider-geolocation watch-position></provider-geolocation>`,

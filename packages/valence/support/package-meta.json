@@ -1,0 +1,30 @@
+{
+  "shortName": "valence",
+  "package": {
+    "name": "@excom-dev/valence",
+    "version": "1.0.3",
+    "description": "valence library",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "library"
+    }
+  },
+  "demos": {},
+  "readme": "<p>Valence CSS is a fork of the phenomenal Pico CSS framework, re-composed to:</p>\n<ul>\n<li>Be compatible with custom elements via aria and class aliases. (see src/aliases.css)</li>\n<li>Allow drop-in themes. Ships with three separate themes: flat, paper, and basic (Pico-flavor)<ul>\n<li>Renamed &quot;theme&quot; (e.g. light/dark) to &quot;scheme&quot; to support drop-in themes</li>\n</ul>\n</li>\n<li>Provide opt-outs for semantic styling</li>\n<li>Add higher-level &quot;molecule&quot; styles (following Atomic Design)</li>\n<li>Other additions:<ul>\n<li>[popover]</li>\n</ul>\n</li>\n</ul>\n",
+  "installation": {
+    "name": "@excom-dev/valence",
+    "shortName": "valence",
+    "version": "1.0.3",
+    "description": "valence library",
+    "packageType": "library",
+    "install": {
+      "npm": "npm install @excom-dev/valence"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/valence\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [],
+  "exportedFiles": {}
+}

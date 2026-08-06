@@ -13,6 +13,300 @@
               "name": "AbortableElement",
               "package": "@excom-dev/abortable-element"
             }
+          ],
+          "description": "Composition base that owns the request lifecycle for `fetch()`-backed elements — building request args (attributes, a referenced `<form>`, or a custom override), tracking loading / success / error state, and canceling in-flight requests (via `AbortableElement`) when superseded or disconnected. Not a registered element on its own (tag is intentionally `noop-tag`) — compose it via `Nucleus.compose([FetchableElement, ...])` and the consumer element inherits every attribute, state, and event declared below. Concrete consumers include `<provider-fetch>` (fetch-on-attribute-change), `<super-form>` (fetch-on-submit), and `<web-authn>` (WebAuthn ceremonies that still round-trip to a server). Subclasses call `doFetch(url, requestInit)` — typically built via `getFetchArgs(customFetchArgs?)`, which deep-merges (lowest → highest priority) the element's own attributes, the `<form>` referenced by `form-ref` (action/method/enctype/fields), and any custom args passed in — to run the request and drive `is-loading` / `is-success` / `is-error` / `data` automatically. A prior in-flight request is canceled before a new one starts.",
+          "attributes": [
+            {
+              "name": "form-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector for a `<form>` to source the request from — its `action` (URL), `method`, `enctype` (Content-Type), and field values (as the JSON payload) all take priority over the matching attributes below. Omit to build the request entirely from attributes / custom `doFetch()` args.",
+              "fieldName": "formRef",
+              "values": [
+                "<CSS Selector>"
+              ]
+            },
+            {
+              "name": "has-body",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Force a request body even for methods that don't imply one (`GET` / `HEAD`). Already implied for `POST` / `PUT` / `PATCH`.",
+              "fieldName": "hasBody"
+            },
+            {
+              "name": "api-url",
+              "type": {
+                "text": "string"
+              },
+              "description": "Endpoint URL. When the request has no body, the JSON payload (from `form-ref` or custom `doFetch()` args) is merged in as query params instead.",
+              "fieldName": "apiUrl",
+              "default": ""
+            },
+            {
+              "name": "api-method",
+              "type": {
+                "text": "string"
+              },
+              "description": "HTTP method. Always uppercased before the request is sent.",
+              "fieldName": "apiMethod",
+              "default": "GET"
+            },
+            {
+              "name": "header-accept",
+              "type": {
+                "text": "string"
+              },
+              "description": "`Accept` request header.",
+              "fieldName": "headerAccept",
+              "default": "application/json"
+            },
+            {
+              "name": "header-content-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "`Content-Type` request header. Dropped entirely when the request has no body.",
+              "fieldName": "headerContentType",
+              "default": "application/json"
+            },
+            {
+              "name": "header-cache-control",
+              "type": {
+                "text": "string"
+              },
+              "description": "`Cache-Control` request header. Unset by default (browser default caching applies).",
+              "fieldName": "headerCacheControl"
+            },
+            {
+              "name": "fetch-redirect",
+              "type": {
+                "text": "string"
+              },
+              "description": "`RequestInit.redirect` mode. Unset defers to the browser default (`follow`).",
+              "fieldName": "fetchRedirect",
+              "values": [
+                "follow",
+                "error",
+                "manual"
+              ]
+            },
+            {
+              "name": "fetch-credentials",
+              "type": {
+                "text": "string"
+              },
+              "description": "`RequestInit.credentials` mode.",
+              "fieldName": "fetchCredentials",
+              "default": "include",
+              "values": [
+                "omit",
+                "same-origin",
+                "include"
+              ]
+            },
+            {
+              "name": "is-loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "A request is currently in flight.",
+              "fieldName": "isLoading"
+            },
+            {
+              "name": "is-success",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The most recent request resolved successfully. Mutually exclusive with `is-error`.",
+              "fieldName": "isSuccess"
+            },
+            {
+              "name": "is-error",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The most recent request failed (non-2xx status, network error, or a thrown error other than `AbortError`). Fires with the `error` event.",
+              "fieldName": "isError"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector for a `<form>` to source the request from — its `action` (URL), `method`, `enctype` (Content-Type), and field values (as the JSON payload) all take priority over the matching attributes below. Omit to build the request entirely from attributes / custom `doFetch()` args.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasBody",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Force a request body even for methods that don't imply one (`GET` / `HEAD`). Already implied for `POST` / `PUT` / `PATCH`.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "apiUrl",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Endpoint URL. When the request has no body, the JSON payload (from `form-ref` or custom `doFetch()` args) is merged in as query params instead.",
+              "default": "",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "apiMethod",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "HTTP method. Always uppercased before the request is sent.",
+              "default": "GET",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "headerAccept",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "`Accept` request header.",
+              "default": "application/json",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "headerContentType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "`Content-Type` request header. Dropped entirely when the request has no body.",
+              "default": "application/json",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "headerCacheControl",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "`Cache-Control` request header. Unset by default (browser default caching applies).",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fetchRedirect",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "`RequestInit.redirect` mode. Unset defers to the browser default (`follow`).",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fetchCredentials",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "`RequestInit.credentials` mode.",
+              "default": "include",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isLoading",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "A request is currently in flight.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isSuccess",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "The most recent request resolved successfully. Mutually exclusive with `is-error`.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "The most recent request failed (non-2xx status, network error, or a thrown error other than `AbortError`). Fires with the `error` event.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "{tag}-loading",
+              "description": "Dispatched immediately before the request is sent."
+            },
+            {
+              "name": "{tag}-success",
+              "description": "Dispatched when the request resolves successfully. `event.detail` is the parsed response (see `data`)."
+            },
+            {
+              "name": "{tag}-error",
+              "description": "Dispatched when the request fails — non-2xx status, network error, or a thrown error. `event.detail` is the error payload (see `data`). Not dispatched for aborted requests."
+            }
           ]
         }
       ],

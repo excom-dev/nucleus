@@ -130,17 +130,23 @@ const makePromiseObject = () => {
  *   `event.detail` is a thunk that performs the load (if not already
  *   loaded) and renders the children, returning a Promise that resolves
  *   once the corresponding `ready-on` event fires (or immediately if
- *   `ready-on` is unset). Call `preventDefault()` to defer rendering and
- *   invoke `event.detail()` later.
+ *   `ready-on` is unset). The promise rejects if the element is torn
+ *   down mid-flight (`startTeardown` while loading / `delaying-ready`).
+ *   Call `preventDefault()` to defer rendering and invoke
+ *   `event.detail()` later.
  * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes
- *   inactive. `event.detail` is a thunk that removes the rendered
- *   children. Call `preventDefault()` to defer the removal.
+ *   inactive and content is already painted. `event.detail` is a thunk
+ *   that removes the rendered children. Call `preventDefault()` to defer
+ *   the removal. Not fired when teardown cancels an in-flight load —
+ *   that path emits `aborted` instead.
  * @fires {tag}-did-render - Dispatched after the template content has
  *   actually been placed into the host.
  * @fires {tag}-did-unrender - Dispatched after rendered children have been
  *   removed from the host.
  * @fires {tag}-error - Dispatched when the template promise rejects with
  *   anything other than an `AbortError`.
+ * @fires {tag}-aborted - Dispatched when an in-flight load / ready wait is
+ *   canceled because `is-active` was unset (via `startTeardown`).
  *
  * @default-action {tag}-render - Invokes `event.detail()` to load (if
  *   needed) and render the template into the host.
@@ -305,8 +311,9 @@ export const RenderableElement = Nucleus.compose([
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
-          !element.persistContent && { templateContent: null },
-          !element.readyOn && { completeReadyPromise: [] },
+          // keep `templateContent` so host-ref retargets / re-renders can
+          // reuse the resolved source without a refetch
+          !element.readyOn && { completeReady: [] },
           {
             emits: [["element-rendered-children"], ["did-render"]],
           },
@@ -317,10 +324,34 @@ export const RenderableElement = Nucleus.compose([
       if (element.hostRef && !element.renderHost) return;
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
-        return {
-          emits: [["element-unrendered-children"], ["did-unrender"]],
-        };
+        return [
+          !element.persistContent && {
+            templateContent: null,
+          },
+          {
+            emits: [["element-unrendered-children"], ["did-unrender"]],
+          },
+        ];
       }
+    },
+    // @ts-ignore TODO defineMethods
+    startTeardown: ({ isLoading, delayingReady, unrenderChildren }) => {
+      return isLoading || delayingReady
+        ? [
+            { setCanceledState: [] },
+            { emit: ["aborted"] },
+            { completeReady: ["reject"] },
+          ]
+        : {
+            emit: [
+              // even though these events are emitted synchronously, it's still
+              // necessary to emit them in order, for listening parents to behave
+              // correctly.
+              "unrender",
+              // do not return promise, as this operation is sync
+              { detail: unrenderChildren },
+            ],
+          };
     },
     setupRenderHost: (element) => ({
       renderHost: resolveRenderHost(element),
@@ -390,19 +421,35 @@ export const RenderableElement = Nucleus.compose([
       // latest source content (relevant when the templateRef is a URL).
       isActive ? { attemptLoad: [opts] } : { attemptPreFetch: [opts] },
     ],
-    completeReadyPromise: (
-      { readyPromiseObject },
-      action: "resolve" | "reject" = "resolve"
-    ) => {
+    readyContent: () => ({
+      delayingReady: false,
+    }),
+    // @ts-ignore TODO defineMethods
+    startReady: ({ readyOn, readyContent }) => {
+      const readyPromiseObject = makePromiseObject();
+      if (readyOn) {
+        // ignore abort rejects — readyContent only runs on success
+        readyPromiseObject!.promise.then(readyContent, () => {});
+      }
+      return [readyOn && { delayingReady: true }, { readyPromiseObject }];
+    },
+    completeReady: (el, name: any) => {
+      const { readyPromiseObject } = el;
       // this method may be called multiple times, since readyOn event may be emitted multiple times
-      readyPromiseObject?.[action]();
+      // pass `"reject"` when tearing down mid-flight so waiters (e.g. spa-manager)
+      // can settle without treating the abort as a successful ready
+      if (name === "reject") {
+        // attach before reject so abort is not an unhandled rejection when
+        // no parent (yet) is awaiting the ready promise
+        readyPromiseObject?.promise.catch(() => {});
+        readyPromiseObject?.reject?.();
+      } else {
+        readyPromiseObject?.resolve?.();
+      }
       return {
         readyPromiseObject: null,
       };
     },
-    readyContent: () => ({
-      delayingReady: false,
-    }),
     renderCallback: ({ isActive, templateContent, readyPromiseObject }) =>
       // need to check `isActive` again because
       // 1. we don't know if/when the consumer will call this
@@ -414,12 +461,12 @@ export const RenderableElement = Nucleus.compose([
           ]
         : { readyPromiseObject: null },
   })
-  .onPropChanged("readyOn", ({ readyOn, completeReadyPromise }, previous) => [
+  .onPropChanged("readyOn", ({ readyOn, completeReady }, previous) => [
     previous.readyOn && {
-      removeListener: [previous.readyOn, completeReadyPromise],
+      removeListener: [previous.readyOn, completeReady],
     },
     readyOn && {
-      addListener: [readyOn, completeReadyPromise],
+      addListener: [readyOn, completeReady],
     },
   ])
   .onPropSet("preFetch", () => ({
@@ -478,39 +525,11 @@ export const RenderableElement = Nucleus.compose([
       UIKitLogger.debug("templatePromise was aborted");
     }
   })
-  .onPropUnset("isActive", ({ unrenderChildren, isLoading, delayingReady }) => {
-    return isLoading || delayingReady
-      ? [
-          {
-            setCanceledState: [],
-          },
-          { emit: ["aborted"] },
-          { completeReadyPromise: ["resolve"] },
-        ]
-      : {
-          emit: [
-            // even though these events are emitted synchronously, it's still
-            // necessary to emit them in order, for listening parents to behave
-            // correctly.
-            "unrender",
-            {
-              // do not return promise, as this operation is sync
-              detail: unrenderChildren,
-            },
-          ],
-        };
-  })
-  .onPropSet("isActive", ({ readyOn, renderCallback, readyContent }) => {
-    const readyPromiseObject = makePromiseObject();
-    if (readyOn) {
-      readyPromiseObject!.promise.then(readyContent);
-    }
-    return [
-      readyOn && { delayingReady: true },
-      { readyPromiseObject },
-      { emit: ["render", { detail: renderCallback }] },
-    ];
-  })
+  .onPropUnset("isActive", () => ({ startTeardown: [] }))
+  .onPropSet("isActive", ({ renderCallback }) => [
+    { startReady: [] },
+    { emit: ["render", { detail: renderCallback }] },
+  ])
   .onEventDefault("render", (_, { detail }) => {
     detail();
   })

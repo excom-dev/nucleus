@@ -1,0 +1,29 @@
+{
+  "shortName": "hash-object",
+  "package": {
+    "name": "@excom-dev/hash-object",
+    "version": "1.0.3",
+    "description": "hash-object library",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "library"
+    }
+  },
+  "demos": {},
+  "installation": {
+    "name": "@excom-dev/hash-object",
+    "shortName": "hash-object",
+    "version": "1.0.3",
+    "description": "hash-object library",
+    "packageType": "library",
+    "install": {
+      "npm": "npm install @excom-dev/hash-object"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/hash-object\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [],
+  "exportedFiles": {}
+}

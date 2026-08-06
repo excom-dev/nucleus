@@ -35,6 +35,7 @@ const clamp = (value, min, max) => {
  *
  * @listens spa-route-render - Queues the child's render callback for the next batched transition.
  * @listens spa-route-unrender - Queues the child's unrender callback (runs before renders so the outgoing route leaves first).
+ * @listens spa-route-reprovision - Queues a same-route param update (reuse) into the next batched transition.
  * @listens spa-route-error - Falls back to a non-transitioned update and re-emits as `spa-manager-error`.
  */
 export const SpaManager = Nucleus.compose([
@@ -47,6 +48,13 @@ export const SpaManager = Nucleus.compose([
        * Animate the very first activation (cold load) with a View Transition. Off by default so the initial paint is instant.
        */
       transitionFirstRender: Boolean,
+      /**
+       * @option
+       * Delay (ms) before starting the batched View Transition. Gives late
+       * sibling render/unrender events time to queue, or room for last-second
+       * DOM work. Unset / `null` starts synchronously.
+       */
+      transitionDelay: Number,
       /**
        * @option
        * Disable View Transitions for every child route.
@@ -114,6 +122,16 @@ export const SpaManager = Nucleus.compose([
         >,
         attr: false,
       },
+      transitionDelayId: {
+        type: Number as unknown as ConstructorType<
+          ReturnType<typeof setTimeout>
+        >,
+        attr: false,
+      },
+      activeViewTransition: {
+        type: Object as unknown as ConstructorType<ViewTransition | null>,
+        attr: false,
+      },
       routeCallbacks: Array as typeof Array<() => void>,
       attemptTransitionDebounced: Function,
       swipeTracker: Object as unknown as ConstructorType<{
@@ -134,6 +152,12 @@ export const SpaManager = Nucleus.compose([
       e.stopPropagation();
       if (shouldTransition(element, e.target as THTMLSpaRouteElement)) {
         e.preventDefault();
+        // Rapid back/forward (or any nav) while a transition is in flight:
+        // skip the current View Transition so `finished` resolves and
+        // `doCleanup` can drain the newly queued callbacks immediately.
+        if (element.isTransitioning) {
+          element.activeViewTransition?.skipTransition?.();
+        }
         return [
           { routeCallbacks },
           // Only kick off a new transition when nothing is in flight
@@ -148,20 +172,23 @@ export const SpaManager = Nucleus.compose([
     },
     doCleanup: ({ routeCallbacks }) => {
       // If new callbacks arrived while transitioning, do another transition
-      return routeCallbacks?.length
-        ? { updateRoutes: [true] }
-        : [
-            {
-              executingTransition: false,
-            },
-            {
-              emit: ["spa-manager-rendered"],
-            },
-          ];
+      return [
+        { activeViewTransition: null },
+        ...(routeCallbacks?.length
+          ? [{ updateRoutes: [true] }]
+          : [
+              {
+                executingTransition: false,
+              },
+              {
+                emit: ["spa-manager-rendered"],
+              },
+            ]),
+      ];
     },
-    updateRoutes: (element, doTransition: boolean) => {
+    _updateRoutes: (element, doTransition: boolean) => {
       // @ts-ignore TODO defineMethods
-      const { doCleanup, data } = element;
+      const { doCleanup, data, fireTransition } = element;
       // Any callbacks that arrived while transitioning will be picked up by `doCleanup`
       const callbacks = element.routeCallbacks || [];
       element.routeCallbacks = [];
@@ -173,7 +200,9 @@ export const SpaManager = Nucleus.compose([
           if (!promises.length) {
             resolve(true);
           } else {
-            Promise.all(promises).then(() => {
+            // Aborted renders reject their ready promise; settle either way
+            // so a skipped/canceled nav does not hang until renderTimeout.
+            Promise.allSettled(promises).then(() => {
               resolve(true);
             });
             element.renderTimeoutId = setTimeout(() => {
@@ -198,18 +227,42 @@ export const SpaManager = Nucleus.compose([
         viewTransition.finished.then(() => {
           doCleanup();
         });
-        return {
-          emit: [
-            "spa-manager-transition",
-            { detail: { transition: viewTransition } },
-          ],
-        };
+        fireTransition(viewTransition);
       } else {
         runUpdate().then(() => {
           doCleanup();
         });
       }
     },
+    resetTransitionDelayId: ({ transitionDelayId }, clear: boolean) => {
+      if (clear && transitionDelayId) {
+        clearTimeout(transitionDelayId);
+      }
+      return { transitionDelayId: null };
+    },
+    updateRoutes: (
+      // @ts-ignore TODO defineMethods
+      { _updateRoutes, transitionDelay, resetTransitionDelayId },
+      doTransition: boolean
+    ) => {
+      resetTransitionDelayId(true);
+      const cb = () => {
+        resetTransitionDelayId(false);
+        _updateRoutes(doTransition);
+      };
+      if (transitionDelay == null) {
+        cb();
+      } else {
+        return { transitionDelayId: setTimeout(cb, transitionDelay) };
+      }
+    },
+    fireTransition: (_, viewTransition: ViewTransition) => ({
+      activeViewTransition: viewTransition,
+      emit: [
+        "spa-manager-transition",
+        { detail: { transition: viewTransition } },
+      ],
+    }),
     routeChanged: ({ activeUrl }, routeData: UIKitRouteData) => ({
       ...(activeUrl && { lastMove: routeData.move }),
       activeUrl: routeData.active.url,
@@ -327,16 +380,28 @@ export const SpaManager = Nucleus.compose([
   .onPropSet("executingTransition", () => ({
     updateRoutes: [true],
   }))
-  .onPropUnset("executingTransition", ({ renderTimeoutId }) => {
-    if (renderTimeoutId) {
-      clearTimeout(renderTimeoutId);
+  .onPropUnset(
+    "executingTransition",
+    ({ renderTimeoutId, resetTransitionDelayId, activeViewTransition }) => {
+      if (renderTimeoutId) {
+        clearTimeout(renderTimeoutId);
+      }
+      // @ts-ignore TODO fix `onPropUnset` typing for boolean props
+      resetTransitionDelayId(true);
+      // @ts-ignore TODO fix `onPropUnset` typing for boolean props
+      activeViewTransition?.skipTransition?.();
+      return {
+        renderTimeoutId: null,
+        activeViewTransition: null,
+        routeCallbacks: [],
+        isTransitioning: false,
+      };
     }
-    return {
-      renderTimeoutId: null,
-      routeCallbacks: [],
-      isTransitioning: false,
-    };
-  })
+  )
+  .onEvent("spa-route-reprovision", (element, e) => ({
+    // push reprovision last, but it doesn't really matter when it runs because it's just re-rendering itself
+    pushRouteCallback: [e, [...(element.routeCallbacks || []), e.detail]],
+  }))
   .onEvent("spa-route-render", (element, e) => ({
     // push render last, so it runs after the unrender callbacks
     pushRouteCallback: [e, [...(element.routeCallbacks || []), e.detail]],

@@ -7,6 +7,8 @@ filter, debounce, vibrate, and hand off to your `actionHandler`.
 
 - **Event / lifecycle hooks** Listen for DOM events or `connected` /
   `disconnected` / `adopted`
+- **Host retarget** `host-ref="window"` / `document` / any selector —
+  Escape to dismiss, shortcuts outside the bubble path
 - **Target filters** Selector, keycode, and pathname gates
 - **Debounce / delay** Coalesce noisy input
 - **preventDefault / stopPropagation** Declarative event hygiene
@@ -43,6 +45,9 @@ TapLog.define();
   Tap or Enter
 </tap-log>
 ```
+
+`host-ref` moves listening off `:scope` — e.g. `host-ref="window"` for
+global keydown. See `<event-handler>` for Escape-to-dismiss examples.
 
 ### API Reference
 

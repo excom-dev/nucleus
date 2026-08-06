@@ -82,6 +82,34 @@
     --v-scrollbar-width: 0px;
   }
 
+  :where(:has(> :--dialog.absolute)) {
+    /* Lowest possible specificity */
+    position: relative;
+    height: 600px;
+    width: 600px;
+    background-color: red;
+  }
+  :--dialog.absolute {
+    position: absolute;
+  }
+
+  :is(dialog)::backdrop,
+  :--dialog > :--dialog-backdrop-aliases {
+    backdrop-filter: var(--v-modal-overlay-backdrop-filter);
+    background-color: var(--v-modal-overlay-background-color);
+    pointer-events: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    position: fixed;
+    &:is(.absolute::backdrop),
+    &:is(.absolute > :--dialog-backdrop-aliases) {
+      position: absolute;
+    }
+  }
+
   :--dialog {
     display: flex;
     z-index: 999;
@@ -98,9 +126,12 @@
     min-height: 100%;
     padding: 0;
     border: 0;
-    backdrop-filter: var(--v-modal-overlay-backdrop-filter);
-    background-color: var(--v-modal-overlay-background-color);
     color: var(--v-color);
+    background-color: transparent;
+    pointer-events: none;
+    > * {
+      pointer-events: auto;
+    }
 
     /* Content */
     > :--article {

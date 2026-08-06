@@ -130,18 +130,47 @@ const getRoot = (
   return scope.closest?.(root) || null;
 };
 
-export const _select = (
+function recognizeRootRef(ref: string) {
+  if (ref === "window") return window;
+  if (ref === "document") return document;
+  if (ref === "html") return document.documentElement;
+  if (ref === "body") return document.body;
+  if (ref === "head") return document.head;
+  return null;
+}
+
+type SelectRootRefResult<EnableRootRefs extends boolean> =
+  EnableRootRefs extends true ? Window | Document | Element : never;
+
+type SelectFnResult<Fn extends "querySelector" | "querySelectorAll"> =
+  Fn extends "querySelector" ? HTMLElement | null : HTMLElement[] | null;
+
+type SelectResult<
+  Fn extends "querySelector" | "querySelectorAll",
+  EnableRootRefs extends boolean,
+> = SelectFnResult<Fn> | SelectRootRefResult<EnableRootRefs>;
+
+export const _select = <
+  Fn extends "querySelector" | "querySelectorAll",
+  EnableRootRefs extends boolean = false,
+>(
   _selector: string,
   {
     root,
     scope,
     fn,
+    enableRootRefs,
   }: {
     root?: string;
     scope?: Element;
-    fn: "querySelector" | "querySelectorAll";
+    fn: Fn;
+    enableRootRefs?: EnableRootRefs;
   }
-): HTMLElement | HTMLElement[] | null => {
+): SelectResult<Fn, EnableRootRefs> => {
+  if (enableRootRefs) {
+    const _root = recognizeRootRef(_selector.trim());
+    if (_root) return _root as SelectRootRefResult<EnableRootRefs>;
+  }
   const _root = getRoot(root, scope);
   if (!_root) return null;
   let selector = _selector;
@@ -155,31 +184,43 @@ export const _select = (
   if (scope && _root !== scope) {
     scope.removeAttribute(tempAttr);
   }
-  return fn === "querySelector"
-    ? (result as HTMLElement | null)
-    : Array.from(result as NodeListOf<HTMLElement>);
+  return (
+    fn === "querySelector"
+      ? (result as HTMLElement | null)
+      : Array.from(result as NodeListOf<HTMLElement>)
+  ) as SelectFnResult<Fn>;
 };
 
-export const selectOne = (
+export const selectOne = <EnableRootRefs extends boolean = false>(
   selector: string,
-  opts: { root?: string; scope?: Element } = {}
-) => {
+  opts: {
+    root?: string;
+    scope?: Element;
+    enableRootRefs?: EnableRootRefs;
+  } = {}
+): SelectResult<"querySelector", EnableRootRefs> => {
   return _select(selector, {
     root: opts.root,
     scope: opts.scope,
     fn: "querySelector",
-  }) as HTMLElement | null;
+    enableRootRefs: opts.enableRootRefs,
+  });
 };
 
-export const selectAll = (
+export const selectAll = <EnableRootRefs extends boolean = false>(
   selector: string,
-  opts: { root?: string; scope?: Element } = {}
-) => {
+  opts: {
+    root?: string;
+    scope?: Element;
+    enableRootRefs?: EnableRootRefs;
+  } = {}
+): SelectResult<"querySelectorAll", EnableRootRefs> => {
   return _select(selector, {
     root: opts.root,
     scope: opts.scope,
     fn: "querySelectorAll",
-  }) as HTMLElement[];
+    enableRootRefs: opts.enableRootRefs,
+  });
 };
 
 export const attributesToEntries = (

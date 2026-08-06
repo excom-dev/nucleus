@@ -1,56 +1,59 @@
 # dom-observer
 
-`<dom-observer>` resolves a target element by CSS selector and fires a
-`dom-observer-change` event whenever that element mutates. It renders nothing
-of its own — pair it with `<event-handler>` (or hook into the event from
-Quark/JS) to react to the changes declaratively.
+Fire an event whenever a configured element mutates.
 
-## Basic usage
+<include-content data-demo="simple"></include-content>
 
-Point `target-ref` at any selector. The observer fires
-`dom-observer-change` on every attribute, child, or text mutation:
+## Features
+
+- **Mutation events** Fires `dom-observer-change` on target changes
+- **Selector-based** `target-ref` resolves any element, anywhere
+- **Waits for its target** No matching element yet? It watches for one
+- **Fires once immediately** An empty-`mutations` fire on resolve lets
+  listeners seed from current state
+- **`<template>`-aware** Also observes a template's `.content` fragment
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Point `target-ref` at any selector, then react to `dom-observer-change`
+with `<event-handler>` (or Quark).
 
 ```html
 <dom-observer target-ref="#watched"></dom-observer>
-
 <event-handler listen-for="dom-observer-change" target-ref="#log">
-  <!-- runs every time `#watched` mutates -->
+  <!-- runs on every #watched mutation, and once on attach -->
 </event-handler>
 ```
 
-`event.detail.mutations` is the underlying `MutationRecord[]` from the
-browser's `MutationObserver`, plus an initial empty `mutations` array fired
-when the target is first resolved so listeners can rebuild from current
-state on attach.
+### API Reference
 
-## Waiting for the target to exist
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
 
-If nothing matches `target-ref` at connect time, `<dom-observer>` watches the
-document for one to appear and then switches over automatically. No glue
-needed:
+### Examples
+
+#### Waiting for the target to exist
+
+If nothing matches `target-ref` at connect time, `<dom-observer>` watches
+the document for a match and switches over automatically — no glue code:
 
 ```html
 <dom-observer target-ref="article#late"></dom-observer>
 ```
 
-## Observing a `<template>`
+#### Observing a `<template>`
 
-A `<template>` element's authored content lives on its `.content`
-`DocumentFragment`, *not* as DOM descendants of the `<template>` itself.
-`<dom-observer>` handles this transparently: when the resolved target is a
-`<template>`, mutations to both the element and its `.content` flow through
-the same `dom-observer-change` stream.
+A `<template>`'s authored content lives on its `.content`
+`DocumentFragment`, not as DOM descendants of the `<template>` itself.
+`<dom-observer>` observes both, so mutations to either surface through the
+same event stream:
 
 ```html
 <template id="rows">
   <li>seed</li>
 </template>
-
 <dom-observer target-ref="#rows"></dom-observer>
 ```
-
-## Cleanup
-
-The element manages its observers itself: it disconnects them on
-disconnection (unless it's mid-move) and reconnects on the next mount. Use
-it freely inside other dynamic content.

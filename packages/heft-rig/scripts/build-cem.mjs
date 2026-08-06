@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Rig entry for `rush build:cem` / `pnpm build:cem`. Runs from a
- * package's root, analyzes every Nucleus source file at the package root,
- * and writes a single `support/custom-elements.json` (CEM v1.0.0)
- * listing one module per discovered element. The CEM lives under
- * `support/` (committed alongside the source) so downstream consumers
- * find it on a fresh clone without running the build. The companion
- * `build-docs.mjs` consumes that file (plus upstream packages' CEMs) to
- * render Markdown.
+ * Emits `support/custom-elements.json` (CEM v1.0.0) for a package. Invoked
+ * by `build-package-metas.mjs` (and still runnable standalone). Analyzes
+ * every Nucleus source file at the package root and writes one module per
+ * discovered element. The CEM lives under `support/` (committed alongside
+ * the source) so downstream consumers find it on a fresh clone without
+ * running the build. `build-docs.mjs` and `build-package-metas.mjs`
+ * consume that file (plus upstream packages' CEMs).
  *
  * Source discovery:
  *   - All top-level `.ts` files in the package root (non-recursive),

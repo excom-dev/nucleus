@@ -28,6 +28,34 @@ type FetchInit = {
   requestInit: RequestInit;
 };
 
+/**
+ * Composition base that owns the request lifecycle for `fetch()`-backed
+ * elements — building request args (attributes, a referenced `<form>`, or
+ * a custom override), tracking loading / success / error state, and
+ * canceling in-flight requests (via `AbortableElement`) when superseded or
+ * disconnected. Not a registered element on its own (tag is intentionally
+ * `noop-tag`) — compose it via `Nucleus.compose([FetchableElement, ...])`
+ * and the consumer element inherits every attribute, state, and event
+ * declared below. Concrete consumers include `<provider-fetch>`
+ * (fetch-on-attribute-change), `<super-form>` (fetch-on-submit), and
+ * `<web-authn>` (WebAuthn ceremonies that still round-trip to a server).
+ *
+ * Subclasses call `doFetch(url, requestInit)` — typically built via
+ * `getFetchArgs(customFetchArgs?)`, which deep-merges (lowest → highest
+ * priority) the element's own attributes, the `<form>` referenced by
+ * `form-ref` (action/method/enctype/fields), and any custom args passed
+ * in — to run the request and drive `is-loading` / `is-success` /
+ * `is-error` / `data` automatically. A prior in-flight request is
+ * canceled before a new one starts.
+ *
+ * @fires {tag}-loading - Dispatched immediately before the request is
+ *   sent.
+ * @fires {tag}-success - Dispatched when the request resolves
+ *   successfully. `event.detail` is the parsed response (see `data`).
+ * @fires {tag}-error - Dispatched when the request fails — non-2xx
+ *   status, network error, or a thrown error. `event.detail` is the
+ *   error payload (see `data`). Not dispatched for aborted requests.
+ */
 export const FetchableElement = Nucleus.compose([
   AbortableElement,
   Nucleus({
@@ -45,44 +73,120 @@ export const FetchableElement = Nucleus.compose([
     },
     props: {
       // options
+      /**
+       * @option
+       * CSS selector for a `<form>` to source the request from — its
+       * `action` (URL), `method`, `enctype` (Content-Type), and field
+       * values (as the JSON payload) all take priority over the
+       * matching attributes below. Omit to build the request entirely
+       * from attributes / custom `doFetch()` args.
+       * @values <CSS Selector>
+       */
       formRef: String,
-      // this option forces a body
+      /**
+       * @option
+       * Force a request body even for methods that don't imply one
+       * (`GET` / `HEAD`). Already implied for `POST` / `PUT` / `PATCH`.
+       */
       hasBody: Boolean,
+      /**
+       * @option
+       * Endpoint URL. When the request has no body, the JSON payload
+       * (from `form-ref` or custom `doFetch()` args) is merged in as
+       * query params instead.
+       * @default ""
+       */
       apiUrl: {
         type: String,
         defaultValue: () => "",
       },
+      /**
+       * @option
+       * HTTP method. Always uppercased before the request is sent.
+       * @default GET
+       */
       apiMethod: {
         type: String,
         defaultValue: () => "GET",
       },
       // headers
+      /**
+       * @option
+       * `Accept` request header.
+       * @default application/json
+       */
       headerAccept: {
         type: String,
         defaultValue: () => "application/json",
       },
+      /**
+       * @option
+       * `Content-Type` request header. Dropped entirely when the
+       * request has no body.
+       * @default application/json
+       */
       headerContentType: {
         type: String,
         defaultValue: () => "application/json",
       },
+      /**
+       * @option
+       * `Cache-Control` request header. Unset by default (browser
+       * default caching applies).
+       */
       headerCacheControl: {
         type: String,
         defaultValue: () => null,
       },
       // fetch options
+      /**
+       * @option
+       * `RequestInit.redirect` mode. Unset defers to the browser
+       * default (`follow`).
+       * @values follow | error | manual
+       */
       fetchRedirect: {
         type: String,
         defaultValue: () => null,
       },
+      /**
+       * @option
+       * `RequestInit.credentials` mode.
+       * @default include
+       * @values omit | same-origin | include
+       */
       fetchCredentials: {
         type: String,
         defaultValue: () => "include",
       },
 
       // public state
+      /**
+       * @state
+       * A request is currently in flight.
+       */
       isLoading: Boolean,
+      /**
+       * @state
+       * The most recent request resolved successfully. Mutually
+       * exclusive with `is-error`.
+       */
       isSuccess: Boolean,
+      /**
+       * @state
+       * The most recent request failed (non-2xx status, network
+       * error, or a thrown error other than `AbortError`). Fires with
+       * the `error` event.
+       */
       isError: Boolean,
+      /**
+       * @state
+       * Response payload on success, or error payload on failure.
+       * Success shape: `{ status, statusText, ok, headers, url,
+       * redirected, bodyUsed, type, body }`. Failure shape is either
+       * that same response shape (server responded with an error
+       * status) or `{ message, stack }` (request never completed).
+       */
       data: Object as unknown as ConstructorType<FetchResponse>,
 
       // internal state

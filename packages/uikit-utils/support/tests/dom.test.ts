@@ -309,4 +309,48 @@ describe("dom", () => {
       dom.selectOne(":scope #a-2", { root: "#section-1", scope: section })?.id,
     ).to.equal("a-2");
   });
+
+  it("selectOne: enableRootRefs resolves window/document/html/body/head", () => {
+    expect(dom.selectOne("window", { enableRootRefs: true })).to.equal(window);
+    expect(dom.selectOne("document", { enableRootRefs: true })).to.equal(
+      document,
+    );
+    expect(dom.selectOne("html", { enableRootRefs: true })).to.equal(
+      document.documentElement,
+    );
+    expect(dom.selectOne("body", { enableRootRefs: true })).to.equal(
+      document.body,
+    );
+    expect(dom.selectOne("head", { enableRootRefs: true })).to.equal(
+      document.head,
+    );
+    expect(dom.selectOne("  window  ", { enableRootRefs: true })).to.equal(
+      window,
+    );
+  });
+
+  it("selectOne: enableRootRefs false/omitted does not resolve window/document", () => {
+    // window/document are not CSS-selectable; without enableRootRefs they
+    // must not resolve. (html/body/head still match via querySelector.)
+    expect(dom.selectOne("window")).to.equal(null);
+    expect(dom.selectOne("document")).to.equal(null);
+    expect(dom.selectOne("window", { enableRootRefs: false })).to.equal(null);
+    expect(dom.selectOne("document", { enableRootRefs: false })).to.equal(
+      null,
+    );
+  });
+
+  it("selectOne: enableRootRefs still resolves normal selectors", () => {
+    document.body.innerHTML = `<div id="root-ref-target"></div>`;
+    expect(
+      dom.selectOne("#root-ref-target", { enableRootRefs: true })?.id,
+    ).to.equal("root-ref-target");
+  });
+
+  it("selectAll: enableRootRefs resolves the same root refs", () => {
+    expect(dom.selectAll("window", { enableRootRefs: true })).to.equal(window);
+    expect(dom.selectAll("#missing", { enableRootRefs: true })).to.deep.equal(
+      [],
+    );
+  });
 });

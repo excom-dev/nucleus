@@ -5,8 +5,15 @@ import { selectOne } from "@excom-dev/uikit-utils";
 /**
  * Click target that opens or closes a `<dialog>` without any JavaScript.
  * Wrap a button (or any clickable content) in `<dialog-anchor>` and point
- * it at a sibling `<dialog>` via `target-ref`, or let it find the nearest
- * ancestor `<dialog>` automatically.
+ * it at a `<dialog>` via `target-ref`, or let it find the nearest ancestor
+ * `<dialog>` automatically — the common case for a close button living
+ * inside the dialog it closes.
+ *
+ * By default it listens for `click`; set `listen-for` (from
+ * `ListenableElement`) to toggle on another event instead — e.g. auto-close
+ * a dialog when a nested `<super-form>` succeeds.
+ *
+ * @summary Open/close a `<dialog>` — by selector or nearest ancestor.
  *
  * @example
  * <dialog-anchor target-ref="#confirm" is-modal>
@@ -23,6 +30,7 @@ export const DialogAnchor = Nucleus.compose([
        * @option
        * CSS selector for the `<dialog>` to toggle. If omitted, the
        * element toggles the nearest ancestor `<dialog>`.
+       * @values <CSS Selector>
        */
       targetRef: String,
       /**

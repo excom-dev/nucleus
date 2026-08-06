@@ -9,7 +9,89 @@
           "kind": "class",
           "name": "NetworkStatus",
           "customElement": true,
-          "tagName": "network-status"
+          "tagName": "network-status",
+          "description": "Reports live network connectivity — `navigator.onLine` plus, where the Network Information API is available, connection type and effective speed. Reflects `is-mounted` so CSS can distinguish \"not yet upgraded\" from a genuine offline state. The Network Information API (`connection-type` / `effective-type` / `downlink` / `rtt`) is Chromium-only — unsupported in Safari and Firefox, where those fields stay `null` and only `is-online` / `network-status-online` / `network-status-offline` are meaningful. See `INTERNAL.md` for known `navigator.onLine` reliability caveats.",
+          "attributes": [
+            {
+              "name": "is-online",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Current `navigator.onLine` value.",
+              "fieldName": "isOnline"
+            },
+            {
+              "name": "connection-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Connection type (`wifi`, `cellular`, `ethernet`, …) from the Network Information API. `null` where unsupported (Safari, Firefox).",
+              "fieldName": "connectionType"
+            },
+            {
+              "name": "effective-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Effective connection type (`4g`, `3g`, `2g`, `slow-2g`) from the Network Information API. `null` where unsupported (Safari, Firefox).",
+              "fieldName": "effectiveType"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "isOnline",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Current `navigator.onLine` value.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "connectionType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Connection type (`wifi`, `cellular`, `ethernet`, …) from the Network Information API. `null` where unsupported (Safari, Firefox).",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "effectiveType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Effective connection type (`4g`, `3g`, `2g`, `slow-2g`) from the Network Information API. `null` where unsupported (Safari, Firefox).",
+              "_nucleus": {
+                "surface": "state"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "network-status-online",
+              "description": "Dispatched when the browser transitions from offline to online. `event.detail` is the full `.data` payload."
+            },
+            {
+              "name": "network-status-offline",
+              "description": "Dispatched when the browser transitions from online to offline. `event.detail` is the full `.data` payload."
+            },
+            {
+              "name": "network-status-change",
+              "description": "Dispatched when connection details change without an online/offline transition (Network Information API only). `event.detail` is the full `.data` payload."
+            }
+          ]
         }
       ],
       "exports": [

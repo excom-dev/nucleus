@@ -15,7 +15,8 @@
     "coverage": "node -e \"console.log('nucleus-quark-highlighter: no tests')\"",
     "retest": "node -e \"console.log('nucleus-quark-highlighter: no retests')\"",
     "recoverage": "node -e \"console.log('nucleus-quark-highlighter: no recoverage')\"",
-    "reformat": "node -e \"console.log('nucleus-quark-highlighter: no reformat')\""
+    "reformat": "node -e \"console.log('nucleus-quark-highlighter: no reformat')\"",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs"
   },
   "dependencies": {},
   "peerDependencies": {},

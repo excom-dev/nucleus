@@ -9,6 +9,7 @@ Stitch behaviors of your app together, primarily through events.
 - **Fire custom events** Map any input event, such as clicks, or lifecycles to custom output events
 - **Native Commands** Invoke the HTML Command API via `command-name`
 - **Retarget** Aim events/commands at any selector (`target-ref`)
+- **Global / host listening** Listen to events globally or on any element. Helpful for: escape to dismiss, global shortcuts, etc.
 - **Keycode filter** Escape to dismiss, Enter to confirm — gate on specific keys
 - **Listen filters** Debounce, selector, and pathname gates
 - **Custom Event Payloads** `detail-*` attributes and forms convert to `event.detail` JSON
@@ -58,11 +59,19 @@ Click dispatches `cart-add` event with `{ sku: "sku-1" }` in `event.detail`.
 
 <include-content data-demo="command-dialog"></include-content>
 
-#### Close on Escape
+#### Close on Enter
 
-`keycode-filter` gates keyboard handling — here Enter, focused in the `input`, closes the action sheet. This does not listen to global events. Only bubbling local events.
+`keycode-filter` gates keyboard handling — here Enter, focused in the
+`input`, closes the action sheet (local / bubbling events only).
 
 <include-content data-demo="enter-close"></include-content>
+
+#### Escape to dismiss (global)
+
+`host-ref="window"` listens for `keydown` on the window — Escape closes
+the dialog even when focus is outside it.
+
+<include-content data-demo="escape-close"></include-content>
 
 #### Cancel a link click
 

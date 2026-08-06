@@ -4,13 +4,33 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { createRigViteConfig } from "./vite-config.mjs";
 import { buildExports } from "./build-exports.mjs";
+import { isSitePackage } from "./package-type.mjs";
+import { collectDocsMetas } from "./collect-docs-metas.mjs";
 
 /**
  * Run the full Vite build for the current package (or given root).
- * Discovers .ts/.css entry files, runs all build modes, then buildExports.
+ * Site packages emit a static app into `dist/`. Library packages discover
+ * root-level .ts/.css entry files, run all build modes, then buildExports.
  * @param {string} [packageRoot=process.cwd()]
  */
 export async function runFullBuild(packageRoot = process.cwd()) {
+  await rm(path.resolve(packageRoot, "dist"), {
+    recursive: true,
+    force: true,
+  });
+
+  if (await isSitePackage(packageRoot)) {
+    await collectDocsMetas(packageRoot);
+    await build(
+      await createRigViteConfig({
+        mode: "build-site",
+        root: packageRoot,
+        packageRoot,
+      }),
+    );
+    return;
+  }
+
   const files = (await readdir(packageRoot, { withFileTypes: true })).filter(
     (file) =>
       file.isFile() &&
@@ -46,11 +66,7 @@ export async function runFullBuild(packageRoot = process.cwd()) {
     })
     .filter(Boolean);
 
-  await rm(path.resolve(packageRoot, "dist"), {
-    recursive: true,
-    force: true,
-  });
-  // Packages with no root-level entry files (e.g. demo/docs-only packages)
+  // Packages with no root-level entry files (e.g. tooling-only packages)
   // have nothing to build or export; bail before buildExports scans a
   // `dist` directory that was never created.
   if (!builds.length) {
@@ -63,6 +79,7 @@ export async function runFullBuild(packageRoot = process.cwd()) {
         await createRigViteConfig({
           mode: info.mode,
           root: packageRoot,
+          packageRoot,
           entry: info.entry,
         }),
       ),

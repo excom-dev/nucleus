@@ -7,6 +7,7 @@ import {
   it,
   vi,
   wait,
+  waitForEvent,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 
@@ -37,16 +38,16 @@ describe("RenderableElement", () => {
     const resolve = vi.fn();
     const reject = vi.fn();
     el.readyPromiseObject = { resolve, reject };
-    el.completeReadyPromise();
+    el.completeReady();
     expect(resolve).toHaveBeenCalled();
     expect(reject).not.toHaveBeenCalled();
     expect(el.readyPromiseObject).toBeNull();
   });
 
-  it("completeReadyPromise is a no-op when no promise object", () => {
+  it("completeReady is a no-op when no promise object", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.readyPromiseObject = null;
-    el.completeReadyPromise();
+    el.completeReady();
     expect(el.readyPromiseObject).toBeNull();
   });
 
@@ -128,6 +129,59 @@ describe("RenderableElement", () => {
   it("bypassCache defaults to false", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el.bypassCache).toBeFalsy();
+  });
+
+  it("startReady creates a ready promise and completeReady resolves it", () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    el.startReady();
+    expect(el.readyPromiseObject).toBeTruthy();
+    const { promise, resolve, reject } = el.readyPromiseObject;
+    const resolveSpy = vi.fn(resolve);
+    const rejectSpy = vi.fn(reject);
+    el.readyPromiseObject = { promise, resolve: resolveSpy, reject: rejectSpy };
+    el.completeReady();
+    expect(resolveSpy).toHaveBeenCalled();
+    expect(rejectSpy).not.toHaveBeenCalled();
+    expect(el.readyPromiseObject).toBeNull();
+  });
+
+  it("startTeardown rejects ready and emits aborted while loading", async () => {
+    UIKitLogger.suppress();
+    const el = fixture<any>(
+      `<${TAG}><template><p>X</p></template></${TAG}>`,
+    );
+    el.isLoading = true;
+    el.startReady();
+    const readyPromise = el.readyPromiseObject!.promise;
+    const aborted = waitForEvent(el, "aborted");
+    el.startTeardown();
+    await aborted;
+    await expect(readyPromise).rejects.toBeUndefined();
+    expect(el.isLoading).toBe(false);
+    expect(el.readyPromiseObject).toBeNull();
+  });
+
+  it("startTeardown unrenders painted content when idle", async () => {
+    UIKitLogger.suppress();
+    const el = fixture<any>(
+      `<${TAG}><template><p>Hi</p></template></${TAG}>`,
+    );
+    el.isActive = true;
+    await wait(50);
+    expect(el.querySelector("p")).not.toBeNull();
+
+    el.startTeardown();
+    await wait(0);
+    expect(el.querySelector("p")).toBeNull();
+  });
+
+  it("completeReady rejects when passed reject", async () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    el.startReady();
+    const readyPromise = el.readyPromiseObject!.promise;
+    el.completeReady("reject");
+    await expect(readyPromise).rejects.toBeUndefined();
+    expect(el.readyPromiseObject).toBeNull();
   });
 
 });

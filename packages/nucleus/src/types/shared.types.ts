@@ -5,12 +5,6 @@ export type GuaranteedFields<T> = {
 export type GuaranteedField<T, K extends keyof T> = T &
   GuaranteedFields<Pick<T, K>>;
 
-export type GuaranteedFieldHelper<T, K> = K extends string
-  ? K extends keyof T
-    ? GuaranteedField<T, K>
-    : never
-  : never;
-
 export type NullFields<T> = {
   [P in keyof T]: null;
 };

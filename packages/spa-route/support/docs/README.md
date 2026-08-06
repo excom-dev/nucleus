@@ -18,9 +18,10 @@ Build a full SPA from HTML alone — screens, links, and view transitions.
 
 ## Features
 
-- **Zero JS routing** Screens and links declared in HTML
 - **Pure CSS View Transitions** Write CSS, get beautiful animations between routes
 - **Active / was-active** Style current and outgoing links & screens (nav chrome, card expansion)
+- **Same-route reuse / refresh** Keep or rebuild the view when only params change
+- **Scroll reset / restore** Per-axis control for push, replace, back, forward
 - **Nested layouts** Keep a parent route mounted under child paths
 - **404 fallbacks** Catch-alls that only fire when nothing else matched
 - **History actions** Push, replace, back, forward from a link
@@ -75,7 +76,7 @@ Three routes, three links. Active links style via `spa-a[is-active]`.
     <template>
       <h3>Users</h3>
       <ul>
-        <li>Ada</li>
+        <li>Adam</li>
         <li>Linus</li>
         <li>Grace</li>
       </ul>
@@ -239,7 +240,52 @@ On touch devices, horizontal drags from within `overscroll-x-threshold` of an ed
 ```
 
 
-#### Scroll restoration
+#### Scroll reset / restore
 
-Forward navigations restore scroll with `scroll-behavior` (default `instant`); back snaps immediately. Override per route with `preserve-forward-scroll` / `reset-back-scroll`.
+By default, `<spa-route>`:
+- resets scroll to top-left on `push` / `replace`
+- restores the saved scroll position on `back` / `forward`
+
+Override per axis with `scroll-reset-y` / `scroll-reset-x` — space-separated moves that should reset to `0` (omitted moves restore instead):
+
+```html
+<!-- also reset Y when the user hits back -->
+<spa-route
+  route-href="/article/:id"
+  scroll-reset-y="push replace back"
+></spa-route>
+```
+
+Animate with `scroll-reset-behavior="smooth"`. Disable all scroll handling with `scroll-set-disabled`.
+
+#### Same-route params
+
+When the matched route stays the same but params change (e.g. `/users/1` → `/users/2`):
+
+- `same-route="reuse"` (default) — keep the rendered tree, update route data, and let `<spa-manager>` run a View Transition
+- `same-route="refresh"` — tear down and re-render the view
+
+```html
+<spa-route route-href="/users/:id" same-route="refresh">
+  <template><!-- fresh tree per user id --></template>
+</spa-route>
+
+<spa-route
+  route-href="/logs/:view"
+  same-route="reuse"
+  scroll-set-disabled
+>
+  <template><!-- preserve content + scroll across view tabs --></template>
+</spa-route>
+```
+
+#### Transition delay
+
+`transition-delay` on `<spa-manager>` waits N ms before starting the batched View Transition — useful when sibling routes need a beat to queue their render/unrender callbacks, or for last-second DOM work.
+
+```html
+<spa-manager transition-delay="50">
+  <!-- routes -->
+</spa-manager>
+```
 

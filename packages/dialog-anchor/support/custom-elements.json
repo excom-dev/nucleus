@@ -16,7 +16,8 @@
               "package": "@excom-dev/listenable-element"
             }
           ],
-          "description": "Click target that opens or closes a `<dialog>` without any JavaScript. Wrap a button (or any clickable content) in `<dialog-anchor>` and point it at a sibling `<dialog>` via `target-ref`, or let it find the nearest ancestor `<dialog>` automatically.",
+          "summary": "Open/close a `<dialog>` — by selector or nearest ancestor.",
+          "description": "Click target that opens or closes a `<dialog>` without any JavaScript. Wrap a button (or any clickable content) in `<dialog-anchor>` and point it at a `<dialog>` via `target-ref`, or let it find the nearest ancestor `<dialog>` automatically — the common case for a close button living inside the dialog it closes. By default it listens for `click`; set `listen-for` (from `ListenableElement`) to toggle on another event instead — e.g. auto-close a dialog when a nested `<super-form>` succeeds.",
           "attributes": [
             {
               "name": "target-ref",
@@ -24,7 +25,10 @@
                 "text": "string"
               },
               "description": "CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`.",
-              "fieldName": "targetRef"
+              "fieldName": "targetRef",
+              "values": [
+                "<CSS Selector>"
+              ]
             },
             {
               "name": "is-modal",
@@ -44,7 +48,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`."
+              "description": "CSS selector for the `<dialog>` to toggle. If omitted, the element toggles the nearest ancestor `<dialog>`.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -54,9 +61,20 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Open the dialog as a modal (blocks the rest of the page) instead of a non-modal popover."
+              "description": "Open the dialog as a modal (blocks the rest of the page) instead of a non-modal popover.",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssClasses": [
+              {
+                "name": "unstyled",
+                "description": "Skip the pointer cursor from the listenable mixin."
+              }
+            ]
+          }
         }
       ],
       "exports": [

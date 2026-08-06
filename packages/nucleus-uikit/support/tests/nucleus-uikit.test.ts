@@ -14,5 +14,6 @@ describe("nucleus-uikit", () => {
   it("registers a few shared elements", () => {
     expect(customElements.get("action-sheet")).toBeTruthy();
     expect(customElements.get("detect-browser")).toBeTruthy();
+    expect(customElements.get("dom-observer")).toBeTruthy();
   });
 });

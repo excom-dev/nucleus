@@ -15,31 +15,38 @@ import { transform } from "esbuild";
 import dts from "vite-plugin-dts";
 // import { analyzer } from 'vite-bundle-analyzer'
 
+/** Quark `default-module` URLs that must emit stable, non-hashed filenames. */
+const SITE_QUARK_MODULES = ["import-files", "demo-utils"];
+
 /**
  * @param {{
  *   mode: string;
  *   root: string;
- *   entryPath?: string;
- *   entryName?: string;
- *   entryType?: string;
+ *   entry?: string | { name: string; type: string; path: string };
+ *   packageRoot?: string;
  * }} options
- * @returns {import("vite").UserConfig}
+ * @returns {Promise<import("vite").UserConfig>}
  */
-export async function createRigViteConfig({ mode, root, entry }) {
+export async function createRigViteConfig({ mode, root, entry, packageRoot }) {
   const rigRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-  const pkgPath = resolve(root, "package.json");
+  const pkgRoot = packageRoot ?? root;
   const externalDependencies = [];
-  if (await fileExists(pkgPath)) {
-    const pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
-    externalDependencies.push(
-      ...Object.keys(pkg.dependencies || {}),
-      ...Object.keys(pkg.peerDependencies || {}),
-    );
+  // Site builds bundle dependencies; lib builds keep them external.
+  const isLibBuild = mode.startsWith("build-") && mode !== "build-site";
+  if (isLibBuild) {
+    const pkgPath = resolve(pkgRoot, "package.json");
+    if (await fileExists(pkgPath)) {
+      const pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
+      externalDependencies.push(
+        ...Object.keys(pkg.dependencies || {}),
+        ...Object.keys(pkg.peerDependencies || {}),
+      );
+    }
   }
   return {
     root,
     configFile: false,
-    ...(await getConfig(mode, entry, externalDependencies, rigRoot, root)),
+    ...(await getConfig(mode, entry, externalDependencies, rigRoot, pkgRoot)),
   };
 }
 
@@ -148,6 +155,66 @@ const cssConfig = {
   },
 };
 
+/**
+ * Quark resolves `default-module="/import-files"` via native dynamic
+ * `import()` (see `@excom-dev/uikit-utils` `resolveModuleReference`), so
+ * production must expose stable `/import-files` + `/demo-utils` URLs.
+ * Vite emits `*.js`; this middleware rewrites the extensionless paths.
+ */
+function quarkModuleRewritePlugin() {
+  const rewrite = (req, _res, next) => {
+    const [pathname, search] = (req.url ?? "").split("?");
+    if (SITE_QUARK_MODULES.some((name) => pathname === `/${name}`)) {
+      req.url = `${pathname}.js${search ? `?${search}` : ""}`;
+    }
+    next();
+  };
+  return {
+    name: "quark-module-extensionless",
+    configurePreviewServer(server) {
+      server.middlewares.use(rewrite);
+    },
+  };
+}
+
+function siteDevPlugins({ rushRoot }) {
+  const plugins = [
+    {
+      name: "dev-server-gzip",
+      configureServer(server) {
+        server.middlewares.use(compression({ threshold: 0 }));
+      },
+    },
+  ];
+  // Serves files at `/packages/<pkg>/<...rest>` from the rush root so the
+  // docs site can reference per-package assets during local development.
+  if (rushRoot) {
+    plugins.push({
+      name: "serve-workspace-packages",
+      configureServer(server) {
+        server.middlewares.use(async (req, res, next) => {
+          const url = req.url?.split("?")[0];
+          if (!url || !url.startsWith("/packages/")) return next();
+          const abs = resolve(rushRoot, url.replace(/^\//, ""));
+          if (!abs.startsWith(resolve(rushRoot, "packages") + "/")) {
+            return next();
+          }
+          try {
+            const s = await stat(abs);
+            if (!s.isFile()) return next();
+          } catch {
+            return next();
+          }
+          const type = MIME[extname(abs).toLowerCase()] ?? "application/octet-stream";
+          res.setHeader("content-type", type);
+          createReadStream(abs).pipe(res);
+        });
+      },
+    });
+  }
+  return plugins;
+}
+
 async function getConfig(
   mode,
   entry,
@@ -156,94 +223,46 @@ async function getConfig(
   packageRoot,
 ) {
   const configs = {
+    // Demo playground rooted at `support/demos` (element packages).
     dev: async () => {
-      const entryUrl = entry ? "/" + relative(packageRoot, entry) : undefined;
+      const viteRoot = resolve(packageRoot, "support/demos");
+      const entryPath =
+        typeof entry === "string"
+          ? entry
+          : entry?.path ?? resolve(viteRoot, "index.html");
+      const entryUrl = "/" + relative(viteRoot, entryPath);
       const rushRoot = await findRushRoot(packageRoot);
       const plugins = [
-        // `compression` is installed BEFORE Vite's internal middlewares so it
-        // wraps subsequent res.write/res.end calls and can compress everything
-        // Vite serves (transformed JS, CSS, HTML, etc.). The middleware
-        // negotiates content-encoding via the request's Accept-Encoding header
-        // and skips already-compressed types automatically. Threshold defaults
-        // to 1KB; lowered to 0 here so even small CSS payloads report a
-        // realistic transfer size in the browser's network panel — useful for
-        // gauging production gzip size during dev.
+        ...siteDevPlugins({ rushRoot }),
         {
-          name: "dev-server-gzip",
-          configureServer(server) {
-            server.middlewares.use(
-              compression({
-                threshold: 0,
-              }),
-            );
-          },
-        },
-      ];
-      if (entryUrl) {
-        plugins.push({
           name: "serve-demo-html",
           configureServer(server) {
             server.middlewares.use((req, res, next) => {
-              if (req.url === "/") {
-                req.url = entryUrl;
+              if (req.url === "/" || req.url?.startsWith("/?")) {
+                req.url = entryUrl + (req.url?.slice(1) || "");
               }
               next();
             });
           },
-        });
-      }
-      // Strip Vite's auto-injected `<script type="module" src="/@vite/client">`
-      // from every HTML response that ISN'T the page entry. Vite's built-in
-      // dev hook injects the client script into ANY HTML it serves so that
-      // the file picks up HMR when navigated to directly — but our docs site
-      // fetches sub-templates (e.g. `/views/package.html`) via
-      // `<include-content>` and grafts them into a document that already
-      // loaded the client. The duplicate tag opens a redundant HMR
-      // WebSocket every time a template lands in the DOM. The entry HTML
-      // still gets the client; sub-templates inherit HMR from the host.
-      plugins.push({
-        name: "strip-vite-client-from-subtemplates",
-        transformIndexHtml: {
-          order: "post",
-          handler(html, ctx) {
-            const path = ctx.path?.split("?")[0];
-            if (!entryUrl || path === entryUrl) return html;
-            return html.replace(
-              /<script\b[^>]*\/@vite\/client[^>]*><\/script>\s*/g,
-              "",
-            );
+        },
+        // Strip Vite's auto-injected `<script type="module" src="/@vite/client">`
+        // from HTML that isn't the page entry. Demo HTML under the Vite root
+        // would otherwise open a redundant HMR WebSocket per template fetch.
+        {
+          name: "strip-vite-client-from-subtemplates",
+          transformIndexHtml: {
+            order: "post",
+            handler(html, ctx) {
+              const path = ctx.path?.split("?")[0];
+              if (path === entryUrl || path === "/") return html;
+              return html.replace(
+                /<script\b[^>]*\/@vite\/client[^>]*><\/script>\s*/g,
+                "",
+              );
+            },
           },
         },
-      });
-      // Serves files at `/packages/<pkg>/<...rest>` from the rush root.
-      // This lets the dev-server's demos site reference per-package
-      // assets (e.g. `<include-content template-ref="/packages/super-input/support/demos/basic.html">`)
-      // without needing each package's static files to live under the
-      // current Vite root.
-      if (rushRoot) {
-        plugins.push({
-          name: "serve-workspace-packages",
-          configureServer(server) {
-            server.middlewares.use(async (req, res, next) => {
-              const url = req.url?.split("?")[0];
-              if (!url || !url.startsWith("/packages/")) return next();
-              const abs = resolve(rushRoot, url.replace(/^\//, ""));
-              if (!abs.startsWith(resolve(rushRoot, "packages") + "/")) {
-                return next();
-              }
-              try {
-                const s = await stat(abs);
-                if (!s.isFile()) return next();
-              } catch {
-                return next();
-              }
-              const type = MIME[extname(abs).toLowerCase()] ?? "application/octet-stream";
-              res.setHeader("content-type", type);
-              createReadStream(abs).pipe(res);
-            });
-          },
-        });
-      }
+      ];
       return {
         css: cssConfig,
         plugins,
@@ -253,6 +272,59 @@ async function getConfig(
           watch: {
             usePolling: true,
             ignored: ["**/node_modules/**"],
+          },
+        },
+      };
+    },
+    // Full site (e.g. docs-site) rooted at the package root with `public/`.
+    "dev-site": async () => {
+      const rushRoot = await findRushRoot(packageRoot);
+      return {
+        base: process.env.DOCS_SITE_BASE || "/",
+        publicDir: resolve(packageRoot, "public"),
+        css: cssConfig,
+        plugins: siteDevPlugins({ rushRoot }),
+        server: {
+          port: 3001,
+          host: true,
+          watch: {
+            usePolling: true,
+            ignored: ["**/node_modules/**"],
+          },
+        },
+      };
+    },
+    "build-site": async () => {
+      const quarkInputs = Object.fromEntries(
+        SITE_QUARK_MODULES.map((name) => [
+          name,
+          resolve(packageRoot, `${name}.ts`),
+        ]),
+      );
+      return {
+        base: process.env.DOCS_SITE_BASE || "/",
+        publicDir: resolve(packageRoot, "public"),
+        css: cssConfig,
+        build: {
+          outDir: resolve(packageRoot, "dist"),
+          emptyOutDir: true,
+          rollupOptions: {
+            // Quark loads these via runtime `import(origin + "/demo-utils")`.
+            // Without preserving entry exports, Rollup tree-shakes them to
+            // empty chunks because nothing in the static graph imports them.
+            preserveEntrySignatures: "exports-only",
+            input: {
+              main: resolve(packageRoot, "index.html"),
+              ...quarkInputs,
+            },
+            output: {
+              entryFileNames: (chunk) =>
+                SITE_QUARK_MODULES.includes(chunk.name)
+                  ? "[name].js"
+                  : "assets/[name]-[hash].js",
+              chunkFileNames: "assets/[name]-[hash].js",
+              assetFileNames: "assets/[name]-[hash][extname]",
+            },
           },
         },
       };
@@ -442,12 +514,13 @@ async function getConfig(
     }),
     preview: () => ({
       build: {
-        outDir: "./dist",
+        outDir: resolve(packageRoot, "dist"),
       },
       preview: {
         port: 4173,
         host: true,
       },
+      plugins: [quarkModuleRewritePlugin()],
     }),
   };
   return configs[mode] ? await configs[mode]() : undefined;

@@ -14,7 +14,8 @@
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs"
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs"
   },
   "dependencies": {
     "@excom-dev/uikit-devtools": "workspace:^",

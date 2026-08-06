@@ -1,0 +1,9 @@
+<div>
+  <small role="note">Spoof an iOS Safari user agent in DevTools and reload.</small>
+  <detect-browser></detect-browser>
+  <quark-sheet default-module="/demo-utils">
+    detect-browser[browser-name="safari"] {
+      content: loadPolyfills(data(&));
+    }
+  </quark-sheet>
+</div>

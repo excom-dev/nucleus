@@ -275,11 +275,11 @@
           "events": [
             {
               "name": "{tag}-render",
-              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `ready-on` event fires (or immediately if `ready-on` is unset). Call `preventDefault()` to defer rendering and invoke `event.detail()` later."
+              "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. `event.detail` is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding `ready-on` event fires (or immediately if `ready-on` is unset). The promise rejects if the element is torn down mid-flight (`startTeardown` while loading / `delaying-ready`). Call `preventDefault()` to defer rendering and invoke `event.detail()` later."
             },
             {
               "name": "{tag}-unrender",
-              "description": "Cancelable. Dispatched when the element becomes inactive. `event.detail` is a thunk that removes the rendered children. Call `preventDefault()` to defer the removal."
+              "description": "Cancelable. Dispatched when the element becomes inactive and content is already painted. `event.detail` is a thunk that removes the rendered children. Call `preventDefault()` to defer the removal. Not fired when teardown cancels an in-flight load — that path emits `aborted` instead."
             },
             {
               "name": "{tag}-did-render",
@@ -292,6 +292,10 @@
             {
               "name": "{tag}-error",
               "description": "Dispatched when the template promise rejects with anything other than an `AbortError`."
+            },
+            {
+              "name": "{tag}-aborted",
+              "description": "Dispatched when an in-flight load / ready wait is canceled because `is-active` was unset (via `startTeardown`)."
             }
           ],
           "_nucleus": {

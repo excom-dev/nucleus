@@ -9,7 +9,7 @@ A lightweight element that wraps and upgrades the native `<input>` element.
 - **Live text formatting** e.g. phone numbers, dates, SSNs
 - **Custom, native validity messages** uses the browser's built-in validation UI to show your message
 - **Auto-labeling** it stitches a sibling `<label>` to the `<input>` via `id`/`for`
-- **Progressively upgraded** It does **not** replace the native input; it enhances it. Everything you know
+- **Progressively enhanced** Does **not** replace the native input; it enhances it. Everything you know
 about `<input>` still applies.
 - **Range slider** ships with upgraded slider styling and functionality
 

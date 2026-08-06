@@ -7,7 +7,7 @@ Rotate slides on autopilot or on click — galleries, hero banners, walkthroughs
 ## Features
 
 - **Auto-play** Rotate on a timer via `auto-play`
-- **Manual nav** Drive it with `<event-handler>` and a couple of classes
+- **Manual nav** Drive it with `<event-handler>` and `rel="prev"` / `rel="next"`
 - **Slide or fade** Choose the transition with `slide-animation`
 - **Pauses itself** Manual navigation stops auto-play automatically
 
@@ -37,8 +37,9 @@ Wrap `<content-carousel-slide>` elements in a `<content-carousel>`. Mark one
 #### Manual navigation
 
 Fire `content-carousel-back` / `content-carousel-next` from a nested
-`<event-handler>` — the `.content-carousel-button-back` /
-`.content-carousel-button-next` classes position them for you.
+`<event-handler>`. A direct child with `rel="prev"` / `rel="next"` (or
+`.atom-content-carousel-prev` / `.atom-content-carousel-next`) is
+positioned as the nav control for you.
 
 <include-content data-demo="manual"></include-content>
 

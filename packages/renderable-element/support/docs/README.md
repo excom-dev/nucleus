@@ -12,12 +12,12 @@ to exercise behavior that comes straight from this mixin.
 
 ## Features
 
-- **Template resolution** via `template-ref` — in-document selectors or remote URLs
-- **Prefetch strategies** — `lazy` (default), `eager`, or `idle`
-- **Configurable render host** — light DOM, shadow root, iframe, or any selector
-- **Cancelable render / unrender** — parents can wrap updates in view transitions
-- **Persistable content** — keep live subtree state across unrender / render cycles
-- **Ready coordination** — `ready-on` + `delaying-ready` for paint-synced reveals
+- **Template resolution** via `template-ref` in-document selectors or remote URLs
+- **Prefetch strategies** `lazy` (default), `eager`, or `idle`
+- **Configurable render host** light DOM, shadow root, iframe, or any selector
+- **Cancelable render / unrender** parents can wrap updates in view transitions
+- **Persistable content** keep live subtree state across unrender / render cycles
+- **Ready coordination** `ready-on` + `delaying-ready` for paint-synced reveals
 
 ## Installation
 
@@ -97,6 +97,8 @@ thunk. A parent can `preventDefault()` and run the mutation inside
 uses to batch sibling routes.
 
 <include-content data-demo="render-event"></include-content>
+
+The thunk's returned Promise resolves when the view is ready (immediately, or when `ready-on` fires). If `is-active` is unset while still loading / `delaying-ready`, teardown rejects that Promise and emits `aborted` instead of `unrender`.
 
 Pair with `ready-on` so `delaying-ready` stays set until your transition
 has committed:

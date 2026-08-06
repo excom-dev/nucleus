@@ -1,0 +1,30 @@
+{
+  "shortName": "nucleus-quark-highlighter",
+  "package": {
+    "name": "@excom-dev/nucleus-quark-highlighter",
+    "version": "1.0.0",
+    "description": "VSCode plugin for Nucleus HTML and Quark syntax highlighting.",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "other"
+    }
+  },
+  "demos": {},
+  "readme": "<p>This syntax highlighter was forked from SCSS syntax highlighter.</p>\n<p><code>code --uninstall-extension undefined_publisher.nucleus-quark-highlighter &amp;&amp; vsce package &amp;&amp; code --install-extension nucleus-quark-highlighter-0.0.1.vsix</code></p>\n",
+  "installation": {
+    "name": "@excom-dev/nucleus-quark-highlighter",
+    "shortName": "nucleus-quark-highlighter",
+    "version": "1.0.0",
+    "description": "VSCode plugin for Nucleus HTML and Quark syntax highlighting.",
+    "packageType": "other",
+    "install": {
+      "npm": "npm install @excom-dev/nucleus-quark-highlighter"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/nucleus-quark-highlighter\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [],
+  "exportedFiles": {}
+}

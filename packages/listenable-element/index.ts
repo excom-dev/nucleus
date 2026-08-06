@@ -1,3 +1,4 @@
+import { selectOne } from "../uikit-utils/dom";
 import { Nucleus } from "@excom-dev/nucleus";
 import { debounce } from "throttle-debounce";
 
@@ -9,6 +10,16 @@ import { debounce } from "throttle-debounce";
 export const ListenableElement = Nucleus({
   tag: "noop-tag",
   props: {
+    /**
+     * @option
+     * Listen on another element / `window` / `document` — e.g. Escape to
+     * dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used
+     * with `listen-for`. Not compatible with `listen-for-lifecycle`. The
+     * selector MUST resolve when `host-ref` is set — it will not wait for a
+     * match to appear.
+     * @values <CSS Selector> | window | document | html | body | head
+     */
+    hostRef: String,
     /**
      * @option
      * Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).
@@ -26,9 +37,10 @@ export const ListenableElement = Nucleus({
      * Handle each distinct event name / lifecycle at most once.
      */
     listenOnce: Boolean,
+    // TODO support :scope in the selector below
     /**
      * @option
-     * Only handle events whose `event.target` matches this CSS selector.
+     * Only handle events whose `event.target` matches this CSS selector. Does not support `:scope` in the selector.
      * @values <CSS Selector>
      */
     selectorFilter: String,
@@ -78,6 +90,12 @@ export const ListenableElement = Nucleus({
     _lifecycleTracker: {
       type: Array<"connected" | "disconnected" | "adopted">,
       defaultValue: () => [] as Array<"connected" | "disconnected" | "adopted">,
+    },
+    _hostElement: {
+      // EventTarget (not Element) so window/document are allowed.
+      type: EventTarget,
+      store: "weak",
+      notify: "prop",
     },
   },
 })
@@ -149,24 +167,48 @@ export const ListenableElement = Nucleus({
       // dispatching when element is not connected seems... not very useful?
       shouldLifecycleOnce("disconnected") && { handleEvent: ["disconnected"] }
   )
+  .onPropChanged("hostRef", (element) => {
+    if (!element.hostRef) return { _hostElement: null };
+    const hostElement = selectOne(element.hostRef, {
+      scope: element,
+      enableRootRefs: true,
+    });
+    if (!hostElement)
+      throw new Error(`Host element not found for ${element.hostRef}`);
+    return { _hostElement: hostElement };
+  })
   .onPropChanged(
-    "listenFor",
-    ({ listenFor, handleEvent, listenOnce }, previous) => [
-      {
-        removeListeners: previous?.listenFor?.length
-          ? previous.listenFor.map((k) => [k, handleEvent])
-          : [["click", handleEvent]],
-      },
-      {
-        addListeners: listenFor?.length
-          ? listenFor.map((k) => [
-              k,
-              handleEvent,
-              listenOnce ? { once: true } : undefined,
-            ])
-          : [["click", handleEvent, listenOnce ? { once: true } : undefined]],
-      },
-    ]
+    ["_hostElement", "listenFor"],
+    ({ _hostElement, listenFor, handleEvent, listenOnce }, previous) => {
+      // `previous` only includes changed props — fall back to current values.
+      const removeHost =
+        previous && "_hostElement" in previous
+          ? previous._hostElement
+          : _hostElement;
+      const removeArgs = removeHost ? { target: removeHost } : {};
+      const addArgs = _hostElement ? { target: _hostElement } : {};
+      const prevEvents =
+        previous && "listenFor" in previous
+          ? previous.listenFor?.length
+            ? previous.listenFor
+            : ["click"]
+          : listenFor?.length
+            ? listenFor
+            : ["click"];
+      const nextEvents = listenFor?.length ? listenFor : ["click"];
+      return [
+        {
+          removeListeners: prevEvents.map((k) => [k, handleEvent, removeArgs]),
+        },
+        {
+          addListeners: nextEvents.map((k) => [
+            k,
+            handleEvent,
+            listenOnce ? { once: true, ...addArgs } : addArgs,
+          ]),
+        },
+      ];
+    }
   )
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {

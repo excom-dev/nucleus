@@ -19,22 +19,93 @@ export type BrowserInfo = {
   deviceMemory: number | null;
 };
 
+/**
+ * Zero-JS browser / OS / device metadata provider. Sets attributes once on
+ * connect so plain CSS can target Safari, iOS, standalone (installed PWA)
+ * mode, touch devices, and more — no app JavaScript required. Values with
+ * no CSS-friendly attribute form (full user agent, language list, hardware
+ * hints) live on the `.data` property instead.
+ *
+ * @summary CSS-selectable browser, OS, and device metadata.
+ *
+ * @example
+ * <detect-browser></detect-browser>
+ * <!-- html:has(detect-browser[browser-name="safari"]) { ... } -->
+ */
 export const DetectBrowser = Nucleus({
   tag: "detect-browser",
   props: {
-    // state
+    /**
+     * @state
+     * Detected browser family.
+     * @values chrome | firefox | safari | edge | opera | internet explorer
+     */
     browserName: String,
+    /**
+     * @state
+     * Browser version, as reported by the user agent string.
+     */
     browserVersion: String,
+    /**
+     * @state
+     * Rendering engine.
+     * @values blink | gecko | webkit | trident
+     */
     browserEngine: String,
+    /**
+     * @state
+     * `navigator.vendor`, lowercased.
+     */
     browserVendor: String,
+    /**
+     * @state
+     * Detected OS and, where available, version.
+     * @values windows 10+ | windows 8.1 | windows 8 | windows 7 | macos <version> | android | ios | linux
+     */
     operatingSystem: String,
+    /**
+     * @state
+     * `navigator.userAgentData.platform` (falls back to
+     * `navigator.platform`), lowercased.
+     */
     operatingPlatform: String,
+    /**
+     * @state
+     * Coarse device class inferred from the user agent string.
+     * @values mobile | desktop
+     */
     deviceType: String,
+    /**
+     * @state
+     * Present when the device reports touch support.
+     */
     isTouch: Boolean,
+    /**
+     * @state
+     * Present when running in standalone / installed PWA mode.
+     */
     isStandalone: Boolean,
+    /**
+     * @state
+     * `navigator.language`, lowercased.
+     */
     languageId: String,
+    /**
+     * @state
+     * Present when `navigator.cookieEnabled` is `true`.
+     */
     cookiesEnabled: Boolean,
+    /**
+     * @state
+     * `navigator.doNotTrack`, as reported by the browser.
+     */
     doNotTrack: String,
+    /**
+     * @state
+     * Every field above, plus values with no CSS-friendly attribute
+     * form: full user agent string, `navigator.languages`, hardware
+     * concurrency, and device memory (GB, where supported).
+     */
     data: Object as unknown as ConstructorType<BrowserInfo>,
   },
 })

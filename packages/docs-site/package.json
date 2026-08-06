@@ -16,7 +16,8 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs",
+    "collect:docs-metas": "node node_modules/@excom-dev/heft-rig/scripts/collect-docs-metas.mjs",
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
@@ -61,7 +62,6 @@
     "@excom-dev/valence": "workspace:^",
     "@excom-dev/web-authn": "workspace:^",
     "js-beautify": "^1.15.4",
-    "marked": "^18.0.3",
     "shiki": "^4.0.2"
   },
   "peerDependencies": {},
@@ -70,10 +70,11 @@
   },
   "bugs": "https://github.com/excom-dev/monorepo/issues",
   "keywords": [
-    "docs-site"
+    "docs-site",
+    "site"
   ],
   "excom": {
     "documented": false,
-    "packageType": "other"
+    "packageType": "site"
   }
 }

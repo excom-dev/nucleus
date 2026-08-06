@@ -15,7 +15,7 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs",
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
@@ -27,6 +27,7 @@
     "@excom-dev/detect-browser": "workspace:^",
     "@excom-dev/detect-features": "workspace:^",
     "@excom-dev/dialog-anchor": "workspace:^",
+    "@excom-dev/dom-observer": "workspace:^",
     "@excom-dev/event-handler": "workspace:^",
     "@excom-dev/include-content": "workspace:^",
     "@excom-dev/network-status": "workspace:^",

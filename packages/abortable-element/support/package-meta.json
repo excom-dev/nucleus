@@ -1,0 +1,43 @@
+{
+  "shortName": "abortable-element",
+  "package": {
+    "name": "@excom-dev/abortable-element",
+    "version": "1.0.3",
+    "description": "AbortableElement base for Nucleus elements",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "element-base"
+    }
+  },
+  "demos": {},
+  "readme": "<h1 id=\"md-abortable-element\">abortable-element</h1>\n<p>AbortController ownership for Nucleus elements — cancel in-flight\nwork cleanly when a newer request supersedes it.</p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Owned controller</strong> Fresh <code>AbortController</code> per in-flight cycle</li>\n<li><strong>doAbort()</strong> Abort current work and rotate a new controller</li>\n<li><strong>Fetch-ready</strong> Pass <code>abortController.signal</code> into <code>fetch</code> /\ntemplate loads</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Compose <code>AbortableElement</code> and pass <code>abortController.signal</code> into\nasync work. Call <code>doAbort()</code> when that work should be cancelled (e.g.\n<code>template-ref</code> changed). <code>RenderableElement</code> already does this for\ntemplate fetches.</p>\n<include-content data-language=\"ts\"><template>import { Nucleus } from \"@excom-dev/nucleus\";\nimport { AbortableElement } from \"@excom-dev/abortable-element\";\n\nexport const FetchOnce = Nucleus.compose([\n  AbortableElement,\n  Nucleus({\n    tag: \"fetch-once\",\n    props: { src: String },\n  }),\n])\n  .onPropChanged(\"src\", async (el) =&gt; {\n    el.doAbort();\n    if (!el.src) return;\n    const res = await fetch(el.src, {\n      signal: el.abortController.signal,\n    });\n    // …\n  });\n\nFetchOnce.define();</template></include-content>\n<p>There are no public attributes — the controller is internal. See\n<a href=\"/packages/renderable-element\">renderable-element</a> for the primary\nconsumer.</p>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n",
+  "installation": {
+    "name": "@excom-dev/abortable-element",
+    "shortName": "abortable-element",
+    "version": "1.0.3",
+    "description": "AbortableElement base for Nucleus elements",
+    "packageType": "element-base",
+    "install": {
+      "npm": "npm install @excom-dev/abortable-element"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/abortable-element\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "summary": "AbortController ownership for Nucleus elements.",
+      "kind": "mixin",
+      "attributes": [],
+      "events": [],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [],
+      "defaultActions": [],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

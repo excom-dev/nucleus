@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>excom-dev · docs</title>
+  <script type="module">
+    import "@excom-dev/nucleus-uikit/index";
+  </script>
+  <link rel="stylesheet" href="./index.css">
+  <style>
+    /* ---- Layout shell ----
+       The framework's landmark mixin caps body > header / main / footer at a
+       narrow reading width. The docs site needs a wider canvas so the sidebar
+       and content can sit side-by-side, and an edge-to-edge top/bottom bar.   */
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      --site-header-height: 64px;
+    }
+
+    body>header {
+      height: var(--site-header-height);
+      line-height: var(--site-header-height);
+      &,
+      * {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
+      #logos {
+        spa-a {
+          display: inline-block;
+        }
+        img[src*="nucleus"] {
+          height: calc(var(--site-header-height) / 3);
+        }
+        img[src*="excom"] {
+          height: calc(var(--site-header-height) / 5.2);
+          display: block;
+        }
+      }
+    }
+
+    body>header,
+    body>footer {
+      max-width: 100%;
+      margin: 0;
+      padding-block: calc(var(--v-spacing) * 0.75);
+      background-color: var(--v-card-sectioning-background-color);
+    }
+
+    body>header {
+      border-bottom: var(--v-border-width) solid var(--v-muted-border-color);
+      position: sticky;
+      top: 0;
+      z-index: 4;
+    }
+
+    body>footer {
+      margin-top: auto;
+      border-top: var(--v-border-width) solid var(--v-muted-border-color);
+      color: var(--v-muted-color);
+    }
+
+    body>header>nav,
+    body>footer>nav {
+      max-width: 1450px;
+      margin-inline: auto;
+      padding-inline: var(--v-spacing);
+    }
+
+    body>main {
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+      gap: calc(var(--v-spacing) * 1.5);
+      align-items: start;
+    }
+  </style>
+</head>
+
+<body>
+  <quark-sheet default-module="/import-files">
+    provider-fetch[api-url*="package-metas/index.json"][is-success] {
+      $packageMetas: data(&).body;
+      #package-links {
+        [bind-elements] ul:not(ul ul) {
+          content: iterate(getPackagesByType($packageMetas, "nucleus-element"));
+        }
+        [bind-libraries] ul:not(ul ul) {
+          content: iterate(getPackagesByType($packageMetas, "library"));
+        }
+        [bind-element-bases] ul:not(ul ul) {
+          content: iterate(getPackagesByType($packageMetas, "element-base"));
+        }
+        li spa-a {
+          route-href: "/packages/" + item.shortName;
+          content: item.shortName;
+        }
+      }
+    }
+    spa-a[is-active] {
+      aria-current: "";
+    }
+    spa-a:not([is-active]) {
+      aria-current: none;
+    }
+    main {
+      on-copy-source: copySource;
+      &[data-advanced-docs] include-content[bind-advanced-docs] {
+        is-active: "";
+      }
+      &:not([data-advanced-docs]) include-content[bind-advanced-docs] {
+        is-active: none;
+      }
+    }
+    #advanced-docs-switch input {
+      on-change: toggleAdvancedDocs;
+    }
+  </quark-sheet>
+
+  <header id="site-header">
+    <nav>
+      <ul>
+        <li id="logos">
+          <spa-a route-href="/" role="link">
+            <img src="/img/nucleus.svg" />
+          </spa-a>
+          <spa-a route-href="/" role="link">
+            <span>Made by</span>
+            <img src="/img/excom.svg" />
+          </spa-a>
+        </li>
+      </ul>
+      <ul>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo" target="_blank" rel="noopener">GitHub</a>
+        </li>
+        <li>
+          <a href="https://www.npmjs.com/org/excom-dev" target="_blank" rel="noopener">npm</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="loading-bar"></div>
+  <main>
+    <provider-fetch api-url="/package-metas/index.json">
+      <aside>
+        <nav id="package-links" aria-label="Packages" class="atom-small">
+          <hgroup>
+            <h3>Packages</h3>
+            <p><small>Browse the workspace</small></p>
+          </hgroup>
+          <details open bind-elements>
+            <summary title="Drop-In Custom Elements">Elements</summary>
+            <include-content is-active template-ref="#template-tree"></include-content>
+          </details>
+          <details open bind-libraries>
+            <summary title="Standalone Libraries">Libraries</summary>
+            <include-content is-active template-ref="#template-tree"></include-content>
+          </details>
+          <details bind-element-bases>
+            <summary title="Composable Element Superclasses">Element Bases</summary>
+            <include-content is-active template-ref="#template-tree"></include-content>
+          </details>
+          <template id="template-tree">
+            <ul role="tree">
+              <template>
+                <li>
+                  <spa-a role="link" class="secondary"></spa-a>
+                  <ul role="tree">
+                    <li><a href="#md-installation" class="secondary">Installation</a></li>
+                    <li>
+                      <a href="#md-usage" class="secondary">Usage</a>
+                      <ul role="tree">
+                        <li><a href="#md-api-reference" class="secondary">API Reference</a></li>
+                        <li><a href="#md-examples" class="secondary">Examples</a></li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </template>
+            </ul>
+          </template>
+        </nav>
+      </aside>
+      <spa-manager>
+        <spa-route route-href="/packages/:packageName" template-ref="/views/package.html" ready-on="page-ready" same-route="refresh"></spa-route>
+      </spa-manager>
+    </provider-fetch>
+
+    <div id="advanced-docs-switch">
+      <label>
+        <small role="note">Advanced Docs</small>
+        <input role="switch" type="checkbox" name="terms">
+      </label>
+    </div>
+  </main>
+
+  <footer>
+    <nav>
+      <ul>
+        <li><small>© excom-dev · MIT</small></li>
+      </ul>
+      <ul>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo" target="_blank" rel="noopener">Source</a>
+        </li>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo/issues" target="_blank" rel="noopener">Issues</a>
+        </li>
+        <li>
+          <a href="https://github.com/excom-dev/monorepo/blob/main/CONTRIBUTING.md" target="_blank"
+            rel="noopener">Contribute</a>
+        </li>
+      </ul>
+    </nav>
+  </footer>
+</body>
+
+</html>

@@ -1,0 +1,16 @@
+<div id="pls-demo">
+  <event-handler role="button" fire-event="demo-seed-localstorage">
+    Seed localStorage &amp; re-read
+  </event-handler>
+  <provider-localstorage></provider-localstorage>
+  <output>Not read yet — click above.</output>
+  <small role="note">Read-only: it never listens for the
+    <code>storage</code> event, so external writes (another tab, the
+    console) only show up after <code>key-name</code> changes.</small>
+  <quark-sheet default-module="/demo-utils">
+    #pls-demo {
+      on-demo-seed-localstorage: seedDemoLocalStorage;
+      on-nucleus-provision: setOutputFromElementData;
+    }
+  </quark-sheet>
+</div>

@@ -5,26 +5,93 @@ import {
   startRegistration,
 } from "@simplewebauthn/browser";
 
+/**
+ * WebAuthn (passkey) registration or authentication, wired to a plain
+ * `<form>`. On submit: fetches ceremony options from `options-url`,
+ * passes them to the browser's WebAuthn prompt (via
+ * `@simplewebauthn/browser`'s `startRegistration` / `startAuthentication`
+ * — installed as a dependency of this package, no extra setup needed),
+ * then posts the resulting credential to `verify-url`. Composes
+ * `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `data`
+ * and every request-building attribute are inherited — see that
+ * package's docs for the full list.
+ *
+ * Chain a next step off `web-authn-success` — e.g. redirect, or trigger
+ * a follow-up `<super-form>` — the same way you'd react to any
+ * `{tag}-success` event.
+ *
+ * @summary Passkey register / authenticate wired to a `<form>`.
+ *
+ * @fires web-authn-submit - Internal — dispatched once the browser
+ *   ceremony (register or authenticate) resolves, just before the
+ *   verify-url fetch runs. `event.detail` is `[url, requestInit]`, with
+ *   the credential as the body. Default action calls `doFetch()`.
+ * @listens submit - The default action of the `<form>` matched by
+ *   `form-ref`; prevented, then starts the ceremony.
+ * @listens web-authn-trigger - Dispatch this event to start the ceremony
+ *   programmatically — the only option when `form-ref` points to a form
+ *   that isn't a descendant.
+ * @default-action web-authn-submit - Calls `doFetch(url, requestInit)`
+ *   with the event's detail (the verify-url request).
+ *
+ * @example
+ * <web-authn options-url="/api/webauthn/register/options"
+ *   verify-url="/api/webauthn/register/verify" start-method="register">
+ *   <form><input name="username"><button type="submit">Register</button></form>
+ * </web-authn>
+ */
 export const WebAuthn = Nucleus.compose([
   FetchableElement,
   Nucleus({
     tag: "web-authn",
     props: {
       // options
+      /**
+       * @option
+       * CSS selector for the `<form>` to intercept. Must be a
+       * descendant to be heard directly — point elsewhere and trigger
+       * via `web-authn-trigger` instead.
+       * @default :scope form
+       * @values <CSS Selector>
+       */
       formRef: {
         type: String,
         // if reffing a form that is not a descendant, this element will not hear the `submit` event and thus must be triggered manually via `super-form-trigger` event
         defaultValue: () => ":scope form",
       },
+      /**
+       * @option
+       * HTTP method used for both the `options-url` and `verify-url`
+       * requests.
+       * @default POST
+       */
       apiMethod: {
         type: String,
         defaultValue: () => "POST",
       },
-      // url to fetch verification information from, for either register or authenticate
+      /**
+       * @option
+       * Endpoint that returns the WebAuthn ceremony options JSON (from
+       * your server's `generateRegistrationOptions` /
+       * `generateAuthenticationOptions`). Fetched first, before the
+       * browser prompt appears.
+       * @values <URL>
+       */
       optionsUrl: String,
-      // "register" or "authenticate"
+      /**
+       * @option
+       * Which WebAuthn ceremony to run.
+       * @values register | authenticate
+       */
       startMethod: String,
-      // url to send verification information to, for either register or authenticate
+      /**
+       * @option
+       * Endpoint that verifies the credential produced by the browser
+       * prompt (your server's `verifyRegistrationResponse` /
+       * `verifyAuthenticationResponse`). Receives the credential as the
+       * request body.
+       * @values <URL>
+       */
       verifyUrl: String,
       // private
       optionsPromise: Promise,
