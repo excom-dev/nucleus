@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/super-img",
+      "comment": "a",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/super-img"
+}
