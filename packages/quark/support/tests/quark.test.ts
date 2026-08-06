@@ -9,31 +9,18 @@ import {
   vi,
   wait,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+import {
+  createSheet,
+  expectComplexity,
+  flush,
+  measureComplexity,
+  mount,
+} from "./helpers";
 
-/** Sheet + targets must share a parent (Quark host = sheetElement.parent). */
-const mount = (
-  bodyHtml: string,
-  src: string,
-  modules?: Record<string, unknown>,
-) => {
-  const root = fixture<HTMLElement>(
-    `<section><div id="sheet"></div>${bodyHtml}</section>`,
-  );
-  const sheetElement = root.querySelector("#sheet") as HTMLElement;
-  const quark = new Quark({ src });
-  quark.register({
-    sheetElement,
-    ...(modules ? { modules: { dfault: modules } } : {}),
-  });
-  return { root, quark, sheetElement };
-};
+const SCALE = 50;
 
-/** Quark queues rule runs + paints across a few macrotasks. */
-const flush = async () => {
-  await wait(0);
-  await wait(0);
-  await wait(0);
-};
+const repeatHtml = (count: number, render: (i: number) => string) =>
+  Array.from({ length: count }, (_, i) => render(i)).join("");
 
 describe("quark utils", () => {
   it("hashes strings deterministically", () => {
@@ -86,64 +73,105 @@ describe("Quark", () => {
     document.body.innerHTML = "";
   });
 
-  it("mutates matching elements on register", async () => {
-    const { root, quark } = mount(
-      `<main data-test="abc"><span></span></main>`,
-      `main[data-test="abc"] span { data-test: "def"; }`,
+  it("mutates matching bind targets on register", async () => {
+    const body = `<main>${repeatHtml(
+      SCALE,
+      (i) => `<span bind-label data-i="${i}"></span>`,
+    )}</main>`;
+    const { root, quark, register } = createSheet(
+      body,
+      `[bind-label] { data-ready: ""; }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
-    expect(root.querySelector("span")?.getAttribute("data-test")).toBe("def");
+    const budget = meter.take();
+    meter.stop();
+
+    expect(root.querySelectorAll("[bind-label][data-ready]")).toHaveLength(
+      SCALE,
+    );
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("mutates elements rendered after register", async () => {
-    const { root, quark } = mount(``, `span { data-name: "my-span"; }`);
+    const { root, quark, register } = createSheet(
+      ``,
+      `span { data-name: "my-span"; }`,
+    );
+    register();
     await flush();
 
+    const meter = measureComplexity(quark);
     const span = document.createElement("span");
     root.appendChild(span);
     span.dispatchEvent(
       new CustomEvent("element-rendered-self", { bubbles: true }),
     );
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     expect(span.getAttribute("data-name")).toBe("my-span");
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("removes an attribute with none", async () => {
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<span data-name="stale"></span>`,
       `span { data-name: none; }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
+    const budget = meter.take();
+    meter.stop();
+
     expect(root.querySelector("span")?.hasAttribute("data-name")).toBe(false);
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("sets text content from a string", async () => {
-    const { root, quark } = mount(`<p></p>`, `p { content: "hello"; }`);
+    const { root, quark, register } = createSheet(
+      `<p></p>`,
+      `p { content: "hello"; }`,
+    );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
+    const budget = meter.take();
+    meter.stop();
+
     expect(root.querySelector("p")?.textContent).toBe("hello");
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("passes nested variables into child content", async () => {
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<main><span bind-msg></span></main>`,
       `main {
         $msg: "hi";
         [bind-msg] { content: $msg; }
       }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
+    const budget = meter.take();
+    meter.stop();
+
     expect(root.querySelector("[bind-msg]")?.textContent).toBe("hi");
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("calls registered module functions for attributes and listeners", async () => {
     const handleClick = vi.fn();
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<button type="button" id="target"></button>`,
       `#target {
         data-label: getLabel();
@@ -154,12 +182,17 @@ describe("Quark", () => {
         handleClick,
       },
     );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     const button = root.querySelector("#target") as HTMLButtonElement;
     expect(button.getAttribute("data-label")).toBe("from-js");
     button.click();
     expect(handleClick).toHaveBeenCalledTimes(1);
+    expectComplexity(budget);
     quark.unregister();
   });
 
@@ -181,6 +214,7 @@ describe("Quark", () => {
         [bind-title] { content: $todo.title; }
       }`,
     });
+    const meter = measureComplexity(quark);
     quark.register({
       sheetElement: root.querySelector("#sheet") as HTMLElement,
     });
@@ -192,13 +226,20 @@ describe("Quark", () => {
       new CustomEvent("nucleus-provision", { bubbles: true }),
     );
     await flush();
+    const budget = meter.take();
+    meter.stop();
+
     expect(root.querySelector("[bind-title]")?.textContent).toBe(
       "Hello, world!",
     );
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("iterates an array into a template", async () => {
+    const items = Array.from({ length: SCALE }, (_, i) => ({
+      label: `item-${i}`,
+    }));
     const root = fixture<HTMLElement>(`<section>
       <div id="sheet"></div>
       <data-provider is-success>
@@ -210,7 +251,7 @@ describe("Quark", () => {
     const provider = root.querySelector("data-provider") as HTMLElement & {
       data?: { label: string }[];
     };
-    provider.data = [{ label: "one" }, { label: "two" }];
+    provider.data = items;
 
     const quark = new Quark({
       src: `data-provider[is-success] {
@@ -219,39 +260,50 @@ describe("Quark", () => {
         [bind-label] { content: item.label; }
       }`,
     });
+    const meter = measureComplexity(quark);
     quark.register({
       sheetElement: root.querySelector("#sheet") as HTMLElement,
     });
     await flush();
 
-    const items = [...root.querySelectorAll("ul > li")];
-    expect(items).toHaveLength(2);
+    const rows = [...root.querySelectorAll("ul > li")];
+    expect(rows).toHaveLength(SCALE);
 
     // First iterate paint emits `element-rendered-children` on the loop host;
     // bind item content from `element-rendered-self` on each row.
-    for (const item of items) {
-      item.dispatchEvent(
+    for (const row of rows) {
+      row.dispatchEvent(
         new CustomEvent("element-rendered-self", { bubbles: true }),
       );
     }
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
-    expect(items.map((el) => el.textContent)).toEqual(["one", "two"]);
+    expect(rows.map((el) => el.textContent)).toEqual(
+      items.map((item) => item.label),
+    );
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("re-runs when a watched attribute changes", async () => {
-    const root = fixture<HTMLElement>(
-      `<section><div id="sheet"></div><details><p></p></details></section>`,
+    const body = `<details>${repeatHtml(
+      SCALE,
+      () => `<p bind-status></p>`,
+    )}</details>`;
+    const { root, quark, register } = createSheet(
+      body,
+      `details[open] [bind-status] {
+        content: "open";
+      }
+      details:not([open]) [bind-status] {
+        content: none;
+      }`,
     );
-    const quark = new Quark({
-      src: `details[open] p { content: "opened"; }`,
-    });
     // Spy before register so MutationObserver closes over the wrapper.
     const spy = vi.spyOn(quark, "queueRunRules");
-    quark.register({
-      sheetElement: root.querySelector("#sheet") as HTMLElement,
-    });
+    register();
     await flush();
     spy.mockClear();
 
@@ -262,8 +314,46 @@ describe("Quark", () => {
       expect.objectContaining({ attribute: "open", element: details }),
     );
 
+    const meter = measureComplexity(quark);
     await flush();
-    expect(root.querySelector("p")?.textContent).toBe("opened");
+    const budget = meter.take();
+    meter.stop();
+
+    expect(
+      [...root.querySelectorAll("[bind-status]")].every(
+        (el) => el.textContent === "open",
+      ),
+    ).toBe(true);
+    expectComplexity(budget);
+    quark.unregister();
+  });
+
+  it("activates many articles when data-active is set", async () => {
+    const body = `<main>${repeatHtml(
+      SCALE,
+      (i) =>
+        `<article data-id="${i}"><span bind-label></span></article>`,
+    )}</main>`;
+    const { root, quark } = mount(
+      body,
+      `article[data-active] [bind-label] {
+        content: "active";
+      }`,
+    );
+    await flush();
+
+    for (const article of root.querySelectorAll("article")) {
+      article.setAttribute("data-active", "");
+    }
+    const meter = measureComplexity(quark);
+    await flush();
+    const budget = meter.take();
+    meter.stop();
+
+    expect(
+      [...root.querySelectorAll("[bind-label]")].map((el) => el.textContent),
+    ).toEqual(Array.from({ length: SCALE }, () => "active"));
+    expectComplexity(budget);
     quark.unregister();
   });
 });

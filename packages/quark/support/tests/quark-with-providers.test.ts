@@ -1,34 +1,19 @@
-import { Quark } from "../../index";
 import {
   afterEach,
   describe,
   expect,
-  fixture,
   it,
   spyFetch,
   vi,
-  wait,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import "@excom-dev/provider-fetch";
 import "@excom-dev/provider-localstorage";
-
-/** Sheet + targets must share a parent (Quark host = sheetElement.parent). */
-const mount = (bodyHtml: string, src: string) => {
-  const root = fixture<HTMLElement>(
-    `<section><div id="sheet"></div>${bodyHtml}</section>`,
-  );
-  const sheetElement = root.querySelector("#sheet") as HTMLElement;
-  const quark = new Quark({ src });
-  quark.register({ sheetElement });
-  return { root, quark, sheetElement };
-};
-
-/** Quark queues rule runs + paints across a few macrotasks. */
-const flush = async () => {
-  await wait(0);
-  await wait(0);
-  await wait(0);
-};
+import {
+  createSheet,
+  expectComplexity,
+  flush,
+  measureComplexity,
+} from "./helpers";
 
 const whenFetchSuccess = (el: Element) =>
   new Promise<void>((resolve) => {
@@ -54,7 +39,7 @@ describe("Quark with providers", () => {
       }),
     });
 
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<provider-fetch api-url="/api/todos/1">
         <span bind-title></span>
       </provider-fetch>`,
@@ -63,13 +48,18 @@ describe("Quark with providers", () => {
         [bind-title] { content: $todo.title; }
       }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     const provider = root.querySelector("provider-fetch")!;
     await whenFetchSuccess(provider);
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     expect(root.querySelector("[bind-title]")?.textContent).toBe(
       "delectus aut autem",
     );
+    expectComplexity(budget);
     quark.unregister();
   });
 
@@ -79,7 +69,7 @@ describe("Quark with providers", () => {
       body: JSON.stringify([{ label: "one" }, { label: "two" }]),
     });
 
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<provider-fetch api-url="/api/items">
         <ul>
           <template><li bind-label></li></template>
@@ -91,6 +81,8 @@ describe("Quark with providers", () => {
         [bind-label] { content: item.label; }
       }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     const provider = root.querySelector("provider-fetch")!;
     await whenFetchSuccess(provider);
     await flush();
@@ -104,8 +96,11 @@ describe("Quark with providers", () => {
       );
     }
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     expect(items.map((el) => el.textContent)).toEqual(["one", "two"]);
+    expectComplexity(budget);
     quark.unregister();
   });
 
@@ -116,7 +111,7 @@ describe("Quark with providers", () => {
       body: JSON.stringify(payload),
     }));
 
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<provider-fetch api-url="/api/todos/1">
         <span bind-title></span>
       </provider-fetch>`,
@@ -125,6 +120,8 @@ describe("Quark with providers", () => {
         [bind-title] { content: $todo.title; }
       }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     const provider = root.querySelector("provider-fetch")!;
     await whenFetchSuccess(provider);
     await flush();
@@ -135,17 +132,20 @@ describe("Quark with providers", () => {
     provider.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
     await nextSuccess;
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     expect(root.querySelector("[bind-title]")?.textContent).toBe(
       "Hello, world!",
     );
+    expectComplexity(budget);
     quark.unregister();
   });
 
   it("binds provider-localstorage via data()", async () => {
     localStorage.setItem("quark-pls-test", JSON.stringify({ msg: "stored" }));
 
-    const { root, quark } = mount(
+    const { root, quark, register } = createSheet(
       `<provider-localstorage key-name="quark-pls-test">
         <span bind-msg></span>
       </provider-localstorage>`,
@@ -154,9 +154,14 @@ describe("Quark with providers", () => {
         [bind-msg] { content: $val.msg; }
       }`,
     );
+    const meter = measureComplexity(quark);
+    register();
     await flush();
+    const budget = meter.take();
+    meter.stop();
 
     expect(root.querySelector("[bind-msg]")?.textContent).toBe("stored");
+    expectComplexity(budget);
     quark.unregister();
   });
 });
