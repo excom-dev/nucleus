@@ -579,11 +579,12 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.querySelector("template")).not.toBeNull();
   });
 
-  it("creates an iframe child and renders into its body when host-ref='iframe'", async () => {
+  it("renders into an author-provided iframe when host-ref='iframe'", async () => {
     document.body.innerHTML = `
       <spa-manager>
         <spa-route route-href="/test" host-ref="iframe">
           <template><p>in frame</p></template>
+          <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
       <spa-a route-href="/test"></spa-a>
@@ -592,18 +593,17 @@ describe("spa-route host targeting (host-ref)", () => {
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
     const iframe = route.querySelector(
       "iframe[data-render-host]",
-    ) as HTMLIFrameElement | null;
+    ) as HTMLIFrameElement;
 
     expect(iframe).not.toBeNull();
-    expect(iframe!.getAttribute("srcdoc")).toContain("<body>");
 
     await waitForEvent(route, "spa-route-did-render", () => {
       link.dispatchEvent(new Event("click"));
     });
 
-    expect(route.renderHost).toBe(iframe!.contentDocument!.body);
+    expect(route.renderHost).toBe(iframe.contentDocument!.body);
     expect(
-      iframe!.contentDocument!.body.querySelector("p")?.textContent,
+      iframe.contentDocument!.body.querySelector("p")?.textContent,
     ).toBe("in frame");
     // light DOM only holds the iframe and the source template;
     // no rendered <p> at the route's own level
@@ -636,11 +636,12 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.querySelector("p")).toBeNull();
   });
 
-  it("removes the iframe child when host-ref switches away from 'iframe'", async () => {
+  it("keeps the author iframe when host-ref switches away from 'iframe'", async () => {
     document.body.innerHTML = `
       <spa-manager>
         <spa-route route-href="/test" host-ref="iframe">
           <template><p>x</p></template>
+          <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
       <spa-a route-href="/test"></spa-a>
@@ -651,13 +652,17 @@ describe("spa-route host targeting (host-ref)", () => {
     await waitForEvent(route, "spa-route-did-render", () => {
       link.dispatchEvent(new Event("click"));
     });
-    expect(route.querySelector("iframe[data-render-host]")).not.toBeNull();
+    const iframe = route.querySelector(
+      "iframe[data-render-host]",
+    ) as HTMLIFrameElement;
+    expect(iframe.contentDocument!.body.querySelector("p")).not.toBeNull();
 
     await waitForEvent(route, "spa-route-did-render", () => {
       route.hostRef = "shadow";
     });
 
-    expect(route.querySelector("iframe[data-render-host]")).toBeNull();
+    expect(route.querySelector("iframe[data-render-host]")).toBe(iframe);
+    expect(iframe.contentDocument!.body.querySelector("p")).toBeNull();
     expect(route.shadowRoot!.querySelector("p")?.textContent).toBe("x");
   });
 

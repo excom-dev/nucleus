@@ -9,66 +9,8 @@ import {
 } from "@excom-dev/uikit-utils";
 
 const IFRAME_HOST_ATTR = "data-render-host";
-const IFRAME_BASE_DOC =
-  "<!doctype html><html><head></head><body></body></html>";
-
-/*
- * Resolves the configured `hostRef` value into a concrete render-host node:
- *   - unset/empty   -> null   (caller falls back to the element itself)
- *   - "shadow"      -> element.shadowRoot (attaches one on first call)
- *   - "iframe"      -> iframe.contentDocument.body (creates the iframe on
- *                      first call; returns null until the iframe's `load`
- *                      event fires, at which point the handler reassigns
- *                      `renderHost` and re-triggers `renderChildren`)
- *   - any other str -> selectOne(value, { scope: element })
- *
- * Returning `null` for the async-iframe case is intentional: it lets
- * `renderChildren`/`unrenderChildren` bail out cleanly until the load
- * handler retriggers them with a non-null `renderHost`.
- */
-const resolveRenderHost = (
-  // The Nucleus `element` is fully typed inside method bodies, but the
-  // helper is invoked from there so we accept a loose shape.
-  element: any
-): Element | ShadowRoot | null => {
-  const ref = element.hostRef as string | undefined;
-  if (!ref) return null;
-  if (ref === "shadow") {
-    return element.shadowRoot ?? element.attachShadow({ mode: "open" });
-  }
-  if (ref === "iframe") {
-    let iframe = element.querySelector(
-      `:scope > iframe[${IFRAME_HOST_ATTR}]`
-    ) as HTMLIFrameElement | null;
-    if (!iframe) {
-      iframe = document.createElement("iframe");
-      iframe.setAttribute(IFRAME_HOST_ATTR, "");
-      iframe.srcdoc = IFRAME_BASE_DOC;
-      iframe.addEventListener(
-        "load",
-        () => {
-          // Discard the load if `hostRef` was changed (or the iframe was
-          // removed) between creation and the load event firing.
-          if (
-            element.hostRef !== "iframe" ||
-            !iframe!.isConnected ||
-            !iframe!.contentDocument
-          ) {
-            return;
-          }
-          element.renderHost = iframe!.contentDocument.body;
-          if (element.isActive && element.templateContent) {
-            element.renderChildren();
-          }
-        },
-        { once: true }
-      );
-      element.appendChild(iframe);
-    }
-    return iframe.contentDocument?.body ?? null;
-  }
-  return selectOne(ref, { scope: element });
-};
+/** Iframes waiting on `load` before their body can be used as `renderHost`. */
+const pendingIframeLoads = new WeakSet<HTMLIFrameElement>();
 
 const initTemplatePromise = async (
   element,
@@ -107,18 +49,21 @@ const makePromiseObject = () => {
  * Composition base that resolves a `<template>` reference, fetches its
  * content (eagerly, on idle, lazily, or on demand), and renders / unrenders
  * those children into a configurable host (the element's own light DOM, an
- * attached shadow root, an injected `<iframe>`, or any selector-resolved
- * element). Not a registered element on its own (tag is intentionally
- * `noop-tag`) — compose it via `Nucleus.compose([RenderableElement, ...])`
- * and the consumer element inherits every attribute, state, and event
- * declared below.
+ * attached shadow root, a child `<iframe data-render-host>`, or any
+ * selector-resolved element). Not a registered element on its own (tag is
+ * intentionally `noop-tag`) — compose it via
+ * `Nucleus.compose([RenderableElement, ...])` and the consumer element
+ * inherits every attribute, state, and event declared below.
  *
  * Subclasses only need to toggle `is-active` to drive the lifecycle:
  * setting it triggers loading (if needed) and renders the template;
  * unsetting it unrenders. Templates are resolved via
  * `resolveTemplateContent`, so `template-ref` accepts in-document selectors
  * (`":scope > template"`, the default) as well as URLs to remote
- * templates.
+ * templates. URL responses are memoized in uikit-utils (`TEMPLATES`);
+ * `did-load` reflects that a resolve succeeded so consumers can treat
+ * later toggles as warm. `persist-content` is separate: it keeps the
+ * live rendered tree in `_persistedTree` across unrender / render.
  *
  * The `render` and `unrender` events are dispatched as cancelable defaults:
  * listeners can `preventDefault()` to take over the actual DOM update by
@@ -161,6 +106,9 @@ const makePromiseObject = () => {
  * @child ?template - Optional immediate `<template>` child used when
  *   `template-ref` is the default `":scope > template"`. Not required when
  *   `template-ref` points at a selector or URL elsewhere.
+ * @child ?iframe[data-render-host] - Required when `host-ref="iframe"`.
+ *   Content paints into `iframe.contentDocument.body`. Provide your own
+ *   iframe (e.g. with `srcdoc`); the element will not create one.
  */
 
 export const RenderableElement = Nucleus.compose([
@@ -221,15 +169,18 @@ export const RenderableElement = Nucleus.compose([
       },
       /**
        * @option
-       * Reuse the same nodes across unrender / render so form values,
-       * scroll position, and subtree state survive toggles.
+       * Reuse the same live nodes across unrender / render (held on
+       * `_persistedTree`) so form values, scroll position, and subtree
+       * state survive toggles.
        */
       persistContent: Boolean,
       /**
        * @option
        * Where rendered children land. Unset = this element's light DOM.
-       * `shadow` / `iframe` isolate; any other value is a portal
-       * selector.
+       * `shadow` attaches an open shadow root. `iframe` paints into a
+       * child `<iframe data-render-host>` body (you supply the iframe —
+       * useful for sandboxed / third-party document isolation). Any
+       * other value is a portal selector.
        * @values shadow | iframe | <CSS Selector>
        */
       hostRef: String,
@@ -255,9 +206,10 @@ export const RenderableElement = Nucleus.compose([
       isLoading: Boolean,
       /**
        * @state
-       * Template resolved at least once. Cleared when `template-ref`
-       * changes or content is fully unrendered (without
-       * `persist-content`).
+       * Template resolved at least once. Stays set across `is-active`
+       * toggles so consumers know later paints are warm (URL refs reuse
+       * the shared fetch cache in uikit-utils). Cleared when
+       * `template-ref` changes or `{tag}-reload` forces a fresh resolve.
        */
       didLoad: Boolean,
       /**
@@ -276,7 +228,10 @@ export const RenderableElement = Nucleus.compose([
       templatePromise: Promise as unknown as ConstructorType<
         Promise<HTMLTemplateElement>
       >,
-      templateContent: HTMLTemplateElement,
+      // Live tree retained only when `persist-content` is set. Cleared on
+      // template change / reload. Without persist, each paint re-resolves
+      // (URL hits `TEMPLATES`) and `importNode`s a fresh clone.
+      _persistedTree: Object as unknown as ConstructorType<Node | null>,
       // current resolved render-host (null until set up, or while an
       // iframe host is still loading). Falls back to the element itself
       // for rendering when null. Not reflected as an attribute.
@@ -298,21 +253,73 @@ export const RenderableElement = Nucleus.compose([
         delayingReady: false,
       },
     ],
-    renderChildren: (element) => {
-      if (!element.templateContent) return;
+    /**
+     * Resolves `hostRef` into a concrete render-host node:
+     *   - unset/empty   -> null (caller falls back to the element itself)
+     *   - "shadow"      -> element.shadowRoot (attaches one on first call)
+     *   - "iframe"      -> child `iframe[data-render-host]` body (null if
+     *                      missing or still loading; load handler sets
+     *                      `renderHost` and re-triggers paint)
+     *   - any other str -> selectOne(value, { scope: element })
+     */
+    resolveRenderHost: (element) => {
+      const ref = element.hostRef as string | undefined;
+      if (!ref) return { returns: null };
+      if (ref === "shadow") {
+        return {
+          returns: element.shadowRoot ?? element.attachShadow({ mode: "open" }),
+        };
+      }
+      if (ref === "iframe") {
+        const iframe = element.querySelector(
+          `:scope > iframe[${IFRAME_HOST_ATTR}]`
+        ) as HTMLIFrameElement | null;
+        if (!iframe) return { returns: null };
+        const takeBody = () => iframe.contentDocument?.body ?? null;
+        const body = takeBody();
+        if (body) return { returns: body };
+        // Author-provided iframe not ready yet — wait for load, then paint.
+        // With parser-created `srcdoc` iframes, `load` may have already
+        // fired before upgrade; re-probe on a microtask as well.
+        if (!pendingIframeLoads.has(iframe)) {
+          pendingIframeLoads.add(iframe);
+          let settled = false;
+          const onReady = () => {
+            const readyBody = takeBody();
+            if (!readyBody) return;
+            if (settled) return;
+            settled = true;
+            pendingIframeLoads.delete(iframe);
+            iframe.removeEventListener("load", onReady);
+            if (element.hostRef !== "iframe" || !iframe.isConnected) return;
+            element.renderHost = readyBody;
+            if (!element.isActive) return;
+            // @ts-expect-error TODO defineMethods
+            if (element._persistedTree) element.renderChildren();
+            // @ts-expect-error TODO defineMethods
+            else element.attemptLoad();
+          };
+          iframe.addEventListener("load", onReady);
+          queueMicrotask(onReady);
+        }
+        return { returns: null };
+      }
+      return { returns: selectOne(ref, { scope: element }) };
+    },
+    renderChildren: (element, resolved?: Node) => {
+      const source = resolved ?? element._persistedTree;
+      if (!source) return;
       // host configured but not yet ready (e.g. iframe still loading).
       // The iframe's load handler retriggers this call.
       if (element.hostRef && !element.renderHost) return;
       const host = (element.renderHost ?? element) as Element;
       const children = [
         element.persistContent
-          ? element.templateContent
-          : (document.importNode(element.templateContent, true) as Element),
+          ? source
+          : (document.importNode(source, true) as Element),
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
-          // keep `templateContent` so host-ref retargets / re-renders can
-          // reuse the resolved source without a refetch
           !element.readyOn && { completeReady: [] },
           {
             emits: [["element-rendered-children"], ["did-render"]],
@@ -325,9 +332,10 @@ export const RenderableElement = Nucleus.compose([
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
         return [
-          !element.persistContent && {
-            templateContent: null,
-          },
+          // Drop the non-persist source handle; `didLoad` stays so
+          // consumers know a warm re-resolve is available. With
+          // `persist-content`, keep `_persistedTree` (detached live nodes).
+          !element.persistContent && { _persistedTree: null },
           {
             emits: [["element-unrendered-children"], ["did-unrender"]],
           },
@@ -353,19 +361,12 @@ export const RenderableElement = Nucleus.compose([
             ],
           };
     },
-    setupRenderHost: (element) => ({
-      renderHost: resolveRenderHost(element),
+    // @ts-ignore TODO defineMethods
+    setupRenderHost: ({ resolveRenderHost }) => ({
+      renderHost: resolveRenderHost(),
     }),
-    teardownIframeHost: (element) => {
-      const iframe = element.querySelector(
-        `:scope > iframe[${IFRAME_HOST_ATTR}]`
-      ) as HTMLIFrameElement | null;
-      iframe?.remove();
-    },
-    // Clears the current host's children without resetting `templateContent`
-    // or `didLoad`. Used during a `hostRef` change so the source template
-    // stays loaded and the immediately-following `renderChildren` can place
-    // it into the newly resolved host.
+    // Clears the current host's children during a `hostRef` retarget so the
+    // immediately-following paint can retarget without a full teardown.
     clearHostChildren: (element) => {
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
@@ -375,11 +376,11 @@ export const RenderableElement = Nucleus.compose([
       }
     },
     attemptLoad: (element, opts: { forceBypassCache?: boolean } = {}) => {
-      const { templatePromise, isLoading, templateContent } = element;
+      const { templatePromise, isLoading, _persistedTree } = element;
       return [
         !templatePromise &&
           !isLoading &&
-          !templateContent && {
+          !_persistedTree && {
             isLoading: true,
             isError: false,
             templatePromise: initTemplatePromise(element, opts),
@@ -415,6 +416,7 @@ export const RenderableElement = Nucleus.compose([
       },
       {
         didLoad: false,
+        _persistedTree: null,
         isError: false,
       },
       // bypass the in-memory template cache so reload always reflects the
@@ -450,13 +452,13 @@ export const RenderableElement = Nucleus.compose([
         readyPromiseObject: null,
       };
     },
-    renderCallback: ({ isActive, templateContent, readyPromiseObject }) =>
+    renderCallback: ({ isActive, _persistedTree, readyPromiseObject }) =>
       // need to check `isActive` again because
       // 1. we don't know if/when the consumer will call this
       // 2. if the load was canceled (`isActive`: false) in the interim
       isActive
         ? [
-            !templateContent ? { attemptLoad: [] } : { renderChildren: [] },
+            _persistedTree ? { renderChildren: [] } : { attemptLoad: [] },
             { returns: readyPromiseObject?.promise },
           ]
         : { readyPromiseObject: null },
@@ -481,36 +483,38 @@ export const RenderableElement = Nucleus.compose([
   }))
   // Re-target rendering when `hostRef` is set, changed, or unset. Items
   // are applied in order: clear the old host's children (so a kept host
-  // — element, shadow root, or external selector target — is not left
-  // with stale content), drop any iframe artifact previous use left
-  // behind, resolve the new host, then re-render into it.
+  // — element, shadow root, iframe body, or external selector target —
+  // is not left with stale content), resolve the new host, then re-render.
   //
-  // `clearHostChildren` is used instead of `unrenderChildren` because
-  // the latter also resets `templateContent`/`didLoad` (needed for
-  // templateRef-driven re-fetches), which would force the trailing
-  // `renderChildren` to bail. The template source hasn't changed — only
-  // the destination — so we keep it loaded and re-place it.
+  // With `persist-content`, `_persistedTree` is re-placed. Without it,
+  // `attemptLoad` re-resolves (URL refs hit the shared fetch cache).
   //
-  // The iframe case resolves asynchronously: `setupRenderHost` creates
-  // the iframe and returns null while it loads; the trailing
-  // `renderChildren` no-ops, and the iframe's load handler re-triggers
-  // `renderChildren` once the body is ready.
-  .onPropChanged("hostRef", ({ isActive, templateContent }, previous) => [
-    isActive && previous.hostRef !== "iframe" && { clearHostChildren: [] },
-    previous.hostRef === "iframe" && { teardownIframeHost: [] },
+  // The iframe case may resolve asynchronously: if the author iframe's
+  // document is not ready, `resolveRenderHost` returns null and its load
+  // handler re-triggers paint once the body is available.
+  .onPropChanged("hostRef", ({ isActive, _persistedTree }) => [
+    // Clear the previous host (light DOM / shadow / iframe body / portal)
+    // before resolving the new one. Author-owned iframes are kept; only
+    // their body children are cleared via `renderHost`.
+    isActive && { clearHostChildren: [] },
     { setupRenderHost: [] },
-    isActive && templateContent && { renderChildren: [] },
+    isActive && (_persistedTree ? { renderChildren: [] } : { attemptLoad: [] }),
   ])
-  .onPromiseResolved("templatePromise", ({ isActive }, result) => [
-    {
-      templateContent: result.templatePromise,
-      templatePromise: null,
-      isLoading: false,
-      didLoad: true,
-      isError: false,
-    },
-    isActive && { renderChildren: [] },
-  ])
+  .onPromiseResolved(
+    "templatePromise",
+    ({ isActive, persistContent }, result) => [
+      {
+        // Only retain the live tree when `persist-content` asks for it.
+        // Non-persist paints receive `resolved` as a method arg below.
+        _persistedTree: persistContent ? result.templatePromise : null,
+        templatePromise: null,
+        isLoading: false,
+        didLoad: true,
+        isError: false,
+      },
+      isActive && { renderChildren: [result.templatePromise] },
+    ]
+  )
   .onPromiseRejected("templatePromise", (element, result) => {
     if (result.templatePromise?.name !== "AbortError") {
       UIKitLogger.error(element, result);
@@ -527,6 +531,9 @@ export const RenderableElement = Nucleus.compose([
   })
   .onPropUnset("isActive", () => ({ startTeardown: [] }))
   .onPropSet("isActive", ({ renderCallback }) => [
+    // Re-resolve host on activate so a late-ready author iframe is picked up
+    // even if `host-ref` was set before its document body existed.
+    { setupRenderHost: [] },
     { startReady: [] },
     { emit: ["render", { detail: renderCallback }] },
   ])

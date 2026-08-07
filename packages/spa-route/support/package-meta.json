@@ -45,7 +45,7 @@
         {
           "name": "host-ref",
           "type": "string",
-          "description": "Where rendered children land. Unset = this element&#39;s light DOM. <code>shadow</code> / <code>iframe</code> isolate; any other value is a portal selector.",
+          "description": "Where rendered children land. Unset = this element&#39;s light DOM. <code>shadow</code> attaches an open shadow root. <code>iframe</code> paints into a child <code>&lt;iframe data-render-host&gt;</code> body (you supply the iframe — useful for sandboxed / third-party document isolation). Any other value is a portal selector.",
           "fieldName": "hostRef",
           "surface": "option",
           "values": "\"shadow\" | \"iframe\" | <CSS Selector>",
@@ -76,7 +76,7 @@
         {
           "name": "persist-content",
           "type": "boolean",
-          "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
+          "description": "Reuse the same live nodes across unrender / render (held on <code>_persistedTree</code>) so form values, scroll position, and subtree state survive toggles.",
           "fieldName": "persistContent",
           "surface": "option",
           "inheritedFrom": "@excom-dev/renderable-element"
@@ -190,7 +190,7 @@
         {
           "name": "did-load",
           "type": "boolean",
-          "description": "Template resolved at least once. Cleared when <code>template-ref</code> changes or content is fully unrendered (without <code>persist-content</code>).",
+          "description": "Template resolved at least once. Stays set across <code>is-active</code> toggles so consumers know later paints are warm (URL refs reuse the shared fetch cache in uikit-utils). Cleared when <code>template-ref</code> changes or <code>{tag}-reload</code> forces a fresh resolve.",
           "fieldName": "didLoad",
           "surface": "state",
           "inheritedFrom": "@excom-dev/renderable-element"
@@ -290,6 +290,14 @@
         }
       ],
       "expectedChildren": [
+        {
+          "name": "child:iframe[data-render-host]",
+          "relationship": "child",
+          "selector": "iframe[data-render-host]",
+          "required": false,
+          "description": "Required when <code>host-ref=&quot;iframe&quot;</code>. Content paints into <code>iframe.contentDocument.body</code>. Provide your own iframe (e.g. with <code>srcdoc</code>); the element will not create one.",
+          "inheritedFrom": "@excom-dev/renderable-element"
+        },
         {
           "name": "child:template",
           "relationship": "child",

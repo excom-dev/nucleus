@@ -308,6 +308,10 @@ async function getConfig(
         build: {
           outDir: resolve(packageRoot, "dist"),
           emptyOutDir: true,
+          // Docs site pulls many packages into one graph; 500 kB is expected.
+          // Vite's chunk warning is treated as a Rush "warning" and fails CI
+          // (`rush build` defaults allowWarningsInSuccessfulBuild=false).
+          chunkSizeWarningLimit: 2000,
           rollupOptions: {
             // Quark loads these via runtime `import(origin + "/demo-utils")`.
             // Without preserving entry exports, Rollup tree-shakes them to

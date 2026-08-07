@@ -14,7 +14,7 @@ to exercise behavior that comes straight from this mixin.
 
 - **Template resolution** via `template-ref` in-document selectors or remote URLs
 - **Prefetch strategies** `lazy` (default), `eager`, or `idle`
-- **Configurable render host** light DOM, shadow root, iframe, or any selector
+- **Configurable render host** light DOM, shadow, author iframe, or any selector
 - **Cancelable render / unrender** parents can wrap updates in view transitions
 - **Persistable content** keep live subtree state across unrender / render cycles
 - **Ready coordination** `ready-on` + `delaying-ready` for paint-synced reveals
@@ -79,8 +79,8 @@ an open shadow root for style isolation:
 
 <include-content data-demo="host-shadow"></include-content>
 
-`"iframe"` injects an `<iframe>` and renders into its body, isolating
-styles, scripts, and the document context:
+`"iframe"` paints into a child `<iframe data-render-host>` you provide —
+sandbox styles / scripts / document context:
 
 <include-content data-demo="host-iframe"></include-content>
 
@@ -117,9 +117,11 @@ media-gated[delaying-ready] {
 
 #### Persisting content across cycles
 
-Without `persist-content` (the default), every activation imports a
-fresh clone — subtree state is lost on unrender. With it, the resolved
-template node is reused:
+Once a template resolves, `did-load` stays set so consumers know later
+toggles are warm — URL `template-ref`s reuse the shared fetch cache in
+uikit-utils. Without `persist-content` (the default), each activation
+re-resolves and imports a fresh clone — subtree state is lost on
+unrender. With it, the same live nodes are held across toggles:
 
 <include-content data-demo="persist-content"></include-content>
 

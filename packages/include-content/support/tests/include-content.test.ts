@@ -49,7 +49,8 @@ describe("include-content", () => {
     el.isActive = false;
     await wait(0);
 
-    expect(el).dom.to.equalTag(`<include-content></include-content>`);
+    // `did-load` stays set: template remains cached for a fast re-render
+    expect(el).dom.to.equalTag(`<include-content did-load></include-content>`);
     expect(el.querySelector("p")).toBeNull();
   });
 
@@ -335,29 +336,46 @@ describe("include-content host targeting (host-ref)", () => {
     expect(el.querySelector("template")).not.toBeNull();
   });
 
-  it("creates an iframe child and renders into its body when host-ref='iframe'", async () => {
+  it("renders into an author-provided iframe when host-ref='iframe'", async () => {
     const el = fixture<HTMLIncludeContentElement>(
-      `<include-content host-ref="iframe"><template><p>iframed</p></template></include-content>`,
+      `<include-content host-ref="iframe">
+        <template><p>iframed</p></template>
+        <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
+      </include-content>`,
     );
 
     const iframe = el.querySelector(
       "iframe[data-render-host]",
-    ) as HTMLIFrameElement | null;
+    ) as HTMLIFrameElement;
     expect(iframe).not.toBeNull();
-    expect(iframe!.getAttribute("srcdoc")).toContain("<body>");
 
     await waitForEvent(el, "include-content-did-render", () => {
       el.isActive = true;
     });
 
-    expect(el.renderHost).toBe(iframe!.contentDocument!.body);
+    expect(el.renderHost).toBe(iframe.contentDocument!.body);
     expect(
-      iframe!.contentDocument!.body.querySelector("p")?.textContent,
+      iframe.contentDocument!.body.querySelector("p")?.textContent,
     ).toBe("iframed");
     // iframe and template stay in light DOM; no rendered <p> outside the iframe
     expect(el.querySelector("iframe[data-render-host]")).toBe(iframe);
     expect(el.querySelector("template")).not.toBeNull();
     expect(Array.from(el.children).some((c) => c.tagName === "P")).toBe(false);
+  });
+
+  it("does not create an iframe when host-ref='iframe' and none is provided", async () => {
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content host-ref="iframe"><template><p>x</p></template></include-content>`,
+    );
+
+    expect(el.querySelector("iframe")).toBeNull();
+    expect(el.renderHost).toBeNull();
+
+    el.isActive = true;
+    await wait(50);
+
+    expect(el.querySelector("iframe")).toBeNull();
+    expect(el.querySelector("p")).toBeNull();
   });
 
   it("renders into a host found by CSS selector when host-ref is a selector", async () => {
@@ -382,21 +400,29 @@ describe("include-content host targeting (host-ref)", () => {
     expect(el.querySelector("p")).toBeNull();
   });
 
-  it("removes the iframe child when host-ref switches away from 'iframe'", async () => {
+  it("keeps the author iframe when host-ref switches away from 'iframe'", async () => {
     const el = fixture<HTMLIncludeContentElement>(
-      `<include-content host-ref="iframe"><template><p>x</p></template></include-content>`,
+      `<include-content host-ref="iframe">
+        <template><p>x</p></template>
+        <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
+      </include-content>`,
     );
 
     await waitForEvent(el, "include-content-did-render", () => {
       el.isActive = true;
     });
-    expect(el.querySelector("iframe[data-render-host]")).not.toBeNull();
+    const iframe = el.querySelector(
+      "iframe[data-render-host]",
+    ) as HTMLIFrameElement;
+    expect(iframe.contentDocument!.body.querySelector("p")).not.toBeNull();
 
     await waitForEvent(el, "include-content-did-render", () => {
       el.hostRef = "shadow";
     });
 
-    expect(el.querySelector("iframe[data-render-host]")).toBeNull();
+    // Author-owned iframe stays; its body is cleared and content moves to shadow
+    expect(el.querySelector("iframe[data-render-host]")).toBe(iframe);
+    expect(iframe.contentDocument!.body.querySelector("p")).toBeNull();
     expect(el.shadowRoot!.querySelector("p")?.textContent).toBe("x");
   });
 
@@ -481,7 +507,7 @@ describe("include-content reload", () => {
     expect(el.didLoad).toBeFalsy();
   });
 
-  it("clears the previous didLoad/templateContent before reloading", async () => {
+  it("clears the previous didLoad/_persistedTree before reloading", async () => {
     let nthCall = 0;
     spyFetch(() => ({
       body: `<p>v${++nthCall}</p>`,

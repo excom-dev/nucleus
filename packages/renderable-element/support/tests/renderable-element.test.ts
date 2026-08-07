@@ -30,7 +30,7 @@ describe("RenderableElement", () => {
   it("starts with default state", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.templateContent).toBeFalsy();
+    expect(el._persistedTree).toBeFalsy();
   });
 
   it("resolves render promise handlers", () => {
@@ -79,6 +79,8 @@ describe("RenderableElement", () => {
     expect(el).dom.to.equalTag(
       `<${TAG} is-active did-load></${TAG}>`,
     );
+    // Without persist-content, the live tree is not retained on the element
+    expect(el._persistedTree).toBeFalsy();
   });
 
   it("removes rendered content when isActive is unset", async () => {
@@ -93,10 +95,12 @@ describe("RenderableElement", () => {
     el.isActive = false;
     await wait(50);
     expect(el.querySelector("p")).toBeNull();
-    expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
+    // `did-load` stays set (warm re-resolve); no persisted live tree
+    expect(el).dom.to.equalTag(`<${TAG} did-load></${TAG}>`);
+    expect(el._persistedTree).toBeFalsy();
   });
 
-  it("resets didLoad when template is unrendered without persistContent", async () => {
+  it("keeps didLoad but not _persistedTree when unrendered without persistContent", async () => {
     UIKitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><span>X</span></template></${TAG}>`,
@@ -104,26 +108,38 @@ describe("RenderableElement", () => {
     el.isActive = true;
     await wait(50);
     expect(el.didLoad).toBe(true);
+    expect(el._persistedTree).toBeFalsy();
 
     el.isActive = false;
     await wait(50);
-    expect(el.didLoad).toBe(false);
-    expect(el.templateContent).toBeNull();
+    expect(el.didLoad).toBe(true);
+    expect(el._persistedTree).toBeFalsy();
+
+    el.isActive = true;
+    await wait(50);
+    expect(el.querySelector("span")?.textContent).toBe("X");
+    expect(el._persistedTree).toBeFalsy();
   });
 
-  it("preserves template content when persistContent is true", async () => {
+  it("retains live nodes on _persistedTree when persistContent is true", async () => {
     UIKitLogger.suppress();
     const el = fixture<any>(
       `<${TAG} persist-content><template><span>Keep</span></template></${TAG}>`,
     );
     el.isActive = true;
     await wait(50);
-    expect(el.querySelector("span")).not.toBeNull();
+    const live = el.querySelector("span");
+    expect(live).not.toBeNull();
+    expect(el._persistedTree).toBeTruthy();
 
     el.isActive = false;
     await wait(50);
     expect(el.didLoad).toBe(true);
-    expect(el.templateContent).not.toBeNull();
+    expect(el._persistedTree).toBeTruthy();
+
+    el.isActive = true;
+    await wait(50);
+    expect(el.querySelector("span")).toBe(live);
   });
 
   it("bypassCache defaults to false", () => {

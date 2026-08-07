@@ -14,7 +14,7 @@
               "package": "@excom-dev/abortable-element"
             }
           ],
-          "description": "Composition base that resolves a `<template>` reference, fetches its content (eagerly, on idle, lazily, or on demand), and renders / unrenders those children into a configurable host (the element's own light DOM, an attached shadow root, an injected `<iframe>`, or any selector-resolved element). Not a registered element on its own (tag is intentionally `noop-tag`) — compose it via `Nucleus.compose([RenderableElement, ...])` and the consumer element inherits every attribute, state, and event declared below. Subclasses only need to toggle `is-active` to drive the lifecycle: setting it triggers loading (if needed) and renders the template; unsetting it unrenders. Templates are resolved via `resolveTemplateContent`, so `template-ref` accepts in-document selectors (`\":scope > template\"`, the default) as well as URLs to remote templates. The `render` and `unrender` events are dispatched as cancelable defaults: listeners can `preventDefault()` to take over the actual DOM update by calling `event.detail()` themselves (handy for orchestrating view transitions or animations from a parent like `<spa-manager>`).",
+          "description": "Iframes waiting on `load` before their body can be used as `renderHost`.",
           "attributes": [
             {
               "name": "template-ref",
@@ -57,7 +57,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
+              "description": "Reuse the same live nodes across unrender / render (held on `_persistedTree`) so form values, scroll position, and subtree state survive toggles.",
               "fieldName": "persistContent"
             },
             {
@@ -65,7 +65,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` / `iframe` isolate; any other value is a portal selector.",
+              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` attaches an open shadow root. `iframe` paints into a child `<iframe data-render-host>` body (you supply the iframe — useful for sandboxed / third-party document isolation). Any other value is a portal selector.",
               "fieldName": "hostRef",
               "values": [
                 "shadow",
@@ -105,7 +105,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Template resolved at least once. Cleared when `template-ref` changes or content is fully unrendered (without `persist-content`).",
+              "description": "Template resolved at least once. Stays set across `is-active` toggles so consumers know later paints are warm (URL refs reuse the shared fetch cache in uikit-utils). Cleared when `template-ref` changes or `{tag}-reload` forces a fresh resolve.",
               "fieldName": "didLoad"
             },
             {
@@ -175,7 +175,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
+              "description": "Reuse the same live nodes across unrender / render (held on `_persistedTree`) so form values, scroll position, and subtree state survive toggles.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -188,7 +188,7 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` / `iframe` isolate; any other value is a portal selector.",
+              "description": "Where rendered children land. Unset = this element's light DOM. `shadow` attaches an open shadow root. `iframe` paints into a child `<iframe data-render-host>` body (you supply the iframe — useful for sandboxed / third-party document isolation). Any other value is a portal selector.",
               "_nucleus": {
                 "surface": "option"
               }
@@ -240,7 +240,7 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "Template resolved at least once. Cleared when `template-ref` changes or content is fully unrendered (without `persist-content`).",
+              "description": "Template resolved at least once. Stays set across `is-active` toggles so consumers know later paints are warm (URL refs reuse the shared fetch cache in uikit-utils). Cleared when `template-ref` changes or `{tag}-reload` forces a fresh resolve.",
               "_nucleus": {
                 "surface": "state"
               }
@@ -325,6 +325,12 @@
                 "selector": "template",
                 "required": false,
                 "description": "Optional immediate `<template>` child used when `template-ref` is the default `\":scope > template\"`. Not required when `template-ref` points at a selector or URL elsewhere."
+              },
+              {
+                "relationship": "child",
+                "selector": "iframe[data-render-host]",
+                "required": false,
+                "description": "Required when `host-ref=\"iframe\"`. Content paints into `iframe.contentDocument.body`. Provide your own iframe (e.g. with `srcdoc`); the element will not create one."
               }
             ]
           }

@@ -11,7 +11,7 @@ One-stop shop for rendering a view when & where you need it — lazy-loading/unl
 - **Eager / idle** Prioritize critical content; defer the rest
 - **Prefetch** Warm templates so they're ready on activate
 - **Shared / remote templates** Point at a DOM `<template>` or URL
-- **Choose the host** Portal into light DOM, shadow, iframe, or any selector
+- **Choose the host** Portal into light DOM, shadow, author iframe, or any selector
 - **Keep state** Reuse the same tree across toggles
 - **Animatable** Built-in fade, or bring your own with `.instant`
 
@@ -47,12 +47,17 @@ Break your app into smaller views. Point `template-ref` at a `<template>` or URL
 
 #### Portal elsewhere
 
-By default content lands in the element's light DOM. Set `host-ref` to `shadow`, `iframe`, or any CSS selector to render somewhere else.
+By default content lands in the element's light DOM. Set `host-ref` to
+`shadow`, `iframe` (with a child `<iframe data-render-host>`), or any CSS
+selector to render somewhere else.
 
 <include-content data-demo="portal"></include-content>
 
 #### Keep tree state
 
-`persist-content` reuses the same nodes so elements are guaranteed to keep their implicit state across toggles.
+Toggling `is-active` off leaves `did-load` set (warm re-resolve; URL
+refs hit the shared fetch cache). `persist-content` goes further and
+reuses the same live nodes so implicit state (form values, open details,
+etc.) survives toggles.
 
 <include-content data-demo="persist-content"></include-content>

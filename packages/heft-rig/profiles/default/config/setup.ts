@@ -91,12 +91,32 @@ const withScopeMarker = <T>(
   }
 };
 
+/**
+ * Whether `node` is `root` or a descendant.
+ *
+ * Prefer `Node.contains`, but fall back to a childNodes walk: happy-dom can
+ * report `form.contains(input) === false` (and a mismatched `parentElement`)
+ * for controls inside a `<form>` that was parsed offline then appended.
+ * `form.childNodes` still lists those controls correctly.
+ */
+const isWithin = (root: Node, node: Node): boolean => {
+  if (root === node) return true;
+  if (root.contains(node)) return true;
+  const stack: ChildNode[] = Array.from(root.childNodes);
+  while (stack.length) {
+    const cur = stack.pop()!;
+    if (cur === node) return true;
+    if (cur.childNodes.length) stack.push(...cur.childNodes);
+  }
+  return false;
+};
+
 Element.prototype.querySelector = function querySelector(selectors: string) {
   return withScopeMarker(this, String(selectors), (scoped) => {
     const matches = documentQuerySelectorAll.call(this.ownerDocument, scoped);
     for (let i = 0; i < matches.length; i++) {
       const node = matches[i];
-      if (this.contains(node)) return node;
+      if (isWithin(this, node)) return node;
     }
     return null;
   });
@@ -110,7 +130,7 @@ Element.prototype.querySelectorAll = function querySelectorAll(
     const out: Element[] = [];
     for (let i = 0; i < matches.length; i++) {
       const node = matches[i];
-      if (this.contains(node)) out.push(node);
+      if (isWithin(this, node)) out.push(node);
     }
     return out;
   }) as unknown as NodeListOf<Element>;

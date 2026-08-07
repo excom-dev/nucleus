@@ -17,7 +17,7 @@
     "template-include": "<div>\n  <template id=\"ic-include-piece\">\n    <p>A reusable view piece.</p>\n  </template>\n  <include-content is-active template-ref=\"#ic-include-piece\"></include-content>\n</div>\n",
     "template-ref": "<div>\n  <template id=\"ic-shared-template\">\n    <p>Shared template — both hosts render this node.</p>\n  </template>\n  <include-content is-active template-ref=\"#ic-shared-template\"></include-content>\n  <include-content idle-load template-ref=\"#ic-shared-template\"></include-content>\n</div>\n"
   },
-  "readme": "<h1 id=\"md-include-content\">include-content</h1>\n<p>One-stop shop for rendering a view when &amp; where you need it — lazy-loading/unloading, conditional rendering, portalling… no app JS required.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Zero JS</strong> Sophisticated UX from a simple HTML-only API, as with all Nucleus elements.</li>\n<li><strong>Lazy (un)load</strong> Lazy load and lazy unload your views</li>\n<li><strong>Eager / idle</strong> Prioritize critical content; defer the rest</li>\n<li><strong>Prefetch</strong> Warm templates so they&#39;re ready on activate</li>\n<li><strong>Shared / remote templates</strong> Point at a DOM <code>&lt;template&gt;</code> or URL</li>\n<li><strong>Choose the host</strong> Portal into light DOM, shadow, iframe, or any selector</li>\n<li><strong>Keep state</strong> Reuse the same tree across toggles</li>\n<li><strong>Animatable</strong> Built-in fade, or bring your own with <code>.instant</code></li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Put a <code>&lt;template&gt;</code> inside (or set <code>template-ref</code>) and pick when it should appear. For conditional rendering, use Quark or JS to toggle <code>is-active</code>.</p>\n<include-content data-language=\"html\"><template>&lt;include-content lazy-load template-ref=\"/path/to/view.html\"&gt;&lt;/include-content&gt;</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-template-include\">Template include</h4>\n<p>Break your app into smaller views. Point <code>template-ref</code> at a <code>&lt;template&gt;</code> or URL with <code>is-active</code> to render it immediately.</p>\n<p><include-content data-demo=\"template-include\"></include-content></p>\n<h4 id=\"md-lazy-load-amp-unload\">Lazy Load &amp; Unload</h4>\n<p><code>lazy-load</code> waits until on screen; <code>lazy-unload</code> removes it when it leaves. Give the host a real <code>min-height</code> so the trigger isn&#39;t ambiguous. Tune with <code>observer-root</code>, <code>observer-root-margin</code>, <code>observer-threshold</code>, and <code>observer-delay</code> — e.g. expand the margin to pre-render before the user scrolls to it. If remote template, pair with <code>pre-fetch=&quot;idle&quot;</code> to warm the cache early.</p>\n<p><include-content data-demo=\"lazy\"></include-content></p>\n<h4 id=\"md-portal-elsewhere\">Portal elsewhere</h4>\n<p>By default content lands in the element&#39;s light DOM. Set <code>host-ref</code> to <code>shadow</code>, <code>iframe</code>, or any CSS selector to render somewhere else.</p>\n<p><include-content data-demo=\"portal\"></include-content></p>\n<h4 id=\"md-keep-tree-state\">Keep tree state</h4>\n<p><code>persist-content</code> reuses the same nodes so elements are guaranteed to keep their implicit state across toggles.</p>\n<p><include-content data-demo=\"persist-content\"></include-content></p>\n",
+  "readme": "<h1 id=\"md-include-content\">include-content</h1>\n<p>One-stop shop for rendering a view when &amp; where you need it — lazy-loading/unloading, conditional rendering, portalling… no app JS required.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Zero JS</strong> Sophisticated UX from a simple HTML-only API, as with all Nucleus elements.</li>\n<li><strong>Lazy (un)load</strong> Lazy load and lazy unload your views</li>\n<li><strong>Eager / idle</strong> Prioritize critical content; defer the rest</li>\n<li><strong>Prefetch</strong> Warm templates so they&#39;re ready on activate</li>\n<li><strong>Shared / remote templates</strong> Point at a DOM <code>&lt;template&gt;</code> or URL</li>\n<li><strong>Choose the host</strong> Portal into light DOM, shadow, author iframe, or any selector</li>\n<li><strong>Keep state</strong> Reuse the same tree across toggles</li>\n<li><strong>Animatable</strong> Built-in fade, or bring your own with <code>.instant</code></li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Put a <code>&lt;template&gt;</code> inside (or set <code>template-ref</code>) and pick when it should appear. For conditional rendering, use Quark or JS to toggle <code>is-active</code>.</p>\n<include-content data-language=\"html\"><template>&lt;include-content lazy-load template-ref=\"/path/to/view.html\"&gt;&lt;/include-content&gt;</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-template-include\">Template include</h4>\n<p>Break your app into smaller views. Point <code>template-ref</code> at a <code>&lt;template&gt;</code> or URL with <code>is-active</code> to render it immediately.</p>\n<p><include-content data-demo=\"template-include\"></include-content></p>\n<h4 id=\"md-lazy-load-amp-unload\">Lazy Load &amp; Unload</h4>\n<p><code>lazy-load</code> waits until on screen; <code>lazy-unload</code> removes it when it leaves. Give the host a real <code>min-height</code> so the trigger isn&#39;t ambiguous. Tune with <code>observer-root</code>, <code>observer-root-margin</code>, <code>observer-threshold</code>, and <code>observer-delay</code> — e.g. expand the margin to pre-render before the user scrolls to it. If remote template, pair with <code>pre-fetch=&quot;idle&quot;</code> to warm the cache early.</p>\n<p><include-content data-demo=\"lazy\"></include-content></p>\n<h4 id=\"md-portal-elsewhere\">Portal elsewhere</h4>\n<p>By default content lands in the element&#39;s light DOM. Set <code>host-ref</code> to\n<code>shadow</code>, <code>iframe</code> (with a child <code>&lt;iframe data-render-host&gt;</code>), or any CSS\nselector to render somewhere else.</p>\n<p><include-content data-demo=\"portal\"></include-content></p>\n<h4 id=\"md-keep-tree-state\">Keep tree state</h4>\n<p>Toggling <code>is-active</code> off leaves <code>did-load</code> set (warm re-resolve; URL\nrefs hit the shared fetch cache). <code>persist-content</code> goes further and\nreuses the same live nodes so implicit state (form values, open details,\netc.) survives toggles.</p>\n<p><include-content data-demo=\"persist-content\"></include-content></p>\n",
   "installation": {
     "name": "@excom-dev/include-content",
     "shortName": "include-content",
@@ -52,7 +52,7 @@
         {
           "name": "host-ref",
           "type": "string",
-          "description": "Where rendered children land. Unset = this element&#39;s light DOM. <code>shadow</code> / <code>iframe</code> isolate; any other value is a portal selector.",
+          "description": "Where rendered children land. Unset = this element&#39;s light DOM. <code>shadow</code> attaches an open shadow root. <code>iframe</code> paints into a child <code>&lt;iframe data-render-host&gt;</code> body (you supply the iframe — useful for sandboxed / third-party document isolation). Any other value is a portal selector.",
           "fieldName": "hostRef",
           "surface": "option",
           "values": "\"shadow\" | \"iframe\" | <CSS Selector>",
@@ -114,7 +114,7 @@
         {
           "name": "persist-content",
           "type": "boolean",
-          "description": "Reuse the same nodes across unrender / render so form values, scroll position, and subtree state survive toggles.",
+          "description": "Reuse the same live nodes across unrender / render (held on <code>_persistedTree</code>) so form values, scroll position, and subtree state survive toggles.",
           "fieldName": "persistContent",
           "surface": "option",
           "inheritedFrom": "@excom-dev/renderable-element"
@@ -167,7 +167,7 @@
         {
           "name": "did-load",
           "type": "boolean",
-          "description": "Template resolved at least once. Cleared when <code>template-ref</code> changes or content is fully unrendered (without <code>persist-content</code>).",
+          "description": "Template resolved at least once. Stays set across <code>is-active</code> toggles so consumers know later paints are warm (URL refs reuse the shared fetch cache in uikit-utils). Cleared when <code>template-ref</code> changes or <code>{tag}-reload</code> forces a fresh resolve.",
           "fieldName": "didLoad",
           "surface": "state",
           "inheritedFrom": "@excom-dev/renderable-element"
@@ -269,6 +269,14 @@
         }
       ],
       "expectedChildren": [
+        {
+          "name": "child:iframe[data-render-host]",
+          "relationship": "child",
+          "selector": "iframe[data-render-host]",
+          "required": false,
+          "description": "Required when <code>host-ref=&quot;iframe&quot;</code>. Content paints into <code>iframe.contentDocument.body</code>. Provide your own iframe (e.g. with <code>srcdoc</code>); the element will not create one.",
+          "inheritedFrom": "@excom-dev/renderable-element"
+        },
         {
           "name": "child:template",
           "relationship": "child",
