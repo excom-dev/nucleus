@@ -1,3 +1,7 @@
+import {
+  htmlCustomElements,
+  quark,
+} from "@excom-dev/nucleus-quark-highlighter/shiki";
 import { html } from "js-beautify";
 import { createHighlighter } from "shiki";
 
@@ -85,9 +89,25 @@ export function getDemoRef() {
   )?.dataset.demoRef;
 }
 
+/** Dual themes for prefers-color-scheme (dark bg overridden in CSS). */
+const SHIKI_THEMES = {
+  light: "light-plus",
+  dark: "dark-plus",
+} as const;
+
 const highlighter = await createHighlighter({
-  themes: ["github-dark"],
-  langs: ["html", "javascript", "typescript", "css", "scss", "bash", "text"],
+  themes: [SHIKI_THEMES.light, SHIKI_THEMES.dark],
+  langs: [
+    "html",
+    "javascript",
+    "typescript",
+    "css",
+    "scss",
+    "bash",
+    "text",
+    quark,
+    htmlCustomElements,
+  ],
 });
 
 if (import.meta.hot) {
@@ -111,6 +131,7 @@ const SHIKI_LANG: Record<string, string> = {
   bash: "bash",
   txt: "text",
   text: "text",
+  quark: "quark",
 };
 
 // Empty `.line` spans collapse to 0 height in the overlay (so trailing
@@ -133,7 +154,8 @@ export const renderLang = (
   const shikiLang = SHIKI_LANG[lang] ?? lang;
   let html = highlighter.codeToHtml(val.replace(/\r\n?/g, "\n"), {
     lang: shikiLang,
-    theme: "github-dark",
+    themes: SHIKI_THEMES,
+    defaultColor: false,
     transformers: [preserveEmptyLines],
   });
   if (includeCopyButton) {

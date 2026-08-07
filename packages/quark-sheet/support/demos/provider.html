@@ -1,0 +1,13 @@
+<section>
+  <provider-fetch api-url="https://jsonplaceholder.typicode.com/todos/1">
+    <p>Title: <span bind-title></span></p>
+  </provider-fetch>
+  <quark-sheet>
+    provider-fetch[is-success] {
+      $todo: data(&).body;
+      [bind-title] {
+        content: $todo.title;
+      }
+    }
+  </quark-sheet>
+</section>

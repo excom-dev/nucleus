@@ -122,6 +122,7 @@ function buildInstallation(pkgJson, cssFiles) {
   const shortName = name.replace(/^@[^/]+\//, "");
   const packageType = pkgJson.excom?.packageType;
   const isElement = packageType === "nucleus-element";
+  const sideEffectImport = pkgJson.excom?.sideEffectImport === true;
   const cssEntry = cssFiles.includes("index.css")
     ? null
     : cssFiles.includes("basic.css")
@@ -132,6 +133,12 @@ function buildInstallation(pkgJson, cssFiles) {
     : cssEntry
       ? `@import "${name}/${cssEntry}";`
       : undefined;
+  const jsImport =
+    isElement || sideEffectImport
+      ? `import "${name}";`
+      : packageType === "library" && cssImport
+        ? undefined
+        : `import { /* … */ } from "${name}";`;
   return {
     name,
     shortName,
@@ -143,11 +150,7 @@ function buildInstallation(pkgJson, cssFiles) {
       : undefined,
     install: { npm: `npm install ${name}` },
     imports: {
-      js: isElement
-        ? `import "${name}";`
-        : packageType === "library" && cssImport
-          ? undefined
-          : `import { /* … */ } from "${name}";`,
+      js: jsImport,
       css: cssImport,
       html: isElement
         ? `<!-- import path to \`node_modules\` will depend on your build setup -->\n<script type="module" src="/node_modules/${name}"></script>\n<link rel="stylesheet" href="/node_modules/${name}">`

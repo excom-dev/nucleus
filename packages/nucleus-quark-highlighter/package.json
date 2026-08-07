@@ -2,7 +2,7 @@
   "name": "@excom-dev/nucleus-quark-highlighter",
   "version": "1.0.1",
   "displayName": "Nucleus & Quark Syntax Highlighter",
-  "description": "VSCode plugin for Nucleus HTML and Quark syntax highlighting.",
+  "description": "VS Code syntax highlighting for Quark sheets and Nucleus-style HTML",
   "license": "MIT",
   "engines": {
     "vscode": "^1.74.0"
@@ -60,7 +60,8 @@
         "scopeName": "injection.html.custom-elements",
         "path": "./syntaxes/html-custom-elements.tmLanguage.json",
         "injectTo": [
-          "text.html.derivative"
+          "text.html.derivative",
+          "text.html.basic"
         ]
       },
       {
@@ -85,5 +86,9 @@
         }
       }
     }
+  },
+  "exports": {
+    "./shiki": "./shiki.mjs",
+    "./syntaxes/*": "./syntaxes/*"
   }
 }

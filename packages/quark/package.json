@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/quark",
   "version": "1.0.4",
-  "description": "Quark",
+  "description": "CSS-like DOM orchestration language for binding, rendering, and events",
   "license": "ISC",
   "engines": {
     "node": ">=24.13.0"

@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/nucleus",
   "version": "1.0.4",
-  "description": "Nucleus",
+  "description": "Typed custom-element factory with effect-based lifecycles",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"

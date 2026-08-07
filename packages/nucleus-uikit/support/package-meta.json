@@ -3,24 +3,27 @@
   "package": {
     "name": "@excom-dev/nucleus-uikit",
     "version": "1.0.21",
-    "description": "nucleus-uikit library",
+    "description": "Batteries-included Nucleus UI kit — elements, Quark, Valence",
     "peerDependencies": {},
     "excom": {
-      "packageType": "library"
+      "packageType": "library",
+      "sideEffectImport": true
     }
   },
   "demos": {},
+  "readme": "<h1 id=\"md-nucleus-uikit\">nucleus-uikit</h1>\n<p>Batteries-included Nucleus stack — one import for elements, providers, Quark, and Valence.</p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>One JS import</strong> Registers the kit&#39;s custom elements</li>\n<li><strong>One CSS import</strong> Valence theme + shared element styles (<code>basic.css</code>)</li>\n<li><strong>App-ready</strong> Routing, sheets, forms, drawers, providers, and more</li>\n<li><strong>Pick-and-choose</strong> Prefer individual packages when you want a slim install</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<include-content data-language=\"js\"><template>import \"@excom-dev/nucleus-uikit\";</template></include-content>\n<include-content data-language=\"css\"><template>@import \"@excom-dev/nucleus-uikit/basic.css\";</template></include-content>\n<p>That loads Valence (<code>basic</code> theme) plus element CSS and registers the packages\nbelow. For a single element or a tree-shaken app, install that package alone —\neach package README documents its own API.</p>\n<h3 id=\"md-what-39-s-included\">What&#39;s included</h3>\n<p><strong>Core</strong></p>\n<ul>\n<li><a href=\"/packages/nucleus\"><code>nucleus</code></a> — custom element factory</li>\n<li><a href=\"/packages/quark\"><code>quark</code></a> / <a href=\"/packages/quark-sheet\"><code>quark-sheet</code></a> — DOM\norchestration</li>\n<li><a href=\"/packages/valence\"><code>valence</code></a> — semantic CSS (via <code>basic.css</code>)</li>\n</ul>\n<p><strong>Layout / chrome</strong></p>\n<ul>\n<li><a href=\"/packages/action-sheet\"><code>action-sheet</code></a></li>\n<li><a href=\"/packages/content-carousel\"><code>content-carousel</code></a></li>\n<li><a href=\"/packages/content-drawer\"><code>content-drawer</code></a></li>\n<li><a href=\"/packages/content-tabs\"><code>content-tabs</code></a></li>\n<li><a href=\"/packages/dialog-anchor\"><code>dialog-anchor</code></a></li>\n<li><a href=\"/packages/data-table\"><code>data-table</code></a></li>\n</ul>\n<p><strong>Content / routing</strong></p>\n<ul>\n<li><a href=\"/packages/include-content\"><code>include-content</code></a></li>\n<li><a href=\"/packages/spa-route\"><code>spa-route</code></a></li>\n<li><a href=\"/packages/scroll-into-view\"><code>scroll-into-view</code></a></li>\n</ul>\n<p><strong>Forms / auth</strong></p>\n<ul>\n<li><a href=\"/packages/super-form\"><code>super-form</code></a></li>\n<li><a href=\"/packages/super-input\"><code>super-input</code></a></li>\n<li><a href=\"/packages/web-authn\"><code>web-authn</code></a></li>\n</ul>\n<p><strong>Providers</strong></p>\n<ul>\n<li><a href=\"/packages/provider-fetch\"><code>provider-fetch</code></a></li>\n<li><a href=\"/packages/provider-geolocation\"><code>provider-geolocation</code></a></li>\n<li><a href=\"/packages/provider-localstorage\"><code>provider-localstorage</code></a></li>\n<li><a href=\"/packages/provider-orientation\"><code>provider-orientation</code></a></li>\n</ul>\n<p><strong>Platform</strong></p>\n<ul>\n<li><a href=\"/packages/detect-browser\"><code>detect-browser</code></a></li>\n<li><a href=\"/packages/detect-features\"><code>detect-features</code></a></li>\n<li><a href=\"/packages/dom-observer\"><code>dom-observer</code></a></li>\n<li><a href=\"/packages/event-handler\"><code>event-handler</code></a></li>\n<li><a href=\"/packages/network-status\"><code>network-status</code></a></li>\n<li><a href=\"/packages/service-worker\"><code>service-worker</code></a></li>\n</ul>\n<h3 id=\"md-not-in-the-kit\">Not in the kit</h3>\n<p>Install separately when needed: <code>mapbox-view</code>, <code>super-img</code>, element bases\n(<code>abortable-element</code>, <code>fetchable-element</code>, …), and editor tooling such as\n<a href=\"/packages/nucleus-quark-highlighter\"><code>nucleus-quark-highlighter</code></a>.</p>\n",
   "installation": {
     "name": "@excom-dev/nucleus-uikit",
     "shortName": "nucleus-uikit",
     "version": "1.0.21",
-    "description": "nucleus-uikit library",
+    "description": "Batteries-included Nucleus UI kit — elements, Quark, Valence",
     "packageType": "library",
     "install": {
       "npm": "npm install @excom-dev/nucleus-uikit"
     },
     "imports": {
-      "js": "import { /* … */ } from \"@excom-dev/nucleus-uikit\";"
+      "js": "import \"@excom-dev/nucleus-uikit\";",
+      "css": "@import \"@excom-dev/nucleus-uikit/basic.css\";"
     },
     "peerDependencies": []
   },

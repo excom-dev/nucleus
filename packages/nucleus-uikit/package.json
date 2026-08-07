@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/nucleus-uikit",
   "version": "1.0.21",
-  "description": "nucleus-uikit library",
+  "description": "Batteries-included Nucleus UI kit — elements, Quark, Valence",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -60,6 +60,7 @@
     "nucleus-uikit"
   ],
   "excom": {
-    "packageType": "library"
+    "packageType": "library",
+    "sideEffectImport": true
   }
 }
