@@ -6,11 +6,23 @@ import { QuarkLogger } from "./utils";
 import { resolveVariable } from "./variables";
 import { importDevtools } from "@excom-dev/uikit-devtools";
 import {
+  getChildren,
   isPojo,
   objToAttrs,
   Queue,
   replaceNonTemplateChildren,
 } from "@excom-dev/uikit-utils";
+
+/** Clear rendered content. `null` from expressions (e.g. `none`) lands here. */
+const wipeContent = (element: Element) => {
+  const { templateChild } = getChildren(element);
+  if (templateChild) {
+    // Keep the source <template>; drop siblings (elements + text).
+    replaceNonTemplateChildren(element, []);
+  } else {
+    element.textContent = "";
+  }
+};
 
 // token map
 // const T = {
@@ -139,7 +151,13 @@ export const FIELD_RESOLVERS = {
   dataset: (args: ContextField) => {
     const { element, hash } = args;
     const elementInternal = getQuarkInternal(element);
-    const result = objToAttrs(resolveExpression(args) || {}, {
+    const resolved = resolveExpression(args);
+    // `undefined` = no-op; `null` (and other falsy) clears prior data-* attrs
+    if (resolved === undefined) {
+      heatmapDebug(args);
+      return resolved;
+    }
+    const result = objToAttrs(resolved || {}, {
       prefix: "data-",
       convertNonPrimitives: true,
       preserveKey: false,
@@ -163,7 +181,12 @@ export const FIELD_RESOLVERS = {
   ariaset: (args: ContextField) => {
     const { element, hash } = args;
     const elementInternal = getQuarkInternal(element);
-    const result = objToAttrs(resolveExpression(args) || {}, {
+    const resolved = resolveExpression(args);
+    if (resolved === undefined) {
+      heatmapDebug(args);
+      return resolved;
+    }
+    const result = objToAttrs(resolved || {}, {
       prefix: "aria-",
       convertNonPrimitives: true,
       preserveKey: false,
@@ -188,8 +211,14 @@ export const FIELD_RESOLVERS = {
     const { element, hash, key } = args;
     const elementInternal = getQuarkInternal(element);
     const result = resolveExpression(args);
+    if (result === undefined) {
+      heatmapDebug(args);
+      return result;
+    }
     schedulePaint(() => {
-      if (typeof result === "string") {
+      if (result === null) {
+        elementInternal.setAttr(hash, key, null);
+      } else if (typeof result === "string") {
         elementInternal.setAttr(hash, key, result);
       } else if (Array.isArray(result)) {
         element.className = result.join(" ");
@@ -206,6 +235,7 @@ export const FIELD_RESOLVERS = {
     const { element, hash, key } = args;
     const elementInternal = getQuarkInternal(element);
     const result = resolveExpression(args);
+    // setAttr no-ops on `undefined` and removes on `null`
     schedulePaint(() => {
       elementInternal.setAttr(hash, key, result);
     });
@@ -216,54 +246,70 @@ export const FIELD_RESOLVERS = {
     const { element, hash, value } = args;
     const elementInternal = getQuarkInternal(element);
     const result = resolveExpression(args);
-    if (result) {
-      if (typeof result === "object") {
-        // set content field as true to avoid sync re-renders
-        // setting it before any async operations, so multiple
-        // calls in parallel will still result in single render
-        elementInternal.setContentAttr(hash);
-        new Queue()
-          .settle(result)
-          .onResolved((state) => {
-            const res = state.value as ExpressionResult;
-            // iterate() and dangerousHtml() will return type
-            // {type: "nodes" | "dangerous", value: Node[] | string, renderCb: () => void}
-            // developers can return their own NodeList if they wish to render something special
-            if (res?.type === "nodes" || res instanceof NodeList) {
-              const nodeArray =
-                res?.type === "nodes" ? res.value : Array.from(res);
-              schedulePaint(() => {
-                replaceNonTemplateChildren(element, nodeArray);
-                if (nodeArray.length) {
-                  res?.after?.();
-                }
-              }, 0);
-            } else if (res?.type === "html") {
-              schedulePaint(() => {
-                element.innerHTML = res.value as string;
+    // `undefined` = no-op; `null` (e.g. `content: none`) clears rendered content
+    if (result === undefined) {
+      heatmapDebug(args);
+      return result;
+    }
+    if (result === null) {
+      elementInternal.setContentAttr(hash);
+      schedulePaint(() => {
+        wipeContent(element);
+      }, 0);
+      heatmapDebug(args);
+      return result;
+    }
+    if (typeof result === "object") {
+      // set content field as true to avoid sync re-renders
+      // setting it before any async operations, so multiple
+      // calls in parallel will still result in single render
+      elementInternal.setContentAttr(hash);
+      new Queue()
+        .settle(result)
+        .onResolved((state) => {
+          const res = state.value as ExpressionResult;
+          // iterate() / template() / dangerousHtml() settle to
+          // {type, value, after?} — or null to wipe / undefined to no-op
+          if (res === undefined) return;
+          if (res === null) {
+            schedulePaint(() => {
+              wipeContent(element);
+            }, 0);
+            return;
+          }
+          if (res?.type === "nodes" || res instanceof NodeList) {
+            const nodeArray =
+              res?.type === "nodes" ? res.value : Array.from(res);
+            schedulePaint(() => {
+              replaceNonTemplateChildren(element, nodeArray);
+              if (nodeArray.length) {
                 res?.after?.();
-              }, 0);
-            } else if (![undefined, null].includes(res)) {
-              schedulePaint(() => {
-                element.textContent = res + "";
-              }, 0);
-            }
-            // do nothing if result is nullish
-          })
-          .onRejected((state) => {
-            QuarkLogger.error({
-              method: "content",
-              message: "Could not render content",
-              element,
-              expression: value,
-              value: [state.value],
-            });
+              }
+            }, 0);
+          } else if (res?.type === "html") {
+            schedulePaint(() => {
+              element.innerHTML = res.value as string;
+              res?.after?.();
+            }, 0);
+          } else {
+            schedulePaint(() => {
+              element.textContent = res + "";
+            }, 0);
+          }
+        })
+        .onRejected((state) => {
+          QuarkLogger.error({
+            method: "content",
+            message: "Could not render content",
+            element,
+            expression: value,
+            value: [state.value],
           });
-      } else {
-        schedulePaint(() => {
-          element.textContent = result + "";
-        }, 0);
-      }
+        });
+    } else {
+      schedulePaint(() => {
+        element.textContent = result + "";
+      }, 0);
     }
     heatmapDebug(args);
     return result;

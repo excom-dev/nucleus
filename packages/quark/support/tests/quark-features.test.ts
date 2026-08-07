@@ -39,9 +39,7 @@ describe("Quark features", () => {
   });
 
   describe("content", () => {
-    // BROKEN: `content: none` is a no-op today (`none` → null; content resolver
-    // skips falsy results), so existing text is left in place.
-    it.fails("clears text with content: none", async () => {
+    it("clears text with content: none", async () => {
       const { root, quark, register } = createSheet(
         `<p>stale</p>`,
         `p { content: none; }`,
@@ -120,8 +118,7 @@ describe("Quark features", () => {
       quark.unregister();
     });
 
-    // BROKEN: same `content: none` gap — closed state does not clear prior text.
-    it.fails("toggles content from open state (details)", async () => {
+    it("toggles content from open state (details)", async () => {
       const { root, quark, register } = createSheet(
         `<details><p bind-status>idle</p></details>`,
         `details[open] [bind-status] { content: "opened"; }

@@ -6,7 +6,7 @@ import {
   it,
   spyFetch,
   vi,
-  wait,
+  waitForEvent,
 } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 import { UIKitLogger } from "@excom-dev/uikit-logger";
 import "../../index";
@@ -116,6 +116,12 @@ const formJson = {
   },
 };
 
+const submitForm = (superForm: HTMLSuperFormElement) => {
+  superForm
+    .getFormElement()!
+    .dispatchEvent(new Event("submit", { bubbles: true }));
+};
+
 describe("super-form", () => {
   afterEach(() => {
     document.body.innerHTML = "";
@@ -128,6 +134,8 @@ describe("super-form", () => {
     );
     const fetchSpy = spyFetch(fetchStubs.success() as any);
 
+    // Assert loading state synchronously in the handler — fetch can settle
+    // before an awaited waitForEvent continuation runs.
     superForm.addEventListener("super-form-loading", () => {
       expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
       expect(superForm.data).toEqual(null);
@@ -148,17 +156,11 @@ describe("super-form", () => {
       );
     });
 
-    superForm.addEventListener("super-form-success", () => {
-      expect(superForm).dom.to.equalTag(`<super-form is-success></super-form>`);
-      expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
+    await waitForEvent(superForm, "super-form-success", () => {
+      submitForm(superForm);
     });
-
-    superForm
-      .getFormElement()!
-      .dispatchEvent(new Event("submit", { bubbles: true }));
-
-    await wait(10);
-    expect.assertions(6);
+    expect(superForm).dom.to.equalTag(`<super-form is-success></super-form>`);
+    expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
   });
 
   it("can be configured to send a body on methods that don't usually send one", async () => {
@@ -190,9 +192,9 @@ describe("super-form", () => {
       );
     });
 
-    form.dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(10);
-    expect.assertions(3);
+    await waitForEvent(superForm, "super-form-success", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }));
+    });
   });
 
   it("converts the form to url params if no body is sent", async () => {
@@ -203,22 +205,19 @@ describe("super-form", () => {
     form.setAttribute("method", "get");
     const fetchSpy = spyFetch(fetchStubs.success as any);
 
-    superForm.addEventListener("super-form-loading", () => {
-      expect(fetchSpy).toHaveBeenCalledWith(
-        "http://localhost:3000/api/submit?name=John+Doe&email=j%40doe.com&age=50&volume=20&phone=123-456-7890&website=https%3A%2F%2Fexample.com&favoriteColor=%23ff0000&password=secret&isAdmin=true&hobbies=%5B%22reading%22%2C%22gaming%22%5D&activity=swimming&birthday=1999-10-01&wakeupTime=08%3A00&meetingTime=2023-10-01T10%3A00&birthMonth=1999-10&birthWeek=1999-W40&country=CAN&languages=%5B%22english%22%2C%22spanish%22%5D&tags=%5B%22smart%22%2C%22athletic%22%2C%22kind%22%5D&address=%7B%22city%22%3A%22Anytown%22%2C%22state%22%3A%22CA%22%2C%22zip%22%3A12345%2C%22coordinates%22%3A%5B37.7749%2C-122.4194%5D%7D&isModerator=false",
-        expect.objectContaining({
-          method: "GET",
-          credentials: "include",
-          headers: {
-            Accept: "application/json",
-          },
-        }),
-      );
+    await waitForEvent(superForm, "super-form-loading", () => {
+      form.dispatchEvent(new Event("submit", { bubbles: true }));
     });
-
-    form.dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(10);
-    expect.assertions(1);
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "http://localhost:3000/api/submit?name=John+Doe&email=j%40doe.com&age=50&volume=20&phone=123-456-7890&website=https%3A%2F%2Fexample.com&favoriteColor=%23ff0000&password=secret&isAdmin=true&hobbies=%5B%22reading%22%2C%22gaming%22%5D&activity=swimming&birthday=1999-10-01&wakeupTime=08%3A00&meetingTime=2023-10-01T10%3A00&birthMonth=1999-10&birthWeek=1999-W40&country=CAN&languages=%5B%22english%22%2C%22spanish%22%5D&tags=%5B%22smart%22%2C%22athletic%22%2C%22kind%22%5D&address=%7B%22city%22%3A%22Anytown%22%2C%22state%22%3A%22CA%22%2C%22zip%22%3A12345%2C%22coordinates%22%3A%5B37.7749%2C-122.4194%5D%7D&isModerator=false",
+      expect.objectContaining({
+        method: "GET",
+        credentials: "include",
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+    );
   });
 
   it("handles fetch error", async () => {
@@ -247,16 +246,13 @@ describe("super-form", () => {
         }),
       );
     });
-    superForm.addEventListener("super-form-error", () => {
-      UIKitLogger.unsuppress();
-      expect(superForm).dom.to.equalTag(`<super-form is-error></super-form>`);
-      expect(superForm.data?.body).toEqual({ message: "something broke" });
+
+    await waitForEvent(superForm, "super-form-error", () => {
+      submitForm(superForm);
     });
-    superForm
-      .getFormElement()!
-      .dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(10);
-    expect.assertions(6);
+    UIKitLogger.unsuppress();
+    expect(superForm).dom.to.equalTag(`<super-form is-error></super-form>`);
+    expect(superForm.data?.body).toEqual({ message: "something broke" });
   });
 
   it("interpolates params from its own attributes and merges them with GET request attributes", async () => {
@@ -271,62 +267,53 @@ describe("super-form", () => {
     const fetchSpy = spyFetch(fetchStubs.success as any);
 
     superForm.addEventListener("super-form-loading", () => {
-      expect(superForm).dom.to.equalTag(
-        `<super-form is-loading></super-form>`,
-      );
+      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
       expect(superForm.data).toEqual(null);
     });
 
-    superForm.addEventListener("super-form-success", () => {
-      expect(superForm).dom.to.equalTag(
-        `<super-form is-success></super-form>`,
-      );
-      expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
-      const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);
-      expect(calledUrl.pathname).toBe("/api/users/123");
-      expect(calledUrl.searchParams.get("test")).toBe("abc");
-      expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
-      expect(
-        JSON.parse(calledUrl.searchParams.get("languages") as string),
-      ).toEqual(["english", "spanish"]);
+    await waitForEvent(superForm, "super-form-success", () => {
+      submitForm(superForm);
     });
-    superForm
-      .getFormElement()!
-      .dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(10);
-    expect.assertions(8);
+    expect(superForm).dom.to.equalTag(`<super-form is-success></super-form>`);
+    expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
+    const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);
+    expect(calledUrl.pathname).toBe("/api/users/123");
+    expect(calledUrl.searchParams.get("test")).toBe("abc");
+    expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
+    expect(
+      JSON.parse(calledUrl.searchParams.get("languages") as string),
+    ).toEqual(["english", "spanish"]);
   });
 
   it("aborts existing fetch when new one is triggered", async () => {
     const superForm = fixture<HTMLSuperFormElement>(
       `<super-form>${formHtml}</super-form>`,
     );
-    const _ = spyFetch(fetchStubs.success as any);
+    // Small delay so the second submit can abort the first in-flight request
+    spyFetch(fetchStubs.success as any, 5);
 
-    superForm.addEventListener("super-form-loading", () => {
-      // fires twice
-      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-    });
+    let loadingCount = 0;
     let numberOfSuccesses = 0;
     let numberOfErrors = 0;
+    superForm.addEventListener("super-form-loading", () => {
+      loadingCount++;
+      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
+    });
     superForm.addEventListener("super-form-success", () => {
-      // fires once
       numberOfSuccesses++;
     });
     superForm.addEventListener("super-form-error", () => {
-      // fires once
       numberOfErrors++;
     });
-    superForm
-      .getFormElement()!
-      .dispatchEvent(new Event("submit", { bubbles: true }));
-    superForm
-      .getFormElement()!
-      .dispatchEvent(new Event("submit", { bubbles: true }));
-    await wait(20);
-    // TODO there's an intermittent failure here, need to investigate.
+
+    const success = waitForEvent(superForm, "super-form-success");
+    submitForm(superForm);
+    submitForm(superForm);
+    await success;
+
+    expect(loadingCount).toBe(2);
     expect(numberOfSuccesses).toBe(1);
     expect(numberOfErrors).toBe(0);
-    expect.assertions(4);
   });
 });
+

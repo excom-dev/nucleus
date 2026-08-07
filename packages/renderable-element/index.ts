@@ -17,17 +17,24 @@ const initTemplatePromise = async (
   opts: { forceBypassCache?: boolean } = {}
 ) => {
   const { templateRef, bypassCache, abortController } = element;
-  let templateValue;
+  // Capture this controller's signal — `doAbort` rotates a fresh controller
+  // onto the element, so we must not read `element.abortController` after await.
+  const { signal } = abortController;
   try {
-    templateValue = await resolveTemplateContent(templateRef, {
+    return await resolveTemplateContent(templateRef, {
       scope: element,
       bypassCache: bypassCache || opts.forceBypassCache,
-      reqInit: { signal: abortController.signal },
+      reqInit: { signal },
     });
-  } catch (_) {
+  } catch (error) {
+    // Preserve aborts so disconnect / reload teardown is quiet
+    if (error?.name === "AbortError" || signal.aborted) {
+      throw error?.name === "AbortError"
+        ? error
+        : Object.assign(new Error("Aborted"), { name: "AbortError" });
+    }
     throw new Error(`Failed to find template: ${templateRef}`);
   }
-  return templateValue;
 };
 
 export interface PromiseObject {
@@ -515,9 +522,12 @@ export const RenderableElement = Nucleus.compose([
       isActive && { renderChildren: [result.templatePromise] },
     ]
   )
-  .onPromiseRejected("templatePromise", (element, result) => {
+  .onPromiseRejected("templatePromise", ({ localName }, result) => {
     if (result.templatePromise?.name !== "AbortError") {
-      UIKitLogger.error(element, result);
+      UIKitLogger.error(
+        `${localName}: template load failed`,
+        result.templatePromise
+      );
       return {
         templatePromise: null,
         isLoading: false,
@@ -537,12 +547,22 @@ export const RenderableElement = Nucleus.compose([
     { startReady: [] },
     { emit: ["render", { detail: renderCallback }] },
   ])
+  // Abort in-flight template work when the node leaves the document so
+  // test teardown / SPA unmounts don't surface spurious "Failed to find
+  // template" errors after the light-DOM source is gone.
+  .onDisconnected(
+    ({ templatePromise, isMoving }) =>
+      !isMoving &&
+      templatePromise && {
+        setCanceledState: [],
+      }
+  )
   .onEventDefault("render", (_, { detail }) => {
     detail();
   })
   .onEventDefault("unrender", (_, { detail }) => {
     detail();
   })
-  .onError((element, error) => {
-    UIKitLogger.error(element, error);
+  .onError(({ localName }, error) => {
+    UIKitLogger.error(`${localName}:`, error);
   });

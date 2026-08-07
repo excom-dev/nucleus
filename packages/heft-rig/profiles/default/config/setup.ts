@@ -73,8 +73,15 @@ for (const target of [window, document]) {
  *
  * `:scope` is rewritten to a temporary attribute on `this`, same approach as
  * `@excom-dev/uikit-utils` `_select`.
+ *
+ * Document-wide lookup only sees connected nodes. Offline-parsed trees
+ * (e.g. `div.innerHTML = ...` before `appendChild`) must fall back to
+ * happy-dom's native subtree query — otherwise `is-active` / template
+ * resolution during fixture setup fails with "Failed to find template".
  */
 const documentQuerySelectorAll = Document.prototype.querySelectorAll;
+const happyDomQuerySelector = Element.prototype.querySelector;
+const happyDomQuerySelectorAll = Element.prototype.querySelectorAll;
 
 const withScopeMarker = <T>(
   el: Element,
@@ -113,6 +120,9 @@ const isWithin = (root: Node, node: Node): boolean => {
 
 Element.prototype.querySelector = function querySelector(selectors: string) {
   return withScopeMarker(this, String(selectors), (scoped) => {
+    if (!this.isConnected) {
+      return happyDomQuerySelector.call(this, scoped);
+    }
     const matches = documentQuerySelectorAll.call(this.ownerDocument, scoped);
     for (let i = 0; i < matches.length; i++) {
       const node = matches[i];
@@ -126,6 +136,9 @@ Element.prototype.querySelectorAll = function querySelectorAll(
   selectors: string,
 ) {
   return withScopeMarker(this, String(selectors), (scoped) => {
+    if (!this.isConnected) {
+      return happyDomQuerySelectorAll.call(this, scoped);
+    }
     const matches = documentQuerySelectorAll.call(this.ownerDocument, scoped);
     const out: Element[] = [];
     for (let i = 0; i < matches.length; i++) {

@@ -100,4 +100,18 @@ describe("UIKitLogManager", () => {
     manager.error("boom");
     expect(spy).toHaveBeenCalledWith("[CUSTOM]", "Test error: ", "boom");
   });
+
+  it("summarizes Element args instead of dumping the node tree", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const manager = new UIKitLogManager({ namespace: "Test" });
+    manager.level = 1;
+    const el = document.createElement("include-content");
+    el.id = "demo";
+    manager.error(el, new Error("boom"));
+    expect(spy).toHaveBeenCalledWith(
+      "Test error: ",
+      "<include-content#demo>",
+      expect.any(Error),
+    );
+  });
 });
