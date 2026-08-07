@@ -144,6 +144,64 @@
                 "name": "atom-content-carousel-next",
                 "description": "Positions a direct child with `rel=\"next\"` (or `.atom-content-carousel-next`) as the \"next slide\" nav control."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--content-carousel",
+                "selectors": [
+                  "content-carousel",
+                  ".atom-content-carousel"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-carousel--last-move",
+                "selectors": [
+                  "[last-move]",
+                  "[data-last-move]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--last-move-forward",
+                "selectors": [
+                  "[last-move=\"forward\"]",
+                  "[data-last-move=\"forward\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--last-move-back",
+                "selectors": [
+                  "[last-move=\"back\"]",
+                  "[data-last-move=\"back\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation",
+                "selectors": [
+                  "[slide-animation]",
+                  "[data-slide-animation]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation-slide",
+                "selectors": [
+                  "[slide-animation=\"slide\"]",
+                  "[data-slide-animation=\"slide\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation-fade",
+                "selectors": [
+                  "[slide-animation=\"fade\"]",
+                  "[data-slide-animation=\"fade\"]"
+                ],
+                "kind": "state"
+              }
             ]
           },
           "cssProperties": [
@@ -222,7 +280,27 @@
                 "surface": "hybrid"
               }
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-carousel-slide",
+                "selectors": [
+                  "content-carousel-slide",
+                  ".atom-content-carousel-slide"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-carousel-slide--is-active",
+                "selectors": [
+                  "[is-active]",
+                  "[aria-current]"
+                ],
+                "kind": "state"
+              }
+            ]
+          }
         }
       ],
       "exports": [

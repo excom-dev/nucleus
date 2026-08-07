@@ -248,6 +248,7 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
       defaultActions: [...(decl._nucleus?.defaultActions ?? [])],
       expectedChildren: [...(decl._nucleus?.expectedChildren ?? [])],
       cssClasses: [...(decl._nucleus?.cssClasses ?? [])],
+      cssAliases: [...(decl._nucleus?.cssAliases ?? [])],
     },
   };
 
@@ -295,7 +296,7 @@ function mergeInherited(target, source, fromPackage) {
       }
     }
   }
-  for (const key of ["listens", "defaultActions", "cssClasses"]) {
+  for (const key of ["listens", "defaultActions", "cssClasses", "cssAliases"]) {
     for (const entry of source._nucleus[key] ?? []) {
       if (!target._nucleus[key].some((e) => e.name === entry.name)) {
         target._nucleus[key].push(tag(entry));
@@ -480,7 +481,8 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
     decl.slots.length ||
     decl._nucleus.expectedChildren.length ||
     decl.cssProperties.length ||
-    decl._nucleus.cssClasses.length;
+    decl._nucleus.cssClasses.length ||
+    decl._nucleus.cssAliases.length;
 
   if (!hasApi) return;
 
@@ -576,6 +578,20 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
       ["Name", "Description"],
       decl._nucleus.cssClasses,
       (c) => [`\`.${c.name}\``, c.description ?? ""],
+    );
+  }
+  if (decl._nucleus.cssAliases.length) {
+    renderTable(
+      lines,
+      `${h(1)} CSS Aliases`,
+      ["Alias", "Kind", "Matches", "Description"],
+      decl._nucleus.cssAliases,
+      (a) => [
+        `\`${a.name}\``,
+        a.kind ?? "element",
+        (a.selectors ?? []).map((s) => `\`${s}\``).join(", "),
+        a.description ?? "",
+      ],
     );
   }
 }

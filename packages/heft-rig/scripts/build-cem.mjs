@@ -68,10 +68,36 @@ export async function buildCem(packageRoot = process.cwd()) {
   for (const cssPath of await discoverCss(packageRoot, shortName)) {
     const cssSrc = await readFile(cssPath, "utf8");
     const cssApi = analyzeCss(cssSrc);
-    if (!cssApi.cssProperties.length && !cssApi.cssClasses.length) continue;
-    const targets = findTargetDeclarations(modules, cssApi, shortName);
-    for (const decl of targets) {
-      mergeCssDocsIntoDeclaration(decl, cssApi);
+    if (
+      !cssApi.cssProperties.length &&
+      !cssApi.cssClasses.length &&
+      !cssApi.cssAliases.length
+    ) {
+      continue;
+    }
+
+    // Properties / classes: bind to `@element` (or package shortname) as before.
+    if (cssApi.cssProperties.length || cssApi.cssClasses.length) {
+      const targets = findTargetDeclarations(modules, cssApi, shortName);
+      for (const decl of targets) {
+        mergeCssDocsIntoDeclaration(decl, {
+          cssProperties: cssApi.cssProperties,
+          cssClasses: cssApi.cssClasses,
+        });
+      }
+    }
+
+    // Aliases: prefer the declaration whose tag matches the alias name /
+    // selector list; fall back to `@element` / shortname.
+    for (const alias of cssApi.cssAliases) {
+      const targets = findAliasTargetDeclarations(
+        modules,
+        alias,
+        cssApi.element ?? shortName,
+      );
+      for (const decl of targets) {
+        mergeCssDocsIntoDeclaration(decl, { cssAliases: [alias] });
+      }
     }
   }
 
@@ -139,6 +165,44 @@ function findTargetDeclarations(modules, cssApi, shortName) {
     }
   }
   return matched.length ? matched : fallback;
+}
+
+/**
+ * Route a `@custom-selector` alias to the best-matching declaration:
+ *   1. A simple tag selector that matches a declaration's `tagName`
+ *   2. Longest `tagName` prefix of the alias bare name (`:--tag` / `:--tag--state`)
+ *   3. Fallback to `@element` / package shortname (same as properties/classes)
+ */
+function findAliasTargetDeclarations(modules, alias, fallbackTag) {
+  const decls = [];
+  for (const mod of modules) {
+    for (const decl of mod.declarations ?? []) {
+      if (decl.customElement || decl.kind === "mixin") decls.push(decl);
+    }
+  }
+  if (!decls.length) return [];
+
+  for (const sel of alias.selectors ?? []) {
+    if (!/^[\w-]+$/.test(sel)) continue;
+    const hit = decls.filter((d) => d.tagName === sel);
+    if (hit.length) return hit;
+  }
+
+  const bare = alias.name.startsWith(":--") ? alias.name.slice(3) : alias.name;
+  const tags = [
+    ...new Set(decls.map((d) => d.tagName).filter(Boolean)),
+  ].sort((a, b) => b.length - a.length);
+  for (const tag of tags) {
+    if (bare === tag || bare.startsWith(`${tag}--`)) {
+      return decls.filter((d) => d.tagName === tag);
+    }
+  }
+
+  return findTargetDeclarations(
+    modules,
+    { element: fallbackTag },
+    fallbackTag,
+  );
 }
 
 // When multiple element modules live in the same package, the one matching

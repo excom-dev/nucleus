@@ -150,6 +150,32 @@
                 "name": "raised",
                 "description": "Raised / floating-label text field appearance. Apply as `class=\"raised\"` on `<super-input>` wrapping a text-like `<input>`."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--super-input",
+                "selectors": [
+                  "super-input",
+                  ".atom-super-input"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--super-input--has-reflect-value",
+                "selectors": [
+                  "[reflect-value]",
+                  "[data-reflect-value]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--super-input--has-current-value",
+                "selectors": [
+                  "[current-value]",
+                  "[data-current-value]"
+                ],
+                "kind": "state"
+              }
             ]
           },
           "cssProperties": [

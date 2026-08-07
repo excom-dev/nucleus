@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/valence",
   "version": "1.0.4",
-  "description": "valence library",
+  "description": "Semantic CSS with class / ARIA aliases for native HTML and custom elements",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"

@@ -36,6 +36,17 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--quark-sheet",
+          "selectors": [
+            "quark-sheet",
+            ".atom-quark-sheet"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []

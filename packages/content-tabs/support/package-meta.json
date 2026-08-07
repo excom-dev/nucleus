@@ -99,6 +99,26 @@
           "description": "Paper / underline look — the active header gets a bottom accent border instead of a bordered card."
         }
       ],
+      "cssAliases": [
+        {
+          "name": ":--content-tab--is-open",
+          "selectors": [
+            "[is-open]",
+            "[aria-selected=\"true\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-tabs",
+          "selectors": [
+            "content-tabs",
+            ".atom-content-tabs"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [
         {
           "name": "content-tabs-header-opened",
@@ -147,6 +167,17 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--content-tabs-body",
+          "selectors": [
+            "content-tabs-body",
+            ".atom-content-tabs-body"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []
@@ -180,6 +211,17 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--content-tabs-header",
+          "selectors": [
+            "content-tabs-header",
+            ".atom-content-tabs-header"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []

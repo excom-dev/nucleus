@@ -243,6 +243,16 @@
                 "required": true,
                 "description": "Screen content. Cloned (or reused with `persist-content`) on activation."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--spa-route",
+                "selectors": [
+                  "spa-route",
+                  ".atom-spa-route"
+                ],
+                "kind": "element"
+              }
             ]
           }
         }
@@ -427,7 +437,19 @@
                 "surface": "state"
               }
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--spa-a",
+                "selectors": [
+                  "spa-a",
+                  ".atom-spa-a"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

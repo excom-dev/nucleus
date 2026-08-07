@@ -9,15 +9,29 @@
 }
 
 @define-mixin module-opt-outs {
-  /* opts out of all framework styling for a given element */
+  /**
+   * Opt out of Valence styles on one element.
+   * @cssclass unstyled
+   */
   .unstyled,
-  /* opts out of all framework styling for a given element and all its children */
+  /**
+   * Opt out of Valence styles on an element and all descendants.
+   * @cssclass unstyled-all
+   */
   .unstyled-all,
   .unstyled-all * {
     all: revert-layer !important;
   }
 
+  /**
+   * Disable transitions / animations on one element.
+   * @cssclass unanimated
+   */
   .unanimated,
+  /**
+   * Disable transitions / animations on an element and all descendants.
+   * @cssclass unanimated-all
+   */
   .unanimated-all,
   .unanimated-all * {
     @mixin unanimated;

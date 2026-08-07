@@ -18,10 +18,20 @@
  *    *\/
  *   &.raised { … }
  *
+ * `@custom-selector` rules are parsed automatically into `cssAliases`
+ * (optional `@cssalias` JSDoc above the rule adds a description):
+ *
+ *   /**
+ *    * Host alias — style without registering the element.
+ *    * @cssalias
+ *    *\/
+ *   @custom-selector :--action-sheet action-sheet, .atom-action-sheet;
+ *
  * Recognized tags:
  *   @cssproperty / @cssprop  — public CSS custom property (CEM `cssProperties`)
  *   @cssclass                — host/utility class (emitted under `_nucleus.cssClasses`;
  *                              CEM has no first-class field for CSS classes)
+ *   @cssalias                — optional description for a following `@custom-selector`
  *   @syntax                  — CSS Properties and Values API syntax string
  *   @default                 — default value (falls back to the declaration value)
  *   @summary                 — short listing summary
@@ -30,6 +40,10 @@
  *
  * Property / class names may be given on the tag (`@cssproperty --foo`) or
  * inferred from the following `--foo:` / `.foo` / `&.foo` construct.
+ *
+ * Alias kinds follow Valence convention:
+ *   `:--{element}`              → kind `"element"`
+ *   `:--{element}--{state}`     → kind `"state"`
  */
 
 /**
@@ -48,11 +62,19 @@
  *     description?: string,
  *     summary?: string,
  *   }>,
+ *   cssAliases: Array<{
+ *     name: string,
+ *     selectors: string[],
+ *     kind: "element" | "state",
+ *     description?: string,
+ *     summary?: string,
+ *   }>,
  * }}
  */
 export function analyzeCss(src) {
   const cssProperties = [];
   const cssClasses = [];
+  const cssAliases = [];
   let element;
 
   const re = /\/\*\*([\s\S]*?)\*\//g;
@@ -97,13 +119,100 @@ export function analyzeCss(src) {
       if (tags.summary) entry.summary = tags.summary;
       cssClasses.push(entry);
     }
+
+    if (tags.cssalias && nextDecl?.kind === "custom-selector") {
+      const entry = {
+        name: nextDecl.name,
+        selectors: nextDecl.selectors,
+        kind: aliasKind(nextDecl.name),
+      };
+      if (description) entry.description = description;
+      if (tags.summary) entry.summary = tags.summary;
+      cssAliases.push(entry);
+    }
+  }
+
+  // Auto-parse every `@custom-selector` (docs comments optional).
+  for (const alias of parseCustomSelectors(src)) {
+    if (cssAliases.some((a) => a.name === alias.name)) continue;
+    cssAliases.push(alias);
   }
 
   return {
     ...(element ? { element } : {}),
     cssProperties,
     cssClasses,
+    cssAliases,
   };
+}
+
+/**
+ * Split a selector list on top-level commas (ignores commas inside
+ * `()`, `[]`, or `{}`).
+ * @param {string} list
+ * @returns {string[]}
+ */
+export function splitSelectorList(list) {
+  const out = [];
+  let current = "";
+  let depthParen = 0;
+  let depthBracket = 0;
+  let depthBrace = 0;
+  for (const ch of list) {
+    if (ch === "(") depthParen++;
+    else if (ch === ")") depthParen = Math.max(0, depthParen - 1);
+    else if (ch === "[") depthBracket++;
+    else if (ch === "]") depthBracket = Math.max(0, depthBracket - 1);
+    else if (ch === "{") depthBrace++;
+    else if (ch === "}") depthBrace = Math.max(0, depthBrace - 1);
+
+    if (
+      ch === "," &&
+      depthParen === 0 &&
+      depthBracket === 0 &&
+      depthBrace === 0
+    ) {
+      const trimmed = current.replace(/\s+/g, " ").trim();
+      if (trimmed) out.push(trimmed);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  const trimmed = current.replace(/\s+/g, " ").trim();
+  if (trimmed) out.push(trimmed);
+  return out;
+}
+
+/**
+ * @param {string} src
+ * @returns {Array<{
+ *   name: string,
+ *   selectors: string[],
+ *   kind: "element" | "state",
+ * }>}
+ */
+export function parseCustomSelectors(src) {
+  const out = [];
+  const re = /@custom-selector\s+(:--[\w-]+)\s+([\s\S]*?);/g;
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const name = m[1];
+    const selectors = splitSelectorList(m[2]);
+    if (!selectors.length) continue;
+    out.push({ name, selectors, kind: aliasKind(name) });
+  }
+  return out;
+}
+
+/**
+ * `:--el` → element; `:--el--state` → state (double-hyphen separator).
+ * @param {string} name
+ * @returns {"element" | "state"}
+ */
+export function aliasKind(name) {
+  const bare = name.startsWith(":--") ? name.slice(3) : name;
+  return bare.includes("--") ? "state" : "element";
 }
 
 function stripStars(raw) {
@@ -132,6 +241,7 @@ function parseTags(body) {
     csspropertyName: undefined,
     cssclass: false,
     cssclassName: undefined,
+    cssalias: false,
     syntax: undefined,
     defaultValue: undefined,
     summary: undefined,
@@ -141,7 +251,7 @@ function parseTags(body) {
 
   for (const block of splitByAt(body)) {
     const m =
-      /^@(cssproperty|cssprop|cssclass|syntax|default|summary|element|internal|ignore)\b(.*)$/s.exec(
+      /^@(cssproperty|cssprop|cssclass|cssalias|syntax|default|summary|element|internal|ignore)\b(.*)$/s.exec(
         block,
       );
     if (!m) continue;
@@ -156,6 +266,8 @@ function parseTags(body) {
       out.cssclass = true;
       const nm = /^(\.?[\w-]+)/.exec(collapsed);
       if (nm) out.cssclassName = nm[1].replace(/^\./, "");
+    } else if (kind === "cssalias") {
+      out.cssalias = true;
     } else if (kind === "syntax") {
       out.syntax = collapsed || undefined;
     } else if (kind === "default") {
@@ -212,6 +324,15 @@ function peekNextConstruct(after) {
   }
   const slice = after.slice(i);
 
+  const customSel = /^@custom-selector\s+(:--[\w-]+)\s+([\s\S]*?);/.exec(slice);
+  if (customSel) {
+    return {
+      kind: "custom-selector",
+      name: customSel[1],
+      selectors: splitSelectorList(customSel[2]),
+    };
+  }
+
   const prop = /^(--[\w-]+)\s*:\s*([^;]+);/.exec(slice);
   if (prop) {
     return {
@@ -230,6 +351,72 @@ function peekNextConstruct(after) {
   }
 
   return null;
+}
+
+/**
+ * Extract `--name: value` custom properties from `@define-mixin scheme-*`
+ * (or any mixin matching `mixinPrefix`) bodies. Used for CSS libraries
+ * whose theme tokens are defined in mixins rather than `@cssproperty` docs.
+ *
+ * Later mixins win on name conflict (so `scheme-light` overrides
+ * `scheme-constants` defaults). Prefer calling with light/constants only
+ * if dark-scheme values should not replace defaults.
+ *
+ * @param {string} src
+ * @param {string} [mixinPrefix="scheme-"]
+ * @returns {Array<{ name: string, default: string }>}
+ */
+export function extractMixinCustomProperties(src, mixinPrefix = "scheme-") {
+  const byName = new Map();
+  const re = new RegExp(
+    `@define-mixin\\s+(${escapeRegExp(mixinPrefix)}[\\w-]*)\\s*\\{`,
+    "g",
+  );
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const mixinName = m[1];
+    // Dark scheme values are alternatives, not the documented default.
+    if (/-dark\b/.test(mixinName)) continue;
+    const body = sliceBalancedBlock(src, m.index + m[0].length - 1);
+    if (!body) continue;
+    for (const prop of extractCustomPropertyDecls(body)) {
+      byName.set(prop.name, prop);
+    }
+  }
+  return [...byName.values()];
+}
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** @param {string} src @param {number} openBraceIndex */
+function sliceBalancedBlock(src, openBraceIndex) {
+  if (src[openBraceIndex] !== "{") return null;
+  let depth = 0;
+  for (let i = openBraceIndex; i < src.length; i++) {
+    const ch = src[i];
+    if (ch === "{") depth++;
+    else if (ch === "}") {
+      depth--;
+      if (depth === 0) return src.slice(openBraceIndex + 1, i);
+    }
+  }
+  return null;
+}
+
+/** @param {string} body */
+function extractCustomPropertyDecls(body) {
+  const out = [];
+  const re = /(--[\w-]+)\s*:\s*([^;]+);/g;
+  let m;
+  while ((m = re.exec(body)) !== null) {
+    out.push({
+      name: m[1],
+      default: m[2].replace(/\s+/g, " ").trim(),
+    });
+  }
+  return out;
 }
 
 /**
@@ -258,5 +445,16 @@ export function mergeCssDocsIntoDeclaration(decl, cssApi) {
       byName.set(c.name, { ...(byName.get(c.name) ?? {}), ...c });
     }
     decl._nucleus.cssClasses = [...byName.values()];
+  }
+
+  if (cssApi.cssAliases?.length) {
+    decl._nucleus = decl._nucleus ?? {};
+    const byName = new Map(
+      (decl._nucleus.cssAliases ?? []).map((a) => [a.name, { ...a }]),
+    );
+    for (const a of cssApi.cssAliases) {
+      byName.set(a.name, { ...(byName.get(a.name) ?? {}), ...a });
+    }
+    decl._nucleus.cssAliases = [...byName.values()];
   }
 }

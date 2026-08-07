@@ -125,7 +125,7 @@
                     </table>
                 </details>
 
-                <details bind-css-classes class="accordion">
+                <details bind-styles class="accordion">
                     <summary>Styles <small role="note" bind-styles-length></small></summary>
                     <section bind-css-classes>
                         <small role="note">Classes — optional classes that change the appearance of <span
@@ -165,6 +165,29 @@
                                         <td><code bind-name></code></td>
                                         <td><code bind-syntax></code></td>
                                         <td><code bind-default></code><small bind-inherited-from role="note"></small></span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </section>
+                    <section bind-css-aliases>
+                        <small role="note">Aliases — <code>@custom-selector</code> synonyms so custom elements can share
+                            semantic styles. Element aliases match the host tag / <code>.atom-*</code> class; state
+                            aliases match attributes (nested under the element alias).</small>
+                        <table>
+                            <thead class="sticky">
+                                <tr>
+                                    <th>Alias</th>
+                                    <th>Kind</th>
+                                    <th>Matches</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template>
+                                    <tr>
+                                        <td><code bind-name></code></td>
+                                        <td><span bind-kind></span></td>
+                                        <td><code bind-selectors></code></td>
                                     </tr>
                                 </template>
                             </tbody>

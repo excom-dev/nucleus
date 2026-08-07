@@ -115,6 +115,89 @@
           "description": "Close control — empty <code>.close</code> / <code>[rel=&quot;prev&quot;]</code> button or link (theme close icon)."
         }
       ],
+      "cssAliases": [
+        {
+          "name": ":--action-sheet",
+          "selectors": [
+            "action-sheet",
+            ".atom-action-sheet"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side",
+          "selectors": [
+            "[from-side]",
+            "[data-placement]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-bottom",
+          "selectors": [
+            "[from-side=\"bottom\"]",
+            "[data-placement=\"bottom\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-left",
+          "selectors": [
+            "[from-side=\"left\"]",
+            "[data-placement=\"left\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-right",
+          "selectors": [
+            "[from-side=\"right\"]",
+            "[data-placement=\"right\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-top",
+          "selectors": [
+            "[from-side=\"top\"]",
+            "[data-placement=\"top\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-0",
+          "selectors": [
+            "[is-open=\"0\"]",
+            "[aria-expanded=\"true\"][data-open=\"0\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-1",
+          "selectors": [
+            "[is-open=\"1\"]",
+            "[aria-expanded=\"true\"][data-open=\"1\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-2",
+          "selectors": [
+            "[is-open=\"2\"]",
+            "[aria-expanded=\"true\"][data-open=\"2\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        }
+      ],
       "listens": [
         {
           "name": "action-sheet-close",

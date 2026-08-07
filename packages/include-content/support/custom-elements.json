@@ -200,6 +200,56 @@
                 "name": "instant",
                 "description": "Skip the built-in fade — bring your own animation / view transition. Also opts-out if the element is portalling content elsewhere ([host-ref])"
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--include-content",
+                "selectors": [
+                  "include-content",
+                  ".atom-include-content"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--include-content--lazy-load",
+                "selectors": [
+                  "[lazy-load]",
+                  "[data-lazy-load]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--include-content--lazy-unload",
+                "selectors": [
+                  "[lazy-unload]",
+                  "[data-lazy-unload]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--include-content--did-load",
+                "selectors": [
+                  "[did-load]",
+                  "[data-did-load]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--include-content--is-active",
+                "selectors": [
+                  "[is-active]",
+                  "[aria-current]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--include-content--host-shadow",
+                "selectors": [
+                  "[host-ref=\"shadow\"]",
+                  "[data-host-ref=\"shadow\"]"
+                ],
+                "kind": "state"
+              }
             ]
           }
         }

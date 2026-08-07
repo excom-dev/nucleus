@@ -107,6 +107,71 @@
           "description": "Positions a direct child with <code>rel=&quot;prev&quot;</code> (or <code>.atom-content-carousel-prev</code>) as the &quot;previous slide&quot; nav control."
         }
       ],
+      "cssAliases": [
+        {
+          "name": ":--content-carousel",
+          "selectors": [
+            "content-carousel",
+            ".atom-content-carousel"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--last-move",
+          "selectors": [
+            "[last-move]",
+            "[data-last-move]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--last-move-back",
+          "selectors": [
+            "[last-move=\"back\"]",
+            "[data-last-move=\"back\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--last-move-forward",
+          "selectors": [
+            "[last-move=\"forward\"]",
+            "[data-last-move=\"forward\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--slide-animation",
+          "selectors": [
+            "[slide-animation]",
+            "[data-slide-animation]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--slide-animation-fade",
+          "selectors": [
+            "[slide-animation=\"fade\"]",
+            "[data-slide-animation=\"fade\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel--slide-animation-slide",
+          "selectors": [
+            "[slide-animation=\"slide\"]",
+            "[data-slide-animation=\"slide\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        }
+      ],
       "listens": [
         {
           "name": "content-carousel-back",
@@ -145,6 +210,26 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--content-carousel-slide",
+          "selectors": [
+            "content-carousel-slide",
+            ".atom-content-carousel-slide"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--content-carousel-slide--is-active",
+          "selectors": [
+            "[is-active]",
+            "[aria-current]"
+          ],
+          "kind": "state",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []

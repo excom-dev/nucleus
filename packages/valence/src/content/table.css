@@ -56,6 +56,10 @@
         border-bottom: var(--v-border-width) solid var(--v-table-border-color);
         border-top: 0;
       }
+      /**
+       * Sticky table header row.
+       * @cssclass sticky
+       */
       &.sticky :--th {
         position: sticky;
         z-index: 2;
@@ -72,6 +76,10 @@
       }
     }
 
+    /**
+     * Alternating row background.
+     * @cssclass striped
+     */
     /* Striped */
     &.striped {
       :--tbody :--tr:nth-child(odd) :--th,

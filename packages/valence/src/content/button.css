@@ -85,6 +85,10 @@
     margin-bottom: var(--v-spacing);
   }
 
+  /**
+   * Secondary button / submit flavor.
+   * @cssclass secondary
+   */
   /* Secondary */
   :is(:--button, [type="submit"]).secondary,
   [type="reset"],
@@ -108,6 +112,10 @@
     }
   }
 
+  /**
+   * High-contrast button / submit flavor.
+   * @cssclass contrast
+   */
   /* Contrast */
   :is(:--button, [type="submit"]).contrast {
     --v-background-color: var(--v-contrast-background);
@@ -128,6 +136,10 @@
     }
   }
 
+  /**
+   * Outline (ghost) button flavor — pair with `.secondary` / `.contrast`.
+   * @cssclass outline
+   */
   /* Outline (primary) */
   :is(:--button, [type="submit"]).outline,
   [type="reset"].outline {

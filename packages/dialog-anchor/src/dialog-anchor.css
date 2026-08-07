@@ -5,12 +5,15 @@
  * @element dialog-anchor
  */
 
+/* Aliases */
+@custom-selector :--dialog-anchor dialog-anchor, .atom-dialog-anchor;
+
 /**
  * Skip the pointer cursor from the listenable mixin.
  * @cssclass unstyled
  */
 @layer {
-  dialog-anchor:not(.unstyled) {
+  :--dialog-anchor:not(.unstyled) {
     @mixin listenable-element;
   }
 }

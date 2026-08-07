@@ -5,6 +5,7 @@
 /**
  * Close control — `.close` or `:--button` / `:--link` with `rel="prev"`
  * Renders the theme close icon (empty content).
+ * @cssclass close
  */
 @define-mixin modal-close-control {
   .close,

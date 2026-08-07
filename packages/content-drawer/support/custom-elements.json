@@ -115,6 +115,64 @@
                 "name": "relative",
                 "description": "In-flow mode: the drawer participates in layout and animates `max-width` instead of overlaying via `position`, pushing sibling content aside as it opens. Currently only affects the default (`left`) `from-side`."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--content-drawer",
+                "selectors": [
+                  "content-drawer",
+                  ".atom-content-drawer"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-drawer--is-open",
+                "selectors": [
+                  "[is-open]",
+                  "[aria-expanded=\"true\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-drawer--from-side",
+                "selectors": [
+                  "[from-side]",
+                  "[data-placement]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-drawer--from-side-left",
+                "selectors": [
+                  "[from-side=\"left\"]",
+                  "[data-placement=\"left\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-drawer--from-side-right",
+                "selectors": [
+                  "[from-side=\"right\"]",
+                  "[data-placement=\"right\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-drawer--from-side-top",
+                "selectors": [
+                  "[from-side=\"top\"]",
+                  "[data-placement=\"top\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-drawer--from-side-bottom",
+                "selectors": [
+                  "[from-side=\"bottom\"]",
+                  "[data-placement=\"bottom\"]"
+                ],
+                "kind": "state"
+              }
             ]
           },
           "cssProperties": [
@@ -197,7 +255,19 @@
           "customElement": true,
           "tagName": "content-drawer-overlay",
           "summary": "Click-to-dismiss overlay — immediate next sibling of `<content-drawer>`.",
-          "description": "Click-to-dismiss scrim for a sibling `<content-drawer>`. Place it as the immediate next sibling after `<content-drawer>` under the same parent; clicking it fires `content-drawer-close` at that drawer."
+          "description": "Click-to-dismiss scrim for a sibling `<content-drawer>`. Place it as the immediate next sibling after `<content-drawer>` under the same parent; clicking it fires `content-drawer-close` at that drawer.",
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-drawer-overlay",
+                "selectors": [
+                  "content-drawer-overlay",
+                  ".atom-content-drawer-overlay"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

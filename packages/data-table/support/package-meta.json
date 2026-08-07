@@ -104,6 +104,71 @@
           "description": "Hides a filtered-out row. Toggled automatically by <code>data-table</code>&#39;s <code>filter-value</code> — not meant to be set by hand."
         }
       ],
+      "cssAliases": [
+        {
+          "name": ":--data-table",
+          "selectors": [
+            "data-table",
+            ".atom-data-table"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-tbody",
+          "selectors": [
+            "data-tbody",
+            ".atom-data-tbody"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-td",
+          "selectors": [
+            "data-td",
+            ".atom-data-td"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-tf",
+          "selectors": [
+            "data-tf",
+            ".atom-data-tf"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-tfoot",
+          "selectors": [
+            "data-tfoot",
+            ".atom-data-tfoot"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-thead",
+          "selectors": [
+            "data-thead",
+            ".atom-data-thead"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-tr",
+          "selectors": [
+            "data-tr",
+            ".atom-data-tr"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [
         {
           "name": "data-table-export",
@@ -190,6 +255,35 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--data-th",
+          "selectors": [
+            "data-th",
+            ".atom-data-th"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--data-th--sort-asc",
+          "selectors": [
+            "[sort-by=\"asc\"]",
+            "[aria-sort=\"ascending\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--data-th--sort-desc",
+          "selectors": [
+            "[sort-by=\"desc\"]",
+            "[aria-sort=\"descending\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []

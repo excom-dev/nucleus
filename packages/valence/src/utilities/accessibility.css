@@ -47,6 +47,10 @@
     direction: rtl;
   }
 
+  /**
+   * Always show a styled vertical scrollbar.
+   * @cssclass show-scrollbar
+   */
   .show-scrollbar {
     overflow-y: scroll;
     &::-webkit-scrollbar {

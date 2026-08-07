@@ -261,6 +261,17 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--spa-route",
+          "selectors": [
+            "spa-route",
+            ".atom-spa-route"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [
         {
           "name": "spa-route-reload",
@@ -499,6 +510,17 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [
+        {
+          "name": ":--spa-a",
+          "selectors": [
+            "spa-a",
+            ".atom-spa-a"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []
@@ -654,6 +676,7 @@
       "slots": [],
       "cssProperties": [],
       "cssClasses": [],
+      "cssAliases": [],
       "listens": [
         {
           "name": "spa-route-error",

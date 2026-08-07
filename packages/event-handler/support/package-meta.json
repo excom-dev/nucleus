@@ -216,6 +216,17 @@
           "description": "Skip the pointer cursor from the listenable mixin."
         }
       ],
+      "cssAliases": [
+        {
+          "name": ":--event-handler",
+          "selectors": [
+            "event-handler",
+            ".atom-event-handler"
+          ],
+          "kind": "element",
+          "description": ""
+        }
+      ],
       "listens": [],
       "defaultActions": [],
       "expectedChildren": []

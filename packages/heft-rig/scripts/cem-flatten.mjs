@@ -51,6 +51,7 @@ function blankApi(decl) {
     slots: [],
     cssProperties: [],
     cssClasses: [],
+    cssAliases: [],
     listens: [],
     defaultActions: [],
     expectedChildren: [],
@@ -105,6 +106,14 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
   }
   for (const c of decl._nucleus?.cssClasses ?? []) {
     api.cssClasses.push({ name: c.name, description: c.description ?? "" });
+  }
+  for (const a of decl._nucleus?.cssAliases ?? []) {
+    api.cssAliases.push({
+      name: a.name,
+      selectors: a.selectors ?? [],
+      kind: a.kind ?? "element",
+      description: a.description ?? "",
+    });
   }
   for (const l of decl._nucleus?.listens ?? []) {
     api.listens.push({
@@ -187,6 +196,7 @@ function sortApiCollections(api) {
   api.slots.sort(byName);
   api.cssProperties.sort(byName);
   api.cssClasses.sort(byName);
+  api.cssAliases.sort(byName);
   api.listens.sort(byName);
   api.defaultActions.sort(byName);
   api.expectedChildren.sort(byName);
@@ -212,6 +222,7 @@ const COUNTED_KEYS = [
   "slots",
   "cssProperties",
   "cssClasses",
+  "cssAliases",
   "listens",
   "defaultActions",
   "expectedChildren",

@@ -74,6 +74,24 @@
                 "name": "underline",
                 "description": "Paper / underline look — the active header gets a bottom accent border instead of a bordered card."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--content-tabs",
+                "selectors": [
+                  "content-tabs",
+                  ".atom-content-tabs"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-tab--is-open",
+                "selectors": [
+                  "[is-open]",
+                  "[aria-selected=\"true\"]"
+                ],
+                "kind": "state"
+              }
             ]
           },
           "cssProperties": [
@@ -191,7 +209,19 @@
                 "surface": "option"
               }
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-tabs-body",
+                "selectors": [
+                  "content-tabs-body",
+                  ".atom-content-tabs-body"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [
@@ -275,7 +305,19 @@
               "name": "content-tabs-header-opened",
               "description": "Whenever `is-open` is set. The parent `<content-tabs>` listens for this to close sibling headers."
             }
-          ]
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-tabs-header",
+                "selectors": [
+                  "content-tabs-header",
+                  ".atom-content-tabs-header"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

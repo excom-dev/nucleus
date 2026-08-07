@@ -9,7 +9,19 @@
           "kind": "class",
           "name": "QuarkSheet",
           "customElement": true,
-          "tagName": "quark-sheet"
+          "tagName": "quark-sheet",
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--quark-sheet",
+                "selectors": [
+                  "quark-sheet",
+                  ".atom-quark-sheet"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

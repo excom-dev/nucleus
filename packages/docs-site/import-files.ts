@@ -17,6 +17,7 @@ export type ElementApi = {
   slots: Record<string, unknown>[];
   cssProperties: Record<string, unknown>[];
   cssClasses: Record<string, unknown>[];
+  cssAliases: Record<string, unknown>[];
   listens: Record<string, unknown>[];
   defaultActions: Record<string, unknown>[];
   expectedChildren: Record<string, unknown>[];
@@ -213,9 +214,14 @@ export const unescapeCssType = (type: string): string => {
   return type.replace(/&lt;/g, "<").replace(/&gt;/g, ">");
 };
 
-export const addLengths = (a: any, b: any): string => {
-  return "(" + (parseInt(a?.length ?? "0") + parseInt(b?.length ?? "0")) + ")";
-};
+export const sumLengths = (...lists: any[]): number =>
+  lists.reduce((sum, list) => sum + (list?.length ?? 0), 0);
+
+export const addLengths = (...lists: any[]): string =>
+  "(" + sumLengths(...lists) + ")";
+
+export const joinSelectors = (selectors?: string[]): string =>
+  (selectors ?? []).join(", ");
 
 export const pickDefault = (item: any): string => {
   return item.type === "boolean" ? "false" : (item.default ?? "null");

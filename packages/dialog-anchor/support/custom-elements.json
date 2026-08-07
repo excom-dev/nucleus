@@ -73,6 +73,16 @@
                 "name": "unstyled",
                 "description": "Skip the pointer cursor from the listenable mixin."
               }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--dialog-anchor",
+                "selectors": [
+                  "dialog-anchor",
+                  ".atom-dialog-anchor"
+                ],
+                "kind": "element"
+              }
             ]
           }
         }

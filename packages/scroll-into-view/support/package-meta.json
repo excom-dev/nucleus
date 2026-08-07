@@ -186,9 +186,15 @@
       "events": [],
       "slots": [],
       "cssProperties": [],
-      "cssClasses": [
+      "cssClasses": [],
+      "cssAliases": [
         {
-          "name": "atom-scroll-into-view",
+          "name": ":--scroll-into-view",
+          "selectors": [
+            "scroll-into-view",
+            ".atom-scroll-into-view"
+          ],
+          "kind": "element",
           "description": "Apply <code>&lt;scroll-into-view&gt;</code> host styles (positioning + the inherited pointer cursor when clickable) to any element, without registering the custom element — e.g. server-rendered markup."
         }
       ],

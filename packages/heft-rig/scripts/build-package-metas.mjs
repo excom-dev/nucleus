@@ -21,6 +21,11 @@ import { realpath } from "node:fs/promises";
 
 import { buildCem } from "./build-cem.mjs";
 import { flattenCem } from "./cem-flatten.mjs";
+import {
+  analyzeCss,
+  extractMixinCustomProperties,
+  mergeCssDocsIntoDeclaration,
+} from "./cem-analyze-css.mjs";
 import { renderMarkdown, renderMarkdownInline } from "./render-markdown.mjs";
 
 export async function buildPackageMetas(packageRoot = process.cwd()) {
@@ -41,6 +46,12 @@ export async function buildPackageMetas(packageRoot = process.cwd()) {
   );
   const readme = readmeMd !== undefined ? renderMarkdown(readmeMd) : undefined;
 
+  const elementApis = htmlifyApiDescriptions(
+    cem
+      ? flattenCem(cem, resolveMixinCem(packageRoot))
+      : await buildCssLibraryApis(packageRoot, shortName),
+  );
+
   const meta = {
     shortName,
     package: {
@@ -54,9 +65,7 @@ export async function buildPackageMetas(packageRoot = process.cwd()) {
     demos,
     ...(readme !== undefined ? { readme } : {}),
     installation: buildInstallation(pkg, cssFiles),
-    elementApis: htmlifyApiDescriptions(
-      flattenCem(cem, resolveMixinCem(packageRoot)),
-    ),
+    elementApis,
     exportedFiles: buildExportedFiles(pkg.exports),
   };
 
@@ -85,6 +94,7 @@ const API_DESC_COLLECTIONS = [
   "slots",
   "cssProperties",
   "cssClasses",
+  "cssAliases",
   "listens",
   "defaultActions",
   "expectedChildren",
@@ -112,7 +122,16 @@ function buildInstallation(pkgJson, cssFiles) {
   const shortName = name.replace(/^@[^/]+\//, "");
   const packageType = pkgJson.excom?.packageType;
   const isElement = packageType === "nucleus-element";
-  const hasCss = cssFiles.includes("index.css");
+  const cssEntry = cssFiles.includes("index.css")
+    ? null
+    : cssFiles.includes("basic.css")
+      ? "basic.css"
+      : cssFiles[0];
+  const cssImport = cssFiles.includes("index.css")
+    ? `@import "${name}";`
+    : cssEntry
+      ? `@import "${name}/${cssEntry}";`
+      : undefined;
   return {
     name,
     shortName,
@@ -126,8 +145,10 @@ function buildInstallation(pkgJson, cssFiles) {
     imports: {
       js: isElement
         ? `import "${name}";`
-        : `import { /* … */ } from "${name}";`,
-      css: hasCss ? `@import "${name}";` : undefined,
+        : packageType === "library" && cssImport
+          ? undefined
+          : `import { /* … */ } from "${name}";`,
+      css: cssImport,
       html: isElement
         ? `<!-- import path to \`node_modules\` will depend on your build setup -->\n<script type="module" src="/node_modules/${name}"></script>\n<link rel="stylesheet" href="/node_modules/${name}">`
         : undefined,
@@ -165,6 +186,75 @@ async function listRootCss(packageRoot) {
   return entries
     .filter((e) => e.isFile() && e.name.endsWith(".css"))
     .map((e) => e.name);
+}
+
+/**
+ * CSS-only libraries (no CEM) — scan stylesheets for documented
+ * `@cssproperty` / `@cssclass` / `@custom-selector` entries and emit a
+ * single synthetic API object the docs site can render.
+ */
+async function buildCssLibraryApis(packageRoot, shortName) {
+  const cssPaths = await listCssFilesRecursive(path.resolve(packageRoot));
+  if (!cssPaths.length) return [];
+
+  const decl = {
+    tagName: shortName,
+    kind: "class",
+    summary: undefined,
+    cssProperties: [],
+    _nucleus: { cssClasses: [], cssAliases: [] },
+  };
+
+  for (const cssPath of cssPaths) {
+    const cssSrc = await readFile(cssPath, "utf8");
+    const cssApi = analyzeCss(cssSrc);
+    // Theme tokens often live in `@define-mixin scheme-*` without
+    // `@cssproperty` docs — harvest those as defaults for CSS libraries.
+    const schemeProps = extractMixinCustomProperties(cssSrc);
+    if (schemeProps.length) {
+      cssApi.cssProperties = [
+        ...schemeProps.map((p) => ({ name: p.name, default: p.default })),
+        ...cssApi.cssProperties,
+      ];
+    }
+    mergeCssDocsIntoDeclaration(decl, cssApi);
+  }
+
+  const hasDocs =
+    decl.cssProperties.length ||
+    decl._nucleus.cssClasses.length ||
+    decl._nucleus.cssAliases.length;
+  if (!hasDocs) return [];
+
+  return flattenCem(
+    {
+      schemaVersion: "1.0.0",
+      modules: [{ path: `${shortName}.css`, declarations: [decl] }],
+    },
+    () => undefined,
+  );
+}
+
+async function listCssFilesRecursive(dir, acc = []) {
+  if (!existsSync(dir)) return acc;
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (
+        entry.name === "node_modules" ||
+        entry.name === "dist" ||
+        entry.name === "support" ||
+        entry.name === "coverage"
+      ) {
+        continue;
+      }
+      await listCssFilesRecursive(full, acc);
+    } else if (entry.isFile() && entry.name.endsWith(".css")) {
+      acc.push(full);
+    }
+  }
+  return acc;
 }
 
 async function readJsonIfExists(filePath) {

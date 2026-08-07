@@ -5,12 +5,15 @@
  * @element event-handler
  */
 
+/* Aliases */
+@custom-selector :--event-handler event-handler, .atom-event-handler;
+
 /**
  * Skip the pointer cursor from the listenable mixin.
  * @cssclass unstyled
  */
 @define-mixin module-event-handler {
-  event-handler:not(.unstyled) {
+  :--event-handler:not(.unstyled) {
     @mixin listenable-element;
   }
 }

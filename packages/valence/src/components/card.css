@@ -9,6 +9,10 @@
     border-radius: var(--v-border-radius);
     background: var(--v-card-background-color);
     box-shadow: var(--v-card-box-shadow);
+    /**
+     * Nested card — quieter border / shadow inside another card.
+     * @cssclass nested
+     */
     &.nested {
       &,
       & > :--header,
