@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/uikit-logger",
+      "comment": "",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom-dev/uikit-logger"
+}
