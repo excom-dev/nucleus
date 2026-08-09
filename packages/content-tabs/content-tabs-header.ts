@@ -1,11 +1,30 @@
 import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 
+/**
+ * Clickable tab header — lives inside a `<content-tabs>`. Click opens
+ * (`single` / `toggle`) or toggles (`multi`) `is-open`, which keeps the
+ * paired `<content-tabs-body>` in sync.
+ *
+ * @summary Tab header — opens its paired body on click.
+ *
+ * @fires content-tabs-header-opened - Whenever `is-open` is set. The
+ *   parent `<content-tabs>` listens for this to close sibling headers.
+ */
 export const ContentTabsHeader = Nucleus({
   tag: "content-tabs-header",
   props: {
-    // options
+    /**
+     * @option
+     * Pairs this header with the `<content-tabs-body>` sharing the same
+     * `tab-name`. Unset headers / bodies pair by position instead.
+     */
     tabName: String,
-    // hybrid
+    /**
+     * @option
+     * @state
+     * Open state. Click sets or toggles this depending on the parent's
+     * `tab-type`; set it directly to drive the tab programmatically.
+     */
     isOpen: Boolean,
     // private state
     _parentTabs:

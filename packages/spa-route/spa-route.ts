@@ -2,18 +2,12 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
 import { RenderableElement } from "@excom-dev/renderable-element";
 import { RoutableElement } from "@excom-dev/routable-element";
 import { UIKitRouteData } from "@excom-dev/uikit-router";
+import { deepCompare } from "@excom-dev/uikit-utils";
 
 /**
- * One screen of a single-page app. Set `route-href` (or `route-regex`) to
- * the URL pattern this route matches; the element activates and renders
- * its `<template>` whenever the current URL matches, and unrenders on
- * navigation away. Place inside a `<spa-manager>` to coordinate view
- * transitions and shared scroll behavior across sibling routes.
+ * One screen of a single-page app. Matches `route-href` / `route-regex`, then renders its `<template>` while active and unrenders on the way out. Place inside `<spa-manager>` for view transitions and coordinated scroll.
  *
- * Composed from `RenderableElement` (template loading + render lifecycle)
- * and `RoutableElement` (URL matching), so every option from those mixins
- * is available — for example `template-ref` to point at a remote
- * fragment, or `match-nested` to keep the route active for child paths.
+ * @summary Declarative SPA screen — URL match → render.
  *
  * @example
  * <spa-manager>
@@ -34,63 +28,92 @@ import { UIKitRouteData } from "@excom-dev/uikit-router";
  *   </spa-route>
  * </spa-manager>
  *
- * @child template - The screen's content. Cloned (or reused, with `persist-content`) into the route on activation.
+ * @fires spa-route-reprovision - Cancelable. Same route stayed active but
+ *   params changed (`same-route="reuse"`). `event.detail` is a thunk that
+ *   updates route data and resolves the ready promise. `<spa-manager>`
+ *   batches this into the View Transition like render/unrender.
+ *
+ * @default-action spa-route-reprovision - Invokes `event.detail()` to apply
+ *   the new provision.
+ *
+ * @child template - Screen content. Cloned (or reused with `persist-content`) on activation.
  */
 export const SpaRoute = Nucleus.compose([
   RenderableElement,
   RoutableElement,
   Nucleus({
     tag: "spa-route",
+    events: {
+      ["spa-route-reprovision"]: {},
+    },
     props: {
       /**
        * @option
-       * When set, opts this route out of the parent `<spa-manager>`'s
-       * View Transition. The route still renders/unrenders normally;
-       * it just does so without the cross-fade animation.
+       * When this route matches while already active, `reuse` keeps the
+       * rendered tree and updates route data; `refresh` tears down and
+       * re-renders. Use `refresh` for param-driven screens (e.g.
+       * `/users/:id` → `/users/2`); `reuse` when only route data should
+       * change (e.g. `/logs/:view`). Pair with `scroll-set-disabled` to
+       * leave the viewport untouched.
+       * @values reuse | refresh
+       * @default reuse
+       */
+      sameRoute: {
+        type: String,
+        defaultValue: () => "reuse",
+      },
+      /**
+       * @option
+       * Opt this route out of the parent `<spa-manager>` View Transition. Still renders/unrenders — just without the cross-fade.
        */
       noTransition: Boolean,
       /**
        * @option
-       * `ScrollBehavior` value (`auto`, `instant`, `smooth`) used when
-       * restoring forward-navigation scroll position. Defaults to
-       * `instant`. Ignored on `back` navigations (those snap immediately
-       * unless `reset-back-scroll` is set).
+       * `window.scrollTo` behavior when this route applies a scroll reset /
+       * restore.
+       * @default instant
+       * @values auto | instant | smooth
        */
-      scrollBehavior: String,
+      scrollResetBehavior: String,
       /**
        * @option
-       * When set, `back` navigations onto this route do not restore the
-       * previously recorded scroll position; the route is left scrolled
-       * to wherever the user already was.
+       * Navigation moves that reset scroll X to `0`. Moves omitted here
+       * restore the saved X for that history entry instead.
+       * @values push | replace | back | forward
+       * @default push replace
        */
-      resetBackScroll: Boolean,
+      scrollResetX: {
+        type: DOMTokenList,
+        defaultValue: () => ["push", "replace"],
+      },
       /**
        * @option
-       * When set, forward navigations (`push`, `replace`, `forward`) do
-       * not adjust scroll position on activation, leaving the page
-       * scrolled to wherever it was before the route became active.
+       * Navigation moves that reset scroll Y to `0`. Moves omitted here
+       * restore the saved Y for that history entry instead.
+       * @values push | replace | back | forward
+       * @default push replace
        */
-      preserveForwardScroll: Boolean,
+      scrollResetY: {
+        type: DOMTokenList,
+        defaultValue: () => ["push", "replace"],
+      },
       /**
        * @option
-       * Marks this route as a fallback: it will only activate if it
-       * matches *and* no earlier-in-DOM sibling `<spa-route>` is already
-       * active. Use for catch-all 404 routes alongside a permissive
-       * `route-regex` like `.*`.
+       * Disable all scroll reset / restore for this route.
+       */
+      scrollSetDisabled: Boolean,
+      /**
+       * @option
+       * Only activate when this route matches *and* no earlier sibling `<spa-route>` is already active. Pair with a permissive `route-regex` (e.g. `.*`) for 404 catch-alls.
        */
       isFallback: Boolean,
       /**
        * @state
-       * `true` immediately after the route was last active, while a
-       * navigation away is still in flight. Useful for animating outgoing
-       * routes (e.g. `spa-route[was-active] { … }`).
+       * Set briefly while navigating away. Style outgoing screens / card-expansion exits with `spa-route[was-active]`.
        */
       wasActive: Boolean,
       /**
-       * The `UIKitRouteData` payload passed to `routeChanged` for the
-       * current activation, augmented with this element's options
-       * (`route-href`, `match-nested`, `scroll-behavior`, etc). `null`
-       * when the route is inactive. Not reflected as an attribute.
+       * Active route payload for this activation (`null` when inactive). Not reflected as an attribute.
        */
       data: Object as unknown as ConstructorType<UIKitRouteData>,
       // private
@@ -101,30 +124,82 @@ export const SpaRoute = Nucleus.compose([
   }),
 ])
   .defineMethods({
+    setScroll: (element) => {
+      // Read props inside the timeout — ready may resolve before the
+      // matching `data` provision effect has been applied.
+      setTimeout(() => {
+        const {
+          data,
+          scrollResetX,
+          scrollResetY,
+          scrollResetBehavior,
+          scrollSetDisabled,
+        } = element;
+        if (!data || scrollSetDisabled) return;
+        const move = data?.move as string;
+        window.scrollTo({
+          top:
+            !move || scrollResetY?.includes(move)
+              ? 0
+              : data.active.scrollY || 0,
+          left:
+            !move || scrollResetX?.includes(move)
+              ? 0
+              : data.active.scrollX || 0,
+          behavior: (scrollResetBehavior as ScrollBehavior) || "instant",
+        });
+      }, 0);
+    },
+    doReprovision: (
+      // @ts-ignore TODO defineMethods
+      { readyPromiseObject, readyOn, completeReady },
+      newProvision: UIKitRouteData
+    ) => [
+      { returns: readyPromiseObject?.promise },
+      { data: newProvision },
+      // reuse does not re-render; resolve ready immediately unless
+      // `ready-on` is coordinating an external paint signal
+      !readyOn && { completeReady: [] },
+    ],
     routeChanged: (element, routeData: UIKitRouteData) => {
       const {
+        sameRoute,
+        isActive,
+        data,
+        // @ts-ignore
+        doReprovision,
         isFallback,
         routeHref,
         routeInstance,
         matchNested,
-        resetBackScroll,
-        preserveForwardScroll,
-        scrollBehavior,
+        scrollResetY,
+        scrollResetX,
+        scrollResetBehavior,
         noTransition,
       } = element;
       if (!routeInstance) return;
-      let isNowActive = !!routeData.match;
+      let willActivate = !!routeData.match;
       if (
         // if isFallback is true, route matched, but there is another route that is active, do not activate
         isFallback &&
-        isNowActive &&
+        willActivate &&
         element.matches("spa-manager:has(spa-route[is-active]) spa-route")
       ) {
-        isNowActive = false;
+        willActivate = false;
       }
-      return {
-        isActive: isNowActive,
-        wasActive: !isNowActive
+      const provisionChanged = !deepCompare(
+        data?.params || {},
+        routeData?.params || {}
+      );
+      // Skip only when activation *and* params are unchanged. Comparing
+      // params alone wrongly no-ops activate/deactivate for paramless
+      // routes (`{}` vs `null` both coerce to `{}`).
+      if (!!isActive === willActivate && !provisionChanged) {
+        return false;
+      }
+      const willStayActive = willActivate && isActive;
+      const wasActivated =
+        !willActivate || willStayActive
           ? // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
             routeData.move === "back" && routeData.next?.url
             ? routeInstance.match(routeData.next.url)?.match?.[0]
@@ -133,36 +208,57 @@ export const SpaRoute = Nucleus.compose([
                 routeData.previous?.url
               ? routeInstance.match(routeData.previous.url)?.match?.[0]
               : false
-          : false,
-        data: isNowActive
+          : false;
+      const newProvision = willActivate
+        ? {
+            // element options
+            routeHref,
+            matchNested,
+            scrollResetY,
+            scrollResetX,
+            scrollResetBehavior,
+            noTransition,
+            // router data
+            active: routeData.active,
+            event: routeData.event,
+            match: routeData.match,
+            move: routeData.move,
+            next: routeData.next,
+            previous: routeData.previous,
+            params: routeData.params,
+          }
+        : null;
+      const shouldRefresh = sameRoute === "refresh" && willStayActive;
+      return [
+        shouldRefresh && {
+          isActive: false,
+          startTeardown: [],
+        },
+        {
+          isActive: willActivate,
+          wasActive: wasActivated,
+        },
+        willStayActive && !shouldRefresh
           ? {
-              // router data
-              ...routeData,
-              // element options
-              routeHref,
-              matchNested,
-              resetBackScroll,
-              preserveForwardScroll,
-              scrollBehavior,
-              noTransition,
+              startReady: [],
+              // lets spa-manager batch a view transition for same-route
+              // param changes (reuse path — no full unrender/render)
+              emit: [
+                "spa-route-reprovision",
+                { detail: () => doReprovision(newProvision) },
+              ],
             }
-          : null,
-      };
+          : {
+              // activate, deactivate, or refresh — sync provision
+              data: newProvision,
+            },
+      ];
     },
   })
-  .onEventDefault(
-    "element-rendered-children",
-    ({ data, resetBackScroll, preserveForwardScroll, scrollBehavior }) => {
-      if (!data) return;
-      if (data?.move === "back" && !resetBackScroll) {
-        window.scrollTo(data.active.scrollX || 0, data.active.scrollY || 0);
-      }
-      if (data?.move !== "back" && !preserveForwardScroll) {
-        window.scrollTo({
-          top: data.active.scrollY || 0,
-          left: data.active.scrollX || 0,
-          behavior: (scrollBehavior as ScrollBehavior) || "instant",
-        });
-      }
-    }
-  );
+  .onPropSet("readyPromiseObject", ({ readyPromiseObject, setScroll }) =>
+    // reject path = aborted mid-flight; scroll only on successful ready
+    readyPromiseObject.promise.then(setScroll, () => {})
+  )
+  .onEventDefault("spa-route-reprovision", (_, { detail }) => {
+    detail();
+  });

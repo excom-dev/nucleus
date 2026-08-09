@@ -37,6 +37,7 @@
   @mixin module-loading;
   @mixin module-modal;
   @mixin module-nav;
+  @mixin module-popover;
   @mixin module-progress;
   @mixin module-tooltip;
 

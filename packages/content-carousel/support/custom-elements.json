@@ -9,7 +9,221 @@
           "kind": "class",
           "name": "ContentCarousel",
           "customElement": true,
-          "tagName": "content-carousel"
+          "tagName": "content-carousel",
+          "summary": "Slide rotator — auto-play, manual nav, slide or fade transition.",
+          "description": "Rotates a set of slides — swipe-free, event-driven, auto-play optional. Pair with `<event-handler>` for nav buttons; fires a change event other elements can react to.",
+          "attributes": [
+            {
+              "name": "auto-play",
+              "type": {
+                "text": "number"
+              },
+              "description": "Seconds between automatic slide advances. Unset disables auto-play.",
+              "fieldName": "autoPlay"
+            },
+            {
+              "name": "slide-animation",
+              "type": {
+                "text": "string"
+              },
+              "description": "Transition used when the active slide changes.",
+              "fieldName": "slideAnimation",
+              "default": "slide",
+              "values": [
+                "slide",
+                "fade"
+              ]
+            },
+            {
+              "name": "last-move",
+              "type": {
+                "text": "string"
+              },
+              "description": "Direction of the most recent slide change — drives the CSS animation direction.",
+              "fieldName": "lastMove",
+              "values": [
+                "forward",
+                "back"
+              ]
+            },
+            {
+              "name": "auto-play-stopped",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Set automatically after manual navigation to pause auto-play. Set it directly to pause / resume auto-play programmatically.",
+              "fieldName": "autoPlayStopped"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "autoPlay",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Seconds between automatic slide advances. Unset disables auto-play.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "slideAnimation",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Transition used when the active slide changes.",
+              "default": "slide",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "lastMove",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": true,
+              "description": "Direction of the most recent slide change — drives the CSS animation direction.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "autoPlayStopped",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Set automatically after manual navigation to pause auto-play. Set it directly to pause / resume auto-play programmatically.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "content-carousel-slide-changed",
+              "description": "After any slide change, manual or auto. `event.detail` is `{ activeSlide, previousSlide }`."
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "content-carousel-back",
+                "description": "Shows the previous slide (wraps to last). Stops auto-play."
+              },
+              {
+                "name": "content-carousel-next",
+                "description": "Shows the next slide (wraps to first). Stops auto-play."
+              }
+            ],
+            "expectedChildren": [
+              {
+                "relationship": "descendant",
+                "selector": "content-carousel-slide",
+                "required": true,
+                "description": "Slides to rotate through. The first, or whichever has `is-active`, is shown initially."
+              }
+            ],
+            "cssClasses": [
+              {
+                "name": "atom-content-carousel-prev",
+                "description": "Positions a direct child with `rel=\"prev\"` (or `.atom-content-carousel-prev`) as the \"previous slide\" nav control."
+              },
+              {
+                "name": "atom-content-carousel-next",
+                "description": "Positions a direct child with `rel=\"next\"` (or `.atom-content-carousel-next`) as the \"next slide\" nav control."
+              }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--content-carousel",
+                "selectors": [
+                  "content-carousel",
+                  ".atom-content-carousel"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-carousel--last-move",
+                "selectors": [
+                  "[last-move]",
+                  "[data-last-move]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--last-move-forward",
+                "selectors": [
+                  "[last-move=\"forward\"]",
+                  "[data-last-move=\"forward\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--last-move-back",
+                "selectors": [
+                  "[last-move=\"back\"]",
+                  "[data-last-move=\"back\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation",
+                "selectors": [
+                  "[slide-animation]",
+                  "[data-slide-animation]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation-slide",
+                "selectors": [
+                  "[slide-animation=\"slide\"]",
+                  "[data-slide-animation=\"slide\"]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--content-carousel--slide-animation-fade",
+                "selectors": [
+                  "[slide-animation=\"fade\"]",
+                  "[data-slide-animation=\"fade\"]"
+                ],
+                "kind": "state"
+              }
+            ]
+          },
+          "cssProperties": [
+            {
+              "name": "--content-carousel-slide-animation-duration",
+              "description": "Length of the slide / fade transition.",
+              "syntax": "<time>",
+              "default": "0.25s"
+            },
+            {
+              "name": "--content-carousel-transition-ease",
+              "description": "Easing used for the fade transition.",
+              "syntax": "<easing-function>",
+              "default": "ease-out"
+            },
+            {
+              "name": "--content-carousel-button-size",
+              "description": "Min-width of the nav buttons.",
+              "syntax": "<length>",
+              "default": "25px"
+            }
+          ]
         }
       ],
       "exports": [
@@ -39,7 +253,54 @@
           "kind": "class",
           "name": "ContentCarouselSlide",
           "customElement": true,
-          "tagName": "content-carousel-slide"
+          "tagName": "content-carousel-slide",
+          "summary": "One rotating slide of a content-carousel.",
+          "description": "A single slide within `<content-carousel>`.",
+          "attributes": [
+            {
+              "name": "is-active",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Marks this as the currently shown slide. The parent `<content-carousel>` keeps exactly one slide active.",
+              "fieldName": "isActive"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "isActive",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Marks this as the currently shown slide. The parent `<content-carousel>` keeps exactly one slide active.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
+            }
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-carousel-slide",
+                "selectors": [
+                  "content-carousel-slide",
+                  ".atom-content-carousel-slide"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-carousel-slide--is-active",
+                "selectors": [
+                  "[is-active]",
+                  "[aria-current]"
+                ],
+                "kind": "state"
+              }
+            ]
+          }
         }
       ],
       "exports": [

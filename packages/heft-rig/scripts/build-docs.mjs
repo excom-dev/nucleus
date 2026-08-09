@@ -6,7 +6,7 @@
  *
  * Inputs (all optional except the CEM):
  *   - `support/custom-elements.json`             - this package's CEM
- *                                                  (emitted by build:cem)
+ *                                                  (emitted by build:package-metas)
  *   - `node_modules/@<scope>/<pkg>/support/
  *      custom-elements.json`                     - upstream packages'
  *                                                  CEMs, looked up via
@@ -14,10 +14,21 @@
  *                                                  flatten composition
  *   - `support/docs/README.md`                   - prose documentation
  *                                                  (attached to the
- *                                                  primary element only)
+ *                                                  primary element only).
+ *                                                  Acts as the document
+ *                                                  skeleton: placeholders
+ *                                                  are expanded in place
+ *                                                  so the built Markdown
+ *                                                  mirrors the docs site.
  *   - `support/demos/*.html` (excluding index)   - runnable snippets
  *                                                  (attached to the
  *                                                  primary element only)
+ *
+ * README placeholders (same markers the docs site resolves):
+ *   - `<include-content data-demo="NAME">`       → fenced HTML demo source
+ *   - `<live-demo src="pkg/NAME">`               → fenced HTML demo source
+ *   - `template-ref="/views/install-section.html"` → install/import block
+ *   - `template-ref="/views/api-reference.html"` → CEM API tables
  *
  * Output filenames:
  *   - For class elements: the element's tag name, e.g. `spa-a.md`.
@@ -236,6 +247,8 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
       listens: [...(decl._nucleus?.listens ?? [])],
       defaultActions: [...(decl._nucleus?.defaultActions ?? [])],
       expectedChildren: [...(decl._nucleus?.expectedChildren ?? [])],
+      cssClasses: [...(decl._nucleus?.cssClasses ?? [])],
+      cssAliases: [...(decl._nucleus?.cssAliases ?? [])],
     },
   };
 
@@ -254,7 +267,24 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
     const mixinFlat = await flattenDeclaration(mixinDecl, packageRoot, next);
     mergeInherited(out, mixinFlat, ref.package);
   }
+  applyTagPlaceholders(out);
   return out;
+}
+
+/** Replace `{tag}` in event / listens / default-action names with the real tag. */
+function applyTagPlaceholders(decl) {
+  const tag = decl.tagName && decl.tagName !== "noop-tag" ? decl.tagName : undefined;
+  if (!tag) return;
+  const rewrite = (entry) => ({
+    ...entry,
+    name: String(entry.name ?? "").replaceAll("{tag}", tag),
+    description: entry.description
+      ? String(entry.description).replaceAll("{tag}", tag)
+      : entry.description,
+  });
+  decl.events = (decl.events ?? []).map(rewrite);
+  decl._nucleus.listens = (decl._nucleus.listens ?? []).map(rewrite);
+  decl._nucleus.defaultActions = (decl._nucleus.defaultActions ?? []).map(rewrite);
 }
 
 function mergeInherited(target, source, fromPackage) {
@@ -266,8 +296,8 @@ function mergeInherited(target, source, fromPackage) {
       }
     }
   }
-  for (const key of ["listens", "defaultActions"]) {
-    for (const entry of source._nucleus[key]) {
+  for (const key of ["listens", "defaultActions", "cssClasses", "cssAliases"]) {
+    for (const entry of source._nucleus[key] ?? []) {
       if (!target._nucleus[key].some((e) => e.name === entry.name)) {
         target._nucleus[key].push(tag(entry));
       }
@@ -288,6 +318,34 @@ function mergeInherited(target, source, fromPackage) {
 // --- Markdown rendering -------------------------------------------------
 
 function renderElementMarkdown({ decl, readme, demos, installation }) {
+  const demoList = demos ?? [];
+
+  // Prefer the package README as the document skeleton (same structure the
+  // docs site renders). Placeholders expand in place; install / API / demos
+  // that were never referenced are appended so packages that haven't
+  // adopted the include markers still get a complete AI-facing doc.
+  if (readme) {
+    const { markdown, usedInstall, usedApi, usedDemos } = expandReadmeIncludes(
+      readme,
+      { decl, demos: demoList, installation },
+    );
+    const lines = [markdown.trim(), ""];
+    if (!usedInstall && installation) {
+      renderInstallationSection(lines, installation);
+    }
+    if (!usedApi) {
+      renderDeclSections(lines, decl, { headingLevel: 2 });
+    }
+    const unusedDemos = demoList.filter((d) => !usedDemos.has(d.name));
+    if (unusedDemos.length) {
+      lines.push("## Demo sources", "");
+      for (const d of unusedDemos) {
+        lines.push(`### ${d.name}`, "", "```html", d.source, "```", "");
+      }
+    }
+    return lines.join("\n");
+  }
+
   const lines = [];
   const title = decl.tagName ? `\`<${decl.tagName}>\`` : decl.name;
   lines.push(`# ${title}`, "");
@@ -303,21 +361,94 @@ function renderElementMarkdown({ decl, readme, demos, installation }) {
     renderInstallationSection(lines, installation);
   }
   renderDeclSections(lines, decl, { headingLevel: 2 });
-
-  if (readme) {
-    lines.push("## Guide", "", readme.trim(), "");
-  }
-  if (demos && demos.length) {
+  if (demoList.length) {
     lines.push("## Demo sources", "");
-    for (const d of demos) {
+    for (const d of demoList) {
       lines.push(`### ${d.name}`, "", "```html", d.source, "```", "");
     }
   }
   return lines.join("\n");
 }
 
+/**
+ * Expands docs-site include markers inside a README into Markdown so the
+ * built file mirrors what the portal shows after Quark resolves them.
+ */
+function expandReadmeIncludes(readme, { decl, demos, installation }) {
+  const demosByName = new Map(demos.map((d) => [d.name, d]));
+  const usedDemos = new Set();
+  let usedInstall = false;
+  let usedApi = false;
+
+  const replaceTag = (full, tagName, attrs) => {
+    const demoName =
+      getAttr(attrs, "data-demo") ??
+      (tagName === "live-demo" ? demoNameFromSrc(getAttr(attrs, "src")) : undefined);
+    if (demoName) {
+      const demo = demosByName.get(demoName);
+      if (!demo) return full;
+      usedDemos.add(demoName);
+      return `\n\`\`\`html\n${demo.source}\n\`\`\`\n`;
+    }
+
+    const templateRef = getAttr(attrs, "template-ref") ?? "";
+    if (templateRef.includes("install-section")) {
+      usedInstall = true;
+      if (!installation) return "";
+      const lines = [];
+      renderInstallationBody(lines, installation);
+      return `\n${lines.join("\n")}\n`;
+    }
+    if (templateRef.includes("api-reference")) {
+      usedApi = true;
+      const lines = [];
+      // Nested under the README's `### API Reference` heading.
+      renderDeclSections(lines, decl, {
+        headingLevel: 3,
+        skipOuterHeading: true,
+      });
+      return lines.length ? `\n${lines.join("\n")}\n` : "";
+    }
+
+    // Unknown include — leave the marker so it's obvious in review.
+    return full;
+  };
+
+  // Only empty placeholder tags (`<include-content …></include-content>` /
+  // `<live-demo …></live-demo>` / self-closing). Requiring an empty body
+  // avoids matching inline code like `` `<include-content>` `` in prose,
+  // which would otherwise swallow the next real `</include-content>`.
+  const markdown = readme
+    .replace(
+      /<(include-content|live-demo)\b([^>]*)\/>/gi,
+      (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
+    )
+    .replace(
+      /<(include-content|live-demo)\b([^>]*)>\s*<\/\1>/gi,
+      (full, tagName, attrs) => replaceTag(full, tagName.toLowerCase(), attrs),
+    );
+
+  return { markdown, usedInstall, usedApi, usedDemos };
+}
+
+function getAttr(attrs, name) {
+  const re = new RegExp(`\\b${name}\\s*=\\s*["']([^"']+)["']`, "i");
+  return attrs.match(re)?.[1];
+}
+
+function demoNameFromSrc(src) {
+  if (!src) return undefined;
+  const trimmed = src.replace(/\/+$/, "");
+  const slash = trimmed.lastIndexOf("/");
+  return slash >= 0 ? trimmed.slice(slash + 1) : trimmed;
+}
+
 function renderInstallationSection(lines, installation) {
   lines.push("## Installation", "");
+  renderInstallationBody(lines, installation);
+}
+
+function renderInstallationBody(lines, installation) {
   lines.push(`\`${installation.name}\` v${installation.version}`, "");
   lines.push("```bash", installation.install.pnpm, "```", "");
   lines.push("```bash", installation.install.npm, "```", "");
@@ -338,36 +469,48 @@ function renderInstallationSection(lines, installation) {
   }
 }
 
-function renderDeclSections(lines, decl, { headingLevel }) {
+function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = false }) {
   const h = (n) => "#".repeat(headingLevel + n);
 
-  const { options, state } = partitionAttributes(decl);
+  const attributes = annotateAttributeSurfaces(decl);
   const hasApi =
-    options.length ||
-    state.length ||
+    attributes.length ||
     decl.events.length ||
     decl._nucleus.listens.length ||
     decl._nucleus.defaultActions.length ||
     decl.slots.length ||
     decl._nucleus.expectedChildren.length ||
-    decl.cssProperties.length;
+    decl.cssProperties.length ||
+    decl._nucleus.cssClasses.length ||
+    decl._nucleus.cssAliases.length;
 
   if (!hasApi) return;
 
-  lines.push(`${h(0)} API`, "");
-  if (options.length) {
+  if (!skipOuterHeading) {
+    lines.push(`${h(0)} API`, "");
+  }
+  if (attributes.length) {
     renderTable(
       lines,
-      `${h(1)} Options`,
-      ["Name", "Type", "Description"],
-      options,
-      (a) => [`\`${a.name}\``, typeText(a.type), a.description ?? ""],
+      `${h(1)} Attributes`,
+      ["Name", "Surface", "Type", "Default", "Values", "Description"],
+      attributes,
+      (a) => [
+        `\`${a.name}\``,
+        a.surface,
+        typeText(a.type),
+        a.default !== undefined
+          ? `\`${JSON.stringify(coerceDefault(a.default, typeTextRaw(a.type)))}\``
+          : "",
+        valuesText(a.values),
+        a.description ?? "",
+      ],
     );
   }
   if (decl._nucleus.expectedChildren.length) {
     renderTable(
       lines,
-      `${h(1)} Expected Children`,
+      `${h(1)} Recognized Elements`,
       ["Relationship", "Selector", "Required", "Description"],
       decl._nucleus.expectedChildren,
       (c) => [
@@ -376,15 +519,6 @@ function renderDeclSections(lines, decl, { headingLevel }) {
         c.required ? "yes" : "no",
         c.description ?? "",
       ],
-    );
-  }
-  if (state.length) {
-    renderTable(
-      lines,
-      `${h(1)} State (read-only)`,
-      ["Name", "Type", "Description"],
-      state,
-      (a) => [`\`${a.name}\``, typeText(a.type), a.description ?? ""],
     );
   }
   if (decl.slots.length) {
@@ -427,28 +561,60 @@ function renderDeclSections(lines, decl, { headingLevel }) {
     renderTable(
       lines,
       `${h(1)} CSS Custom Properties`,
-      ["Name", "Description"],
+      ["Name", "Syntax", "Default", "Description"],
       decl.cssProperties,
-      (c) => [`\`${c.name}\``, c.description ?? ""],
+      (c) => [
+        `\`${c.name}\``,
+        c.syntax ? `\`${c.syntax}\`` : "",
+        c.default ? `\`${c.default}\`` : "",
+        c.description ?? "",
+      ],
+    );
+  }
+  if (decl._nucleus.cssClasses.length) {
+    renderTable(
+      lines,
+      `${h(1)} CSS Classes`,
+      ["Name", "Description"],
+      decl._nucleus.cssClasses,
+      (c) => [`\`.${c.name}\``, c.description ?? ""],
+    );
+  }
+  if (decl._nucleus.cssAliases.length) {
+    renderTable(
+      lines,
+      `${h(1)} CSS Aliases`,
+      ["Alias", "Kind", "Matches", "Description"],
+      decl._nucleus.cssAliases,
+      (a) => [
+        `\`${a.name}\``,
+        a.kind ?? "element",
+        (a.selectors ?? []).map((s) => `\`${s}\``).join(", "),
+        a.description ?? "",
+      ],
     );
   }
 }
 
-// Splits attributes into "options" (writeable) and "state" (read-only)
-// by looking up each attribute's `fieldName` in the merged `members[]`
-// array. An attribute with no linked field is treated as an option.
-function partitionAttributes(decl) {
-  const readonlyByField = new Map();
+// Annotates each attribute with `surface` from the linked field's
+// `_nucleus.surface` (falling back to readonly → state / else option for
+// older CEMs). Keeps a single Attributes table instead of segregating
+// options vs state.
+function annotateAttributeSurfaces(decl) {
+  const surfaceByField = new Map();
   for (const m of decl.members) {
-    if (m.kind === "field") readonlyByField.set(m.name, !!m.readonly);
+    if (m.kind !== "field") continue;
+    surfaceByField.set(
+      m.name,
+      m._nucleus?.surface ?? (m.readonly ? "state" : "option"),
+    );
   }
-  const options = [];
-  const state = [];
-  for (const a of decl.attributes) {
-    const ro = a.fieldName ? readonlyByField.get(a.fieldName) : false;
-    (ro ? state : options).push(a);
-  }
-  return { options, state };
+  return (decl.attributes ?? []).map((a) => ({
+    ...a,
+    surface: a.fieldName
+      ? (surfaceByField.get(a.fieldName) ?? "option")
+      : "option",
+  }));
 }
 
 function renderTable(lines, heading, headers, rows, renderRow) {
@@ -474,6 +640,42 @@ function typeText(type) {
   if (typeof type === "string") return `\`${type}\``;
   if (type.text) return `\`${type.text}\``;
   return "";
+}
+
+function typeTextRaw(type) {
+  if (!type) return undefined;
+  if (typeof type === "string") return type;
+  return type.text;
+}
+
+function valuesText(values) {
+  if (!values?.length) return "";
+  return values.map((v) => `\`${formatValueToken(v)}\``).join(" \\| ");
+}
+
+/** Quote enum literals; leave freeform `@values` tokens as authored. */
+function formatValueToken(v) {
+  if (
+    typeof v === "number" ||
+    typeof v === "boolean" ||
+    v === "" ||
+    /^(true|false|-?\d+(?:\.\d+)?)$/.test(v) ||
+    /^[\w.-]+$/.test(v)
+  ) {
+    return JSON.stringify(v);
+  }
+  return v;
+}
+
+/** Older CEMs stored number/boolean defaults as strings. */
+function coerceDefault(value, type) {
+  if (typeof value !== "string") return value;
+  if (type === "number" && /^-?\d+(?:\.\d+)?$/.test(value)) return Number(value);
+  if (type === "boolean") {
+    if (value === "true") return true;
+    if (value === "false") return false;
+  }
+  return value;
 }
 
 function inheritedCell(from) {

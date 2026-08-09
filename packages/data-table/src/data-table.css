@@ -1,3 +1,14 @@
+/**
+ * Styles for `<data-table>` and the plain structural tags that make up a
+ * table: `<data-thead>`, `<data-tbody>`, `<data-tr>`, `<data-th>`,
+ * `<data-td>`, `<data-tfoot>`, `<data-tf>`. Only `<data-table>` and
+ * `<data-th>` are registered Nucleus elements — the rest are inert custom
+ * tags styled here as `display: table-*` so markup reads like a real
+ * `<table>`. Use the `.atom-data-*` classes to apply the same styling to
+ * other elements (e.g. a real `<table>` / `<tr>` / `<td>`).
+ * @element data-table
+ */
+
 /* Aliases */
 @custom-selector :--data-table data-table, .atom-data-table;
 @custom-selector :--data-thead data-thead, .atom-data-thead;
@@ -12,9 +23,41 @@
 
 @define-mixin module-data-table {
   :root {
+    /**
+     * Border color for the table's outer edge and all cell borders.
+     * @cssproperty
+     * @syntax <color>
+     * @default black
+     */
     --data-table-border-color: var(--v-table-border-color, black);
+    /**
+     * Width of the table's outer border.
+     * @cssproperty
+     * @syntax <length>
+     * @default 2px
+     */
     --data-table-border-width: var(--v-border-width, 2px);
+    /**
+     * Width of the borders between individual cells (`data-th` / `data-td`).
+     * @cssproperty
+     * @syntax <length>
+     * @default 1px
+     */
     --data-table-cell-border-width: var(--v-border-width, 1px);
+    /**
+     * Vertical cell spacing (padding).
+     * @cssproperty
+     * @syntax <length>
+     * @default 8px
+     */
+    --data-table-cell-spacing-vertical: var(--v-spacing, 8px);
+    /**
+     * Horizontal cell spacing — also insets the sort ▲/▼ indicator.
+     * @cssproperty
+     * @syntax <length>
+     * @default 4px
+     */
+    --data-table-cell-spacing-horizontal: calc(var(--v-spacing, 8px) * 0.5);
   }
 
   :--data-table {
@@ -39,12 +82,17 @@
     border: var(--data-table-border-width) solid var(--data-table-border-color);
     cursor: pointer;
     user-select: none;
+    position: relative;
 
     &:--data-th--sort-asc::after {
       content: "▲";
+      position: absolute;
+      right: var(--data-table-cell-spacing-horizontal);
     }
     &:--data-th--sort-desc::after {
       content: "▼";
+      position: absolute;
+      right: var(--data-table-cell-spacing-horizontal);
     }
   }
 
@@ -59,6 +107,11 @@
     vertical-align: inherit;
     border-color: inherit;
 
+    /**
+     * Hides a filtered-out row. Toggled automatically by `data-table`'s
+     * `filter-value` — not meant to be set by hand.
+     * @cssclass
+     */
     &.hidden {
       display: none;
     }

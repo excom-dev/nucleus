@@ -17,7 +17,12 @@ import { selectOne } from "@excom-dev/uikit-utils";
  * authored template children would be invisible (they don't live as
  * descendants of the `<template>` element in the DOM tree).
  *
- * @fires {tag}-change - Fires whenever the resolved target mutates. `event.detail.mutations` is the `MutationRecord[]` from the underlying `MutationObserver` callback.
+ * @fires dom-observer-change - Fires whenever the resolved target mutates,
+ *   and once immediately (with `mutations: []`) as soon as the target is
+ *   resolved so listeners can seed from current state. `event.detail` is
+ *   `{ target, mutations }`, where `mutations` is the `MutationRecord[]`
+ *   from the underlying `MutationObserver` callback (empty on that first
+ *   fire).
  *
  * @example Log every mutation on a specific element
  * <event-handler listen-for="dom-observer-change" target-ref="window">

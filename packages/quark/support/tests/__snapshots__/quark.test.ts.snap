@@ -1,0 +1,151 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Quark > activates many articles when data-active is set > complexity 1`] = `
+{
+  "closest": 100,
+  "importNode": 0,
+  "matches": 100,
+  "quarkRuns": 1,
+  "querySelectorAll": 50,
+  "removeAttribute": 0,
+  "ruleRuns": 50,
+  "schedulePaint": 50,
+  "setAttribute": 0,
+  "textContent": 50,
+}
+`;
+
+exports[`Quark > calls registered module functions for attributes and listeners > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 2,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark > iterates an array into a template > complexity 1`] = `
+{
+  "closest": 206,
+  "importNode": 51,
+  "matches": 153,
+  "quarkRuns": 3,
+  "querySelectorAll": 157,
+  "removeAttribute": 1,
+  "ruleRuns": 206,
+  "schedulePaint": 101,
+  "setAttribute": 3,
+  "textContent": 100,
+}
+`;
+
+exports[`Quark > mutates elements rendered after register > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark > mutates matching bind targets on register > complexity 1`] = `
+{
+  "closest": 100,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 50,
+  "setAttribute": 51,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark > passes nested variables into child content > complexity 1`] = `
+{
+  "closest": 5,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark > re-runs when a watched attribute changes > complexity 1`] = `
+{
+  "closest": 100,
+  "importNode": 0,
+  "matches": 5,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 50,
+  "setAttribute": 0,
+  "textContent": 50,
+}
+`;
+
+exports[`Quark > reads .data via data() and updates on nucleus-provision > complexity 1`] = `
+{
+  "closest": 12,
+  "importNode": 0,
+  "matches": 7,
+  "quarkRuns": 3,
+  "querySelectorAll": 3,
+  "removeAttribute": 0,
+  "ruleRuns": 4,
+  "schedulePaint": 2,
+  "setAttribute": 1,
+  "textContent": 2,
+}
+`;
+
+exports[`Quark > removes an attribute with none > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 1,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark > sets text content from a string > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;

@@ -23,7 +23,7 @@
  *   - Do not create class aliases for states. Use aria or data attributes instead.
  *   - Assume usage will be nested/chained within the element's alias selector. (e.g. `:--details { &:--details--open { ... } }`)
  *   - Ensure state check asserts against correct element where necessary. (e.g. `:not([aria-valuenow])` will break the native `progress` element)
- * - When selecting a pseudo element and its aliases, the pseudo element MUST have `&` and THE USAGE MUST BE NESTED. See `:--progress-value` for an example.
+ * - NO PSEUDO ELEMENTS ARE ALLOWED IN CUSTOM SELECTOR ALIASES. They will break due to `postcss-custom-selectors` wrapping everything in `:is(...)`. See `modal.css` backdrop.
  * - There are two types of aliases:
  *   - Those that are completely synonymous with a tag. This file contains these. These synonyms MUST be exclusive to the @custom-selector and not used by any other selector.
  *   - Those that have no clear element analog. These are more like "mixins". They should not be used in this file.
@@ -38,6 +38,11 @@
 
 @custom-selector :--dialog dialog, [role="dialog"], .atom-dialog;
 @custom-selector :--dialog--open :is(dialog)[open], [aria-expanded="true"];
+@custom-selector :--dialog-backdrop-aliases [role="presentation"], .atom-backdrop;
+
+/* Popover is a global HTML attribute (Popover API), not a tag. */
+@custom-selector :--popover [popover], .atom-popover;
+@custom-selector :--popover--open :popover-open, [aria-expanded="true"];
 
 @custom-selector :--header header, [role="header"], .atom-header;
 @custom-selector :--footer footer, [role="footer"], .atom-footer;
@@ -62,9 +67,9 @@
 @custom-selector :--search [role="search"], .atom-search;
 
 @custom-selector :--progress progress, [role="progressbar"], .atom-progress;
+@custom-selector :--progress-aliases [role="progressbar"], .atom-progress;
 @custom-selector :--progress--value [value], [aria-valuenow];
-@custom-selector :--progress-value :is(progress)::-webkit-progress-value, :is(progress)::-moz-progress-bar, :not(progress)::before;
-@custom-selector :--progress--indeterminate :is(progress):indeterminate, :not(progress):not([aria-valuenow]);
+@custom-selector :--progress--indeterminate :is(progress):indeterminate, :is([role="progressbar"], .atom-progress):not(:--progress--value);
 
 /* No ARIA role: <pre> maps to no corresponding role per HTML AAM. */
 @custom-selector :--pre pre, .atom-pre;
@@ -105,6 +110,7 @@
 @custom-selector :--ul ul, .atom-ul;
 @custom-selector :--ol ol, .atom-ol;
 @custom-selector :--small small, .atom-small;
+@custom-selector :--note [role="note"], .atom-note;
 @custom-selector :--b b, .atom-b;
 @custom-selector :--strong strong, .atom-strong;
 @custom-selector :--sub sub, .atom-sub;

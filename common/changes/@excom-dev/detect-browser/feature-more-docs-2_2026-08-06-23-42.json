@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/detect-browser",
+      "comment": "",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom-dev/detect-browser"
+}

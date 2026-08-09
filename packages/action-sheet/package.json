@@ -15,12 +15,13 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs",
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom-dev/uikit-utils": "workspace:^",
+    "@excom-dev/valence": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {

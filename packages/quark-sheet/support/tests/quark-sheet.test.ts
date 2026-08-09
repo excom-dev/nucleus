@@ -229,4 +229,21 @@ describe("quark-sheet", () => {
 
     expect(qi.unregister).toHaveBeenCalled();
   });
+
+  it("quark mutates desired elements", async () => {
+    // Sheet + target must share a parent — Quark scopes rules to
+    // `*:has(>[q-id])` under the sheet's host.
+    const root = fixture<HTMLElement>(
+      `<section>
+        <quark-sheet>${quarkSrc}</quark-sheet>
+        <main data-test="abc">
+          <span></span>
+        </main>
+      </section>`,
+    );
+
+    // Attribute paints are scheduled on the next macrotask.
+    await wait(0);
+    expect(root.querySelector("span")?.getAttribute("data-test")).toBe("def");
+  });
 });

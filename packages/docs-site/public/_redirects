@@ -1,0 +1,6 @@
+# Quark loads default-module via extensionless dynamic import() URLs.
+/import-files  /import-files.js  200
+/demo-utils    /demo-utils.js    200
+
+# SPA fallback for /packages/:name deep links.
+/*             /index.html       200

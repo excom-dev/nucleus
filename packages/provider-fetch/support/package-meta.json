@@ -1,0 +1,191 @@
+{
+  "shortName": "provider-fetch",
+  "package": {
+    "name": "@excom-dev/provider-fetch",
+    "version": "1.0.7",
+    "description": "<provider-fetch> custom element",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {
+    "refetch": "<section>\n  <provider-fetch api-url=\"https://jsonplaceholder.typicode.com/todos/1\" class=\"atom-article grid\">\n    <ul></ul>\n    <ul></ul>\n    <template id=\"demo-refetch-item\">\n      <li class=\"atom-code\"></li>\n    </template>\n  </provider-fetch>\n  <event-handler role=\"button\" target-ref=\"provider-fetch:has(~:scope)\" fire-event=\"provider-fetch-trigger\">Refetch</event-handler>\n  <style>\n    #demo-provider-fetch-refetch { max-width: none; }\n    #demo-provider-fetch-refetch provider-fetch {\n      &[is-loading] {\n        opacity: 0.5;\n        border: 1px dashed yellow;\n      }\n      &[is-success] { border: 1px solid green; }\n      &[is-error] {\n        border: 1px solid red;\n        &::before { content: \"An error occurred.\"; }\n      }\n      ul:first-of-type::before { content: \"Todo data:\"; }\n      ul:last-of-type::before { content: \"Response data:\"; }\n      li { display: block; }\n    }\n  </style>\n  <quark-sheet>\n    provider-fetch[is-success] {\n      $res: data(&);\n      li { content: index + \": \" + item; }\n      ul:first-of-type { content: iterate($res.body, \"#demo-refetch-item\"); }\n      ul:last-of-type { content: iterate($res, \"#demo-refetch-item\"); }\n    }\n  </quark-sheet>\n</section>\n",
+    "simple": "<section>\n  <provider-fetch api-url=\"https://jsonplaceholder.typicode.com/todos/1\">\n    <h4>Fetching todo...</h4>\n    <span></span>\n  </provider-fetch>\n  <quark-sheet>\n    provider-fetch[is-success] {\n      $todo: data(&).body;\n      h4 { content: \"Todo #\" + $todo.id + \": \" + $todo.title; }\n      span { content: \"Completed: \" + $todo.completed; }\n    }\n  </quark-sheet>\n</section>\n"
+  },
+  "readme": "<h1 id=\"md-provider-fetch\">provider-fetch</h1>\n<p>Fetch data with HTML. Pair it with Quark to render the data. Zero app JS.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Provides data</strong> Use Quark to render that data</li>\n<li><strong>Auto-fetch</strong> Fetches whenever <code>api-url</code> is set or changes</li>\n<li><strong>Manual trigger</strong> <code>provider-fetch-trigger</code> event forces a re-fetch</li>\n<li><strong>Pausable</strong> <code>is-paused</code> holds off auto-fetch without removing state</li>\n<li><strong>Highly configurable</strong> Headers, method, <code>form-ref</code>,\ncredentials, redirect, etc</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<include-content data-language=\"html\"><template>&lt;provider-fetch api-url=\"/api/todos\"&gt;&lt;/provider-fetch&gt;</template></include-content>\n<p>Hook the lifecycle state with CSS:</p>\n<include-content data-language=\"css\"><template>provider-fetch[is-loading] { /* show loading spinner */ }\nprovider-fetch[is-error]::before { content: \"An error occurred.\" }</template></include-content>\n<p>Or Quark:</p>\n<include-content data-language=\"scss\"><template>provider-fetch[is-success] {\n  $todo: data(&amp;).body;\n  span { content: $todo.title; }\n}</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-comprehensive\">Comprehensive</h4>\n<p>This example shows loading state, error state, rendering, and refetching.</p>\n<p><include-content data-demo=\"refetch\"></include-content></p>\n",
+  "installation": {
+    "name": "@excom-dev/provider-fetch",
+    "shortName": "provider-fetch",
+    "version": "1.0.7",
+    "description": "<provider-fetch> custom element",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/provider-fetch@1.0.7\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/provider-fetch@1.0.7\">",
+    "install": {
+      "npm": "npm install @excom-dev/provider-fetch"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/provider-fetch\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/provider-fetch\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/provider-fetch\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "provider-fetch",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "api-method",
+          "type": "string",
+          "description": "HTTP method. Always uppercased before the request is sent.",
+          "fieldName": "apiMethod",
+          "surface": "option",
+          "default": "\"GET\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "api-url",
+          "type": "string",
+          "description": "Endpoint URL. When the request has no body, the JSON payload (from <code>form-ref</code> or custom <code>doFetch()</code> args) is merged in as query params instead.",
+          "fieldName": "apiUrl",
+          "surface": "option",
+          "default": "\"\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "fetch-credentials",
+          "type": "string",
+          "description": "<code>RequestInit.credentials</code> mode.",
+          "fieldName": "fetchCredentials",
+          "surface": "option",
+          "default": "\"include\"",
+          "values": "\"omit\" | \"same-origin\" | \"include\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "fetch-redirect",
+          "type": "string",
+          "description": "<code>RequestInit.redirect</code> mode. Unset defers to the browser default (<code>follow</code>).",
+          "fieldName": "fetchRedirect",
+          "surface": "option",
+          "values": "\"follow\" | \"error\" | \"manual\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "form-ref",
+          "type": "string",
+          "description": "CSS selector for a <code>&lt;form&gt;</code> to source the request from — its <code>action</code> (URL), <code>method</code>, <code>enctype</code> (Content-Type), and field values (as the JSON payload) all take priority over the matching attributes below. Omit to build the request entirely from attributes / custom <code>doFetch()</code> args.",
+          "fieldName": "formRef",
+          "surface": "option",
+          "values": "<CSS Selector>",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "has-body",
+          "type": "boolean",
+          "description": "Force a request body even for methods that don&#39;t imply one (<code>GET</code> / <code>HEAD</code>). Already implied for <code>POST</code> / <code>PUT</code> / <code>PATCH</code>.",
+          "fieldName": "hasBody",
+          "surface": "option",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-accept",
+          "type": "string",
+          "description": "<code>Accept</code> request header.",
+          "fieldName": "headerAccept",
+          "surface": "option",
+          "default": "\"application/json\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-cache-control",
+          "type": "string",
+          "description": "<code>Cache-Control</code> request header. Unset by default (browser default caching applies).",
+          "fieldName": "headerCacheControl",
+          "surface": "option",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "header-content-type",
+          "type": "string",
+          "description": "<code>Content-Type</code> request header. Dropped entirely when the request has no body.",
+          "fieldName": "headerContentType",
+          "surface": "option",
+          "default": "\"application/json\"",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-paused",
+          "type": "boolean",
+          "description": "Pause auto-fetch. While set, <code>api-url</code> changes are ignored; <code>provider-fetch-trigger</code> still works.",
+          "fieldName": "isPaused",
+          "surface": "option"
+        },
+        {
+          "name": "is-error",
+          "type": "boolean",
+          "description": "The most recent request failed (non-2xx status, network error, or a thrown error other than <code>AbortError</code>). Fires with the <code>error</code> event.",
+          "fieldName": "isError",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-loading",
+          "type": "boolean",
+          "description": "A request is currently in flight.",
+          "fieldName": "isLoading",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "is-success",
+          "type": "boolean",
+          "description": "The most recent request resolved successfully. Mutually exclusive with <code>is-error</code>.",
+          "fieldName": "isSuccess",
+          "surface": "state",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        }
+      ],
+      "events": [
+        {
+          "name": "provider-fetch-error",
+          "description": "Dispatched when the request fails — non-2xx status, network error, or a thrown error. <code>event.detail</code> is the error payload (see <code>data</code>). Not dispatched for aborted requests.",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "provider-fetch-loading",
+          "description": "Dispatched immediately before the request is sent.",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        },
+        {
+          "name": "provider-fetch-submit",
+          "description": "Internal — dispatched whenever a fetch is about to run (auto-fetch or <code>provider-fetch-trigger</code>). <code>event.detail</code> is <code>[url, requestInit]</code> as built by <code>getFetchArgs()</code>. Cancelable; default action calls <code>doFetch()</code>.",
+          "defaultAction": "Calls <code>doFetch(url, requestInit)</code> with the event&#39;s detail."
+        },
+        {
+          "name": "provider-fetch-success",
+          "description": "Dispatched when the request resolves successfully. <code>event.detail</code> is the parsed response (see <code>data</code>).",
+          "inheritedFrom": "@excom-dev/fetchable-element"
+        }
+      ],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [
+        {
+          "name": "provider-fetch-trigger",
+          "description": "Dispatch this event (optionally with <code>event.detail</code> as custom <code>[url, requestInit]</code> overrides) to force a re-fetch. Propagation is stopped so ancestor <code>&lt;provider-fetch&gt;</code> elements don&#39;t also react to it."
+        }
+      ],
+      "defaultActions": [
+        {
+          "name": "provider-fetch-submit",
+          "description": "Calls <code>doFetch(url, requestInit)</code> with the event&#39;s detail."
+        }
+      ],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

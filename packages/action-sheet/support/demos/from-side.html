@@ -1,0 +1,11 @@
+<section>
+  <event-handler role="button" target-ref=":scope + action-sheet" fire-event="action-sheet-toggle">
+    Toggle side sheet
+  </event-handler>
+  <action-sheet from-side="right">
+    <header>
+      <event-handler role="button" rel="prev" fire-event="action-sheet-close" aria-label="Close"></event-handler>
+      <h2>From the right</h2>
+    </header>
+  </action-sheet>
+</section>

@@ -53,9 +53,10 @@ describe("requestIdleCb", () => {
     });
     vi.stubGlobal("requestIdleCallback", nativeCb);
     const handler = vi.fn();
-    requestIdleCb(handler);
-    expect(nativeCb).toHaveBeenCalledWith(handler);
+    requestIdleCb(handler, 17);
+    expect(nativeCb).toHaveBeenCalledWith(handler, { timeout: 17 });
     expect(handler).toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 });
+

@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/quark-sheet",
   "version": "1.0.4",
-  "description": "<quark-sheet> custom element",
+  "description": "<quark-sheet> — host a Quark orchestration sheet for sibling markup",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -15,7 +15,7 @@
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:cem": "node node_modules/@excom-dev/heft-rig/scripts/build-cem.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs",
     "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {

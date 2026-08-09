@@ -2,10 +2,113 @@
  * Modal (<dialog>)
  */
 
+/**
+ * Close control — `.close` or `:--button` / `:--link` with `rel="prev"`
+ * Renders the theme close icon (empty content).
+ * @cssclass close
+ */
+@define-mixin modal-close-control {
+  .close,
+  :is(:--link, :--button)[rel="prev"] {
+    --v-modal-close-icon-size: calc(1rem * var(--v-line-height));
+    display: block;
+    float: right;
+    width: var(--v-modal-close-icon-size);
+    height: var(--v-modal-close-icon-size);
+    margin: calc(var(--v-spacing) * -1) 0 var(--v-spacing) auto;
+    padding: 0;
+    border: none;
+    background-image: var(--v-icon-close);
+    background-position: center;
+    /* scale icon to fit line height, but don't exceed 1.25rem */
+    background-size: auto min(var(--v-modal-close-icon-size), 1.25rem);
+    background-repeat: no-repeat;
+    background-color: transparent;
+    opacity: 0.5;
+
+    transition: opacity var(--v-transition);
+
+    &:is([aria-current]:not([aria-current="false"]), :hover, :active, :focus) {
+      opacity: 1;
+    }
+  }
+}
+
+@define-mixin modal-inner {
+  width: 100%;
+  max-height: calc(100vh - var(--v-spacing) * 2);
+  margin: var(--v-spacing);
+  overflow: auto;
+
+  @media (min-width: 576px) {
+    max-width: 510px;
+  }
+
+  @media (min-width: 768px) {
+    max-width: 700px;
+  }
+
+  > :--header {
+    > * {
+      margin-bottom: 0;
+    }
+
+    .close,
+    :is(:--link, :--button)[rel="prev"] {
+      margin: 0;
+      margin-left: var(--v-spacing);
+      padding: 0;
+      float: right;
+    }
+  }
+
+  > :--footer {
+    text-align: right;
+
+    :--button {
+      margin-bottom: 0;
+
+      &:not(:first-of-type) {
+        margin-left: calc(var(--v-spacing) * 0.5);
+      }
+    }
+  }
+
+  @mixin modal-close-control;
+}
+
 @define-mixin module-modal {
   :root,
   :host {
     --v-scrollbar-width: 0px;
+  }
+
+  :where(:has(> :--dialog.absolute)) {
+    /* Lowest possible specificity */
+    position: relative;
+    height: 600px;
+    width: 600px;
+    background-color: red;
+  }
+  :--dialog.absolute {
+    position: absolute;
+  }
+
+  :is(dialog)::backdrop,
+  :--dialog > :--dialog-backdrop-aliases {
+    backdrop-filter: var(--v-modal-overlay-backdrop-filter);
+    background-color: var(--v-modal-overlay-background-color);
+    pointer-events: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    position: fixed;
+    &:is(.absolute::backdrop),
+    &:is(.absolute > :--dialog-backdrop-aliases) {
+      position: absolute;
+    }
   }
 
   :--dialog {
@@ -24,79 +127,16 @@
     min-height: 100%;
     padding: 0;
     border: 0;
-    backdrop-filter: var(--v-modal-overlay-backdrop-filter);
-    background-color: var(--v-modal-overlay-background-color);
     color: var(--v-color);
+    background-color: transparent;
+    pointer-events: none;
+    > * {
+      pointer-events: auto;
+    }
 
     /* Content */
     > :--article {
-      width: 100%;
-      max-height: calc(100vh - var(--v-spacing) * 2);
-      margin: var(--v-spacing);
-      overflow: auto;
-
-      @media (min-width: 576px) {
-        max-width: 510px;
-      }
-
-      @media (min-width: 768px) {
-        max-width: 700px;
-      }
-
-      > :--header {
-        > * {
-          margin-bottom: 0;
-        }
-
-        .close,
-        :is(:--link, :--button)[rel="prev"] {
-          margin: 0;
-          margin-left: var(--v-spacing);
-          padding: 0;
-          float: right;
-        }
-      }
-
-      > :--footer {
-        text-align: right;
-
-        :--button {
-          margin-bottom: 0;
-
-          &:not(:first-of-type) {
-            margin-left: calc(var(--v-spacing) * 0.5);
-          }
-        }
-      }
-
-      /* Close icon */
-      .close,
-      :is(:--link, :--button)[rel="prev"] {
-        display: block;
-        width: 1rem;
-        height: 1rem;
-        margin-top: calc(var(--v-spacing) * -1);
-        margin-bottom: var(--v-spacing);
-        margin-left: auto;
-        border: none;
-        background-image: var(--v-icon-close);
-        background-position: center;
-        background-size: auto 1rem;
-        background-repeat: no-repeat;
-        background-color: transparent;
-        opacity: 0.5;
-
-        transition: opacity var(--v-transition);
-
-        &:is(
-          [aria-current]:not([aria-current="false"]),
-          :hover,
-          :active,
-          :focus
-        ) {
-          opacity: 1;
-        }
-      }
+      @mixin modal-inner;
     }
 
     /* Closed state */

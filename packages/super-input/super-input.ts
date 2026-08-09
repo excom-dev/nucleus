@@ -46,13 +46,6 @@ export const SuperInput = Nucleus({
   props: {
     /**
      * @option
-     * When set, the current input value is mirrored to the `current-value`
-     * attribute so CSS and selectors can respond to it. Off by default because
-     * reflecting every keystroke is not free.
-     */
-    reflectValue: Boolean,
-    /**
-     * @option
      * Pattern defining visible formatting. Use `x` for any digit and any
      * other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`,
      * `xxx-xx-xxxx`. When set, the input value is live-formatted on every
@@ -68,14 +61,21 @@ export const SuperInput = Nucleus({
     invalidMessage: String,
     /**
      * @option
-     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
+     * When set, the current input value is mirrored to the `current-value`
+     * attribute so CSS and selectors can respond to it. Off by default because
+     * reflecting every keystroke is not free.
      */
-    autoLabel: Boolean,
+    reflectValue: Boolean,
     /**
      * @state
      * Actively reflects the input's value when `reflect-value` is set.
      */
     currentValue: String,
+    /**
+     * @option
+     * When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.
+     */
+    autoLabel: Boolean,
     _inputElement: HTMLInputElement,
   },
 })

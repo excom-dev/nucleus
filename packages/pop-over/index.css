@@ -1,5 +1,0 @@
-@import "./src/pop-over.css";
-
-@layer {
-  @mixin module-pop-over;
-}

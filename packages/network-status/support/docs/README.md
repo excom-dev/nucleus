@@ -1,116 +1,59 @@
-# network-status Element
-A Nucleus element for detecting and monitoring network connectivity status in web applications.
+# network-status
+
+Live connectivity readout — `navigator.onLine` plus connection type and
+speed where the browser exposes them.
+
+<include-content data-demo="simple"></include-content>
 
 ## Features
-- **Real-time Detection**: Monitors `navigator.onLine` and network events
-- **Connection API**: Uses Connection API when available for detailed network info
-- **Events**: Emits detailed events for network status changes
-- **Data Provision**: Provides all available network data in `.data` property
-- **Browser Compatibility**: Graceful degradation on browsers without Connection API support
+
+- **CSS-driven UI** Style from `[is-online]` / `[connection-type]`
+- **Live events** `online` / `offline` / `change` fire as connectivity
+  shifts
+- **Network Information API** Connection type + effective speed where
+  supported
+- **Graceful degradation** Unsupported fields stay `null`; core
+  online/offline still works everywhere
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
 
 ## Usage
+
+Drop it anywhere and hook `[is-online]` / `[is-mounted]` with CSS, or
+listen for its events from a parent.
+
 ```html
 <network-status></network-status>
 ```
 
-## Attributes
-- `is-online`: `boolean` - Browser online status from `navigator.onLine`
-- `connection-type`: `string` Connection type (wifi, cellular, etc.) from Connection API
-- `effective-type`: `string` - Effective connection type (4g, 3g, etc.) from Connection API
-
-## Properties
-- `data: NetworkStatusProvision` - Complete network status information including:
-  - `isOnline: boolean` - Current online status
-  - `connectionType: string | null` - Connection type
-  - `effectiveType: string | null` - Effective connection type
-  - `downlink: number | null` - Download speed estimate
-  - `rtt: number | null` - Round-trip time estimate
-  - `lastOnline: number | null` - Timestamp when last went online
-  - `lastOffline: number | null` - Timestamp when last went offline
-
-## Events
-
-### `network-status-online`
-Fired when the network comes online.
-```javascript
-networkStatus.addEventListener("network-status-online", (event) => {
-  console.log("Went Online:", event.detail);
-  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
-});
-```
-
-### `network-status-offline`
-Fired when the network goes offline.
-```javascript
-networkStatus.addEventListener("network-status-offline", (event) => {
-  console.log("Went Offline:", event.detail);
-  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
-});
-```
-
-### `network-status-change`
-Fired when connection details change (requires Connection API support).
-```javascript
-networkStatus.addEventListener("network-status-change", (event) => {
-  console.log("Connection changed:", event.detail);
-  // { isOnline, connectionType, effectiveType, downlink, rtt, lastOnline, lastOffline }
-});
-```
-
-## Example Usages:
-`network-status` is an unopinionated element. You can use it in whatever way best suits your app.
-
-### Styling
-If you wish to style it, for instance, your CSS could look like this:
 ```css
-/* Basic styling example */
-network-status {
-  display: inline-block;
-  padding: 8px 12px;
-  border-radius: 4px;
-  font-family: system-ui, sans-serif;
-  font-size: 14px;
-}
-/* Not upgraded yet */
 network-status:not([is-mounted])::before {
-  content: "Loading...";
+  content: "Loading…";
 }
-/* Is online */
-network-status[is-online] {
-  background: rgba(76, 175, 80, 0.15);
-  color: #4caf50;
-  &::before {
-    content: "📶 ";
-  }
+network-status[is-online]::before {
+  content: "📶 Online";
 }
-/* Is offline */
-network-status[is-mounted]:not([is-online]) {
-  background: rgba(244, 67, 54, 0.15);
-  color: #f44336;
-  &::before {
-    content: "📵 ";
-  }
-}
-/* Only lazy load a specific element when online */
-network-status:not([is-online]) include-content#my-lazy-loaded-content {
-  display: none;
+network-status[is-mounted]:not([is-online])::before {
+  content: "📵 Offline";
 }
 ```
 
-### Quark
-If you wanted to render its properties with Quark, it might look like this:
-```scss
-network-status {
-  $networkData: data(&);
-  span[bind-network-eff-type] {
-    content: $networkData.effectiveType;
-  }
-}
-```
+The Network Information API (`connection-type`, `effective-type`,
+`downlink`, `rtt`) is Chromium-only — Safari and Firefox leave those
+fields `null`. Build critical UX on `is-online` alone; treat the rest as
+a progressive enhancement. Safari/iOS also have known `navigator.onLine`
+reliability quirks — see `INTERNAL.md`.
 
-## Browser Support
-| Feature              | Chrome | Safari | Firefox | Edge |
-| -------------------- | ------ | ------ | ------- | ---- |
-| Basic online/offline | ✅     | ✅     | ✅      | ✅   |
-| Connection API       | ✅     | ❌     | ❌      | ✅   |
-The element gracefully degrades on browsers without Connection API support.
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Offline banner
+
+A banner shown purely by CSS attribute selector — no listeners needed.
+
+<include-content data-demo="offline-banner"></include-content>

@@ -4,7 +4,7 @@ type QueueName = string;
 type QueueStatus =
   | "pending"
   | "settling"
-  | "cancelled"
+  | "canceled"
   | "resolved"
   | "rejected";
 type State = { status: QueueStatus; value?: any };
@@ -23,12 +23,12 @@ export class Queue {
   } = {
     pending: [],
     settling: [],
-    cancelled: [],
+    canceled: [],
     resolved: [],
     rejected: [],
   };
   waitingStates = ["pending", "settling"];
-  finishedStates = ["resolved", "rejected", "cancelled"];
+  finishedStates = ["resolved", "rejected", "canceled"];
 
   constructor(opts?: Config) {
     this.init(opts);
@@ -82,17 +82,17 @@ export class Queue {
   reject(value?: any) {
     return this._changeState({ status: "rejected", value });
   }
-  onCancelled(cbs: OneOrManyCbs) {
-    return this._on("cancelled", cbs);
+  onCanceled(cbs: OneOrManyCbs) {
+    return this._on("canceled", cbs);
   }
-  offCancelled(cbs: OneOrManyCbs) {
-    return this._off("cancelled", cbs);
+  offCanceled(cbs: OneOrManyCbs) {
+    return this._off("canceled", cbs);
   }
-  onceCancelled(cbs: OneOrManyCbs) {
-    return this._once("cancelled", cbs);
+  onceCanceled(cbs: OneOrManyCbs) {
+    return this._once("canceled", cbs);
   }
   cancel(value?: any) {
-    return this._changeState({ status: "cancelled", value });
+    return this._changeState({ status: "canceled", value });
   }
   onSettling(cbs: OneOrManyCbs) {
     return this._on("settling", cbs);

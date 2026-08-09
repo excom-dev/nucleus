@@ -5,6 +5,7 @@ const packageRoot = process.cwd();
 const config = await createRigViteConfig({
   mode: "preview",
   root: packageRoot,
+  packageRoot,
   entry: undefined,
 });
 

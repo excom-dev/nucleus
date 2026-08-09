@@ -1,0 +1,11 @@
+<div id="geo-request-demo">
+  <event-handler role="button" target-ref=":scope + provider-geolocation"
+    fire-event="provider-geolocation-request">
+    Request my location
+  </event-handler>
+  <provider-geolocation id="geo-request" is-paused></provider-geolocation>
+  <output>Click above — your browser will prompt for permission.</output>
+  <quark-sheet default-module="/demo-utils">
+    #geo-request-demo { on-nucleus-provision: setOutputFromElementData; }
+  </quark-sheet>
+</div>

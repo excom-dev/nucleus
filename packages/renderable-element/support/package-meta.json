@@ -1,0 +1,192 @@
+{
+  "shortName": "renderable-element",
+  "package": {
+    "name": "@excom-dev/renderable-element",
+    "version": "1.0.4",
+    "description": "RenderableElement base for Nucleus elements",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "element-base"
+    }
+  },
+  "demos": {
+    "host-iframe": "<include-content is-active host-ref=\"iframe\">\n  <template>\n    <style>\n      body { font-family: system-ui; padding: 12px; color: #333; }\n      h4 { color: navy; margin: 0 0 4px; }\n    </style>\n    <h4>Hello from inside the iframe</h4>\n    <p>Rendered into <code>iframe.contentDocument.body</code>.</p>\n  </template>\n  <iframe data-render-host\n    srcdoc=\"<!doctype html><html><body></body></html>\"></iframe>\n  <style>\n    #demo-renderable-element-host-iframe > :first-child {\n      display: block;\n      border: 1px dashed currentColor;\n      padding: 8px;\n\n      > iframe {\n        width: 100%;\n        height: 140px;\n        border: none;\n        background: white;\n      }\n    }\n  </style>\n</include-content>\n",
+    "host-selector": "<p>Any other <code>host-ref</code> value is treated as a CSS selector. The element renders its template into whatever the selector resolves to.</p>\n\n<style>\n  .selector-demo {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 12px;\n  }\n  .selector-demo .mount-point {\n    border: 1px dashed currentColor;\n    padding: 8px;\n    min-height: 80px;\n  }\n</style>\n\n<div class=\"selector-demo\">\n  <div>\n    <strong>Source element:</strong>\n    <include-content is-active host-ref=\".sidebar-mount\">\n      <template>\n        <p>I render into <code>.sidebar-mount</code> →</p>\n      </template>\n    </include-content>\n  </div>\n  <div>\n    <strong>Mount target:</strong>\n    <div class=\"mount-point sidebar-mount\"></div>\n  </div>\n</div>\n",
+    "host-shadow": "<p>Two <code>&lt;include-content&gt;</code> elements rendering the same template into different hosts. The shadow-root version is style-isolated.</p>\n\n<style>\n  .host-demo include-content {\n    display: block;\n    border: 1px dashed currentColor;\n    padding: 8px;\n    margin: 8px 0;\n  }\n  /* this rule cannot reach into a shadow root */\n  .host-demo h4 { color: rebeccapurple; }\n</style>\n\n<div class=\"host-demo\">\n  <strong>Light DOM (default):</strong>\n  <include-content is-active>\n    <template>\n      <h4>I'm rebeccapurple</h4>\n      <p>Light-DOM children inherit the host page's CSS.</p>\n    </template>\n  </include-content>\n\n  <strong>Shadow DOM (<code>host-ref=\"shadow\"</code>):</strong>\n  <include-content is-active host-ref=\"shadow\">\n    <template>\n      <style>h4 { color: tomato; }</style>\n      <h4>I'm tomato — outer styles can't touch me</h4>\n      <p>Encapsulated inside an attached shadow root.</p>\n    </template>\n  </include-content>\n</div>\n",
+    "persist-content": "<p>Type into both inputs, then toggle them off and on. The right side\nkeeps its value because <code>persist-content</code> reuses the same\ntemplate node instead of cloning a fresh copy each render.</p>\n\n<style>\n  .persist-demo {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 12px;\n  }\n  .persist-demo include-content {\n    display: block;\n    border: 1px dashed currentColor;\n    padding: 8px;\n    margin-top: 4px;\n  }\n</style>\n\n<div class=\"persist-demo\" id=\"persist-host\">\n  <div>\n    <strong>Default (cloned each render):</strong>\n    <label>\n      <input type=\"checkbox\" data-target=\"#cloned\" checked />\n      Active\n    </label>\n    <include-content id=\"cloned\" is-active>\n      <template>\n        <input type=\"text\" placeholder=\"Type, then toggle off + on\" />\n      </template>\n    </include-content>\n  </div>\n\n  <div>\n    <strong><code>persist-content</code>:</strong>\n    <label>\n      <input type=\"checkbox\" data-target=\"#persisted\" checked />\n      Active\n    </label>\n    <include-content id=\"persisted\" is-active persist-content>\n      <template>\n        <input type=\"text\" placeholder=\"Type, then toggle off + on\" />\n      </template>\n    </include-content>\n  </div>\n</div>\n\n<script>\n  (() => {\n    document.querySelectorAll(\"#persist-host input[type=checkbox]\").forEach((cb) => {\n      cb.addEventListener(\"change\", () => {\n        document\n          .querySelector(cb.dataset.target)\n          .toggleAttribute(\"is-active\", cb.checked);\n      });\n    });\n  })();\n</script>\n",
+    "render-event": "<p>Toggle the checkbox to activate the element. The cancelable\n<code>include-content-render</code> event is intercepted, the actual\nDOM mutation is wrapped in <code>document.startViewTransition()</code>,\nand a parent listener can defer or skip the render entirely.</p>\n\n<style>\n  .render-event-demo {\n    border: 1px solid var(--border, #444);\n    padding: 12px;\n    border-radius: 4px;\n  }\n  .render-event-demo include-content {\n    display: block;\n    margin-top: 8px;\n    padding: 8px;\n    border: 1px dashed currentColor;\n  }\n  .render-event-demo include-content > article {\n    background: rgba(255, 200, 80, 0.15);\n    padding: 12px;\n    view-transition-name: render-demo-card;\n  }\n  ::view-transition-old(render-demo-card),\n  ::view-transition-new(render-demo-card) {\n    animation-duration: 350ms;\n  }\n</style>\n\n<div class=\"render-event-demo\" id=\"render-event-host\">\n  <label>\n    <input type=\"checkbox\" id=\"toggle-active\" />\n    Active\n  </label>\n\n  <include-content id=\"render-target\">\n    <template>\n      <article>\n        <h4>Just rendered (with a view transition)</h4>\n        <p>The host swallowed the default render and ran it through <code>startViewTransition</code>.</p>\n      </article>\n    </template>\n  </include-content>\n</div>\n\n<script>\n  (() => {\n    const host = document.querySelector(\"#render-event-host\");\n    const target = host.querySelector(\"#render-target\");\n    const toggle = host.querySelector(\"#toggle-active\");\n\n    target.addEventListener(\"include-content-render\", (e) => {\n      if (!document.startViewTransition) return;\n      e.preventDefault();\n      document.startViewTransition(() => e.detail());\n    });\n    target.addEventListener(\"include-content-unrender\", (e) => {\n      if (!document.startViewTransition) return;\n      e.preventDefault();\n      document.startViewTransition(() => e.detail());\n    });\n\n    toggle.addEventListener(\"change\", () => {\n      target.toggleAttribute(\"is-active\", toggle.checked);\n    });\n  })();\n</script>\n"
+  },
+  "readme": "<h1 id=\"md-renderable-element\">renderable-element</h1>\n<p>Composition base for Nucleus elements that defer rendering a <code>&lt;template&gt;</code>\nuntil the right moment. It owns the load + render lifecycle so subclasses\nonly decide <em>when</em> to flip <code>is-active</code>. Used by <code>&lt;include-content&gt;</code>,\n<code>&lt;spa-route&gt;</code>, and any custom element you compose yourself.</p>\n<p>The demos below use <code>&lt;include-content&gt;</code> (the simplest concrete subclass)\nto exercise behavior that comes straight from this mixin.</p>\n<p><include-content data-demo=\"persist-content\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Template resolution</strong> via <code>template-ref</code> in-document selectors or remote URLs</li>\n<li><strong>Prefetch strategies</strong> <code>lazy</code> (default), <code>eager</code>, or <code>idle</code></li>\n<li><strong>Configurable render host</strong> light DOM, shadow, author iframe, or any selector</li>\n<li><strong>Cancelable render / unrender</strong> parents can wrap updates in view transitions</li>\n<li><strong>Persistable content</strong> keep live subtree state across unrender / render cycles</li>\n<li><strong>Ready coordination</strong> <code>ready-on</code> + <code>delaying-ready</code> for paint-synced reveals</li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Compose <code>RenderableElement</code> into a Nucleus class and toggle <code>isActive</code>\nfrom whatever signal makes sense — a media query, a websocket message,\nan experiment flag, etc. Everything else (template fetch, caching, host\nresolution, lifecycle events) is inherited.</p>\n<include-content data-language=\"ts\"><template>import { Nucleus } from \"@excom-dev/nucleus\";\nimport { RenderableElement } from \"@excom-dev/renderable-element\";\n\nexport const MediaGated = Nucleus.compose([\n  RenderableElement,\n  Nucleus({\n    tag: \"media-gated\",\n    props: {\n      mediaQuery: String,\n    },\n  }),\n])\n  .onPropChanged(\"mediaQuery\", (el, prev) =&gt; {\n    prev.mediaQuery &amp;&amp; el._mql?.removeEventListener(\"change\", el._sync);\n    if (!el.mediaQuery) return { isActive: false };\n    el._mql = window.matchMedia(el.mediaQuery);\n    el._sync = () =&gt; (el.isActive = el._mql.matches);\n    el._mql.addEventListener(\"change\", el._sync);\n    el._sync();\n  });\n\nMediaGated.define();</template></include-content>\n<include-content data-language=\"html\"><template>&lt;media-gated media-query=\"(min-width: 900px)\"&gt;\n  &lt;template&gt;\n    &lt;wide-screen-only&gt;&lt;/wide-screen-only&gt;\n  &lt;/template&gt;\n&lt;/media-gated&gt;</template></include-content>\n<p>Event names are prefixed with the concrete tag (shown as <code>{tag}-…</code> in the\nAPI). For <code>&lt;include-content&gt;</code> that means <code>include-content-render</code>, etc.</p>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-choosing-a-render-host\">Choosing a render host</h4>\n<p>Unset <code>host-ref</code> renders into the element&#39;s light DOM. <code>&quot;shadow&quot;</code> attaches\nan open shadow root for style isolation:</p>\n<p><include-content data-demo=\"host-shadow\"></include-content></p>\n<p><code>&quot;iframe&quot;</code> paints into a child <code>&lt;iframe data-render-host&gt;</code> you provide —\nsandbox styles / scripts / document context:</p>\n<p><include-content data-demo=\"host-iframe\"></include-content></p>\n<p>Any other value is a CSS selector — the template lands in whatever\nelement it resolves to:</p>\n<p><include-content data-demo=\"host-selector\"></include-content></p>\n<h4 id=\"md-hooking-render-with-view-transitions\">Hooking render with view transitions</h4>\n<p><code>render</code> and <code>unrender</code> are cancelable; <code>event.detail</code> is the update\nthunk. A parent can <code>preventDefault()</code> and run the mutation inside\n<code>document.startViewTransition()</code> — the same pattern <code>&lt;spa-manager&gt;</code>\nuses to batch sibling routes.</p>\n<p><include-content data-demo=\"render-event\"></include-content></p>\n<p>The thunk&#39;s returned Promise resolves when the view is ready (immediately, or when <code>ready-on</code> fires). If <code>is-active</code> is unset while still loading / <code>delaying-ready</code>, teardown rejects that Promise and emits <code>aborted</code> instead of <code>unrender</code>.</p>\n<p>Pair with <code>ready-on</code> so <code>delaying-ready</code> stays set until your transition\nhas committed:</p>\n<include-content data-language=\"html\"><template>&lt;media-gated ready-on=\"my-app-paint\" media-query=\"(min-width: 900px)\"&gt;\n  &lt;template&gt;...&lt;/template&gt;\n&lt;/media-gated&gt;</template></include-content>\n<include-content data-language=\"css\"><template>media-gated[delaying-ready] {\n  display: none;\n}</template></include-content>\n<h4 id=\"md-persisting-content-across-cycles\">Persisting content across cycles</h4>\n<p>Once a template resolves, <code>did-load</code> stays set so consumers know later\ntoggles are warm — URL <code>template-ref</code>s reuse the shared fetch cache in\nuikit-utils. Without <code>persist-content</code> (the default), each activation\nre-resolves and imports a fresh clone — subtree state is lost on\nunrender. With it, the same live nodes are held across toggles:</p>\n<p><include-content data-demo=\"persist-content\"></include-content></p>\n<h4 id=\"md-loading-strategies\">Loading strategies</h4>\n<p><code>pre-fetch</code> controls <em>when</em> the template is fetched, separately from\nwhen it is rendered:</p>\n<include-content data-language=\"html\"><template>&lt;!-- default: fetch on first activation --&gt;\n&lt;my-el&gt;&lt;/my-el&gt;\n\n&lt;!-- pre-warm immediately on attribute set --&gt;\n&lt;my-el pre-fetch=\"eager\"&gt;&lt;/my-el&gt;\n\n&lt;!-- backfill on idle --&gt;\n&lt;my-el pre-fetch=\"idle\" template-ref=\"/fragments/hero.html\"&gt;&lt;/my-el&gt;</template></include-content>\n<p>Pair with <code>bypass-cache</code> for revalidation when the element activates\nmultiple times. Dispatch <code>{tag}-reload</code> to force a refresh.</p>\n",
+  "installation": {
+    "name": "@excom-dev/renderable-element",
+    "shortName": "renderable-element",
+    "version": "1.0.4",
+    "description": "RenderableElement base for Nucleus elements",
+    "packageType": "element-base",
+    "install": {
+      "npm": "npm install @excom-dev/renderable-element"
+    },
+    "imports": {
+      "js": "import { /* … */ } from \"@excom-dev/renderable-element\";"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "kind": "mixin",
+      "attributes": [
+        {
+          "name": "bypass-cache",
+          "type": "boolean",
+          "description": "Skip the in-memory response cache (URL <code>template-ref</code> only).",
+          "fieldName": "bypassCache",
+          "surface": "option"
+        },
+        {
+          "name": "host-ref",
+          "type": "string",
+          "description": "Where rendered children land. Unset = this element&#39;s light DOM. <code>shadow</code> attaches an open shadow root. <code>iframe</code> paints into a child <code>&lt;iframe data-render-host&gt;</code> body (you supply the iframe — useful for sandboxed / third-party document isolation). Any other value is a portal selector.",
+          "fieldName": "hostRef",
+          "surface": "option",
+          "values": "\"shadow\" | \"iframe\" | <CSS Selector>"
+        },
+        {
+          "name": "persist-content",
+          "type": "boolean",
+          "description": "Reuse the same live nodes across unrender / render (held on <code>_persistedTree</code>) so form values, scroll position, and subtree state survive toggles.",
+          "fieldName": "persistContent",
+          "surface": "option"
+        },
+        {
+          "name": "pre-fetch",
+          "type": "string",
+          "description": "When to fetch the template, independent of when it renders. <code>&quot;&quot;</code> aliases <code>eager</code>.",
+          "fieldName": "preFetch",
+          "surface": "option",
+          "default": "\"lazy\"",
+          "values": "\"\" | \"eager\" | \"idle\" | \"lazy\""
+        },
+        {
+          "name": "ready-on",
+          "type": "string",
+          "description": "Event name that marks rendered children &quot;ready&quot;. Until it fires, <code>delaying-ready</code> is set so CSS can hide the host for a coordinated paint / view transition.",
+          "fieldName": "readyOn",
+          "surface": "option",
+          "values": "<Event Name>"
+        },
+        {
+          "name": "template-ref",
+          "type": "string",
+          "description": "Source <code>&lt;template&gt;</code> — in-document selector or remote URL. Changing mid-flight aborts and reloads. Can use <code>:scope</code> to relatively select elements: e.g. <code>main:has(:scope) &gt; template</code>",
+          "fieldName": "templateRef",
+          "surface": "option",
+          "default": "\":scope > template\"",
+          "values": "<CSS Selector> | <URL>"
+        },
+        {
+          "name": "is-active",
+          "type": "boolean",
+          "description": "Master switch. Set to load (if needed) and render; unset to unrender. Drive from visibility, route match, hover, etc.",
+          "fieldName": "isActive",
+          "surface": "hybrid"
+        },
+        {
+          "name": "delaying-ready",
+          "type": "boolean",
+          "description": "Between <code>render</code> and the matching <code>ready-on</code> event. Hook with CSS for coordinated paints / view transitions.",
+          "fieldName": "delayingReady",
+          "surface": "state"
+        },
+        {
+          "name": "did-load",
+          "type": "boolean",
+          "description": "Template resolved at least once. Stays set across <code>is-active</code> toggles so consumers know later paints are warm (URL refs reuse the shared fetch cache in uikit-utils). Cleared when <code>template-ref</code> changes or <code>{tag}-reload</code> forces a fresh resolve.",
+          "fieldName": "didLoad",
+          "surface": "state"
+        },
+        {
+          "name": "is-error",
+          "type": "boolean",
+          "description": "Latest template fetch rejected (excluding abort). Fires with the <code>error</code> event.",
+          "fieldName": "isError",
+          "surface": "state"
+        },
+        {
+          "name": "is-loading",
+          "type": "boolean",
+          "description": "Template fetch in flight.",
+          "fieldName": "isLoading",
+          "surface": "state"
+        }
+      ],
+      "events": [
+        {
+          "name": "{tag}-aborted",
+          "description": "Dispatched when an in-flight load / ready wait is canceled because <code>is-active</code> was unset (via <code>startTeardown</code>)."
+        },
+        {
+          "name": "{tag}-did-render",
+          "description": "Dispatched after the template content has actually been placed into the host."
+        },
+        {
+          "name": "{tag}-did-unrender",
+          "description": "Dispatched after rendered children have been removed from the host."
+        },
+        {
+          "name": "{tag}-error",
+          "description": "Dispatched when the template promise rejects with anything other than an <code>AbortError</code>."
+        },
+        {
+          "name": "{tag}-render",
+          "description": "Cancelable. Dispatched when the element becomes active and is about to place template content into the host. <code>event.detail</code> is a thunk that performs the load (if not already loaded) and renders the children, returning a Promise that resolves once the corresponding <code>ready-on</code> event fires (or immediately if <code>ready-on</code> is unset). The promise rejects if the element is torn down mid-flight (<code>startTeardown</code> while loading / <code>delaying-ready</code>). Call <code>preventDefault()</code> to defer rendering and invoke <code>event.detail()</code> later.",
+          "defaultAction": "Invokes <code>event.detail()</code> to load (if needed) and render the template into the host."
+        },
+        {
+          "name": "{tag}-unrender",
+          "description": "Cancelable. Dispatched when the element becomes inactive and content is already painted. <code>event.detail</code> is a thunk that removes the rendered children. Call <code>preventDefault()</code> to defer the removal. Not fired when teardown cancels an in-flight load — that path emits <code>aborted</code> instead.",
+          "defaultAction": "Invokes <code>event.detail()</code> to remove rendered children from the host."
+        }
+      ],
+      "slots": [],
+      "cssProperties": [],
+      "cssClasses": [],
+      "listens": [
+        {
+          "name": "{tag}-reload",
+          "description": "Dispatch this event at the element to force a template reload (useful after remote content changes)."
+        }
+      ],
+      "defaultActions": [
+        {
+          "name": "{tag}-reload",
+          "description": "Aborts any in-flight fetch and re-resolves the template, forcing a cache bypass for URL refs."
+        },
+        {
+          "name": "{tag}-render",
+          "description": "Invokes <code>event.detail()</code> to load (if needed) and render the template into the host."
+        },
+        {
+          "name": "{tag}-unrender",
+          "description": "Invokes <code>event.detail()</code> to remove rendered children from the host."
+        }
+      ],
+      "expectedChildren": [
+        {
+          "name": "child:iframe[data-render-host]",
+          "relationship": "child",
+          "selector": "iframe[data-render-host]",
+          "required": false,
+          "description": "Required when <code>host-ref=&quot;iframe&quot;</code>. Content paints into <code>iframe.contentDocument.body</code>. Provide your own iframe (e.g. with <code>srcdoc</code>); the element will not create one."
+        },
+        {
+          "name": "child:template",
+          "relationship": "child",
+          "selector": "template",
+          "required": false,
+          "description": "Optional immediate <code>&lt;template&gt;</code> child used when <code>template-ref</code> is the default <code>&quot;:scope &gt; template&quot;</code>. Not required when <code>template-ref</code> points at a selector or URL elsewhere."
+        }
+      ]
+    }
+  ],
+  "exportedFiles": {}
+}

@@ -15,7 +15,159 @@
               "name": "FetchableElement",
               "package": "@excom-dev/fetchable-element"
             }
-          ]
+          ],
+          "summary": "Passkey register / authenticate wired to a `<form>`.",
+          "description": "WebAuthn (passkey) registration or authentication, wired to a plain `<form>`. On submit: fetches ceremony options from `options-url`, passes them to the browser's WebAuthn prompt (via `@simplewebauthn/browser`'s `startRegistration` / `startAuthentication` — installed as a dependency of this package, no extra setup needed), then posts the resulting credential to `verify-url`. Composes `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `data` and every request-building attribute are inherited — see that package's docs for the full list. Chain a next step off `web-authn-success` — e.g. redirect, or trigger a follow-up `<super-form>` — the same way you'd react to any `{tag}-success` event.",
+          "attributes": [
+            {
+              "name": "form-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector for the `<form>` to intercept. Must be a descendant to be heard directly — point elsewhere and trigger via `web-authn-trigger` instead.",
+              "fieldName": "formRef",
+              "default": ":scope form",
+              "values": [
+                "<CSS Selector>"
+              ]
+            },
+            {
+              "name": "api-method",
+              "type": {
+                "text": "string"
+              },
+              "description": "HTTP method used for both the `options-url` and `verify-url` requests.",
+              "fieldName": "apiMethod",
+              "default": "POST"
+            },
+            {
+              "name": "options-url",
+              "type": {
+                "text": "string"
+              },
+              "description": "Endpoint that returns the WebAuthn ceremony options JSON (from your server's `generateRegistrationOptions` / `generateAuthenticationOptions`). Fetched first, before the browser prompt appears.",
+              "fieldName": "optionsUrl",
+              "values": [
+                "<URL>"
+              ]
+            },
+            {
+              "name": "start-method",
+              "type": {
+                "text": "string"
+              },
+              "description": "Which WebAuthn ceremony to run.",
+              "fieldName": "startMethod",
+              "values": [
+                "register",
+                "authenticate"
+              ]
+            },
+            {
+              "name": "verify-url",
+              "type": {
+                "text": "string"
+              },
+              "description": "Endpoint that verifies the credential produced by the browser prompt (your server's `verifyRegistrationResponse` / `verifyAuthenticationResponse`). Receives the credential as the request body.",
+              "fieldName": "verifyUrl",
+              "values": [
+                "<URL>"
+              ]
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector for the `<form>` to intercept. Must be a descendant to be heard directly — point elsewhere and trigger via `web-authn-trigger` instead.",
+              "default": ":scope form",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "apiMethod",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "HTTP method used for both the `options-url` and `verify-url` requests.",
+              "default": "POST",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "optionsUrl",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Endpoint that returns the WebAuthn ceremony options JSON (from your server's `generateRegistrationOptions` / `generateAuthenticationOptions`). Fetched first, before the browser prompt appears.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "startMethod",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Which WebAuthn ceremony to run.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "verifyUrl",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Endpoint that verifies the credential produced by the browser prompt (your server's `verifyRegistrationResponse` / `verifyAuthenticationResponse`). Receives the credential as the request body.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "web-authn-submit",
+              "description": "Internal — dispatched once the browser ceremony (register or authenticate) resolves, just before the verify-url fetch runs. `event.detail` is `[url, requestInit]`, with the credential as the body. Default action calls `doFetch()`."
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "submit",
+                "description": "The default action of the `<form>` matched by `form-ref`; prevented, then starts the ceremony."
+              },
+              {
+                "name": "web-authn-trigger",
+                "description": "Dispatch this event to start the ceremony programmatically — the only option when `form-ref` points to a form that isn't a descendant."
+              }
+            ],
+            "defaultActions": [
+              {
+                "name": "web-authn-submit",
+                "description": "Calls `doFetch(url, requestInit)` with the event's detail (the verify-url request)."
+              }
+            ]
+          }
         }
       ],
       "exports": [

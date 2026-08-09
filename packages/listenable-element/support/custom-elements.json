@@ -8,30 +8,55 @@
         {
           "kind": "mixin",
           "name": "ListenableElement",
-          "description": "Composition base that wires up event and lifecycle listening. Not a registered element on its own (tag is intentionally `noop-tag`) — compose it via `Nucleus.compose([ListenableElement, ...])` and the consumer element inherits every attribute declared below.",
+          "summary": "Declarative event / lifecycle listening for Nucleus elements.",
+          "description": "Composition base that wires event and lifecycle listening. Subclasses implement `actionHandler`. Used by `<spa-a>`, `<event-handler>`, and similar interactive elements.",
           "attributes": [
+            {
+              "name": "host-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "Listen on another element / `window` / `document` — e.g. Escape to dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used with `listen-for`. Not compatible with `listen-for-lifecycle`. The selector MUST resolve when `host-ref` is set — it will not wait for a match to appear.",
+              "fieldName": "hostRef",
+              "values": [
+                "<CSS Selector>",
+                "window",
+                "document",
+                "html",
+                "body",
+                "head"
+              ]
+            },
             {
               "name": "listen-for",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of event names to listen for on the element. Defaults to `click` when unset.",
-              "fieldName": "listenFor"
+              "description": "Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).",
+              "fieldName": "listenFor",
+              "values": [
+                "<EventName>…"
+              ]
             },
             {
               "name": "listen-for-lifecycle",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`.",
-              "fieldName": "listenForLifecycle"
+              "description": "Space-separated element lifecycles to handle.",
+              "fieldName": "listenForLifecycle",
+              "values": [
+                "connected",
+                "disconnected",
+                "adopted"
+              ]
             },
             {
               "name": "listen-once",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped.",
+              "description": "Handle each distinct event name / lifecycle at most once.",
               "fieldName": "listenOnce"
             },
             {
@@ -39,31 +64,40 @@
               "type": {
                 "text": "string"
               },
-              "description": "CSS selector used to filter events by `event.target`. Only events whose target matches will be handled.",
-              "fieldName": "selectorFilter"
+              "description": "Only handle events whose `event.target` matches this CSS selector. Does not support `:scope` in the selector.",
+              "fieldName": "selectorFilter",
+              "values": [
+                "<CSS Selector>"
+              ]
             },
             {
               "name": "keycode-filter",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter.",
-              "fieldName": "keycodeFilter"
+              "description": "Space-separated `KeyboardEvent.key` values (case-insensitive) that must match.",
+              "fieldName": "keycodeFilter",
+              "values": [
+                "<key>…"
+              ]
             },
             {
               "name": "pathname-filter",
               "type": {
                 "text": "tokenlist"
               },
-              "description": "Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components.",
-              "fieldName": "pathnameFilter"
+              "description": "Only handle when `location.pathname` is one of these values — route-aware behaviors without a separate router element.",
+              "fieldName": "pathnameFilter",
+              "values": [
+                "<pathname>…"
+              ]
             },
             {
               "name": "prevent-default",
               "type": {
                 "text": "boolean"
               },
-              "description": "Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag.",
+              "description": "Call `preventDefault()` on matched events (ignored for lifecycles).",
               "fieldName": "preventDefault"
             },
             {
@@ -71,7 +105,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag.",
+              "description": "Call `stopPropagation()` on matched events (ignored for lifecycles).",
               "fieldName": "stopPropagation"
             },
             {
@@ -79,15 +113,16 @@
               "type": {
                 "text": "number"
               },
-              "description": "If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=\"\"`) is treated as the default 20ms pulse.",
-              "fieldName": "vibrateMs"
+              "description": "Vibrate on handle (`navigator.vibrate`). Empty / `0` uses a 20ms pulse.",
+              "fieldName": "vibrateMs",
+              "default": "20 (when attribute is present with no value)"
             },
             {
               "name": "delay-ms",
               "type": {
                 "text": "number"
               },
-              "description": "Delays handling of matched events by this many milliseconds.",
+              "description": "Delay handling by this many milliseconds.",
               "fieldName": "delayMs"
             },
             {
@@ -95,11 +130,24 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce.",
+              "description": "With `delay-ms`, coalesce bursts into one trailing call (debounce).",
               "fieldName": "isDebounced"
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "hostRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Listen on another element / `window` / `document` — e.g. Escape to dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used with `listen-for`. Not compatible with `listen-for-lifecycle`. The selector MUST resolve when `host-ref` is set — it will not wait for a match to appear.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
             {
               "kind": "field",
               "name": "listenFor",
@@ -108,7 +156,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of event names to listen for on the element. Defaults to `click` when unset."
+              "description": "Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -118,7 +169,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of lifecycle names to listen for. Valid values are `connected`, `disconnected`, and `adopted`."
+              "description": "Space-separated element lifecycles to handle.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -128,7 +182,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, every distinct event name in `listen-for` and every lifecycle in `listen-for-lifecycle` are only handled once. Subsequent occurrences are silently dropped."
+              "description": "Handle each distinct event name / lifecycle at most once.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -138,7 +195,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "CSS selector used to filter events by `event.target`. Only events whose target matches will be handled."
+              "description": "Only handle events whose `event.target` matches this CSS selector. Does not support `:scope` in the selector.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -148,7 +208,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of keyboard keys (case-insensitive) that `KeyboardEvent`s must match to be handled. Compared against `event.key.toLowerCase()`. Empty or unset disables the filter."
+              "description": "Space-separated `KeyboardEvent.key` values (case-insensitive) that must match.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -158,7 +221,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Space-separated list of `location.pathname` values that must include the current URL for to be handled. Empty or unset disables the filter — useful for route-aware behaviors without adding extra route components."
+              "description": "Only handle when `location.pathname` is one of these values — route-aware behaviors without a separate router element.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -168,7 +234,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Calls `preventDefault()` on every matched event. Lifecycle events ignore this flag."
+              "description": "Call `preventDefault()` on matched events (ignored for lifecycles).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -178,7 +247,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Calls `stopPropagation()` on every matched event. Lifecycle events ignore this flag."
+              "description": "Call `stopPropagation()` on matched events (ignored for lifecycles).",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -188,7 +260,11 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "If set, calls `navigator.vibrate(vibrateMs)` whenever the element handles a matched event. A value of `0` (e.g. `vibrate-ms=\"\"`) is treated as the default 20ms pulse."
+              "description": "Vibrate on handle (`navigator.vibrate`). Empty / `0` uses a 20ms pulse.",
+              "default": "20 (when attribute is present with no value)",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -198,7 +274,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Delays handling of matched events by this many milliseconds."
+              "description": "Delay handling by this many milliseconds.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -208,7 +287,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set together with `delay-ms`, coalesces a burst of events into a single trailing call after the delay elapses with no further events. Equivalent to a standard debounce."
+              "description": "With `delay-ms`, coalesce bursts into one trailing call (debounce).",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
           ]
         }

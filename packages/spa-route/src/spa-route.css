@@ -1,6 +1,11 @@
 @import "@excom-dev/listenable-element/src/index.css";
 @import "@excom-dev/renderable-element/src/index.css";
 
+/**
+ * Styles for `<spa-route>` and `<spa-a>`.
+ * @element spa-route
+ */
+
 /* Aliases */
 @custom-selector :--spa-route spa-route, .atom-spa-route;
 @custom-selector :--spa-a spa-a, .atom-spa-a;
@@ -8,7 +13,10 @@
 @define-mixin module-spa-route {
   :--spa-route {
     display: block;
-    @mixin renderable-element;
+    &:not([is-active][was-active]) {
+      /* do not hide the element if it's the one being re-activated */
+      @mixin renderable-element;
+    }
   }
   :--spa-a {
     @mixin listenable-element;

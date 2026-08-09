@@ -1,6 +1,20 @@
 const isNumber = (value: unknown): value is number =>
   typeof value === "number" && !Number.isNaN(value);
 
+/** Avoid console-serializing full DOM nodes (huge, circular, slow). */
+const summarizeArg = (arg: unknown): unknown => {
+  if (typeof Node !== "undefined" && arg instanceof Node) {
+    if (arg.nodeType === Node.ELEMENT_NODE) {
+      const el = arg as Element;
+      return el.id ? `<${el.localName}#${el.id}>` : `<${el.localName}>`;
+    }
+    return `[Node type=${arg.nodeType}]`;
+  }
+  return arg;
+};
+
+const defaultFormatArgs = (args: any[]) => args.map(summarizeArg);
+
 export type UIKitLogManagerOpts = {
   namespace: string;
   level?: number;
@@ -15,7 +29,7 @@ export class UIKitLogManager {
     this.namespace = opts.namespace;
     const LOG_LEVEL = parseInt((import.meta as any).env.VITE_LOG_LEVEL);
     this.level = (opts.level ?? isNumber(LOG_LEVEL)) ? LOG_LEVEL : 1;
-    this.formatArgs = opts.formatArgs || ((args) => args);
+    this.formatArgs = opts.formatArgs || defaultFormatArgs;
   }
   info(...args) {
     if (this.level >= 4)

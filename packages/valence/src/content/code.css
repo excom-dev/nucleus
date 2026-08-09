@@ -44,7 +44,7 @@
   :--kbd,
   :--samp {
     display: inline-block;
-    padding: 0.375rem;
+    padding: 0.12rem 0.25rem;
   }
 
   :--pre {

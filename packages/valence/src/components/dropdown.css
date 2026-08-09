@@ -2,6 +2,10 @@
  * Dropdown (details.dropdown)
  */
 
+/**
+ * Dropdown menu — apply to `<details>` / `:--details`.
+ * @cssclass dropdown
+ */
 @define-mixin module-dropdown {
   /* Container */
   :--details.dropdown {

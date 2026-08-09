@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom-dev/service-worker",
+      "comment": "a",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom-dev/service-worker"
+}

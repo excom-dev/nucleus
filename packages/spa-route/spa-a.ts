@@ -6,21 +6,15 @@ import { UIKitLogger } from "@excom-dev/uikit-logger";
 import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
 
 /**
- * SPA link is a clickable/listenable element and navigates the app
- * without a full page reload. Set `route-href` to the
- * destination URL; the element automatically reflects whether that URL
- * is currently or previously active so you can style it via CSS.
+ * SPA link — navigates without a full page reload. Set `route-href` to the destination; `is-active` / `was-active` reflect match state for CSS (nav highlighting, card-expansion exits, etc.).
+ *
+ * @summary Declarative SPA link with active-state styling.
  *
  * @example
- * <spa-a route-href="/pricing">
- *   Pricing
- * </spa-a>
+ * <spa-a route-href="/pricing">Pricing</spa-a>
  *
  * @example
- * <!-- Replace the current history entry instead of pushing a new one -->
- * <spa-a route-href="/login" route-action="replace">
- *   Sign in
- * </spa-a>
+ * <spa-a route-href="/login" route-action="replace">Sign in</spa-a>
  */
 export const SpaA = Nucleus.compose([
   ListenableElement,
@@ -30,32 +24,35 @@ export const SpaA = Nucleus.compose([
     props: {
       /**
        * @option
-       * How to navigate when clicked: `push` (default) adds a history
-       * entry, `replace` swaps the current one, `back` / `forward` walk
-       * the browser history.
+       * Navigation mode when activated (default click).
+       * @default push
+       * @values push | replace | back | forward
        */
       routeAction: String,
       /**
        * @option
-       * Title to apply to `document.title` after navigation.
+       * Sets `document.title` after navigation.
        */
       documentTitle: String,
       /**
        * @option
-       * Space-separated View Transition types to apply to the navigation
-       * (see the CSS View Transitions API).
+       * Space-separated View Transition types for this navigation (CSS View Transitions API). Useful for shared-element morphs like card expansion.
+       * @values <token>…
        */
       transitionTypes: DOMTokenList,
       /**
+       * @option
+       * Require the URL hash to match when setting `is-active`.
+       */
+      matchHash: Boolean,
+      /**
        * @state
-       * `true` while the current URL matches `route-href`. Style active
-       * links with `spa-a[is-active] { ... }`.
+       * Current URL matches `route-href`. Style with `spa-a[is-active]`.
        */
       isActive: Boolean,
       /**
        * @state
-       * `true` when the previous URL matched `route-href`. Useful for
-       * animating outgoing links during navigation.
+       * Previous URL matched `route-href`. Style outgoing links / card-expansion exits with `spa-a[was-active]`.
        */
       wasActive: Boolean,
       routeInstance: UIKitRoute,
@@ -91,16 +88,20 @@ export const SpaA = Nucleus.compose([
         );
       }
     },
-    routeChanged: ({ routeHref }, { move, previous, next }) => {
+    routeChanged: ({ routeHref, matchHash }, { move, previous, next }) => {
       return {
-        isActive: urlMatchesHref(location.href, routeHref!),
+        isActive: urlMatchesHref(location.href, routeHref!, {
+          ignoreHash: !matchHash,
+        }),
         wasActive:
           // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
           move === "back" && next?.url
-            ? urlMatchesHref(next.url, routeHref!)
+            ? urlMatchesHref(next.url, routeHref!, { ignoreHash: !matchHash })
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
               ["forward", "push", "replace"].includes(move) && previous?.url
-              ? urlMatchesHref(previous.url, routeHref!)
+              ? urlMatchesHref(previous.url, routeHref!, {
+                  ignoreHash: !matchHash,
+                })
               : false,
       };
     },

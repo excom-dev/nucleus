@@ -1,0 +1,37 @@
+name: Deploy Docs Site
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-monorepo
+
+      # Fresh package-meta.json for every documented package (CEM, demos, README HTML).
+      - run: node common/scripts/install-run-rush.js build:package-metas
+
+      # Build workspace deps, then the docs-site static app into packages/docs-site/dist.
+      - run: node common/scripts/install-run-rush.js build --to @excom-dev/docs-site
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy packages/docs-site/dist --project-name=excom-docs

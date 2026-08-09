@@ -13,14 +13,6 @@
           "description": "Wrapper around a native `<input>` that adds live text formatting, auto-labeling, and a reflected value attribute. Does not replace the input — enhances it. Pair it with `<super-form>` for form-level submission handling.",
           "attributes": [
             {
-              "name": "reflect-value",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
-              "fieldName": "reflectValue"
-            },
-            {
               "name": "text-format",
               "type": {
                 "text": "string"
@@ -37,12 +29,12 @@
               "fieldName": "invalidMessage"
             },
             {
-              "name": "auto-label",
+              "name": "reflect-value",
               "type": {
                 "text": "boolean"
               },
-              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
-              "fieldName": "autoLabel"
+              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
+              "fieldName": "reflectValue"
             },
             {
               "name": "current-value",
@@ -51,19 +43,17 @@
               },
               "description": "Actively reflects the input's value when `reflect-value` is set.",
               "fieldName": "currentValue"
-            }
-          ],
-          "members": [
+            },
             {
-              "kind": "field",
-              "name": "reflectValue",
+              "name": "auto-label",
               "type": {
                 "text": "boolean"
               },
-              "privacy": "public",
-              "readonly": false,
-              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free."
-            },
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
+              "fieldName": "autoLabel"
+            }
+          ],
+          "members": [
             {
               "kind": "field",
               "name": "textFormat",
@@ -72,7 +62,10 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke."
+              "description": "Pattern defining visible formatting. Use `x` for any digit and any other character as a literal. Examples: `(xxx) xxx-xxxx`, `xx/xx/xxxx`, `xxx-xx-xxxx`. When set, the input value is live-formatted on every keystroke.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -82,17 +75,23 @@
               },
               "privacy": "public",
               "readonly": false,
-              "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message."
+              "description": "If set, this message is installed via `setCustomValidity()` when the native `invalid` event fires, and cleared on the next `keydown`. Makes built-in HTML validation surface a custom message.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
-              "name": "autoLabel",
+              "name": "reflectValue",
               "type": {
                 "text": "boolean"
               },
               "privacy": "public",
               "readonly": false,
-              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`."
+              "description": "When set, the current input value is mirrored to the `current-value` attribute so CSS and selectors can respond to it. Off by default because reflecting every keystroke is not free.",
+              "_nucleus": {
+                "surface": "option"
+              }
             },
             {
               "kind": "field",
@@ -102,7 +101,23 @@
               },
               "privacy": "public",
               "readonly": true,
-              "description": "Actively reflects the input's value when `reflect-value` is set."
+              "description": "Actively reflects the input's value when `reflect-value` is set.",
+              "_nucleus": {
+                "surface": "state"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "autoLabel",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "When set, generates or uses an existing `id` on the `<input>` and associates the `<label>`.",
+              "_nucleus": {
+                "surface": "option"
+              }
             }
           ],
           "_nucleus": {
@@ -129,8 +144,174 @@
                 "required": false,
                 "description": "Optional native `<label>`. When `auto-label` is set, its `for` attribute is linked to the input's `id`."
               }
+            ],
+            "cssClasses": [
+              {
+                "name": "raised",
+                "description": "Raised / floating-label text field appearance. Apply as `class=\"raised\"` on `<super-input>` wrapping a text-like `<input>`."
+              }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--super-input",
+                "selectors": [
+                  "super-input",
+                  ".atom-super-input"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--super-input--has-reflect-value",
+                "selectors": [
+                  "[reflect-value]",
+                  "[data-reflect-value]"
+                ],
+                "kind": "state"
+              },
+              {
+                "name": ":--super-input--has-current-value",
+                "selectors": [
+                  "[current-value]",
+                  "[data-current-value]"
+                ],
+                "kind": "state"
+              }
             ]
-          }
+          },
+          "cssProperties": [
+            {
+              "name": "--super-input-color",
+              "description": "Foreground / label color.",
+              "syntax": "<color>",
+              "default": "var(--v-color, inherit)"
+            },
+            {
+              "name": "--super-input-bg",
+              "description": "Surface background behind the control (and raised-label mask).",
+              "syntax": "<color>",
+              "default": "var(--v-form-element-background-color, transparent)"
+            },
+            {
+              "name": "--super-input-border-color",
+              "description": "Default border color for raised inputs.",
+              "syntax": "<color>",
+              "default": "var( --v-form-element-border-color, currentColor )"
+            },
+            {
+              "name": "--super-input-focus-color",
+              "description": "Focus ring / focus border color.",
+              "syntax": "<color>",
+              "default": "var( --v-form-element-focus-color, var(--super-input-border-color) )"
+            },
+            {
+              "name": "--super-input-border-radius",
+              "description": "Corner radius for raised inputs.",
+              "syntax": "<length>",
+              "default": "var(--v-border-radius, 4px)"
+            },
+            {
+              "name": "--super-input-border-width",
+              "description": "Border width for raised inputs.",
+              "syntax": "<length>",
+              "default": "var(--v-border-width, 1px)"
+            },
+            {
+              "name": "--super-input-transition-duration",
+              "description": "Duration for border / label transitions.",
+              "syntax": "<time>",
+              "default": "var(--v-transition-duration-fast, 0.15s)"
+            },
+            {
+              "name": "--super-input-transition-ease",
+              "description": "Easing for border / label transitions.",
+              "syntax": "*",
+              "default": "var(--v-transition-ease-out, ease-out)"
+            },
+            {
+              "name": "--super-input-primary",
+              "description": "Accent color (range fill, thumb border, focus chrome).",
+              "syntax": "<color>",
+              "default": "var(--v-primary, blue)"
+            },
+            {
+              "name": "--super-input-label-margin-bottom",
+              "description": "Gap between a floating label and the control.",
+              "syntax": "<length>",
+              "default": "calc(21px * 0.375)"
+            },
+            {
+              "name": "--super-input-font-size",
+              "description": "Base font size for the control and value readout.",
+              "syntax": "<length>",
+              "default": "16px"
+            },
+            {
+              "name": "--super-input-label-height",
+              "description": "Computed label line box height (used when a `<label>` is present).",
+              "syntax": "<length>",
+              "default": "calc( var(--v-line-height, 1.5) * var(--super-input-font-size) )"
+            },
+            {
+              "name": "--super-input-height",
+              "description": "Host height for range layout (thumb + value readout).",
+              "syntax": "<length>",
+              "default": "calc(var(--super-input-thumb-size) + 36px)"
+            },
+            {
+              "name": "--super-input-width",
+              "description": "Host width for range layout.",
+              "syntax": "<length> | <percentage>",
+              "default": "100%"
+            },
+            {
+              "name": "--super-input-min",
+              "description": "Range minimum. Prefer setting on the host (or via CSS) — CSS cannot read the child input's `min` attribute from the parent.",
+              "syntax": "<number>",
+              "default": "0"
+            },
+            {
+              "name": "--super-input-max",
+              "description": "Range maximum. Prefer setting on the host (or via CSS).",
+              "syntax": "<number>",
+              "default": "100"
+            },
+            {
+              "name": "--super-input-value",
+              "description": "Current range value used for fill / readout positioning. With `reflect-value`, may be driven from `attr(current-value)` where typed `attr()` is supported.",
+              "syntax": "<number>",
+              "default": "50"
+            },
+            {
+              "name": "--super-input-thumb-size",
+              "description": "Diameter of the range thumb.",
+              "syntax": "<length>",
+              "default": "44px"
+            },
+            {
+              "name": "--super-input-thumb-color",
+              "description": "Range thumb fill color.",
+              "syntax": "<color>",
+              "default": "var( --v-range-thumb-color, var(--super-input-bg) )"
+            },
+            {
+              "name": "--super-input-accent",
+              "description": "Active track / accent color for the range fill.",
+              "syntax": "<color>",
+              "default": "var(--super-input-primary, blue)"
+            },
+            {
+              "name": "--super-input-track-height",
+              "description": "Height of the range track.",
+              "syntax": "<length>",
+              "default": "2px"
+            },
+            {
+              "name": "--super-input-font-weight",
+              "description": "Font weight for the range value readout.",
+              "syntax": "<number> | <integer>",
+              "default": "700"
+            }
+          ]
         }
       ],
       "exports": [

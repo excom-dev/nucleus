@@ -1,26 +1,54 @@
+# content-drawer
+
+Slide-in drawer panel for nav menus, filters, and side panels — any edge.
+
+<include-content data-demo="simple"></include-content>
+
+## Features
+
+- **Any edge** Left (default), right, top, or bottom via `from-side`
+- **Event-driven** Open / close / toggle with `<event-handler>`
+- **Modal dismiss** Outside click + Escape via `is-modal`
+- **Dismiss overlay** Pair with `<content-drawer-overlay>` for a scrim
+- **Layout modes** Overlay (default), `.relative`, `.sticky`, or `.fixed`
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Put content inside `<content-drawer>` and fire `content-drawer-open`,
+`content-drawer-close`, or `content-drawer-toggle` at it. Its parent
+automatically becomes `position: relative; overflow: hidden`, so give the
+parent a real size along the drawer's axis.
+
 ```html
-<main>
-    <section class="content-drawer-container">
-        <!-- other content -->
-        <div>
-            <h1>
-                <content-drawer-anchor target-ref="#my-drawer">Open Drawer</content-drawer-anchor>
-            </h1>
-        </div>
-        <!-- drawer -->
-        <content-drawer id="my-drawer" open direction="right">
-            <content-drawer-anchor>X</content-drawer-anchor>
-            <super-form url="/users-invite" method="POST">
-                <form>
-                    <input type="text" placeholder="Full Name" name="user.fullName" />
-                    <input type="email" placeholder="Email address" name="user.emailAddress" />
-                    <button type="submit">Submit</button>
-                </form>
-            </super-form>
-        </content-drawer>
-    </section>
-</main>
+<event-handler role="button" target-ref=":scope + content-drawer" fire-event="content-drawer-toggle">
+  Toggle drawer
+</event-handler>
+<content-drawer>
+  <nav>Menu</nav>
+</content-drawer>
 ```
 
-TODO:
-1. Position:relative styling that moves content over rather than displaying on top
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Modal dismiss
+
+`is-modal` closes the drawer on outside click or Escape. Place
+`<content-drawer-overlay>` as the immediate next sibling after
+`<content-drawer>` for a dismissible backdrop.
+
+<include-content data-demo="modal"></include-content>
+
+#### From the right
+
+`from-side="right"` slides from the right edge instead of the default
+left.
+
+<include-content data-demo="from-side"></include-content>

@@ -53,7 +53,7 @@ export const PROTECTED_PROP_NAMES = [
   "propUnset",
   "promiseResolved",
   "promiseRejected",
-  "promiseCancelled",
+  "promiseCanceled",
   "disconnected",
   "broadcast",
   "event",

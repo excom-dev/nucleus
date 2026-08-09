@@ -1,30 +1,61 @@
-```html
-<super-form submit-event="input" success-naviation="/sign-up-success">
-    <form action="/users-invite" method="post">
-        <fieldset name="users">
-            <input type="email" name="emailAddress" placeholder="enter your email">
-        </fieldset>
-        <fieldset name="users">
-            <input type="email" name="emailAddress" placeholder="enter your email">
-        </fieldset>
-    </form>
-    <snack-bar class="success">Great sucess</snack-bar>
-    <loading-bar></loading-bar>
-    <snack-bar class="error"></snack-bar>
-</super-form>
+# super-form
 
+Submit AJAX requests with HTML forms. Pair it with Quark to render the response.
+
+<include-content data-demo="simple"></include-content>
+
+## Features
+
+- **Makes AJAX requests** JSON payload is built from each input's `name` and `type` attributes
+- **Progressively enhanced** Doesn't replace the native `form`; it enhances it. Everything you know about `form` and `input` still applies.
+- **Provides data** Use Quark to render the response
+- **Add'l custom event trigger** `super-form-trigger` submits programmatically
+- **Highly configurable** Headers, credentials, redirect, etc
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
+
+Just wrap a regular form. Form fields become a JSON payload via their `name`: dot-separated names nest, and a trailing `[]` collects same-named fields into an array. `input[type]` determines the type conversion.
+
+```html
+<super-form>
+  <form action="/api/signup" method="post">
+    <input name="isAvailable" type="checkbox"> <!-- -> { isAvailable: true } -->
+    <input name="address.city" value="Anytown"> <!-- -> { address: { city: "Anytown" } } -->
+    <input name="tags[]" value="smart">
+    <input name="tags[]" value="kind"> <!-- -> { tags: ["smart", "kind"] } -->
+    <button type="submit">Sign up</button>
+  </form>
+</super-form>
 ```
+
+Hook the lifecycle state with CSS:
 
 ```css
-/* css */
-super-form:not([is-loading]) loading-bar {
-    display: none;
-}
-super-form:not([is-success]) snack-bar.success {
-    display: none;
-}
+super-form[is-loading] { /* form currently submitting, show loading spinner */ }
+super-form[is-error]::before { content: "An error occurred." }
+```
 
-super-form:not([is-error]) snack-bar.error {
-    display: none;
+Or Quark:
+
+```scss
+super-form[is-success] {
+  $res: data(&).body;
+  span { content: $res.json.email; }
 }
 ```
+
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
+
+### Examples
+
+#### Comprehensive
+
+This example shows loading state, error state, rendering, and triggering from outside the form.
+
+<include-content data-demo="external-trigger"></include-content>

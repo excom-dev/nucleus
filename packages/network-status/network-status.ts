@@ -27,14 +27,56 @@ interface NetworkStatusProvision {
   lastOffline?: number | null;
 }
 
+/**
+ * Reports live network connectivity — `navigator.onLine` plus, where the
+ * Network Information API is available, connection type and effective
+ * speed. Reflects `is-mounted` so CSS can distinguish "not yet upgraded"
+ * from a genuine offline state.
+ *
+ * The Network Information API (`connection-type` / `effective-type` /
+ * `downlink` / `rtt`) is Chromium-only — unsupported in Safari and
+ * Firefox, where those fields stay `null` and only `is-online` /
+ * `network-status-online` / `network-status-offline` are meaningful. See
+ * `INTERNAL.md` for known `navigator.onLine` reliability caveats.
+ *
+ * @fires network-status-online - Dispatched when the browser transitions
+ *   from offline to online. `event.detail` is the full `.data` payload.
+ * @fires network-status-offline - Dispatched when the browser transitions
+ *   from online to offline. `event.detail` is the full `.data` payload.
+ * @fires network-status-change - Dispatched when connection details
+ *   change without an online/offline transition (Network Information API
+ *   only). `event.detail` is the full `.data` payload.
+ */
 export const NetworkStatus = Nucleus({
   tag: "network-status",
   reflectDefaultProps: ["isMounted"],
   props: {
     // state
+    /**
+     * @state
+     * Full connectivity snapshot: `{ isOnline, connectionType,
+     * effectiveType, downlink, rtt, lastOnline, lastOffline }`. The same
+     * object dispatched as `event.detail` on every fired event.
+     */
     data: Object as unknown as ConstructorType<NetworkStatusProvision>,
+    /**
+     * @state
+     * Current `navigator.onLine` value.
+     */
     isOnline: Boolean,
+    /**
+     * @state
+     * Connection type (`wifi`, `cellular`, `ethernet`, …) from the
+     * Network Information API. `null` where unsupported (Safari,
+     * Firefox).
+     */
     connectionType: String,
+    /**
+     * @state
+     * Effective connection type (`4g`, `3g`, `2g`, `slow-2g`) from the
+     * Network Information API. `null` where unsupported (Safari,
+     * Firefox).
+     */
     effectiveType: String,
     // private
     networkConnection: Object as unknown as ConstructorType<NetworkConnection>,

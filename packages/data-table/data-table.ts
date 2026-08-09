@@ -30,13 +30,71 @@ const SORTER_MAP = {
 type Directions = keyof typeof SORTER_MAP;
 type SortableTypes = keyof typeof SORTER_MAP.asc;
 
+/**
+ * Sortable, filterable table built from plain custom tags. `<data-table>`
+ * and `<data-th>` are the only registered elements — `<data-thead>`,
+ * `<data-tbody>`, `<data-tr>`, `<data-td>`, `<data-tfoot>`, and `<data-tf>`
+ * are inert structural tags styled by this package's CSS as
+ * `display: table-*` (or via the equivalent `.atom-data-*` classes); they
+ * carry no behavior of their own.
+ *
+ * @summary Sortable / filterable data table — plain tags, one behavior owner.
+ *
+ * @descendant data-th - Sortable column header. Clicking toggles its
+ *   `sort-by` and fires `data-th-sort`, which becomes the active column.
+ * @descendant data-tbody - Required row container. Sorting and filtering
+ *   both operate on its `data-tr` children.
+ * @descendant data-tr - Row, direct child of `data-tbody`. Gets `.hidden`
+ *   toggled by `filter-value`.
+ * @descendant data-td - Cell within a `data-tr`, read as sortable / CSV
+ *   cell content.
+ *
+ * @listens data-th-sort - Bubbled up from a descendant `data-th` when its
+ *   `sort-by` changes. Sets that header as the active sort column
+ *   (clearing `sort-by` from the previously active one) and emits
+ *   `data-table-sort`.
+ * @listens data-table-export - Dispatch this at the element to build a CSV
+ *   from its `data-tr` / `data-td` / `data-th` text content and download
+ *   it (no default action to prevent — this listener always runs).
+ * @listens data-table-filter - Sets `filter-value` / `filter-casing` from
+ *   `event.detail`. Shape: `{ filterValue?: string, filterCasing?: boolean }`.
+ *   Omitted fields keep their current values. Pair with `<event-handler
+ *   fire-event="data-table-filter">` and form fields named
+ *   `detail.filterValue` / `detail.filterCasing` for live search.
+ *
+ * @fires data-table-sort - Cancelable. Dispatched when the active sort
+ *   column / direction changes: on connect (if a `data-th` already has
+ *   `sort-by`) and after every `data-th-sort`. Call `preventDefault()` to
+ *   take over sorting yourself.
+ * @fires data-table-render - Cancelable, does not bubble. Dispatched after
+ *   the default sort with `event.detail` set to the resorted array of
+ *   `data-tr` elements. Call `preventDefault()` to place the rows into the
+ *   DOM yourself (e.g. to animate the reorder).
+ *
+ * @default-action data-table-sort - Reads `sort-by` / `column-type` off
+ *   the active `data-th`, sorts `data-tbody`'s `data-tr` children by that
+ *   column, and emits `data-table-render` with the sorted rows.
+ * @default-action data-table-render - Replaces `data-tbody`'s children
+ *   with `event.detail` (the sorted rows).
+ */
 export const DataTable = Nucleus({
   tag: "data-table",
   props: {
     // options
+    /**
+     * @option
+     * Hides `data-tr` rows (by toggling `.hidden`) whose text content
+     * doesn't include this value. Case-insensitive unless `filter-casing`
+     * is set. Unset / empty clears the filter.
+     */
     filterValue: String,
+    /**
+     * @option
+     * Match `filter-value` case-sensitively instead of the default
+     * case-insensitive comparison.
+     */
     filterCasing: Boolean,
-    // private state
+    // private state — not part of the public API
     activeDataTh: {
       type: HTMLElement,
       store: "weak",
@@ -167,4 +225,11 @@ export const DataTable = Nucleus({
     } else {
       trs.forEach((tr) => tr.classList.remove("hidden"));
     }
+  })
+  .onEvent("data-table-filter", ({ filterValue, filterCasing }, event) => {
+    event.stopPropagation();
+    return {
+      filterValue: event.detail?.filterValue ?? filterValue,
+      filterCasing: event.detail?.filterCasing ?? filterCasing,
+    };
   });

@@ -9,7 +9,19 @@
           "kind": "class",
           "name": "SuperImg",
           "customElement": true,
-          "tagName": "super-img"
+          "tagName": "super-img",
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--super-img",
+                "selectors": [
+                  "super-img",
+                  ".atom-super-img"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

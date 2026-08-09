@@ -1,0 +1,185 @@
+<quark-sheet default-module="/import-files">
+    $packageName: data("spa-route")?.params?.packageName;
+    provider-fetch.doc-page {
+      api-url: "/package-metas/" + $packageName + ".json";
+    }
+    provider-fetch.doc-page[is-success] {
+      $packageMeta: data(&).body;
+      $install: $packageMeta?.installation;
+      data-package-type: $packageMeta?.package?.excom?.packageType;
+      #install-section {
+        [bind-cdn] { content: dangerousHtml(renderLangCopy($install?.cdn, "html")); }
+        [bind-install-npm] { content: dangerousHtml(renderLangCopy($install?.install.npm, "bash")); }
+        [bind-import-js] { content: dangerousHtml(renderLangCopy($install?.imports.js, "js")); }
+        [bind-import-css] {
+          data-length: $install?.imports.css?.length || 0;
+          content: dangerousHtml(renderLangCopy($install?.imports.css, "css"));
+        }
+        [bind-import-html] { content: dangerousHtml(renderLangCopy($install?.imports.html, "html")); }
+        [bind-peers-length] { content: " (" + ($install?.peerDependencies?.length || 0) + ")"; }
+        [bind-peers] {
+          data-length: $install?.peerDependencies?.length || 0;
+          tbody {
+            content: iterate($install?.peerDependencies);
+            [bind-name] { content: item.name; }
+            [bind-version] { content: item.version; }
+          }
+        }
+        [bind-export-files] {
+          content: iterate($packageMeta?.exportedFiles);
+          [bind-export-file-key] { content: index; }
+          [bind-export-file-values] { content: iterate(item); }
+          [bind-export-file-value-type] { content: index + ": "; }
+          [bind-export-file-value] { content: item; }
+        }
+      }
+      [bind-src-link] { href: buildGitHubLink($packageName); }
+      [bind-inherited-from] {
+        content: item.inheritedFrom ? template("#inherited-from-link") : "";
+        spa-a {
+          route-href: "/packages/" + fileNameOf(item.inheritedFrom);
+          content: fileNameOf(item.inheritedFrom);
+        }
+      }
+      #api-reference {
+        content: iterate($packageMeta?.elementApis);
+        [bind-tag] { content: item.tag; }
+        /* details 1 */
+        [bind-attributes-length] { content: "(" + (item.attributes?.length || 0) + ")"; }
+        [bind-attributes] tbody {
+          content: iterate(item.attributes);
+          [bind-name] { content: item.name; }
+          [bind-property] { content: item.fieldName; }
+          [bind-role] {
+            data-role: item.surface;
+            content: item.surface;
+          }
+          [bind-type] { content: item.type; }
+          [bind-default] { content: unescapeHtml(pickDefault(item)); }
+          [bind-values] { content: unescapeHtml(item.values); }
+          [bind-description] { content: dangerousHtml(item.description); }
+        }
+        /* details 2 */
+        [bind-children-length] { content: " (" + item.expectedChildren?.length + ")"; }
+        [bind-children] tbody {
+          content: iterate(item.expectedChildren);
+          [bind-name] { content: item.selector; }
+          [bind-relationship] { content: item.relationship; }
+          [bind-required] { content: item.required; }
+          [bind-description] { content: dangerousHtml(item.description); }
+        }
+        /* details 3 */
+        [bind-events-length] { content: addLengths(item.events, item.listens); }
+        [bind-dispatches] tbody {
+          content: iterate(item.events);
+          [bind-name] { content: item.name; }
+          [bind-description] { content: dangerousHtml(item.description); }
+          [bind-defaultaction] { content: dangerousHtml(item.defaultAction); }
+        }
+        [bind-listens] tbody {
+          content: iterate(item.listens);
+          [bind-name] { content: item.name; }
+          [bind-description] { content: dangerousHtml(item.description); }
+        }
+        /* details 4 */
+        [bind-styles] {
+          data-length: sumLengths(item.cssClasses, item.cssProperties, item.cssAliases);
+        }
+        [bind-styles-length] { content: addLengths(item.cssClasses, item.cssProperties, item.cssAliases); }
+        [bind-css-classes] {
+          data-length: item.cssClasses?.length || 0;
+          tbody {
+            content: iterate(item.cssClasses);
+            [bind-name] { content: "." + item.name; }
+            [bind-description] { content: dangerousHtml(item.description); }
+          }
+        }
+        [bind-css-properties] {
+          data-length: item.cssProperties?.length || 0;
+          tbody {
+            content: iterate(item.cssProperties);
+            [bind-name] { content: item.name; }
+            [bind-syntax] { content: unescapeCssType(item.syntax); }
+            [bind-default] { content: item.default; }
+            [bind-description] { content: dangerousHtml(item.description); }
+          }
+        }
+        [bind-css-aliases] {
+          data-length: item.cssAliases?.length || 0;
+          tbody {
+            content: iterate(item.cssAliases);
+            [bind-name] { content: item.name; }
+            [bind-kind] { content: item.kind; }
+            [bind-selectors] { content: joinSelectors(item.selectors); }
+            [bind-description] { content: dangerousHtml(item.description); }
+          }
+        }
+      }
+      .md-content {
+        content: dangerousHtml($packageMeta?.readme);
+      }
+      [data-demo] {
+        $demoRef: attr("data-demo");
+        template-ref: "/views/live-demo.html";
+        lazy-load: "";
+        .live-demo {
+          $src: formatCode(getDemoSource($packageMeta, $demoRef));
+          [aria-label="preview"] {
+            /* IMPORTANT - immediate child selector is crucial for demos that also have include-content. Will infinitely recurse otherwise. */
+            > template { content: dangerousHtml($src); }
+            > include-content {
+              is-active: "";
+              id: setDemoId($packageName, $demoRef);
+            }
+          }
+          [aria-label="reset"] {
+            on-click: resetDemo($src);
+          }
+          [aria-label="github"] {
+            href: buildGitHubLink($packageName, $demoRef);
+          }
+          footer {
+            content-tabs-header[is-open] button {
+              class: "outline atom-small";
+            }
+            content-tabs-header:not([is-open]) button {
+              class: "outline secondary atom-small";
+            }
+            .edit-code {
+              textarea {
+                content: $src;
+                on-input: updateTemplate, renderPre;
+              }
+              [data-highlight] {
+                content: dangerousHtml(renderLang($src, "html"));
+              }
+            }
+            .live-state dom-observer {
+              on-dom-observer-change: renderPreFormatted;
+            }
+          }
+        }
+      }
+    }
+    include-content[data-language] {
+      on-include-content-render: upgradeTemplateCode;
+      /* this is a bit of a hack to ensure the event listener is added before element is-active */
+      is-active: "";
+    }
+    [bind-copy-button] {
+      content: template("#copy-source-button");
+    }
+</quark-sheet>
+<!-- 20ms delay to allow Quark to render -->
+<event-handler delay-ms="20" fire-event="page-ready" listen-for="provider-fetch-success" selector-filter=".doc-page">
+  <provider-fetch class="doc-page">
+      <article class="md-content"></article>
+      <template id="copy-source-button">
+        <event-handler target-ref="pre:has(+ [bind-copy-button] > :scope)"
+            fire-event="copy-source" role="tooltip" aria-description="Copy source" aria-label="copy"
+            role="button" class="icon-button">
+            <span class="ico-copy" aria-hidden="true"></span>
+        </event-handler>
+      </template>
+  </provider-fetch>
+</event-handler>

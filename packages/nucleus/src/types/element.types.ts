@@ -233,7 +233,7 @@ export interface Lifecycles<T> {
   error: T[];
   promiseResolved: T[];
   promiseRejected: T[];
-  promiseCancelled: T[];
+  promiseCanceled: T[];
   broadcast: T[];
   event: T[];
   eventDefault: T[];

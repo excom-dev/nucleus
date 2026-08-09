@@ -1,0 +1,27 @@
+<div>
+  <event-handler target-ref=":scope + data-table" fire-event="data-table-filter" form-ref=":scope form"
+    listen-for="input">
+    <form>
+      <fieldset role="group">
+          <input name="detail.filterValue" placeholder="Filter table…" />
+          <label>
+            Case-sensitive
+            <input name="detail.filterCasing" role="switch" type="checkbox" />
+          </label>
+      </fieldset>
+    </form>
+  </event-handler>
+  <data-table>
+    <data-thead>
+      <data-tr>
+        <data-th column-type="string">Name</data-th>
+        <data-th column-type="number">Age</data-th>
+      </data-tr>
+    </data-thead>
+    <data-tbody>
+      <data-tr><data-td>Adam</data-td><data-td>36</data-td></data-tr>
+      <data-tr><data-td>Beau</data-td><data-td>29</data-td></data-tr>
+      <data-tr><data-td>Cynthia</data-td><data-td>41</data-td></data-tr>
+    </data-tbody>
+  </data-table>
+</div>

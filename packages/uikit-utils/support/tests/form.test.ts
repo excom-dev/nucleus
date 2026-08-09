@@ -1,5 +1,11 @@
 import { formToJson } from "../../form";
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
+import {
+  afterEach,
+  describe,
+  expect,
+  fixture,
+  it,
+} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
 
 const formHtml = `
   <form action="/api/submit" method="put">
@@ -88,11 +94,20 @@ const formJson = {
 };
 
 describe("formToJson", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
   it("converts form to json correctly", async () => {
     // converts form to json correctly
     document.body.innerHTML = formHtml;
     const form = document.querySelector("form");
     const json = formToJson(form);
     expect(json).toEqual(formJson);
+  });
+
+  it("converts forms created via fixture() (connected wrapper)", () => {
+    const form = fixture<HTMLFormElement>(formHtml);
+    expect(formToJson(form)).toEqual(formJson);
   });
 });

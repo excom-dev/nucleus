@@ -9,7 +9,129 @@
           "kind": "class",
           "name": "ContentTabs",
           "customElement": true,
-          "tagName": "content-tabs"
+          "tagName": "content-tabs",
+          "summary": "Tabs / accordion — single, multi, or toggle selection.",
+          "description": "Tabs / accordion primitive. Click a `<content-tabs-header>` to show its paired `<content-tabs-body>` — pair by matching `tab-name`, or by position when both are unnamed. Nested `<content-tabs>` groups are isolated from their ancestors.",
+          "attributes": [
+            {
+              "name": "tab-type",
+              "type": {
+                "text": "string"
+              },
+              "description": "Selection mode. `single` opens one header at a time (radio-like); `multi` allows any number open at once (accordion); `toggle` is like `single`, but re-clicking the open header closes it.",
+              "fieldName": "tabType",
+              "default": "single",
+              "values": [
+                "single",
+                "multi",
+                "toggle"
+              ]
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "tabType",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Selection mode. `single` opens one header at a time (radio-like); `multi` allows any number open at once (accordion); `toggle` is like `single`, but re-clicking the open header closes it.",
+              "default": "single",
+              "_nucleus": {
+                "surface": "option"
+              }
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "content-tabs-header-opened",
+                "description": "Closes sibling headers when `tab-type` is `single` (default) or `toggle`."
+              }
+            ],
+            "expectedChildren": [
+              {
+                "relationship": "child",
+                "selector": "content-tabs-header",
+                "required": true,
+                "description": "Clickable tab headers."
+              },
+              {
+                "relationship": "child",
+                "selector": "content-tabs-body",
+                "required": true,
+                "description": "Panels shown / hidden to match their header."
+              }
+            ],
+            "cssClasses": [
+              {
+                "name": "file-tabs",
+                "description": "File-explorer look — headers render as bordered folder tabs joined to the active body."
+              },
+              {
+                "name": "underline",
+                "description": "Paper / underline look — the active header gets a bottom accent border instead of a bordered card."
+              }
+            ],
+            "cssAliases": [
+              {
+                "name": ":--content-tabs",
+                "selectors": [
+                  "content-tabs",
+                  ".atom-content-tabs"
+                ],
+                "kind": "element"
+              },
+              {
+                "name": ":--content-tab--is-open",
+                "selectors": [
+                  "[is-open]",
+                  "[aria-selected=\"true\"]"
+                ],
+                "kind": "state"
+              }
+            ]
+          },
+          "cssProperties": [
+            {
+              "name": "--content-tabs-border-color",
+              "description": "Border color for `.file-tabs` headers / bodies.",
+              "syntax": "<color>",
+              "default": "var(--v-muted-border-color, currentColor)"
+            },
+            {
+              "name": "--content-tabs-border-width",
+              "description": "Border width for `.file-tabs` headers / bodies.",
+              "syntax": "<length>",
+              "default": "var(--v-border-width, 2px)"
+            },
+            {
+              "name": "--content-tabs-color-active",
+              "description": "Text color for the active header in `.underline`.",
+              "syntax": "<color>",
+              "default": "var(--v-color-primary, inherit)"
+            },
+            {
+              "name": "--content-tabs-header-padding",
+              "description": "Padding for each header.",
+              "syntax": "<length>{1,4}",
+              "default": "10px 15px"
+            },
+            {
+              "name": "--content-tabs-body-padding",
+              "description": "Padding for each body in `.file-tabs`.",
+              "syntax": "<length>{1,4}",
+              "default": "var(--v-spacing, 15px)"
+            },
+            {
+              "name": "--content-tabs-active-indicator-height",
+              "description": "Height of the `.file-tabs` active-tab accent bar.",
+              "syntax": "<length>",
+              "default": "2px"
+            }
+          ]
         }
       ],
       "exports": [
@@ -39,7 +161,67 @@
           "kind": "class",
           "name": "ContentTabsBody",
           "customElement": true,
-          "tagName": "content-tabs-body"
+          "tagName": "content-tabs-body",
+          "summary": "Tab panel — visible when its paired header is open.",
+          "description": "Panel paired with a `<content-tabs-header>` — shown when that header is open. Lives inside a `<content-tabs>`.",
+          "attributes": [
+            {
+              "name": "is-open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Visibility, kept in sync with the paired header's `is-open`. Set directly only if this body is not paired with a header.",
+              "fieldName": "isOpen"
+            },
+            {
+              "name": "tab-name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Pairs this body with the `<content-tabs-header>` sharing the same `tab-name`. Unset headers / bodies pair by position instead.",
+              "fieldName": "tabName"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Visibility, kept in sync with the paired header's `is-open`. Set directly only if this body is not paired with a header.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tabName",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Pairs this body with the `<content-tabs-header>` sharing the same `tab-name`. Unset headers / bodies pair by position instead.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            }
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-tabs-body",
+                "selectors": [
+                  "content-tabs-body",
+                  ".atom-content-tabs-body"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [
@@ -69,7 +251,73 @@
           "kind": "class",
           "name": "ContentTabsHeader",
           "customElement": true,
-          "tagName": "content-tabs-header"
+          "tagName": "content-tabs-header",
+          "summary": "Tab header — opens its paired body on click.",
+          "description": "Clickable tab header — lives inside a `<content-tabs>`. Click opens (`single` / `toggle`) or toggles (`multi`) `is-open`, which keeps the paired `<content-tabs-body>` in sync.",
+          "attributes": [
+            {
+              "name": "tab-name",
+              "type": {
+                "text": "string"
+              },
+              "description": "Pairs this header with the `<content-tabs-body>` sharing the same `tab-name`. Unset headers / bodies pair by position instead.",
+              "fieldName": "tabName"
+            },
+            {
+              "name": "is-open",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Open state. Click sets or toggles this depending on the parent's `tab-type`; set it directly to drive the tab programmatically.",
+              "fieldName": "isOpen"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "tabName",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Pairs this header with the `<content-tabs-body>` sharing the same `tab-name`. Unset headers / bodies pair by position instead.",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "Open state. Click sets or toggles this depending on the parent's `tab-type`; set it directly to drive the tab programmatically.",
+              "_nucleus": {
+                "surface": "hybrid"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "content-tabs-header-opened",
+              "description": "Whenever `is-open` is set. The parent `<content-tabs>` listens for this to close sibling headers."
+            }
+          ],
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--content-tabs-header",
+                "selectors": [
+                  "content-tabs-header",
+                  ".atom-content-tabs-header"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

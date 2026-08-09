@@ -1,6 +1,6 @@
 {
   "scopeName": "injection.html.custom-elements",
-  "injectionSelector": "L:text.html.derivative -comment",
+  "injectionSelector": "L:text.html.derivative -comment, L:text.html.basic -comment",
   "patterns": [
     {
       "name": "meta.embedded.block.quark",

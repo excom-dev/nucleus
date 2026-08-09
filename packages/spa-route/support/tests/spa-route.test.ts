@@ -29,6 +29,7 @@ if (!document.startViewTransition) {
     return {
       ready: Promise.resolve(),
       finished: Promise.resolve(),
+      skipTransition: () => {},
       cancel: () => {},
     };
   };
@@ -271,21 +272,35 @@ describe("spa-manager rapid navigation", () => {
     expect(spaManager.hasRendered).toBe(true);
 
     // Controllable transition shim: capture each in-flight transition so we
-    // can resolve its `finished` promise on our own schedule.
-    const inFlight: Array<{ complete: () => void }> = [];
+    // can resolve its `finished` promise on our own schedule. `skipTransition`
+    // completes it early (mirrors the View Transitions API).
+    const inFlight: Array<{
+      complete: () => void;
+      skipTransition: () => void;
+    }> = [];
     vi.spyOn(document, "startViewTransition").mockImplementation(
       // @ts-ignore happy-dom test shim signature
       ({ update }: { update: () => Promise<unknown> }) => {
         update();
         let complete!: () => void;
+        let settled = false;
         const finished = new Promise<void>((resolve) => {
-          complete = resolve;
+          complete = () => {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+          };
         });
-        inFlight.push({ complete });
+        const entry = {
+          complete,
+          skipTransition: () => complete(),
+        };
+        inFlight.push(entry);
         return {
           ready: Promise.resolve(),
           finished,
-          cancel: () => {},
+          skipTransition: entry.skipTransition,
         } as unknown as ViewTransition;
       },
     );
@@ -299,22 +314,14 @@ describe("spa-manager rapid navigation", () => {
     expect(spaRouteB.isActive).toBe(true);
     expect(spaManager.isTransitioning).toBe(true);
 
-    // Click C while transition 1 is still in flight. The route props flip,
-    // and the new render/unrender callbacks must be queued for the next
-    // transition — not lost when transition 1 cleans up.
+    // Click C while transition 1 is still in flight. Manager should skip
+    // the in-flight transition so queued callbacks drain immediately.
+    const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
     spaAC.dispatchEvent(new Event("click"));
     await wait(0);
     expect(spaRouteB.isActive).toBe(false);
     expect(spaRouteC.isActive).toBe(true);
-    expect(spaManager.routeCallbacks!.length).toBeGreaterThan(0);
-    // Still only one transition started — the queued callbacks are waiting.
-    expect(inFlight.length).toBe(1);
-
-    // Resolve transition 1. `doCleanup` should see pending callbacks and
-    // kick off a second transition automatically.
-    const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
-    inFlight[0].complete();
-    await wait(0);
+    // skipTransition completed transition 1 → doCleanup started transition 2
     expect(inFlight.length).toBe(2);
 
     // Resolve transition 2. Now we drain to empty and emit `rendered`.
@@ -332,6 +339,208 @@ describe("spa-manager rapid navigation", () => {
       Array.from(spaRouteB.children).some((c) => c.tagName !== "TEMPLATE"),
     ).toBe(false);
     expect(spaRouteC.textContent).toContain("C");
+  });
+
+  it("skips in-flight transition when back/forward is spammed", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/a"><template>A</template></spa-route>
+        <spa-route route-href="/b"><template>B</template></spa-route>
+      </spa-manager>
+      <spa-a route-href="/a"></spa-a>
+      <spa-a route-href="/b"></spa-a>
+    `;
+    const spaManager = document.querySelector(
+      "spa-manager",
+    ) as HTMLSpaManagerElement;
+    const [spaRouteA, spaRouteB] = Array.from(
+      document.querySelectorAll("spa-route"),
+    ) as HTMLSpaRouteElement[];
+    const [spaAA, spaAB] = Array.from(
+      document.querySelectorAll("spa-a"),
+    ) as HTMLSpaAElement[];
+
+    await waitForEvent(spaRouteA, "element-rendered-children", () => {
+      spaAA.dispatchEvent(new Event("click"));
+    });
+    await waitForEvent(spaManager, "spa-manager-rendered", () => {
+      spaAB.dispatchEvent(new Event("click"));
+    });
+    expect(spaRouteB.isActive).toBe(true);
+
+    const skipSpy = vi.fn();
+    const inFlight: Array<{ complete: () => void }> = [];
+    vi.spyOn(document, "startViewTransition").mockImplementation(
+      // @ts-ignore happy-dom test shim signature
+      ({ update }: { update: () => Promise<unknown> }) => {
+        update();
+        let complete!: () => void;
+        let settled = false;
+        const finished = new Promise<void>((resolve) => {
+          complete = () => {
+            if (!settled) {
+              settled = true;
+              resolve();
+            }
+          };
+        });
+        inFlight.push({ complete });
+        return {
+          ready: Promise.resolve(),
+          finished,
+          skipTransition: () => {
+            skipSpy();
+            complete();
+          },
+        } as unknown as ViewTransition;
+      },
+    );
+
+    // Start back navigation; hold the transition open.
+    history.back();
+    // @ts-expect-error happy-dom history shim
+    history.state.id = spaManager.router?.states.slice(-2)[0].id;
+    window.dispatchEvent(new Event("popstate"));
+    await wait(0);
+    expect(inFlight.length).toBe(1);
+    expect(spaManager.isTransitioning).toBe(true);
+
+    // Spam forward while transition 1 is still animating.
+    history.forward();
+    // @ts-expect-error happy-dom history shim
+    history.state.id = spaManager.router?.states.slice(-1)[0].id;
+    window.dispatchEvent(new Event("popstate"));
+    await wait(0);
+
+    expect(skipSpy).toHaveBeenCalled();
+    expect(inFlight.length).toBe(2);
+    expect(spaRouteB.isActive).toBe(true);
+
+    const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
+    inFlight[1].complete();
+    await renderedPromise;
+    expect(spaManager.isTransitioning).toBe(false);
+  });
+});
+
+describe("spa-route same-route + scroll", () => {
+  afterEach(() => {
+    window.location.href = "/";
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("reuses content and updates params when same-route=reuse", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/users/:id" same-route="reuse">
+          <template><input id="keep" /></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/users/1"></spa-a>
+      <spa-a route-href="/users/2"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const [link1, link2] = Array.from(
+      document.querySelectorAll("spa-a"),
+    ) as HTMLSpaAElement[];
+
+    await waitForEvent(route, "element-rendered-children", () => {
+      link1.dispatchEvent(new Event("click"));
+    });
+    const input = route.querySelector("#keep") as HTMLInputElement;
+    input.value = "typed";
+    expect(route.data?.params).toEqual({ id: "1" });
+
+    await waitForEvent(document.body, "spa-manager-rendered", () => {
+      link2.dispatchEvent(new Event("click"));
+    });
+    expect(route.isActive).toBe(true);
+    expect(route.data?.params).toEqual({ id: "2" });
+    // same node preserved
+    expect(route.querySelector("#keep")).toBe(input);
+    expect(input.value).toBe("typed");
+  });
+
+  it("tears down and re-renders when same-route=refresh", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/users/:id" same-route="refresh">
+          <template><input id="fresh" /></template>
+        </spa-route>
+      </spa-manager>
+      <spa-a route-href="/users/1"></spa-a>
+      <spa-a route-href="/users/2"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const [link1, link2] = Array.from(
+      document.querySelectorAll("spa-a"),
+    ) as HTMLSpaAElement[];
+
+    await waitForEvent(route, "element-rendered-children", () => {
+      link1.dispatchEvent(new Event("click"));
+    });
+    const firstInput = route.querySelector("#fresh") as HTMLInputElement;
+    firstInput.value = "typed";
+
+    await waitForEvent(route, "element-rendered-children", () => {
+      link2.dispatchEvent(new Event("click"));
+    });
+    expect(route.isActive).toBe(true);
+    expect(route.data?.params).toEqual({ id: "2" });
+    const secondInput = route.querySelector("#fresh") as HTMLInputElement;
+    expect(secondInput).not.toBe(firstInput);
+    expect(secondInput.value).toBe("");
+  });
+
+  it("setScroll resets on push/replace and restores on back/forward", async () => {
+    document.body.innerHTML = `
+      <spa-manager>
+        <spa-route route-href="/a"><template>A</template></spa-route>
+      </spa-manager>
+      <spa-a route-href="/a"></spa-a>
+    `;
+    const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
+    const link = document.querySelector("spa-a") as HTMLSpaAElement;
+    const scrollToSpy = vi
+      .spyOn(window, "scrollTo")
+      .mockImplementation(() => {});
+
+    await waitForEvent(route, "element-rendered-children", () => {
+      link.dispatchEvent(new Event("click"));
+    });
+    await wait(0);
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 0, left: 0 }),
+    );
+    scrollToSpy.mockClear();
+
+    const active = {
+      ...(route.data?.active || { url: "/a", id: "1" }),
+      scrollY: 240,
+      scrollX: 12,
+    };
+
+    route.data = { ...route.data!, move: "push", active } as any;
+    route.setScroll();
+    await wait(0);
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 0, left: 0 }),
+    );
+    scrollToSpy.mockClear();
+
+    route.data = { ...route.data!, move: "back", active } as any;
+    route.setScroll();
+    await wait(0);
+    expect(scrollToSpy).toHaveBeenCalledWith(
+      expect.objectContaining({ top: 240, left: 12 }),
+    );
+    scrollToSpy.mockClear();
+
+    route.scrollSetDisabled = true;
+    route.setScroll();
+    await wait(0);
+    expect(scrollToSpy).not.toHaveBeenCalled();
   });
 });
 
@@ -370,11 +579,12 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.querySelector("template")).not.toBeNull();
   });
 
-  it("creates an iframe child and renders into its body when host-ref='iframe'", async () => {
+  it("renders into an author-provided iframe when host-ref='iframe'", async () => {
     document.body.innerHTML = `
       <spa-manager>
         <spa-route route-href="/test" host-ref="iframe">
           <template><p>in frame</p></template>
+          <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
       <spa-a route-href="/test"></spa-a>
@@ -383,18 +593,17 @@ describe("spa-route host targeting (host-ref)", () => {
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
     const iframe = route.querySelector(
       "iframe[data-render-host]",
-    ) as HTMLIFrameElement | null;
+    ) as HTMLIFrameElement;
 
     expect(iframe).not.toBeNull();
-    expect(iframe!.getAttribute("srcdoc")).toContain("<body>");
 
     await waitForEvent(route, "spa-route-did-render", () => {
       link.dispatchEvent(new Event("click"));
     });
 
-    expect(route.renderHost).toBe(iframe!.contentDocument!.body);
+    expect(route.renderHost).toBe(iframe.contentDocument!.body);
     expect(
-      iframe!.contentDocument!.body.querySelector("p")?.textContent,
+      iframe.contentDocument!.body.querySelector("p")?.textContent,
     ).toBe("in frame");
     // light DOM only holds the iframe and the source template;
     // no rendered <p> at the route's own level
@@ -427,11 +636,12 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.querySelector("p")).toBeNull();
   });
 
-  it("removes the iframe child when host-ref switches away from 'iframe'", async () => {
+  it("keeps the author iframe when host-ref switches away from 'iframe'", async () => {
     document.body.innerHTML = `
       <spa-manager>
         <spa-route route-href="/test" host-ref="iframe">
           <template><p>x</p></template>
+          <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
       <spa-a route-href="/test"></spa-a>
@@ -442,13 +652,17 @@ describe("spa-route host targeting (host-ref)", () => {
     await waitForEvent(route, "spa-route-did-render", () => {
       link.dispatchEvent(new Event("click"));
     });
-    expect(route.querySelector("iframe[data-render-host]")).not.toBeNull();
+    const iframe = route.querySelector(
+      "iframe[data-render-host]",
+    ) as HTMLIFrameElement;
+    expect(iframe.contentDocument!.body.querySelector("p")).not.toBeNull();
 
     await waitForEvent(route, "spa-route-did-render", () => {
       route.hostRef = "shadow";
     });
 
-    expect(route.querySelector("iframe[data-render-host]")).toBeNull();
+    expect(route.querySelector("iframe[data-render-host]")).toBe(iframe);
+    expect(iframe.contentDocument!.body.querySelector("p")).toBeNull();
     expect(route.shadowRoot!.querySelector("p")?.textContent).toBe("x");
   });
 
@@ -524,5 +738,12 @@ describe("utils", () => {
     expect(urlMatchesHref("/a#foo", "/a/#bar")).toBe(false);
     expect(urlMatchesHref("/a#foo", "/a/#foo/bar")).toBe(false);
     expect(urlMatchesHref("/a#foo/bar", "/a/#foo")).toBe(false);
+    expect(urlMatchesHref("/a/b", "/a/b#foo")).toBe(false);
+    // same tests with ignoreHash: true (pathname still must match)
+    expect(urlMatchesHref("/a", "/a#foo", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a", "/a/#bar", { ignoreHash: true })).toBe(false);
+    expect(urlMatchesHref("/a/", "/a/#bar", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a", "/a#foo/bar", { ignoreHash: true })).toBe(true);
+    expect(urlMatchesHref("/a/b", "/a/b#foo", { ignoreHash: true })).toBe(true);
   });
 });

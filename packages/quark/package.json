@@ -1,7 +1,7 @@
 {
   "name": "@excom-dev/quark",
   "version": "1.0.4",
-  "description": "Quark",
+  "description": "CSS-like DOM orchestration language for binding, rendering, and events",
   "license": "ISC",
   "engines": {
     "node": ">=24.13.0"
@@ -14,7 +14,8 @@
     "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs"
+    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs"
   },
   "dependencies": {
     "@excom-dev/hash-object": "workspace:^",
@@ -24,7 +25,9 @@
   },
   "peerDependencies": {},
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:^"
+    "@excom-dev/heft-rig": "workspace:^",
+    "@excom-dev/provider-fetch": "workspace:^",
+    "@excom-dev/provider-localstorage": "workspace:^"
   },
   "repository": {
     "url": "excom-dev/monorepo",

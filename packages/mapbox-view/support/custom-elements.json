@@ -9,7 +9,19 @@
           "kind": "class",
           "name": "MapboxView",
           "customElement": true,
-          "tagName": "mapbox-view"
+          "tagName": "mapbox-view",
+          "_nucleus": {
+            "cssAliases": [
+              {
+                "name": ":--mapbox-view",
+                "selectors": [
+                  "mapbox-view",
+                  ".atom-mapbox-view"
+                ],
+                "kind": "element"
+              }
+            ]
+          }
         }
       ],
       "exports": [

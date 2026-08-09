@@ -1,7 +1,0 @@
-@import "@excom-dev/listenable-element/src/index.css";
-
-@layer {
-  event-handler:not(.unstyled) {
-    @mixin listenable-element;
-  }
-}

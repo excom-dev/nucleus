@@ -1,0 +1,220 @@
+{
+  "shortName": "action-sheet",
+  "package": {
+    "name": "@excom-dev/action-sheet",
+    "version": "1.0.7",
+    "description": "<action-sheet> custom element",
+    "peerDependencies": {},
+    "excom": {
+      "packageType": "nucleus-element"
+    }
+  },
+  "demos": {
+    "disappear": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + action-sheet\" fire-event=\"action-sheet-open\">\n    Show success\n  </event-handler>\n  <action-sheet disappear-after=\"2\">\n    <h2>Saved!</h2>\n  </action-sheet>\n</section>\n",
+    "from-side": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + action-sheet\" fire-event=\"action-sheet-toggle\">\n    Toggle side sheet\n  </event-handler>\n  <action-sheet from-side=\"right\">\n    <header>\n      <event-handler role=\"button\" rel=\"prev\" fire-event=\"action-sheet-close\" aria-label=\"Close\"></event-handler>\n      <h2>From the right</h2>\n    </header>\n  </action-sheet>\n</section>\n",
+    "levels": "<section>\n  <event-handler role=\"button\" target-ref=\":scope ~ action-sheet\" fire-event=\"action-sheet-open\"\n    detail-is-open=\"0\">\n    Full (100%)\n  </event-handler>\n  <event-handler role=\"button\" target-ref=\":scope ~ action-sheet\" fire-event=\"action-sheet-open\"\n    detail-is-open=\"1\">\n    Half (50%)\n  </event-handler>\n  <event-handler role=\"button\" target-ref=\":scope ~ action-sheet\" fire-event=\"action-sheet-open\"\n    detail-is-open=\"2\">\n    Peek (25%)\n  </event-handler>\n  <action-sheet>\n    <header>\n      <event-handler role=\"button\" rel=\"prev\" fire-event=\"action-sheet-close\" aria-label=\"Close\"></event-handler>\n      <h2>Peek levels</h2>\n    </header>\n    <p>Full / half / peek via <code>detail-is-open</code>.</p>\n  </action-sheet>\n</section>",
+    "simple": "<section>\n  <event-handler role=\"button\" target-ref=\":scope + action-sheet\" fire-event=\"action-sheet-toggle\">\n    Toggle sheet\n  </event-handler>\n  <action-sheet>\n    <header>\n      <event-handler role=\"button\" rel=\"prev\" fire-event=\"action-sheet-close\" aria-label=\"Close\"></event-handler>\n      <h2>Sheet open</h2>\n    </header>\n  </action-sheet>\n</section>",
+    "singleton": "<section>\n  <event-handler role=\"button\" target-ref=\"#sheet-a\" fire-event=\"action-sheet-open\">\n    Open A\n  </event-handler>\n  <event-handler role=\"button\" target-ref=\"#sheet-b\" fire-event=\"action-sheet-open\">\n    Open B\n  </event-handler>\n  <action-sheet id=\"sheet-a\" singleton-name=\"demo\">\n    <header>\n      <event-handler role=\"button\" rel=\"prev\" fire-event=\"action-sheet-close\" aria-label=\"Close\"></event-handler>\n      <h2>Sheet A</h2>\n    </header>\n  </action-sheet>\n  <action-sheet id=\"sheet-b\" singleton-name=\"demo\">\n    <header>\n      <event-handler role=\"button\" rel=\"prev\" fire-event=\"action-sheet-close\" aria-label=\"Close\"></event-handler>\n      <h2>Sheet B</h2>\n    </header>\n  </action-sheet>\n</section>"
+  },
+  "readme": "<h1 id=\"md-action-sheet\">action-sheet</h1>\n<p>Slide-in sheets for confirmations, forms, and filters — bottom, side, or peek levels.</p>\n<p><include-content data-demo=\"simple\"></include-content></p>\n<h2 id=\"md-features\">Features</h2>\n<ul>\n<li><strong>Bottom / side sheets</strong> Slide from bottom, top, left, or right</li>\n<li><strong>Peek levels</strong> Full, half, or peek via <code>is-open</code></li>\n<li><strong>Event-driven</strong> Open / close / toggle with <code>&lt;event-handler&gt;</code></li>\n<li><strong>Auto-dismiss</strong> <code>disappear-after</code> for toast-style confirmations</li>\n<li><strong>Singleton groups</strong> One open sheet per <code>singleton-name</code></li>\n</ul>\n<h2 id=\"md-installation\">Installation</h2>\n<p><include-content is-active template-ref=\"/views/install-section.html\"></include-content></p>\n<h2 id=\"md-usage\">Usage</h2>\n<p>Put content inside <code>&lt;action-sheet&gt;</code> and fire <code>action-sheet-open</code>,\n<code>action-sheet-close</code>, or <code>action-sheet-toggle</code> at it.</p>\n<include-content data-language=\"html\"><template>&lt;action-sheet id=\"confirm\"&gt;Saved!&lt;/action-sheet&gt;\n&lt;event-handler target-ref=\"#confirm\" fire-event=\"action-sheet-open\"&gt;\n  Show confirmation\n&lt;/event-handler&gt;</template></include-content>\n<h3 id=\"md-api-reference\">API Reference</h3>\n<p><include-content is-active template-ref=\"/views/api-reference.html\"></include-content></p>\n<h3 id=\"md-examples\">Examples</h3>\n<h4 id=\"md-peek-levels\">Peek levels</h4>\n<p><code>action-sheet-open</code> with <code>detail-is-open</code> sets the level — <code>0</code> full, <code>1</code> half, <code>2</code> peek. Close fires <code>action-sheet-close</code>. The exact heights of each level is configurable through CSS variables.</p>\n<p><include-content data-demo=\"levels\"></include-content></p>\n<h4 id=\"md-auto-dismiss\">Auto-dismiss</h4>\n<p><code>disappear-after</code> closes the sheet after N seconds — useful for success\ntoasts.</p>\n<p><include-content data-demo=\"disappear\"></include-content></p>\n<h4 id=\"md-side-sheet\">Side sheet</h4>\n<p><code>from-side</code> slides from left / right / top instead of the default bottom.</p>\n<p><include-content data-demo=\"from-side\"></include-content></p>\n<h4 id=\"md-singleton-group\">Singleton group</h4>\n<p>Sheets sharing <code>singleton-name</code> — opening one closes the other.</p>\n<p><include-content data-demo=\"singleton\"></include-content></p>\n",
+  "installation": {
+    "name": "@excom-dev/action-sheet",
+    "shortName": "action-sheet",
+    "version": "1.0.7",
+    "description": "<action-sheet> custom element",
+    "packageType": "nucleus-element",
+    "cdn": "<script type=\"module\" src=\"https://unpkg.com/@excom-dev/action-sheet@1.0.7\"></script>\n<link rel=\"stylesheet\" href=\"https://unpkg.com/@excom-dev/action-sheet@1.0.7\">",
+    "install": {
+      "npm": "npm install @excom-dev/action-sheet"
+    },
+    "imports": {
+      "js": "import \"@excom-dev/action-sheet\";",
+      "css": "@import \"@excom-dev/action-sheet\";",
+      "html": "<!-- import path to `node_modules` will depend on your build setup -->\n<script type=\"module\" src=\"/node_modules/@excom-dev/action-sheet\"></script>\n<link rel=\"stylesheet\" href=\"/node_modules/@excom-dev/action-sheet\">"
+    },
+    "peerDependencies": []
+  },
+  "elementApis": [
+    {
+      "tag": "action-sheet",
+      "summary": "Slide-in sheet — bottom, side, or peek stages.",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "disappear-after",
+          "type": "number",
+          "description": "Auto-close after this many seconds once opened — toast-style / transient confirmations.",
+          "fieldName": "disappearAfter",
+          "surface": "option"
+        },
+        {
+          "name": "from-side",
+          "type": "string",
+          "description": "Edge the sheet slides from. Default is bottom.",
+          "fieldName": "fromSide",
+          "surface": "option",
+          "default": "\"bottom\"",
+          "values": "\"bottom\" | \"top\" | \"left\" | \"right\""
+        },
+        {
+          "name": "singleton-name",
+          "type": "string",
+          "description": "Shared group name. Opening one sheet closes others with the same name (singleton coordination).",
+          "fieldName": "singletonName",
+          "surface": "option"
+        },
+        {
+          "name": "is-open",
+          "type": "number",
+          "description": "Open stage. Unset = closed. <code>0</code> full, <code>1</code> half, <code>2</code> peek.",
+          "fieldName": "isOpen",
+          "surface": "hybrid",
+          "values": "\"0\" | \"1\" | \"2\""
+        }
+      ],
+      "events": [
+        {
+          "name": "action-sheet-closed",
+          "description": "After close (<code>is-open</code> unset)."
+        },
+        {
+          "name": "action-sheet-opened",
+          "description": "After open, when <code>singleton-name</code> is set. Also broadcast so sibling sheets sharing that name can close."
+        }
+      ],
+      "slots": [],
+      "cssProperties": [
+        {
+          "name": "--action-sheet-closed",
+          "description": "Off-screen translate amount (closed).",
+          "syntax": "<percentage>",
+          "default": "101%"
+        },
+        {
+          "name": "--action-sheet-open-full",
+          "description": "Full-open translate (<code>is-open=&quot;0&quot;</code>).",
+          "syntax": "<percentage>",
+          "default": "0%"
+        },
+        {
+          "name": "--action-sheet-open-half",
+          "description": "Half-open translate (<code>is-open=&quot;1&quot;</code>).",
+          "syntax": "<percentage>",
+          "default": "50%"
+        },
+        {
+          "name": "--action-sheet-open-peek",
+          "description": "Peek translate (<code>is-open=&quot;2&quot;</code>).",
+          "syntax": "<percentage>",
+          "default": "80%"
+        }
+      ],
+      "cssClasses": [
+        {
+          "name": "close",
+          "description": "Close control — empty <code>.close</code> / <code>[rel=&quot;prev&quot;]</code> button or link (theme close icon)."
+        }
+      ],
+      "cssAliases": [
+        {
+          "name": ":--action-sheet",
+          "selectors": [
+            "action-sheet",
+            ".atom-action-sheet"
+          ],
+          "kind": "element",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side",
+          "selectors": [
+            "[from-side]",
+            "[data-placement]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-bottom",
+          "selectors": [
+            "[from-side=\"bottom\"]",
+            "[data-placement=\"bottom\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-left",
+          "selectors": [
+            "[from-side=\"left\"]",
+            "[data-placement=\"left\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-right",
+          "selectors": [
+            "[from-side=\"right\"]",
+            "[data-placement=\"right\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--from-side-top",
+          "selectors": [
+            "[from-side=\"top\"]",
+            "[data-placement=\"top\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-0",
+          "selectors": [
+            "[is-open=\"0\"]",
+            "[aria-expanded=\"true\"][data-open=\"0\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-1",
+          "selectors": [
+            "[is-open=\"1\"]",
+            "[aria-expanded=\"true\"][data-open=\"1\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        },
+        {
+          "name": ":--action-sheet--is-open-2",
+          "selectors": [
+            "[is-open=\"2\"]",
+            "[aria-expanded=\"true\"][data-open=\"2\"]"
+          ],
+          "kind": "state",
+          "description": ""
+        }
+      ],
+      "listens": [
+        {
+          "name": "action-sheet-close",
+          "description": "Closes the sheet (<code>is-open</code> unset)."
+        },
+        {
+          "name": "action-sheet-open",
+          "description": "Opens to full (<code>is-open=&quot;0&quot;</code>). Optional <code>event.detail</code> fields merge onto the element (e.g. stage overrides)."
+        },
+        {
+          "name": "action-sheet-toggle",
+          "description": "Toggles between closed and full open."
+        }
+      ],
+      "defaultActions": [],
+      "expectedChildren": []
+    }
+  ],
+  "exportedFiles": {}
+}

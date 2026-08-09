@@ -2,15 +2,16 @@
 
 A lightweight element that wraps and upgrades the native `<input>` element.
 
-<include-content data-demo="@excom-dev/super-input/support/demos/comprehensive.html"></include-content>
+<include-content data-demo="comprehensive"></include-content>
 
 ## Features
 
-- **Live text formatting** — e.g. phone numbers, dates, SSNs
-- **Custom, native validity messages** — uses the browser's built-in validation UI to show your message
-- **Auto-labeling** — it stitches a sibling `<label>` to the `<input>` via `id`/`for`
-- **Familiar** — It does **not** replace the native input; it enhances it. Everything you know
-about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`, form submission, accessibility.
+- **Live text formatting** e.g. phone numbers, dates, SSNs
+- **Custom, native validity messages** uses the browser's built-in validation UI to show your message
+- **Auto-labeling** it stitches a sibling `<label>` to the `<input>` via `id`/`for`
+- **Progressively enhanced** Does **not** replace the native input; it enhances it. Everything you know
+about `<input>` still applies.
+- **Range slider** ships with upgraded slider styling and functionality
 
 ## Installation
 
@@ -18,14 +19,19 @@ about `<input>` still applies: `type`, `pattern`, `required`, `min`, `max`, form
 
 ## Usage
 
-Wrap a native `<input>` and (optionally) a `<label>`. Nothing else is required.
+Wrap a native `<input>` and optionally a `<label>`. Nothing else is required. 
 
-## Formatting input as the user types
+### API Reference
 
-Set `text-format` to a template using `x` as a digit placeholder. Everything
-else in the template is rendered as a literal.
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
 
-<include-content data-demo="@excom-dev/super-input/support/demos/with-format.html"></include-content>
+### Examples
+
+#### Formatting input as the user types
+
+Set `text-format` to a template using `x` as a character placeholder.
+
+<include-content data-demo="with-format"></include-content>
 
 Common templates:
 
@@ -36,76 +42,35 @@ Common templates:
 The wrapped `<input>` sees the formatted value. Pair with `pattern` for
 validation.
 
-## Custom validity messages
+#### Custom validity messages
 
 Set `invalid-message` and the browser's native validation UI will surface it
-when the input fails `pattern`, `required`, `min`, `max`, etc.
+when the input fails. Use the native `pattern`, `required`, `min`, `max`, etc for validation.
+Try submitting the form in the demo below with an invalid phone number.
 
-<include-content data-demo="@excom-dev/super-input/support/demos/invalid-message.html"></include-content>
+<include-content data-demo="invalid-message"></include-content>
 
 The message is installed via `setCustomValidity()` on the `invalid` event and
 cleared on the next `keydown`, so the input stops being marked invalid as
 soon as the user tries again.
 
-## Playground
+#### Using reflect-value
+The `reflect-value` attribute has two primary uses:
+- Is required for animating `raised` labels without an input `placeholder` attribute
+- Allows you to hook into it to run your own behaviors
 
+Here's an example with a raising label that will display an error if the user has not entered an email with an `@` or `.` characters.
 
-## Recipes
+<include-content data-demo="reflect-value"></include-content>
 
-### Reading the value on submit
+#### Range slider
+`<super-input>` ships with advanced slider CSS. Add `[type="range"]` to the `input`. `[reflect-value]` is required for this to work natively in Chromium browsers. Safari and Firefox will need some help via Quark or JS until they support [the CSS `type()` function](https://caniuse.com/mdn-css_types_type). You must also set the min/max CSS variables to match the min/max on the input.
 
-Use the form normally. The wrapped `<input>` is part of the form:
+Be cautious using this feature, as it aesthetically relies on non-standard pseudo elements for the time being.
 
-```html
-<form id="signup">
-  <super-input text-format="(xxx) xxx-xxxx" auto-label>
-    <label>Phone</label>
-    <input name="phone" required />
-  </super-input>
-  <button type="submit">Sign up</button>
-</form>
-```
+<include-content data-demo="slider"></include-content>
 
-```js
-document.querySelector("#signup").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const data = new FormData(e.target);
-  console.log(data.get("phone")); // "(890) 234-0170"
-});
-```
+#### Programmatic step up / down
+Here's a step input paired with `<event-handler>`.
 
-### Reacting to the value from CSS
-
-Set `reflect-value`. The current value is mirrored to `current-value`:
-
-```css
-super-input[current-value=""] {
-  border-color: var(--danger);
-}
-```
-
-### Programmatic step up / down
-
-`<super-input>` listens for `super-input-stepup` and `super-input-stepdown`
-on itself and mutates the wrapped `<input>` accordingly. This lets external
-+/− buttons drive a numeric input without them needing a direct reference to
-the element — any bubbling mechanism (including `<event-handler>`) can
-dispatch the event:
-
-```js
-el.dispatchEvent(new Event("super-input-stepup"));
-el.dispatchEvent(new Event("super-input-stepdown"));
-```
-
-Propagation is stopped inside the handler so the event does not escape the
-element.
-
-## Accessibility
-
-- Always include a `<label>`. `auto-label` wires up the `for`/`id` link, but
-  it does not invent label text. The `<label>` text is what screen readers
-  announce.
-- `invalid-message` flows through `setCustomValidity()`, which assistive
-  technologies already understand.
-- `text-format` reformats the visible value only; it does not interpose in the
-  input's `type` or `pattern`, so keyboards on mobile still follow those.
+<include-content data-demo="step-input"></include-content>

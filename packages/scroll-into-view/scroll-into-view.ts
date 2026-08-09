@@ -5,9 +5,12 @@ import { selectOne } from "@excom-dev/uikit-utils";
 import { isNumber } from "@excom-dev/uikit-utils";
 
 /**
- * Scrolls an element into view, based on configuration. By default it scrolls
- * itself into view when connected to the DOM; combine with the inherited
- * `listen-for` attribute to scroll on clicks, custom events, etc.
+ * Scrolls an element into view, based on configuration. By default it
+ * scrolls itself into view as soon as it connects to the DOM; combine with
+ * the inherited `listen-for` attribute to scroll on clicks, custom events,
+ * or lifecycles instead.
+ *
+ * @summary Scroll an element into view — on connect, click, or any event.
  *
  * @example
  * <!-- Jump to a section on click -->
@@ -22,15 +25,19 @@ export const ScrollIntoView = Nucleus.compose([
     props: {
       /**
        * @option
-       * CSS selector of element to scroll to. Defaults to self.
+       * CSS selector of the element to scroll to. Unset scrolls this
+       * element itself.
+       * @values <CSS Selector>
        */
       targetRef: String,
       /**
        * @option
-       * Two tokens `<inline> <block>` (x and y, respectively) controlling how the target aligns
-       * inside the scrollport. Each token is `start`, `center`, `end`,
-       * `nearest`, or `none` (skip alignment on that axis). Defaults to
-       * `nearest start`.
+       * Two tokens `<inline> <block>` (x and y, respectively) controlling
+       * how the target aligns inside the scrollport. Each token is
+       * `start`, `center`, `end`, `nearest`, or `none` (skip alignment on
+       * that axis).
+       * @default nearest start
+       * @values start | center | end | nearest | none
        */
       scrollAlign: {
         type: DOMTokenList,
@@ -40,14 +47,17 @@ export const ScrollIntoView = Nucleus.compose([
       },
       /**
        * @option
-       * Two pixel offsets `<x> <y>` applied after alignment. Defaults to `0 0`.
-       * For instance: useful for leaving room for a sticky header or sidebar.
+       * Two pixel offsets `<x> <y>` applied after alignment — e.g. leave
+       * room for a sticky header by using a negative `<y>`.
+       * @default 0 0
+       * @values <px> <px>
        */
       scrollOffset: { type: DOMTokenList, defaultValue: () => ["0", "0"] },
       /**
        * @option
-       * Scroll animation: `auto`, `smooth`, or `instant`. Defaults to
-       * `auto`.
+       * Scroll animation.
+       * @default auto
+       * @values auto | smooth | instant
        */
       scrollBehavior: { type: String, defaultValue: () => "auto" },
       /**

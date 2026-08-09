@@ -1,0 +1,13 @@
+<section>
+  <event-handler target-ref=":scope + action-sheet" fire-event="action-sheet-open">
+    Open action sheet
+  </event-handler>
+  <action-sheet is-open="0">
+    <event-handler listen-for="keydown" keycode-filter="enter" fire-event="action-sheet-close">
+      <label>
+        Favorite color
+        <input type="text" placeholder="Type something, then press Enter to close sheet" autofocus />
+      </label>
+    </event-handler>
+  </action-sheet>
+</section>

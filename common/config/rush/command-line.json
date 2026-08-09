@@ -154,14 +154,14 @@
       "name": "clean",
       "commandKind": "global",
       "summary": "Clean package build, coverage, and docs output",
-      "description": "Cleans package build, coverage, and docs output (dist, coverage, support/custom-elements.json, support/dist-docs, repo-level dist-docs).",
-      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/custom-elements.json packages/*/support/dist-docs dist-docs"
+      "description": "Cleans package build, coverage, and docs output (dist, coverage, support/dist-docs, support/package-meta.json, repo-level dist-docs).",
+      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/dist-docs packages/*/support/package-meta.json dist-docs"
     },
     {
-      "name": "build:cem",
+      "name": "build:package-metas",
       "commandKind": "bulk",
-      "summary": "Emit Custom Elements Manifests",
-      "description": "Runs each project's build:cem script. Nucleus element packages emit support/custom-elements.json via the heft-rig analyzer.",
+      "summary": "Emit CEMs and package-meta.json files",
+      "description": "Runs each project's build:package-metas script. Emits support/custom-elements.json (when Nucleus elements exist) and support/package-meta.json for documented packages (flattened APIs, demos, README, installation).",
       "safeForSimultaneousRushProcesses": false,
       "enableParallelism": true,
       "ignoreDependencyOrder": false,
@@ -172,12 +172,12 @@
       "disableBuildCache": false
     },
     {
-      "name": "rebuild:cem",
+      "name": "rebuild:package-metas",
       "commandKind": "bulk",
-      "summary": "Re-emit Custom Elements Manifests without caching",
-      "description": "Runs each project's build:cem script without incremental caching, forcing every package to re-emit its CEM even if no inputs changed.",
+      "summary": "Re-emit CEMs and package-meta.json without caching",
+      "description": "Runs each project's build:package-metas script without incremental caching, forcing every package to re-emit its CEM and package-meta even if no inputs changed.",
       "safeForSimultaneousRushProcesses": false,
-      "shellCommand": "node -e \"const p=require('./package.json');if(!p.scripts||!p.scripts['build:cem'])process.exit(0);require('child_process').execSync('pnpm run build:cem',{stdio:'inherit'})\"",
+      "shellCommand": "node -e \"const p=require('./package.json');if(!p.scripts||!p.scripts['build:package-metas'])process.exit(0);require('child_process').execSync('pnpm run build:package-metas',{stdio:'inherit'})\"",
       "enableParallelism": true,
       "ignoreDependencyOrder": false,
       "ignoreMissingScript": true,

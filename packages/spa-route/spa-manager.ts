@@ -10,15 +10,9 @@ const clamp = (value, min, max) => {
 };
 
 /**
- * Coordinator for a group of `<spa-route>` children. Listens for each
- * route's `spa-route-render` / `spa-route-unrender` events, batches the
- * resulting DOM updates into a single `document.startViewTransition()`
- * call (when supported and not opted out), and re-emits navigation
- * lifecycle events (`spa-manager-push`, `spa-manager-back`, etc.) so the
- * surrounding app can react.
+ * Coordinates sibling `<spa-route>` children: batches their render / unrender into one View Transition per navigation, re-emits nav lifecycle events, and optionally handles touch edge-swipe back / forward.
  *
- * The manager also implements the touch-driven edge-swipe navigation used
- * for native-feeling back / forward gestures (see `overscroll-behavior-x`).
+ * @summary SPA shell — view transitions, swipe nav, route orchestration.
  *
  * @example
  * <spa-manager overscroll-behavior-x="navigate">
@@ -26,20 +20,23 @@ const clamp = (value, min, max) => {
  *   <spa-route route-href="/about"><template>About</template></spa-route>
  * </spa-manager>
  *
- * @descendant spa-route - The routes this manager coordinates. Their render lifecycle is intercepted and batched into a single view transition per navigation.
+ * @descendant spa-route - Routes this manager coordinates. Their render lifecycle is intercepted and batched into one view transition per navigation.
  *
- * @fires spa-manager-will-transition - Cancelable. Dispatched once per navigation, just before the View Transition is started. `preventDefault()` to suppress the transition for this navigation.
- * @fires spa-manager-transition - Dispatched after `document.startViewTransition()` has been called. `event.detail.transition` is the `ViewTransition` returned by the API.
- * @fires spa-manager-rendered - Dispatched after the transition (or fallback synchronous render) has finished and routes are settled.
- * @fires spa-manager-error - Re-emitted when any child `spa-route` fires a `spa-route-error`. `event.detail` mirrors the source error.
- * @fires spa-manager-push - Dispatched on `pushState` navigations.
- * @fires spa-manager-replace - Dispatched on `replaceState` navigations.
- * @fires spa-manager-back - Dispatched on `back` navigations.
- * @fires spa-manager-forward - Dispatched on `forward` navigations.
+ * @fires spa-manager-will-transition - Cancelable. Once per navigation, just before the View Transition starts. `preventDefault()` skips the transition for this navigation.
+ * @fires spa-manager-transition - After `document.startViewTransition()` is called. `event.detail.transition` is the `ViewTransition` instance.
+ * @fires spa-manager-rendered - After the transition (or synchronous fallback) finishes and routes are settled.
+ * @fires spa-manager-error - Re-emitted when a child fires `spa-route-error`. `event.detail` mirrors the source error.
+ * @fires spa-manager-push - On `pushState` navigations.
+ * @fires spa-manager-replace - On `replaceState` navigations.
+ * @fires spa-manager-back - On `back` navigations.
+ * @fires spa-manager-forward - On `forward` navigations.
  *
- * @listens spa-route-render - From child routes. Queues their render callback for the next batched transition.
- * @listens spa-route-unrender - From child routes. Queues their unrender callback (sequenced before renders so the outgoing route leaves before the incoming one mounts).
- * @listens spa-route-error - From child routes. Falls back to a non-transitioned update and re-emits as `spa-manager-error`.
+ * @default-action spa-manager-will-transition - Starts the batched View Transition (or synchronous update when transitions are unavailable / opted out).
+ *
+ * @listens spa-route-render - Queues the child's render callback for the next batched transition.
+ * @listens spa-route-unrender - Queues the child's unrender callback (runs before renders so the outgoing route leaves first).
+ * @listens spa-route-reprovision - Queues a same-route param update (reuse) into the next batched transition.
+ * @listens spa-route-error - Falls back to a non-transitioned update and re-emits as `spa-manager-error`.
  */
 export const SpaManager = Nucleus.compose([
   RoutableElement,
@@ -48,24 +45,25 @@ export const SpaManager = Nucleus.compose([
     props: {
       /**
        * @option
-       * When set, the very first activation of the manager (initial page
-       * load) is animated with a View Transition. By default the first
-       * render is committed synchronously to avoid an animation on cold
-       * load.
+       * Animate the very first activation (cold load) with a View Transition. Off by default so the initial paint is instant.
        */
       transitionFirstRender: Boolean,
       /**
        * @option
-       * When set, this manager opts out of View Transitions entirely.
-       * Equivalent to setting `no-transition` on every child route.
+       * Delay (ms) before starting the batched View Transition. Gives late
+       * sibling render/unrender events time to queue, or room for last-second
+       * DOM work. Unset / `null` starts synchronously.
+       */
+      transitionDelay: Number,
+      /**
+       * @option
+       * Disable View Transitions for every child route.
        */
       noTransition: Boolean,
       /**
        * @option
-       * Maximum time, in milliseconds, to wait for child render
-       * promises (e.g. async template fetches) before forcibly
-       * resolving the transition. Defaults to `2000`. Set higher if
-       * you routinely render routes that fetch large remote templates.
+       * Max wait (ms) for child render promises before forcing the transition to resolve. Raise for slow remote templates.
+       * @default 2000
        */
       renderTimeout: {
         type: Number,
@@ -75,18 +73,14 @@ export const SpaManager = Nucleus.compose([
       },
       /**
        * @option
-       * Controls the touch edge-swipe gesture on touch-capable devices.
-       * - unset (default): no gesture handling.
-       * - `"none"`: prevent default scroll/overscroll behavior on
-       *   horizontal edge swipes, but do not navigate.
-       * - `"navigate"`: same as `none`, plus calls `router.back()` /
-       *   `router.forward()` when the gesture crosses the threshold.
+       * Touch edge-swipe on touch devices. `none` blocks horizontal overscroll; `navigate` also calls back / forward past the threshold.
+       * @values none | navigate
        */
       overscrollBehaviorX: String,
       /**
        * @option
-       * Pixel distance from each horizontal edge within which a touch
-       * start qualifies as an edge swipe. Defaults to `40`.
+       * Edge inset (px) where a touch start counts as an edge swipe.
+       * @default 40
        */
       overscrollXThreshold: {
         type: Number,
@@ -94,34 +88,28 @@ export const SpaManager = Nucleus.compose([
       },
       /**
        * @option
-       * Caps the number of router history states retained in memory
-       * (scroll positions, transition types, etc). Forwards to
-       * `uikitRouter.MAX_STATES`. Unset uses the router's default.
+       * Cap retained router history states (scroll positions, transition types, etc.).
        */
       maxStates: Number,
       /**
        * @state
-       * The last navigation direction observed (`push`, `replace`,
-       * `back`, `forward`). Useful for picking transition styles in CSS.
+       * Last navigation direction (`push` / `replace` / `back` / `forward`). Pick CSS transition styles from this.
+       * @values push | replace | back | forward
        */
       lastMove: String,
       /**
        * @state
-       * The URL string of the currently active route, mirrored from the
-       * router. Updates on every navigation.
+       * URL of the currently active route.
        */
       activeUrl: String,
       /**
        * @state
-       * `true` while a View Transition is in flight for this manager.
-       * Cleared once the transition's `finished` promise resolves.
+       * A View Transition is in flight.
        */
       isTransitioning: Boolean,
       /**
        * @state
-       * `true` once the manager has committed at least one render.
-       * Used internally to gate `transition-first-render`; also handy
-       * for hiding loading shells on initial paint.
+       * At least one render has committed. Gates `transition-first-render`; useful for hiding loading shells.
        */
       hasRendered: Boolean,
       data: Object as unknown as ConstructorType<UIKitRouteData>,
@@ -132,6 +120,16 @@ export const SpaManager = Nucleus.compose([
         type: Number as unknown as ConstructorType<
           ReturnType<typeof setTimeout>
         >,
+        attr: false,
+      },
+      transitionDelayId: {
+        type: Number as unknown as ConstructorType<
+          ReturnType<typeof setTimeout>
+        >,
+        attr: false,
+      },
+      activeViewTransition: {
+        type: Object as unknown as ConstructorType<ViewTransition | null>,
         attr: false,
       },
       routeCallbacks: Array as typeof Array<() => void>,
@@ -154,6 +152,12 @@ export const SpaManager = Nucleus.compose([
       e.stopPropagation();
       if (shouldTransition(element, e.target as THTMLSpaRouteElement)) {
         e.preventDefault();
+        // Rapid back/forward (or any nav) while a transition is in flight:
+        // skip the current View Transition so `finished` resolves and
+        // `doCleanup` can drain the newly queued callbacks immediately.
+        if (element.isTransitioning) {
+          element.activeViewTransition?.skipTransition?.();
+        }
         return [
           { routeCallbacks },
           // Only kick off a new transition when nothing is in flight
@@ -168,20 +172,23 @@ export const SpaManager = Nucleus.compose([
     },
     doCleanup: ({ routeCallbacks }) => {
       // If new callbacks arrived while transitioning, do another transition
-      return routeCallbacks?.length
-        ? { updateRoutes: [true] }
-        : [
-            {
-              executingTransition: false,
-            },
-            {
-              emit: ["spa-manager-rendered"],
-            },
-          ];
+      return [
+        { activeViewTransition: null },
+        ...(routeCallbacks?.length
+          ? [{ updateRoutes: [true] }]
+          : [
+              {
+                executingTransition: false,
+              },
+              {
+                emit: ["spa-manager-rendered"],
+              },
+            ]),
+      ];
     },
-    updateRoutes: (element, doTransition: boolean) => {
+    _updateRoutes: (element, doTransition: boolean) => {
       // @ts-ignore TODO defineMethods
-      const { doCleanup, data } = element;
+      const { doCleanup, data, fireTransition } = element;
       // Any callbacks that arrived while transitioning will be picked up by `doCleanup`
       const callbacks = element.routeCallbacks || [];
       element.routeCallbacks = [];
@@ -193,7 +200,9 @@ export const SpaManager = Nucleus.compose([
           if (!promises.length) {
             resolve(true);
           } else {
-            Promise.all(promises).then(() => {
+            // Aborted renders reject their ready promise; settle either way
+            // so a skipped/canceled nav does not hang until renderTimeout.
+            Promise.allSettled(promises).then(() => {
               resolve(true);
             });
             element.renderTimeoutId = setTimeout(() => {
@@ -218,18 +227,42 @@ export const SpaManager = Nucleus.compose([
         viewTransition.finished.then(() => {
           doCleanup();
         });
-        return {
-          emit: [
-            "spa-manager-transition",
-            { detail: { transition: viewTransition } },
-          ],
-        };
+        fireTransition(viewTransition);
       } else {
         runUpdate().then(() => {
           doCleanup();
         });
       }
     },
+    resetTransitionDelayId: ({ transitionDelayId }, clear: boolean) => {
+      if (clear && transitionDelayId) {
+        clearTimeout(transitionDelayId);
+      }
+      return { transitionDelayId: null };
+    },
+    updateRoutes: (
+      // @ts-ignore TODO defineMethods
+      { _updateRoutes, transitionDelay, resetTransitionDelayId },
+      doTransition: boolean
+    ) => {
+      resetTransitionDelayId(true);
+      const cb = () => {
+        resetTransitionDelayId(false);
+        _updateRoutes(doTransition);
+      };
+      if (transitionDelay == null) {
+        cb();
+      } else {
+        return { transitionDelayId: setTimeout(cb, transitionDelay) };
+      }
+    },
+    fireTransition: (_, viewTransition: ViewTransition) => ({
+      activeViewTransition: viewTransition,
+      emit: [
+        "spa-manager-transition",
+        { detail: { transition: viewTransition } },
+      ],
+    }),
     routeChanged: ({ activeUrl }, routeData: UIKitRouteData) => ({
       ...(activeUrl && { lastMove: routeData.move }),
       activeUrl: routeData.active.url,
@@ -347,16 +380,28 @@ export const SpaManager = Nucleus.compose([
   .onPropSet("executingTransition", () => ({
     updateRoutes: [true],
   }))
-  .onPropUnset("executingTransition", ({ renderTimeoutId }) => {
-    if (renderTimeoutId) {
-      clearTimeout(renderTimeoutId);
+  .onPropUnset(
+    "executingTransition",
+    ({ renderTimeoutId, resetTransitionDelayId, activeViewTransition }) => {
+      if (renderTimeoutId) {
+        clearTimeout(renderTimeoutId);
+      }
+      // @ts-ignore TODO fix `onPropUnset` typing for boolean props
+      resetTransitionDelayId(true);
+      // @ts-ignore TODO fix `onPropUnset` typing for boolean props
+      activeViewTransition?.skipTransition?.();
+      return {
+        renderTimeoutId: null,
+        activeViewTransition: null,
+        routeCallbacks: [],
+        isTransitioning: false,
+      };
     }
-    return {
-      renderTimeoutId: null,
-      routeCallbacks: [],
-      isTransitioning: false,
-    };
-  })
+  )
+  .onEvent("spa-route-reprovision", (element, e) => ({
+    // push reprovision last, but it doesn't really matter when it runs because it's just re-rendering itself
+    pushRouteCallback: [e, [...(element.routeCallbacks || []), e.detail]],
+  }))
   .onEvent("spa-route-render", (element, e) => ({
     // push render last, so it runs after the unrender callbacks
     pushRouteCallback: [e, [...(element.routeCallbacks || []), e.detail]],

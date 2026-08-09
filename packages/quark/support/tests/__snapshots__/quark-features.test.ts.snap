@@ -1,0 +1,466 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Quark features > attributes and special fields > applies ariaset from an object > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 3,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > attributes and special fields > applies dataset from an object > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 3,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > attributes and special fields > sets boolean-ish empty attributes > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 2,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > attributes and special fields > sets class from a string > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 2,
+  "setAttribute": 3,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > content > clears text with content: none > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > content > injects markup via dangerousHtml() > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 2,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > content > renders a DOM template via template(#id) > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 2,
+  "matches": 1,
+  "quarkRuns": 2,
+  "querySelectorAll": 2,
+  "removeAttribute": 1,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 2,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > content > renders a fetched template via template(url) > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 2,
+  "matches": 1,
+  "quarkRuns": 2,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > content > toggles content from open state (details) > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 10,
+  "quarkRuns": 2,
+  "querySelectorAll": 2,
+  "removeAttribute": 1,
+  "ruleRuns": 2,
+  "schedulePaint": 2,
+  "setAttribute": 1,
+  "textContent": 2,
+}
+`;
+
+exports[`Quark features > data() > reads data via an explicit ancestor selector > complexity 1`] = `
+{
+  "closest": 6,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > iterate > binds both index and item for array rows > complexity 1`] = `
+{
+  "closest": 14,
+  "importNode": 3,
+  "matches": 9,
+  "quarkRuns": 3,
+  "querySelectorAll": 13,
+  "removeAttribute": 1,
+  "ruleRuns": 14,
+  "schedulePaint": 5,
+  "setAttribute": 3,
+  "textContent": 4,
+}
+`;
+
+exports[`Quark features > iterate > clears iterated children when the list becomes empty > complexity 1`] = `
+{
+  "closest": 6,
+  "importNode": 1,
+  "matches": 5,
+  "quarkRuns": 2,
+  "querySelectorAll": 1,
+  "removeAttribute": 1,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 2,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > iterate > iterates a plain object (index=key, item=value) > complexity 1`] = `
+{
+  "closest": 14,
+  "importNode": 3,
+  "matches": 9,
+  "quarkRuns": 3,
+  "querySelectorAll": 13,
+  "removeAttribute": 1,
+  "ruleRuns": 14,
+  "schedulePaint": 5,
+  "setAttribute": 3,
+  "textContent": 4,
+}
+`;
+
+exports[`Quark features > iterate > reuses rows across provisions when a key property is provided > complexity 1`] = `
+{
+  "closest": 14,
+  "importNode": 1,
+  "matches": 11,
+  "quarkRuns": 4,
+  "querySelectorAll": 11,
+  "removeAttribute": 1,
+  "ruleRuns": 13,
+  "schedulePaint": 5,
+  "setAttribute": 2,
+  "textContent": 4,
+}
+`;
+
+exports[`Quark features > lifecycle > stops reacting after unregister > complexity 1`] = `
+{
+  "closest": 0,
+  "importNode": 0,
+  "matches": 0,
+  "quarkRuns": 0,
+  "querySelectorAll": 0,
+  "removeAttribute": 0,
+  "ruleRuns": 0,
+  "schedulePaint": 0,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > lifecycle > supports two sheets on the same host > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 2,
+  "setAttribute": 2,
+  "textContent": 2,
+}
+`;
+
+exports[`Quark features > lifecycle > supports two sheets on the same host > complexity 2`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 2,
+  "setAttribute": 2,
+  "textContent": 2,
+}
+`;
+
+exports[`Quark features > listeners > invokes multiple comma-separated on-click handlers > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 0,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > listeners > removes a listener with off- when the matching rule applies > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 3,
+  "quarkRuns": 1,
+  "querySelectorAll": 0,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 0,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > listeners > wires preventDefault via on-click > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 0,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > listeners > wires stopPropagation via on-click > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 0,
+  "setAttribute": 1,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > selectors and nesting > applies autofocus only while dialog is open > complexity 1`] = `
+{
+  "closest": 4,
+  "importNode": 0,
+  "matches": 10,
+  "quarkRuns": 2,
+  "querySelectorAll": 2,
+  "removeAttribute": 2,
+  "ruleRuns": 2,
+  "schedulePaint": 2,
+  "setAttribute": 2,
+  "textContent": 0,
+}
+`;
+
+exports[`Quark features > selectors and nesting > inherits a parent variable through nested rules > complexity 1`] = `
+{
+  "closest": 5,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > selectors and nesting > targets by id > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > concatenates simple string expressions > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > reads attributes via attr() > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > reads nested object fields from a JS module value > complexity 1`] = `
+{
+  "closest": 5,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > resolves closest() to an ancestor element > complexity 1`] = `
+{
+  "closest": 6,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > resolves ternary() > complexity 1`] = `
+{
+  "closest": 2,
+  "importNode": 0,
+  "matches": 1,
+  "quarkRuns": 1,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 1,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > uses find() to pick a record from an array > complexity 1`] = `
+{
+  "closest": 6,
+  "importNode": 0,
+  "matches": 2,
+  "quarkRuns": 1,
+  "querySelectorAll": 2,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
+  "setAttribute": 1,
+  "textContent": 1,
+}
+`;
+
+exports[`Quark features > variables and expressions > uses reverse() on an array before iterate > complexity 1`] = `
+{
+  "closest": 18,
+  "importNode": 4,
+  "matches": 12,
+  "quarkRuns": 3,
+  "querySelectorAll": 16,
+  "removeAttribute": 1,
+  "ruleRuns": 18,
+  "schedulePaint": 7,
+  "setAttribute": 3,
+  "textContent": 6,
+}
+`;

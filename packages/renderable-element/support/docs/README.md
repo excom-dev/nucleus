@@ -1,17 +1,34 @@
-`RenderableElement` is the composition base behind `<include-content>`,
-`<spa-route>`, and any other element that needs to defer rendering a
-`<template>` until the right moment. It owns the entire load + render
-lifecycle so subclasses only have to decide *when* to flip `is-active`.
+# renderable-element
+
+Composition base for Nucleus elements that defer rendering a `<template>`
+until the right moment. It owns the load + render lifecycle so subclasses
+only decide *when* to flip `is-active`. Used by `<include-content>`,
+`<spa-route>`, and any custom element you compose yourself.
 
 The demos below use `<include-content>` (the simplest concrete subclass)
-to exercise behavior that comes straight from the mixin.
+to exercise behavior that comes straight from this mixin.
 
-## Building a custom element on top
+<include-content data-demo="persist-content"></include-content>
+
+## Features
+
+- **Template resolution** via `template-ref` in-document selectors or remote URLs
+- **Prefetch strategies** `lazy` (default), `eager`, or `idle`
+- **Configurable render host** light DOM, shadow, author iframe, or any selector
+- **Cancelable render / unrender** parents can wrap updates in view transitions
+- **Persistable content** keep live subtree state across unrender / render cycles
+- **Ready coordination** `ready-on` + `delaying-ready` for paint-synced reveals
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section.html"></include-content>
+
+## Usage
 
 Compose `RenderableElement` into a Nucleus class and toggle `isActive`
-based on whatever signal makes sense — a media query, a websocket
-message, an experiment flag, etc. Everything else (template fetch,
-caching, render host resolution, lifecycle events) is inherited.
+from whatever signal makes sense — a media query, a websocket message,
+an experiment flag, etc. Everything else (template fetch, caching, host
+resolution, lifecycle events) is inherited.
 
 ```ts
 import { Nucleus } from "@excom-dev/nucleus";
@@ -46,37 +63,45 @@ MediaGated.define();
 </media-gated>
 ```
 
-## Choosing a render host
+Event names are prefixed with the concrete tag (shown as `{tag}-…` in the
+API). For `<include-content>` that means `include-content-render`, etc.
 
-`host-ref` decides where the template content lands. Unset is the
-element's own light DOM; `"shadow"` attaches an open shadow root for
-style isolation:
+### API Reference
 
-<live-demo src="renderable-element/host-shadow"></live-demo>
+<include-content is-active template-ref="/views/api-reference.html"></include-content>
 
-`"iframe"` injects an `<iframe>` and renders into its body, isolating
-styles, scripts, and the document context entirely:
+### Examples
 
-<live-demo src="renderable-element/host-iframe"></live-demo>
+#### Choosing a render host
 
-Any other value is treated as a CSS selector — the template lands in
-whatever element it resolves to:
+Unset `host-ref` renders into the element's light DOM. `"shadow"` attaches
+an open shadow root for style isolation:
 
-<live-demo src="renderable-element/host-selector"></live-demo>
+<include-content data-demo="host-shadow"></include-content>
 
-## Hooking the render with view transitions
+`"iframe"` paints into a child `<iframe data-render-host>` you provide —
+sandbox styles / scripts / document context:
 
-`render` and `unrender` are dispatched as cancelable events whose
-`detail` is the actual update thunk. A parent can `preventDefault()` to
-take ownership of *when* the DOM mutation happens — exactly how
-`<spa-manager>` batches sibling routes into a single
-`document.startViewTransition()` call.
+<include-content data-demo="host-iframe"></include-content>
 
-<live-demo src="renderable-element/render-event"></live-demo>
+Any other value is a CSS selector — the template lands in whatever
+element it resolves to:
 
-For a coordinated multi-element transition, pair this with
-`ready-on` so `delaying-ready` stays set on the element until your
-transition has actually committed:
+<include-content data-demo="host-selector"></include-content>
+
+#### Hooking render with view transitions
+
+`render` and `unrender` are cancelable; `event.detail` is the update
+thunk. A parent can `preventDefault()` and run the mutation inside
+`document.startViewTransition()` — the same pattern `<spa-manager>`
+uses to batch sibling routes.
+
+<include-content data-demo="render-event"></include-content>
+
+The thunk's returned Promise resolves when the view is ready (immediately, or when `ready-on` fires). If `is-active` is unset while still loading / `delaying-ready`, teardown rejects that Promise and emits `aborted` instead of `unrender`.
+
+Pair with `ready-on` so `delaying-ready` stays set until your transition
+has committed:
 
 ```html
 <media-gated ready-on="my-app-paint" media-query="(min-width: 900px)">
@@ -90,19 +115,20 @@ media-gated[delaying-ready] {
 }
 ```
 
-## Persisting content across cycles
+#### Persisting content across cycles
 
-Without `persist-content` (the default), every activation imports a
-fresh clone of the template — any subtree state is lost on unrender.
-With `persist-content`, the resolved template node is reused, so form
-values, scroll position, and other live state survive:
+Once a template resolves, `did-load` stays set so consumers know later
+toggles are warm — URL `template-ref`s reuse the shared fetch cache in
+uikit-utils. Without `persist-content` (the default), each activation
+re-resolves and imports a fresh clone — subtree state is lost on
+unrender. With it, the same live nodes are held across toggles:
 
-<live-demo src="renderable-element/persist-content"></live-demo>
+<include-content data-demo="persist-content"></include-content>
 
-## Loading strategies
+#### Loading strategies
 
 `pre-fetch` controls *when* the template is fetched, separately from
-when it's rendered:
+when it is rendered:
 
 ```html
 <!-- default: fetch on first activation -->
@@ -116,4 +142,4 @@ when it's rendered:
 ```
 
 Pair with `bypass-cache` for revalidation when the element activates
-multiple times.
+multiple times. Dispatch `{tag}-reload` to force a refresh.

@@ -38,3 +38,10 @@
     }
   }
 }
+
+@define-mixin util-small-note {
+  display: block;
+  width: 100%;
+  margin: var(--v-spacing) 0;
+  color: var(--v-muted-color);
+}

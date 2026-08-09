@@ -103,7 +103,7 @@ const TestElement = Nucleus({
   .onPropUnset("myPromise", vi.fn())
   .onPromiseResolved("myPromise", vi.fn())
   .onPromiseRejected("myPromise", vi.fn())
-  .onPromiseCancelled("myPromise", vi.fn())
+  .onPromiseCanceled("myPromise", vi.fn())
   // object
   .onPropChanged("myObject", vi.fn())
   .onPropSet("myObject", vi.fn())
@@ -889,7 +889,7 @@ describe("Nucleus", () => {
       propUnset,
       promiseResolved,
       promiseRejected,
-      promiseCancelled,
+      promiseCanceled,
       broadcast,
       event,
       eventDefault,
@@ -988,7 +988,7 @@ describe("Nucleus", () => {
     await wait(1);
     expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
     expect(promiseRejected[0][1]).toHaveBeenCalledTimes(0);
-    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
+    expect(promiseCanceled[0][1]).toHaveBeenCalledTimes(0);
 
     // promise rejecting calls callback
     const promise2 = makePromise();
@@ -1000,9 +1000,9 @@ describe("Nucleus", () => {
     await wait(1);
     expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
     expect(promiseRejected[0][1]).toHaveBeenCalledTimes(1);
-    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(0);
+    expect(promiseCanceled[0][1]).toHaveBeenCalledTimes(0);
 
-    // promise changing calls cancelled callback
+    // promise changing calls canceled callback
     const promise3 = makePromise();
     const promise4 = makePromise();
     (propChanged[1][1] as Mock).mockImplementation(() => ({
@@ -1015,7 +1015,7 @@ describe("Nucleus", () => {
     await wait(1);
     expect(promiseResolved[0][1]).toHaveBeenCalledTimes(1);
     expect(promiseRejected[0][1]).toHaveBeenCalledTimes(1);
-    expect(promiseCancelled[0][1]).toHaveBeenCalledTimes(1);
+    expect(promiseCanceled[0][1]).toHaveBeenCalledTimes(1);
 
     // processes promises and fires events
     expect(event[0][1]).toHaveBeenCalledTimes(0);

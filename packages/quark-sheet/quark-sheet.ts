@@ -5,18 +5,72 @@ import { fetchPlainText, resolveModuleReference } from "@excom-dev/uikit-utils";
 
 type Mod = Record<string, any>;
 
+/**
+ * Hosts a Quark orchestration sheet for its parent. Put markup and
+ * `<quark-sheet>` as siblings under the same parent — Quark scopes to that
+ * host. Inline sheet text, or load remote Quark via `src-url`. Optional
+ * `default-module` registers JS helpers for expressions.
+ *
+ * @summary Load / own a Quark sheet for sibling markup.
+ *
+ * @example
+ * <section>
+ *   <quark-sheet>
+ *     details[open] [bind-status] { content: "Open"; }
+ *     details:not([open]) [bind-status] { content: "Closed"; }
+ *   </quark-sheet>
+ *   <details>
+ *     <summary>Panel</summary>
+ *     <span bind-status></span>
+ *   </details>
+ * </section>
+ *
+ * @fires quark-sheet-loading - After `is-loading` becomes true (fetch /
+ *   module resolve in flight).
+ * @fires quark-sheet-success - After the sheet parses and registers
+ *   successfully (`is-success`).
+ * @fires quark-sheet-error - After parse / fetch / module failure
+ *   (`is-error`).
+ */
 export const QuarkSheet = Nucleus({
   tag: "quark-sheet",
   props: {
-    // options
+    /**
+     * @option
+     * URL of a remote `.quark` / text sheet. When set, contents are fetched
+     * into the live sheet (replacing inline text).
+     * @values <URL>
+     */
     srcUrl: String,
+    /**
+     * @option
+     * URL or module specifier for JS helpers available in sheet expressions
+     * (registered as Quark's default module).
+     * @values <URL> | <ModuleSpecifier>
+     */
     defaultModule: String,
-    // state
+    /**
+     * @state
+     * Fetch / module resolve in progress.
+     */
     isLoading: Boolean,
+    /**
+     * @state
+     * Sheet parsed and registered on the host.
+     */
     isSuccess: Boolean,
+    /**
+     * @state
+     * Fetch, module, or Quark parse/register failed.
+     */
     isError: Boolean,
     // private
     srcPromise: Promise as ConstructorType<Promise<string>>,
+    /**
+     * @state
+     * Resolved sheet source text (from fetch or inline). Not reflected —
+     * sheets can be large.
+     */
     srcText: {
       type: String,
       // is too lengthy to be an attr
@@ -24,7 +78,10 @@ export const QuarkSheet = Nucleus({
     },
     modulePromise: Promise as ConstructorType<Promise<Mod>>,
     moduleObject: Object as ConstructorType<Mod>,
-    // quark reference
+    /**
+     * @state
+     * Live `Quark` instance while registered.
+     */
     quarkInstance: Quark,
   },
 })

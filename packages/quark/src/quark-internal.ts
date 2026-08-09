@@ -1,8 +1,6 @@
 import type { UtilFn } from "./types";
 import { deref, QuarkLogger } from "./utils";
 import { hashObject } from "@excom-dev/hash-object";
-import { isNullish } from "@excom-dev/uikit-utils";
-
 export interface TQuarkElement extends HTMLElement {
   _q_: QuarkInternal;
 }
@@ -182,9 +180,11 @@ export class QuarkInternal {
     name: string,
     value: string | null | undefined | unknown | boolean
   ) {
+    // `undefined` = no-op (leave the attribute alone). `null` / false = wipe.
+    if (value === undefined) return;
     const instance = this.getInstance(quarkHash);
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
-    const shouldRemove = isNullish(_val);
+    const shouldRemove = _val === null;
     const oldVal = this.element.getAttribute(name);
     if (_val !== oldVal) {
       this.element[shouldRemove ? "removeAttribute" : "setAttribute"](

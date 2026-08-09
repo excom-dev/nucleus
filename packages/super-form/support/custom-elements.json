@@ -15,7 +15,86 @@
               "name": "FetchableElement",
               "package": "@excom-dev/fetchable-element"
             }
-          ]
+          ],
+          "summary": "Zero-JS `fetch()` submit for a plain `<form>`.",
+          "description": "Turns a plain `<form>` into a zero-JS `fetch()` submit — intercepts `submit`, converts the form's fields into a JSON payload (see `formToJson()` below), and sends it to the form's `action` (or `api-url` / `api-method`, if no `form-ref` form is found). Composes `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `data` and every request-building attribute (headers, credentials, …) are inherited — see that package's docs for the full list. Form field `name`s become JSON keys: dot-separated names nest (`address.city` → `{ address: { city } }`) and a trailing `[]` collects same-named fields into an array (`tags[]` → `{ tags: [...] }`).",
+          "attributes": [
+            {
+              "name": "form-ref",
+              "type": {
+                "text": "string"
+              },
+              "description": "CSS selector for the `<form>` to intercept. The form's `action` / `method` / `enctype` take priority over `api-url` / `api-method` below. Must be a descendant to be heard directly — point elsewhere and trigger via `super-form-trigger` instead.",
+              "fieldName": "formRef",
+              "default": ":scope form",
+              "values": [
+                "<CSS Selector>"
+              ]
+            },
+            {
+              "name": "api-method",
+              "type": {
+                "text": "string"
+              },
+              "description": "HTTP method used when the form itself has no `method`.",
+              "fieldName": "apiMethod",
+              "default": "POST"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formRef",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "CSS selector for the `<form>` to intercept. The form's `action` / `method` / `enctype` take priority over `api-url` / `api-method` below. Must be a descendant to be heard directly — point elsewhere and trigger via `super-form-trigger` instead.",
+              "default": ":scope form",
+              "_nucleus": {
+                "surface": "option"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "apiMethod",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "public",
+              "readonly": false,
+              "description": "HTTP method used when the form itself has no `method`.",
+              "default": "POST",
+              "_nucleus": {
+                "surface": "option"
+              }
+            }
+          ],
+          "events": [
+            {
+              "name": "super-form-submit",
+              "description": "Internal — dispatched whenever a submit is about to run (real `submit` or `super-form-trigger`). `event.detail` is `[url, requestInit]` as built by `getFetchArgs()`. Cancelable; default action calls `doFetch()`."
+            }
+          ],
+          "_nucleus": {
+            "listens": [
+              {
+                "name": "submit",
+                "description": "The default action of the `<form>` matched by `form-ref` (or any descendant `<form>`); prevented, then converted into `super-form-submit`."
+              },
+              {
+                "name": "super-form-trigger",
+                "description": "Dispatch this event (optionally with `event.detail` as custom `[url, requestInit]` overrides) to submit programmatically — the only option when `form-ref` points to a form that isn't a descendant, since this element can't hear its `submit` event directly. Propagation is stopped so ancestor `<super-form>` elements don't also react to it."
+              }
+            ],
+            "defaultActions": [
+              {
+                "name": "super-form-submit",
+                "description": "Calls `doFetch(url, requestInit)` with the event's detail."
+              }
+            ]
+          }
         }
       ],
       "exports": [

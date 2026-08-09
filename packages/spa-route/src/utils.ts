@@ -13,7 +13,11 @@ const searchParamsMatch = (
   return true;
 };
 
-export const urlMatchesHref = (url: string, href: string) => {
+export const urlMatchesHref = (
+  url: string,
+  href: string,
+  { ignoreHash = false }: { ignoreHash?: boolean } = {}
+) => {
   if (url === href) {
     return true;
   }
@@ -22,6 +26,6 @@ export const urlMatchesHref = (url: string, href: string) => {
   return (
     urlObj.pathname === hrefObj.pathname &&
     searchParamsMatch(urlObj.searchParams, hrefObj.searchParams) &&
-    urlObj.hash === hrefObj.hash
+    (ignoreHash || urlObj.hash === hrefObj.hash)
   );
 };

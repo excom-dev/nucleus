@@ -18,6 +18,8 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/*/custom-elements.json": true,
+    "**/packages/*/package-meta.json": true,
     "**/dist-docs": true,
   },
 
@@ -39,6 +41,8 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/**/custom-elements.json": true,
+    "**/packages/**/package-meta.json": true,
     "**/dist-docs": true,
   },
 
@@ -57,6 +61,8 @@
     "**/CHANGELOG.json": true,
     "**/packages/*/config": true,
     "**/packages/*/tsconfig.json": true,
+    "**/packages/**/custom-elements.json": true,
+    "**/packages/**/package-meta.json": true,
     "**/dist-docs": true,
   },
 

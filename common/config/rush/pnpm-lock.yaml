@@ -31,6 +31,9 @@ importers:
       '@excom-dev/uikit-utils':
         specifier: workspace:^
         version: link:../uikit-utils
+      '@excom-dev/valence':
+        specifier: workspace:^
+        version: link:../valence
     devDependencies:
       '@excom-dev/heft-rig':
         specifier: workspace:^
@@ -186,9 +189,6 @@ importers:
       '@excom-dev/nucleus-uikit':
         specifier: workspace:^
         version: link:../nucleus-uikit
-      '@excom-dev/pop-over':
-        specifier: workspace:^
-        version: link:../pop-over
       '@excom-dev/provider-fetch':
         specifier: workspace:^
         version: link:../provider-fetch
@@ -255,9 +255,6 @@ importers:
       js-beautify:
         specifier: ^1.15.4
         version: 1.15.4
-      marked:
-        specifier: ^18.0.3
-        version: 18.0.3
       shiki:
         specifier: ^4.0.2
         version: 4.0.2
@@ -364,6 +361,9 @@ importers:
       happy-dom:
         specifier: 20.8.3
         version: 20.8.3
+      marked:
+        specifier: ^18.0.3
+        version: 18.0.3
       postcss:
         specifier: ^8.5.3
         version: 8.5.6
@@ -513,6 +513,9 @@ importers:
       '@excom-dev/dialog-anchor':
         specifier: workspace:^
         version: link:../dialog-anchor
+      '@excom-dev/dom-observer':
+        specifier: workspace:^
+        version: link:../dom-observer
       '@excom-dev/event-handler':
         specifier: workspace:^
         version: link:../event-handler
@@ -581,16 +584,6 @@ importers:
         specifier: ^0.20.5
         version: 0.20.27(@types/node@20.19.27)(eslint@9.39.2(jiti@2.7.0))(jiti@2.7.0)(lightningcss@1.32.0)(rolldown@1.1.5)(rollup@4.54.0)
 
-  ../../packages/pop-over:
-    dependencies:
-      '@excom-dev/nucleus':
-        specifier: workspace:^
-        version: link:../nucleus
-    devDependencies:
-      '@excom-dev/heft-rig':
-        specifier: workspace:^
-        version: link:../heft-rig
-
   ../../packages/provider-fetch:
     dependencies:
       '@excom-dev/fetchable-element':
@@ -658,6 +651,12 @@ importers:
       '@excom-dev/heft-rig':
         specifier: workspace:^
         version: link:../heft-rig
+      '@excom-dev/provider-fetch':
+        specifier: workspace:^
+        version: link:../provider-fetch
+      '@excom-dev/provider-localstorage':
+        specifier: workspace:^
+        version: link:../provider-localstorage
 
   ../../packages/quark-sheet:
     dependencies:

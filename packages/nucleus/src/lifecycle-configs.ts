@@ -177,12 +177,12 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
     }),
   },
   {
-    key: "promiseCancelled",
+    key: "promiseCanceled",
     isBatched: true,
-    batchPrefix: "promise:cancelled:",
-    triggerFn: linkPromiseToBatch("onCancelled"),
+    batchPrefix: "promise:canceled:",
+    triggerFn: linkPromiseToBatch("onCanceled"),
     effectorOptions: () => ({
-      validateInput: validatePromiseArgs("promise:cancelled:"),
+      validateInput: validatePromiseArgs("promise:canceled:"),
     }),
   },
   {

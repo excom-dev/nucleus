@@ -62,13 +62,13 @@ const describeValue = (value: unknown): ValueDesc => {
       : { kind: "empty-array" };
   }
   if (isPlainObject(value)) {
-    if (typeof value.$constructor === "string" && !("$node" in value)) {
+    if (typeof value.$constructor === "string" && !("$element" in value)) {
       return { kind: "constructor", name: value.$constructor };
     }
-    if (typeof value.$node === "string") {
+    if (typeof value.$element === "string") {
       return {
         kind: "node",
-        text: `<${value.$node}${value.id ? `#${value.id}` : ""}>`,
+        text: `<${value.$element}${value.id ? `#${value.id}` : ""}>`,
       };
     }
     const keys = Object.keys(value);

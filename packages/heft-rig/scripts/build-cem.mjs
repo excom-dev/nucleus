@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Rig entry for `rush build:cem` / `pnpm build:cem`. Runs from a
- * package's root, analyzes every Nucleus source file at the package root,
- * and writes a single `support/custom-elements.json` (CEM v1.0.0)
- * listing one module per discovered element. The CEM lives under
- * `support/` (committed alongside the source) so downstream consumers
- * find it on a fresh clone without running the build. The companion
- * `build-docs.mjs` consumes that file (plus upstream packages' CEMs) to
- * render Markdown.
+ * Emits `support/custom-elements.json` (CEM v1.0.0) for a package. Invoked
+ * by `build-package-metas.mjs` (and still runnable standalone). Analyzes
+ * every Nucleus source file at the package root and writes one module per
+ * discovered element. The CEM lives under `support/` (committed alongside
+ * the source) so downstream consumers find it on a fresh clone without
+ * running the build. `build-docs.mjs` and `build-package-metas.mjs`
+ * consume that file (plus upstream packages' CEMs).
  *
  * Source discovery:
  *   - All top-level `.ts` files in the package root (non-recursive),
@@ -16,6 +15,9 @@
  *     the analyzer, so mixed packages stay safe.
  *   - `index.ts` is used as a fallback *only* when no sibling source
  *     defines an element (e.g. packages whose main file is an index).
+ *   - Stylesheets under `src/` (`src/<shortName>.css`, `src/index.css`,
+ *     then any other `src/*.css`) are scanned for `@cssproperty` /
+ *     `@cssclass` docs and merged onto matching declarations.
  *
  * Packages that don't contain any Nucleus element produce no CEM.
  */
@@ -26,6 +28,10 @@ import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
 import { analyzeSource, makeImportResolver } from "./cem-analyze.mjs";
+import {
+  analyzeCss,
+  mergeCssDocsIntoDeclaration,
+} from "./cem-analyze-css.mjs";
 
 const EXCLUDED_ROOT_FILES = new Set(["index.ts", "vite.config.ts"]);
 
@@ -59,6 +65,42 @@ export async function buildCem(packageRoot = process.cwd()) {
 
   if (!modules.length) return;
 
+  for (const cssPath of await discoverCss(packageRoot, shortName)) {
+    const cssSrc = await readFile(cssPath, "utf8");
+    const cssApi = analyzeCss(cssSrc);
+    if (
+      !cssApi.cssProperties.length &&
+      !cssApi.cssClasses.length &&
+      !cssApi.cssAliases.length
+    ) {
+      continue;
+    }
+
+    // Properties / classes: bind to `@element` (or package shortname) as before.
+    if (cssApi.cssProperties.length || cssApi.cssClasses.length) {
+      const targets = findTargetDeclarations(modules, cssApi, shortName);
+      for (const decl of targets) {
+        mergeCssDocsIntoDeclaration(decl, {
+          cssProperties: cssApi.cssProperties,
+          cssClasses: cssApi.cssClasses,
+        });
+      }
+    }
+
+    // Aliases: prefer the declaration whose tag matches the alias name /
+    // selector list; fall back to `@element` / shortname.
+    for (const alias of cssApi.cssAliases) {
+      const targets = findAliasTargetDeclarations(
+        modules,
+        alias,
+        cssApi.element ?? shortName,
+      );
+      for (const decl of targets) {
+        mergeCssDocsIntoDeclaration(decl, { cssAliases: [alias] });
+      }
+    }
+  }
+
   modules.sort(compareModulesForPackage(shortName));
 
   const outDir = path.resolve(packageRoot, "support");
@@ -88,6 +130,79 @@ async function discoverSources(packageRoot) {
     out.push({ modulePath: name, src });
   }
   return out;
+}
+
+async function discoverCss(packageRoot, shortName) {
+  const srcDir = path.resolve(packageRoot, "src");
+  if (!existsSync(srcDir)) return [];
+
+  const preferred = [`${shortName}.css`, "index.css"];
+  const entries = await readdir(srcDir, { withFileTypes: true });
+  const names = entries
+    .filter((e) => e.isFile() && e.name.endsWith(".css"))
+    .map((e) => e.name);
+
+  const ordered = [];
+  for (const name of preferred) {
+    if (names.includes(name)) ordered.push(name);
+  }
+  for (const name of names.sort()) {
+    if (!ordered.includes(name)) ordered.push(name);
+  }
+  return ordered.map((name) => path.resolve(srcDir, name));
+}
+
+function findTargetDeclarations(modules, cssApi, shortName) {
+  const tag = cssApi.element ?? shortName;
+  const matched = [];
+  const fallback = [];
+  for (const mod of modules) {
+    for (const decl of mod.declarations ?? []) {
+      if (decl.customElement || decl.kind === "mixin") {
+        fallback.push(decl);
+      }
+      if (decl.tagName === tag) matched.push(decl);
+    }
+  }
+  return matched.length ? matched : fallback;
+}
+
+/**
+ * Route a `@custom-selector` alias to the best-matching declaration:
+ *   1. A simple tag selector that matches a declaration's `tagName`
+ *   2. Longest `tagName` prefix of the alias bare name (`:--tag` / `:--tag--state`)
+ *   3. Fallback to `@element` / package shortname (same as properties/classes)
+ */
+function findAliasTargetDeclarations(modules, alias, fallbackTag) {
+  const decls = [];
+  for (const mod of modules) {
+    for (const decl of mod.declarations ?? []) {
+      if (decl.customElement || decl.kind === "mixin") decls.push(decl);
+    }
+  }
+  if (!decls.length) return [];
+
+  for (const sel of alias.selectors ?? []) {
+    if (!/^[\w-]+$/.test(sel)) continue;
+    const hit = decls.filter((d) => d.tagName === sel);
+    if (hit.length) return hit;
+  }
+
+  const bare = alias.name.startsWith(":--") ? alias.name.slice(3) : alias.name;
+  const tags = [
+    ...new Set(decls.map((d) => d.tagName).filter(Boolean)),
+  ].sort((a, b) => b.length - a.length);
+  for (const tag of tags) {
+    if (bare === tag || bare.startsWith(`${tag}--`)) {
+      return decls.filter((d) => d.tagName === tag);
+    }
+  }
+
+  return findTargetDeclarations(
+    modules,
+    { element: fallbackTag },
+    fallbackTag,
+  );
 }
 
 // When multiple element modules live in the same package, the one matching

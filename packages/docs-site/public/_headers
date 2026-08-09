@@ -1,0 +1,17 @@
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/views/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/import-files.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/demo-utils.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/package-metas/*
+  Cache-Control: public, max-age=0, must-revalidate
