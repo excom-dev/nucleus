@@ -2,15 +2,17 @@ import { readdir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
-import { createRigViteConfig } from "./vite-config.mjs";
+import { createRigViteConfig, writeMinifiedCss } from "./vite-config.mjs";
+import { buildSizeReport } from "./build-size.mjs";
 import { buildExports } from "./build-exports.mjs";
 import { isSitePackage } from "./package-type.mjs";
-import { collectDocsMetas } from "./collect-docs-metas.mjs";
+import { prepareSiteDocs } from "./collect-docs-metas.mjs";
 
 /**
  * Run the full Vite build for the current package (or given root).
  * Site packages emit a static app into `dist/`. Library packages discover
- * root-level .ts/.css entry files, run all build modes, then buildExports.
+ * root-level .ts/.css entry files, run all build modes (a `<name>.progressive.ts`
+ * entry runs only the progressive mode), then buildExports and the size report.
  * @param {string} [packageRoot=process.cwd()]
  */
 export async function runFullBuild(packageRoot = process.cwd()) {
@@ -20,7 +22,7 @@ export async function runFullBuild(packageRoot = process.cwd()) {
   });
 
   if (await isSitePackage(packageRoot)) {
-    await collectDocsMetas(packageRoot);
+    await prepareSiteDocs(packageRoot);
     await build(
       await createRigViteConfig({
         mode: "build-site",
@@ -52,41 +54,48 @@ export async function runFullBuild(packageRoot = process.cwd()) {
         type,
         path: p,
       };
+      if (type === "ts" && name.endsWith(".progressive")) {
+        return [{ mode: "build-js-progressive", entry }];
+      }
+      // `build-js` emits `<name>.js` + `<name>.min.js` from one bundle; the
+      // UMD needs its own bundle (different externals). One CSS build emits
+      // `<name>.css`; the minified twins are derived from it below.
       return type === "ts"
         ? [
             { mode: "build-js", entry },
-            { mode: "build-js-min", entry },
             { mode: "build-js-bundle", entry },
           ]
-        : [
-            { mode: "build-css", entry },
-            { mode: "build-css-min", entry },
-            { mode: "build-css-bundle", entry },
-          ];
+        : [{ mode: "build-css", entry }];
     })
     .filter(Boolean);
 
-  // Packages with no root-level entry files (e.g. tooling-only packages)
-  // have nothing to build or export; bail before buildExports scans a
-  // `dist` directory that was never created.
+  /*
+   * Packages with no root-level entry files (e.g. tooling-only packages)
+   * have nothing to build or export; bail before buildExports scans a
+   * `dist` directory that was never created.
+   */
   if (!builds.length) {
     console.log(`No build entry files found in ${packageRoot}; skipping.`);
     return;
   }
   await Promise.all(
-    builds.map(async (info) =>
-      build(
+    builds.map(async (info) => {
+      await build(
         await createRigViteConfig({
           mode: info.mode,
           root: packageRoot,
           packageRoot,
           entry: info.entry,
         }),
-      ),
-    ),
+      );
+      if (info.mode === "build-css") {
+        await writeMinifiedCss(path.resolve(packageRoot, "dist"), info.entry.name);
+      }
+    }),
   );
 
   await buildExports(packageRoot);
+  await buildSizeReport(packageRoot);
 }
 
 async function isMain() {

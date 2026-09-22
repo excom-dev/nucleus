@@ -14,19 +14,20 @@ normalized bearing from attributes/state.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
 **Requires a user gesture on iOS.** `DeviceOrientationEvent
 .requestPermission()` must run synchronously inside a click handler or
-Safari denies it — so set `is-paused` and trigger from a button rather
-than relying on the connect-time auto-request:
+Safari denies it — so set `is-paused` and invoke the `--request` command
+from a button rather than relying on the connect-time auto-request (the
+handler runs in a microtask of the click, inside its user activation):
 
 ```html
-<event-handler fire-event="provider-orientation-request" target-ref="#compass">
+<button type="button" command="--request" commandfor="compass">
   Enable compass
-</event-handler>
+</button>
 <provider-orientation id="compass" is-paused></provider-orientation>
 ```
 
@@ -42,7 +43,7 @@ sensor at all simply never report a reading.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

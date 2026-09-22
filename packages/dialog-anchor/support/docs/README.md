@@ -16,7 +16,7 @@ Open and close a native `<dialog>` — no JavaScript required.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -34,7 +34,7 @@ should close, needs no configuration at all.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 
@@ -44,7 +44,7 @@ should close, needs no configuration at all.
 of the page until it's closed (using native `::backdrop`). Without that attribute,
 the dialog is opened without a backdrop.
 
-If using Valence, setting `.absolute` on the `dialog` element will display it `absolute`
+If using Valence.css, setting `.absolute` on the `dialog` element will display it `absolute`
 in the surrounding content (as opposed to fixed).
 
 <include-content data-demo="is-modal"></include-content>

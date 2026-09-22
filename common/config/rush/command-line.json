@@ -146,22 +146,22 @@
     {
       "name": "build:docs-index",
       "commandKind": "global",
-      "summary": "Aggregate per-element docs into <repo>/dist-docs",
-      "description": "Mirrors every packages/<pkg>/support/dist-docs/<element>.md into <repo>/dist-docs/, then writes llms.txt (index) and llms-full.txt (concatenation) for AI consumers.",
+      "summary": "Aggregate per-element and site docs into <repo>/dist-docs",
+      "description": "Mirrors every packages/<pkg>/support/dist-docs/<element>.md and docs-site guides into <repo>/dist-docs/ (generated, not committed), then writes llms.txt and llms-full.txt. When packages/docs-site/dist exists, copies those two files there for Cloudflare (/llms.txt). Guide order comes from packages/docs-site/support/docs-sections.json.",
       "shellCommand": "node packages/heft-rig/scripts/build-docs-index.mjs"
     },
     {
       "name": "clean",
       "commandKind": "global",
       "summary": "Clean package build, coverage, and docs output",
-      "description": "Cleans package build, coverage, and docs output (dist, coverage, support/dist-docs, support/package-meta.json, repo-level dist-docs).",
-      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/dist-docs packages/*/support/package-meta.json dist-docs"
+      "description": "Cleans package build, coverage, and docs output (dist, coverage, support/dist-docs, support/package-meta.json, support/custom-elements.json, repo-level dist-docs).",
+      "shellCommand": "rm -rf packages/*/dist packages/*/coverage packages/*/support/dist-docs packages/*/support/package-meta.json packages/*/support/custom-elements.json dist-docs"
     },
     {
       "name": "build:package-metas",
       "commandKind": "bulk",
       "summary": "Emit CEMs and package-meta.json files",
-      "description": "Runs each project's build:package-metas script. Emits support/custom-elements.json (when Nucleus elements exist) and support/package-meta.json for documented packages (flattened APIs, demos, README, installation).",
+      "description": "Runs each project's build:package-metas script. Emits support/custom-elements.json (when Neutron elements exist) and support/package-meta.json for documented packages (flattened APIs, demos, README + docs map, installation). Site packages with support/docs/*.md emit a slim meta even when documented: false.",
       "safeForSimultaneousRushProcesses": false,
       "enableParallelism": true,
       "ignoreDependencyOrder": false,
@@ -190,7 +190,7 @@
       "name": "build:docs",
       "commandKind": "bulk",
       "summary": "Render per-package Markdown documentation",
-      "description": "Runs each project's build:docs script. Nucleus element packages render support/dist-docs/<element>.md (one per element) from their own CEM and any upstream mixin CEMs (via the heft-rig renderer).",
+      "description": "Runs each project's build:docs script. Neutron element packages render support/dist-docs/<element>.md (one per element) from their own CEM and any upstream mixin CEMs (via the heft-rig renderer).",
       "safeForSimultaneousRushProcesses": false,
       "enableParallelism": true,
       "ignoreDependencyOrder": false,

@@ -5,7 +5,9 @@
     </event-handler>
     <output>Waiting…</output>
   </section>
-  <quark-sheet default-module="/demo-utils">
-    section { on-cart-add: setOutputFromDetail; }
+  <quark-sheet>
+    @use "/demo-utils" as *;
+
+    section { @on cart-add (handle: setOutputFromDetail); }
   </quark-sheet>
 </div>

@@ -10,224 +10,249 @@
 
   "projects": [
     {
-      "packageName": "@excom-dev/nucleus",
-      "projectFolder": "packages/nucleus",
+      "packageName": "@excom/neutron",
+      "projectFolder": "packages/neutron",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/nucleusstack-devtools",
-      "projectFolder": "packages/nucleusstack-devtools"
+      "packageName": "@excom/nucleus-devtools",
+      "projectFolder": "packages/nucleus-devtools"
     },
     {
-      "packageName": "@excom-dev/nucleus-uikit",
-      "projectFolder": "packages/nucleus-uikit",
+      "packageName": "@excom/nucleus-kit",
+      "projectFolder": "packages/nucleus-kit",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/docs-site",
+      "packageName": "@excom/docs-site",
       "projectFolder": "packages/docs-site"
     },
     {
-      "packageName": "@excom-dev/nucleus-quark-highlighter",
+      "packageName": "@excom/nucleus-quark-highlighter",
       "projectFolder": "packages/nucleus-quark-highlighter",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/quark",
+      "packageName": "@excom/quark",
       "projectFolder": "packages/quark",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/hash-object",
+      "packageName": "@excom/quark-parser",
+      "projectFolder": "packages/quark-parser",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/quark-formatter",
+      "projectFolder": "packages/quark-formatter",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/hash-object",
       "projectFolder": "packages/hash-object",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-utils",
-      "projectFolder": "packages/uikit-utils",
+      "packageName": "@excom/kit-utils",
+      "projectFolder": "packages/kit-utils",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-router",
-      "projectFolder": "packages/uikit-router",
+      "packageName": "@excom/kit-router",
+      "projectFolder": "packages/kit-router",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-logger",
-      "projectFolder": "packages/uikit-logger",
+      "packageName": "@excom/kit-logger",
+      "projectFolder": "packages/kit-logger",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-devtools",
-      "projectFolder": "packages/uikit-devtools",
+      "packageName": "@excom/kit-devtools",
+      "projectFolder": "packages/kit-devtools",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-scroller",
-      "projectFolder": "packages/uikit-scroller",
+      "packageName": "@excom/kit-scroller",
+      "projectFolder": "packages/kit-scroller",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/valence",
+      "packageName": "@excom/valence",
       "projectFolder": "packages/valence",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/uikit-shims",
-      "projectFolder": "packages/uikit-shims",
+      "packageName": "@excom/kit-shims",
+      "projectFolder": "packages/kit-shims",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/heft-rig",
+      "packageName": "@excom/heft-rig",
       "projectFolder": "packages/heft-rig"
     },
     {
-      "packageName": "@excom-dev/abortable-element",
+      "packageName": "@excom/abortable-element",
       "projectFolder": "packages/abortable-element",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/fetchable-element",
+      "packageName": "@excom/fetchable-element",
       "projectFolder": "packages/fetchable-element",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/listenable-element",
+      "packageName": "@excom/loadable-element",
+      "projectFolder": "packages/loadable-element",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/listenable-element",
       "projectFolder": "packages/listenable-element",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/renderable-element",
+      "packageName": "@excom/renderable-element",
       "projectFolder": "packages/renderable-element",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/routable-element",
+      "packageName": "@excom/routable-element",
       "projectFolder": "packages/routable-element",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/action-sheet",
-      "projectFolder": "packages/action-sheet",
-      "shouldPublish": true
-    },
-    {
-      "packageName": "@excom-dev/content-carousel",
+      "packageName": "@excom/content-carousel",
       "projectFolder": "packages/content-carousel",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/content-drawer",
+      "packageName": "@excom/content-drawer",
       "projectFolder": "packages/content-drawer",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/content-tabs",
+      "packageName": "@excom/content-tabs",
       "projectFolder": "packages/content-tabs",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/data-table",
+      "packageName": "@excom/data-table",
       "projectFolder": "packages/data-table",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/detect-browser",
+      "packageName": "@excom/detect-browser",
       "projectFolder": "packages/detect-browser",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/detect-features",
+      "packageName": "@excom/detect-media",
+      "projectFolder": "packages/detect-media",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/detect-features",
       "projectFolder": "packages/detect-features",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/dialog-anchor",
+      "packageName": "@excom/dismiss-watcher",
+      "projectFolder": "packages/dismiss-watcher",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/gesture-handler",
+      "projectFolder": "packages/gesture-handler",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/dialog-anchor",
       "projectFolder": "packages/dialog-anchor",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/dom-observer",
+      "packageName": "@excom/dom-observer",
       "projectFolder": "packages/dom-observer",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/event-handler",
+      "packageName": "@excom/event-handler",
       "projectFolder": "packages/event-handler",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/include-content",
+      "packageName": "@excom/include-content",
       "projectFolder": "packages/include-content",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/mapbox-view",
+      "packageName": "@excom/mapbox-view",
       "projectFolder": "packages/mapbox-view",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/network-status",
+      "packageName": "@excom/network-status",
       "projectFolder": "packages/network-status",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/provider-fetch",
+      "packageName": "@excom/provider-fetch",
       "projectFolder": "packages/provider-fetch",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/provider-geolocation",
+      "packageName": "@excom/provider-geolocation",
       "projectFolder": "packages/provider-geolocation",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/provider-localstorage",
-      "projectFolder": "packages/provider-localstorage",
-      "shouldPublish": true
-    },
-    {
-      "packageName": "@excom-dev/provider-orientation",
+      "packageName": "@excom/provider-orientation",
       "projectFolder": "packages/provider-orientation",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/quark-sheet",
+      "packageName": "@excom/provider-storage",
+      "projectFolder": "packages/provider-storage",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/quark-sheet",
       "projectFolder": "packages/quark-sheet",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/scroll-into-view",
+      "packageName": "@excom/scroll-into-view",
       "projectFolder": "packages/scroll-into-view",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/service-worker",
+      "packageName": "@excom/service-worker",
       "projectFolder": "packages/service-worker",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/spa-route",
+      "packageName": "@excom/spa-route",
       "projectFolder": "packages/spa-route",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/super-form",
+      "packageName": "@excom/super-form",
       "projectFolder": "packages/super-form",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/super-img",
+      "packageName": "@excom/super-img",
       "projectFolder": "packages/super-img",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/super-input",
+      "packageName": "@excom/super-input",
       "projectFolder": "packages/super-input",
       "shouldPublish": true
     },
     {
-      "packageName": "@excom-dev/web-authn",
+      "packageName": "@excom/web-authn",
       "projectFolder": "packages/web-authn",
       "shouldPublish": true
     }

@@ -1,22 +1,153 @@
-import postcssPresetEnv from "postcss-preset-env";
-import { access, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { resolve, dirname, relative, extname } from "node:path";
+import { resolve, dirname, relative, extname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
+import { constants as zlibConstants } from "node:zlib";
 import compression from "compression";
-import atImport from "postcss-import";
-import postcssCustomSelectors from "postcss-custom-selectors";
-import importExtGlob from "postcss-import-ext-glob";
-import postcssMixins from "postcss-mixins";
-import postcssNesting from "postcss-nesting";
-import { transform } from "esbuild";
+import { build as esbuildBuild, transform } from "esbuild";
 import dts from "vite-plugin-dts";
+import { coverageConfigDefaults } from "vitest/config";
+import { cssConfig } from "./css-config.mjs";
+import { readPackageJson } from "./package-type.mjs";
 // import { analyzer } from 'vite-bundle-analyzer'
 
-/** Quark `default-module` URLs that must emit stable, non-hashed filenames. */
-const SITE_QUARK_MODULES = ["import-files", "demo-utils"];
+/** Minimum % for statements / branches / functions / lines in `pnpm run coverage`. */
+const COVERAGE_THRESHOLD = 90;
+
+/**
+ * Vitest worker cap for the test config. Rush already runs packages in
+ * parallel, so on CI every package's own worker pool (Vitest defaults to one
+ * fork per CPU) multiplies into N packages × N forks on a 2–4 vCPU runner.
+ * `HEFT_RIG_VITEST_MAX_WORKERS` (a positive integer) always wins; otherwise CI
+ * gets 2 and local runs keep Vitest's default (`undefined`).
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {number | undefined}
+ */
+export function resolveVitestMaxWorkers(env = process.env) {
+  const explicit = Number.parseInt(env.HEFT_RIG_VITEST_MAX_WORKERS ?? "", 10);
+  if (Number.isInteger(explicit) && explicit > 0) return explicit;
+  return env.CI ? 2 : undefined;
+}
+
+/**
+ * Coverage reporters. CI only reads `coverage-summary.json` /
+ * `coverage-final.json` (the PR comment matrix) and the text table, so the
+ * HTML report — the slowest reporter and most of the uploaded artifact — is
+ * written only for local runs.
+ * @param {NodeJS.ProcessEnv} [env]
+ * @returns {string[]}
+ */
+export function resolveCoverageReporters(env = process.env) {
+  return env.CI ? ["text", "json", "json-summary"] : ["text", "json", "json-summary", "html"];
+}
+
+/**
+ * Coverage thresholds for a package, or `undefined` when its `package.json`
+ * carries `excom.coverageThreshold: false`. Packages outside the project's
+ * quality bar still run coverage and still report their numbers — only the
+ * gate is lifted. Only the literal `false` opts out; anything else keeps 90.
+ * @param {{ coverageThreshold?: unknown } | null | undefined} excom
+ * @returns {Record<"statements" | "branches" | "functions" | "lines", number> | undefined}
+ */
+export function resolveCoverageThresholds(excom) {
+  if (excom?.coverageThreshold === false) return undefined;
+  return {
+    statements: COVERAGE_THRESHOLD,
+    branches: COVERAGE_THRESHOLD,
+    functions: COVERAGE_THRESHOLD,
+    lines: COVERAGE_THRESHOLD,
+  };
+}
+
+/** Forward-slash a path for picomatch globs on Windows. */
+const slash = (p) => p.replace(/\\/g, "/");
+
+/**
+ * Quark `@use` TypeScript modules: transform in dev, emit stable `[name].js`
+ * at build. Plain JS under `public/` (`views/<app>/<app>.js`) needs no entry
+ * — static files; extensionless Quark URLs resolve to `<path>.js`
+ * (`quarkModuleRewritePlugin`; `_redirects` in production).
+ */
+const SITE_QUARK_MODULES = {
+  shell: "shell.ts",
+  "demo-utils": "public/demo-utils.ts",
+};
+
+/**
+ * Packages every element UMD leaves external, and the global each is read
+ * from. CDN à la carte: load these two UMDs first (`kit-utils`, then
+ * `neutron`); each element UMD stays small. `nucleus-kit` is self-contained.
+ */
+export const UMD_SHARED_GLOBALS = {
+  "@excom/neutron": "NucleusStack.neutron",
+  "@excom/kit-utils": "NucleusStack.kitUtils",
+};
+
+/** Packages whose UMD keeps every dependency inline. */
+const UMD_SELF_CONTAINED = new Set(["@excom/nucleus-kit"]);
+
+const camelCase = (name) => name.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+
+/**
+ * Global written by a package's UMD build: `NucleusStack.<camelCase short
+ * name>` (`@excom/content-drawer` → `NucleusStack.contentDrawer`),
+ * extended rather than replaced so several UMDs share the namespace. The
+ * self-contained Nucleus Kit keeps the entry name (`index`) it always had.
+ * @param {string | undefined} packageName
+ * @param {string} entryName
+ */
+export function umdGlobalName(packageName, entryName) {
+  if (!packageName || UMD_SELF_CONTAINED.has(packageName)) return entryName;
+  return `NucleusStack.${camelCase(packageName.replace(/^@[^/]+\//, ""))}`;
+}
+
+/**
+ * Module ids a package's UMD build leaves external: the shared globals,
+ * minus the package itself. Nucleus Kit inlines everything.
+ * @param {string | undefined} packageName
+ * @returns {string[]}
+ */
+export function umdExternals(packageName) {
+  if (!packageName || UMD_SELF_CONTAINED.has(packageName)) return [];
+  return Object.keys(UMD_SHARED_GLOBALS).filter((id) => id !== packageName);
+}
+
+/**
+ * Rolldown `codeSplitting` group name for the progressive Nucleus Kit build:
+ * one chunk per workspace package (`progressive/quark.min.js`, …) so elements
+ * share the engine chunks and every chunk has a stable, cacheable name.
+ * A third-party module joins the chunk of the nearest workspace package that
+ * imports it (walking `importers` through the module graph), so
+ * `node_modules` code never becomes a chunk of its own; anything else (the
+ * entry's own modules, the bundler runtime) falls to Rolldown's default.
+ * @param {string} ownPackageDir the building package's folder name
+ * @returns {(id: string, ctx?: { getModuleInfo(id: string): { importers: string[] } | null }) => string | undefined}
+ */
+export function progressiveChunks(ownPackageDir) {
+  const packageOf = (id) => {
+    const match = slash(id).match(/\/packages\/([^/]+)\//);
+    return match && match[1] !== ownPackageDir ? match[1] : undefined;
+  };
+  return (id, ctx) => {
+    const own = packageOf(id);
+    if (own || !ctx || !slash(id).includes("/node_modules/")) return own;
+    const seen = new Set([id]);
+    const queue = [id];
+    while (queue.length) {
+      const importers = ctx.getModuleInfo(queue.shift())?.importers ?? [];
+      for (const importer of importers) {
+        if (seen.has(importer)) continue;
+        seen.add(importer);
+        const pkg = packageOf(importer);
+        if (pkg) return pkg;
+        if (slash(importer).includes("/node_modules/")) queue.push(importer);
+      }
+    }
+    return undefined;
+  };
+}
 
 /**
  * @param {{
@@ -31,12 +162,14 @@ export async function createRigViteConfig({ mode, root, entry, packageRoot }) {
   const rigRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
   const pkgRoot = packageRoot ?? root;
   const externalDependencies = [];
+  let packageName;
   // Site builds bundle dependencies; lib builds keep them external.
   const isLibBuild = mode.startsWith("build-") && mode !== "build-site";
   if (isLibBuild) {
     const pkgPath = resolve(pkgRoot, "package.json");
     if (await fileExists(pkgPath)) {
       const pkg = JSON.parse(await readFile(pkgPath, "utf-8"));
+      packageName = pkg.name;
       externalDependencies.push(
         ...Object.keys(pkg.dependencies || {}),
         ...Object.keys(pkg.peerDependencies || {}),
@@ -46,7 +179,7 @@ export async function createRigViteConfig({ mode, root, entry, packageRoot }) {
   return {
     root,
     configFile: false,
-    ...(await getConfig(mode, entry, externalDependencies, rigRoot, pkgRoot)),
+    ...(await getConfig(mode, entry, externalDependencies, rigRoot, pkgRoot, packageName)),
   };
 }
 
@@ -54,6 +187,28 @@ const baseBuildConfig = {
   emptyOutDir: false,
   outDir: "./dist",
 };
+
+/**
+ * Library builds minify per output (`MIN_OUTPUT`), not per build, so one
+ * Rolldown bundle can emit a readable and a minified file. `minify: false`
+ * here leaves the plain output alone (dead-code elimination only);
+ * `sourcemap` is a build-level option in Vite, so it is on here and switched
+ * off on the plain output.
+ */
+const LIB_BUILD_BASE = { minify: false, sourcemap: true };
+
+/** Rolldown output options for a `.min.js`: full Oxc minify, legal comments only. */
+const MIN_OUTPUT = {
+  minify: true,
+  comments: { annotation: false, jsdoc: false, legal: true },
+};
+
+/**
+ * Rolldown diagnostics to silence. `pluginTimings` reports slow plugin hooks
+ * (PostCSS under a parallel `rush build` easily crosses its bar) as a warning
+ * on stderr, which Rush treats as a failed build.
+ */
+const ROLLDOWN_CHECKS = { pluginTimings: false };
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -71,123 +226,214 @@ const MIME = {
   ".md": "text/markdown; charset=utf-8",
 };
 
-const cssConfig = {
-  postcss: {
-    plugins: [
-      // `postcss-import-ext-glob` rewrites `@import-glob "pattern"` into
-      // concrete `@import "/abs/path"` statements so that `postcss-import`
-      // can inline them. We register it twice:
-      //
-      //   1. At the top of the chain, so globs in the entry file get
-      //      expanded BEFORE Vite's auto-injected `postcss-import` runs.
-      //   2. As a nested plugin inside our own `postcss-import`, so that
-      //      transitive `@import-glob`s inside imported files
-      //      (e.g. `valence/src/components.css`) are still expanded
-      //      on the recursive pass.
-      //
-      // NOTE: in `vite dev`, Vite unshifts its own `postcss-import` to
-      // position 0 of `postcssPlugins` whenever the entry CSS contains
-      // any `@import`. That instance has no glob support, so any
-      // `@import-glob` inside files that Vite pre-resolves (i.e. files
-      // pulled in via bare-specifier `@import "@scope/pkg/..."`) will be
-      // dropped on the floor. To stay portable across `dev` and `build`,
-      // CSS files that may be transitively imported by another package
-      // should NOT use `@import-glob`; they should list their imports
-      // explicitly. The glob plugin remains useful for entries inside
-      // the package being built (where Vite's atImport doesn't run
-      // before us).
-      importExtGlob(),
-      atImport({
-        plugins: [importExtGlob()],
-      }),
-      postcssMixins,
-      // `postcss-custom-selectors` expands `@custom-selector :--name a, b, c;`
-      // definitions and substitutes references like `:--name` (or
-      // `:--name:hover`) with the underlying selector list. We use this to
-      // declare semantic atom aliases once (`:--article` -> `article,
-      // [role="article"], .atom-article`) and reuse them across components
-      // without resorting to nested `@mixin atom` ladders.
-      //
-      // Order: must run AFTER `postcss-mixins` (so any `:--name` references
-      // produced by mixin bodies still get substituted) and BEFORE
-      // `postcss-nesting` (so nested rules see the substituted selector
-      // lists when they're flattened).
-      //
-      // `preserve: false` (default) drops the `@custom-selector` definitions
-      // from the final CSS output.
-      postcssCustomSelectors(),
-      // Run `postcss-nesting` standalone (instead of via postcss-preset-env's
-      // `nesting-rules` feature) so that we can pass the
-      // `noIsPseudoSelector: true` option. postcss-preset-env@10 silently
-      // drops options that aren't on its internal allow-list, so the option
-      // would otherwise be ignored.
-      //
-      // We also explicitly request `edition: "2021"`. As of postcss-nesting
-      // 14 (the `2024-02` edition is default), the `:is(...)` wrapping for
-      // selector-list parents was made non-optional to follow the latest
-      // CSS Nesting spec exactly. We opt back into the older edition here
-      // because:
-      //   - Every framework rule is wrapped in `@layer { }`, so consumer
-      //     overrides always win regardless of intra-framework specificity
-      //     — the spec-mandated `:is()` wrapping has no observable benefit
-      //     for our cascade.
-      //   - The framework's atom-alias mixins emit selector lists
-      //     (`tag, [role=tag], .atom-tag`) on essentially every rule, so
-      //     the wrapping otherwise dominates the output and produces
-      //     unreadable, deeply-nested `:is(...)` chains.
-      //
-      // Caveat: the `2021` edition is documented as eventually-removed, so
-      // if a future major bump of postcss-nesting drops it we'll need to
-      // either pin the version or revisit (e.g. write the `:is()` wrapper
-      // ourselves at source via `:where()`/`:is()` in the atom mixin).
-      postcssNesting({
-        edition: "2021",
-        noIsPseudoSelector: true,
-      }),
-      postcssPresetEnv({
-        stage: 3,
-        features: {
-          "nesting-rules": false,
-        },
-        warnForUnsupportedFeatures: false, // Suppress warnings
-      }),
-    ],
-  },
-};
+const JS_TYPE = "application/javascript; charset=utf-8";
+
+/** `/views/todo-app/todo-app` yes; `/`, `/a/`, `/x.js` no. */
+function isExtensionless(pathname) {
+  return (
+    pathname.length > 1 &&
+    !pathname.endsWith("/") &&
+    !pathname.slice(pathname.lastIndexOf("/") + 1).includes(".")
+  );
+}
+
+/** A request a module loader made (dynamic `import()`, `<script>`). */
+function isScriptRequest(req) {
+  return req.headers["sec-fetch-dest"] === "script";
+}
+
+function fail(res, status, message) {
+  res.statusCode = status;
+  res.setHeader("content-type", "text/plain; charset=utf-8");
+  res.end(message);
+}
 
 /**
- * Quark resolves `default-module="/import-files"` via native dynamic
- * `import()` (see `@excom-dev/uikit-utils` `resolveModuleReference`), so
- * production must expose stable `/import-files` + `/demo-utils` URLs.
- * Vite emits `*.js`; this middleware rewrites the extensionless paths.
+ * Quark `@use "/shell"` uses native `import()` (`@excom/kit-utils`
+ * `resolveModuleReference`), so modules must answer at a stable extensionless URL:
+ *
+ * - `SITE_QUARK_MODULES`: TS — transform on request in dev, `[name].js` at
+ *   build, preview rewrites to it.
+ * - Other extensionless paths: rewrite to `<path>.js` under `public/` (dev)
+ *   or build output (preview). New example-app modules need no config.
+ * - Unresolved module → 404 / 500, not Vite's SPA `index.html` (browser
+ *   would reject `text/html` as a module).
  */
-function quarkModuleRewritePlugin() {
-  const rewrite = (req, _res, next) => {
+function quarkModuleRewritePlugin(packageRoot) {
+  const names = Object.keys(SITE_QUARK_MODULES);
+  const rewriteMiddleware = (jsRoot) => async (req, res, next) => {
     const [pathname, search] = (req.url ?? "").split("?");
-    if (SITE_QUARK_MODULES.some((name) => pathname === `/${name}`)) {
+    // Vite URLs (`/@vite/client`, `/@fs/…`, `/@id/…`) and prebundled deps — leave them.
+    if (pathname.startsWith("/@") || pathname.startsWith("/node_modules/")) return next();
+    if (!isExtensionless(pathname)) return next();
+    const name = names.find((n) => pathname === `/${n}`);
+    if (name || (await fileExists(resolve(jsRoot, `${pathname.slice(1)}.js`)))) {
       req.url = `${pathname}.js${search ? `?${search}` : ""}`;
+      return next();
+    }
+    if (pathname.startsWith("/views/") || isScriptRequest(req)) {
+      return fail(res, 404, `No module at ${pathname} (expected ${pathname}.js)`);
     }
     next();
   };
   return {
     name: "quark-module-extensionless",
+    configureServer(server) {
+      if (!packageRoot) return;
+      // TypeScript sources: `/shell`, `/shell.ts`, `/shell.js` → transformed.
+      server.middlewares.use(async (req, res, next) => {
+        const [pathname] = (req.url ?? "").split("?");
+        const name = names.find(
+          (n) =>
+            pathname === `/${n}` ||
+            pathname === `/${n}.ts` ||
+            pathname === `/${n}.js`,
+        );
+        if (!name) return next();
+        try {
+          const result = await server.transformRequest(
+            "/@fs/" + resolve(packageRoot, SITE_QUARK_MODULES[name]),
+          );
+          if (!result) throw new Error("transformRequest returned nothing");
+          res.setHeader("content-type", JS_TYPE);
+          res.end(result.code);
+        } catch (err) {
+          server.config.logger.error(
+            `[quark-module] "/${name}" failed to transform: ${err?.message ?? err}`,
+          );
+          fail(res, 500, `Module /${name} failed to transform:\n${err?.message ?? err}`);
+        }
+      });
+      // Plain-JS modules under public/ (example apps).
+      server.middlewares.use(rewriteMiddleware(resolve(packageRoot, "public")));
+    },
+    configurePreviewServer(server) {
+      const outDir = resolve(server.config.root, server.config.build.outDir);
+      server.middlewares.use(rewriteMiddleware(outDir));
+    },
+  };
+}
+
+function compressible(req, res) {
+  const type = res.getHeader?.("Content-Type") || res.getHeader?.("content-type");
+  if (!type) {
+    const url = req.url?.split("?")[0] ?? "";
+    return (
+      /\.(json|js|mjs|css|html|quark|svg|txt|md|xml|map)$/i.test(url) ||
+      url.endsWith("/")
+    );
+  }
+  return compression.filter(req, res);
+}
+
+function siteCompressPlugin() {
+  const apply = (server) => {
+    server.middlewares.use(
+      compression({
+        threshold: 0,
+        filter: compressible,
+        brotli: {
+          params: {
+            [zlibConstants.BROTLI_PARAM_QUALITY]: 4,
+          },
+        },
+      }),
+    );
+  };
+  return {
+    name: "dev-server-compress",
+    configureServer: apply,
+    configurePreviewServer: apply,
+  };
+}
+
+function siteServiceWorkerPlugin(packageRoot) {
+  const swEntry = resolve(packageRoot, "public/service-worker/service-worker.js");
+  const bundle = () =>
+    esbuildBuild({
+      absWorkingDir: packageRoot,
+      entryPoints: [swEntry],
+      bundle: true,
+      format: "iife",
+      write: false,
+      platform: "browser",
+    }).then((r) => r.outputFiles[0].text);
+
+  return {
+    name: "site-service-worker",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (req.url?.split("?")[0] !== "/service-worker/service-worker.js") {
+          return next();
+        }
+        res.setHeader("content-type", "application/javascript");
+        res.setHeader("cache-control", "no-store");
+        res.setHeader("service-worker-allowed", "/");
+        res.end(await bundle());
+      });
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split("?")[0] === "/service-worker/service-worker.js") {
+          res.setHeader("service-worker-allowed", "/");
+          res.setHeader("cache-control", "no-store");
+        }
+        next();
+      });
+    },
+    async writeBundle(options) {
+      const dir = resolve(options.dir, "service-worker");
+      await mkdir(dir, { recursive: true });
+      await writeFile(resolve(dir, "service-worker.js"), await bundle());
+      await Promise.all(
+        Object.values(SITE_QUARK_MODULES)
+          .filter((rel) => rel.startsWith("public/"))
+          .map((rel) =>
+            rm(resolve(options.dir, rel.slice("public/".length)), {
+              force: true,
+            }),
+          ),
+      );
+      await Promise.all(
+        ["api.js", "cache.js", "echo.js", "sandbox.js", "todos.js", "webauthn.js"].map((f) =>
+          rm(resolve(dir, f), { force: true }),
+        ),
+      );
+    },
+  };
+}
+
+/**
+ * `/sandbox/<app>` → `sandbox.html` (example-app playground). Production
+ * uses `public/_redirects`; dev/preview need this before Vite's SPA fallback.
+ */
+function sandboxHtmlRewritePlugin() {
+  const rewrite = (req, _res, next) => {
+    const [pathname, search] = (req.url ?? "").split("?");
+    if (/^\/sandbox\/[^/]+\/?$/.test(pathname)) {
+      req.url = `/sandbox.html${search ? `?${search}` : ""}`;
+    }
+    next();
+  };
+  return {
+    name: "sandbox-html-rewrite",
+    configureServer(server) {
+      server.middlewares.use(rewrite);
+    },
     configurePreviewServer(server) {
       server.middlewares.use(rewrite);
     },
   };
 }
 
-function siteDevPlugins({ rushRoot }) {
+function siteDevPlugins({ rushRoot, packageRoot }) {
   const plugins = [
-    {
-      name: "dev-server-gzip",
-      configureServer(server) {
-        server.middlewares.use(compression({ threshold: 0 }));
-      },
-    },
+    siteCompressPlugin(),
+    quarkModuleRewritePlugin(packageRoot),
+    sandboxHtmlRewritePlugin(),
+    ...(packageRoot ? [siteServiceWorkerPlugin(packageRoot)] : []),
   ];
-  // Serves files at `/packages/<pkg>/<...rest>` from the rush root so the
-  // docs site can reference per-package assets during local development.
+  // Serve `/packages/<pkg>/<...rest>` from the rush root for docs-site local assets.
   if (rushRoot) {
     plugins.push({
       name: "serve-workspace-packages",
@@ -221,6 +467,7 @@ async function getConfig(
   externalDependencies,
   rigRoot,
   packageRoot,
+  packageName,
 ) {
   const configs = {
     // Demo playground rooted at `support/demos` (element packages).
@@ -233,7 +480,7 @@ async function getConfig(
       const entryUrl = "/" + relative(viteRoot, entryPath);
       const rushRoot = await findRushRoot(packageRoot);
       const plugins = [
-        ...siteDevPlugins({ rushRoot }),
+        ...siteDevPlugins({ rushRoot, packageRoot }),
         {
           name: "serve-demo-html",
           configureServer(server) {
@@ -245,9 +492,8 @@ async function getConfig(
             });
           },
         },
-        // Strip Vite's auto-injected `<script type="module" src="/@vite/client">`
-        // from HTML that isn't the page entry. Demo HTML under the Vite root
-        // would otherwise open a redundant HMR WebSocket per template fetch.
+        // Strip `<script type="module" src="/@vite/client">` from non-entry
+        // HTML. Demo templates under the Vite root would each open an HMR socket.
         {
           name: "strip-vite-client-from-subtemplates",
           transformIndexHtml: {
@@ -283,7 +529,7 @@ async function getConfig(
         base: process.env.DOCS_SITE_BASE || "/",
         publicDir: resolve(packageRoot, "public"),
         css: cssConfig,
-        plugins: siteDevPlugins({ rushRoot }),
+        plugins: siteDevPlugins({ rushRoot, packageRoot }),
         server: {
           port: 3001,
           host: true,
@@ -296,34 +542,41 @@ async function getConfig(
     },
     "build-site": async () => {
       const quarkInputs = Object.fromEntries(
-        SITE_QUARK_MODULES.map((name) => [
+        Object.entries(SITE_QUARK_MODULES).map(([name, rel]) => [
           name,
-          resolve(packageRoot, `${name}.ts`),
+          resolve(packageRoot, rel),
         ]),
       );
+      const quarkNames = Object.keys(SITE_QUARK_MODULES);
+      // Optional second page: the example-app playground preview document.
+      const sandboxHtml = resolve(packageRoot, "sandbox.html");
+      const pageInputs = (await fileExists(sandboxHtml))
+        ? { sandbox: sandboxHtml }
+        : {};
       return {
         base: process.env.DOCS_SITE_BASE || "/",
         publicDir: resolve(packageRoot, "public"),
         css: cssConfig,
+        plugins: [sandboxHtmlRewritePlugin(), siteServiceWorkerPlugin(packageRoot)],
         build: {
           outDir: resolve(packageRoot, "dist"),
           emptyOutDir: true,
-          // Docs site pulls many packages into one graph; 500 kB is expected.
-          // Vite's chunk warning is treated as a Rush "warning" and fails CI
-          // (`rush build` defaults allowWarningsInSuccessfulBuild=false).
+          // Docs site graph is large (~500 kB). Vite's chunk warning is a Rush
+          // warning and fails CI (`allowWarningsInSuccessfulBuild=false`).
           chunkSizeWarningLimit: 2000,
-          rollupOptions: {
-            // Quark loads these via runtime `import(origin + "/demo-utils")`.
-            // Without preserving entry exports, Rollup tree-shakes them to
-            // empty chunks because nothing in the static graph imports them.
+          rolldownOptions: {
+            checks: ROLLDOWN_CHECKS,
+            // Quark loads these via `import(origin + "/demo-utils")`. Without
+            // preserved entry exports, the bundler tree-shakes them (no static import).
             preserveEntrySignatures: "exports-only",
             input: {
               main: resolve(packageRoot, "index.html"),
+              ...pageInputs,
               ...quarkInputs,
             },
             output: {
               entryFileNames: (chunk) =>
-                SITE_QUARK_MODULES.includes(chunk.name)
+                quarkNames.includes(chunk.name)
                   ? "[name].js"
                   : "assets/[name]-[hash].js",
               chunkFileNames: "assets/[name]-[hash].js",
@@ -340,15 +593,25 @@ async function getConfig(
       ];
       const setupFile = await findExistingPath(possibleSetupPaths);
       
-      // Always include the default setup file from heft-rig
-      const defaultSetupFile = resolve(packageRoot, "./node_modules/@excom-dev/heft-rig/profiles/default/config/setup.ts");
+      // Always include heft-rig's default setup. Vite only serves the package
+      // root, so prefer the node_modules link; the rig's own tests use rig root.
+      const linkedSetupFile = resolve(packageRoot, "./node_modules/@excom/heft-rig/profiles/default/config/setup.ts");
+      const defaultSetupFile = (await fileExists(linkedSetupFile))
+        ? linkedSetupFile
+        : resolve(rigRoot, "profiles/default/config/setup.ts");
       const setupFiles = [defaultSetupFile];
       if (setupFile && setupFile !== defaultSetupFile) {
         setupFiles.push(setupFile);
       }
 
       const isIndividualPackage = packageRoot.includes("packages");
+      const packagesDir = dirname(packageRoot);
+      const siblingPackageGlobs = (await readdir(packagesDir, { withFileTypes: true }))
+        .filter((d) => d.isDirectory() && d.name !== basename(packageRoot))
+        .map((d) => `${slash(packagesDir)}/${d.name}/**`);
 
+      const maxWorkers = resolveVitestMaxWorkers();
+      const thresholds = resolveCoverageThresholds((await readPackageJson(packageRoot))?.excom);
       const testAliases = await buildWorkspaceAliases(packageRoot);
       testAliases.push({
         find: "@vitest/coverage-v8",
@@ -366,35 +629,60 @@ async function getConfig(
           passWithNoTests: true,
           environment: "happy-dom",
           setupFiles: setupFiles,
+          ...(maxWorkers === undefined ? {} : { maxWorkers }),
           coverage: {
             provider: "v8",
-            reporter: ["text", "json", "json-summary", "html"],
+            reporter: resolveCoverageReporters(),
             reportsDirectory: "./coverage",
+            /*
+             * This package's source only. Siblings load via `buildWorkspaceAliases`
+             * and would dilute numbers — drop files outside the root
+             * (`allowExternal: false`). Matching unloaded files still count
+             * as uncovered.
+             */
+            allowExternal: false,
+            include: ["**/*.{ts,js,mjs}"],
+            exclude: [
+              // Vitest 4 `coverageConfigDefaults.exclude` is empty — drop dist/deps ourselves.
+              ...coverageConfigDefaults.exclude,
+              "**/node_modules/**",
+              "**/dist/**",
+              // `allowExternal` is a string-prefix check, so `packages/quark`
+              // still admits `packages/quark-parser`; drop every sibling.
+              ...siblingPackageGlobs,
+              "**/coverage/**",
+              "**/.output/**",
+              "**/.wxt/**",
+              "**/support/tests/**",
+              "**/support/demos/**",
+              "**/support/scripts/**",
+              "**/public/service-worker/**",
+              "**/*.config.*",
+              "**/*.d.ts",
+            ],
+            // Every metric ≥ 90%, unless the package opted out.
+            ...(thresholds ? { thresholds } : {}),
           },
         },
       };
     },
+    // ESM pair: `<name>.js` (readable, no sourcemap) and `<name>.min.js`
+    // (fully minified + sourcemap) from one Rolldown bundle. Minification is a
+    // per-output Rolldown option, so the bundle is parsed and tree-shaken once.
     "build-js": async () => ({
       plugins: (await shouldGenerateDeclarations(entry.path, packageRoot))
         ? [
             dts({
               root: packageRoot,
               entryRoot: packageRoot,
-              rollupTypes: false,
               insertTypesEntry: false,
               tsconfigPath: resolve(packageRoot, "./tsconfig.json"),
               beforeWriteFile(filePath, content) {
                 if (!filePath.endsWith(".d.ts")) {
                   return null;
                 }
-                // Rewrite import paths: ./src/* -> ../src/* for files in dist/
-                // This handles the case where source files import from ./src/
-                // but generated .d.ts files in dist/ need ../src/
-                // Matches:
-                //   - import ... from "./src/..."
-                //   - import ... from './src/...'
-                //   - export * from "./src/..."
-                //   - export ... from "./src/..."
+                // `./src/` → `../src/` in dist/ `.d.ts` (source imports `./src/`).
+                // Matches import/export from `"./src/..."` or `'./src/...'`.
                 const adjusted = content.replace(
                   /((?:import|export)(?:\s+.*?)?\s+from\s+['"])(\.\/src\/)/g,
                   "$1../src/",
@@ -408,110 +696,105 @@ async function getConfig(
         : [],
       build: {
         ...baseBuildConfig,
-        minify: false,
-        sourcemap: false,
-        lib: {
-          entry: entry.path,
-          formats: ["esm"],
-          name: entry.name,
-          fileName: () => `${entry.name}.js`,
-        },
-        rollupOptions: {
+        ...LIB_BUILD_BASE,
+        lib: { entry: entry.path },
+        rolldownOptions: {
+          checks: ROLLDOWN_CHECKS,
           external: externalDependencies,
           preserveEntrySignatures: "exports-only",
-          output: {
-            exports: "named",
-            inlineDynamicImports: false,
-            chunkFileNames: "[name].js",
-            manualChunks: () => null,
-          },
+          output: [
+            {
+              format: "es",
+              exports: "named",
+              entryFileNames: `${entry.name}.js`,
+              chunkFileNames: "[name].js",
+              sourcemap: false,
+            },
+            {
+              format: "es",
+              exports: "named",
+              entryFileNames: `${entry.name}.min.js`,
+              chunkFileNames: "[name].min.js",
+              ...MIN_OUTPUT,
+            },
+          ],
         },
       },
     }),
-    "build-js-min": () => ({
-      plugins: [minifyEs()],
-      build: {
-        ...baseBuildConfig,
-        minify: "esbuild",
-        sourcemap: true,
-        lib: {
-          entry: entry.path,
-          formats: ["esm"],
-          name: entry.name,
-          fileName: () => `${entry.name}.min.js`,
-        },
-        rollupOptions: {
-          external: externalDependencies,
-          preserveEntrySignatures: "exports-only",
-          output: {
-            exports: "named",
-            inlineDynamicImports: false,
-            chunkFileNames: "[name].js",
-            manualChunks: () => null,
-          },
-        },
-      },
-    }),
+    // UMD: elements read `neutron` / `kit-utils` from `NucleusStack` (`UMD_SHARED_GLOBALS`).
     "build-js-bundle": () => ({
-      // plugins: [analyzer()],
       build: {
         ...baseBuildConfig,
-        minify: "esbuild",
-        sourcemap: true,
-        lib: {
-          entry: entry.path,
-          formats: ["umd"],
-          name: entry.name,
-          fileName: () => `${entry.name}.umd.min.js`,
-        },
-        rollupOptions: {
-          external: [],
-          output: {
-            inlineDynamicImports: true,
-            chunkFileNames: "[name].js",
-          },
+        ...LIB_BUILD_BASE,
+        lib: { entry: entry.path },
+        rolldownOptions: {
+          checks: ROLLDOWN_CHECKS,
+          external: umdExternals(packageName),
+          // An output *array* is required: a single object would be expanded
+          // to Vite's default lib formats (`es` + `umd`).
+          output: [
+            {
+              format: "umd",
+              name: umdGlobalName(packageName, entry.name),
+              entryFileNames: `${entry.name}.umd.min.js`,
+              codeSplitting: false,
+              extend: true,
+              globals: UMD_SHARED_GLOBALS,
+              ...MIN_OUTPUT,
+            },
+          ],
         },
       },
     }),
+    // `<name>.progressive.ts` only: minified ESM + one chunk per workspace
+    // package under `dist/progressive/`. No externals — lazy-load on demand.
+    "build-js-progressive": () => ({
+      build: {
+        ...baseBuildConfig,
+        ...LIB_BUILD_BASE,
+        lib: { entry: entry.path },
+        rolldownOptions: {
+          checks: ROLLDOWN_CHECKS,
+          external: [],
+          // Rolldown rejects `exports-only` together with
+          // `includeDependenciesRecursively: false`; `allow-extension` still
+          // keeps every export of the entry.
+          preserveEntrySignatures: "allow-extension",
+          output: [
+            {
+              format: "es",
+              exports: "named",
+              entryFileNames: `${entry.name}.min.js`,
+              chunkFileNames: "progressive/[name].min.js",
+              codeSplitting: {
+                groups: [
+                  {
+                    name: progressiveChunks(basename(packageRoot)),
+                    // Each module picks its own chunk; a captured module must
+                    // not drag its imports into the same chunk.
+                    includeDependenciesRecursively: false,
+                  },
+                ],
+              },
+              ...MIN_OUTPUT,
+            },
+          ],
+        },
+      },
+    }),
+    // One PostCSS pass → `<name>.css`; `vite-build.mjs` derives `.min.css`
+    // and `.bundle.min.css` from it (`writeMinifiedCss`).
     "build-css": () => ({
       css: cssConfig,
       build: {
         ...baseBuildConfig,
         minify: false,
         sourcemap: false,
-        rollupOptions: {
+        rolldownOptions: {
+          checks: ROLLDOWN_CHECKS,
           input: entry.path,
           output: {
             assetFileNames: `${entry.name}.css`,
-          },
-        },
-      },
-    }),
-    "build-css-min": () => ({
-      css: cssConfig,
-      build: {
-        ...baseBuildConfig,
-        minify: true,
-        sourcemap: true,
-        rollupOptions: {
-          input: entry.path,
-          output: {
-            assetFileNames: `${entry.name}.min.css`,
-          },
-        },
-      },
-    }),
-    "build-css-bundle": () => ({
-      css: cssConfig,
-      build: {
-        ...baseBuildConfig,
-        minify: true,
-        sourcemap: true,
-        cssCodeSplit: true,
-        rollupOptions: {
-          input: entry.path,
-          output: {
-            assetFileNames: `${entry.name}.bundle.min.css`,
           },
         },
       },
@@ -524,57 +807,65 @@ async function getConfig(
         port: 4173,
         host: true,
       },
-      plugins: [quarkModuleRewritePlugin()],
+      plugins: [siteCompressPlugin(), quarkModuleRewritePlugin()],
     }),
   };
   return configs[mode] ? await configs[mode]() : undefined;
 }
 
-function minifyEs() {
-  return {
-    name: "post-build-minifier",
-    apply: /** @type {"build"} */ ("build"),
-    async writeBundle(options, bundle) {
-      for (const file of Object.keys(bundle)) {
-        if (file.endsWith(".min.js")) {
-          const filePath = `${options.dir}/${file}`;
-          const code = await readFile(filePath, "utf-8");
-          const result = await transform(code, { minify: true });
-          await writeFile(filePath, result.code, "utf-8");
-        }
-      }
-    },
-  };
+/**
+ * Vite 8's `'baseline-widely-available'` browser set, used as the esbuild
+ * target when minifying CSS so syntax lowering (nested `@media`, …) matches
+ * what Vite's own `cssTarget` would do.
+ */
+export const CSS_MINIFY_TARGET = ["chrome111", "edge111", "firefox114", "safari16.4"];
+
+/**
+ * Minify `dist/<name>.css` (written by `build-css`) into `<name>.min.css`
+ * and its `<name>.bundle.min.css` twin. esbuild's CSS minifier is what Vite 7
+ * used, so the bytes match the separate minified builds this replaces.
+ * @param {string} distDir
+ * @param {string} name entry name (`basic` → `basic.css`)
+ */
+export async function writeMinifiedCss(distDir, name) {
+  const css = await readFile(resolve(distDir, `${name}.css`), "utf-8");
+  const { code } = await transform(css, {
+    loader: "css",
+    minify: true,
+    charset: "utf8",
+    target: CSS_MINIFY_TARGET,
+  });
+  await Promise.all([
+    writeFile(resolve(distDir, `${name}.min.css`), code, "utf-8"),
+    writeFile(resolve(distDir, `${name}.bundle.min.css`), code, "utf-8"),
+  ]);
 }
 
 /**
- * Reads and resolves tsconfig.json, checking if declaration is enabled
- * Respects the extends property and local overrides
+ * Whether `tsconfig.json` enables declarations (respects `extends` and local overrides).
  */
 async function shouldGenerateDeclarations(entryFile, packageRoot) {
-  // In the future, this will need to handle more than just index.ts.
-  // The orchestrator process will likely need to run a separate dts generation process.
+  // Later: more than `index.ts`; orchestrator may run dts separately.
   if (!entryFile.endsWith("index.ts")) return false;
   const tsconfigPath = resolve(packageRoot, "./tsconfig.json");
   if (!(await fileExists(tsconfigPath))) {
-    return true; // Default to generating declarations if no tsconfig
+    return true; // No tsconfig → generate declarations
   }
 
   const tsconfigContent = await readFile(tsconfigPath, "utf-8");
   const tsconfig = JSON.parse(tsconfigContent);
 
-  // Check if declaration is explicitly set to false in local config
-  // This takes precedence over any extended config
+  // Local `declaration: false` wins over `extends`.
   if (tsconfig.compilerOptions?.declaration === false) {
     return false;
   }
 
-  // If declaration is explicitly true, generate declarations
+  // Local `declaration: true`.
   if (tsconfig.compilerOptions?.declaration === true) {
     return true;
   }
 
-  // If extends is present and declaration is not set locally, check extended config
+  // No local `declaration` — inherit from `extends`.
   if (tsconfig.extends && tsconfig.compilerOptions?.declaration === undefined) {
     const nodeRequire = createRequire(import.meta.url);
     try {
@@ -583,15 +874,15 @@ async function shouldGenerateDeclarations(entryFile, packageRoot) {
       });
       const extendedContent = await readFile(extendedPath, "utf-8");
       const extendedConfig = JSON.parse(extendedContent);
-      // Respect the extended config's declaration setting
+      // Honor the extended config's `declaration`.
       return extendedConfig.compilerOptions?.declaration !== false;
     } catch (e) {
-      // If we can't resolve the extended config, default to generating declarations
+      // Unresolved `extends` → generate declarations.
       return true;
     }
   }
 
-  return true; // Default to generating declarations
+  return true; // Generate declarations by default
 }
 
 
@@ -614,8 +905,7 @@ async function findRushRoot(startDir) {
 }
 
 async function buildWorkspaceAliases(packageRoot) {
-  // `buildWorkspaceAliases` aliases dependencies to their source files, not the dist files
-  // used only for `test` mode
+  // Alias workspace deps to source (not dist). Test mode only.
   const rushRoot = await findRushRoot(packageRoot);
   if (!rushRoot) {
     return [];

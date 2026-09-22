@@ -1,9 +1,9 @@
 /**
- * Input type datetime
+ * Datetime inputs
  */
 
 @define-mixin module-input-date {
-  /* `:not()` is needed to add specificity and avoid `!important` on padding */
+  /* `:not()` for specificity, so padding needs no `!important` */
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
     &:is(
       [type="date"],
@@ -41,7 +41,7 @@
     }
   }
 
-  /* Calendar icons are hidden in Firefox */
+  /* Firefox hides calendar icons */
   @-moz-document url-prefix() {
     [type="date"],
     [type="datetime-local"],

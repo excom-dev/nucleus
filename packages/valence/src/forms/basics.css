@@ -1,14 +1,11 @@
 /**
- * Basic form elements
- *
- * Reboot based on:
- * - normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css
- * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ * Basic form elements.
+ * Reboot from normalize.css v8.0.1 (MIT) and sanitize.css v13.0.0 (CC0).
  */
 
 @define-mixin module-basics {
-  /* 1. Change the font styles in all browsers
-     2. Remove the margin in Firefox and Safari */
+  /* 1. Font styles (all browsers)
+     2. Drop Firefox / Safari margin */
   input,
   optgroup,
   select,
@@ -20,20 +17,19 @@
     letter-spacing: inherit; /* 2 */
   }
 
-  /* Show the overflow in IE */
+  /* Show overflow in IE */
   input {
     overflow: visible;
   }
 
-  /* Remove the inheritance of text transform in Edge, Firefox, and IE */
+  /* Don't inherit `text-transform` in Edge, Firefox, IE */
   select {
     text-transform: none;
   }
 
-  /* 1. Correct the text wrapping in Edge and IE
-     2. Correct the color inheritance from `fieldset` elements in IE
-     3. Remove the padding so developers are not caught out when they zero out
-        `fieldset` elements in all browsers */
+  /* 1. Wrap text in Edge / IE
+     2. Inherit color from `fieldset` in IE
+     3. No padding, so zeroing `fieldset` isn't a surprise */
   legend {
     max-width: 100%; /* 1 */
     padding: 0; /* 3 */
@@ -41,71 +37,71 @@
     white-space: normal; /* 1 */
   }
 
-  /* 1. Remove the default vertical scrollbar in IE */
+  /* 1. Drop IE's default vertical scrollbar */
   textarea {
     overflow: auto; /* 1 */
   }
 
-  /* Remove the padding in IE 10 */
+  /* Drop IE 10 padding */
   [type="checkbox"],
   [type="radio"] {
     padding: 0;
   }
 
-  /* Correct the cursor style of increment and decrement buttons in Safari */
+  /* Safari spinner cursor */
   ::-webkit-inner-spin-button,
   ::-webkit-outer-spin-button {
     height: auto;
   }
 
-  /* 1. Correct the odd appearance in Chrome and Safari
-     2. Correct the outline style in Safari */
+  /* 1. Chrome / Safari search appearance
+     2. Safari outline */
   [type="search"] {
     -webkit-appearance: textfield; /* 1 */
     outline-offset: -2px; /* 2 */
   }
 
-  /* Remove the inner padding in Chrome and Safari on macOS */
+  /* Drop Chrome / Safari macOS inner padding */
   [type="search"]::-webkit-search-decoration {
     -webkit-appearance: none;
   }
 
-  /* 1. Correct the inability to style clickable types in iOS and Safari
-     2. Change font properties to `inherit` in Safari */
+  /* 1. Style clickable types in iOS / Safari
+     2. Inherit font in Safari */
   ::-webkit-file-upload-button {
     -webkit-appearance: button; /* 1 */
     font: inherit; /* 2 */
   }
 
-  /* Remove the inner border and padding of focus outlines in Firefox */
+  /* Drop Firefox focus inner border / padding */
   ::-moz-focus-inner {
     padding: 0;
     border-style: none;
   }
 
-  /* Remove the focus outline in Firefox */
+  /* Drop Firefox focus outline */
   :-moz-focusring {
     outline: none;
   }
 
-  /* Remove the additional :invalid styles in Firefox */
+  /* Drop Firefox extra `:invalid` styles */
   :-moz-ui-invalid {
     box-shadow: none;
   }
 
-  /* Change the inconsistent appearance in IE (opinionated) */
+  /* Hide IE's inconsistent expand control (opinionated) */
   ::-ms-expand {
     display: none;
   }
 
-  /* Remove the border and padding in all browsers (opinionated) */
+  /* No border / padding (opinionated) */
   [type="file"],
   [type="range"] {
     padding: 0;
     border-width: 0;
   }
 
-  /* Force height for alternative input types */
+  /* Force height on non-checkbox / radio / range inputs */
   input:not([type="checkbox"], [type="radio"], [type="range"]) {
     height: calc(
       (1rem * var(--v-line-height)) +
@@ -124,7 +120,7 @@
   }
 
   /* Label & legend */
-  label,
+  :--label,
   fieldset legend {
     display: block;
     margin-bottom: calc(var(--v-spacing) * 0.375);
@@ -144,7 +140,7 @@
     width: 100%;
   }
 
-  /* Reset appearance (Not Checkboxes, Radios, Range and File) */
+  /* Reset appearance (not checkbox, radio, range, file) */
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
   select,
   textarea {
@@ -176,7 +172,7 @@
       box-shadow var(--v-transition);
   }
 
-  /* Active & Focus — background */
+  /* Active & Focus, background */
   input:not(
     [type="submit"],
     [type="button"],
@@ -191,7 +187,7 @@
     }
   }
 
-  /* Active & Focus — border */
+  /* Active & Focus, border */
   input:not(
     [type="submit"],
     [type="button"],
@@ -205,7 +201,7 @@
     }
   }
 
-  /* Focus — box-shadow */
+  /* Focus, box-shadow */
   input:not(
     [type="submit"],
     [type="button"],
@@ -337,7 +333,7 @@
 
   /* Select */
   select {
-    /* Unstyle the caret on `<select>`s in IE10+ */
+    /* Unstyle the IE10+ `<select>` caret */
     &::-ms-expand {
       border: 0;
       background-color: transparent;
@@ -408,10 +404,12 @@
     }
   }
 
-  /* Styles for input inside a label */
+  /* Input inside a label */
   :--label {
-    > :where(input, select, textarea) {
-      margin-top: calc(var(--v-spacing) * 0.25);
+    @mixin abstract-wrapper {
+      > :where(input, select, textarea) {
+        margin-top: calc(var(--v-spacing) * 0.25);
+      }
     }
   }
 }

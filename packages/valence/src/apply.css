@@ -1,17 +1,19 @@
 /* ============================================================
- * Apply all framework mixins inside a single cascade layer.
+ * Apply every framework mixin.
  *
- * Mixin definitions live in `mixins.default.css`; theme-specific
- * variable values live in `<theme>-vars.css`.
+ * Mixins: `mixins.default.css`. Theme tokens: `<theme>-vars.css`.
+ *
+ * Element / alias styles sit in an anonymous `@layer` so consumer
+ * and custom-element sheets can override them. Class-only utilities
+ * stay unlayered: unlayered beats every `@layer` (including later
+ * anonymous `@layer { }` from custom elements imported after Valence.css),
+ * so `.grid` / `.abstract` still win at equal specificity.
  * ============================================================ */
 
 @layer {
   @mixin module-document;
   @mixin module-landmarks;
   @mixin module-section;
-  @mixin module-container;
-  @mixin module-grid;
-  @mixin module-overflow-auto;
 
   @mixin module-typography;
   @mixin module-link;
@@ -42,5 +44,11 @@
   @mixin module-tooltip;
 
   @mixin module-accessibility;
-  @mixin module-opt-outs;
 }
+
+/* Class-only utilities. Unlayered, so they beat layered CE styles. */
+@mixin module-abstract;
+@mixin module-container;
+@mixin module-grid;
+@mixin module-overflow-auto;
+@mixin module-opt-outs;

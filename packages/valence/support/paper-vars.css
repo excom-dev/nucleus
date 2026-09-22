@@ -1,10 +1,10 @@
 /* ============================================================
- * THEME: paper — Material Design (digital paper & ink)
- * Differentiated from `flat` and `basic` only via these tokens.
+ * Theme: paper. Material Design (digital paper & ink).
+ * Only these tokens differ from `flat` and `basic`.
  * ============================================================ */
 
 @define-mixin global-vars {
-  /* === Motion — Material's standard easing & durations === */
+  /* === Motion: Material's standard easing & durations === */
   --v-transition-ease-out: cubic-bezier(0, 0, 0.2, 1);
   --v-transition-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --v-transition-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
@@ -42,7 +42,7 @@
   --v-line-height-base: 1.5;
   --v-line-height-loose: 1.75;
 
-  /* === Spacing — 8px grid (Material spec) === */
+  /* === Spacing: 8px grid (Material spec) === */
   --v-space-xs: 4px;
   --v-space-sm: 8px;
   --v-space-md: 16px;
@@ -51,7 +51,7 @@
   --v-space-2xl: 48px;
   --v-space-3xl: 64px;
 
-  /* === Radii — Material's small radius === */
+  /* === Radii: Material's small radius === */
   --v-radius-sm: 4px;
   --v-radius-md: 8px;
   --v-radius-lg: 16px;
@@ -83,7 +83,7 @@
 
   --v-disabled-0: #e0e0e0;
 
-  /* Brand & semantic — Material palette */
+  /* Brand & semantic: Material palette */
   --v-cta-0: #6200ee;
   --v-cta-1: #ede7f6;
 
@@ -96,7 +96,7 @@
   --v-pink-0: #e91e63;
   --v-brown-0: #795548;
 
-  /* Shadows — Material elevation (1dp, 2dp, 4dp, 16dp) */
+  /* Shadows: Material elevation (1dp, 2dp, 4dp, 16dp) */
   --v-shadow-0:
     0 1px 1px 0 rgba(0, 0, 0, 0.14), 0 2px 1px -1px rgba(0, 0, 0, 0.12),
     0 1px 3px 0 rgba(0, 0, 0, 0.2);
@@ -118,7 +118,7 @@
 }
 
 @define-mixin global-vars-dark {
-  /* Surfaces — Material dark uses elevated greys, not pure black */
+  /* Surfaces: Material dark uses elevated greys, not black */
   --v-background-0: #121212;
   --v-background-1: #1e1e1e;
   --v-background-2: #232323;
@@ -138,7 +138,7 @@
 
   --v-disabled-0: #424242;
 
-  /* Brand & semantic — Material dark palette */
+  /* Brand & semantic: Material dark palette */
   --v-cta-0: #bb86fc;
   --v-cta-1: #382b50;
 
@@ -151,7 +151,7 @@
   --v-pink-0: #f06292;
   --v-brown-0: #8d6e63;
 
-  /* Shadows — Material elevation in dark, slightly punchier */
+  /* Shadows: Material elevation in dark, slightly punchier */
   --v-shadow-0:
     0 1px 1px 0 rgba(0, 0, 0, 0.4), 0 2px 1px -1px rgba(0, 0, 0, 0.3),
     0 1px 3px 0 rgba(0, 0, 0, 0.4);

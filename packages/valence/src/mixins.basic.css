@@ -1,8 +1,5 @@
-/* All mixin definitions needed for the `basic` theme.
- *
- * `basic` is currently a faithful clone of Pico CSS, so the
- * theme reuses the shared component mixin definitions in
- * `mixins.default.css` without overrides. */
+/* Mixins for the `basic` theme. `basic` clones Pico, so it reuses
+ * `mixins.default.css` with no overrides. */
 
 @import "./mixins.default.css";
 @import "./util.default.css";

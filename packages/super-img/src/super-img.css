@@ -1,5 +1,5 @@
 /* Aliases */
-@custom-selector :--super-img super-img, .atom-super-img;
+@custom-selector :--super-img super-img, .tag-super-img;
 
 @define-mixin module-super-img {
   :--super-img {

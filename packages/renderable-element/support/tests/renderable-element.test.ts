@@ -8,8 +8,8 @@ import {
   vi,
   wait,
   waitForEvent,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
+import { KitLogger } from "@excom/kit-logger";
 
 const TAG = "renderable-element-test";
 if (!customElements.get(TAG)) {
@@ -20,7 +20,7 @@ describe("RenderableElement", () => {
   afterEach(() => {
     document.body.innerHTML = "";
     vi.restoreAllMocks();
-    UIKitLogger.unsuppress();
+    KitLogger.unsuppress();
   });
 
   it("defines a custom element tag", () => {
@@ -37,18 +37,29 @@ describe("RenderableElement", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     const resolve = vi.fn();
     const reject = vi.fn();
-    el.readyPromiseObject = { resolve, reject };
-    el.completeReady();
+    el.readyPromiseObject = { resolve, reject, promise: Promise.resolve() };
+    el.tryCompleteReady("renderChildren");
     expect(resolve).toHaveBeenCalled();
     expect(reject).not.toHaveBeenCalled();
     expect(el.readyPromiseObject).toBeNull();
   });
 
-  it("completeReady is a no-op when no promise object", () => {
+  it("tryCompleteReady is a no-op when no promise object", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.readyPromiseObject = null;
-    el.completeReady();
+    el.tryCompleteReady("renderChildren");
     expect(el.readyPromiseObject).toBeNull();
+  });
+
+  it("tryCompleteReady is a no-op for a non-responsible caller", () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    const resolve = vi.fn();
+    const reject = vi.fn();
+    el.readyPromiseObject = { resolve, reject, promise: Promise.resolve() };
+    el.tryCompleteReady("doProvision");
+    expect(resolve).not.toHaveBeenCalled();
+    expect(reject).not.toHaveBeenCalled();
+    expect(el.readyPromiseObject).toBeTruthy();
   });
 
   it("has default preFetch of lazy", () => {
@@ -57,7 +68,7 @@ describe("RenderableElement", () => {
   });
 
   it("accepts eager preFetch", () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(`<${TAG} pre-fetch="eager"></${TAG}>`);
     expect(el.preFetch).toBe("eager");
   });
@@ -69,7 +80,7 @@ describe("RenderableElement", () => {
   });
 
   it("renders inline template content when isActive is set", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><p>Hello</p></template></${TAG}>`,
     );
@@ -84,7 +95,7 @@ describe("RenderableElement", () => {
   });
 
   it("removes rendered content when isActive is unset", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><p>Temp</p></template></${TAG}>`,
     );
@@ -101,7 +112,7 @@ describe("RenderableElement", () => {
   });
 
   it("keeps didLoad but not _persistedTree when unrendered without persistContent", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><span>X</span></template></${TAG}>`,
     );
@@ -122,7 +133,7 @@ describe("RenderableElement", () => {
   });
 
   it("retains live nodes on _persistedTree when persistContent is true", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG} persist-content><template><span>Keep</span></template></${TAG}>`,
     );
@@ -147,7 +158,7 @@ describe("RenderableElement", () => {
     expect(el.bypassCache).toBeFalsy();
   });
 
-  it("startReady creates a ready promise and completeReady resolves it", () => {
+  it("startReady creates a ready promise and tryCompleteReady resolves it", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.startReady();
     expect(el.readyPromiseObject).toBeTruthy();
@@ -155,14 +166,22 @@ describe("RenderableElement", () => {
     const resolveSpy = vi.fn(resolve);
     const rejectSpy = vi.fn(reject);
     el.readyPromiseObject = { promise, resolve: resolveSpy, reject: rejectSpy };
-    el.completeReady();
+    el.tryCompleteReady("renderChildren");
     expect(resolveSpy).toHaveBeenCalled();
     expect(rejectSpy).not.toHaveBeenCalled();
     expect(el.readyPromiseObject).toBeNull();
   });
 
+  it("startReady is a no-op when a ready promise already exists", () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    el.startReady();
+    const first = el.readyPromiseObject;
+    el.startReady();
+    expect(el.readyPromiseObject).toBe(first);
+  });
+
   it("startTeardown rejects ready and emits aborted while loading", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><p>X</p></template></${TAG}>`,
     );
@@ -178,7 +197,7 @@ describe("RenderableElement", () => {
   });
 
   it("startTeardown unrenders painted content when idle", async () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(
       `<${TAG}><template><p>Hi</p></template></${TAG}>`,
     );
@@ -191,11 +210,11 @@ describe("RenderableElement", () => {
     expect(el.querySelector("p")).toBeNull();
   });
 
-  it("completeReady rejects when passed reject", async () => {
+  it("tryCompleteReady rejects when passed reject", async () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     el.startReady();
     const readyPromise = el.readyPromiseObject!.promise;
-    el.completeReady("reject");
+    el.tryCompleteReady("startTeardown", "reject");
     await expect(readyPromise).rejects.toBeUndefined();
     expect(el.readyPromiseObject).toBeNull();
   });

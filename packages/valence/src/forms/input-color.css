@@ -1,5 +1,5 @@
 /**
- * Input type color
+ * `input[type="color"]`
  */
 
 @define-mixin module-input-color {

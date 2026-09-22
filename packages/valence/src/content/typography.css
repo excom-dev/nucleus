@@ -1,25 +1,23 @@
 /**
  * Typography
  *
- * Reboot based on:
- * - normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css
- * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ * Reboot from normalize.css v8.0.1 (MIT) and sanitize.css v13.0.0 (CC0).
  */
 
 @define-mixin module-typography {
-  /* Inline text-formatting primitives — left as bare tags
-     (highly tag-specific, custom elements rarely emit these) */
+  /* Inline text primitives as bare tags (custom elements rarely emit these) */
 
-  /* Add the correct font weight in Chrome, Edge, and Safari */
+  /* Correct font-weight in Chrome, Edge, Safari */
   :--b,
   :--strong {
+    display: inline;
     font-weight: bolder;
   }
 
-  /* Prevent `sub` and `sup` elements from affecting the line height in all
-     browsers */
+  /* Keep `sub` / `sup` from changing line-height */
   :--sub,
   :--sup {
+    display: inline;
     position: relative;
     font-size: var(--v-font-size);
     line-height: 0;
@@ -33,10 +31,21 @@
   }
 
   :--small {
+    display: inline;
     font-size: var(--v-font-size);
     &:--note {
       @mixin util-small-note;
     }
+  }
+
+  :--address,
+  :--blockquote,
+  :--dl,
+  :--form,
+  :--list,
+  :--p,
+  :--pre {
+    display: block;
   }
 
   :--address,
@@ -55,6 +64,7 @@
 
   /* Headings */
   :--heading {
+    display: block;
     margin-top: 0;
     margin-bottom: var(--v-typography-spacing-vertical);
     color: var(--v-color);
@@ -108,6 +118,7 @@
 
   /* Heading group */
   :--hgroup {
+    display: block;
     margin-bottom: var(--v-typography-spacing-vertical);
 
     > * {
@@ -123,27 +134,37 @@
   }
 
   /* Lists */
+  :--li {
+    display: list-item;
+  }
+
   :where(:--list) {
     :--li {
       margin-bottom: calc(var(--v-typography-spacing-vertical) * 0.25);
     }
   }
 
-  /* Margin-top for nested lists
-     1. Remove the margin on nested lists in Chrome, Edge, IE, and Safari */
+  /* Nested-list spacing
+     1. Drop nested-list margin in Chrome, Edge, IE, Safari */
   :where(:--dl, :--list) :where(:--dl, :--list) {
     margin: 0; /* 1 */
     margin-top: calc(var(--v-typography-spacing-vertical) * 0.25);
   }
 
-  /* Square markers — only on `ul`-flavored lists, so use the
-     ul-specific alias rather than the generic `:--list`. */
+  /* Tag-specific list aliases (`.tag-ul` / `.tag-ol` aren't in `:--list`) */
+  :--ul,
+  :--ol {
+    display: block;
+  }
+
+  /* Square markers only on `ul`-flavored lists (not generic `:--list`). */
   :--ul :--li {
     list-style: square;
   }
 
   /* Highlighted text */
   :--mark {
+    display: inline;
     padding: 0.125rem 0.25rem;
     background-color: var(--v-mark-background-color);
     color: var(--v-mark-color);
@@ -152,7 +173,6 @@
 
   /* Blockquote */
   :--blockquote {
-    display: block;
     margin: var(--v-typography-spacing-vertical) 0;
     padding: var(--v-spacing);
     border-right: none;
@@ -167,7 +187,11 @@
   }
 
   /* Abbreviations
-     1. Remove underline decoration in Chrome, Edge, IE, Opera, and Safari */
+     1. Drop underline in Chrome, Edge, IE, Opera, Safari */
+  :--abbr {
+    display: inline;
+  }
+
   :--abbr[title] {
     border-bottom: 1px dotted;
     text-decoration: none; /* 1 */
@@ -176,12 +200,14 @@
 
   /* Ins */
   :--ins {
+    display: inline;
     color: var(--v-ins-color);
     text-decoration: none;
   }
 
   /* Del */
   :--del {
+    display: inline;
     color: var(--v-del-color);
   }
 

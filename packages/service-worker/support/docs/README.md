@@ -10,10 +10,11 @@ Observes `navigator.serviceWorker` and optionally relays its events — zero app
 - **Support detection** `is-supported` reflects API availability
 - **Ready state** `is-ready` reflects once an active worker controls the page
 - **Event relay** `relay-events` forwards `message` / `messageerror` / `controllerchange` as plain DOM events
+- **Bindable state** `.provision` is `{ isSupported, isReady, hasController, scope }` — kept current on connect, `ready`, and every `controllerchange`; read it from Quark with `prop("provision")`
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -30,7 +31,7 @@ Relayed events (`message`, `messageerror`, `controllerchange`) are dispatched wi
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

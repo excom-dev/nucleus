@@ -21,55 +21,55 @@ const dashToPascal = (str) => {
 };
 
 const PACKAGE_TYPE_DEFAULTS = {
-  "nucleus-element": ({ _name }) => ({
+  "kit-element": ({ _name }) => ({
     description: `<${_name}> custom element`,
     engines: { node: ">=24.13.0" },
     type: "module",
     scripts: {
-      build: "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+      build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
       "build:watch":
-        "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-      format: "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-      test: "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-      coverage: "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
-      dev: "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-      preview: "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+        "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+      dev: "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
+      preview: "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
     },
     dependencies: {
-      "@excom-dev/nucleus": "workspace:^",
+      "@excom/neutron": "workspace:^",
     },
     peerDependencies: {},
     devDependencies: {
-      "@excom-dev/heft-rig": "workspace:^",
+      "@excom/heft-rig": "workspace:^",
     },
-    keywords: [`${_name}`, "nucleus", "custom-elements"],
+    keywords: [`${_name}`, "neutron", "custom-elements"],
   }),
   "element-base": ({ _name }) => ({
-    description: `${dashToPascal(_name)} base for Nucleus elements`,
+    description: `${dashToPascal(_name)} base for Neutron elements`,
     engines: { node: ">=24.13.0" },
     type: "module",
     scripts: {
-      build: "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+      build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
       "build:watch":
-        "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-      format: "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-      test: "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-      coverage: "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
-      dev: "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-      preview: "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+        "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+      dev: "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
+      preview: "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
     },
     dependencies: {
-      "@excom-dev/nucleus": "workspace:^",
+      "@excom/neutron": "workspace:^",
     },
     peerDependencies: {},
     devDependencies: {
-      "@excom-dev/heft-rig": "workspace:^",
+      "@excom/heft-rig": "workspace:^",
     },
     keywords: [
       `${dashToPascal(_name)}`,
       _name,
-      "nucleus",
-      "nucleus-element-base",
+      "neutron",
+      "kit-element-base",
       "custom-elements",
     ],
   }),
@@ -78,17 +78,17 @@ const PACKAGE_TYPE_DEFAULTS = {
     engines: { node: ">=24.13.0" },
     type: "module",
     scripts: {
-      build: "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+      build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
       "build:watch":
-        "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-      format: "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-      test: "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-      coverage: "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
+        "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
     },
     dependencies: {},
     peerDependencies: {},
     devDependencies: {
-      "@excom-dev/heft-rig": "workspace:^",
+      "@excom/heft-rig": "workspace:^",
     },
     keywords: [`${_name}`],
   }),
@@ -100,8 +100,9 @@ const PACKAGE_TYPE_DEFAULTS = {
       build: `node -e "console.log('${_name}: no build output')`,
       "build:watch": `node -e "console.log('${_name}: no build watch')`,
       format: `node -e "console.log('${_name}: no format')`,
-      test: `node -e "console.log('${_name}: no tests')`,
-      coverage: `node -e "console.log('${_name}: no coverage')`,
+      // The rig tests its own scripts with the vitest runner it ships.
+      test: "node scripts/vitest.mjs",
+      coverage: "node scripts/coverage.mjs",
     },
     dependencies: {},
     peerDependencies: {},
@@ -122,28 +123,47 @@ const PACKAGE_TYPE_DEFAULTS = {
     dependencies: {},
     peerDependencies: {},
     devDependencies: {
-      "@excom-dev/heft-rig": "workspace:^",
+      "@excom/heft-rig": "workspace:^",
     },
     keywords: [`${_name}`],
+  }),
+  tool: ({ _name }) => ({
+    description: `${_name} tool`,
+    engines: { node: ">=24.13.0" },
+    type: "module",
+    scripts: {
+      build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
+      "build:watch":
+        "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+    },
+    dependencies: {},
+    peerDependencies: {},
+    devDependencies: {
+      "@excom/heft-rig": "workspace:^",
+    },
+    keywords: [_name, "tool"],
   }),
   site: ({ _name }) => ({
     description: `${_name} site`,
     engines: { node: ">=24.13.0" },
     type: "module",
     scripts: {
-      build: "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
+      build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
       "build:watch":
-        "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-      format: "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-      test: "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-      coverage: "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
-      dev: "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-      preview: "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
+        "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+      format: "node node_modules/@excom/heft-rig/scripts/format.mjs",
+      test: "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+      coverage: "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+      dev: "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
+      preview: "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
     },
     dependencies: {},
     peerDependencies: {},
     devDependencies: {
-      "@excom-dev/heft-rig": "workspace:^",
+      "@excom/heft-rig": "workspace:^",
     },
     keywords: [`${_name}`, "site"],
   }),
@@ -219,10 +239,16 @@ export async function formatPackageJson(packageRoot = process.cwd()) {
         ...defaults.scripts,
         ...(scripts || {}),
       },
-      dependencies: sortObjectAlphabetically({
-        ...defaults.dependencies,
-        ...(dependencies || {}),
-      }),
+      // A package never depends on itself (a template default such as
+      // `@excom/neutron` for `element-base` would make Rush's graph cyclic)
+      dependencies: sortObjectAlphabetically(
+        Object.fromEntries(
+          Object.entries({
+            ...defaults.dependencies,
+            ...(dependencies || {}),
+          }).filter(([dep]) => dep !== name),
+        ),
+      ),
       peerDependencies: sortObjectAlphabetically({
         ...defaults.peerDependencies,
         ...(peerDependencies || {}),
@@ -234,14 +260,14 @@ export async function formatPackageJson(packageRoot = process.cwd()) {
       repository: isPrivate
         ? undefined
         : repository || {
-            url: "excom-dev/monorepo",
+            url: "excom-dev/nucleus",
             directory: `packages/${_name}`,
           },
       homepage: isPrivate
         ? undefined
         : homepage ||
-          `https://github.com/excom-dev/monorepo/tree/main/packages/${_name}/support/docs/README.md`,
-      bugs: bugs || `https://github.com/excom-dev/monorepo/issues`,
+          `https://github.com/excom-dev/nucleus/tree/main/packages/${_name}/support/docs/README.md`,
+      bugs: bugs || `https://github.com/excom-dev/nucleus/issues`,
       keywords: uniqueArray([...defaults.keywords, ...(keywords || [])]),
       excom: sortObjectAlphabetically(excom),
       ...sortObjectAlphabetically(rest || {}),

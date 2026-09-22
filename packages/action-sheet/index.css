@@ -1,5 +1,0 @@
-@import "./src/action-sheet.css";
-
-@layer {
-  @mixin module-action-sheet;
-}

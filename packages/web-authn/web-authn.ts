@@ -1,5 +1,20 @@
-import { FetchableElement } from "@excom-dev/fetchable-element";
-import { Nucleus } from "@excom-dev/nucleus";
+import { FetchableElement } from "@excom/fetchable-element";
+import { Neutron, TEvent } from "@excom/neutron";
+
+export type FetchArgs = [url: string, requestInit: RequestInit];
+
+export type WebAuthnSubmitEvent = TEvent & {
+  type: "web-authn-submit";
+  detail: FetchArgs;
+};
+
+/** Native form `submit` this element intercepts, not a Neutron emit. */
+export type WebAuthnNativeSubmitEvent = SubmitEvent & {
+  type: "submit";
+  bubbles: true;
+  cancelable: true;
+  composed: false;
+};
 import {
   startAuthentication,
   startRegistration,
@@ -12,7 +27,7 @@ import {
  * `@simplewebauthn/browser`'s `startRegistration` / `startAuthentication`
  * — installed as a dependency of this package, no extra setup needed),
  * then posts the resulting credential to `verify-url`. Composes
- * `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `data`
+ * `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `provision`
  * and every request-building attribute are inherited — see that
  * package's docs for the full list.
  *
@@ -24,13 +39,15 @@ import {
  *
  * @fires web-authn-submit - Internal — dispatched once the browser
  *   ceremony (register or authenticate) resolves, just before the
- *   verify-url fetch runs. `event.detail` is `[url, requestInit]`, with
- *   the credential as the body. Default action calls `doFetch()`.
+ *   verify-url fetch runs. The credential is the request body. Default
+ *   action calls `doFetch()`.
+ * @type WebAuthnSubmitEvent
  * @listens submit - The default action of the `<form>` matched by
  *   `form-ref`; prevented, then starts the ceremony.
- * @listens web-authn-trigger - Dispatch this event to start the ceremony
- *   programmatically — the only option when `form-ref` points to a form
- *   that isn't a descendant.
+ * @type WebAuthnNativeSubmitEvent
+ * @command --submit - Starts the ceremony programmatically (`<button
+ *   command="--submit" commandfor="…">`) — the only option when `form-ref`
+ *   points to a form that isn't a descendant.
  * @default-action web-authn-submit - Calls `doFetch(url, requestInit)`
  *   with the event's detail (the verify-url request).
  *
@@ -40,23 +57,23 @@ import {
  *   <form><input name="username"><button type="submit">Register</button></form>
  * </web-authn>
  */
-export const WebAuthn = Nucleus.compose([
+export const WebAuthn = Neutron.compose([
   FetchableElement,
-  Nucleus({
+  Neutron({
     tag: "web-authn",
     props: {
       // options
       /**
        * @option
        * CSS selector for the `<form>` to intercept. Must be a
-       * descendant to be heard directly — point elsewhere and trigger
-       * via `web-authn-trigger` instead.
+       * descendant to be heard directly — point elsewhere and invoke
+       * the `--submit` command instead.
        * @default :scope form
        * @values <CSS Selector>
        */
       formRef: {
         type: String,
-        // if reffing a form that is not a descendant, this element will not hear the `submit` event and thus must be triggered manually via `super-form-trigger` event
+        // Non-descendant form: this element won't hear `submit`; invoke `--submit`
         defaultValue: () => ":scope form",
       },
       /**
@@ -131,12 +148,11 @@ export const WebAuthn = Nucleus.compose([
     e.preventDefault();
     return { doSubmit: [] };
   })
-  .onEvent("web-authn-trigger", (_, e) => {
-    e.stopPropagation();
-    return { doSubmit: [] };
-  })
+  .onCommand("--submit", () => ({ doSubmit: [] }))
   .onEventDefault("web-authn-submit", (_, { detail }) => ({
-    doFetch: [detail[0], detail[1]],
+    // `detail` is the `[url, requestInit]` tuple (`onPromiseResolved`
+    // below). `doFetch` takes that tuple as one arg.
+    doFetch: [detail],
   }))
   .onPromiseResolved(
     "optionsPromise",

@@ -7,6 +7,7 @@
     --v-color: var(--v-primary);
     --v-background-color: transparent;
     --v-underline: var(--v-primary-underline);
+    display: inline;
     outline: none;
     background-color: var(--v-background-color); /* 1 */
     color: var(--v-color);
@@ -71,7 +72,7 @@
     }
   }
 
-  /* Anchor acting as a button — needs block-like layout */
+  /* Anchor-as-button needs block-like layout */
   a:--button {
     display: inline-block;
   }

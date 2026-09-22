@@ -4,9 +4,11 @@
     detail-label="pong">
     Ping previous output
   </event-handler>
-  <quark-sheet default-module="/demo-utils">
+  <quark-sheet>
+    @use "/demo-utils" as *;
+
     output {
-      on-demo-ping: setOutputFromDetail;
+      @on demo-ping (handle: setOutputFromDetail);
     }
   </quark-sheet>
 </div>

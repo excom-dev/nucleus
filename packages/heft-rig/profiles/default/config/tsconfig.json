@@ -23,7 +23,7 @@
     "emitDeclarationOnly": true,
     "strictNullChecks": true,
     "skipLibCheck": true,
-    "types": ["@excom-dev/heft-rig/profiles/default/config/vite-env.d.ts"],
+    "types": ["@excom/heft-rig/profiles/default/config/vite-env.d.ts"],
     /* TODO, RESET THIS */
     "strict": false,
     "noEmitOnError": true,

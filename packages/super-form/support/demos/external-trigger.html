@@ -1,6 +1,6 @@
 <section>
-  <super-form class="atom-article grid">
-    <form action="https://httpbin.org/post" method="post">
+  <super-form id="demo-super-form-external" class="tag-article grid">
+    <form action="/api/echo" method="post">
       <label>
         Nickname
         <input type="text" name="nickname" placeholder="John" required>
@@ -9,12 +9,12 @@
     <ul></ul>
     <ul></ul>
     <template id="demo-super-form-item">
-      <li class="atom-code"></li>
+      <li class="tag-code"></li>
     </template>
   </super-form>
-  <event-handler role="button" target-ref="super-form:has(~:scope)" fire-event="super-form-trigger">
+  <button type="button" command="--submit" commandfor="demo-super-form-external">
     Save (outside the form)
-  </event-handler>
+  </button>
   <style>
     #demo-super-form-external-trigger { max-width: none; }
     #demo-super-form-external-trigger super-form {
@@ -34,8 +34,8 @@
   </style>
   <quark-sheet>
     super-form[is-success] {
-      $res: data(&);
-      li { content: index + ": " + item; }
+      $res: prop("provision");
+      li { content: "#{index}: #{item}"; }
       ul:first-of-type { content: iterate($res.body.json, "#demo-super-form-item"); }
       ul:last-of-type { content: iterate($res, "#demo-super-form-item"); }
     }

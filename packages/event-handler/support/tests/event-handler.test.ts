@@ -6,7 +6,7 @@ import {
   it,
   vi,
   wait,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
 import "../../index";
 
 if (!navigator.vibrate) {
@@ -189,6 +189,46 @@ describe("event-handler", () => {
     });
   });
 
+  it("fires the event when form-ref matches nothing", () => {
+    const eventHandler = fixture<HTMLEventHandlerElement>(
+      `<event-handler
+        listen-for="my-event"
+        fire-event="test-event"
+        detail-foo="bar"
+        form-ref="#no-such-form">
+      </event-handler>`,
+    );
+    const cb = vi.fn();
+    document.body.addEventListener("test-event", cb);
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    expect(cb).toHaveBeenCalledTimes(1);
+    // only the detail-* attributes, no form data
+    expect(cb.mock.calls[0][0].detail).toEqual({ foo: "bar" });
+  });
+
+  it("fires the event when form-ref matches a non-form element", () => {
+    const eventHandler = fixture<HTMLEventHandlerElement>(
+      `<event-handler
+        listen-for="my-event"
+        fire-event="test-event"
+        detail-foo="bar"
+        form-ref="#not-a-form">
+          <div id="not-a-form">
+            <input name="detail.myProp" value="abc" type="text">
+          </div>
+      </event-handler>`,
+    );
+    const cb = vi.fn();
+    document.body.addEventListener("test-event", cb);
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(cb.mock.calls[0][0].detail).toEqual({ foo: "bar" });
+  });
+
   it("mutates target from attrs and form", () => {
     fixture<HTMLDivElement>(
       `<div id="div-to-mutate"></div>
@@ -212,6 +252,209 @@ describe("event-handler", () => {
     expect(div.getAttribute("foo")).toBe("bar");
     expect(div.getAttribute("my-attr")).toBe("abc");
     expect(div.getAttribute("baz")).toBe("qux");
+  });
+
+  it("mutates target from attrs only when no form-ref is set", () => {
+    fixture<HTMLDivElement>(
+      `<div id="mutate-attrs-only"></div>
+       <event-handler
+         mutate-target
+         target-ref="#mutate-attrs-only"
+         listen-for="my-event"
+         attr-data-state="open">
+       </event-handler>`,
+    );
+    const eventHandler = document.querySelector("event-handler")!;
+    eventHandler.dispatchEvent(new CustomEvent("my-event"));
+    const div = document.querySelector("#mutate-attrs-only")!;
+    expect(div.getAttribute("data-state")).toBe("open");
+  });
+
+  it("converts typed form fields into attributes on the target", () => {
+    fixture<HTMLDivElement>(
+      `<div id="mutate-typed" is-closed="" data-count="0"></div>
+       <event-handler
+         mutate-target
+         target-ref="#mutate-typed"
+         listen-for="my-event"
+         form-ref="form">
+           <form>
+             <input name="data-count" value="3" type="number">
+             <input name="is-open" type="checkbox" checked>
+             <input name="is-closed" type="checkbox">
+             <input name="data-tag" type="checkbox" value="alpha" checked>
+           </form>
+       </event-handler>`,
+    );
+    const eventHandler = document.querySelector("event-handler")!;
+    eventHandler.dispatchEvent(new CustomEvent("my-event"));
+    const div = document.querySelector("#mutate-typed")!;
+    // number → string attribute
+    expect(div.getAttribute("data-count")).toBe("3");
+    // true → boolean attribute present
+    expect(div.getAttribute("is-open")).toBe("");
+    // false → attribute removed
+    expect(div.hasAttribute("is-closed")).toBe(false);
+    // valued checkbox → list, written verbatim
+    expect(div.getAttribute("data-tag")).toBe("alpha");
+  });
+
+  it("mutates from attr-* alone when form-ref matches nothing", () => {
+    fixture<HTMLDivElement>(
+      `<div id="mutate-missing-form"></div>
+       <event-handler
+         mutate-target
+         target-ref="#mutate-missing-form"
+         listen-for="my-event"
+         form-ref="#no-such-form"
+         attr-data-state="open">
+       </event-handler>`,
+    );
+    const eventHandler = document.querySelector("event-handler")!;
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    const div = document.querySelector("#mutate-missing-form")!;
+    expect(div.getAttribute("data-state")).toBe("open");
+  });
+
+  it("mutates from attr-* alone when form-ref matches a non-form element", () => {
+    fixture<HTMLDivElement>(
+      `<div id="mutate-non-form"></div>
+       <event-handler
+         mutate-target
+         target-ref="#mutate-non-form"
+         listen-for="my-event"
+         form-ref="#not-a-form"
+         attr-data-state="open">
+           <div id="not-a-form">
+             <input name="data-ignored" value="x" type="text">
+           </div>
+       </event-handler>`,
+    );
+    const eventHandler = document.querySelector("event-handler")!;
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    const div = document.querySelector("#mutate-non-form")!;
+    expect(div.getAttribute("data-state")).toBe("open");
+    expect(div.hasAttribute("data-ignored")).toBe(false);
+  });
+
+  it("does not mutate itself or a missing target", () => {
+    const eventHandler = fixture<HTMLEventHandlerElement>(
+      `<event-handler
+        mutate-target
+        listen-for="my-event"
+        fire-event="test-event"
+        attr-data-state="open">
+      </event-handler>`,
+    );
+    const cb = vi.fn();
+    document.body.addEventListener("test-event", cb);
+
+    // no target-ref → the target is the element itself → no mutation, but
+    // fire-event still runs
+    eventHandler.dispatchEvent(new CustomEvent("my-event"));
+    expect(eventHandler.hasAttribute("data-state")).toBe(false);
+    expect(cb).toHaveBeenCalledTimes(1);
+
+    // unresolved target-ref → nothing to mutate; the event falls back to
+    // dispatching from the element itself
+    eventHandler.targetRef = "#does-not-exist";
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    expect(eventHandler.hasAttribute("data-state")).toBe(false);
+    expect(cb).toHaveBeenCalledTimes(2);
+    expect(cb.mock.calls[1][0].target).toBe(eventHandler);
+  });
+
+  it("does nothing without fire-event, command-name or mutate-target", () => {
+    const eventHandler = fixture<HTMLEventHandlerElement>(
+      `<event-handler listen-for="my-event" detail-foo="bar"></event-handler>`,
+    );
+    const cb = vi.fn();
+    document.body.addEventListener("test-event", cb);
+    expect(() =>
+      eventHandler.dispatchEvent(new CustomEvent("my-event")),
+    ).not.toThrow();
+    expect(cb).not.toHaveBeenCalled();
+  });
+
+  it("invokes built-in command-names on the target through a proxy button", () => {
+    const invoked: Array<{ command: string; target: Element }> = [];
+    Object.defineProperty(HTMLButtonElement.prototype, "commandForElement", {
+      configurable: true,
+      writable: true,
+      value: null,
+    });
+    vi.spyOn(HTMLButtonElement.prototype, "click").mockImplementation(
+      function (this: any) {
+        invoked.push({ command: this.command, target: this.commandForElement });
+      },
+    );
+    try {
+      fixture<HTMLDialogElement>(
+        `<dialog id="command-target"></dialog>
+         <event-handler
+           listen-for="my-event"
+           target-ref="#command-target"
+           command-name="show-modal close">
+         </event-handler>`,
+      );
+      const eventHandler = document.querySelector("event-handler")!;
+      const dialog = document.querySelector("#command-target")!;
+      eventHandler.dispatchEvent(new CustomEvent("my-event"));
+      expect(invoked).toEqual([
+        { command: "show-modal", target: dialog },
+        { command: "close", target: dialog },
+      ]);
+      // the proxy button is removed again
+      expect(document.querySelector("button")).toBeNull();
+    } finally {
+      delete (HTMLButtonElement.prototype as any).commandForElement;
+    }
+  });
+
+  it("dispatches custom --commands at the target with itself as source", () => {
+    fixture<HTMLDivElement>(
+      `<div>
+         <section id="command-custom"></section>
+         <event-handler listen-for="my-event" target-ref="#command-custom" command-name="--open --close"></event-handler>
+       </div>`,
+    );
+    const eventHandler = document.querySelector("event-handler")!;
+    const section = document.querySelector("#command-custom")!;
+    const seen: Array<[string, Element | null, boolean]> = [];
+    section.addEventListener("command", (e: any) =>
+      seen.push([e.command, e.source, e.bubbles]),
+    );
+    eventHandler.dispatchEvent(new CustomEvent("my-event"));
+    expect(seen).toEqual([
+      ["--open", eventHandler, false],
+      ["--close", eventHandler, false],
+    ]);
+    expect(document.querySelector("button")).toBeNull();
+  });
+
+  it("fires several events with the same detail", () => {
+    const eventHandler = fixture<HTMLEventHandlerElement>(
+      `<event-handler
+        listen-for="my-event"
+        fire-event="first-event second-event"
+        detail-foo="bar">
+      </event-handler>`,
+    );
+    const seen: string[] = [];
+    const cb = vi.fn((e: CustomEvent) => {
+      seen.push(e.type);
+      expect(e.detail).toEqual({ foo: "bar" });
+    });
+    document.body.addEventListener("first-event", cb);
+    document.body.addEventListener("second-event", cb);
+    eventHandler.dispatchEvent(new CustomEvent("my-event"));
+    expect(seen).toEqual(["first-event", "second-event"]);
   });
 
   it("delays events", async () => {

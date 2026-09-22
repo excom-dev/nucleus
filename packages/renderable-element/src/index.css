@@ -1,11 +1,11 @@
 /**
- * Shared styles for elements composed with `RenderableElement`.
- * Hides the host while `delaying-ready` is set (waiting on `ready-on`).
+ * Shared styles for `RenderableElement` hosts. Hide while
+ * `delaying-ready` (waiting on `ready-on`).
  */
 
 @define-mixin renderable-element {
   &[delaying-ready] {
-    /* ensure this is always applied */
+    /* Always hide, even against later display rules */
     display: none !important;
   }
 }

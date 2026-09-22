@@ -1,4 +1,4 @@
-@import "@excom-dev/valence/src/util.default.css";
+@import "@excom/valence/src/util.default.css";
 
 /**
  * Styles for `<super-input>`.
@@ -6,7 +6,7 @@
  */
 
 /* Aliases */
-@custom-selector :--super-input super-input, .atom-super-input;
+@custom-selector :--super-input super-input, .tag-super-input;
 @custom-selector :--super-input--has-reflect-value
   [reflect-value],
   [data-reflect-value];
@@ -145,7 +145,7 @@
        */
       --super-input-width: 100%;
       /**
-       * Range minimum. Prefer setting on the host (or via CSS) — CSS cannot
+       * Range minimum. Prefer setting on the host (or via CSS): CSS cannot
        * read the child input's `min` attribute from the parent.
        * @cssproperty
        * @syntax <number>
@@ -273,7 +273,7 @@
         -webkit-appearance: none;
         -moz-appearance: none;
         appearance: none;
-        /* Cannot combine the webkit and moz selectors, despite having identical blocks. It breaks webkit. */
+        /* Don't combine webkit + moz selectors; identical blocks still break WebKit. */
         &::-webkit-slider-runnable-track {
           @mixin slider-track;
         }
@@ -348,11 +348,11 @@
         }
       }
 
-      /* if [reflect-value] is set, use top selector, which allows you to have no placeholder, but still conditionally raised label */
+      /* `[reflect-value]`: raised label even with no placeholder */
       &:--super-input--has-reflect-value:not(:--super-input--has-current-value):not(
           :has(input:focus)
         ),
-      /* if not set, fallback to vanilla placeholder selector */
+      /* Else fall back to `:placeholder-shown` */
       &:not(:--super-input--has-reflect-value):has(input:placeholder-shown):not(
           :has(input:focus)
         ) {

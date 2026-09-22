@@ -7,13 +7,13 @@ import type {
   TMapTouchEvent,
 } from "./src/types";
 import { EASINGS, parseCoordsFromTokens, queueTask } from "./src/utils";
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { createElement, deleteUndefined, isPojo } from "@excom-dev/uikit-utils";
-import { loadDependency } from "@excom-dev/uikit-utils/load-dependency";
+import { createElement, deleteUndefined, isPojo } from "@excom/kit-utils";
+import { loadDependency } from "@excom/kit-utils/load-dependency";
+import { ConstructorType, Neutron, TokenList } from "@excom/neutron";
 
 const centerCameraOpts = (el: any): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
-  // Parse and validate maxBounds: must be a DOMTokenList/array of 4 finite numbers
+  // `maxBounds` must be a TokenList / array of 4 finite numbers
   let maxBounds: [[number, number], [number, number]] | undefined = undefined;
   if (el.maxBounds?.length === 4) {
     const nums = Array.from(el.maxBounds, (v) => Number(v));
@@ -25,11 +25,11 @@ const centerCameraOpts = (el: any): TCameraOptions => {
     }
   }
   return deleteUndefined({
-    center: coords, // starting position [lng, lat]. Note that lat must be set between -90 and 90
+    center: coords, // [lng, lat]; lat must be -90..90
     zoom: el.centerZoom || 1, // starting zoom
-    pitch: el.centerPitch || 0, // pitch in degrees
-    bearing: el.centerBearing || 0, // bearing in degrees
-    minZoom: el.minZoom ?? 10, // or any default you want
+    pitch: el.centerPitch || 0, // degrees
+    bearing: el.centerBearing || 0, // degrees
+    minZoom: el.minZoom ?? 10,
     maxZoom: el.maxZoom ?? 20,
     maxBounds,
   });
@@ -54,7 +54,7 @@ const shouldAnimate = (el: any): boolean => {
 };
 const animateCameraOpts = (el: any): TAnimationOptions => {
   return deleteUndefined({
-    // even if cam-animate="", will animate default
+    // Even `cam-animate=""` still animates with the default easing
     animate: shouldAnimate(el),
     easing:
       (el.camAnimation && EASINGS[el.camAnimation]) ||
@@ -100,7 +100,7 @@ const checkMapMoved = (el: any): boolean => {
   );
 };
 
-export const MapboxView = Nucleus({
+export const MapboxView = Neutron({
   tag: "mapbox-view",
   renderRoot: {
     tag: "div",
@@ -115,7 +115,7 @@ export const MapboxView = Nucleus({
     isLoaded: Boolean,
     isAnimated: Boolean,
     isMoved: Boolean,
-    centerCoords: DOMTokenList,
+    centerCoords: TokenList,
     centerCoordsTolerance: Number,
     centerZoom: Number,
     centerZoomTolerance: Number,
@@ -123,18 +123,18 @@ export const MapboxView = Nucleus({
     centerPitchTolerance: Number,
     centerBearing: Number,
     centerBearingTolerance: Number,
-    activeCoords: DOMTokenList,
+    activeCoords: TokenList,
     activeZoom: Number,
     activePitch: Number,
     activeBearing: Number,
-    preserveCamera: DOMTokenList,
+    preserveCamera: TokenList,
     minZoom: Number,
     maxZoom: Number,
-    maxBounds: DOMTokenList,
-    camOffset: DOMTokenList,
+    maxBounds: TokenList,
+    camOffset: TokenList,
     camAnimation: String,
     camAnimationDuration: Number,
-    camAnimationOffset: DOMTokenList,
+    camAnimationOffset: TokenList,
     camAnimationEssential: Boolean,
     timerId: Number,
     isDragging: Boolean,
@@ -142,8 +142,8 @@ export const MapboxView = Nucleus({
     droppedPin: Object,
     layers: Object as unknown as ConstructorType<LayersConfig>,
     activeLayer: String,
-    visibleLayers: DOMTokenList,
-    camPadding: DOMTokenList,
+    visibleLayers: TokenList,
+    camPadding: TokenList,
   },
 })
   .defineMethods({
@@ -152,7 +152,7 @@ export const MapboxView = Nucleus({
       { isDragging, clickholdMs, emitClickhold },
       e: TMapTouchEvent
     ) => {
-      // For touch events, ignore multi-touch
+      // Ignore multi-touch
       if (e.originalEvent?.touches && e.originalEvent.touches.length !== 1)
         return;
       return (
@@ -205,8 +205,8 @@ export const MapboxView = Nucleus({
       cb?: () => Record<string, any> | any
     ) => {
       if (element.mapInstance) {
-        // Skip animation if camera is already at the destination (within tolerance),
-        // but still update isMoved so it correctly reflects the actual state.
+        // Already at the destination (within tolerance): skip animation,
+        // but still update `isMoved` to match.
         if (destination === "center" && !checkMapMoved(element)) {
           return { calcIsMoved: [false] };
         }
@@ -218,7 +218,7 @@ export const MapboxView = Nucleus({
               ...(destination === "center"
                 ? centerCameraOpts(element)
                 : activeCameraOpts(element)),
-              // wipe out any properties in the preserveCamera list
+              // Drop any properties in the `preserveCamera` list
               ...Object.fromEntries(
                 (element.preserveCamera || []).map((key: string) => [
                   key === "coords" ? "center" : key,
@@ -228,7 +228,7 @@ export const MapboxView = Nucleus({
               ...deleteUndefined(updateObject),
             });
             if (destination === "center" && element.isAnimated) {
-              // Smooth continuous tracking — easeTo for short incremental updates
+              // Continuous tracking: `easeTo` for short incremental updates
               m.easeTo({ ...cameraOpts, duration: 250 });
             } else {
               m[element.isAnimated ? "flyTo" : "jumpTo"]({
@@ -238,10 +238,9 @@ export const MapboxView = Nucleus({
             }
           }
         });
-        // Return outside queueTask so Nucleus can process the state update.
-        // Previously the return was inside the queueTask callback where it
-        // was silently discarded, causing isMoved to stay stuck after
-        // programmatic camera moves (recenter, bearing updates).
+        /* Return outside `queueTask` so Neutron sees the state update.
+           A return inside the callback was discarded, leaving `isMoved`
+           stuck after programmatic camera moves (recenter, bearing). */
         return {
           calcIsMoved: [destination === "active"],
         };
@@ -268,7 +267,7 @@ export const MapboxView = Nucleus({
       id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
     });
 
-    // Check for layers defined in a script slot
+    // Layers from a script slot
     const layersScript = el.querySelector('script[slot="layers"]');
     if (layersScript && layersScript.textContent) {
       try {
@@ -288,17 +287,17 @@ export const MapboxView = Nucleus({
   })
   .onPropChanged(["accessToken", "containerElement"], (el, previous) => {
     if (el.accessToken && el.containerElement) {
-      // If accessToken changed, we need to recreate the map
+      // `accessToken` changed: recreate the map
       const accessTokenChanged =
         previous?.accessToken && previous.accessToken !== el.accessToken;
 
       if (!el.mapInstance || accessTokenChanged) {
-        // Clean up existing map if access token changed
+        // Tear down the existing map after an access-token change
         if (accessTokenChanged && el.mapInstance) {
           el.mapInstance.remove();
         }
 
-        // Clear the container to ensure it's empty
+        // Empty the container before creating a new map
         el.containerElement.innerHTML = "";
 
         return {
@@ -329,7 +328,7 @@ export const MapboxView = Nucleus({
   .onPropSet(
     "mapInstance",
     ({ mapInstance, loadedCallback, mapClickedCb, calcIsMoved }) => {
-      // Only recalculate isMoved for user-initiated events, not programmatic flyTo/easeTo
+      // Recalc `isMoved` for user gestures only, not programmatic `flyTo` / `easeTo`
       mapInstance.on("movestart", (e) => e.originalEvent && calcIsMoved(true));
       mapInstance.on("moveend", (e) => e.originalEvent && calcIsMoved());
       mapInstance.on("load", () => loadedCallback());
@@ -351,7 +350,7 @@ export const MapboxView = Nucleus({
     if (mapInstance) {
       if (Array.isArray(camPadding) && camPadding.length >= 1) {
         const nums = camPadding.map((v: any) => Number(v) || 0);
-        // Supports 1-4 values like CSS: [all], [vertical horizontal], [top right bottom left]
+        // 1-4 values like CSS: [all], [vertical horizontal], [top right bottom left]
         const top = nums[0];
         const right = nums.length > 1 ? nums[1] : top;
         const bottom = nums.length > 2 ? nums[2] : top;
@@ -416,7 +415,7 @@ export const MapboxView = Nucleus({
       holdDragendCb,
     }) => {
       if (mapInstance) {
-        // Remove previous listeners (mouse + touch)
+        // Drop previous mouse + touch listeners
         mapInstance.off("mousedown", holdStartCb);
         mapInstance.off("mouseup", holdEndCb);
         mapInstance.off("touchstart", holdStartCb);
@@ -437,7 +436,7 @@ export const MapboxView = Nucleus({
             mapInstance.on("mousedown", holdStartCb);
             mapInstance.on("mouseup", holdEndCb);
           }
-          // Drag cancels hold
+          // A drag cancels the hold
           mapInstance.on("dragstart", holdDragstartCb);
           mapInstance.on("dragend", holdDragendCb);
         }
@@ -450,7 +449,7 @@ export const MapboxView = Nucleus({
   .onPropChanged("activeLayer", ({ mapInstance, layers, activeLayer }) => {
     if (!mapInstance || !activeLayer) return;
 
-    // Toggle custom layers from the `layers` prop
+    // Toggle custom layers from `layers`
     if (layers) {
       Object.keys(layers).forEach((layerId) => {
         const fullLayerId = `custom-layer-${layerId}`;
@@ -464,7 +463,7 @@ export const MapboxView = Nucleus({
       });
     }
 
-    // Toggle style layers — hide others of the same type, show the active one
+    // Toggle style layers: hide others of the same type, show the active one
     queueTask(mapInstance, (m) => {
       try {
         const targetLayer = m.getLayer(activeLayer);
@@ -491,7 +490,7 @@ export const MapboxView = Nucleus({
       if (!style?.layers) return;
       style.layers.forEach((layer) => {
         try {
-          // Only modify layers that have a layout property (skip required base layers)
+          // Only layers with a layout property (skip required base layers)
           if (layer.layout !== undefined) {
             const shouldBeVisible = visibleLayers?.includes(layer.id);
             const currentVisibility = m.getLayoutProperty(
@@ -527,17 +526,17 @@ export const MapboxView = Nucleus({
           }
         });
 
-        // Add new layers
+        // Add the new layers
         Object.entries(layers).forEach(
           ([layerId, layerConfig]: [string, any]) => {
             const fullLayerId = `custom-layer-${layerId}`;
 
-            // Add source if it doesn't exist
+            // Add the source if it's missing
             if (!mapInstance.getSource(fullLayerId)) {
               mapInstance.addSource(fullLayerId, layerConfig.source);
             }
 
-            // Add layer
+            // Add the layer
             mapInstance.addLayer({
               id: fullLayerId,
               ...layerConfig.layer,
@@ -564,7 +563,7 @@ export const MapboxView = Nucleus({
     }) => {
       if (isMoving) return;
       if (mapInstance) {
-        // Remove holdstart/end listeners attached by clickhold logic
+        // Drop holdstart / holdend listeners from click-hold
         mapInstance.off("mousedown", holdStartCb);
         mapInstance.off("mouseup", holdEndCb);
         mapInstance.off("touchstart", holdStartCb);
@@ -573,7 +572,7 @@ export const MapboxView = Nucleus({
         mapInstance.off("touchcancel", holdEndCb);
         mapInstance.off("dragstart", holdDragstartCb);
         mapInstance.off("dragend", holdDragendCb);
-        // remove() cleans up built-in listeners (movestart, moveend, load, click)
+        // `remove()` drops built-in listeners (movestart, moveend, load, click)
         mapInstance.remove();
       }
       if (shadowRoot) {

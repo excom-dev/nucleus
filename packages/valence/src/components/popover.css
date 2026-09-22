@@ -1,13 +1,12 @@
 /**
- * Popover ([popover])
+ * Popover (`[popover]`).
  *
- * Overrides the UA `position: fixed` centering with `position: absolute`
- * and tethers to the invoker via `position-anchor: auto` (implicit
- * anchor from `popovertarget` / `showPopover({ source })`).
- * `[data-placement]` chooses the side (default: top).
+ * Override UA `position: fixed` centering with `position: absolute`,
+ * tethered via `position-anchor: auto` (implicit anchor from
+ * `popovertarget` / `showPopover({ source })`). `[data-placement]`
+ * picks the side (default: top).
  *
- * Expected markup:
- *   <button popovertarget="tip">…</button>
+ *   <button popovertarget="tip">...</button>
  *   <div id="tip" popover data-placement="bottom">Bubble content</div>
  */
 
@@ -36,7 +35,6 @@
     box-shadow: var(--v-popover-box-shadow);
     font-size: var(--v-font-size);
     font-weight: normal;
-    text-align: center;
     text-wrap: pretty;
     overflow-wrap: break-word;
     opacity: 0;

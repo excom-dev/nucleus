@@ -1,8 +1,6 @@
 /**
- * Input type range
- *
- * Track dims: height 0.375rem
- * Thumb dims: 1.25rem (border 2px)
+ * `input[type="range"]`
+ * Track: 0.375rem. Thumb: 1.25rem (2px border).
  */
 
 @define-mixin module-input-range {

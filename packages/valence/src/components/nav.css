@@ -1,12 +1,9 @@
 /**
- * Nav
- *
- * Reboot based on:
- * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ * Nav. Reboot from sanitize.css v13.0.0 (CC0).
  */
 
 @define-mixin module-nav {
-  /* Prevent VoiceOver from ignoring list semantics in Safari (opinionated) */
+  /* Keep VoiceOver list semantics in Safari (opinionated) */
   :where(:--nav :--li)::before {
     float: left;
     content: "\200B";
@@ -114,6 +111,8 @@
 
   /* Vertical Nav */
   :--aside {
+    display: block;
+
     :--nav,
     :--list,
     :--li {
@@ -150,11 +149,14 @@
         ) !important;
       }
     }
-    :--link {
+    :--link,
+    :--details :--summary {
       margin: 0;
-      margin-left: calc(var(--v-border-width) * -1);
       padding: 0;
+      margin-left: calc(var(--v-border-width) * -1);
       padding-left: calc(var(--v-nav-element-spacing-horizontal) * 1.5);
+    }
+    :--link {
       border-left: var(--v-border-width) solid transparent;
       border-radius: 0;
       font-weight: 400;

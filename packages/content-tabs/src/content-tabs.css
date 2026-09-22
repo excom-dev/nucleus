@@ -1,4 +1,4 @@
-@import "@excom-dev/valence/src/util.default.css";
+@import "@excom/valence/src/util.default.css";
 
 /**
  * Styles for `<content-tabs>`, `<content-tabs-header>`, and
@@ -8,9 +8,9 @@
  */
 
 /* Aliases */
-@custom-selector :--content-tabs content-tabs, .atom-content-tabs;
-@custom-selector :--content-tabs-header content-tabs-header, .atom-content-tabs-header;
-@custom-selector :--content-tabs-body content-tabs-body, .atom-content-tabs-body;
+@custom-selector :--content-tabs content-tabs, .tag-content-tabs;
+@custom-selector :--content-tabs-header content-tabs-header, .tag-content-tabs-header;
+@custom-selector :--content-tabs-body content-tabs-body, .tag-content-tabs-body;
 @custom-selector :--content-tab--is-open [is-open], [aria-selected="true"];
 
 @define-mixin module-content-tabs {
@@ -72,13 +72,16 @@
      * @cssclass
      */
     &.file-tabs {
+      > :--content-tabs-header {
+        /* compensate for lack of flexbox */
+        margin-right: -5px;
+      }
       :--content-tabs-header {
         border: var(--content-tabs-border-width) solid
           var(--content-tabs-border-color);
         border-bottom: 0;
         padding: var(--content-tabs-header-padding);
         display: inline-block;
-        margin-right: -5px;
 
         &:not(:last-of-type) {
           border-right: 0;

@@ -1,15 +1,13 @@
 /* ============================================================
- * theme: basic — Pico-faithful default theme.
+ * Theme: basic. Pico-faithful default tokens.
  *
- * All variable declarations for the basic theme live here:
- *   - Global tokens (:root, :host)
+ *   - Global tokens (`:root`, `:host`)
  *   - Responsive font-size breakpoints
- *   - Element-level variable overrides (h1-h6, code, forms, …)
- *   - Light scheme (default + [data-scheme="light"])
- *   - Dark scheme (auto via prefers-color-scheme + forced via [data-scheme="dark"])
+ *   - Element-level overrides (h1-h6, code, forms, ...)
+ *   - Light scheme (default + `[data-scheme="light"]`)
+ *   - Dark scheme (`prefers-color-scheme` or `[data-scheme="dark"]`)
  *
- * Values were taken from Pico v2.1.1's compiled output,
- * with `--pico-*` renamed to `--v-*`.
+ * Values from Pico v2.1.1 compiled output; `--pico-*` renamed `--v-*`.
  * ============================================================ */
 
 @import "./src/mixins.basic.css";
@@ -199,12 +197,12 @@
     --v-form-element-spacing-horizontal: 2rem;
   }
 
-  /* Chevron icons — change icon color to white for accordion/dropdown buttons */
+  /* White chevron on accordion / dropdown buttons */
   :--details :--summary[role="button"]:not(.outline)::after {
     filter: brightness(0) invert(1);
   }
 
-  /* Loading icon — change icon color to white for buttons */
+  /* White loading icon on filled buttons */
   [aria-busy="true"]:not(input, select, textarea):is(
       :--button,
       [type="submit"],
@@ -213,9 +211,7 @@
     filter: brightness(0) invert(1);
   }
 
-  /* ============================================================
- * Light color scheme (default; forced with [data-scheme="light"])
- * ============================================================ */
+  /* Light scheme (default; force with `[data-scheme="light"]`) */
   :host(:not([data-scheme="dark"])),
   :root:not([data-scheme="dark"]),
   [data-scheme="light"] {
@@ -251,9 +247,7 @@
     --v-form-element-focus-color: var(--v-primary-focus);
   }
 
-  /* ============================================================
- * Dark color scheme (auto via prefers-color-scheme: dark)
- * ============================================================ */
+  /* Dark scheme (auto via `prefers-color-scheme: dark`) */
   @media only screen and (prefers-color-scheme: dark) {
     :host(:not([data-scheme])),
     :root:not([data-scheme]) {
@@ -303,9 +297,7 @@
     }
   }
 
-  /* ============================================================
- * Dark color scheme (forced with [data-scheme="dark"])
- * ============================================================ */
+  /* Dark scheme (force with `[data-scheme="dark"]`) */
   [data-scheme="dark"] {
     @mixin scheme-dark;
   }
@@ -342,13 +334,8 @@
     accent-color: var(--v-primary);
   }
 
-  /* ============================================================
- * Responsive spacings (landmarks/sections + cards)
- * ============================================================ */
-  body > :--header,
-  body > :--main,
-  body > :--footer,
-  :--section {
+  /* Responsive spacing: landmarks / sections + cards */
+  @define-mixin section-spacing {
     /* sm */
     @media (min-width: 576px) {
       --v-block-spacing-vertical: calc(var(--v-spacing) * 1.25);
@@ -368,6 +355,18 @@
     /* xxl */
     @media (min-width: 1536px) {
       --v-block-spacing-vertical: calc(var(--v-spacing) * 2.25);
+    }
+  }
+  :--section {
+    @mixin section-spacing;
+  }
+  body {
+    @mixin abstract-wrapper {
+      > :--header,
+      > :--main,
+      > :--footer {
+        @mixin section-spacing;
+      }
     }
   }
 

@@ -1,7 +1,7 @@
-import { Nucleus } from "@excom-dev/nucleus";
-import { RenderableElement } from "@excom-dev/renderable-element";
-import { requestIdleCb } from "@excom-dev/uikit-shims";
-import { selectOne } from "@excom-dev/uikit-utils";
+import { requestIdleCb } from "@excom/kit-shims";
+import { selectOne } from "@excom/kit-utils";
+import { Neutron } from "@excom/neutron";
+import { RenderableElement } from "@excom/renderable-element";
 
 /**
  * Renders a `<template>` / remote HTML on demand — when visible, when idle,
@@ -9,9 +9,9 @@ import { selectOne } from "@excom-dev/uikit-utils";
  *
  * @summary Declarative view rendering — lazy (un)load, idle, conditional.
  */
-export const IncludeContent = Nucleus.compose([
+export const IncludeContent = Neutron.compose([
   RenderableElement,
-  Nucleus({
+  Neutron({
     tag: "include-content",
     props: {
       /**
@@ -108,11 +108,10 @@ export const IncludeContent = Nucleus.compose([
                     scope: element,
                   })
                 : null,
-              // Defaults to -1px all the way around, so elements that are styled as
-              // top: 100vh (or 100% or whatever) will not be considered visible
+              // Default `-1px` all around, so `top: 100vh` (etc.) isn't "visible"
               rootMargin: element.observerRootMargin,
               threshold: element.observerThreshold ?? undefined,
-              // intersection observer spec v2, typescript not updated yet
+              // IntersectionObserver spec v2; TypeScript typings lag behind
               delay: element.observerDelay,
             }
           ),
@@ -131,20 +130,20 @@ export const IncludeContent = Nucleus.compose([
   .onPropSet("idleLoad", (el) => {
     if (!el.isActive) {
       const cb = () => {
-        // this double-checks that `idleLoad` was not removed in the meantime
-        // Would use cancelIdleCallback, but it is not supported in Safari
+        // Re-check `idleLoad`; the captured value may be stale.
+        // `cancelIdleCallback` would be nicer, but Safari lacks it.
         if (el.idleLoad) {
           el.isActive = true;
         }
       };
-      // fallback: wait until after next paint (roughly 16ms) to load
+      // Fallback: wait until after the next paint (~16ms)
       requestIdleCb(cb, 17);
     }
   })
   .onPropChanged(["lazyLoad", "lazyUnload"], ({ lazyLoad, lazyUnload }) =>
     lazyLoad || lazyUnload ? { createObserver: [] } : { destroyObserver: [] }
   )
-  /* kill observer if there's no need for it anymore */
+  /* Drop the observer once it's no longer needed */
   .onPropSet(
     "isActive",
     ({ lazyUnload }) =>
@@ -159,14 +158,14 @@ export const IncludeContent = Nucleus.compose([
   .onDisconnected(() => ({ destroyObserver: [] }))
   .onConnected(
     ({ lazyLoad, lazyUnload, wasMounted }) =>
-      // in the case where developer or framework removes node from tree then reconnects it later, the observer should be rebuilt
+      // Rebuilt after a real remove + reconnect (dev / framework remounts)
       wasMounted && (lazyLoad || lazyUnload) && { createObserver: [] }
   );
 
 function watchElementWithIntersectionObserver(
   element: HTMLElement,
   callback: (entry: IntersectionObserverEntry) => void,
-  // TODO: adding type `IntersectionObserverInit` here causes a circular dependency...?
+  // TODO: `IntersectionObserverInit` here causes a circular dependency?
   options = {}
 ) {
   const observer = new IntersectionObserver((entries) => {

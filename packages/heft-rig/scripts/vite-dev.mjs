@@ -3,7 +3,7 @@ import { createServer } from "vite";
 import path from "node:path";
 import { createRigViteConfig } from "./vite-config.mjs";
 import { isSitePackage } from "./package-type.mjs";
-import { collectDocsMetas } from "./collect-docs-metas.mjs";
+import { prepareSiteDocs } from "./collect-docs-metas.mjs";
 
 const packageRoot = process.cwd();
 
@@ -27,7 +27,7 @@ if (site) {
       `Site package is missing ${siteIndex}. Expected index.html at the package root.`,
     );
   }
-  await collectDocsMetas(packageRoot);
+  await prepareSiteDocs(packageRoot);
   config = await createRigViteConfig({
     mode: "dev-site",
     root: packageRoot,

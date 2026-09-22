@@ -1,4 +1,4 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron, TokenList } from "@excom/neutron";
 
 // Feature name → sync support predicate. Prefer simple `in` / property
 // checks; skip anything that needs probing, permissions, or user gestures.
@@ -59,7 +59,7 @@ export type FeatureInfo = {
 /**
  * Feature-detection provider — flags browser API support as CSS-selectable
  * tokens on connect (geolocation, share, bluetooth, clipboard, and more).
- * The same partitions are available as arrays on `.data` for JS / Quark.
+ * The same partitions are available as arrays on `.provision` for JS / Quark.
  *
  * @summary CSS-selectable feature support tokens.
  *
@@ -67,7 +67,7 @@ export type FeatureInfo = {
  * <detect-features></detect-features>
  * <!-- detect-features:not([full-support~="geolocation"]) ... -->
  */
-export const DetectFeatures = Nucleus({
+export const DetectFeatures = Neutron({
   tag: "detect-features",
   props: {
     /**
@@ -75,31 +75,32 @@ export const DetectFeatures = Nucleus({
      * Space-separated feature names fully supported by this browser.
      * @values geolocation | vibrate | bluetooth | usb | serial | hid | share | clipboard | credentials | media-devices | service-worker | storage | wake-lock | gpu | locks | permissions | connection | user-agent-data | battery | midi | webxr | virtual-keyboard | window-controls-overlay | contacts | local-storage | session-storage | indexed-db | notification | payment-request | web-socket | worker | shared-worker | broadcast-channel | intersection-observer | resize-observer | speech-synthesis | eye-dropper | barcode-detector | file-system-access | webrtc | dialog | view-transitions | cookie-store | offscreen-canvas
      */
-    fullSupport: DOMTokenList,
+    fullSupport: TokenList,
     /**
      * @state
      * Reserved for features with partial / conditional support. Not
      * populated yet — see `INTERNAL.md`.
      */
-    partialSupport: DOMTokenList,
+    partialSupport: TokenList,
     /**
      * @state
      * Space-separated feature names with no support in this browser.
      * @values geolocation | vibrate | bluetooth | usb | serial | hid | share | clipboard | credentials | media-devices | service-worker | storage | wake-lock | gpu | locks | permissions | connection | user-agent-data | battery | midi | webxr | virtual-keyboard | window-controls-overlay | contacts | local-storage | session-storage | indexed-db | notification | payment-request | web-socket | worker | shared-worker | broadcast-channel | intersection-observer | resize-observer | speech-synthesis | eye-dropper | barcode-detector | file-system-access | webrtc | dialog | view-transitions | cookie-store | offscreen-canvas
      */
-    noSupport: DOMTokenList,
+    noSupport: TokenList,
     /**
      * @state
      * Reserved for features that require an explicit permission grant.
      * Not populated yet — see `INTERNAL.md`.
      */
-    grantedPermissions: DOMTokenList,
+    grantedPermissions: TokenList,
     /**
-     * @state
+     * @provision
      * Same partitions as the token attributes, as string arrays for JS /
-     * Quark (`fullSupport`, `noSupport`).
+     * Quark (`fullSupport`, `noSupport`). Not reflected as an attribute.
+     * @type FeatureInfo
      */
-    data: Object as unknown as ConstructorType<FeatureInfo>,
+    provision: Object as unknown as ConstructorType<FeatureInfo>,
   },
 })
   .defineMethods({
@@ -112,7 +113,7 @@ export const DetectFeatures = Nucleus({
       return {
         fullSupport,
         noSupport,
-        data: {
+        provision: {
           fullSupport,
           noSupport,
         },

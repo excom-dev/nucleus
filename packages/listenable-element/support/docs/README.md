@@ -1,6 +1,6 @@
 # listenable-element
 
-Declarative event and lifecycle listening for Nucleus elements —
+Declarative event and lifecycle listening for Neutron elements —
 filter, debounce, vibrate, and hand off to your `actionHandler`.
 
 ## Features
@@ -9,14 +9,15 @@ filter, debounce, vibrate, and hand off to your `actionHandler`.
   `disconnected` / `adopted`
 - **Host retarget** `host-ref="window"` / `document` / any selector —
   Escape to dismiss, shortcuts outside the bubble path
-- **Target filters** Selector, keycode, and pathname gates
+- **Target filters** Selector, keycode (`shift+k` chords), and pathname gates
 - **Debounce / delay** Coalesce noisy input
-- **preventDefault / stopPropagation** Declarative event hygiene
+- **Event hygiene** `prevent-default` / `stop-propagation` /
+  `stop-immediate-propagation`
 - **Haptic pulse** Optional `vibrate-ms` on handle
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -24,12 +25,12 @@ Compose `ListenableElement` and implement `actionHandler`. Concrete
 consumers include `<spa-a>` and `<event-handler>`.
 
 ```ts
-import { Nucleus } from "@excom-dev/nucleus";
-import { ListenableElement } from "@excom-dev/listenable-element";
+import { Neutron } from "@excom/neutron";
+import { ListenableElement } from "@excom/listenable-element";
 
-export const TapLog = Nucleus.compose([
+export const TapLog = Neutron.compose([
   ListenableElement,
-  Nucleus({ tag: "tap-log" }),
+  Neutron({ tag: "tap-log" }),
 ])
   .defineMethods({
     actionHandler: (_el, e) => {
@@ -51,7 +52,7 @@ global keydown. See `<event-handler>` for Escape-to-dismiss examples.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

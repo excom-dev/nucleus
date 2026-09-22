@@ -15,7 +15,7 @@ about `<input>` still applies.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -23,7 +23,7 @@ Wrap a native `<input>` and optionally a `<label>`. Nothing else is required.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 
@@ -69,8 +69,3 @@ Here's an example with a raising label that will display an error if the user ha
 Be cautious using this feature, as it aesthetically relies on non-standard pseudo elements for the time being.
 
 <include-content data-demo="slider"></include-content>
-
-#### Programmatic step up / down
-Here's a step input paired with `<event-handler>`.
-
-<include-content data-demo="step-input"></include-content>

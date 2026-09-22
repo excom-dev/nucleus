@@ -9,13 +9,13 @@ plain CSS.
 
 - **Support tokens** Set once on connect for CSS / Quark targeting
 - **CSS-selectable** Gate content with attribute selectors, no polyfills
-- **JS / Quark data** `.data` exposes `fullSupport` / `noSupport` arrays
+- **JS / Quark data** `.provision` exposes `fullSupport` / `noSupport` arrays
 - **Common Web APIs** Geolocation, share, bluetooth, clipboard,
   media-devices, service-worker, payment-request, and many more
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -35,7 +35,7 @@ detect-features:not([full-support~="geolocation"]) ~ .needs-location {
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

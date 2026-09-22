@@ -1,5 +1,15 @@
-import { Nucleus } from "@excom-dev/nucleus";
-import { selectOne } from "@excom-dev/uikit-utils";
+import { LoopGuard, selectOne } from "@excom/kit-utils";
+import { Neutron, TEvent } from "@excom/neutron";
+
+export type DomObserverChangeDetail = {
+  target: Element;
+  mutations: MutationRecord[];
+};
+
+export type DomObserverChangeEvent = TEvent & {
+  type: "dom-observer-change";
+  detail: DomObserverChangeDetail;
+};
 
 /**
  * Resolves a target element via a CSS selector and fires a
@@ -19,17 +29,17 @@ import { selectOne } from "@excom-dev/uikit-utils";
  *
  * @fires dom-observer-change - Fires whenever the resolved target mutates,
  *   and once immediately (with `mutations: []`) as soon as the target is
- *   resolved so listeners can seed from current state. `event.detail` is
- *   `{ target, mutations }`, where `mutations` is the `MutationRecord[]`
- *   from the underlying `MutationObserver` callback (empty on that first
- *   fire).
+ *   resolved so listeners can seed from current state. `mutations` is
+ *   the `MutationRecord[]` from the underlying `MutationObserver`
+ *   callback (empty on that first fire).
+ * @type DomObserverChangeEvent
  *
  * @example Log every mutation on a specific element
  * <event-handler listen-for="dom-observer-change" target-ref="window">
  *   <dom-observer target-ref="#watched"></dom-observer>
  * </event-handler>
  */
-export const DomObserver = Nucleus({
+export const DomObserver = Neutron({
   tag: "dom-observer",
   events: {
     change: { prefixWithTag: true },
@@ -73,9 +83,9 @@ export const DomObserver = Nucleus({
       if (targetElement) {
         return { targetElement };
       }
-      // Wait for a matching element to appear. `MutationRecord.target` on
-      // a childList mutation is the *parent*, not the inserted child, so
-      // we scan the added nodes themselves (and their descendants).
+      /* Wait for a match. `MutationRecord.target` on a childList mutation
+         is the *parent*, not the inserted child, so scan the added nodes
+         (and their descendants). */
       const targetFindingObserver = new MutationObserver((mutations) => {
         for (const mutation of mutations) {
           for (const node of mutation.addedNodes) {
@@ -125,10 +135,23 @@ export const DomObserver = Nucleus({
     ({ targetElement, targetChangeObserver, notifyChange }, previous) => {
       if (previous.targetElement && targetChangeObserver) {
         targetChangeObserver.disconnect();
-        return { targetChangeObserver: null };
+        if (!targetElement) return { targetChangeObserver: null };
       }
       if (targetElement) {
-        const observer = new MutationObserver(notifyChange);
+        /* The change event continues the chain that made the mutation
+           (a Quark rule writing an attribute, an effect inserting
+           children): inherit the loop-guard depth on those addresses. */
+        const observer = new MutationObserver((mutations) =>
+          LoopGuard.run(
+            Math.max(
+              0,
+              ...mutations.map((m) =>
+                LoopGuard.depthOf(m.target, m.attributeName ?? "content")
+              )
+            ),
+            () => notifyChange(mutations)
+          )
+        );
         const init: MutationObserverInit = {
           attributes: true,
           childList: true,
@@ -136,9 +159,8 @@ export const DomObserver = Nucleus({
           subtree: true,
         };
         observer.observe(targetElement, init);
-        // A `<template>`'s authored content lives on its `.content`
-        // DocumentFragment, not as DOM descendants — observe both so
-        // mutations to either surface as a single change stream.
+        /* A `<template>`'s authored content lives on `.content`, not as
+           DOM descendants. Observe both so either mutation is one stream. */
         if (targetElement instanceof HTMLTemplateElement) {
           observer.observe(targetElement.content, init);
         }

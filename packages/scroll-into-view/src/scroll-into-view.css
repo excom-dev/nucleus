@@ -1,4 +1,4 @@
-@import "@excom-dev/listenable-element/src/index.css";
+@import "@excom/listenable-element/src/index.css";
 
 /**
  * Styles for `<scroll-into-view>`.
@@ -12,7 +12,7 @@
  * custom element — e.g. server-rendered markup.
  * @cssalias
  */
-@custom-selector :--scroll-into-view scroll-into-view, .atom-scroll-into-view;
+@custom-selector :--scroll-into-view scroll-into-view, .tag-scroll-into-view;
 
 @define-mixin module-scroll-into-view {
   :--scroll-into-view {

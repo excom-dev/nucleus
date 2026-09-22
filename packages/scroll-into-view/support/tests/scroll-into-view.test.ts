@@ -6,7 +6,7 @@ import {
   it,
   vi,
   wait,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
 import "../../index";
 
 describe("scroll-into-view", () => {

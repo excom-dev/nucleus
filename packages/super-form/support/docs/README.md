@@ -9,12 +9,12 @@ Submit AJAX requests with HTML forms. Pair it with Quark to render the response.
 - **Makes AJAX requests** JSON payload is built from each input's `name` and `type` attributes
 - **Progressively enhanced** Doesn't replace the native `form`; it enhances it. Everything you know about `form` and `input` still applies.
 - **Provides data** Use Quark to render the response
-- **Add'l custom event trigger** `super-form-trigger` submits programmatically
+- **Submit command** `--submit` submits programmatically (`<button command="--submit" commandfor="…">`)
 - **Highly configurable** Headers, credentials, redirect, etc
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -41,16 +41,16 @@ super-form[is-error]::before { content: "An error occurred." }
 
 Or Quark:
 
-```scss
+```quark
 super-form[is-success] {
-  $res: data(&).body;
+  $res: prop("provision").body;
   span { content: $res.json.email; }
 }
 ```
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

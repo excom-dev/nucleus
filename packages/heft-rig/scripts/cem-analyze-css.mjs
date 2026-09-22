@@ -25,11 +25,11 @@
  *    * Host alias — style without registering the element.
  *    * @cssalias
  *    *\/
- *   @custom-selector :--action-sheet action-sheet, .atom-action-sheet;
+ *   @custom-selector :--content-drawer content-drawer, .tag-content-drawer;
  *
  * Recognized tags:
  *   @cssproperty / @cssprop  — public CSS custom property (CEM `cssProperties`)
- *   @cssclass                — host/utility class (emitted under `_nucleus.cssClasses`;
+ *   @cssclass                — host/utility class (emitted under `_neutron.cssClasses`;
  *                              CEM has no first-class field for CSS classes)
  *   @cssalias                — optional description for a following `@custom-selector`
  *   @syntax                  — CSS Properties and Values API syntax string
@@ -41,7 +41,7 @@
  * Property / class names may be given on the tag (`@cssproperty --foo`) or
  * inferred from the following `--foo:` / `.foo` / `&.foo` construct.
  *
- * Alias kinds follow Valence convention:
+ * Alias kinds follow the Valence.css convention:
  *   `:--{element}`              → kind `"element"`
  *   `:--{element}--{state}`     → kind `"state"`
  */
@@ -437,24 +437,24 @@ export function mergeCssDocsIntoDeclaration(decl, cssApi) {
   }
 
   if (cssApi.cssClasses?.length) {
-    decl._nucleus = decl._nucleus ?? {};
+    decl._neutron = decl._neutron ?? {};
     const byName = new Map(
-      (decl._nucleus.cssClasses ?? []).map((c) => [c.name, { ...c }]),
+      (decl._neutron.cssClasses ?? []).map((c) => [c.name, { ...c }]),
     );
     for (const c of cssApi.cssClasses) {
       byName.set(c.name, { ...(byName.get(c.name) ?? {}), ...c });
     }
-    decl._nucleus.cssClasses = [...byName.values()];
+    decl._neutron.cssClasses = [...byName.values()];
   }
 
   if (cssApi.cssAliases?.length) {
-    decl._nucleus = decl._nucleus ?? {};
+    decl._neutron = decl._neutron ?? {};
     const byName = new Map(
-      (decl._nucleus.cssAliases ?? []).map((a) => [a.name, { ...a }]),
+      (decl._neutron.cssAliases ?? []).map((a) => [a.name, { ...a }]),
     );
     for (const a of cssApi.cssAliases) {
       byName.set(a.name, { ...(byName.get(a.name) ?? {}), ...a });
     }
-    decl._nucleus.cssAliases = [...byName.values()];
+    decl._neutron.cssAliases = [...byName.values()];
   }
 }

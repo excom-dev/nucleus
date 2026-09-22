@@ -1,35 +1,38 @@
 #!/usr/bin/env node
 /**
- * Aggregates per-element Markdown documentation into a single browsable
- * folder at `<repo>/dist-docs/`, plus an `llms.txt` index and an
- * `llms-full.txt` concatenation for AI consumers.
+ * Per-element Markdown → `<repo>/dist-docs/`, plus `llms.txt` and
+ * `llms-full.txt` for AI consumers.
  *
  * Inputs:
- *   - `<repo>/packages/<pkg>/support/dist-docs/<element>.md` - per-element
- *     docs (emitted by each project's `build:docs` script). Multi-element
- *     packages produce multiple files here.
- *   - `<repo>/packages/<pkg>/support/custom-elements.json`   - parsed for
- *     each declaration's summary (used in the index entry)
+ *   - `<repo>/packages/<pkg>/support/dist-docs/<element>.md` — per-element
+ *     docs from `build:docs`. Multi-element packages emit several files.
+ *   - `<repo>/packages/docs-site/support/dist-docs/docs/<name>.md` —
+ *     top-level guides (docs-site `build:docs`)
+ *   - `<repo>/packages/docs-site/support/docs-sections.json` — guide order
+ *     (same as the site sidebar)
+ *   - `<repo>/packages/<pkg>/support/custom-elements.json` — summaries
+ *     for index entries
  *
- * Outputs:
- *   - `<repo>/dist-docs/<element>.md`        - mirror of each per-element
- *                                              Markdown file (flat namespace
- *                                              keyed by element/mixin name)
- *   - `<repo>/dist-docs/llms.txt`            - lightweight index (one line
- *                                              per element, with summary)
- *   - `<repo>/dist-docs/llms-full.txt`       - every element doc inlined,
- *                                              separated by `---`
+ * Outputs (generated, not committed):
+ *   - `<repo>/dist-docs/<element>.md` — flat mirror by element/mixin name
+ *   - `<repo>/dist-docs/docs/<name>.md` — guides, `SITE_BASE` links
+ *     rewritten to sibling files for offline reading
+ *   - `<repo>/dist-docs/llms.txt` — index (guides, then elements)
+ *   - `<repo>/dist-docs/llms-full.txt` — every doc inlined, `---` separated
+ *   - `<repo>/packages/docs-site/dist/llms.txt` (and `llms-full.txt`)
+ *     when `dist/` exists, for Cloudflare `/llms.txt`
  *
- * This is intentionally a global, repo-level command — aggregation across
- * sibling packages is the one concern that doesn't fit a per-package
- * Rush phase. Per-package output remains the source of truth; this script
- * only mirrors and indexes.
+ * CI (`deploy-docs.yml`) runs this after the site build. Repo-level only —
+ * sibling aggregation doesn't fit a per-package Rush phase. Per-package
+ * output is source of truth; this mirrors and indexes.
  */
 import { readFile, readdir, mkdir, writeFile, copyFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
+
+import { SITE_BASE, SITE_HOME_DOC } from "./site-base.mjs";
 
 export async function buildDocsIndex(repoRoot = findRepoRoot()) {
   const packagesDir = path.resolve(repoRoot, "packages");
@@ -62,11 +65,15 @@ export async function buildDocsIndex(repoRoot = findRepoRoot()) {
   }
   entries.sort((a, b) => a.name.localeCompare(b.name));
 
+  const siteSections = await collectSiteDocs(repoRoot, outDir);
+  const siteCount = siteSections.reduce((n, s) => n + s.docs.length, 0);
+
   const llmsTxt = [
-    "# @excom-dev",
+    "# @excom",
     "",
-    "> Web-component library. Each entry links to a self-contained element or mixin reference (API, prose, demo source).",
+    "> Nucleus Stack. Guides first, then each element or mixin reference (API, prose, demo source).",
     "",
+    ...renderDocsIndex(siteSections),
     "## Elements",
     "",
     ...entries.map((e) => {
@@ -78,6 +85,14 @@ export async function buildDocsIndex(repoRoot = findRepoRoot()) {
   await writeFile(path.resolve(outDir, "llms.txt"), llmsTxt, "utf8");
 
   const fullParts = [];
+  for (const section of siteSections) {
+    for (const doc of section.docs) {
+      fullParts.push(
+        await readFile(path.resolve(outDir, "docs", `${doc.name}.md`), "utf8"),
+      );
+      fullParts.push("\n---\n");
+    }
+  }
   for (const { name } of entries) {
     fullParts.push(await readFile(path.resolve(outDir, `${name}.md`), "utf8"));
     fullParts.push("\n---\n");
@@ -89,15 +104,41 @@ export async function buildDocsIndex(repoRoot = findRepoRoot()) {
   );
 
   console.log(
-    `Indexed ${entries.length} element docs into ${path.relative(repoRoot, outDir)}\n` +
+    `Indexed ${entries.length} element docs + ${siteCount} site docs into ${path.relative(repoRoot, outDir)}\n` +
       `  llms.txt\n` +
       `  llms-full.txt`,
   );
+
+  await copyLlmsToSiteDist(repoRoot, outDir);
 }
 
-// Builds a name→summary map keyed by both the element's tag name and the
-// kebab-cased declaration name, so either spelling matches the rendered
-// Markdown filename produced by `build-docs.mjs`.
+/**
+ * Copy `llms.txt` / `llms-full.txt` into the docs-site static build when
+ * that `dist/` already exists (deploy builds the site first). No-op otherwise.
+ *
+ * @param {string} repoRoot
+ * @param {string} [srcDir]
+ */
+export async function copyLlmsToSiteDist(
+  repoRoot,
+  srcDir = path.resolve(repoRoot, "dist-docs"),
+) {
+  const destDir = path.resolve(repoRoot, "packages/docs-site/dist");
+  if (!existsSync(destDir)) return;
+  let copied = 0;
+  for (const name of ["llms.txt", "llms-full.txt"]) {
+    const src = path.join(srcDir, name);
+    if (!existsSync(src)) continue;
+    await copyFile(src, path.join(destDir, name));
+    copied += 1;
+  }
+  if (copied) {
+    console.log(`Copied ${copied} llms file(s) → packages/docs-site/dist`);
+  }
+}
+
+// name→summary by tag and kebab declaration name, so either matches the
+// Markdown filename from `build-docs.mjs`.
 function indexSummaries(cem) {
   const out = new Map();
   for (const mod of cem?.modules ?? []) {
@@ -116,6 +157,92 @@ function camelToKebab(s) {
     .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
     .replace(/([A-Z])([A-Z][a-z])/g, "$1-$2")
     .toLowerCase();
+}
+
+async function collectSiteDocs(repoRoot, outDir) {
+  const sectionsJson = await readJson(
+    path.resolve(repoRoot, "packages/docs-site/support/docs-sections.json"),
+  );
+  const sections = sectionsJson?.sections ?? [];
+  const srcDir = path.resolve(
+    repoRoot,
+    "packages/docs-site/support/dist-docs/docs",
+  );
+  const destDir = path.resolve(outDir, "docs");
+  const byName = new Map();
+
+  if (existsSync(srcDir)) {
+    await mkdir(destDir, { recursive: true });
+    for (const file of await readdir(srcDir)) {
+      if (!file.endsWith(".md")) continue;
+      const name = file.replace(/\.md$/, "");
+      const rewritten = rewriteOfflineLinks(
+        await readFile(path.resolve(srcDir, file), "utf8"),
+      );
+      await writeFile(path.resolve(destDir, file), rewritten, "utf8");
+      byName.set(name, {
+        name,
+        title: headingTitle(rewritten) || name,
+        summary: firstProseSentence(rewritten),
+      });
+    }
+  }
+
+  const listed = [];
+  for (const section of sections) {
+    const docs = section.docs.flatMap((name) => {
+      const entry = byName.get(name);
+      return entry ? [entry] : [];
+    });
+    if (docs.length) listed.push({ id: section.id, title: section.title, docs });
+  }
+  const seen = new Set(sections.flatMap((s) => s.docs));
+  const more = [...byName.values()].filter((d) => !seen.has(d.name));
+  if (more.length) listed.push({ id: "more", title: "More", docs: more });
+  return listed;
+}
+
+function renderDocsIndex(sections) {
+  if (!sections.length) return [];
+  const lines = ["## Docs", ""];
+  for (const section of sections) {
+    lines.push(`### ${section.title}`, "");
+    for (const doc of section.docs) {
+      const tail = doc.summary ? ` — ${doc.summary}` : "";
+      lines.push(`- [${doc.title}](./docs/${doc.name}.md)${tail}`);
+    }
+    lines.push("");
+  }
+  return lines;
+}
+
+/**
+ * Site routes in a guide → the mirrored files beside it in `dist-docs/docs/`.
+ * The docs home (`SITE_BASE`) is the Introduction guide. Package sub-pages
+ * (`/nucleus/packages/<pkg>/<page>`) have no offline file and stay as written.
+ */
+const OFFLINE_LINKS = [
+  [new RegExp(`\\]\\(${SITE_BASE}/docs/([a-z0-9_]+)\\)`, "g"), "](./$1.md)"],
+  [new RegExp(`\\]\\(${SITE_BASE}/packages/([a-z0-9-]+)\\)`, "g"), "](../$1.md)"],
+  [new RegExp(`\\]\\(${SITE_BASE}\\)`, "g"), `](./${SITE_HOME_DOC}.md)`],
+];
+
+export function rewriteOfflineLinks(md) {
+  let out = md;
+  for (const [pattern, replacement] of OFFLINE_LINKS) {
+    out = out.replace(pattern, replacement);
+  }
+  return out;
+}
+
+function headingTitle(md) {
+  return md.match(/^#\s+(.+)$/m)?.[1]?.trim();
+}
+
+function firstProseSentence(md) {
+  const body = md.replace(/^#\s+.+\n+/, "").replace(/^>\s*/gm, "");
+  const para = body.split(/\n\n/)[0]?.replace(/\n/g, " ").replace(/[*_`]/g, "") ?? "";
+  return (para.match(/^[^.!?]+[.!?]/)?.[0] ?? para).trim();
 }
 
 function findRepoRoot() {

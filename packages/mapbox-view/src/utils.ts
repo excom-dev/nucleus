@@ -1,23 +1,23 @@
 import type { MapInstance } from "./types";
 import type { TMapboxgl } from "./types";
-import { isNumber } from "@excom-dev/uikit-utils";
+import { isNumber } from "@excom/kit-utils";
 
 export const EASINGS = {
-  // start slow and gradually increase speed
+  // Slow start, then speed up
   ["ease-in-cubic"]: function (t) {
     return t * t * t;
   },
-  // start fast with a long, slow wind-down
+  // Fast start, long slow wind-down
   ["ease-out-quint"]: function (t) {
     return 1 - Math.pow(1 - t, 5);
   },
-  // slow start and finish with fast middle
+  // Slow start and finish, fast middle
   ["ease-in-out-circ"]: function (t) {
     return t < 0.5
       ? (1 - Math.sqrt(1 - Math.pow(2 * t, 2))) / 2
       : (Math.sqrt(1 - Math.pow(-2 * t + 2, 2)) + 1) / 2;
   },
-  // fast start with a "bounce" at the end
+  // Fast start, bounce at the end
   ["ease-out-bounce"]: function (t) {
     const n1 = 7.5625;
     const d1 = 2.75;

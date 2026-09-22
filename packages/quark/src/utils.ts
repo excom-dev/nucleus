@@ -1,5 +1,5 @@
-import { UIKitLogManager } from "@excom-dev/uikit-logger";
-import { isNumber } from "@excom-dev/uikit-utils";
+import { KitLogManager } from "@excom/kit-logger";
+import { isNumber } from "@excom/kit-utils";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
@@ -26,12 +26,16 @@ export const getQuarkMin = (sheet: string) => {
   return minifyQuark(sheet ?? "");
 };
 
-function stripComments(scssString: string): string {
-  return scssString.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
-}
-
+/**
+ * Normalize sheet source before parsing: collapse horizontal whitespace
+ * to one space and blank-line runs to one newline. Comments stay for the
+ * parser (a regex pre-strip ate `//` inside strings like `"https://…"`).
+ */
 export function minifyQuark(scssString: string): string {
-  return stripComments(scssString).replace(/\s+|\n/g, " ");
+  return scssString
+    .replace(/[ \t\f\r]+/g, " ")
+    .replace(/ ?\n[ \n]*/g, "\n")
+    .trim();
 }
 
 interface QuarkLog {
@@ -42,7 +46,7 @@ interface QuarkLog {
   options?: Record<string, unknown>;
   [key: string]: unknown;
 }
-export const QuarkLogger = new UIKitLogManager({
+export const QuarkLogger = new KitLogManager({
   namespace: "Quark",
   formatArgs: ([
     name,
@@ -61,6 +65,12 @@ export const QuarkLogger = new UIKitLogManager({
     `  |  (${name})`,
   ],
 });
+
+/**
+ * Hot paths build log payloads (matched-element arrays, mutation maps)
+ * that are discarded below `info`. Gate their construction.
+ */
+export const isInfoLogging = () => QuarkLogger.level >= 4;
 
 export const deref = <T extends HTMLElement | Node>(
   el: T | WeakRef<T>

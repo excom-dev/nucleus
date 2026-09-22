@@ -1,5 +1,9 @@
 import { chaiDomDiff, getDiffableHTML } from "@open-wc/semantic-dom-diff";
+import * as HappyDomSymbol from "happy-dom/lib/PropertySymbol.js";
 import { chai, expect } from "vitest";
+import { installCommandShim } from "./command-shim";
+
+installCommandShim();
 
 const getViNamespace = (eventTargetAndOrElement) => {
   if (!eventTargetAndOrElement._vi_) {
@@ -53,31 +57,55 @@ const newRemove = (collection) =>
     collection.call(this, type, cb, opts);
   };
 
-// Patch each prototype that owns add/remove in happy-dom. Replacing only
-// EventTarget.prototype is not enough for HTMLElement.
+// Patch every happy-dom proto that owns add/remove — `EventTarget` alone misses `HTMLElement`.
 for (const proto of [EventTarget.prototype, HTMLElement.prototype]) {
   proto.addEventListener = newAdd(proto.addEventListener);
   proto.removeEventListener = newRemove(proto.removeEventListener);
 }
-// happy-dom binds window/document listeners to the instance, so prototype
-// patches never run for host-ref="window"|"document" cases.
+// happy-dom binds window/document listeners on the instance; host-ref="window"|"document" skips proto patches.
 for (const target of [window, document]) {
   target.addEventListener = newAdd(target.addEventListener);
   target.removeEventListener = newRemove(target.removeEventListener);
 }
 
 /**
- * happy-dom scopes Element#querySelector(All) matching to the element's
- * subtree, so ancestors outside `this` cannot participate. Browsers match
- * against the document, then keep descendants of `this` (see MDN).
+ * happy-dom 20.8 stores MutationObserver dispatch closures in a `WeakRef`
+ * (`MutationObserverListener`: `callback: new WeakRef(...)`) and drops the
+ * listener when `deref()` fails — first GC after `observe()` kills it. Quark's
+ * host observer and `<dom-observer>` then stop mid-test (worse in long suites).
+ * Pin each target's dispatch closure to the observer while connected.
+ */
+const MO_PINS = Symbol("mutation-observer-pins");
+const happyDomObserve = MutationObserver.prototype.observe;
+const happyDomDisconnect = MutationObserver.prototype.disconnect;
+MutationObserver.prototype.observe = function (
+  target: Node,
+  options?: MutationObserverInit,
+) {
+  happyDomObserve.call(this, target, options);
+  const pins: Set<unknown> = ((this as any)[MO_PINS] ??= new Set());
+  const listeners: Array<{ callback?: WeakRef<object> }> =
+    (target as any)[HappyDomSymbol.mutationListeners] ?? [];
+  for (const listener of listeners) {
+    const fn = listener.callback?.deref?.();
+    if (fn) pins.add(fn);
+  }
+};
+MutationObserver.prototype.disconnect = function () {
+  happyDomDisconnect.call(this);
+  (this as any)[MO_PINS]?.clear();
+};
+
+/**
+ * happy-dom `Element#querySelector(All)` matches only the subtree; browsers
+ * match the document, then keep descendants of `this` (MDN).
  *
- * `:scope` is rewritten to a temporary attribute on `this`, same approach as
- * `@excom-dev/uikit-utils` `_select`.
+ * `:scope` → temporary attribute on `this` (same as `@excom/kit-utils`
+ * `_select`).
  *
- * Document-wide lookup only sees connected nodes. Offline-parsed trees
- * (e.g. `div.innerHTML = ...` before `appendChild`) must fall back to
- * happy-dom's native subtree query — otherwise `is-active` / template
- * resolution during fixture setup fails with "Failed to find template".
+ * Document-wide lookup sees connected nodes only. Offline trees
+ * (`div.innerHTML = ...` before `appendChild`) fall back to happy-dom's
+ * subtree query, or `is-active` / templates fail with "Failed to find template".
  */
 const documentQuerySelectorAll = Document.prototype.querySelectorAll;
 const happyDomQuerySelector = Element.prototype.querySelector;
@@ -99,23 +127,39 @@ const withScopeMarker = <T>(
 };
 
 /**
- * Whether `node` is `root` or a descendant.
+ * Descendants of `root` via one `childNodes` walk.
  *
- * Prefer `Node.contains`, but fall back to a childNodes walk: happy-dom can
- * report `form.contains(input) === false` (and a mismatched `parentElement`)
- * for controls inside a `<form>` that was parsed offline then appended.
- * `form.childNodes` still lists those controls correctly.
+ * happy-dom can say `form.contains(input) === false` (and a wrong
+ * `parentElement`) for controls in an offline-parsed then appended `<form>`,
+ * while `form.childNodes` is correct — use that, not `contains`.
  */
-const isWithin = (root: Node, node: Node): boolean => {
-  if (root === node) return true;
-  if (root.contains(node)) return true;
-  const stack: ChildNode[] = Array.from(root.childNodes);
+const descendantsOf = (root: Node): Set<Node> => {
+  const set = new Set<Node>();
+  const stack: Node[] = [];
+  const rootChildren = root.childNodes;
+  for (let i = 0; i < rootChildren.length; i++) stack.push(rootChildren[i]);
   while (stack.length) {
     const cur = stack.pop()!;
-    if (cur === node) return true;
-    if (cur.childNodes.length) stack.push(...cur.childNodes);
+    set.add(cur);
+    const children = cur.childNodes;
+    for (let i = 0; i < children.length; i++) stack.push(children[i]);
   }
-  return false;
+  return set;
+};
+
+/**
+ * Is `node` a descendant of `root` (never `root` itself — browsers never
+ * return the context node)?
+ *
+ * `Node.contains` is O(depth). On miss, one `childNodes` walk per query:
+ * document matches are mostly *outside* `root`; walking per miss was
+ * O(matches × subtree) and ~30% of view-test CPU.
+ */
+const withinChecker = (root: Node) => {
+  let descendants: Set<Node> | undefined;
+  return (node: Node): boolean =>
+    node !== root &&
+    (root.contains(node) || (descendants ??= descendantsOf(root)).has(node));
 };
 
 Element.prototype.querySelector = function querySelector(selectors: string) {
@@ -124,9 +168,9 @@ Element.prototype.querySelector = function querySelector(selectors: string) {
       return happyDomQuerySelector.call(this, scoped);
     }
     const matches = documentQuerySelectorAll.call(this.ownerDocument, scoped);
+    const within = withinChecker(this);
     for (let i = 0; i < matches.length; i++) {
-      const node = matches[i];
-      if (isWithin(this, node)) return node;
+      if (within(matches[i])) return matches[i];
     }
     return null;
   });
@@ -140,14 +184,66 @@ Element.prototype.querySelectorAll = function querySelectorAll(
       return happyDomQuerySelectorAll.call(this, scoped);
     }
     const matches = documentQuerySelectorAll.call(this.ownerDocument, scoped);
+    const within = withinChecker(this);
     const out: Element[] = [];
     for (let i = 0; i < matches.length; i++) {
-      const node = matches[i];
-      if (isWithin(this, node)) out.push(node);
+      if (within(matches[i])) out.push(matches[i]);
     }
     return out;
   }) as unknown as NodeListOf<Element>;
 };
+
+/**
+ * Never serialize a DOM node in test output — happy-dom inspects to thousands
+ * of lines. Console methods summarize to `<tag>` / `<tag#id>` (`[Node type=N]`
+ * otherwise), including inside objects/arrays. Same idea as
+ * `@excom/kit-logger` `summarizeLogArg` (rig cannot depend on it;
+ * kit-logger is built and tested with the rig).
+ */
+const SUMMARIZE_DEPTH = 6;
+export const summarizeConsoleArg = (
+  arg: unknown,
+  depth = SUMMARIZE_DEPTH,
+  seen: WeakSet<object> = new WeakSet(),
+): unknown => {
+  if (arg instanceof Node) {
+    if (arg.nodeType === Node.ELEMENT_NODE) {
+      const el = arg as Element;
+      return el.id ? `<${el.localName}#${el.id}>` : `<${el.localName}>`;
+    }
+    return `[Node type=${arg.nodeType}]`;
+  }
+  if (depth <= 0 || typeof arg !== "object" || arg === null) return arg;
+  if (Array.isArray(arg)) {
+    if (seen.has(arg)) return "[Circular]";
+    seen.add(arg);
+    return arg.map((item) => summarizeConsoleArg(item, depth - 1, seen));
+  }
+  const proto = Object.getPrototypeOf(arg);
+  if (proto === Object.prototype || proto === null) {
+    if (seen.has(arg)) return "[Circular]";
+    seen.add(arg);
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(arg)) {
+      out[key] = summarizeConsoleArg(value, depth - 1, seen);
+    }
+    return out;
+  }
+  return arg;
+};
+const CONSOLE_GUARDED = Symbol.for("heft-rig.console-node-guard");
+type ConsoleMethod = "log" | "info" | "debug" | "warn" | "error";
+/** The real console methods the guards forward to (swappable in tests). */
+export const consoleSinks = {} as Record<ConsoleMethod, (...args: unknown[]) => void>;
+for (const method of ["log", "info", "debug", "warn", "error"] as const) {
+  const original = console[method] as (...args: unknown[]) => void;
+  if ((original as any)[CONSOLE_GUARDED]) continue;
+  consoleSinks[method] = original;
+  const guarded = (...args: unknown[]) =>
+    consoleSinks[method].apply(console, args.map((arg) => summarizeConsoleArg(arg)));
+  (guarded as any)[CONSOLE_GUARDED] = true;
+  console[method] = guarded;
+}
 
 chai.use(chaiDomDiff);
 
@@ -226,8 +322,6 @@ expect.addSnapshotSerializer({
   test: (val) => val instanceof HTMLElement,
   print: (val: string | Node) => getDiffableHTML(val),
 });
-
-(globalThis as any).DOMTokenList = class {};
 
 (globalThis as any).ServiceWorkerContainer = class {};
 

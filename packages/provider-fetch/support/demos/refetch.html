@@ -1,12 +1,12 @@
 <section>
-  <provider-fetch api-url="https://jsonplaceholder.typicode.com/todos/1" class="atom-article grid">
+  <provider-fetch id="demo-refetch-provider" api-url="/api/todos/1" class="tag-article grid">
     <ul></ul>
     <ul></ul>
     <template id="demo-refetch-item">
-      <li class="atom-code"></li>
+      <li class="tag-code"></li>
     </template>
   </provider-fetch>
-  <event-handler role="button" target-ref="provider-fetch:has(~:scope)" fire-event="provider-fetch-trigger">Refetch</event-handler>
+  <button type="button" command="--fetch" commandfor="demo-refetch-provider">Refetch</button>
   <style>
     #demo-provider-fetch-refetch { max-width: none; }
     #demo-provider-fetch-refetch provider-fetch {
@@ -26,8 +26,8 @@
   </style>
   <quark-sheet>
     provider-fetch[is-success] {
-      $res: data(&);
-      li { content: index + ": " + item; }
+      $res: prop("provision");
+      li { content: "#{index}: #{item}"; }
       ul:first-of-type { content: iterate($res.body, "#demo-refetch-item"); }
       ul:last-of-type { content: iterate($res, "#demo-refetch-item"); }
     }

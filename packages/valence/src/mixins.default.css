@@ -1,11 +1,10 @@
 /* ============================================================
- * All theme-agnostic component mixin definitions.
+ * Theme-agnostic component mixins.
  *
- * Listed explicitly rather than via `@import-glob` because this
- * file is transitively imported by other packages (e.g. the
- * docs site) where Vite's auto-injected `postcss-import` runs
- * before our glob plugin and would silently drop `@import-glob`
- * statements found inside packaged CSS files.
+ * Listed explicitly, not `@import-glob`. Other packages (e.g. the
+ * docs site) import this transitively, and Vite's `postcss-import`
+ * runs before our glob plugin and would drop `@import-glob` inside
+ * packaged CSS.
  * ============================================================ */
 
 @import "./aliases";
@@ -16,6 +15,7 @@
 @import "./layout/container";
 @import "./layout/grid";
 @import "./layout/overflow-auto";
+@import "./layout/abstract";
 
 @import "./content/typography";
 @import "./content/link";

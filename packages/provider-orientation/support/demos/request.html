@@ -1,13 +1,14 @@
 <div id="orient-demo">
-  <event-handler role="button" target-ref=":scope + provider-orientation"
-    fire-event="provider-orientation-request">
+  <button type="button" command="--request" commandfor="orient">
     Enable compass
-  </event-handler>
+  </button>
   <provider-orientation id="orient" is-paused></provider-orientation>
   <p class="status">No reading yet — click above. Requires a device
     sensor (desktop browsers usually have none).</p>
   <output>Waiting…</output>
-  <quark-sheet default-module="/demo-utils">
-    #orient-demo { on-nucleus-provision: setOutputFromElementData; }
+  <quark-sheet>
+    @use "/demo-utils" as *;
+
+    #orient-demo { @on neutron-provision (handle: setOutputFromElementData); }
   </quark-sheet>
 </div>

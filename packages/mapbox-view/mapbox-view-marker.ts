@@ -9,14 +9,14 @@ import {
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { deleteUndefined, selectOne } from "@excom-dev/uikit-utils";
+import { deleteUndefined, selectOne } from "@excom/kit-utils";
+import { ConstructorType, Neutron, TokenList } from "@excom/neutron";
 
-// Ugly syntax until partial type inference is implemented: https://github.com/Microsoft/TypeScript/pull/26349
+// Workaround until partial type inference lands: https://github.com/Microsoft/TypeScript/pull/26349
 
 type T_HTMLMapboxViewMarkerElement = typeof TMapboxView.CustomElement;
 
-export const MapboxViewMarker = Nucleus({
+export const MapboxViewMarker = Neutron({
   tag: "mapbox-view-marker",
   props: {
     mapRef: String,
@@ -29,8 +29,8 @@ export const MapboxViewMarker = Nucleus({
     pinDataText: String,
     pinDataPopoverText: String,
     pinClass: String,
-    pinCoords: DOMTokenList,
-    pinOffset: DOMTokenList,
+    pinCoords: TokenList,
+    pinOffset: TokenList,
     pinAnchor: String,
     pinColor: String,
     pinScale: Number,
@@ -41,8 +41,8 @@ export const MapboxViewMarker = Nucleus({
     pinPitchAlignment: String,
     pinOccludedOpacity: Number,
     pinStyle: String,
-    focusEvents: DOMTokenList,
-    panBoundaries: DOMTokenList,
+    focusEvents: TokenList,
+    panBoundaries: TokenList,
     blurOnMapClick: Boolean,
     singletonName: String,
   },
@@ -127,21 +127,21 @@ const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
   });
 };
 
-MapboxViewMarker.onConnected(
-  ({ isMoving, mapRef, setMapElement }) =>
-    // setTimeout to ensure map element is instantiated
-    !isMoving && !mapRef && setTimeout(setMapElement, 0)
-)
+MapboxViewMarker.onConnected(({ isMoving, mapRef, setMapElement }) => {
+  // setTimeout to ensure map element is instantiated; the timer id must not
+  // be returned
+  if (!isMoving && !mapRef) setTimeout(setMapElement, 0);
+})
   .onPropSet("mapRef", ({ setMapElement }) => {
-    // setTimeout to ensure map element is instantiated
+    // Defer so the map element is instantiated
     setTimeout(setMapElement, 0);
   })
   .onPropSet("mapElement", ({ mapElement, setMapAndMarker }) => {
     if (mapElement.mapInstance) {
       queueTask(mapElement.mapInstance, setMapAndMarker);
     } else {
-      // Map not ready yet (e.g. first load, Mapbox GL still loading).
-      // Wait for the map to finish loading, then initialize the marker.
+      // Map not ready yet (first load / Mapbox GL still loading).
+      // Wait for load, then init the marker.
       mapElement.addEventListener(
         "mapbox-view-loaded",
         () => queueTask(mapElement.mapInstance, setMapAndMarker),

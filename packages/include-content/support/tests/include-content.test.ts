@@ -1,3 +1,4 @@
+import { invokeCommand } from "@excom/neutron";
 import "../../index";
 import {
   afterEach,
@@ -9,7 +10,7 @@ import {
   vi,
   wait,
   waitForEvent,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
 
 describe("include-content", () => {
   afterEach(() => {
@@ -454,7 +455,7 @@ describe("include-content reload", () => {
     vi.restoreAllMocks();
   });
 
-  it("re-fetches and re-renders when include-content-reload fires while active", async () => {
+  it("re-fetches and re-renders when --reload is invoked while active", async () => {
     let nthCall = 0;
     spyFetch(() => ({
       body: `<p>render-${++nthCall}</p>`,
@@ -471,17 +472,12 @@ describe("include-content reload", () => {
     expect(el.querySelector("p")?.textContent).toBe("render-1");
 
     await waitForEvent(el, "include-content-did-render", () => {
-      el.dispatchEvent(
-        new CustomEvent("include-content-reload", {
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      invokeCommand(el, "--reload");
     });
     expect(el.querySelector("p")?.textContent).toBe("render-2");
   });
 
-  it("does nothing when include-content-reload fires while inactive", async () => {
+  it("does nothing when --reload is invoked while inactive", async () => {
     const fetchSpy = spyFetch({
       body: "<p>x</p>",
       headers: new Headers({ "content-type": "text/html" }),
@@ -495,12 +491,7 @@ describe("include-content reload", () => {
     await wait(10);
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    el.dispatchEvent(
-      new CustomEvent("include-content-reload", {
-        bubbles: true,
-        cancelable: true,
-      }),
-    );
+    invokeCommand(el, "--reload");
     await wait(10);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(el.isLoading).toBeFalsy();
@@ -522,17 +513,252 @@ describe("include-content reload", () => {
     });
     expect(el.didLoad).toBe(true);
 
-    // Reset state should occur inside the reload handler; observe the
-    // resulting fresh load by waiting for the next did-render.
+    // Reload handler should reset; wait for the next `did-render`.
     await waitForEvent(el, "include-content-did-render", () => {
-      el.dispatchEvent(
-        new CustomEvent("include-content-reload", {
-          bubbles: true,
-          cancelable: true,
-        }),
-      );
+      invokeCommand(el, "--reload");
     });
     expect(el.didLoad).toBe(true);
     expect(el.querySelector("p")?.textContent).toBe("v2");
+  });
+});
+
+describe("include-content idle / lazy edge cases", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it("idle-load schedules activation through requestIdleCallback when available", () => {
+    const idleSpy = vi.fn((cb: () => void) => {
+      cb();
+      return 1;
+    });
+    vi.stubGlobal("requestIdleCallback", idleSpy);
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content idle-load><template><p>idle</p></template></include-content>`,
+    );
+
+    expect(idleSpy).toHaveBeenCalledWith(expect.any(Function), {
+      timeout: 17,
+    });
+    expect(el.isActive).toBe(true);
+  });
+
+  it("resolves observer-root as a selector for the IntersectionObserver root", () => {
+    let receivedOptions: any;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(_cb: any, opts: any) {
+          receivedOptions = opts;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    document.body.innerHTML = `
+      <section id="ic-scroll-root">
+        <include-content lazy-load observer-root="#ic-scroll-root"></include-content>
+      </section>
+    `;
+
+    expect(receivedOptions.root).toBe(
+      document.getElementById("ic-scroll-root"),
+    );
+  });
+
+  it("keeps the existing observer when a second lazy option is set", () => {
+    const observeSpy = vi.fn();
+    let constructed = 0;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor() {
+          constructed++;
+        }
+        observe = observeSpy;
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load></include-content>`,
+    );
+    const observer = el.observer;
+    expect(constructed).toBe(1);
+
+    el.lazyUnload = true;
+    expect(constructed).toBe(1);
+    expect(el.observer).toBe(observer);
+    expect(observeSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("recreates the observer when lazy options are cleared and re-set", () => {
+    let constructed = 0;
+    const disconnectSpy = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor() {
+          constructed++;
+        }
+        observe = vi.fn();
+        disconnect = disconnectSpy;
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load lazy-unload></include-content>`,
+    );
+    expect(constructed).toBe(1);
+
+    el.lazyLoad = false;
+    // lazy-unload still set: observer survives
+    expect(disconnectSpy).not.toHaveBeenCalled();
+    expect(el.observer).not.toBeNull();
+
+    el.lazyUnload = false;
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(el.observer).toBeNull();
+
+    el.lazyLoad = true;
+    expect(constructed).toBe(2);
+    expect(el.observer).not.toBeNull();
+  });
+
+  it("rebuilds the observer on reconnect when only lazy-unload is set", async () => {
+    const observeSpy = vi.fn();
+    const disconnectSpy = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        observe = observeSpy;
+        disconnect = disconnectSpy;
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-unload><template><p>lazy</p></template></include-content>`,
+    );
+    expect(observeSpy).toHaveBeenCalledTimes(1);
+
+    el.remove();
+    await wait(0);
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(el.observer).toBeNull();
+
+    document.body.appendChild(el);
+    await wait(0);
+    expect(observeSpy).toHaveBeenCalledTimes(2);
+    expect(el.observer).not.toBeNull();
+  });
+
+  it("ignores an intersection when already active", () => {
+    let observerCallback: (entries: Partial<IntersectionObserverEntry>[]) => void;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: any) {
+          observerCallback = cb;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load lazy-unload is-active><template><p>on</p></template></include-content>`,
+    );
+    expect(el.isActive).toBe(true);
+    expect(el.observer).not.toBeNull();
+
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBe(true);
+  });
+
+  it("stays active when leaving the viewport without lazy-unload", () => {
+    let observerCallback: (entries: Partial<IntersectionObserverEntry>[]) => void;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: any) {
+          observerCallback = cb;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load><template><p>on</p></template></include-content>`,
+    );
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBe(true);
+
+    observerCallback!([{ isIntersecting: false }]);
+    expect(el.isActive).toBe(true);
+  });
+
+  it("treats a hidden element as off screen", () => {
+    let observerCallback: (entries: Partial<IntersectionObserverEntry>[]) => void;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: any) {
+          observerCallback = cb;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load lazy-unload><template><p>hidden</p></template></include-content>`,
+    );
+    el.checkVisibility = () => false;
+
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBeFalsy();
+
+    el.checkVisibility = () => true;
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBe(true);
+
+    el.checkVisibility = () => false;
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBe(false);
+  });
+
+  it("treats a missing checkVisibility as visible", () => {
+    let observerCallback: (entries: Partial<IntersectionObserverEntry>[]) => void;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: any) {
+          observerCallback = cb;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+        unobserve = vi.fn();
+      },
+    );
+
+    const el = fixture<HTMLIncludeContentElement>(
+      `<include-content lazy-load><template><p>legacy</p></template></include-content>`,
+    );
+    (el as any).checkVisibility = undefined;
+
+    observerCallback!([{ isIntersecting: true }]);
+    expect(el.isActive).toBe(true);
   });
 });

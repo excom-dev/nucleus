@@ -1,6 +1,6 @@
 # routable-element
 
-URL matching for custom elements — give any Nucleus class a
+URL matching for custom elements — give any Neutron class a
 `route-href` and react when the address bar changes.
 
 ## Features
@@ -12,7 +12,7 @@ URL matching for custom elements — give any Nucleus class a
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -20,12 +20,12 @@ Compose `RoutableElement` and implement `routeChanged`. Concrete
 consumers include `<spa-route>`, `<spa-a>`, and `<spa-manager>`.
 
 ```ts
-import { Nucleus } from "@excom-dev/nucleus";
-import { RoutableElement } from "@excom-dev/routable-element";
+import { Neutron } from "@excom/neutron";
+import { RoutableElement } from "@excom/routable-element";
 
-export const PathAware = Nucleus.compose([
+export const PathAware = Neutron.compose([
   RoutableElement,
-  Nucleus({
+  Neutron({
     tag: "path-aware",
     props: {
       isActive: Boolean,
@@ -45,7 +45,7 @@ PathAware.define();
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

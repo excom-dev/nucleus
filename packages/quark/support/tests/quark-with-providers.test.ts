@@ -5,14 +5,15 @@ import {
   it,
   spyFetch,
   vi,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import "@excom-dev/provider-fetch";
-import "@excom-dev/provider-localstorage";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
+import "@excom/provider-fetch";
+import "@excom/provider-storage";
 import {
   createSheet,
   expectComplexity,
   flush,
   measureComplexity,
+  unregisterAll,
 } from "./helpers";
 
 const whenFetchSuccess = (el: Element) =>
@@ -24,12 +25,13 @@ const whenFetchSuccess = (el: Element) =>
 
 describe("Quark with providers", () => {
   afterEach(() => {
+    unregisterAll();
     document.body.innerHTML = "";
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it("binds provider-fetch body fields via data()", async () => {
+  it("binds provider-fetch body fields via prop()", async () => {
     spyFetch({
       status: 200,
       body: JSON.stringify({
@@ -44,7 +46,7 @@ describe("Quark with providers", () => {
         <span bind-title></span>
       </provider-fetch>`,
       `provider-fetch[is-success] {
-        $todo: data(&).body;
+        $todo: prop("provision").body;
         [bind-title] { content: $todo.title; }
       }`,
     );
@@ -76,7 +78,7 @@ describe("Quark with providers", () => {
         </ul>
       </provider-fetch>`,
       `provider-fetch[is-success] {
-        $items: data(&).body;
+        $items: prop("provision").body;
         ul { content: iterate($items); }
         [bind-label] { content: item.label; }
       }`,
@@ -90,12 +92,6 @@ describe("Quark with providers", () => {
     const items = [...root.querySelectorAll("ul > li")];
     expect(items).toHaveLength(2);
 
-    for (const item of items) {
-      item.dispatchEvent(
-        new CustomEvent("element-rendered-self", { bubbles: true }),
-      );
-    }
-    await flush();
     const budget = meter.take();
     meter.stop();
 
@@ -116,7 +112,7 @@ describe("Quark with providers", () => {
         <span bind-title></span>
       </provider-fetch>`,
       `provider-fetch[is-success] {
-        $todo: data(&).body;
+        $todo: prop("provision").body;
         [bind-title] { content: $todo.title; }
       }`,
     );
@@ -129,7 +125,13 @@ describe("Quark with providers", () => {
 
     payload = { id: 1, title: "Hello, world!", completed: false };
     const nextSuccess = whenFetchSuccess(provider);
-    provider.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
+    // `--fetch` command (provider-fetch no longer listens for a trigger event)
+    provider.dispatchEvent(
+      Object.defineProperties(new Event("command", { cancelable: true }), {
+        command: { value: "--fetch" },
+        source: { value: null },
+      }),
+    );
     await nextSuccess;
     await flush();
     const budget = meter.take();
@@ -142,15 +144,15 @@ describe("Quark with providers", () => {
     quark.unregister();
   });
 
-  it("binds provider-localstorage via data()", async () => {
-    localStorage.setItem("quark-pls-test", JSON.stringify({ msg: "stored" }));
+  it("binds provider-storage via prop()", async () => {
+    localStorage.setItem("quark-ps-test", JSON.stringify({ msg: "stored" }));
 
     const { root, quark, register } = createSheet(
-      `<provider-localstorage key-name="quark-pls-test">
+      `<provider-storage key-name="quark-ps-test">
         <span bind-msg></span>
-      </provider-localstorage>`,
-      `provider-localstorage[is-success] {
-        $val: data(&);
+      </provider-storage>`,
+      `provider-storage[is-success] {
+        $val: prop("provision");
         [bind-msg] { content: $val.msg; }
       }`,
     );

@@ -7,8 +7,8 @@ import {
   spyFetch,
   vi,
   waitForEvent,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
+import { KitLogger } from "@excom/kit-logger";
 import "../../index";
 
 const fetchStubs = {
@@ -134,11 +134,11 @@ describe("super-form", () => {
     );
     const fetchSpy = spyFetch(fetchStubs.success() as any);
 
-    // Assert loading state synchronously in the handler — fetch can settle
-    // before an awaited waitForEvent continuation runs.
+    // Assert loading in the handler: fetch can settle before an awaited
+    // `waitForEvent` continuation runs.
     superForm.addEventListener("super-form-loading", () => {
       expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.data).toEqual(null);
+      expect(superForm.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
         "http://localhost:3000/api/submit",
         expect.objectContaining({
@@ -160,7 +160,7 @@ describe("super-form", () => {
       submitForm(superForm);
     });
     expect(superForm).dom.to.equalTag(`<super-form is-success></super-form>`);
-    expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
+    expect(superForm.provision?.body).toEqual({ results: [{ a: 1 }] });
   });
 
   it("can be configured to send a body on methods that don't usually send one", async () => {
@@ -226,10 +226,10 @@ describe("super-form", () => {
     );
     const fetchSpy = spyFetch(fetchStubs.error as any);
 
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     superForm.addEventListener("super-form-loading", () => {
       expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.data).toEqual(null);
+      expect(superForm.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
         "http://localhost:3000/api/submit",
         expect.objectContaining({
@@ -250,9 +250,9 @@ describe("super-form", () => {
     await waitForEvent(superForm, "super-form-error", () => {
       submitForm(superForm);
     });
-    UIKitLogger.unsuppress();
+    KitLogger.unsuppress();
     expect(superForm).dom.to.equalTag(`<super-form is-error></super-form>`);
-    expect(superForm.data?.body).toEqual({ message: "something broke" });
+    expect(superForm.provision?.body).toEqual({ message: "something broke" });
   });
 
   it("interpolates params from its own attributes and merges them with GET request attributes", async () => {
@@ -268,14 +268,14 @@ describe("super-form", () => {
 
     superForm.addEventListener("super-form-loading", () => {
       expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.data).toEqual(null);
+      expect(superForm.provision).toEqual(null);
     });
 
     await waitForEvent(superForm, "super-form-success", () => {
       submitForm(superForm);
     });
     expect(superForm).dom.to.equalTag(`<super-form is-success></super-form>`);
-    expect(superForm.data?.body).toEqual({ results: [{ a: 1 }] });
+    expect(superForm.provision?.body).toEqual({ results: [{ a: 1 }] });
     const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);
     expect(calledUrl.pathname).toBe("/api/users/123");
     expect(calledUrl.searchParams.get("test")).toBe("abc");

@@ -1,26 +1,19 @@
-@define-mixin unanimated {
-  background-attachment: initial !important; /* 2 */
-  animation-duration: 1ms !important; /* 1 */
-  animation-delay: -1ms !important; /* 1 */
-  animation-iteration-count: 1 !important; /* 1 */
-  scroll-behavior: auto !important; /* 3 */
-  transition-delay: 0s !important; /* 4 */
-  transition-duration: 0s !important; /* 4 */
-}
-
 @define-mixin module-opt-outs {
   /**
-   * Opt out of Valence styles on one element.
+   * Opt out of Valence.css styles on one element.
    * @cssclass unstyled
    */
   .unstyled,
   /**
-   * Opt out of Valence styles on an element and all descendants.
+   * Opt out of Valence.css styles on an element and all descendants.
    * @cssclass unstyled-all
    */
   .unstyled-all,
   .unstyled-all * {
-    all: revert-layer !important;
+    /* `revert`, not `revert-layer`. Utilities are unlayered; the rest of
+       Valence.css is layered. `revert-layer` would only peel the unlayered
+       slice and leave alias / element `@layer` styles intact. */
+    all: revert !important;
   }
 
   /**
@@ -35,19 +28,5 @@
   .unanimated-all,
   .unanimated-all * {
     @mixin unanimated;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    /**
-     * Reduce Motion Features
-     * 1. Remove animations when motion is reduced (opinionated)
-     * 2. Remove fixed background attachments when motion is reduced (opinionated)
-     * 3. Remove timed scrolling behaviors when motion is reduced (opinionated)
-     * 4. Remove transitions when motion is reduced (opinionated)
-     */
-    *:not([aria-busy="true"]),
-    :not([aria-busy="true"])::before,
-    :not([aria-busy="true"])::after {
-      @mixin unanimated;
-    }
   }
 }

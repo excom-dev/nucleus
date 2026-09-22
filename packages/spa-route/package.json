@@ -1,6 +1,6 @@
 {
-  "name": "@excom-dev/spa-route",
-  "version": "1.0.5",
+  "name": "@excom/spa-route",
+  "version": "0.1.0",
   "description": "<spa-route> custom element",
   "license": "MIT",
   "engines": {
@@ -8,41 +8,41 @@
   },
   "type": "module",
   "scripts": {
-    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
-    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
-    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs",
-    "build:docs": "node node_modules/@excom-dev/heft-rig/scripts/build-docs.mjs"
+    "build": "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+    "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
-    "@excom-dev/listenable-element": "workspace:^",
-    "@excom-dev/nucleus": "workspace:^",
-    "@excom-dev/renderable-element": "workspace:^",
-    "@excom-dev/routable-element": "workspace:^",
-    "@excom-dev/uikit-logger": "workspace:^",
-    "@excom-dev/uikit-router": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom/kit-logger": "workspace:^",
+    "@excom/kit-router": "workspace:^",
+    "@excom/kit-utils": "workspace:^",
+    "@excom/listenable-element": "workspace:^",
+    "@excom/neutron": "workspace:^",
+    "@excom/renderable-element": "workspace:^",
+    "@excom/routable-element": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:^"
+    "@excom/heft-rig": "workspace:^"
   },
   "repository": {
-    "url": "excom-dev/monorepo",
+    "url": "excom-dev/nucleus",
     "directory": "packages/spa-route"
   },
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/spa-route/support/docs/README.md",
-  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/spa-route/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "spa-route",
-    "nucleus",
+    "neutron",
     "custom-elements"
   ],
   "excom": {
-    "packageType": "nucleus-element"
+    "packageType": "kit-element"
   }
 }

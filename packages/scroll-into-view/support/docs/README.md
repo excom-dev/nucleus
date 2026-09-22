@@ -14,7 +14,7 @@ Scrolls an element into view — on connect by default, or on click / any event 
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -29,7 +29,7 @@ By default, `<scroll-into-view>` scrolls *itself* into view as soon as it connec
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

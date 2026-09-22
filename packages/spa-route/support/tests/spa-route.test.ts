@@ -7,7 +7,7 @@ import {
   vi,
   wait,
   waitForEvent,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
 import { urlMatchesHref } from "../../src/utils";
 import "../../index";
 
@@ -76,7 +76,7 @@ describe("spa-route / spa-a", () => {
     happyDomScopeHack(document);
     happyDomScopeHack(spaRouteB2);
     const mockListener = vi.fn();
-    document.body.addEventListener("element-rendered-children", mockListener);
+    document.body.addEventListener("spa-route-did-render", mockListener);
     const fetchSpy = spyFetch(
       {
         status: 200,
@@ -96,7 +96,7 @@ describe("spa-route / spa-a", () => {
     expect(spaManager.activeUrl).toBe("/");
     expect(spaRouteA.children.length).toBe(0);
     spaAA.dispatchEvent(new Event("click"));
-    await waitForEvent(spaRouteA, "element-rendered-children");
+    await waitForEvent(spaRouteA, "spa-route-did-render");
     expect(mockListener).toHaveBeenCalled();
     expect(spaManager.hasRendered).toBe(true);
     expect(spaRouteA.isLoading).toBe(false);
@@ -105,8 +105,9 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteA.templatePromise).toBeNull();
     expect(spaRouteA.children?.[0]?.nodeName).toBe("P");
     expect(spaRouteB.isActive).toBe(false);
-    // should be zero since first load
-    expect(runCallbacksSpy).toHaveBeenCalledTimes(0);
+    // First paint skips View Transitions, and so does the batch that
+    // follows it (`spa-route-provision` of the same activation).
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(1);
     expect(transitionSpy).toHaveBeenCalledTimes(0);
     // anchor is-active should be correct
     expect(spaAA.isActive).toBe(true);
@@ -119,8 +120,8 @@ describe("spa-route / spa-a", () => {
     await new Promise((resolve) => setTimeout(resolve, 2));
     expect(fetchSpy).toHaveBeenCalledWith("/b/detail.html", expect.any(Object));
     // check that transition manager was called with "render"
-    await waitForEvent(spaRouteB, "element-rendered-children");
-    expect(runCallbacksSpy).toHaveBeenCalledTimes(1);
+    await waitForEvent(spaRouteB, "spa-route-did-render");
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(2);
     expect(transitionSpy).toHaveBeenCalledTimes(1);
     expect(spaManager.lastMove).toBe("push");
     expect(spaManager.activeUrl).toBe("/b/123");
@@ -137,14 +138,14 @@ describe("spa-route / spa-a", () => {
 
     // Simulate user back
     history.back();
-    // this two lines needed to properly simulate back navigation within router due to lack of support in happy-dom
+    // happy-dom can't simulate back nav; these two lines stand in
     // @ts-expect-error
     history.state.id = spaManager.router?.states.slice(-2)[0].id;
     window.dispatchEvent(new Event("popstate"));
 
-    await waitForEvent(spaRouteA, "element-rendered-children");
+    await waitForEvent(spaRouteA, "spa-route-did-render");
 
-    expect(runCallbacksSpy).toHaveBeenCalledTimes(2);
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(3);
     expect(transitionSpy).toHaveBeenCalledTimes(2);
     expect(spaManager.lastMove).toBe("back");
     expect(spaManager.activeUrl).toBe("/a");
@@ -158,14 +159,14 @@ describe("spa-route / spa-a", () => {
 
     // Simulate user forward
     history.forward();
-    // this two lines needed to properly simulate forward navigation within router due to lack of support in happy-dom
+    // happy-dom can't simulate forward nav; these two lines stand in
     // @ts-expect-error
     history.state.id = spaManager.router?.states.slice(-1)[0].id;
     window.dispatchEvent(new Event("popstate"));
 
-    await waitForEvent(spaRouteB, "element-rendered-children");
+    await waitForEvent(spaRouteB, "spa-route-did-render");
 
-    expect(runCallbacksSpy).toHaveBeenCalledTimes(3);
+    expect(runCallbacksSpy).toHaveBeenCalledTimes(4);
     expect(transitionSpy).toHaveBeenCalledTimes(3);
     expect(spaManager.lastMove).toBe("forward");
     expect(spaManager.activeUrl).toBe("/b/123");
@@ -187,6 +188,7 @@ describe("spa-route / spa-a", () => {
       </spa-manager>
       <spa-a route-href="/b"></spa-a>
       <spa-a route-href="/nothing"></spa-a>
+      <spa-a route-href="/nothing-else"></spa-a>
     `;
     const spaRouteA = document.querySelector(
       "spa-route:first-of-type",
@@ -230,6 +232,17 @@ describe("spa-route / spa-a", () => {
     expect(spaRouteC.isActive).toBe(false);
     expect(spaAB.isActive).toBe(false);
     expect(spaANothing.isActive).toBe(true);
+
+    // unmatched → unmatched: the active fallback must not count itself
+    const spaANothingElse = document.querySelector(
+      "spa-a:nth-of-type(3)",
+    ) as HTMLSpaAElement;
+    await waitForEvent(document.body, "spa-manager-rendered", () => {
+      spaANothingElse.dispatchEvent(new Event("click"));
+    });
+    expect(spaRouteFallback.isActive).toBe(true);
+    expect(spaRouteFallback.textContent).toContain("Fallback");
+    expect(spaANothingElse.isActive).toBe(true);
   });
 });
 
@@ -263,17 +276,17 @@ describe("spa-manager rapid navigation", () => {
     ) as HTMLSpaAElement[];
     const [spaAA, spaAB, spaAC] = links;
 
-    // Cold first nav: no transition (hasRendered is still false), so the
-    // route renders synchronously and we land on /a cleanly.
-    await waitForEvent(spaRouteA, "element-rendered-children", () => {
+    // Cold first nav: no transition (`hasRendered` still false), so the
+    // route renders synchronously and we land on /a.
+    await waitForEvent(spaRouteA, "spa-route-did-render", () => {
       spaAA.dispatchEvent(new Event("click"));
     });
     expect(spaRouteA.isActive).toBe(true);
     expect(spaManager.hasRendered).toBe(true);
 
-    // Controllable transition shim: capture each in-flight transition so we
-    // can resolve its `finished` promise on our own schedule. `skipTransition`
-    // completes it early (mirrors the View Transitions API).
+    /* Controllable transition shim: hold each in-flight `finished` so we
+       resolve it on our schedule. `skipTransition` completes it early
+       (mirrors the View Transitions API). */
     const inFlight: Array<{
       complete: () => void;
       skipTransition: () => void;
@@ -305,8 +318,8 @@ describe("spa-manager rapid navigation", () => {
       },
     );
 
-    // Click B. Transition 1 starts (update runs synchronously inside the
-    // shim, swapping the DOM), but `finished` is held open.
+    // Click B. Transition 1 starts (shim update swaps the DOM sync), but
+    // `finished` is held open.
     spaAB.dispatchEvent(new Event("click"));
     await wait(0);
     expect(inFlight.length).toBe(1);
@@ -314,8 +327,8 @@ describe("spa-manager rapid navigation", () => {
     expect(spaRouteB.isActive).toBe(true);
     expect(spaManager.isTransitioning).toBe(true);
 
-    // Click C while transition 1 is still in flight. Manager should skip
-    // the in-flight transition so queued callbacks drain immediately.
+    // Click C while transition 1 is in flight. Manager should skip it so
+    // queued callbacks drain immediately.
     const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
     spaAC.dispatchEvent(new Event("click"));
     await wait(0);
@@ -329,7 +342,11 @@ describe("spa-manager rapid navigation", () => {
     await renderedPromise;
 
     expect(spaManager.isTransitioning).toBe(false);
-    expect(spaManager.routeCallbacks).toEqual([]);
+    expect(spaManager._routeCallbacks).toEqual({
+      provision: [],
+      render: [],
+      unrender: [],
+    });
     // Final DOM: only C is rendered.
     expect(spaRouteA.querySelector("template")).not.toBeNull();
     expect(
@@ -360,7 +377,7 @@ describe("spa-manager rapid navigation", () => {
       document.querySelectorAll("spa-a"),
     ) as HTMLSpaAElement[];
 
-    await waitForEvent(spaRouteA, "element-rendered-children", () => {
+    await waitForEvent(spaRouteA, "spa-route-did-render", () => {
       spaAA.dispatchEvent(new Event("click"));
     });
     await waitForEvent(spaManager, "spa-manager-rendered", () => {
@@ -445,18 +462,18 @@ describe("spa-route same-route + scroll", () => {
       document.querySelectorAll("spa-a"),
     ) as HTMLSpaAElement[];
 
-    await waitForEvent(route, "element-rendered-children", () => {
+    await waitForEvent(route, "spa-route-did-render", () => {
       link1.dispatchEvent(new Event("click"));
     });
     const input = route.querySelector("#keep") as HTMLInputElement;
     input.value = "typed";
-    expect(route.data?.params).toEqual({ id: "1" });
+    expect(route.provision?.params).toEqual({ id: "1" });
 
     await waitForEvent(document.body, "spa-manager-rendered", () => {
       link2.dispatchEvent(new Event("click"));
     });
     expect(route.isActive).toBe(true);
-    expect(route.data?.params).toEqual({ id: "2" });
+    expect(route.provision?.params).toEqual({ id: "2" });
     // same node preserved
     expect(route.querySelector("#keep")).toBe(input);
     expect(input.value).toBe("typed");
@@ -477,17 +494,17 @@ describe("spa-route same-route + scroll", () => {
       document.querySelectorAll("spa-a"),
     ) as HTMLSpaAElement[];
 
-    await waitForEvent(route, "element-rendered-children", () => {
+    await waitForEvent(route, "spa-route-did-render", () => {
       link1.dispatchEvent(new Event("click"));
     });
     const firstInput = route.querySelector("#fresh") as HTMLInputElement;
     firstInput.value = "typed";
 
-    await waitForEvent(route, "element-rendered-children", () => {
+    await waitForEvent(route, "spa-route-did-render", () => {
       link2.dispatchEvent(new Event("click"));
     });
     expect(route.isActive).toBe(true);
-    expect(route.data?.params).toEqual({ id: "2" });
+    expect(route.provision?.params).toEqual({ id: "2" });
     const secondInput = route.querySelector("#fresh") as HTMLInputElement;
     expect(secondInput).not.toBe(firstInput);
     expect(secondInput.value).toBe("");
@@ -506,7 +523,7 @@ describe("spa-route same-route + scroll", () => {
       .spyOn(window, "scrollTo")
       .mockImplementation(() => {});
 
-    await waitForEvent(route, "element-rendered-children", () => {
+    await waitForEvent(route, "spa-route-did-render", () => {
       link.dispatchEvent(new Event("click"));
     });
     await wait(0);
@@ -516,12 +533,12 @@ describe("spa-route same-route + scroll", () => {
     scrollToSpy.mockClear();
 
     const active = {
-      ...(route.data?.active || { url: "/a", id: "1" }),
+      ...(route.provision?.active || { url: "/a", id: "1" }),
       scrollY: 240,
       scrollX: 12,
     };
 
-    route.data = { ...route.data!, move: "push", active } as any;
+    route.provision = { ...route.provision!, move: "push", active } as any;
     route.setScroll();
     await wait(0);
     expect(scrollToSpy).toHaveBeenCalledWith(
@@ -529,7 +546,7 @@ describe("spa-route same-route + scroll", () => {
     );
     scrollToSpy.mockClear();
 
-    route.data = { ...route.data!, move: "back", active } as any;
+    route.provision = { ...route.provision!, move: "back", active } as any;
     route.setScroll();
     await wait(0);
     expect(scrollToSpy).toHaveBeenCalledWith(

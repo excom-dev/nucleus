@@ -1,13 +1,13 @@
-import { selectOne } from "../uikit-utils/dom";
-import { Nucleus } from "@excom-dev/nucleus";
+import { selectOne } from "../kit-utils/dom";
+import { Neutron, TokenList } from "@excom/neutron";
 import { debounce } from "throttle-debounce";
 
 /**
  * Composition base that wires event and lifecycle listening. Subclasses implement `actionHandler`. Used by `<spa-a>`, `<event-handler>`, and similar interactive elements.
  *
- * @summary Declarative event / lifecycle listening for Nucleus elements.
+ * @summary Declarative event / lifecycle listening for Neutron elements.
  */
-export const ListenableElement = Nucleus({
+export const ListenableElement = Neutron({
   tag: "noop-tag",
   props: {
     /**
@@ -25,13 +25,13 @@ export const ListenableElement = Nucleus({
      * Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).
      * @values <EventName>…
      */
-    listenFor: DOMTokenList,
+    listenFor: TokenList,
     /**
      * @option
      * Space-separated element lifecycles to handle.
      * @values connected | disconnected | adopted
      */
-    listenForLifecycle: DOMTokenList,
+    listenForLifecycle: TokenList,
     /**
      * @option
      * Handle each distinct event name / lifecycle at most once.
@@ -46,16 +46,18 @@ export const ListenableElement = Nucleus({
     selectorFilter: String,
     /**
      * @option
-     * Space-separated `KeyboardEvent.key` values (case-insensitive) that must match.
-     * @values <key>…
+     * Space-separated key filters (OR). Join modifiers with `+` (AND, any
+     * order): `shift+k tab` → Shift+K or Tab. Modifiers: `shift`, `alt`,
+     * `ctrl`/`control`, `meta`. Case-insensitive.
+     * @values <key|mod+key>…
      */
-    keycodeFilter: DOMTokenList,
+    keycodeFilter: TokenList,
     /**
      * @option
      * Only handle when `location.pathname` is one of these values — route-aware behaviors without a separate router element.
      * @values <pathname>…
      */
-    pathnameFilter: DOMTokenList,
+    pathnameFilter: TokenList,
     /**
      * @option
      * Call `preventDefault()` on matched events (ignored for lifecycles).
@@ -66,6 +68,11 @@ export const ListenableElement = Nucleus({
      * Call `stopPropagation()` on matched events (ignored for lifecycles).
      */
     stopPropagation: Boolean,
+    /**
+     * @option
+     * Call `stopImmediatePropagation()` on matched events (ignored for lifecycles).
+     */
+    stopImmediatePropagation: Boolean,
     /**
      * @option
      * Vibrate on handle (`navigator.vibrate`). Empty / `0` uses a 20ms pulse.
@@ -82,8 +89,7 @@ export const ListenableElement = Nucleus({
      * With `delay-ms`, coalesce bursts into one trailing call (debounce).
      */
     isDebounced: Boolean,
-    // Subclass hooks; not surfaced as attributes (the analyzer skips
-    // Function-typed props).
+    // Subclass hooks, not attributes (the analyzer skips Function-typed props).
     debouncedActionHandler: Function,
     actionHandler: Function,
     // private state
@@ -92,7 +98,7 @@ export const ListenableElement = Nucleus({
       defaultValue: () => [] as Array<"connected" | "disconnected" | "adopted">,
     },
     _hostElement: {
-      // EventTarget (not Element) so window/document are allowed.
+      // EventTarget (not Element) so `window` / `document` are allowed.
       type: EventTarget,
       store: "weak",
       notify: "prop",
@@ -104,7 +110,12 @@ export const ListenableElement = Nucleus({
       element,
       e: Event | "connected" | "disconnected" | "adopted"
     ) => {
-      const { preventDefault, stopPropagation, vibrateMs } = element;
+      const {
+        preventDefault,
+        stopPropagation,
+        stopImmediatePropagation,
+        vibrateMs,
+      } = element;
       const isLifecycle = typeof e === "string";
       if (
         isLifecycle ||
@@ -118,8 +129,10 @@ export const ListenableElement = Nucleus({
         if (!isLifecycle && stopPropagation) {
           e.stopPropagation();
         }
-        // Used as both boolean and number. If attr is used as boolean,
-        // it will default to 20, since NucleusCore processes [vibrate=""] as 0
+        if (!isLifecycle && stopImmediatePropagation) {
+          e.stopImmediatePropagation();
+        }
+        // Boolean or number. A boolean attr (`vibrate=""`) is 0, so default to 20.
         if (typeof vibrateMs === "number") {
           navigator.vibrate?.(vibrateMs || 20);
         }
@@ -143,7 +156,7 @@ export const ListenableElement = Nucleus({
         (!listenOnce || !_lifecycleTracker.includes(lc));
       return [
         willRun && {
-          // track that the lifecycle has been run once
+          // Mark this lifecycle as already run (`listen-once`)
           _lifecycleTracker: [..._lifecycleTracker, lc],
         },
         {
@@ -164,7 +177,7 @@ export const ListenableElement = Nucleus({
   .onDisconnected(
     ({ isMoving, shouldLifecycleOnce }) =>
       !isMoving &&
-      // dispatching when element is not connected seems... not very useful?
+      // Don't dispatch after disconnect; the element is gone.
       shouldLifecycleOnce("disconnected") && { handleEvent: ["disconnected"] }
   )
   .onPropChanged("hostRef", (element) => {
@@ -180,7 +193,7 @@ export const ListenableElement = Nucleus({
   .onPropChanged(
     ["_hostElement", "listenFor"],
     ({ _hostElement, listenFor, handleEvent, listenOnce }, previous) => {
-      // `previous` only includes changed props — fall back to current values.
+      // `previous` only has changed props; fall back to current values.
       const removeHost =
         previous && "_hostElement" in previous
           ? previous._hostElement
@@ -218,10 +231,39 @@ export const ListenableElement = Nucleus({
     };
   });
 
+const KEY_MODIFIERS: Record<string, (e: KeyboardEvent) => boolean> = {
+  shift: (e) => e.shiftKey,
+  alt: (e) => e.altKey,
+  ctrl: (e) => e.ctrlKey,
+  control: (e) => e.ctrlKey,
+  meta: (e) => e.metaKey,
+};
+
+function modifierKeyName(mod: string): string {
+  return mod === "ctrl" || mod === "control" ? "control" : mod;
+}
+
+/** One filter token: `k`, `shift`, or `shift+k` / `k+shift`. */
+function matchesKeycodeToken(token: string, e: KeyboardEvent): boolean {
+  const parts = token.toLowerCase().split("+").filter(Boolean);
+  if (!parts.length) return false;
+
+  const mods = parts.filter((p) => p in KEY_MODIFIERS);
+  const keys = parts.filter((p) => !(p in KEY_MODIFIERS));
+  if (!mods.every((m) => KEY_MODIFIERS[m](e))) return false;
+
+  const key = e.key?.toLowerCase();
+  if (!key) return false;
+  if (keys.length) return keys.every((k) => key === k);
+  // Modifier-only token (e.g. `shift`): match that modifier keydown.
+  return mods.some((m) => key === modifierKeyName(m));
+}
+
 function matchesKeycode(element: any, e: Event) {
-  return (
-    !element.keycodeFilter?.length ||
-    element.keycodeFilter.includes((e as KeyboardEvent).key?.toLowerCase())
+  if (!element.keycodeFilter?.length) return true;
+  const ke = e as KeyboardEvent;
+  return [...element.keycodeFilter].some((token: string) =>
+    matchesKeycodeToken(token, ke)
   );
 }
 

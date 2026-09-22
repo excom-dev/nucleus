@@ -1,12 +1,12 @@
-import { Nucleus } from "@excom-dev/nucleus";
-import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
+import { KitRoute, kitRouter } from "@excom/kit-router";
+import { Neutron } from "@excom/neutron";
 
 /**
  * Composition base that makes an element route-aware. Subclasses implement `routeChanged` to react when the URL matches. Used by `<spa-route>`, `<spa-a>`, and `<spa-manager>`.
  *
- * @summary URL matching for Nucleus elements.
+ * @summary URL matching for Neutron elements.
  */
-export const RoutableElement = Nucleus({
+export const RoutableElement = Neutron({
   tag: "noop-tag",
   props: {
     /**
@@ -26,7 +26,7 @@ export const RoutableElement = Nucleus({
      * Also match nested paths of `route-href` (e.g. `/users` stays active on `/users/42`). Essential for layout routes and nested SPAs.
      */
     matchNested: Boolean,
-    routeInstance: UIKitRoute,
+    routeInstance: KitRoute,
   },
 })
   .defineMethods({
@@ -47,7 +47,7 @@ export const RoutableElement = Nucleus({
       return (
         wasMounted &&
         (routeHref || routeRegex) && {
-          routeInstance: new UIKitRoute(
+          routeInstance: new KitRoute(
             (routeHref || new RegExp(routeRegex!))!,
             routeChanged,
             {
@@ -77,7 +77,7 @@ export const RoutableElement = Nucleus({
       }
       if (routeHref || routeRegex) {
         // if new route, set a new routeInstance, which will also remove the previous one
-        routeInstance = new UIKitRoute(
+        routeInstance = new KitRoute(
           (routeHref || new RegExp(routeRegex!))!,
           routeChanged,
           { matchNested }
@@ -88,9 +88,9 @@ export const RoutableElement = Nucleus({
   )
   .onPropChanged("routeInstance", ({ routeInstance }, previous) => {
     if (previous?.routeInstance) {
-      uikitRouter.off(previous.routeInstance);
+      kitRouter.off(previous.routeInstance);
     }
     if (routeInstance) {
-      uikitRouter.on(routeInstance);
+      kitRouter.on(routeInstance);
     }
   });

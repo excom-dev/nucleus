@@ -1,6 +1,6 @@
 # detect-browser
 
-Drop-in tag provides browser, OS, device, and language metadata — target Safari, touch devices, standalone mode, etc. Helpful in creating device-specific UX.
+Drop-in tag provides browser, OS, device, and language metadata — target Safari, standalone mode, mobile devices, etc. Helpful in creating device-specific UX.
 
 <include-content data-demo="simple"></include-content>
 
@@ -9,12 +9,12 @@ Drop-in tag provides browser, OS, device, and language metadata — target Safar
 - **Attribute metadata** Set once on connect for CSS / Quark targeting
 - **Standalone / PWA detection** `is-standalone` reflects installed mode
 - **Language detection** `language-id` reflects system-selected language
-- **Touch & device class** `is-touch` and `device-type` for coarse targeting
-- **Full metadata** `.data` exposes user agent, languages, hardware hints
+- **Device class** `device-type` (`mobile` / `desktop`) for coarse targeting
+- **Full metadata** `.provision` exposes user agent, languages, hardware hints
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -30,17 +30,13 @@ html:has(detect-browser[browser-name="safari"]) .safari-only {
 }
 ```
 
+Live touch / pointer detection is `detect-media media-query="(pointer: coarse)"` — this element reports what the user agent says once, not what the input is now.
+
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
-
-#### Touch vs pointer views
-
-To display one view for touch devices and separate view for pointer devices, Quark flips `is-active` on two `<include-content>` hosts from `[is-touch]`. Also included for the sake of the demo are `<include-content>` elements, which will result in a true render (whichever view is not active is also not present in the document).
-
-<include-content data-demo="touch"></include-content>
 
 #### Language
 

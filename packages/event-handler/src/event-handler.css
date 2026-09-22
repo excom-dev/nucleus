@@ -1,4 +1,4 @@
-@import "@excom-dev/listenable-element/src/index.css";
+@import "@excom/listenable-element/src/index.css";
 
 /**
  * Styles for `<event-handler>`.
@@ -6,7 +6,7 @@
  */
 
 /* Aliases */
-@custom-selector :--event-handler event-handler, .atom-event-handler;
+@custom-selector :--event-handler event-handler, .tag-event-handler;
 
 /**
  * Skip the pointer cursor from the listenable mixin.

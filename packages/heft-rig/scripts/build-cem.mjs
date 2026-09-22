@@ -1,25 +1,19 @@
 #!/usr/bin/env node
 /**
- * Emits `support/custom-elements.json` (CEM v1.0.0) for a package. Invoked
- * by `build-package-metas.mjs` (and still runnable standalone). Analyzes
- * every Nucleus source file at the package root and writes one module per
- * discovered element. The CEM lives under `support/` (committed alongside
- * the source) so downstream consumers find it on a fresh clone without
- * running the build. `build-docs.mjs` and `build-package-metas.mjs`
- * consume that file (plus upstream packages' CEMs).
+ * Writes `support/custom-elements.json` (CEM v1.0.0). Called by
+ * `build-package-metas.mjs`; also standalone. One module per Neutron source
+ * at the package root. Generated (gitignored); site `dev`/`build` and CI
+ * (`build:package-metas`) recreate it. Consumed by `build-docs.mjs` and
+ * `build-package-metas.mjs` (plus upstream CEMs).
  *
- * Source discovery:
- *   - All top-level `.ts` files in the package root (non-recursive),
- *     excluding declaration files, `index.ts`, and `vite.config.ts`.
- *   - Files that don't define a Nucleus element are silently skipped by
- *     the analyzer, so mixed packages stay safe.
- *   - `index.ts` is used as a fallback *only* when no sibling source
- *     defines an element (e.g. packages whose main file is an index).
- *   - Stylesheets under `src/` (`src/<shortName>.css`, `src/index.css`,
- *     then any other `src/*.css`) are scanned for `@cssproperty` /
- *     `@cssclass` docs and merged onto matching declarations.
+ * Sources:
+ *   - Top-level `.ts` (non-recursive); skip `.d.ts`, `index.ts`,
+ *     `vite.config.ts`. Non-Neutron files skipped by the analyzer.
+ *   - `index.ts` fallback only when no sibling defines an element.
+ *   - `src/` styles (`src/<shortName>.css`, `src/index.css`, then other
+ *     `src/*.css`) — `@cssproperty` / `@cssclass` merged onto matching decls.
  *
- * Packages that don't contain any Nucleus element produce no CEM.
+ * No Neutron element → no CEM.
  */
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
@@ -45,6 +39,7 @@ export async function buildCem(packageRoot = process.cwd()) {
   for (const { modulePath, src } of sources) {
     const cem = analyzeSource(src, {
       modulePath,
+      packageRoot,
       resolveImport: makeImportResolver(src),
     });
     if (!cem) continue;
@@ -57,6 +52,7 @@ export async function buildCem(packageRoot = process.cwd()) {
       const src = await readFile(indexPath, "utf8");
       const cem = analyzeSource(src, {
         modulePath: "index.ts",
+        packageRoot,
         resolveImport: makeImportResolver(src),
       });
       if (cem) modules.push(...(cem.modules ?? []));
@@ -76,7 +72,7 @@ export async function buildCem(packageRoot = process.cwd()) {
       continue;
     }
 
-    // Properties / classes: bind to `@element` (or package shortname) as before.
+    // Properties / classes: bind to `@element` (or package shortname).
     if (cssApi.cssProperties.length || cssApi.cssClasses.length) {
       const targets = findTargetDeclarations(modules, cssApi, shortName);
       for (const decl of targets) {
@@ -87,8 +83,7 @@ export async function buildCem(packageRoot = process.cwd()) {
       }
     }
 
-    // Aliases: prefer the declaration whose tag matches the alias name /
-    // selector list; fall back to `@element` / shortname.
+    // Aliases: tag matching the alias name / selectors, else `@element` / shortname.
     for (const alias of cssApi.cssAliases) {
       const targets = findAliasTargetDeclarations(
         modules,
@@ -168,10 +163,10 @@ function findTargetDeclarations(modules, cssApi, shortName) {
 }
 
 /**
- * Route a `@custom-selector` alias to the best-matching declaration:
- *   1. A simple tag selector that matches a declaration's `tagName`
- *   2. Longest `tagName` prefix of the alias bare name (`:--tag` / `:--tag--state`)
- *   3. Fallback to `@element` / package shortname (same as properties/classes)
+ * `@custom-selector` alias → declaration:
+ *   1. Simple tag selector matching `tagName`
+ *   2. Longest `tagName` prefix of the bare name (`:--tag` / `:--tag--state`)
+ *   3. `@element` / package shortname (same as properties/classes)
  */
 function findAliasTargetDeclarations(modules, alias, fallbackTag) {
   const decls = [];
@@ -205,9 +200,8 @@ function findAliasTargetDeclarations(modules, alias, fallbackTag) {
   );
 }
 
-// When multiple element modules live in the same package, the one matching
-// the package shortname (if any) leads the rendered CEM / Markdown so the
-// "primary" element stays on top.
+// Package-shortname module first in the CEM / Markdown so the primary
+// element stays on top.
 function compareModulesForPackage(shortName) {
   const primary = `${shortName}.ts`;
   return (a, b) => {

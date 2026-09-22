@@ -13,7 +13,9 @@
     </event-handler>
     <output>Waiting…</output>
   </section>
-  <quark-sheet default-module="/demo-utils">
-    section { on-search-query: setOutputFromDetail; }
+  <quark-sheet>
+    @use "/demo-utils" as *;
+
+    section { @on search-query (handle: setOutputFromDetail); }
   </quark-sheet>
 </div>

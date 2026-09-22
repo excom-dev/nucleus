@@ -1,54 +1,32 @@
 #!/usr/bin/env node
 /**
- * Rig entry for `rush build:docs` / `pnpm build:docs`. Runs from a
- * package's root and renders one AI-consumable Markdown file per element
- * declared in the package's CEM, into `support/dist-docs/<element>.md`.
+ * `rush build:docs` / `pnpm build:docs`: one Markdown file per CEM element
+ * into `support/dist-docs/<element>.md`.
  *
- * Inputs (all optional except the CEM):
- *   - `support/custom-elements.json`             - this package's CEM
- *                                                  (emitted by build:package-metas)
- *   - `node_modules/@<scope>/<pkg>/support/
- *      custom-elements.json`                     - upstream packages'
- *                                                  CEMs, looked up via
- *                                                  `mixins[].package` to
- *                                                  flatten composition
- *   - `support/docs/README.md`                   - prose documentation
- *                                                  (attached to the
- *                                                  primary element only).
- *                                                  Acts as the document
- *                                                  skeleton: placeholders
- *                                                  are expanded in place
- *                                                  so the built Markdown
- *                                                  mirrors the docs site.
- *   - `support/demos/*.html` (excluding index)   - runnable snippets
- *                                                  (attached to the
- *                                                  primary element only)
+ * Inputs (CEM required; rest optional):
+ *   - `support/custom-elements.json` — this package's CEM
+ *     (from build:package-metas)
+ *   - `node_modules/@<scope>/<pkg>/support/custom-elements.json` —
+ *     upstream CEMs via `mixins[].package` (flatten composition)
+ *   - `support/docs/README.md` — prose, primary element only; skeleton
+ *     with placeholders expanded in place (mirrors the docs site)
+ *   - `support/demos/*.html` (not index) — snippets, primary only
  *
- * README placeholders (same markers the docs site resolves):
- *   - `<include-content data-demo="NAME">`       → fenced HTML demo source
- *   - `<live-demo src="pkg/NAME">`               → fenced HTML demo source
- *   - `template-ref="/views/install-section.html"` → install/import block
- *   - `template-ref="/views/api-reference.html"` → CEM API tables
+ * README placeholders (same as the docs site):
+ *   - `<include-content data-demo="NAME">` → fenced HTML demo source
+ *   - `<live-demo src="pkg/NAME">` → fenced HTML demo source
+ *   - `template-ref="/views/install-section/install-section.html"` → install/import
+ *   - `template-ref="/views/api-reference/api-reference.html"` → CEM API tables
  *
- * Output filenames:
- *   - For class elements: the element's tag name, e.g. `spa-a.md`.
- *   - For mixins (no tagName): kebab-case of the declaration name, e.g.
- *     `listenable-element.md` for `ListenableElement`.
+ * Output names: tag (`spa-a.md`) or kebab declaration (`listenable-element.md`
+ * for `ListenableElement`). Primary = filename matching the package shortname
+ * (`spa-route.md` in `spa-route`), else first decl. Only primary gets README
+ * and demos.
  *
- * The "primary" element is the one whose output filename matches the
- * package's shortname (e.g. `spa-route.md` in the `spa-route` package).
- * Falls back to the first declaration if nothing matches. Only the
- * primary file carries the package-level README and demos so multi-
- * element packages don't duplicate that content.
- *
- * Composition is flattened at render time: any attribute / event / slot
- * declared on a referenced mixin is folded into the rendered API table
- * with an `Inherited from` column pointing back at the source package.
- *
- * Packages without a CEM are skipped silently so the Rush bulk phase
- * stays runnable against every project (e.g. generic libraries).
+ * Mixin attributes/events/slots fold into the API table with `Inherited from`.
+ * No CEM → silent skip (Rush bulk stays runnable).
  */
-import { readFile, readdir, mkdir, writeFile, rm } from "node:fs/promises";
+import { readFile, readdir, mkdir, writeFile, rm, copyFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -63,7 +41,10 @@ export async function buildDocs(packageRoot = process.cwd()) {
   const cem = await readJson(
     path.resolve(packageRoot, "support/custom-elements.json"),
   );
-  if (!cem) return;
+  if (!cem) {
+    await buildSiteDocs(packageRoot);
+    return;
+  }
 
   const decls = allDeclarations(cem);
   if (!decls.length) return;
@@ -86,8 +67,7 @@ export async function buildDocs(packageRoot = process.cwd()) {
   const primaryIdx = pickPrimaryIndex(named, shortName);
 
   const outDir = path.resolve(packageRoot, "support/dist-docs");
-  // Re-create from scratch every run so renamed/removed elements don't
-  // leave stale files behind in the committed `support/dist-docs/` folder.
+  // Wipe `support/dist-docs/` each run so renamed/removed elements leave no stale files.
   await rm(outDir, { recursive: true, force: true });
   await mkdir(outDir, { recursive: true });
 
@@ -105,17 +85,15 @@ export async function buildDocs(packageRoot = process.cwd()) {
 }
 
 /**
- * Mirror of `getInstallation()` in the docs-site's `import-files.ts` so the
- * live portal and the on-disk Markdown agree about what to print. Pure
- * function over package.json + the package root (for the CSS-presence
- * check).
+ * Same install/import block as docs-site `getInstallation()` in `shell.ts`.
+ * Reads package.json + package root (CSS presence).
  */
 function buildInstallation(pkg, packageRoot) {
   const name = pkg.name;
   const shortName = name.replace(/^@[^/]+\//, "");
   const cssCandidate = `${shortName}.css`;
   const hasCss = existsSync(path.resolve(packageRoot, cssCandidate));
-  const isElement = pkg.excom?.packageType === "nucleus-element";
+  const isElement = pkg.excom?.packageType === "kit-element";
   return {
     name,
     shortName,
@@ -175,6 +153,30 @@ if (await isMain()) {
   await buildDocs();
 }
 
+/**
+ * No CEM: copy `support/docs/*.md` → `support/dist-docs/docs/<lowercase>.md`
+ * for `build:docs-index` to mirror into repo-root `dist-docs/`.
+ */
+async function buildSiteDocs(packageRoot) {
+  const docsDir = path.resolve(packageRoot, "support/docs");
+  if (!existsSync(docsDir)) return;
+  // `INTERNAL.md` holds contributor notes, never consumer docs.
+  const files = (await readdir(docsDir)).filter(
+    (f) => f.endsWith(".md") && f.toLowerCase() !== "internal.md",
+  );
+  if (!files.length) return;
+
+  const outDir = path.resolve(packageRoot, "support/dist-docs");
+  const docsOut = path.resolve(outDir, "docs");
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(docsOut, { recursive: true });
+
+  for (const file of files) {
+    const name = file.replace(/\.md$/i, "").toLowerCase();
+    await copyFile(path.resolve(docsDir, file), path.resolve(docsOut, `${name}.md`));
+  }
+}
+
 // --- I/O helpers --------------------------------------------------------
 
 async function readIfExists(p) {
@@ -222,13 +224,9 @@ function firstDeclaration(cem) {
 }
 
 /**
- * Walks `decl.mixins` recursively, resolving each `{ name, package }` ref
- * by reading the referenced package's `dist-docs/custom-elements.json`
- * from `node_modules`. Anything we can't resolve is treated as opaque.
- *
- * Inherited entries are tagged with `inheritedFrom` set to the immediate
- * package they came from (transitive ancestors collapse to the nearest
- * ancestor that re-exposed the entry).
+ * Recurse `decl.mixins` `{ name, package }` refs via that package's CEM
+ * in `node_modules`. Unresolved refs stay opaque. Inherited entries get
+ * `inheritedFrom` = immediate package (transitives collapse to nearest).
  */
 async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
   const out = {
@@ -243,12 +241,14 @@ async function flattenDeclaration(decl, packageRoot, seen = new Set()) {
     events: [...(decl.events ?? [])],
     slots: [...(decl.slots ?? [])],
     cssProperties: [...(decl.cssProperties ?? [])],
-    _nucleus: {
-      listens: [...(decl._nucleus?.listens ?? [])],
-      defaultActions: [...(decl._nucleus?.defaultActions ?? [])],
-      expectedChildren: [...(decl._nucleus?.expectedChildren ?? [])],
-      cssClasses: [...(decl._nucleus?.cssClasses ?? [])],
-      cssAliases: [...(decl._nucleus?.cssAliases ?? [])],
+    _neutron: {
+      listens: [...(decl._neutron?.listens ?? [])],
+      commands: [...(decl._neutron?.commands ?? [])],
+      defaultActions: [...(decl._neutron?.defaultActions ?? [])],
+      expectedChildren: [...(decl._neutron?.expectedChildren ?? [])],
+      cssClasses: [...(decl._neutron?.cssClasses ?? [])],
+      cssAliases: [...(decl._neutron?.cssAliases ?? [])],
+      provisions: [...(decl._neutron?.provisions ?? [])],
     },
   };
 
@@ -283,8 +283,8 @@ function applyTagPlaceholders(decl) {
       : entry.description,
   });
   decl.events = (decl.events ?? []).map(rewrite);
-  decl._nucleus.listens = (decl._nucleus.listens ?? []).map(rewrite);
-  decl._nucleus.defaultActions = (decl._nucleus.defaultActions ?? []).map(rewrite);
+  decl._neutron.listens = (decl._neutron.listens ?? []).map(rewrite);
+  decl._neutron.defaultActions = (decl._neutron.defaultActions ?? []).map(rewrite);
 }
 
 function mergeInherited(target, source, fromPackage) {
@@ -296,21 +296,28 @@ function mergeInherited(target, source, fromPackage) {
       }
     }
   }
-  for (const key of ["listens", "defaultActions", "cssClasses", "cssAliases"]) {
-    for (const entry of source._nucleus[key] ?? []) {
-      if (!target._nucleus[key].some((e) => e.name === entry.name)) {
-        target._nucleus[key].push(tag(entry));
+  for (const key of [
+    "listens",
+    "commands",
+    "defaultActions",
+    "cssClasses",
+    "cssAliases",
+    "provisions",
+  ]) {
+    for (const entry of source._neutron[key] ?? []) {
+      if (!target._neutron[key].some((e) => e.name === entry.name)) {
+        target._neutron[key].push(tag(entry));
       }
     }
   }
-  for (const entry of source._nucleus.expectedChildren) {
+  for (const entry of source._neutron.expectedChildren) {
     if (
-      !target._nucleus.expectedChildren.some(
+      !target._neutron.expectedChildren.some(
         (e) =>
           e.relationship === entry.relationship && e.selector === entry.selector,
       )
     ) {
-      target._nucleus.expectedChildren.push(tag(entry));
+      target._neutron.expectedChildren.push(tag(entry));
     }
   }
 }
@@ -320,10 +327,8 @@ function mergeInherited(target, source, fromPackage) {
 function renderElementMarkdown({ decl, readme, demos, installation }) {
   const demoList = demos ?? [];
 
-  // Prefer the package README as the document skeleton (same structure the
-  // docs site renders). Placeholders expand in place; install / API / demos
-  // that were never referenced are appended so packages that haven't
-  // adopted the include markers still get a complete AI-facing doc.
+  // README is the skeleton (same as the docs site). Unreferenced install /
+  // API / demos are appended so packages without include markers stay complete.
   if (readme) {
     const { markdown, usedInstall, usedApi, usedDemos } = expandReadmeIncludes(
       readme,
@@ -353,7 +358,7 @@ function renderElementMarkdown({ decl, readme, demos, installation }) {
   if (decl.tagName) lines.push(`**Tag:** \`<${decl.tagName}>\``, "");
   if (decl.kind === "mixin") {
     lines.push(
-      `**Kind:** Nucleus mixin (composition base — not a registered element).`,
+      `**Kind:** Neutron mixin (composition base — not a registered element).`,
       "",
     );
   }
@@ -371,8 +376,8 @@ function renderElementMarkdown({ decl, readme, demos, installation }) {
 }
 
 /**
- * Expands docs-site include markers inside a README into Markdown so the
- * built file mirrors what the portal shows after Quark resolves them.
+ * Expand docs-site include markers in a README so the file matches the portal
+ * after Quark resolves them.
  */
 function expandReadmeIncludes(readme, { decl, demos, installation }) {
   const demosByName = new Map(demos.map((d) => [d.name, d]));
@@ -402,7 +407,7 @@ function expandReadmeIncludes(readme, { decl, demos, installation }) {
     if (templateRef.includes("api-reference")) {
       usedApi = true;
       const lines = [];
-      // Nested under the README's `### API Reference` heading.
+      // Nested under the README `### API Reference` heading.
       renderDeclSections(lines, decl, {
         headingLevel: 3,
         skipOuterHeading: true,
@@ -410,14 +415,15 @@ function expandReadmeIncludes(readme, { decl, demos, installation }) {
       return lines.length ? `\n${lines.join("\n")}\n` : "";
     }
 
-    // Unknown include — leave the marker so it's obvious in review.
+    // Unknown include — leave the marker.
     return full;
   };
 
-  // Only empty placeholder tags (`<include-content …></include-content>` /
-  // `<live-demo …></live-demo>` / self-closing). Requiring an empty body
-  // avoids matching inline code like `` `<include-content>` `` in prose,
-  // which would otherwise swallow the next real `</include-content>`.
+  /*
+   * Empty placeholders only (`<include-content …></include-content>` /
+   * `<live-demo …></live-demo>` / self-closing). An empty body avoids
+   * matching `` `<include-content>` `` in prose and eating the next closer.
+   */
   const markdown = readme
     .replace(
       /<(include-content|live-demo)\b([^>]*)\/>/gi,
@@ -476,13 +482,15 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
   const hasApi =
     attributes.length ||
     decl.events.length ||
-    decl._nucleus.listens.length ||
-    decl._nucleus.defaultActions.length ||
+    decl._neutron.listens.length ||
+    decl._neutron.commands.length ||
+    decl._neutron.defaultActions.length ||
     decl.slots.length ||
-    decl._nucleus.expectedChildren.length ||
+    decl._neutron.expectedChildren.length ||
     decl.cssProperties.length ||
-    decl._nucleus.cssClasses.length ||
-    decl._nucleus.cssAliases.length;
+    decl._neutron.cssClasses.length ||
+    decl._neutron.cssAliases.length ||
+    decl._neutron.provisions.length;
 
   if (!hasApi) return;
 
@@ -498,7 +506,7 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
       (a) => [
         `\`${a.name}\``,
         a.surface,
-        typeText(a.type),
+        typeCell(a.type),
         a.default !== undefined
           ? `\`${JSON.stringify(coerceDefault(a.default, typeTextRaw(a.type)))}\``
           : "",
@@ -507,12 +515,21 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
       ],
     );
   }
-  if (decl._nucleus.expectedChildren.length) {
+  if (decl._neutron.provisions.length) {
+    renderTable(
+      lines,
+      `${h(1)} Provision`,
+      ["Name", "Type", "Description"],
+      decl._neutron.provisions,
+      (p) => [`\`${p.name}\``, typeCell(p.type), p.description ?? ""],
+    );
+  }
+  if (decl._neutron.expectedChildren.length) {
     renderTable(
       lines,
       `${h(1)} Recognized Elements`,
       ["Relationship", "Selector", "Required", "Description"],
-      decl._nucleus.expectedChildren,
+      decl._neutron.expectedChildren,
       (c) => [
         `\`${c.selector}\``,
         c.relationship,
@@ -534,26 +551,35 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
     renderTable(
       lines,
       `${h(1)} Fires`,
-      ["Name", "Description"],
+      ["Name", "Type", "Description"],
       decl.events,
-      (e) => [`\`${e.name}\``, e.description ?? ""],
+      (e) => [`\`${e.name}\``, typeCell(e.type), e.description ?? ""],
     );
   }
-  if (decl._nucleus.listens.length) {
+  if (decl._neutron.listens.length) {
     renderTable(
       lines,
       `${h(1)} Listens for`,
-      ["Name", "Description"],
-      decl._nucleus.listens,
-      (e) => [`\`${e.name}\``, e.description ?? ""],
+      ["Name", "Type", "Description"],
+      decl._neutron.listens,
+      (e) => [`\`${e.name}\``, typeCell(e.type), e.description ?? ""],
     );
   }
-  if (decl._nucleus.defaultActions.length) {
+  if (decl._neutron.commands.length) {
+    renderTable(
+      lines,
+      `${h(1)} Commands`,
+      ["Command", "Action"],
+      decl._neutron.commands,
+      (c) => [`\`${c.name}\``, c.description ?? ""],
+    );
+  }
+  if (decl._neutron.defaultActions.length) {
     renderTable(
       lines,
       `${h(1)} Default actions`,
       ["Event", "Default behavior (unless preventDefault() is called)"],
-      decl._nucleus.defaultActions,
+      decl._neutron.defaultActions,
       (e) => [`\`${e.name}\``, e.description ?? ""],
     );
   }
@@ -571,21 +597,21 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
       ],
     );
   }
-  if (decl._nucleus.cssClasses.length) {
+  if (decl._neutron.cssClasses.length) {
     renderTable(
       lines,
       `${h(1)} CSS Classes`,
       ["Name", "Description"],
-      decl._nucleus.cssClasses,
+      decl._neutron.cssClasses,
       (c) => [`\`.${c.name}\``, c.description ?? ""],
     );
   }
-  if (decl._nucleus.cssAliases.length) {
+  if (decl._neutron.cssAliases.length) {
     renderTable(
       lines,
       `${h(1)} CSS Aliases`,
       ["Alias", "Kind", "Matches", "Description"],
-      decl._nucleus.cssAliases,
+      decl._neutron.cssAliases,
       (a) => [
         `\`${a.name}\``,
         a.kind ?? "element",
@@ -596,17 +622,17 @@ function renderDeclSections(lines, decl, { headingLevel, skipOuterHeading = fals
   }
 }
 
-// Annotates each attribute with `surface` from the linked field's
-// `_nucleus.surface` (falling back to readonly → state / else option for
-// older CEMs). Keeps a single Attributes table instead of segregating
-// options vs state.
+/*
+ * Tag each attribute with `surface` from the field's `_neutron.surface`
+ * (older CEMs: readonly → state, else option). One Attributes table.
+ */
 function annotateAttributeSurfaces(decl) {
   const surfaceByField = new Map();
   for (const m of decl.members) {
     if (m.kind !== "field") continue;
     surfaceByField.set(
       m.name,
-      m._nucleus?.surface ?? (m.readonly ? "state" : "option"),
+      m._neutron?.surface ?? (m.readonly ? "state" : "option"),
     );
   }
   return (decl.attributes ?? []).map((a) => ({
@@ -642,6 +668,15 @@ function typeText(type) {
   return "";
 }
 
+/** Display name, plus expanded shape in parens when the CEM has one. */
+function typeCell(type) {
+  const name = typeText(type);
+  if (!name) return "";
+  const expanded = typeof type === "object" ? type.expanded : undefined;
+  if (expanded) return `${name} (\`${expanded}\`)`;
+  return name;
+}
+
 function typeTextRaw(type) {
   if (!type) return undefined;
   if (typeof type === "string") return type;
@@ -650,7 +685,8 @@ function typeTextRaw(type) {
 
 function valuesText(values) {
   if (!values?.length) return "";
-  return values.map((v) => `\`${formatValueToken(v)}\``).join(" \\| ");
+  // Plain `|` — `renderTable` runs `escapeCell`, so escaping here becomes `\\|`.
+  return values.map((v) => `\`${formatValueToken(v)}\``).join(" | ");
 }
 
 /** Quote enum literals; leave freeform `@values` tokens as authored. */

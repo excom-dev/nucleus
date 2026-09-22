@@ -1,6 +1,6 @@
 # abortable-element
 
-AbortController ownership for Nucleus elements — cancel in-flight
+AbortController ownership for Neutron elements — cancel in-flight
 work cleanly when a newer request supersedes it.
 
 ## Features
@@ -12,7 +12,7 @@ work cleanly when a newer request supersedes it.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -22,12 +22,12 @@ async work. Call `doAbort()` when that work should be cancelled (e.g.
 template fetches.
 
 ```ts
-import { Nucleus } from "@excom-dev/nucleus";
-import { AbortableElement } from "@excom-dev/abortable-element";
+import { Neutron } from "@excom/neutron";
+import { AbortableElement } from "@excom/abortable-element";
 
-export const FetchOnce = Nucleus.compose([
+export const FetchOnce = Neutron.compose([
   AbortableElement,
-  Nucleus({
+  Neutron({
     tag: "fetch-once",
     props: { src: String },
   }),
@@ -45,9 +45,9 @@ FetchOnce.define();
 ```
 
 There are no public attributes — the controller is internal. See
-[renderable-element](/packages/renderable-element) for the primary
+[renderable-element](/nucleus/packages/renderable-element) for the primary
 consumer.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>

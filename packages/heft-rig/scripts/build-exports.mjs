@@ -44,9 +44,11 @@ export async function buildExports(packageRoot = process.cwd()) {
   const exportsMap = {};
 
   for (const file of await readdir(dist)) {
-    // Source maps are discovered via sourceMappingURL; declaration files
-    // attach through the `types` condition on JS entries — neither needs
-    // a standalone subpath export.
+    /*
+     * Source maps are discovered via sourceMappingURL; declaration files
+     * attach through the `types` condition on JS entries, neither needs
+     * a standalone subpath export.
+     */
     if (isMap(file) || isDts(file)) continue;
     if (!isJs(file) && !isCss(file)) continue;
 
@@ -64,7 +66,7 @@ export async function buildExports(packageRoot = process.cwd()) {
       exportsMap[key] = { ...conditions };
     }
 
-    // Root export is the unminified ESM entry only — never UMD / *.min.js.
+    // Root export is the unminified ESM entry only, never UMD / *.min.js.
     if (file === "index.js") {
       exportsMap["."] = {
         types: typesPathForJs(file),

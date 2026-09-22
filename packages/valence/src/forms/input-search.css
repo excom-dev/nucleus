@@ -1,9 +1,9 @@
 /**
- * Input type search
+ * `input[type="search"]`
  */
 
 @define-mixin module-input-search {
-  /* `:not()` is needed to add specificity and avoid `!important` on padding */
+  /* `:not()` for specificity, so padding needs no `!important` */
   input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
     &[type="search"] {
       padding-inline-start: calc(

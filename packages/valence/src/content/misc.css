@@ -1,15 +1,14 @@
 /**
  * Misc
  *
- * Reboot based on:
- * - normalize.css v8.0.1 | MIT License | github.com/necolas/normalize.css
- * - sanitize.css v13.0.0 | CC0 1.0 Universal | github.com/csstools/sanitize.css
+ * Reboot from normalize.css v8.0.1 (MIT) and sanitize.css v13.0.0 (CC0).
  */
 
 @define-mixin module-misc {
-  /* 1. Correct the inheritance of border color in Firefox
-     2. Add the correct box sizing in Firefox */
+  /* 1. Inherit border-color in Firefox
+     2. Box-sizing in Firefox */
   :--hr {
+    display: block;
     height: 0; /* 2 */
     margin: var(--v-typography-spacing-vertical) 0;
     border: 0;
@@ -17,7 +16,7 @@
     color: inherit; /* 1 */
   }
 
-  /* Add the correct display in IE 10+ */
+  /* IE 10+ display */
   [hidden],
   template {
     display: none !important;

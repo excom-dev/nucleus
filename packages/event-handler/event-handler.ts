@@ -1,5 +1,3 @@
-import { ListenableElement } from "@excom-dev/listenable-element";
-import { Nucleus } from "@excom-dev/nucleus";
 import {
   attributesToEntries,
   attributesToObject,
@@ -7,8 +5,10 @@ import {
   dashToCamel,
   selectOne,
   setAttr,
-} from "@excom-dev/uikit-utils";
-import { formToJson } from "@excom-dev/uikit-utils";
+} from "@excom/kit-utils";
+import { formToJson } from "@excom/kit-utils";
+import { ListenableElement } from "@excom/listenable-element";
+import { Neutron, TokenList } from "@excom/neutron";
 
 const attrFormatters = {
   event: (attr: Attr): [string, string] => [
@@ -23,32 +23,22 @@ const attrFormatters = {
 
 /**
  * Declarative bridge between DOM events and app actions. Listens (default
- * `click`) and either fires custom events, runs native Commands, or mutates
- * a target's attributes. Payload comes from `detail-*` / `attr-*` attributes
- * and an optional `<form>` via `form-ref`.
+ * `click`) and either fires custom events or invokes commands — built-in
+ * verbs (`show-modal`, `toggle-popover`) and the `--verb` commands elements
+ * handle — on any `target-ref` selector, where a `<button commandfor>` needs
+ * an id. Event payload comes from `detail-*` attributes and an optional
+ * `<form>` via `form-ref`.
  *
- * @summary Rewire clicks / inputs into events, commands, or attribute writes.
+ * @summary Rewire clicks / inputs into events or commands.
  *
  * @example
  * <event-handler fire-event="cart-add" detail-sku="sku-1">
  *   Add to cart
  * </event-handler>
- *
- * @example
- * <event-handler
- *   mutate-target
- *   target-ref="#panel"
- *   form-ref=":scope form"
- *   listen-for="change"
- * >
- *   <form>
- *     <input type="checkbox" name="open" />
- *   </form>
- * </event-handler>
  */
-export const EventHandler = Nucleus.compose([
+export const EventHandler = Neutron.compose([
   ListenableElement,
-  Nucleus({
+  Neutron({
     tag: "event-handler",
     props: {
       /**
@@ -66,14 +56,16 @@ export const EventHandler = Nucleus.compose([
        * Pair with `detail-*` attributes for static detail fields.
        * @values <EventName>…
        */
-      fireEvent: DOMTokenList,
+      fireEvent: TokenList,
       /**
        * @option
-       * Space-separated native Command names to invoke on the target (via a
-       * temporary `<button command>`). See the HTML Command API.
+       * Space-separated commands to invoke on the target: custom `--verb`
+       * commands (`--submit`, `--close`) dispatch a `command` event, as a
+       * `<button command commandfor>` would; built-in verbs (`show-modal`,
+       * `close`, `toggle-popover`) run through the platform.
        * @values <command>…
        */
-      commandName: DOMTokenList,
+      commandName: TokenList,
       /**
        * @option
        * Outgoing events use `bubbles: false` (default: bubble).
@@ -99,8 +91,11 @@ export const EventHandler = Nucleus.compose([
       formRef: String,
       /**
        * @option
-       * Write attributes on the target instead of firing events. Sources:
-       * `attr-*` on this element plus `form-ref` fields.
+       * @deprecated Write attributes on the target instead of firing events
+       * (sources: `attr-*` on this element plus `form-ref` fields). Use a
+       * Quark `@on <event> { … }` block instead — it writes State from the
+       * event without one element mutating another. Kept for
+       * compatibility; will be removed in a future major.
        */
       mutateTarget: Boolean,
     },
@@ -115,18 +110,19 @@ export const EventHandler = Nucleus.compose([
             })
           : element
       ) as HTMLElement;
+      /* `form-ref` → its values; `{}` unless it resolves to a `<form>` */
+      const formValues = (): Record<string, unknown> => {
+        const form = element.formRef
+          ? selectOne(element.formRef, { scope: element })
+          : null;
+        return form instanceof HTMLFormElement ? formToJson(form) : {};
+      };
       if (
         element.mutateTarget &&
         target instanceof HTMLElement &&
         target !== element
       ) {
-        const formData = element.formRef
-          ? formToJson(
-              selectOne(element.formRef, {
-                scope: element,
-              })
-            )
-          : {};
+        const formData = formValues();
         [
           ...Object.entries(formData || {}),
           ...attributesToEntries(
@@ -140,13 +136,7 @@ export const EventHandler = Nucleus.compose([
         });
       } else if (element.fireEvent?.length || element.commandName?.length) {
         const { detail, ...otherFormData }: Record<string, unknown> =
-          element.formRef
-            ? formToJson(
-                selectOne(element.formRef, {
-                  scope: element,
-                })
-              )
-            : {};
+          formValues();
         const detailObj = {
           ...(detail || {}),
           ...attributesToObject(
@@ -156,9 +146,8 @@ export const EventHandler = Nucleus.compose([
           ),
         };
         return [
-          // TODO need to revamp Nucleus' event API to support command events and other event constructors
           ...(element.commandName || [])?.map((commandName) => ({
-            invokeCommand: [target, { command: commandName, source: element }],
+            command: [commandName, { target }],
           })),
           ...(element.fireEvent || [])?.map((eventName) => ({
             emit: [
@@ -177,19 +166,6 @@ export const EventHandler = Nucleus.compose([
           })),
         ];
       }
-    },
-    invokeCommand: (_, target, commandData) => {
-      // HTML Command Invokers API — not yet in lib.dom typings everywhere.
-      const proxy = document.createElement("button") as HTMLButtonElement & {
-        commandForElement: Element;
-        command: string;
-      };
-      proxy.style.display = "none";
-      document.body.appendChild(proxy);
-      proxy.commandForElement = target;
-      proxy.command = commandData.command;
-      proxy.click();
-      proxy.remove();
     },
   })
   .onConnected(

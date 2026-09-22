@@ -1,14 +1,16 @@
 {
-  "name": "@excom-dev/nucleus-quark-highlighter",
-  "version": "1.0.1",
+  "name": "@excom/nucleus-quark-highlighter",
+  "version": "0.1.0",
   "displayName": "Nucleus & Quark Syntax Highlighter",
   "description": "VS Code syntax highlighting for Quark sheets and Nucleus-style HTML",
   "license": "MIT",
   "engines": {
+    "node": ">=24.13.0",
     "vscode": "^1.74.0"
   },
+  "type": "module",
   "scripts": {
-    "build": "node -e \"console.log('nucleus-quark-highlighter: no build output')\"",
+    "build": "node scripts/build-extension.mjs",
     "build:watch": "node -e \"console.log('nucleus-quark-highlighter: no build watch')",
     "format": "node -e \"console.log('nucleus-quark-highlighter: no format')\"",
     "test": "node -e \"console.log('nucleus-quark-highlighter: no tests')\"",
@@ -16,18 +18,28 @@
     "retest": "node -e \"console.log('nucleus-quark-highlighter: no retests')\"",
     "recoverage": "node -e \"console.log('nucleus-quark-highlighter: no recoverage')\"",
     "reformat": "node -e \"console.log('nucleus-quark-highlighter: no reformat')\"",
-    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "package:vsix": "node scripts/package-vsix.mjs",
+    "publish:vsix": "node scripts/package-vsix.mjs --publish"
   },
   "dependencies": {},
   "peerDependencies": {},
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:^"
+    "@excom/heft-rig": "workspace:^",
+    "@excom/quark-formatter": "workspace:^",
+    "@types/vscode": "^1.74.0",
+    "esbuild": "^0.28.2"
   },
-  "repository": {},
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/nucleus-quark-highlighter/support/docs/README.md",
-  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/excom-dev/nucleus.git",
+    "directory": "packages/nucleus-quark-highlighter"
+  },
+  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/nucleus-quark-highlighter/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "nucleus-quark-highlighter",
+    "tool",
     "nucleus",
     "quark",
     "nucleus-syntax-highlighting",
@@ -36,10 +48,14 @@
     "vscode-extension"
   ],
   "excom": {
-    "packageType": "other"
+    "packageType": "tool"
   },
+  "activationEvents": [
+    "onLanguage:quark"
+  ],
   "categories": [
-    "Other"
+    "Programming Languages",
+    "Formatters"
   ],
   "contributes": {
     "languages": [
@@ -52,7 +68,37 @@
         "extensions": [
           ".quark"
         ],
-        "configuration": "./quark.configuration.json"
+        "configuration": "./quark.configuration.json",
+        "icon": {
+          "light": "./icons/quark-file.svg",
+          "dark": "./icons/quark-file.svg"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "quark.formatSheets",
+        "title": "Quark: Format <quark-sheet> blocks"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "editor.action.commentLine",
+        "key": "ctrl+/",
+        "mac": "cmd+/",
+        "when": "editorTextFocus && editorLangId == 'quark'"
+      },
+      {
+        "command": "editor.action.blockComment",
+        "key": "shift+alt+a",
+        "mac": "shift+alt+a",
+        "when": "editorTextFocus && editorLangId == 'quark'"
+      },
+      {
+        "command": "editor.action.formatDocument",
+        "key": "shift+alt+f",
+        "mac": "shift+alt+f",
+        "when": "editorTextFocus && editorLangId == 'quark'"
       }
     ],
     "grammars": [
@@ -69,26 +115,13 @@
         "scopeName": "source.quark",
         "path": "./syntaxes/quark.tmLanguage.json"
       }
-    ],
-    "configuration": {
-      "type": "object",
-      "title": "Language Quark Configuration",
-      "properties": {
-        "languageQuark.useSeparator": {
-          "type": "boolean",
-          "default": true,
-          "description": "Separate property from value with ':'."
-        },
-        "languageQuark.useBuiltinFunctions": {
-          "type": "boolean",
-          "default": true,
-          "description": "Toggle matches for Quark Builtin Functions on autocomplete."
-        }
-      }
-    }
+    ]
   },
   "exports": {
     "./shiki": "./shiki.mjs",
     "./syntaxes/*": "./syntaxes/*"
-  }
+  },
+  "icon": "icons/marketplace-icon.png",
+  "main": "./dist/extension.cjs",
+  "publisher": "excom-dev"
 }

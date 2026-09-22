@@ -1,6 +1,6 @@
 <section>
   <super-form>
-    <form action="https://httpbin.org/post" method="post">
+    <form action="/api/echo" method="post">
       <input type="text" name="name" placeholder="Your name" required>
       <button type="submit">Submit</button>
     </form>
@@ -9,12 +9,12 @@
   </super-form>
   <quark-sheet>
     super-form[is-success] {
-      $res: data(&);
-      h4 { content: "Echoed name: " + $res.body.json.name; }
+      $res: prop("provision");
+      h4 { content: "Echoed name: #{$res.body.json.name}"; }
     }
     super-form {
-      $res: data(&);
-      span { content: "HTTP status code: " + $res?.status || ""; }
+      $res: prop("provision");
+      span { content: "HTTP status code: #{$res.status or ""}"; }
     }
   </quark-sheet>
   <style>

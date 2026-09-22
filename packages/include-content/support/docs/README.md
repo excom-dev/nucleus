@@ -6,7 +6,7 @@ One-stop shop for rendering a view when & where you need it — lazy-loading/unl
 
 ## Features
 
-- **Zero JS** Sophisticated UX from a simple HTML-only API, as with all Nucleus elements.
+- **Zero JS** Sophisticated UX from a simple HTML-only API, as with all Nucleus Kit elements.
 - **Lazy (un)load** Lazy load and lazy unload your views
 - **Eager / idle** Prioritize critical content; defer the rest
 - **Prefetch** Warm templates so they're ready on activate
@@ -17,7 +17,7 @@ One-stop shop for rendering a view when & where you need it — lazy-loading/unl
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -29,13 +29,13 @@ Put a `<template>` inside (or set `template-ref`) and pick when it should appear
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 
 #### Template include
 
-Break your app into smaller views. Point `template-ref` at a `<template>` or URL with `is-active` to render it immediately.
+Break your app into smaller views. Point `template-ref` at a `<template>` or a URL with `is-active` to render it immediately. This demo does both.
 
 <include-content data-demo="template-include"></include-content>
 
@@ -49,7 +49,8 @@ Break your app into smaller views. Point `template-ref` at a `<template>` or URL
 
 By default content lands in the element's light DOM. Set `host-ref` to
 `shadow`, `iframe` (with a child `<iframe data-render-host>`), or any CSS
-selector to render somewhere else.
+selector to render somewhere else. The iframe host only moves nodes: custom
+elements inside it upgrade only if that document loads their definitions.
 
 <include-content data-demo="portal"></include-content>
 

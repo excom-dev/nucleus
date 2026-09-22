@@ -1,5 +1,5 @@
-/* Aliases */
-@custom-selector :--quark-sheet quark-sheet, .atom-quark-sheet;
+/* Selector aliases. */
+@custom-selector :--quark-sheet quark-sheet, .tag-quark-sheet;
 
 @define-mixin module-quark-sheet {
   :--quark-sheet {

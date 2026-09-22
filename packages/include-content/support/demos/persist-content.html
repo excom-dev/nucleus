@@ -1,13 +1,17 @@
 <div>
-  <event-handler listen-for="change" mutate-target
-    target-ref=":scope ~ include-content" form-ref=":scope form">
-    <form>
-      <label>
-        <input type="checkbox" name="is-active" checked />
-        Active
-      </label>
-    </form>
-  </event-handler>
+  <quark-sheet>
+    :scope {
+      @on change {
+        include-content { is-active: if(event.target.checked: ""; else: none); }
+      }
+    }
+  </quark-sheet>
+  <form>
+    <label>
+      <input type="checkbox" name="is-active" checked />
+      Active
+    </label>
+  </form>
   <include-content is-active persist-content>
     <template>
       <label>

@@ -1,4 +1,4 @@
-@import "@excom-dev/renderable-element/src/index.css";
+@import "@excom/renderable-element/src/index.css";
 
 /**
  * Styles for `<include-content>`.
@@ -6,7 +6,7 @@
  */
 
 /* Aliases */
-@custom-selector :--include-content include-content, .atom-include-content;
+@custom-selector :--include-content include-content, .tag-include-content;
 @custom-selector :--include-content--lazy-load [lazy-load], [data-lazy-load];
 @custom-selector :--include-content--lazy-unload [lazy-unload], [data-lazy-unload];
 @custom-selector :--include-content--did-load [did-load], [data-did-load];

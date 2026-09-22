@@ -1,6 +1,6 @@
 # renderable-element
 
-Composition base for Nucleus elements that defer rendering a `<template>`
+Composition base for Neutron elements that defer rendering a `<template>`
 until the right moment. It owns the load + render lifecycle so subclasses
 only decide *when* to flip `is-active`. Used by `<include-content>`,
 `<spa-route>`, and any custom element you compose yourself.
@@ -21,22 +21,22 @@ to exercise behavior that comes straight from this mixin.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
-Compose `RenderableElement` into a Nucleus class and toggle `isActive`
+Compose `RenderableElement` into a Neutron class and toggle `isActive`
 from whatever signal makes sense — a media query, a websocket message,
 an experiment flag, etc. Everything else (template fetch, caching, host
 resolution, lifecycle events) is inherited.
 
 ```ts
-import { Nucleus } from "@excom-dev/nucleus";
-import { RenderableElement } from "@excom-dev/renderable-element";
+import { Neutron } from "@excom/neutron";
+import { RenderableElement } from "@excom/renderable-element";
 
-export const MediaGated = Nucleus.compose([
+export const MediaGated = Neutron.compose([
   RenderableElement,
-  Nucleus({
+  Neutron({
     tag: "media-gated",
     props: {
       mediaQuery: String,
@@ -68,7 +68,7 @@ API). For `<include-content>` that means `include-content-render`, etc.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 
@@ -80,7 +80,8 @@ an open shadow root for style isolation:
 <include-content data-demo="host-shadow"></include-content>
 
 `"iframe"` paints into a child `<iframe data-render-host>` you provide —
-sandbox styles / scripts / document context:
+sandbox styles / scripts / document context. Only nodes move: custom
+elements upgrade there only if the iframe document loads their definitions:
 
 <include-content data-demo="host-iframe"></include-content>
 
@@ -119,7 +120,7 @@ media-gated[delaying-ready] {
 
 Once a template resolves, `did-load` stays set so consumers know later
 toggles are warm — URL `template-ref`s reuse the shared fetch cache in
-uikit-utils. Without `persist-content` (the default), each activation
+kit-utils. Without `persist-content` (the default), each activation
 re-resolves and imports a fresh clone — subtree state is lost on
 unrender. With it, the same live nodes are held across toggles:
 
@@ -142,4 +143,4 @@ when it is rendered:
 ```
 
 Pair with `bypass-cache` for revalidation when the element activates
-multiple times. Dispatch `{tag}-reload` to force a refresh.
+multiple times. Invoke the `--reload` command to force a refresh.

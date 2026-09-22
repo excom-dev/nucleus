@@ -1,6 +1,6 @@
 {
-  "name": "@excom-dev/quark",
-  "version": "1.0.4",
+  "name": "@excom/quark",
+  "version": "0.1.0",
   "description": "CSS-like DOM orchestration language for binding, rendering, and events",
   "license": "ISC",
   "engines": {
@@ -8,33 +8,34 @@
   },
   "type": "module",
   "scripts": {
-    "build": "node node_modules/@excom-dev/heft-rig/scripts/vite-build.mjs",
-    "build:watch": "node node_modules/@excom-dev/heft-rig/scripts/vite-build-watch.mjs",
-    "format": "node node_modules/@excom-dev/heft-rig/scripts/format.mjs",
-    "test": "node node_modules/@excom-dev/heft-rig/scripts/vitest.mjs",
-    "coverage": "node node_modules/@excom-dev/heft-rig/scripts/coverage.mjs",
-    "dev": "node node_modules/@excom-dev/heft-rig/scripts/vite-dev.mjs",
-    "preview": "node node_modules/@excom-dev/heft-rig/scripts/vite-preview.mjs",
-    "build:package-metas": "node node_modules/@excom-dev/heft-rig/scripts/build-package-metas.mjs"
+    "build": "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
+    "build:watch": "node node_modules/@excom/heft-rig/scripts/vite-build-watch.mjs",
+    "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+    "dev": "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
+    "preview": "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
   },
   "dependencies": {
-    "@excom-dev/hash-object": "workspace:^",
-    "@excom-dev/uikit-devtools": "workspace:^",
-    "@excom-dev/uikit-logger": "workspace:^",
-    "@excom-dev/uikit-utils": "workspace:^"
+    "@excom/hash-object": "workspace:^",
+    "@excom/kit-devtools": "workspace:^",
+    "@excom/kit-logger": "workspace:^",
+    "@excom/kit-utils": "workspace:^",
+    "@excom/quark-parser": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
-    "@excom-dev/heft-rig": "workspace:^",
-    "@excom-dev/provider-fetch": "workspace:^",
-    "@excom-dev/provider-localstorage": "workspace:^"
+    "@excom/heft-rig": "workspace:^",
+    "@excom/provider-fetch": "workspace:^",
+    "@excom/provider-storage": "workspace:^"
   },
   "repository": {
-    "url": "excom-dev/monorepo",
+    "url": "excom-dev/nucleus",
     "directory": "packages/quark"
   },
-  "homepage": "https://github.com/excom-dev/monorepo/tree/main/packages/quark/support/docs/README.md",
-  "bugs": "https://github.com/excom-dev/monorepo/issues",
+  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/quark/support/docs/README.md",
+  "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "quark"
   ],

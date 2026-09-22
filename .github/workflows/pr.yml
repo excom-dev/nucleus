@@ -18,8 +18,6 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    outputs:
-      has_coverage: ${{ steps.coverage_check.outputs.has_coverage }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -27,16 +25,14 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
       - run: node common/scripts/install-run-rush.js change --verify
       - run: node .github/scripts/run-rush-for-changes.mjs coverage --verbose
-      - name: Check coverage output
-        id: coverage_check
-        shell: bash
-        run: node .github/scripts/check-coverage-output.mjs
-      - name: Upload coverage reports
-        uses: actions/upload-artifact@v4
+      # One sticky comment from every packages/*/coverage/coverage-summary.json
+      # the run produced (no artifact round-trip, no per-package matrix).
+      - name: Coverage PR comment
         if: github.event_name == 'pull_request'
-        with:
-          name: coverage-reports
-          path: packages/*/coverage
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/comment-coverage-report.mjs
 
   build:
     runs-on: ubuntu-latest
@@ -48,57 +44,23 @@ jobs:
       - uses: ./.github/actions/setup-monorepo
       - run: node common/scripts/install-run-rush.js change --verify
       - run: node .github/scripts/run-rush-for-changes.mjs build --verbose
-
-  coverage-matrix:
-    runs-on: ubuntu-latest
-    needs: test
-    timeout-minutes: 2
-    if: github.event_name == 'pull_request' && needs.test.outputs.has_coverage == 'true'
-    outputs:
-      matrix: ${{ steps.matrix.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v6
+      # Bundle sizes of the packages just built, with gzip deltas against the
+      # baseline the docs deploy saves from main (see deploy-docs.yml).
+      - name: Restore bundle-size baseline
+        if: github.event_name == 'pull_request'
+        uses: actions/cache/restore@v5
         with:
-          fetch-depth: 0
-      - name: Download coverage reports
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-reports
-          path: coverage-reports
+          path: size-baseline
+          key: size-baseline-${{ runner.os }}-${{ github.event.pull_request.base.sha }}
+          restore-keys: |
+            size-baseline-${{ runner.os }}-
+      - name: Bundle-size PR comment
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node .github/scripts/comment-size-report.mjs
 
-      - name: Build matrix
-        id: matrix
-        shell: bash
-        run: |
-          JSON_DATA=$(node .github/scripts/build-coverage-matrix.mjs coverage-reports)
-          echo "matrix=$JSON_DATA"
-          echo "matrix=$JSON_DATA" >> "$GITHUB_OUTPUT"
-
-  coverage-comment:
-    runs-on: ubuntu-latest
-    needs: coverage-matrix
-    timeout-minutes: 2
-    if: github.event_name == 'pull_request' && needs.test.outputs.has_coverage == 'true'
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJson(needs.coverage-matrix.outputs.matrix) }}
-    steps:
-      - name: Download coverage reports
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-reports
-          path: coverage-reports
-
-      - name: Coverage PR Comment
-        uses: davelosert/vitest-coverage-report-action@v2
-        with:
-          working-directory: coverage-reports
-          json-summary-path: ${{ matrix.summary_path }}
-          json-final-path: ${{ matrix.final_path }}
-          name: ${{ matrix.package }}
-          threshold-icons: "{0: '🔴', 80: '🟠', 90: '🟢'}"
-  
   static-scan:
     name: SAST Scan
     runs-on: ubuntu-latest

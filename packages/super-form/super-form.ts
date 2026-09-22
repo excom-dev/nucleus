@@ -1,12 +1,27 @@
-import { FetchableElement } from "@excom-dev/fetchable-element";
-import { Nucleus } from "@excom-dev/nucleus";
+import { FetchableElement } from "@excom/fetchable-element";
+import { Neutron, TEvent } from "@excom/neutron";
+
+export type FetchArgs = [url: string, requestInit: RequestInit];
+
+export type SuperFormSubmitEvent = TEvent & {
+  type: "super-form-submit";
+  detail: FetchArgs;
+};
+
+/** Native form `submit` this element intercepts, not a Neutron emit. */
+export type SuperFormNativeSubmitEvent = SubmitEvent & {
+  type: "submit";
+  bubbles: true;
+  cancelable: true;
+  composed: false;
+};
 
 /**
  * Turns a plain `<form>` into a zero-JS `fetch()` submit — intercepts
  * `submit`, converts the form's fields into a JSON payload (see
  * `formToJson()` below), and sends it to the form's `action` (or
  * `api-url` / `api-method`, if no `form-ref` form is found). Composes
- * `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `data`
+ * `FetchableElement`, so `is-loading` / `is-success` / `is-error` / `provision`
  * and every request-building attribute (headers, credentials, …) are
  * inherited — see that package's docs for the full list.
  *
@@ -17,18 +32,17 @@ import { Nucleus } from "@excom-dev/nucleus";
  * @summary Zero-JS `fetch()` submit for a plain `<form>`.
  *
  * @fires super-form-submit - Internal — dispatched whenever a submit is
- *   about to run (real `submit` or `super-form-trigger`). `event.detail`
- *   is `[url, requestInit]` as built by `getFetchArgs()`. Cancelable;
- *   default action calls `doFetch()`.
+ *   about to run (real `submit` or the `--submit` command). Built by
+ *   `getFetchArgs()`. Cancelable; default action calls `doFetch()`.
+ * @type SuperFormSubmitEvent
  * @listens submit - The default action of the `<form>` matched by
  *   `form-ref` (or any descendant `<form>`); prevented, then converted
  *   into `super-form-submit`.
- * @listens super-form-trigger - Dispatch this event (optionally with
- *   `event.detail` as custom `[url, requestInit]` overrides) to submit
- *   programmatically — the only option when `form-ref` points to a form
+ * @type SuperFormNativeSubmitEvent
+ * @command --submit - Submits programmatically (`<button command="--submit"
+ *   commandfor="…">`) — the only option when `form-ref` points to a form
  *   that isn't a descendant, since this element can't hear its `submit`
- *   event directly. Propagation is stopped so ancestor `<super-form>`
- *   elements don't also react to it.
+ *   event directly.
  * @default-action super-form-submit - Calls `doFetch(url, requestInit)`
  *   with the event's detail.
  *
@@ -40,9 +54,9 @@ import { Nucleus } from "@excom-dev/nucleus";
  *   </form>
  * </super-form>
  */
-export const SuperForm = Nucleus.compose([
+export const SuperForm = Neutron.compose([
   FetchableElement,
-  Nucleus({
+  Neutron({
     tag: "super-form",
     props: {
       /**
@@ -50,13 +64,13 @@ export const SuperForm = Nucleus.compose([
        * CSS selector for the `<form>` to intercept. The form's
        * `action` / `method` / `enctype` take priority over `api-url` /
        * `api-method` below. Must be a descendant to be heard directly —
-       * point elsewhere and trigger via `super-form-trigger` instead.
+       * point elsewhere and invoke the `--submit` command instead.
        * @default :scope form
        * @values <CSS Selector>
        */
       formRef: {
         type: String,
-        // if reffing a form that is not a descendant, this element will not hear the `submit` event and thus must be triggered manually via `super-form-trigger` event
+        // Non-descendant form: this element won't hear `submit`; invoke `--submit`
         defaultValue: () => ":scope form",
       },
       /**
@@ -72,19 +86,15 @@ export const SuperForm = Nucleus.compose([
   }),
 ])
   .onEvent("submit", ({ getFetchArgs }, e) => {
-    // stop form submit
+    // Block the native submit
     e.preventDefault();
     return {
       emit: ["super-form-submit", { detail: [getFetchArgs()] }],
     };
   })
-  .onEvent("super-form-trigger", ({ getFetchArgs }, e) => {
-    // stop propagation of this event to prevent any parent elements from submitting
-    e.stopPropagation();
-    return {
-      emit: ["super-form-submit", { detail: [getFetchArgs(e.detail)] }],
-    };
-  })
+  .onCommand("--submit", ({ getFetchArgs }) => ({
+    emit: ["super-form-submit", { detail: [getFetchArgs()] }],
+  }))
   .onEventDefault("super-form-submit", (_, { detail }) => ({
     doFetch: [detail[0], detail[1]],
   }));

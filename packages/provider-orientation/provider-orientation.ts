@@ -1,4 +1,21 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
+
+export type ProviderOrientationSuccess = {
+  bearing: number;
+  alpha: number | null;
+};
+
+export type ProviderOrientationError = string | Error;
+
+export type ProviderOrientationSuccessEvent = TEvent & {
+  type: "provider-orientation-success";
+  detail: ProviderOrientationSuccess;
+};
+
+export type ProviderOrientationErrorEvent = TEvent & {
+  type: "provider-orientation-error";
+  detail: ProviderOrientationError;
+};
 
 /**
  * Wraps the device orientation / compass APIs — request a heading and
@@ -7,32 +24,41 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
  * but on iOS that request must happen synchronously inside a user
  * gesture (`DeviceOrientationEvent.requestPermission()`), so a
  * connect-time request will silently fail there. **Set `is-paused` and
- * trigger via `provider-orientation-request` from a click handler
- * instead** unless you know your app only targets Android/desktop.
+ * invoke the `--request` command from a button instead** unless you know
+ * your app only targets Android/desktop (the handler runs in a microtask
+ * of the click, inside its user activation).
  *
- * Bearing (`data.bearing`) is normalized to degrees clockwise from
+ * Bearing (`provision.bearing`) is normalized to degrees clockwise from
  * magnetic north (`0`–`360`) across both the iOS
  * (`webkitCompassHeading`) and Android/absolute (`alpha`) code paths, so
  * consumers don't need to branch on platform.
  *
+ * Lifecycle: the `window` listener is tracked by Neutron — removed when
+ * the element leaves the document, restored (and the request repeated
+ * unless `is-paused`) when it is reconnected, and kept across a DOM move.
+ * Removing the element while an iOS permission prompt is still open
+ * abandons that request: nothing is attached when it settles, and a
+ * later reconnect requests again.
+ *
  * @fires provider-orientation-success - Dispatched on every compass
- *   update (throttled by `compass-throttle-ms`). `event.detail` is
- *   `{ bearing, alpha }` — `bearing` is normalized 0-360°, `alpha` is
- *   the raw `DeviceOrientationEvent.alpha` where available.
+ *   update (throttled by `compass-throttle-ms`). `bearing` is
+ *   normalized 0-360°; `alpha` is the raw
+ *   `DeviceOrientationEvent.alpha` where available.
+ * @type ProviderOrientationSuccessEvent
  * @fires provider-orientation-error - Dispatched when the permission
- *   request is denied, or fails for any other reason. `event.detail` is
- *   the error (a string message or thrown error).
- * @listens provider-orientation-request - Dispatch this event at the
- *   element, from inside a click handler, to request permission (iOS)
- *   and start listening for orientation updates.
+ *   request is denied, or fails for any other reason.
+ * @type ProviderOrientationErrorEvent
+ * @command --request - Requests permission (iOS) and starts listening for
+ *   orientation updates. Invoke it from a button (`<button
+ *   command="--request" commandfor="…">`) so the user activation is there.
  * @default-action provider-orientation-success - Stores `{ bearing,
- *   alpha }` in `data` and sets `is-success` (clearing `is-requesting` /
+ *   alpha }` in `provision` and sets `is-success` (clearing `is-requesting` /
  *   `is-error`).
  * @default-action provider-orientation-error - Stores the error in
- *   `data` and sets `is-error` (clearing `is-requesting` /
+ *   `provision` and sets `is-error` (clearing `is-requesting` /
  *   `is-success`).
  */
-export const ProviderOrientation = Nucleus({
+export const ProviderOrientation = Neutron({
   tag: "provider-orientation",
   props: {
     // options
@@ -74,11 +100,12 @@ export const ProviderOrientation = Nucleus({
      */
     isError: Boolean,
     /**
-     * @state
+     * @provision
      * Latest reading: `{ bearing, alpha }` on success, or the error on
-     * failure.
+     * failure. Not reflected as an attribute.
+     * @type ProviderOrientationSuccess
      */
-    data: Object as unknown as ConstructorType<any>,
+    provision: Object as unknown as ConstructorType<any>,
     // private
     permissionPromise: Promise as unknown as ConstructorType<
       Promise<PermissionStatus>
@@ -97,54 +124,55 @@ export const ProviderOrientation = Nucleus({
     handleError: (_, error) => ({
       emit: ["provider-orientation-error", { detail: error }],
     }),
-    // @ts-ignore TODO fix defineMethods sibling references
-    makeRequest: ({ compassHandler }) => {
+    makeRequest: () => {
       const DOE =
         typeof DeviceOrientationEvent !== "undefined"
           ? (DeviceOrientationEvent as any)
           : null;
       if (DOE && typeof DOE.requestPermission === "function") {
-        // iOS: must request permission (async) from a user gesture context
+        // iOS: request permission (async) from a user-gesture context
         return {
           permissionPromise: DOE.requestPermission(),
           isRequesting: true,
         };
       }
-      // Android / desktop: no permission needed here.
-      // Add listener synchronously so it stays within the user gesture
-      // context — some Android browser/PWA combos silently block
-      // deviceorientation listeners registered outside a user gesture.
-      if ("ondeviceorientationabsolute" in window) {
-        window.addEventListener(
-          "deviceorientationabsolute" as any,
-          compassHandler,
-          true
-        );
-      } else {
-        (window as any).addEventListener(
-          "deviceorientation",
-          compassHandler,
-          true
-        );
-      }
+      /* Android / desktop: no permission here. Attach synchronously so it
+         stays in the user-gesture context; some Android browser / PWA
+         combos silently block `deviceorientation` outside a gesture. */
       return {
+        _attachCompassListener: [],
         isRequesting: false,
         isSuccess: true,
         isError: false,
       };
     },
+    /**
+     * Register the `window` orientation listener once, via Neutron's
+     * tracked registry (`target: window`). Dropped on disconnect,
+     * restored on reconnect, never added twice.
+     */
+    // @ts-ignore TODO fix defineMethods sibling references
+    _attachCompassListener: ({ compassHandler }) => ({
+      addListener: [
+        "ondeviceorientationabsolute" in window
+          ? "deviceorientationabsolute"
+          : "deviceorientation",
+        compassHandler,
+        { capture: true, target: window },
+      ],
+    }),
     compassHandler: ({ compassThrottleMs, lastCompassUpdate }, e: any) => {
-      // Throttle: Android fires deviceorientationabsolute at 60-200 Hz
+      // Throttle: Android fires `deviceorientationabsolute` at 60-200 Hz
       const now = Date.now();
       if (now - lastCompassUpdate < compassThrottleMs) return;
 
       let bearing: number | null = null;
 
-      // iOS provides webkitCompassHeading (degrees from magnetic north, 0-360)
+      // iOS: `webkitCompassHeading` (degrees from magnetic north, 0-360)
       if (typeof e.webkitCompassHeading === "number") {
         bearing = e.webkitCompassHeading;
       } else if (typeof e.alpha === "number" && e.absolute) {
-        // Android / absolute orientation: alpha is degrees from north
+        // Android / absolute: `alpha` is degrees from north
         bearing = (360 - e.alpha) % 360;
       }
 
@@ -157,63 +185,41 @@ export const ProviderOrientation = Nucleus({
     },
   })
   .onConnected(
-    ({ isPaused }) =>
-      !isPaused && {
+    // A DOM move keeps the listener (Neutron restores it). Only a fresh
+    // connect or a real reconnect requests again.
+    ({ isPaused, isMoving }) =>
+      !isPaused &&
+      !isMoving && {
         makeRequest: [],
       }
   )
   .onPropUnset("isPaused", () => ({
     makeRequest: [],
   }))
-  .onPromiseResolved("permissionPromise", ({ compassHandler }, result) => {
+  .onPromiseResolved("permissionPromise", (element, result) => {
+    /* Removed while the permission prompt was open: no disconnect will
+       clean up, so attach nothing. A later reconnect requests again via
+       `onConnected`. */
+    if (!element.isConnected) return;
     // @ts-ignore TODO fix onPromiseResolved types
     if (result?.permissionPromise === "granted") {
-      if ("ondeviceorientationabsolute" in window) {
-        window.addEventListener(
-          "deviceorientationabsolute" as any,
-          compassHandler,
-          true
-        );
-      } else {
-        (window as any).addEventListener(
-          "deviceorientation",
-          compassHandler,
-          true
-        );
-      }
-    } else {
-      return { handleError: ["Device orientation permission denied"] };
+      return { _attachCompassListener: [] };
     }
+    return { handleError: ["Device orientation permission denied"] };
   })
   .onPromiseRejected("permissionPromise", (_, err) => ({
     handleError: [err],
   }))
-  .onEvent("provider-orientation-request", () => ({ makeRequest: [] }))
+  .onCommand("--request", () => ({ makeRequest: [] }))
   .onEventDefault("provider-orientation-success", (_, { detail }) => ({
-    data: detail,
+    provision: detail,
     isRequesting: false,
     isSuccess: true,
     isError: false,
   }))
   .onEventDefault("provider-orientation-error", (_, { detail }) => ({
-    data: detail,
+    provision: detail,
     isRequesting: false,
     isSuccess: false,
     isError: true,
-  }))
-  .onDisconnected(({ isMoving, compassHandler }) => {
-    if (isMoving) return;
-    if ("ondeviceorientationabsolute" in window) {
-      window.removeEventListener(
-        "deviceorientationabsolute" as any,
-        compassHandler,
-        true
-      );
-    } else {
-      (window as any).removeEventListener(
-        "deviceorientation",
-        compassHandler,
-        true
-      );
-    }
-  });
+  }));

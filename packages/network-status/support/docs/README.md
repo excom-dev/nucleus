@@ -9,7 +9,9 @@ speed where the browser exposes them.
 
 - **CSS-driven UI** Style from `[is-online]` / `[connection-type]`
 - **Live events** `online` / `offline` / `change` fire as connectivity
-  shifts
+  shifts — on transitions, never at mount
+- **Bindable state** `.provision` is the full snapshot; read it from Quark
+  with `prop("provision")`
 - **Network Information API** Connection type + effective speed where
   supported
 - **Graceful degradation** Unsupported fields stay `null`; core
@@ -17,7 +19,7 @@ speed where the browser exposes them.
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -40,6 +42,10 @@ network-status[is-mounted]:not([is-online])::before {
 }
 ```
 
+Nothing fires at mount: the first read sets `is-online` and `.provision`
+only. React to the attribute (or `prop("provision")`) for the initial
+state; `network-status-online` / `-offline` report transitions.
+
 The Network Information API (`connection-type`, `effective-type`,
 `downlink`, `rtt`) is Chromium-only — Safari and Firefox leave those
 fields `null`. Build critical UX on `is-online` alone; treat the rest as
@@ -48,7 +54,7 @@ reliability quirks — see `INTERNAL.md`.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

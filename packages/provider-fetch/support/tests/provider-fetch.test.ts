@@ -1,3 +1,4 @@
+import { invokeCommand } from "@excom/neutron";
 import {
   afterEach,
   describe,
@@ -6,9 +7,9 @@ import {
   it,
   spyFetch,
   vi,
-  wait,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
+  waitForEvent,
+} from "@excom/heft-rig/profiles/default/config/test-utils";
+import { KitLogger } from "@excom/kit-logger";
 import "../../index";
 
 const fetchStubs = {
@@ -38,7 +39,7 @@ describe("provider-fetch", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/test" is-loading></provider-fetch>`,
       );
-      expect(providerFetch.data).toEqual(null);
+      expect(providerFetch.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
         "http://localhost:3000/api/test",
         expect.objectContaining({
@@ -55,11 +56,12 @@ describe("provider-fetch", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/test" is-success></provider-fetch>`,
       );
-      expect(providerFetch.data?.body).toEqual({ foo: "bar" });
+      expect(providerFetch.provision?.body).toEqual({ foo: "bar" });
     });
 
-    providerFetch.setAttribute("api-url", "/api/test");
-    await wait(10);
+    await waitForEvent(providerFetch, "provider-fetch-success", () => {
+      providerFetch.setAttribute("api-url", "/api/test");
+    });
     expect.assertions(5);
   });
 
@@ -82,7 +84,7 @@ describe("provider-fetch", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch is-loading form-ref="form" api-method="post" api-url="/api/test"></provider-fetch>`,
       );
-      expect(providerFetch.data).toEqual(null);
+      expect(providerFetch.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
         "http://localhost:3000/api/test",
         expect.objectContaining({
@@ -113,11 +115,12 @@ describe("provider-fetch", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch is-success form-ref="form" api-method="post" api-url="/api/test"></provider-fetch>`,
       );
-      expect(providerFetch.data?.body).toEqual({ foo: "bar" });
+      expect(providerFetch.provision?.body).toEqual({ foo: "bar" });
     });
 
-    providerFetch.setAttribute("api-url", "/api/test");
-    await wait(10);
+    await waitForEvent(providerFetch, "provider-fetch-success", () => {
+      providerFetch.setAttribute("api-url", "/api/test");
+    });
     expect.assertions(6);
   });
 
@@ -127,12 +130,12 @@ describe("provider-fetch", () => {
     );
     const fetchSpy = spyFetch(fetchStubs.error as any);
 
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     providerFetch.addEventListener("provider-fetch-loading", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/test" is-loading></provider-fetch>`,
       );
-      expect(providerFetch.data).toEqual(null);
+      expect(providerFetch.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
         "http://localhost:3000/api/test",
         expect.objectContaining({
@@ -146,15 +149,16 @@ describe("provider-fetch", () => {
     });
 
     providerFetch.addEventListener("provider-fetch-error", () => {
-      UIKitLogger.unsuppress();
+      KitLogger.unsuppress();
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/test" is-error></provider-fetch>`,
       );
-      expect(providerFetch.data?.body).toEqual({ error: "bar" });
+      expect(providerFetch.provision?.body).toEqual({ error: "bar" });
     });
 
-    providerFetch.setAttribute("api-url", "/api/test");
-    await wait(10);
+    await waitForEvent(providerFetch, "provider-fetch-error", () => {
+      providerFetch.setAttribute("api-url", "/api/test");
+    });
     expect.assertions(5);
   });
 
@@ -168,45 +172,44 @@ describe("provider-fetch", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/users/123" is-loading></provider-fetch>`,
       );
-      expect(providerFetch.data).toEqual(null);
+      expect(providerFetch.provision).toEqual(null);
     });
 
     providerFetch.addEventListener("provider-fetch-success", () => {
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/users/123" is-success></provider-fetch>`,
       );
-      expect(providerFetch.data?.body).toEqual({ foo: "bar" });
+      expect(providerFetch.provision?.body).toEqual({ foo: "bar" });
       const calledUrl = fetchSpy.mock.calls[0][0] as string;
       expect(calledUrl).toBe("http://localhost:3000/api/users/123");
     });
 
-    providerFetch.setAttribute("api-url", "/api/users/123");
-    await wait(10);
+    await waitForEvent(providerFetch, "provider-fetch-success", () => {
+      providerFetch.setAttribute("api-url", "/api/users/123");
+    });
     expect.assertions(5);
   });
 
   it("aborts existing fetch when new one is triggered", async () => {
-    // TODO there may be an intermittent failure here, need to investigate.
     const providerFetch = fixture<HTMLProviderFetchElement>(
       `<provider-fetch></provider-fetch>`,
     );
-    const _ = spyFetch(fetchStubs.success as any);
+    spyFetch(fetchStubs.success as any);
 
     providerFetch.addEventListener("provider-fetch-loading", () => {
-      // fires twice
       expect(providerFetch).dom.to.equalTag(
         `<provider-fetch api-url="/api/test" is-loading></provider-fetch>`,
       );
     });
     let secondFetch = false;
     providerFetch.addEventListener("provider-fetch-success", () => {
-      // fires once
       expect(secondFetch).toBe(true);
     });
-    providerFetch.setAttribute("api-url", "/api/test");
-    secondFetch = true;
-    providerFetch.dispatchEvent(new CustomEvent("provider-fetch-trigger"));
-    await wait(10);
+    await waitForEvent(providerFetch, "provider-fetch-success", () => {
+      providerFetch.setAttribute("api-url", "/api/test");
+      secondFetch = true;
+      invokeCommand(providerFetch, "--fetch");
+    });
     expect.assertions(3);
   });
 });

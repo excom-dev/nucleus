@@ -1,14 +1,14 @@
 <section>
   <quark-sheet>
-    details[open] [bind-status] {
-      content: "Open";
+    details[open] summary {
+      content: "Panel Open";
     }
-    details:not([open]) [bind-status] {
-      content: "Closed";
+    details:not([open]) summary {
+      content: "Panel Closed";
     }
   </quark-sheet>
   <details>
-    <summary>Panel</summary>
-    <p>Status: <span bind-status></span></p>
+    <summary></summary>
+    <p>This is the panel content.</p>
   </details>
 </section>

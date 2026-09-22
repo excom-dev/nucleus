@@ -2,22 +2,31 @@
 
 CSS-like orchestration for your HTML — bind attributes, render lists, and wire events without a component tree.
 
+Quark is a derivative of CSS with CSS-compatible syntax (a CSS parser can tokenize Quark). The language is familiar. Rule properties are HTML attributes. The utilities (at-rules, util functions) are new.
+
 Prefer `<quark-sheet>` for apps; use the `Quark` class when you need a programmatic host (tests, tooling).
 
 ## Features
 
 - **CSS-like sheets** Selectors + nested rules that mutate the live DOM
 - **`$variables`** Scoped values that nest and resolve in expressions
-- **Content rendering** `content`, `template()`, `iterate()`, `dangerousHtml()`
-- **Provider data** `data()` pulls Nucleus provider payloads (`nucleus-provision`)
-- **Events** `on-*` / `off-*` plus `preventDefault` / `stopPropagation`
+- **JS writes** `element.quark.setProperty()` writes a `$variable` from JavaScript, on any element
+- **CSS variables** Write `--custom-props` from state; style via `var()`
+- **Content rendering** `content`, `template()`, `iterate()`, `dangerous-html()`
+- **Element properties** `prop("provision")` reads Neutron provisions / any JS property, re-running on assignment
+- **Events** `@on` at-rules with delegation, key, timing and host options, plus `prevent-default` / `stop-propagation`
+- **View transitions** `@view-transition` commits a block's writes inside `document.startViewTransition()`, so CSS animates list changes, removals included
+- **Delayed writes** `@delay 2000 { … }` applies a block after a pause — flashes, toasts, undo windows — dropped if the rule stopped matching
+- **Diagnostics** `@warn` / `@debug` / `@error` report from a rule; the selector is the condition
+- **Built-in modules** `@use "quark:math"`, `quark:list`, `quark:map`, `quark:string`, `quark:date`, `quark:url`, `quark:util` — pure helpers, imported like JS modules
 - **Attribute helpers** `dataset`, `ariaset`, `class`, `none` to clear
-- **JS modules** Call app helpers from expressions via `default-module`
+- **JS modules** Call app helpers from expressions via `@use "/url"`
 - **Scoped host** Sheet + targets share a parent; updates follow DOM mutations
+- **DevTools** `Quark.attachDevtools()` reports rule applications and `$variables` to the Nucleus DevTools extension
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -43,10 +52,10 @@ App authors almost always load Quark through `<quark-sheet>`:
 Programmatic API (tests / custom hosts):
 
 ```ts
-import { Quark } from "@excom-dev/quark";
+import { Quark } from "@excom/quark";
 
 const quark = new Quark({
-  src: `span { content: "four times two equals " + twice(4); }`,
+  src: `span { content: "four times two equals #{twice(4)}"; }`,
   modules: { dfault: { twice: (n) => n * 2 } },
 });
 quark.register({ sheetElement }); // host = sheetElement.parentElement
@@ -54,149 +63,81 @@ quark.register({ sheetElement }); // host = sheetElement.parentElement
 quark.unregister();
 ```
 
-### Binding attributes
+### Documentation
 
-Any property that is not `$…` / `content` / `class` / `dataset` / `ariaset` /
-`on-*` becomes an attribute. `none` removes it.
+Syntax
 
-```quark
-dialog[open] input {
-  autofocus: "";
-}
-dialog:not([open]) input {
-  autofocus: none;
-}
-```
+- [Sheets & scoping](./SHEETS.md) — `<quark-sheet>`, `@scope`, `is-global`, what runs
+- [Syntax](./SYNTAX.md) — rules, declarations, literals, operators, `if()`
 
-### Variables & expressions
+Selectors
 
-```quark
-main {
-  $label: "Ready";
-  $count: twice(21);
-  [bind-label] { content: $label; }
-  [bind-count] { content: $count; }
-}
-```
+- [Selectors](./SELECTORS.md) — combinators and pseudo-classes, what is observed
+- [Reactivity](./REACTIVITY.md) — when a rule re-runs, loops, timing
+- [No reversion](./NO_REVERSION.md) — write the inverse rule
 
-Keep expressions simple — evaluation is temporarily JS-backed and will tighten.
+Declarations
 
-### Content
+- [Declaration kinds](./DECLARATIONS.md) — what a key does
+- [Attributes](./ATTRIBUTES.md) — attributes, `class` / `dataset` / `ariaset`, form controls
+- [Content](./CONTENT.md) — `content`, `template()`, `iterate()`, `dangerous-html()`
+- [CSS variables](./CSS_VARIABLES.md) — `--custom-props`
 
-```quark
-article {
-  content: template("#article-tmpl"); /* or template("/views/a.html") */
-}
-details:not([open]) p {
-  content: none;
-}
-header {
-  content: dangerousHtml(getHeaderHtml());
-}
-```
+Values & expressions
 
-### Iterations
+- [Variables](./VARIABLES.md) — `$variables`, cascade, `unset`, raising state
+- [Writing from JS](./JS_WRITES.md) — `element.quark.setProperty()`
+- [Values & keywords](./VALUES.md) — `none` / `preserve` / `unset`, wipes and no-ops
+- [Expressions](./EXPRESSIONS.md) — name resolution, operators, `if()`, lists and maps
+- [Built-in functions](./BUILTINS.md) — `attr()`, `prop()`, `iterate()`, `event`, …
+- [Allowed methods](./METHODS.md) — `.toFixed()`, `.join()`, …
+- [Built-in modules](./MODULES.md) — `@use "quark:math"`, `quark:list`, `quark:map`, `quark:string`, `quark:date`, `quark:url`, `quark:util`
+- [Element properties](./ELEMENT_PROPERTIES.md) — `prop("provision")`, `element`
 
-```html
-<ul>
-  <template>
-    <li bind-label></li>
-  </template>
-</ul>
-```
+At-rules
 
-```quark
-provider-fetch[is-success] {
-  $items: data(&).body;
-  ul {
-    content: iterate($items);
-  }
-  [bind-label] {
-    content: item.label;
-  }
-}
-```
+- [At-rules](./AT_RULES.md) — the ones that run
+- [`@use`](./USE.md) — JS modules
+- [`@on`](./ON.md) — events, blocks, options
+- [`@dispatch` / `@command`](./DISPATCH.md) — outgoing events and commands
+- [`@view-transition`](./VIEW_TRANSITION.md) — animated writes
+- [`@delay`](./DELAY.md) — deferred writes
+- [`@warn` / `@debug` / `@error`](./DIAGNOSTICS.md) — diagnostics from a rule
 
-`item` / `index` are available to matching rules for each row. Objects iterate as
-key → `index`, value → `item`.
+Runtime
 
-### Provider data
+- [JS API](./JS_API.md) — `Quark`, `whenSettled()`, DevTools
+- [Loop guard](./LOOP_GUARD.md) — runaway chains are cut
+- [Limitations](./LIMITATIONS.md) — beta limits and pitfalls
 
-```quark
-provider-fetch[is-success] {
-  $todo: data(&).body;
-  [bind-title] { content: $todo.title; }
-}
-```
-
-`data(selector)` walks ancestors with `.closest()`. `&` is the fully expanded
-current selector.
-
-### Events
-
-```quark
-#save {
-  on-click: preventDefault, saveDraft;
-}
-```
-
-```js
-// default-module export
-export const saveDraft = (e) => { /* … */ };
-```
-
-### Limitations (beta)
-
-- Pseudoclasses, sibling selectors, parent selectors (`:has` in sheets), and at-rules are not supported yet
-- Adding / removing `class` / `id` does not re-trigger Quark (prefer attributes)
-
-### Pitfalls
-
-Do not render a template that re-matches the same rule — infinite recursion:
-
-```quark
-/* BAD — each new span matches again */
-span {
-  content: template("#span-template");
-}
-```
+The grammar (EBNF, precedence, AST) is the `quark-parser` package's *Language reference*.
 
 ### Examples
 
-#### Toggle attribute from open state
+#### React to element state
 
-```quark
-details[open] {
-  data-state: "open";
-}
-details:not([open]) {
-  data-state: "closed";
-}
-```
+Native element state drives content — no JS, no listeners:
+
+<include-content data-demo="toggle-content"></include-content>
 
 #### List from a provider
 
-```html
-<provider-fetch api-url="/api/todos">
-  <ul>
-    <template>
-      <li bind-title></li>
-    </template>
-  </ul>
-</provider-fetch>
-<quark-sheet>
-  provider-fetch[is-success] {
-    $todos: data(&).body;
-    ul { content: iterate($todos); }
-    [bind-title] { content: item.title; }
-  }
-</quark-sheet>
-```
+`prop("provision")` pulls the fetch payload; `iterate()` renders a row per item and re-renders on every provision:
+
+<include-content data-demo="provider-list"></include-content>
 
 #### Call a module helper
 
 ```html
-<quark-sheet default-module="/helpers.js">
+<quark-sheet>
+  @use "/helpers.js" as *;
+
   #out { content: formatPrice($amount); }
 </quark-sheet>
 ```
+
+#### Count clicks from JS
+
+The sheet hands the owner element to a JS helper; each click calls `owner.quark.setProperty("$count", …)` and every rule reading `$count` below the owner re-runs. See [Writing from JS](./JS_WRITES.md).
+
+<include-content data-demo="js-api"></include-content>

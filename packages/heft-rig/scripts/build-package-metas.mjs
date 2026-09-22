@@ -1,17 +1,16 @@
 #!/usr/bin/env node
 /**
- * Rig entry for `rush build:package-metas` / `pnpm build:package-metas`.
- * Runs from a package's root and:
+ * `rush build:package-metas` / `pnpm build:package-metas` from a package root:
  *
- *   1. Emits `support/custom-elements.json` (via `build-cem.mjs`) when the
- *      package defines Nucleus elements.
- *   2. Emits `support/package-meta.json` for documented packages — the
- *      front-loaded bundle the docs site renders (flattened element APIs,
- *      demos, README as HTML, installation, exports).
+ *   1. `support/custom-elements.json` via `build-cem.mjs` when the package
+ *      defines Neutron elements.
+ *   2. `support/package-meta.json` for documented packages — the docs-site
+ *      bundle (flattened APIs, demos, README HTML, installation, exports).
  *
- * Packages with `excom.documented: false` (or no `excom` block) skip the
- * package-meta step. Mixin CEMs are resolved from `node_modules` so Rush
- * dependency order must be respected when this runs as a bulk command.
+ * `excom.documented: false` (or no `excom`) skips the full meta, except
+ * site packages with `support/docs/*.md` — those emit a slim meta (`docs`,
+ * empty APIs). Mixin CEMs come from `node_modules`; Rush dependency order
+ * must hold when this is a bulk command.
  */
 import { readFile, readdir, mkdir, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync } from "node:fs";
@@ -27,24 +26,50 @@ import {
   mergeCssDocsIntoDeclaration,
 } from "./cem-analyze-css.mjs";
 import { renderMarkdown, renderMarkdownInline } from "./render-markdown.mjs";
+import { titleFromDocHtml, titleCaseKey } from "./build-search-docs.mjs";
+import { SITE_BASE, SITE_HOME_DOC } from "./site-base.mjs";
 
 export async function buildPackageMetas(packageRoot = process.cwd()) {
   await buildCem(packageRoot);
 
   const pkgJsonPath = path.resolve(packageRoot, "package.json");
   const pkg = JSON.parse(await readFile(pkgJsonPath, "utf8"));
-  if (!pkg.excom || pkg.excom.documented === false) return;
-
   const shortName = pkg.name.replace(/^@[^/]+\//, "");
+  const packageType = pkg.excom?.packageType;
+  const docs = await readSupportDocs(packageRoot, { shortName, packageType });
+  const docSections = await readDocSections(packageRoot, docs);
+  const skipDocumented = !pkg.excom || pkg.excom.documented === false;
+  const isSiteDocs = packageType === "site" && Object.keys(docs).length > 0;
+
+  if (skipDocumented && !isSiteDocs) return;
+
+  const packageBlock = {
+    name: pkg.name,
+    version: pkg.version,
+    description: pkg.description,
+    peerDependencies: pkg.peerDependencies ?? {},
+    excom: pkg.excom,
+    exports: pkg.exports,
+  };
+
+  if (skipDocumented && isSiteDocs) {
+    await writePackageMeta(packageRoot, {
+      shortName,
+      package: packageBlock,
+      docs,
+      ...(docSections ? { docSections } : {}),
+      demos: {},
+      elementApis: [],
+      exportedFiles: {},
+    });
+    return;
+  }
+
   const cem = await readJsonIfExists(
     path.resolve(packageRoot, "support/custom-elements.json"),
   );
   const cssFiles = await listRootCss(packageRoot);
   const demos = await readDemos(packageRoot);
-  const readmeMd = await readTextIfExists(
-    path.resolve(packageRoot, "support/docs/README.md"),
-  );
-  const readme = readmeMd !== undefined ? renderMarkdown(readmeMd) : undefined;
 
   const elementApis = htmlifyApiDescriptions(
     cem
@@ -52,23 +77,20 @@ export async function buildPackageMetas(packageRoot = process.cwd()) {
       : await buildCssLibraryApis(packageRoot, shortName),
   );
 
-  const meta = {
+  await writePackageMeta(packageRoot, {
     shortName,
-    package: {
-      name: pkg.name,
-      version: pkg.version,
-      description: pkg.description,
-      peerDependencies: pkg.peerDependencies ?? {},
-      excom: pkg.excom,
-      exports: pkg.exports,
-    },
+    package: packageBlock,
     demos,
-    ...(readme !== undefined ? { readme } : {}),
+    ...(docs.readme !== undefined ? { readme: docs.readme } : {}),
+    ...(Object.keys(docs).length ? { docs } : {}),
+    ...(docSections ? { docSections } : {}),
     installation: buildInstallation(pkg, cssFiles),
     elementApis,
     exportedFiles: buildExportedFiles(pkg.exports),
-  };
+  });
+}
 
+async function writePackageMeta(packageRoot, meta) {
   const outDir = path.resolve(packageRoot, "support");
   await mkdir(outDir, { recursive: true });
   await writeFile(
@@ -76,6 +98,86 @@ export async function buildPackageMetas(packageRoot = process.cwd()) {
     JSON.stringify(meta, null, 2) + "\n",
     "utf8",
   );
+}
+
+/**
+ * `support/docs/*.md` → HTML, keyed by lowercase basename
+ * (`README.md` → `readme`, `QUICK_START.md` → `quick_start`). `INTERNAL.md`
+ * (contributor notes) is skipped. Relative links between those files
+ * (`./PROPS.md`, `PROPS.md#md-x`) work on GitHub as authored and are
+ * rewritten to the site routes here (`/nucleus/packages/<pkg>/props`, the
+ * README to `/nucleus/packages/<pkg>`; site packages `/nucleus/docs/<page>`).
+ * The README is rendered through the same rewrite — its `./PAGE.md` links
+ * get the base too.
+ */
+async function readSupportDocs(packageRoot, { shortName, packageType } = {}) {
+  const docsDir = path.resolve(packageRoot, "support/docs");
+  if (!existsSync(docsDir)) return {};
+  const entries = await readdir(docsDir, { withFileTypes: true });
+  const docs = {};
+  for (const entry of entries) {
+    if (!entry.isFile() || !/\.md$/i.test(entry.name)) continue;
+    if (entry.name.toLowerCase() === "internal.md") continue;
+    const key = entry.name.replace(/\.md$/i, "").toLowerCase();
+    const md = await readFile(path.join(docsDir, entry.name), "utf8");
+    docs[key] = rewriteDocLinks(renderMarkdown(md), { shortName, packageType });
+  }
+  return docs;
+}
+
+/**
+ * `./PAGE.md#hash` → the page's site route under `SITE_BASE`, on `href`
+ * (external `<a>`) and `route-href` (the `<spa-a>` the renderer emits for
+ * relative links) alike.
+ *
+ * Site package: `/nucleus/docs/<page>`, except `INTRODUCTION.md` — the docs
+ * home is `SITE_BASE` itself and `/nucleus/docs/introduction` is a 404.
+ * Other packages: `/nucleus/packages/<pkg>/<page>`, README `/nucleus/packages/<pkg>`.
+ */
+export function rewriteDocLinks(html, { shortName, packageType } = {}) {
+  if (!html || !shortName) return html;
+  return html.replace(
+    /\b(route-href|href)="(?:\.\/)?([\w-]+)\.md(#[^"]*)?"/gi,
+    (_full, attr, name, hash = "") => {
+      const key = name.toLowerCase();
+      const route =
+        packageType === "site"
+          ? key === SITE_HOME_DOC
+            ? SITE_BASE
+            : `${SITE_BASE}/docs/${key}`
+          : key === "readme"
+            ? `${SITE_BASE}/packages/${shortName}`
+            : `${SITE_BASE}/packages/${shortName}/${key}`;
+      return `${attr}="${route}${hash}"`;
+    },
+  );
+}
+
+/**
+ * `support/docs-sections.json` (`{ sections: [{ id, title, docs: [key] }] }`,
+ * the docs-site format) → sidebar groups with page titles from each page's
+ * first `<h1>`. Keys without a rendered page are dropped with a warning.
+ * `undefined` when the file is absent.
+ */
+async function readDocSections(packageRoot, docs) {
+  const sectionsPath = path.resolve(packageRoot, "support/docs-sections.json");
+  if (!existsSync(sectionsPath)) return undefined;
+  const { sections = [] } = JSON.parse(await readFile(sectionsPath, "utf8"));
+  const out = [];
+  for (const section of sections) {
+    const pages = [];
+    for (const name of section.docs ?? []) {
+      if (!(name in docs)) {
+        console.warn(
+          `[build-package-metas] docs-sections.json names "${name}" but support/docs has no such page`,
+        );
+        continue;
+      }
+      pages.push({ name, title: titleFromDocHtml(docs[name]) || titleCaseKey(name) });
+    }
+    if (pages.length) out.push({ id: section.id, title: section.title, docs: pages });
+  }
+  return out;
 }
 
 function resolveMixinCem(packageRoot) {
@@ -96,8 +198,10 @@ const API_DESC_COLLECTIONS = [
   "cssClasses",
   "cssAliases",
   "listens",
+  "commands",
   "defaultActions",
   "expectedChildren",
+  "provisions",
 ];
 
 function htmlifyApiDescriptions(apis) {
@@ -121,7 +225,7 @@ function buildInstallation(pkgJson, cssFiles) {
   const { name, version, description } = pkgJson;
   const shortName = name.replace(/^@[^/]+\//, "");
   const packageType = pkgJson.excom?.packageType;
-  const isElement = packageType === "nucleus-element";
+  const isElement = packageType === "kit-element";
   const sideEffectImport = pkgJson.excom?.sideEffectImport === true;
   const cssEntry = cssFiles.includes("index.css")
     ? null
@@ -145,8 +249,17 @@ function buildInstallation(pkgJson, cssFiles) {
     version,
     description,
     packageType,
+    // Element UMDs read `neutron` / `kit-utils` from `NucleusStack`
+    // (`UMD_SHARED_GLOBALS`); a CDN page loads those two UMDs first.
     cdn: isElement
-      ? `<script type="module" src="https://unpkg.com/${name}@${version}"></script>\n<link rel="stylesheet" href="https://unpkg.com/${name}@${version}">`
+      ? [
+          `<script src="https://unpkg.com/@excom/kit-utils/dist/index.umd.min.js"></script>`,
+          `<script src="https://unpkg.com/@excom/neutron/dist/index.umd.min.js"></script>`,
+          `<script src="https://unpkg.com/${name}@${version}/dist/index.umd.min.js"></script>`,
+          ...(cssEntry || cssFiles.includes("index.css")
+            ? [`<link rel="stylesheet" href="https://unpkg.com/${name}@${version}/dist/${cssEntry ?? "index.css"}">`]
+            : []),
+        ].join("\n")
       : undefined,
     install: { npm: `npm install ${name}` },
     imports: {
@@ -192,9 +305,8 @@ async function listRootCss(packageRoot) {
 }
 
 /**
- * CSS-only libraries (no CEM) — scan stylesheets for documented
- * `@cssproperty` / `@cssclass` / `@custom-selector` entries and emit a
- * single synthetic API object the docs site can render.
+ * CSS-only library (no CEM): scan `@cssproperty` / `@cssclass` /
+ * `@custom-selector` and emit one synthetic API for the docs site.
  */
 async function buildCssLibraryApis(packageRoot, shortName) {
   const cssPaths = await listCssFilesRecursive(path.resolve(packageRoot));
@@ -205,14 +317,13 @@ async function buildCssLibraryApis(packageRoot, shortName) {
     kind: "class",
     summary: undefined,
     cssProperties: [],
-    _nucleus: { cssClasses: [], cssAliases: [] },
+    _neutron: { cssClasses: [], cssAliases: [] },
   };
 
   for (const cssPath of cssPaths) {
     const cssSrc = await readFile(cssPath, "utf8");
     const cssApi = analyzeCss(cssSrc);
-    // Theme tokens often live in `@define-mixin scheme-*` without
-    // `@cssproperty` docs — harvest those as defaults for CSS libraries.
+    // Theme tokens in `@define-mixin scheme-*` without `@cssproperty` — harvest as defaults.
     const schemeProps = extractMixinCustomProperties(cssSrc);
     if (schemeProps.length) {
       cssApi.cssProperties = [
@@ -225,8 +336,8 @@ async function buildCssLibraryApis(packageRoot, shortName) {
 
   const hasDocs =
     decl.cssProperties.length ||
-    decl._nucleus.cssClasses.length ||
-    decl._nucleus.cssAliases.length;
+    decl._neutron.cssClasses.length ||
+    decl._neutron.cssAliases.length;
   if (!hasDocs) return [];
 
   return flattenCem(
@@ -268,11 +379,6 @@ async function readJsonIfExists(filePath) {
 function readJsonSyncIfExists(filePath) {
   if (!existsSync(filePath)) return undefined;
   return JSON.parse(readFileSync(filePath, "utf8"));
-}
-
-async function readTextIfExists(filePath) {
-  if (!existsSync(filePath)) return undefined;
-  return readFile(filePath, "utf8");
 }
 
 async function isMain() {

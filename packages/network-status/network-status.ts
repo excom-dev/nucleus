@@ -1,4 +1,4 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 
 interface NetworkConnection {
   readonly type?: string;
@@ -17,7 +17,7 @@ declare global {
   }
 }
 
-interface NetworkStatusProvision {
+export interface NetworkStatusProvision {
   isOnline: boolean;
   connectionType?: string | null;
   effectiveType?: string | null;
@@ -26,6 +26,21 @@ interface NetworkStatusProvision {
   lastOnline?: number | null;
   lastOffline?: number | null;
 }
+
+export type NetworkStatusOnlineEvent = TEvent & {
+  type: "network-status-online";
+  detail: NetworkStatusProvision;
+};
+
+export type NetworkStatusOfflineEvent = TEvent & {
+  type: "network-status-offline";
+  detail: NetworkStatusProvision;
+};
+
+export type NetworkStatusChangeEvent = TEvent & {
+  type: "network-status-change";
+  detail: NetworkStatusProvision;
+};
 
 /**
  * Reports live network connectivity — `navigator.onLine` plus, where the
@@ -39,26 +54,39 @@ interface NetworkStatusProvision {
  * `network-status-online` / `network-status-offline` are meaningful. See
  * `INTERNAL.md` for known `navigator.onLine` reliability caveats.
  *
- * @fires network-status-online - Dispatched when the browser transitions
- *   from offline to online. `event.detail` is the full `.data` payload.
- * @fires network-status-offline - Dispatched when the browser transitions
- *   from online to offline. `event.detail` is the full `.data` payload.
+ * Nothing fires at mount — the first read only sets `is-online` and
+ * `.provision`. Select on the attribute / read the provision for the
+ * initial state; the events report transitions.
+ *
+ * @fires network-status-online - Dispatched on a transition from offline
+ *   to online, never at mount. `event.detail` is the full `.provision`
+ *   payload.
+ * @type NetworkStatusOnlineEvent
+ * @fires network-status-offline - Dispatched on a transition from online
+ *   to offline, never at mount. `event.detail` is the full `.provision`
+ *   payload.
+ * @type NetworkStatusOfflineEvent
  * @fires network-status-change - Dispatched when connection details
  *   change without an online/offline transition (Network Information API
- *   only). `event.detail` is the full `.data` payload.
+ *   only), never at mount. `event.detail` is the full `.provision`
+ *   payload.
+ * @type NetworkStatusChangeEvent
  */
-export const NetworkStatus = Nucleus({
+export const NetworkStatus = Neutron({
   tag: "network-status",
   reflectDefaultProps: ["isMounted"],
   props: {
     // state
     /**
-     * @state
+     * @provision
      * Full connectivity snapshot: `{ isOnline, connectionType,
-     * effectiveType, downlink, rtt, lastOnline, lastOffline }`. The same
-     * object dispatched as `event.detail` on every fired event.
+     * effectiveType, downlink, rtt, lastOnline, lastOffline }`. Set at
+     * mount and on every change; the same object dispatched as
+     * `event.detail` on every fired event. `lastOnline` / `lastOffline`
+     * are stamped on transitions only. Not reflected as an attribute.
+     * @type NetworkStatusProvision
      */
-    data: Object as unknown as ConstructorType<NetworkStatusProvision>,
+    provision: Object as unknown as ConstructorType<NetworkStatusProvision>,
     /**
      * @state
      * Current `navigator.onLine` value.
@@ -84,11 +112,15 @@ export const NetworkStatus = Nucleus({
 })
   .defineMethods({
     setNetworkData: (
-      { isOnline, networkConnection, data },
+      { isOnline, networkConnection, provision },
       argData: { isOnline?: boolean } | undefined = {}
     ) => {
       const _isOnline = argData.isOnline ?? isOnline;
-      const isOnlineChanged = isOnline !== _isOnline;
+      /* `provision` is only set here, so its absence is the first read.
+         A Boolean prop reads `false` before it's set, so `isOnline` alone
+         can't tell "unset" from "offline". */
+      const isFirstRead = !provision;
+      const isOnlineChanged = !isFirstRead && isOnline !== _isOnline;
       const _connectionType = networkConnection?.type;
       const _effectiveType = networkConnection?.effectiveType;
       const newData = {
@@ -98,22 +130,31 @@ export const NetworkStatus = Nucleus({
         downlink: networkConnection?.downlink,
         rtt: networkConnection?.rtt,
         lastOnline:
-          isOnlineChanged && _isOnline ? Date.now() : data?.lastOnline,
+          isOnlineChanged && _isOnline ? Date.now() : provision?.lastOnline,
         lastOffline:
-          isOnlineChanged && !_isOnline ? Date.now() : data?.lastOffline,
+          isOnlineChanged && !_isOnline ? Date.now() : provision?.lastOffline,
       };
       return {
         isOnline: _isOnline,
         connectionType: _connectionType,
         effectiveType: _effectiveType,
-        data: newData as NetworkStatusProvision,
-        // if network status changed, emit the relevant event. If not, emit an update event
-        emit: [
-          `network-status-${
-            isOnlineChanged ? (_isOnline ? "online" : "offline") : "change"
-          }`,
-          { detail: newData },
-        ],
+        provision: newData as NetworkStatusProvision,
+        /* First read is state, not a transition: nothing fires at mount.
+           After that: `online` / `offline` on a flip, `change` otherwise. */
+        ...(isFirstRead
+          ? {}
+          : {
+              emit: [
+                `network-status-${
+                  isOnlineChanged
+                    ? _isOnline
+                      ? "online"
+                      : "offline"
+                    : "change"
+                }`,
+                { detail: newData },
+              ],
+            }),
       };
     },
     handleOnline: () => ({
@@ -127,14 +168,14 @@ export const NetworkStatus = Nucleus({
     }),
   })
   .onConnected(({ isMoving, handleOnline, handleOffline, handleChange }) => {
-    // if moving, no need to tear down and rebuild everything
+    // A move: keep the existing listeners
     if (isMoving) return;
 
-    // Set up event listeners
+    // Window + connection listeners
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
-    // Get initial networkConnection info
+    // Initial `networkConnection`
     const networkConnection =
       navigator.connection ||
       navigator.mozConnection ||
@@ -161,9 +202,9 @@ export const NetworkStatus = Nucleus({
       handleChange,
       networkConnection,
     }) => {
-      // if moving, no need to tear down and rebuild everything
+      // A move: keep the existing listeners
       if (isMoving) return;
-      // Clean up event listeners
+      // Drop window + connection listeners
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
       networkConnection?.removeEventListener("change", handleChange);

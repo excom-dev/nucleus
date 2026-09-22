@@ -1,6 +1,6 @@
 /* ============================================================
- * THEME: flat — Apple/iOS look (pre-Liquid-Glass)
- * Differentiated from `paper` and `basic` only via these tokens.
+ * Theme: flat. Apple / iOS look (pre-Liquid-Glass).
+ * Only these tokens differ from `paper` and `basic`.
  * ============================================================ */
 
 @define-mixin global-vars {
@@ -55,7 +55,7 @@
   --v-space-2xl: 48px;
   --v-space-3xl: 64px;
 
-  /* === Radii — softer, iOS-style === */
+  /* === Radii, softer, iOS-style === */
   --v-radius-sm: 6px;
   --v-radius-md: 10px;
   --v-radius-lg: 14px;
@@ -87,7 +87,7 @@
 
   --v-disabled-0: #c7c7cc;
 
-  /* Brand & semantic — iOS palette */
+  /* Brand & semantic, iOS palette */
   --v-cta-0: rgb(0, 122, 255);
   --v-cta-1: #d6e8ff;
 
@@ -100,7 +100,7 @@
   --v-pink-0: #ff2d55;
   --v-brown-0: #a2845e;
 
-  /* Shadows — subtle, low blur */
+  /* Shadows, subtle, low blur */
   --v-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.04);
   --v-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.06);
   --v-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.08);
@@ -134,7 +134,7 @@
 
   --v-disabled-0: #48484a;
 
-  /* Brand & semantic — iOS dark palette */
+  /* Brand & semantic, iOS dark palette */
   --v-cta-0: rgb(10, 132, 255);
   --v-cta-1: #1a3552;
 
@@ -147,7 +147,7 @@
   --v-pink-0: #ff375f;
   --v-brown-0: #ac8e68;
 
-  /* Shadows — slightly more visible against dark surfaces */
+  /* Shadows, slightly more visible against dark surfaces */
   --v-shadow-0: 0 1px 2px rgba(0, 0, 0, 0.3);
   --v-shadow-1: 0 2px 8px rgba(0, 0, 0, 0.4);
   --v-shadow-2: 0 4px 16px rgba(0, 0, 0, 0.5);

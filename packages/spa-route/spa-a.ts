@@ -1,9 +1,9 @@
 import { urlMatchesHref } from "./src/utils";
-import { ListenableElement } from "@excom-dev/listenable-element";
-import { Nucleus } from "@excom-dev/nucleus";
-import { RoutableElement } from "@excom-dev/routable-element";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
-import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
+import { KitLogger } from "@excom/kit-logger";
+import { KitRoute, kitRouter } from "@excom/kit-router";
+import { ListenableElement } from "@excom/listenable-element";
+import { Neutron, TokenList } from "@excom/neutron";
+import { RoutableElement } from "@excom/routable-element";
 
 /**
  * SPA link — navigates without a full page reload. Set `route-href` to the destination; `is-active` / `was-active` reflect match state for CSS (nav highlighting, card-expansion exits, etc.).
@@ -16,10 +16,10 @@ import { UIKitRoute, uikitRouter } from "@excom-dev/uikit-router";
  * @example
  * <spa-a route-href="/login" route-action="replace">Sign in</spa-a>
  */
-export const SpaA = Nucleus.compose([
+export const SpaA = Neutron.compose([
   ListenableElement,
   RoutableElement,
-  Nucleus({
+  Neutron({
     tag: "spa-a",
     props: {
       /**
@@ -39,7 +39,7 @@ export const SpaA = Nucleus.compose([
        * Space-separated View Transition types for this navigation (CSS View Transitions API). Useful for shared-element morphs like card expansion.
        * @values <token>…
        */
-      transitionTypes: DOMTokenList,
+      transitionTypes: TokenList,
       /**
        * @option
        * Require the URL hash to match when setting `is-active`.
@@ -55,7 +55,7 @@ export const SpaA = Nucleus.compose([
        * Previous URL matched `route-href`. Style outgoing links / card-expansion exits with `spa-a[was-active]`.
        */
       wasActive: Boolean,
-      routeInstance: UIKitRoute,
+      routeInstance: KitRoute,
     },
   }),
 ])
@@ -66,19 +66,19 @@ export const SpaA = Nucleus.compose([
       documentTitle,
       transitionTypes,
     }) => {
-      if (routeAction === "back" && uikitRouter.canGoBack()) {
-        uikitRouter.back();
-      } else if (routeAction === "forward" && uikitRouter.canGoForward()) {
-        uikitRouter.forward();
+      if (routeAction === "back" && kitRouter.canGoBack()) {
+        kitRouter.back();
+      } else if (routeAction === "forward" && kitRouter.canGoForward()) {
+        kitRouter.forward();
       } else if (routeHref) {
-        // if cannot go back or forward, fallback to push if route-href is set
-        uikitRouter[routeAction === "replace" ? "replaceState" : "pushState"]({
+        // Can't go back or forward: fall back to push if `route-href` is set
+        kitRouter[routeAction === "replace" ? "replaceState" : "pushState"]({
           url: routeHref,
           title: documentTitle ?? undefined,
           ttypes: transitionTypes ?? undefined,
         });
       } else {
-        UIKitLogger.error(
+        KitLogger.error(
           "spa-a",
           routeAction === "back"
             ? "Cannot go back"
@@ -94,7 +94,7 @@ export const SpaA = Nucleus.compose([
           ignoreHash: !matchHash,
         }),
         wasActive:
-          // need to check next.url in the case where window reload happens - history will still be persisted, but router states will not
+          // After a reload, history survives but router states don't: check `next.url`
           move === "back" && next?.url
             ? urlMatchesHref(next.url, routeHref!, { ignoreHash: !matchHash })
             : // need to check previous.url in the case where window reload happens - history will still be persisted, but router states will not
@@ -110,7 +110,7 @@ export const SpaA = Nucleus.compose([
     "routeHref",
     ({ routeHref }) =>
       !routeHref && {
-        // if routeHref is unset, reset isActive
+        // No `routeHref`: clear `isActive`
         isActive: false,
       }
   )

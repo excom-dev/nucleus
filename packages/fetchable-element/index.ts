@@ -1,6 +1,5 @@
-import { AbortableElement } from "@excom-dev/abortable-element";
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
+import { AbortableElement } from "@excom/abortable-element";
+import { KitLogger } from "@excom/kit-logger";
 import {
   deepMerge,
   deleteUndefined,
@@ -8,9 +7,11 @@ import {
   jsonToSearchParams,
   mergeSearchParamsIntoUrl,
   selectOne,
-} from "@excom-dev/uikit-utils";
+} from "@excom/kit-utils";
+import { LoadableElement } from "@excom/loadable-element";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 
-type FetchResponse = {
+export type FetchResponse = {
   bodyUsed: boolean;
   headers: [string, string][];
   ok: boolean;
@@ -28,13 +29,30 @@ type FetchInit = {
   requestInit: RequestInit;
 };
 
+export type FetchError = FetchResponse | { message: string; stack?: string };
+
+export type FetchableLoadingEvent = TEvent & {
+  type: "{tag}-loading";
+  detail: void;
+};
+
+export type FetchableSuccessEvent = TEvent & {
+  type: "{tag}-success";
+  detail: FetchResponse;
+};
+
+export type FetchableErrorEvent = TEvent & {
+  type: "{tag}-error";
+  detail: FetchError;
+};
+
 /**
  * Composition base that owns the request lifecycle for `fetch()`-backed
  * elements — building request args (attributes, a referenced `<form>`, or
- * a custom override), tracking loading / success / error state, and
- * canceling in-flight requests (via `AbortableElement`) when superseded or
- * disconnected. Not a registered element on its own (tag is intentionally
- * `noop-tag`) — compose it via `Nucleus.compose([FetchableElement, ...])`
+ * a custom override), tracking loading / success / error state (through
+ * `LoadableElement`), and canceling in-flight requests (via
+ * `AbortableElement`) when superseded or disconnected. Not a registered element on its own (tag is intentionally
+ * `noop-tag`) — compose it via `Neutron.compose([FetchableElement, ...])`
  * and the consumer element inherits every attribute, state, and event
  * declared below. Concrete consumers include `<provider-fetch>`
  * (fetch-on-attribute-change), `<super-form>` (fetch-on-submit), and
@@ -45,32 +63,28 @@ type FetchInit = {
  * priority) the element's own attributes, the `<form>` referenced by
  * `form-ref` (action/method/enctype/fields), and any custom args passed
  * in — to run the request and drive `is-loading` / `is-success` /
- * `is-error` / `data` automatically. A prior in-flight request is
+ * `is-error` / `provision` automatically. A prior in-flight request is
  * canceled before a new one starts.
  *
  * @fires {tag}-loading - Dispatched immediately before the request is
  *   sent.
+ * @type FetchableLoadingEvent
  * @fires {tag}-success - Dispatched when the request resolves
- *   successfully. `event.detail` is the parsed response (see `data`).
+ *   successfully. `event.detail` is the parsed response (see `provision`).
+ * @type FetchableSuccessEvent
  * @fires {tag}-error - Dispatched when the request fails — non-2xx
  *   status, network error, or a thrown error. `event.detail` is the
- *   error payload (see `data`). Not dispatched for aborted requests.
+ *   error payload (see `provision`). Not dispatched for aborted requests.
+ * @type FetchableErrorEvent
  */
-export const FetchableElement = Nucleus.compose([
+export const FetchableElement = Neutron.compose([
   AbortableElement,
-  Nucleus({
+  LoadableElement,
+  Neutron({
     tag: "noop-tag",
-    events: {
-      loading: {
-        prefixWithTag: true,
-      },
-      success: {
-        prefixWithTag: true,
-      },
-      error: {
-        prefixWithTag: true,
-      },
-    },
+    /* `provision` and the loading / success / error events come from
+       LoadableElement. Props below are redeclared only to document the
+       request-specific meaning. */
     props: {
       // options
       /**
@@ -180,14 +194,16 @@ export const FetchableElement = Nucleus.compose([
        */
       isError: Boolean,
       /**
-       * @state
+       * @provision
        * Response payload on success, or error payload on failure.
        * Success shape: `{ status, statusText, ok, headers, url,
        * redirected, bodyUsed, type, body }`. Failure shape is either
        * that same response shape (server responded with an error
        * status) or `{ message, stack }` (request never completed).
+       * Not reflected as an attribute.
+       * @type FetchResponse
        */
-      data: Object as unknown as ConstructorType<FetchResponse>,
+      provision: Object as unknown as ConstructorType<FetchResponse>,
 
       // internal state
       fetchPromise: Promise,
@@ -206,56 +222,36 @@ export const FetchableElement = Nucleus.compose([
       { abortController },
       url: string,
       reqInit: RequestInit = {}
-    ) => ({
-      fetchPromise: callFetch(url, {
-        signal: abortController.signal,
-        ...reqInit,
-        ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
-      }),
-      isLoading: true,
-      isSuccess: false,
-      isError: false,
-      emit: ["loading"],
-    }),
+    ) => [
+      {
+        fetchPromise: callFetch(url, {
+          signal: abortController.signal,
+          ...reqInit,
+          ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
+        }),
+      },
+      { _setLoading: [] },
+    ],
     setCanceledState: () => [
       {
         doAbort: [],
       },
-      {
-        fetchPromise: null,
-        isLoading: false,
-        isSuccess: false,
-        isError: false,
-      },
+      { fetchPromise: null },
+      { _resetLoadState: [] },
     ],
-    setSuccessState: (_, data: any) => [
-      {
-        fetchPromise: null,
-        isLoading: false,
-        isSuccess: true,
-        isError: false,
-        data,
-      },
-      { emit: ["success", { detail: data }] },
+    setSuccessState: (_, provision: any) => [
+      { fetchPromise: null },
+      { _setSuccess: [provision] },
     ],
-    setErrorState: ({ localName }, data: any) => {
-      UIKitLogger.error(`Element error: ${localName} - `, data);
-      return [
-        {
-          fetchPromise: null,
-          isLoading: false,
-          isSuccess: false,
-          isError: true,
-          data,
-        },
-        { emit: ["error", { detail: data }] },
-      ];
+    setErrorState: ({ localName }, provision: any) => {
+      KitLogger.error(`Element error: ${localName} - `, provision);
+      return [{ fetchPromise: null }, { _setError: [provision] }];
     },
     getFormElement: (element) => ({
       returns: element.formRef
         ? element.formRef === ":scope form"
-          ? // perf optimization: if default selector (:scope form), use querySelector instead of selectOne (which is global)
-            // selectOne would still work regardless
+          ? // Default `:scope form`: `querySelector` is cheaper than global `selectOne`
+            // (`selectOne` would still work)
             element.querySelector("form")
           : selectOne(element.formRef, { scope: element })
         : null,
@@ -277,8 +273,7 @@ export const FetchableElement = Nucleus.compose([
     ): [string, RequestInit] => {
       const form = getFormElement();
       const fetchInit: FetchInit = deepMerge(
-        // defaults (lowest priority)
-        // custom element attributes
+        // Defaults (lowest priority): the element's own attributes
         {
           url: apiUrl,
           payload: {},
@@ -293,11 +288,11 @@ export const FetchableElement = Nucleus.compose([
             redirect: fetchRedirect || undefined,
           },
         },
-        // form data (medium priority)
+        // Form data (medium priority)
         form &&
           deleteUndefined(
             {
-              // pick attrs, not methods, since we want to ignore defaults (we have our own)
+              // Attrs, not methods: ignore the form's defaults (we have our own)
               url: form.getAttribute("action") || undefined,
               payload: formToJson(form),
               requestInit: {
@@ -309,29 +304,29 @@ export const FetchableElement = Nucleus.compose([
             },
             { nested: true }
           ),
-        // custom fetch args (highest priority)
+        // Custom fetch args (highest priority)
         {
           ...(customFetchArgs?.[0] ? { url: customFetchArgs?.[0] } : {}),
           requestInit: customFetchArgs?.[1] || {},
         }
       );
 
-      // ensure method is uppercase
+      // Uppercase the method
       fetchInit.requestInit.method =
         fetchInit.requestInit.method!.toUpperCase();
 
-      // check if req should have a body
+      // Does this request have a body?
       const _hasBody =
         hasBody ||
         ["POST", "PUT", "PATCH"].includes(fetchInit.requestInit.method || "");
 
-      // merge search params into url
+      // Merge search params into the URL
       const url = mergeSearchParamsIntoUrl(
         fetchInit.url,
         _hasBody ? new URLSearchParams() : jsonToSearchParams(fetchInit.payload)
       );
 
-      // if no body from args passed, build it from the payload
+      // No body in args: build it from the payload
       if (!fetchInit.requestInit.body) {
         fetchInit.requestInit.body = fetchInit.payload as BodyInit;
       }
@@ -390,16 +385,15 @@ async function callFetch(
     return responseData;
   } catch (error) {
     if (error?.name !== "AbortError") {
-      // if error response exists, set that as error data
-      // if not, it's a programmatic error, and set as that
+      // Prefer the error response; otherwise it's a thrown / programmatic error
       const errorData = responseData || {
         message: error.message,
         stack: error.stack,
       };
-      UIKitLogger.error("Element error: ", error);
+      KitLogger.error("Element error: ", error);
       throw errorData;
     } else {
-      UIKitLogger.debug("Fetch request was aborted");
+      KitLogger.debug("Fetch request was aborted");
     }
   }
 }

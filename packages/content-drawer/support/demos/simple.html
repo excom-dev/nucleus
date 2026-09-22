@@ -1,9 +1,12 @@
 <section>
-  <event-handler role="button" target-ref=":scope + content-drawer" fire-event="content-drawer-toggle">
-    Toggle drawer
-  </event-handler>
-  <content-drawer is-modal>
-    <nav>Menu</nav>
+  <button type="button" command="--toggle" commandfor="demo-drawer-simple">
+    Toggle sheet
+  </button>
+  <content-drawer id="demo-drawer-simple" class="absolute">
+    <header>
+      <button type="button" rel="prev" command="--close" commandfor="demo-drawer-simple" aria-label="Close"></button>
+      <h2>Sheet open</h2>
+    </header>
   </content-drawer>
-  <content-drawer-overlay></content-drawer-overlay>
+  <event-handler class="tag-backdrop" role="presentation" target-ref="content-drawer:has(+ :scope)" command-name="--close"></event-handler>
 </section>

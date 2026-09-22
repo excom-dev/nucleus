@@ -1,6 +1,6 @@
 /* ============================================================
- * Theme-agnostic util mixins. MUST not have any theme dependencies
- * since this will be imported by individual custom elements.
+ * Theme-agnostic util mixins. No theme tokens: custom elements
+ * import this file on their own.
  * ============================================================ */
 
 @define-mixin util-nested-card {
@@ -44,4 +44,12 @@
   width: 100%;
   margin: var(--v-spacing) 0;
   color: var(--v-muted-color);
+}
+
+@define-mixin abstract-wrapper {
+  /* Best donut-scoping option after trying the rest. */
+  :where(&, & > .abstract, & > .abstract > .abstract) {
+    /* `:where` keeps nested `.abstract` from winning on specificity */
+    @mixin-content;
+  }
 }

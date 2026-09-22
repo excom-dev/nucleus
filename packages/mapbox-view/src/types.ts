@@ -1,4 +1,4 @@
-// MUST ONLY EVER IMPORT mapbox-gl as `type`, as we do not want to bundle this...
+// Import mapbox-gl as `type` only. Never bundle it.
 import type mapboxglDefault from "mapbox-gl";
 
 export type TMapboxgl = typeof mapboxglDefault;

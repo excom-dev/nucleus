@@ -1,4 +1,9 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
+
+export type ContentTabsHeaderOpenedEvent = TEvent & {
+  type: "content-tabs-header-opened";
+  detail: void;
+};
 
 /**
  * Clickable tab header — lives inside a `<content-tabs>`. Click opens
@@ -9,8 +14,9 @@ import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
  *
  * @fires content-tabs-header-opened - Whenever `is-open` is set. The
  *   parent `<content-tabs>` listens for this to close sibling headers.
+ * @type ContentTabsHeaderOpenedEvent
  */
-export const ContentTabsHeader = Nucleus({
+export const ContentTabsHeader = Neutron({
   tag: "content-tabs-header",
   props: {
     /**

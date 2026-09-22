@@ -8,7 +8,7 @@ import {
   expect,
   it,
   vi,
-} from "@excom-dev/heft-rig/node_modules/vitest";
+} from "@excom/heft-rig/node_modules/vitest";
 
 describe("mapbox-view utils", () => {
   it("parses coordinate tokens with offsets", () => {

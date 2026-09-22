@@ -12,22 +12,28 @@
       "include": "#variable_setting"
     },
     {
-      "include": "#at_rule_forward"
+      "include": "#at_rule_on"
+    },
+    {
+      "include": "#at_rule_dispatch"
+    },
+    {
+      "include": "#at_rule_view_transition"
+    },
+    {
+      "include": "#at_rule_delay"
     },
     {
       "include": "#at_rule_use"
     },
     {
-      "include": "#at_rule_include"
-    },
-    {
-      "include": "#at_rule_import"
+      "include": "#at_rule_scope"
     },
     {
       "include": "#general"
     },
     {
-      "include": "#flow_control"
+      "include": "#at_rule_warn"
     },
     {
       "include": "#rules"
@@ -36,37 +42,7 @@
       "include": "#property_list"
     },
     {
-      "include": "#at_rule_mixin"
-    },
-    {
-      "include": "#at_rule_media"
-    },
-    {
-      "include": "#at_rule_function"
-    },
-    {
-      "include": "#at_rule_charset"
-    },
-    {
-      "include": "#at_rule_option"
-    },
-    {
-      "include": "#at_rule_namespace"
-    },
-    {
-      "include": "#at_rule_fontface"
-    },
-    {
-      "include": "#at_rule_page"
-    },
-    {
-      "include": "#at_rule_keyframes"
-    },
-    {
-      "include": "#at_rule_at_root"
-    },
-    {
-      "include": "#at_rule_supports"
+      "include": "#at_rule_unknown"
     },
     {
       "match": ";",
@@ -75,7 +51,7 @@
   ],
   "repository": {
     "custom-element-names": {
-      "match": "(?xi) (?<![\\w:-])\n(?:\n    # HTML\n    (?:[a-z0-9]+-[a-z0-9-]+)(?!:)\n)\n(?=[+~>\\s,.\\#|){:\\[]|/\\*|$)",
+      "match": "(?xi) (?<![\\w:-])\n(?:\n    # HTML\n    (?:[a-z0-9]+-[a-z0-9-]+)(?!:(?![a-zA-Z:-]))\n)\n(?=[+~>\\s,.\\#|){:\\[]|/\\*|$)",
       "name": "entity.name.class.custom-element.quark"
     },
     "quark-object-accessor": {
@@ -99,15 +75,8 @@
       "name": "variable.other.constant.attribute-name.custom-attribute.quark",
       "patterns": [
         {
-          "include": "#interpolation"
-        },
-        {
           "match": "\\\\([0-9a-fA-F]{1,6}|.)",
           "name": "constant.character.escape.scss"
-        },
-        {
-          "match": "\\$|}",
-          "name": "invalid.illegal.scss"
         }
       ]
     },
@@ -116,802 +85,8 @@
       "name": "entity.other.attribute-name.attribute.scss",
       "patterns": [
         {
-          "include": "#interpolation"
-        },
-        {
           "match": "\\\\([0-9a-fA-F]{1,6}|.)",
           "name": "constant.character.escape.scss"
-        },
-        {
-          "match": "\\$|}",
-          "name": "invalid.illegal.scss"
-        }
-      ]
-    },
-    "at_rule_charset": {
-      "begin": "\\s*((@)charset\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.at-rule.charset.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*((?=;|$))",
-      "name": "meta.at-rule.charset.scss",
-      "patterns": [
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#string_single"
-        },
-        {
-          "include": "#string_double"
-        }
-      ]
-    },
-    "at_rule_content": {
-      "begin": "\\s*((@)content\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.content.scss"
-        }
-      },
-      "end": "\\s*((?=;))",
-      "name": "meta.content.scss",
-      "patterns": [
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#selectors"
-        },
-        {
-          "include": "#property_values"
-        }
-      ]
-    },
-    "at_rule_each": {
-      "begin": "\\s*((@)each\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.each.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*((?=}))",
-      "name": "meta.at-rule.each.scss",
-      "patterns": [
-        {
-          "match": "\\b(in|,)\\b",
-          "name": "keyword.control.operator"
-        },
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#property_values"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "at_rule_else": {
-      "begin": "\\s*((@)else(\\s*(if)?))\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.else.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?={)",
-      "name": "meta.at-rule.else.scss",
-      "patterns": [
-        {
-          "include": "#conditional_operators"
-        },
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#property_values"
-        }
-      ]
-    },
-    "at_rule_extend": {
-      "begin": "\\s*((@)extend\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.at-rule.extend.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?=;)",
-      "name": "meta.at-rule.extend.scss",
-      "patterns": [
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#selectors"
-        },
-        {
-          "include": "#property_values"
-        }
-      ]
-    },
-    "at_rule_fontface": {
-      "patterns": [
-        {
-          "begin": "^\\s*((@)font-face\\b)",
-          "beginCaptures": {
-            "1": {
-              "name": "keyword.control.at-rule.fontface.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            }
-          },
-          "end": "\\s*(?={)",
-          "name": "meta.at-rule.fontface.scss",
-          "patterns": [
-            {
-              "include": "#function_attributes"
-            }
-          ]
-        }
-      ]
-    },
-    "at_rule_for": {
-      "begin": "\\s*((@)for\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.for.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?={)",
-      "name": "meta.at-rule.for.scss",
-      "patterns": [
-        {
-          "match": "(==|!=|<=|>=|<|>|from|to|through)",
-          "name": "keyword.control.operator"
-        },
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#property_values"
-        },
-        {
-          "include": "$self"
-        }
-      ]
-    },
-    "at_rule_forward": {
-      "begin": "\\s*((@)forward\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.at-rule.forward.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?=;)",
-      "name": "meta.at-rule.forward.scss",
-      "patterns": [
-        {
-          "match": "\\b(as|hide|show)\\b",
-          "name": "keyword.control.operator"
-        },
-        {
-          "match": "\\b([\\w-]+)(\\*)",
-          "captures": {
-            "1": {
-              "name": "entity.other.attribute-name.module.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.wildcard.scss"
-            }
-          }
-        },
-        {
-          "match": "\\b[\\w-]+\\b",
-          "name": "entity.name.function.scss"
-        },
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#string_single"
-        },
-        {
-          "include": "#string_double"
-        },
-        {
-          "include": "#comment_line"
-        },
-        {
-          "include": "#comment_block"
-        }
-      ]
-    },
-    "at_rule_function": {
-      "patterns": [
-        {
-          "begin": "\\s*((@)function\\b)\\s*",
-          "captures": {
-            "1": {
-              "name": "keyword.control.at-rule.function.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            },
-            "3": {
-              "name": "entity.name.function.scss"
-            }
-          },
-          "end": "\\s*(?={)",
-          "name": "meta.at-rule.function.scss",
-          "patterns": [
-            {
-              "include": "#function_attributes"
-            }
-          ]
-        },
-        {
-          "captures": {
-            "1": {
-              "name": "keyword.control.at-rule.function.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            },
-            "3": {
-              "name": "entity.name.function.scss"
-            }
-          },
-          "match": "\\s*((@)function\\b)\\s*",
-          "name": "meta.at-rule.function.scss"
-        }
-      ]
-    },
-    "at_rule_if": {
-      "begin": "\\s*((@)if\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.if.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?={)",
-      "name": "meta.at-rule.if.scss",
-      "patterns": [
-        {
-          "include": "#conditional_operators"
-        },
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#property_values"
-        }
-      ]
-    },
-    "at_rule_import": {
-      "begin": "\\s*((@)import\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.at-rule.import.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*((?=;)|(?=}))",
-      "name": "meta.at-rule.import.scss",
-      "patterns": [
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#string_single"
-        },
-        {
-          "include": "#string_double"
-        },
-        {
-          "include": "#functions"
-        },
-        {
-          "include": "#comment_line"
-        }
-      ]
-    },
-    "at_rule_include": {
-      "patterns": [
-        {
-          "begin": "(?<=@include)\\s+(?:([\\w-]+)\\s*(\\.))?([\\w-]+)\\s*(\\()",
-          "beginCaptures": {
-            "1": {
-              "name": "variable.other.constant.quark"
-            },
-            "2": {
-              "name": "punctuation.access.module.scss"
-            },
-            "3": {
-              "name": "entity.name.function.scss"
-            },
-            "4": {
-              "name": "punctuation.definition.parameters.begin.bracket.round.scss"
-            }
-          },
-          "end": "\\)",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.parameters.end.bracket.round.scss"
-            }
-          },
-          "name": "meta.at-rule.include.scss",
-          "patterns": [
-            {
-              "include": "#function_attributes"
-            }
-          ]
-        },
-        {
-          "match": "(?<=@include)\\s+(?:([\\w-]+)\\s*(\\.))?([\\w-]+)",
-          "captures": {
-            "0": {
-              "name": "meta.at-rule.include.scss"
-            },
-            "1": {
-              "name": "variable.other.constant.quark"
-            },
-            "2": {
-              "name": "punctuation.access.module.scss"
-            },
-            "3": {
-              "name": "entity.name.function.scss"
-            }
-          }
-        },
-        {
-          "match": "((@)include)\\b",
-          "captures": {
-            "0": {
-              "name": "meta.at-rule.include.scss"
-            },
-            "1": {
-              "name": "keyword.control.at-rule.include.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            }
-          }
-        }
-      ]
-    },
-    "at_rule_keyframes": {
-      "begin": "(?<=^|\\s)(@)(?:-(?:webkit|moz)-)?keyframes\\b",
-      "beginCaptures": {
-        "0": {
-          "name": "keyword.control.at-rule.keyframes.scss"
-        },
-        "1": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "(?<=})",
-      "name": "meta.at-rule.keyframes.scss",
-      "patterns": [
-        {
-          "match": "(?<=@keyframes)\\s+((?:[_A-Za-z][-\\w]|-[_A-Za-z])[-\\w]*)",
-          "captures": {
-            "1": {
-              "name": "entity.name.function.scss"
-            }
-          }
-        },
-        {
-          "begin": "(?<=@keyframes)\\s+(\")",
-          "beginCaptures": {
-            "1": {
-              "name": "punctuation.definition.string.begin.scss"
-            }
-          },
-          "end": "\"",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.string.end.scss"
-            }
-          },
-          "name": "string.quoted.double.scss",
-          "contentName": "entity.name.function.scss",
-          "patterns": [
-            {
-              "match": "\\\\(\\h{1,6}|.)",
-              "name": "constant.character.escape.scss"
-            },
-            {
-              "include": "#interpolation"
-            }
-          ]
-        },
-        {
-          "begin": "(?<=@keyframes)\\s+(')",
-          "beginCaptures": {
-            "1": {
-              "name": "punctuation.definition.string.begin.scss"
-            }
-          },
-          "end": "'",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.string.end.scss"
-            }
-          },
-          "name": "string.quoted.single.scss",
-          "contentName": "entity.name.function.scss",
-          "patterns": [
-            {
-              "match": "\\\\(\\h{1,6}|.)",
-              "name": "constant.character.escape.scss"
-            },
-            {
-              "include": "#interpolation"
-            }
-          ]
-        },
-        {
-          "begin": "{",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.section.keyframes.begin.scss"
-            }
-          },
-          "end": "}",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.section.keyframes.end.scss"
-            }
-          },
-          "patterns": [
-            {
-              "match": "\\b(?:(?:100|[1-9]\\d|\\d)%|from|to)(?=\\s*{)",
-              "name": "entity.other.attribute-name.scss"
-            },
-            {
-              "include": "#flow_control"
-            },
-            {
-              "include": "#interpolation"
-            },
-            {
-              "include": "#property_list"
-            },
-            {
-              "include": "#rules"
-            }
-          ]
-        }
-      ]
-    },
-    "at_rule_media": {
-      "patterns": [
-        {
-          "begin": "^\\s*((@)media)\\b",
-          "beginCaptures": {
-            "1": {
-              "name": "keyword.control.at-rule.media.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            }
-          },
-          "end": "\\s*(?={)",
-          "name": "meta.at-rule.media.scss",
-          "patterns": [
-            {
-              "include": "#comment_docblock"
-            },
-            {
-              "include": "#comment_block"
-            },
-            {
-              "include": "#comment_line"
-            },
-            {
-              "match": "\\b(only)\\b",
-              "name": "keyword.control.operator.css.scss"
-            },
-            {
-              "begin": "\\(",
-              "beginCaptures": {
-                "0": {
-                  "name": "punctuation.definition.media-query.begin.bracket.round.scss"
-                }
-              },
-              "end": "\\)",
-              "endCaptures": {
-                "0": {
-                  "name": "punctuation.definition.media-query.end.bracket.round.scss"
-                }
-              },
-              "name": "meta.property-list.media-query.scss",
-              "patterns": [
-                {
-                  "begin": "(?<![-a-z])(?=[-a-z])",
-                  "end": "$|(?![-a-z])",
-                  "name": "meta.property-name.media-query.scss",
-                  "patterns": [
-                    {
-                      "include": "source.css#media-features"
-                    },
-                    {
-                      "include": "#quark-property-names"
-                    }
-                  ]
-                },
-                {
-                  "begin": "(:)\\s*(?!(\\s*{))",
-                  "beginCaptures": {
-                    "1": {
-                      "name": "punctuation.separator.key-value.scss"
-                    }
-                  },
-                  "end": "\\s*(;|(?=}|\\)))",
-                  "endCaptures": {
-                    "1": {
-                      "name": "punctuation.terminator.rule.scss"
-                    }
-                  },
-                  "contentName": "meta.property-value.media-query.scss",
-                  "patterns": [
-                    {
-                      "include": "#general"
-                    },
-                    {
-                      "include": "#property_values"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "include": "#variable"
-            },
-            {
-              "include": "#conditional_operators"
-            },
-            {
-              "include": "source.css#media-types"
-            }
-          ]
-        }
-      ]
-    },
-    "at_rule_mixin": {
-      "patterns": [
-        {
-          "begin": "(?<=@mixin)\\s+([\\w-]+)\\s*(\\()",
-          "beginCaptures": {
-            "1": {
-              "name": "entity.name.function.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.parameters.begin.bracket.round.scss"
-            }
-          },
-          "end": "\\)",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.parameters.end.bracket.round.scss"
-            }
-          },
-          "name": "meta.at-rule.mixin.scss",
-          "patterns": [
-            {
-              "include": "#function_attributes"
-            }
-          ]
-        },
-        {
-          "match": "(?<=@mixin)\\s+([\\w-]+)",
-          "captures": {
-            "1": {
-              "name": "entity.name.function.scss"
-            }
-          },
-          "name": "meta.at-rule.mixin.scss"
-        },
-        {
-          "match": "((@)mixin)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.at-rule.mixin.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            }
-          },
-          "name": "meta.at-rule.mixin.scss"
-        }
-      ]
-    },
-    "at_rule_namespace": {
-      "patterns": [
-        {
-          "begin": "(?<=@namespace)\\s+(?=url)",
-          "end": "(?=;|$)",
-          "name": "meta.at-rule.namespace.scss",
-          "patterns": [
-            {
-              "include": "#property_values"
-            },
-            {
-              "include": "#string_single"
-            },
-            {
-              "include": "#string_double"
-            }
-          ]
-        },
-        {
-          "begin": "(?<=@namespace)\\s+([\\w-]*)",
-          "captures": {
-            "1": {
-              "name": "entity.name.namespace-prefix.scss"
-            }
-          },
-          "end": "(?=;|$)",
-          "name": "meta.at-rule.namespace.scss",
-          "patterns": [
-            {
-              "include": "#variables"
-            },
-            {
-              "include": "#property_values"
-            },
-            {
-              "include": "#string_single"
-            },
-            {
-              "include": "#string_double"
-            }
-          ]
-        },
-        {
-          "match": "((@)namespace)\\b",
-          "captures": {
-            "1": {
-              "name": "keyword.control.at-rule.namespace.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            }
-          },
-          "name": "meta.at-rule.namespace.scss"
-        }
-      ]
-    },
-    "at_rule_option": {
-      "captures": {
-        "1": {
-          "name": "keyword.control.at-rule.charset.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "match": "^\\s*((@)option\\b)\\s*",
-      "name": "meta.at-rule.option.scss"
-    },
-    "at_rule_page": {
-      "patterns": [
-        {
-          "begin": "^\\s*((@)page)(?=:|\\s)\\s*([-:\\w]*)",
-          "captures": {
-            "1": {
-              "name": "keyword.control.at-rule.page.scss"
-            },
-            "2": {
-              "name": "punctuation.definition.keyword.scss"
-            },
-            "3": {
-              "name": "entity.name.function.scss"
-            }
-          },
-          "end": "\\s*(?={)",
-          "name": "meta.at-rule.page.scss"
-        }
-      ]
-    },
-    "at_rule_return": {
-      "begin": "\\s*((@)(return)\\b)",
-      "captures": {
-        "1": {
-          "name": "keyword.control.return.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*((?=;))",
-      "name": "meta.at-rule.return.scss",
-      "patterns": [
-        {
-          "include": "#variable"
-        },
-        {
-          "include": "#property_values"
-        }
-      ]
-    },
-    "at_rule_at_root": {
-      "begin": "\\s*((@)(at-root))(\\s+|$)",
-      "end": "\\s*(?={)",
-      "beginCaptures": {
-        "1": {
-          "name": "keyword.control.at-rule.at-root.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "name": "meta.at-rule.at-root.scss",
-      "patterns": [
-        {
-          "include": "#function_attributes"
-        },
-        {
-          "include": "#functions"
-        },
-        {
-          "include": "#selectors"
-        }
-      ]
-    },
-    "at_rule_supports": {
-      "begin": "(?<=^|\\s)(@)supports\\b",
-      "captures": {
-        "0": {
-          "name": "keyword.control.at-rule.supports.scss"
-        },
-        "1": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "(?={)|$",
-      "name": "meta.at-rule.supports.scss",
-      "patterns": [
-        {
-          "include": "#logical_operators"
-        },
-        {
-          "include": "#properties"
-        },
-        {
-          "match": "\\(",
-          "name": "punctuation.definition.condition.begin.bracket.round.scss"
-        },
-        {
-          "match": "\\)",
-          "name": "punctuation.definition.condition.end.bracket.round.scss"
         }
       ]
     },
@@ -929,7 +104,7 @@
       "name": "meta.at-rule.use.scss",
       "patterns": [
         {
-          "match": "\\b(as|with)\\b",
+          "match": "\\bas\\b",
           "name": "keyword.control.operator"
         },
         {
@@ -947,29 +122,7 @@
           "include": "#string_double"
         },
         {
-          "include": "#comment_line"
-        },
-        {
           "include": "#comment_block"
-        },
-        {
-          "begin": "\\(",
-          "beginCaptures": {
-            "0": {
-              "name": "punctuation.definition.parameters.begin.bracket.round.scss"
-            }
-          },
-          "end": "\\)",
-          "endCaptures": {
-            "0": {
-              "name": "punctuation.definition.parameters.end.bracket.round.scss"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#function_attributes"
-            }
-          ]
         }
       ]
     },
@@ -987,42 +140,13 @@
       "name": "meta.at-rule.warn.scss",
       "patterns": [
         {
-          "include": "#variable"
-        },
-        {
-          "include": "#string_double"
-        },
-        {
-          "include": "#string_single"
-        }
-      ]
-    },
-    "at_rule_while": {
-      "begin": "\\s*((@)while\\b)\\s*",
-      "captures": {
-        "1": {
-          "name": "keyword.control.while.scss"
-        },
-        "2": {
-          "name": "punctuation.definition.keyword.scss"
-        }
-      },
-      "end": "\\s*(?=})",
-      "name": "meta.at-rule.while.scss",
-      "patterns": [
-        {
-          "include": "#conditional_operators"
-        },
-        {
-          "include": "#variable"
+          "include": "#general"
         },
         {
           "include": "#property_values"
-        },
-        {
-          "include": "$self"
         }
-      ]
+      ],
+      "comment": "`@warn \"…\";` / `@debug \"size\", attr(\"width\");` / `@error …;`: any expression, tokenized like a property value"
     },
     "comment_docblock": {
       "name": "comment.block.documentation.scss",
@@ -1054,23 +178,31 @@
       },
       "name": "comment.block.scss"
     },
-    "comment_line": {
-      "begin": "//",
+    "quark_constant": {
+      "match": "(?<!\\.)(item|index|element|none)\\b",
+      "name": "support.constant.property-value.css"
+    },
+    "quark_if_function": {
+      "begin": "(?<![\\w.$-])(if)(\\()",
       "beginCaptures": {
-        "0": {
-          "name": "punctuation.definition.comment.scss"
+        "1": {
+          "name": "keyword.control.conditional.if.quark"
+        },
+        "2": {
+          "name": "punctuation.section.function.scss"
         }
       },
-      "end": "\\n",
-      "name": "comment.line.scss"
-    },
-    "constant_default": {
-      "match": "!default",
-      "name": "keyword.other.default.scss"
-    },
-    "quark_constant": {
-      "match": "(?<!\\.)(item|index|none)\\b",
-      "name": "support.constant.property-value.css"
+      "end": "(\\))",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.section.function.scss"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#parameters"
+        }
+      ]
     },
     "constant_functions": {
       "begin": "(?:([\\w-]+)(\\.))?([\\w-]+)(\\()",
@@ -1100,17 +232,9 @@
         }
       ]
     },
-    "constant_important": {
-      "match": "!important",
-      "name": "keyword.other.important.scss"
-    },
     "constant_mathematical_symbols": {
       "match": "\\b(\\+|-|\\*|/)\\b",
       "name": "support.constant.mathematical-symbols.scss"
-    },
-    "constant_optional": {
-      "match": "!optional",
-      "name": "keyword.other.optional.scss"
     },
     "constant_sass_functions": {
       "begin": "(?<!\\.)\\b([A-Za-z-]+)(\\(|\\b)",
@@ -1134,92 +258,16 @@
         }
       ]
     },
-    "flow_control": {
-      "patterns": [
-        {
-          "include": "#at_rule_if"
-        },
-        {
-          "include": "#at_rule_else"
-        },
-        {
-          "include": "#at_rule_warn"
-        },
-        {
-          "include": "#at_rule_for"
-        },
-        {
-          "include": "#at_rule_while"
-        },
-        {
-          "include": "#at_rule_each"
-        },
-        {
-          "include": "#at_rule_return"
-        }
-      ]
-    },
-    "function_attributes": {
-      "patterns": [
-        {
-          "match": ":",
-          "name": "punctuation.separator.key-value.scss"
-        },
-        {
-          "include": "#general"
-        },
-        {
-          "include": "#property_values"
-        },
-        {
-          "match": "[={}\\?;@]",
-          "name": "invalid.illegal.scss"
-        }
-      ]
-    },
-    "functions": {
-      "patterns": [
-        {
-          "begin": "([\\w-]{1,})(\\()\\s*",
-          "beginCaptures": {
-            "1": {
-              "name": "support.function.misc.scss"
-            },
-            "2": {
-              "name": "punctuation.section.function.scss"
-            }
-          },
-          "end": "(\\))",
-          "endCaptures": {
-            "1": {
-              "name": "punctuation.section.function.scss"
-            }
-          },
-          "patterns": [
-            {
-              "include": "#parameters"
-            }
-          ]
-        },
-        {
-          "match": "([\\w-]{1,})",
-          "name": "support.function.misc.scss"
-        }
-      ]
-    },
     "general": {
       "patterns": [
         {
-          "include": "#variable"
+          "include": "#variables"
         },
         {
           "include": "#comment_docblock"
         },
         {
           "include": "#comment_block"
-        },
-        {
-          "include": "#comment_line"
         }
       ]
     },
@@ -1239,7 +287,7 @@
       "name": "variable.interpolation.scss",
       "patterns": [
         {
-          "include": "#variable"
+          "include": "#variables"
         },
         {
           "include": "#property_values"
@@ -1286,9 +334,6 @@
           "include": "#comment_block"
         },
         {
-          "include": "#comment_line"
-        },
-        {
           "match": "\\b([\\w-]+)\\s*(:)",
           "captures": {
             "1": {
@@ -1307,7 +352,7 @@
           "include": "#map"
         },
         {
-          "include": "#variable"
+          "include": "#variables"
         },
         {
           "include": "#property_values"
@@ -1321,7 +366,7 @@
     "parameters": {
       "patterns": [
         {
-          "include": "#variable"
+          "include": "#general"
         },
         {
           "begin": "\\(",
@@ -1338,22 +383,27 @@
           },
           "patterns": [
             {
-              "include": "#function_attributes"
+              "include": "#parameters"
             }
           ]
+        },
+        {
+          "match": "\\belse\\b(?=\\s*:)",
+          "name": "keyword.control.else.quark"
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.key-value.scss"
+        },
+        {
+          "match": ";",
+          "name": "punctuation.terminator.rule.scss"
         },
         {
           "include": "#property_values"
         },
         {
-          "include": "#comment_block"
-        },
-        {
           "include": "#tag_parent_reference"
-        },
-        {
-          "match": "[^'\",) \\t]+",
-          "name": "variable.parameter.url.scss"
         },
         {
           "match": ",",
@@ -1370,9 +420,6 @@
           "patterns": [
             {
               "include": "#quark-property-names"
-            },
-            {
-              "include": "#at_rule_include"
             }
           ]
         },
@@ -1383,9 +430,6 @@
           "patterns": [
             {
               "include": "#quark-property-names"
-            },
-            {
-              "include": "#at_rule_include"
             }
           ]
         },
@@ -1430,7 +474,7 @@
       "name": "meta.property-list.scss",
       "patterns": [
         {
-          "include": "#flow_control"
+          "include": "#at_rule_warn"
         },
         {
           "include": "#rules"
@@ -1455,19 +499,16 @@
           "include": "#quark_constant"
         },
         {
+          "include": "#conditional_operators"
+        },
+        {
+          "include": "#quark_if_function"
+        },
+        {
           "include": "#constant_functions"
         },
         {
           "include": "#constant_sass_functions"
-        },
-        {
-          "include": "#constant_important"
-        },
-        {
-          "include": "#constant_default"
-        },
-        {
-          "include": "#constant_optional"
         },
         {
           "include": "source.css#numeric-values"
@@ -1511,16 +552,22 @@
           "include": "#general"
         },
         {
-          "include": "#at_rule_extend"
+          "include": "#at_rule_on"
         },
         {
-          "include": "#at_rule_content"
+          "include": "#at_rule_dispatch"
         },
         {
-          "include": "#at_rule_include"
+          "include": "#at_rule_view_transition"
         },
         {
-          "include": "#at_rule_media"
+          "include": "#at_rule_delay"
+        },
+        {
+          "include": "#at_rule_scope"
+        },
+        {
+          "include": "#at_rule_unknown"
         },
         {
           "include": "#selectors"
@@ -1528,7 +575,7 @@
       ]
     },
     "selector_attribute": {
-      "match": "(?xi)\n(\\[)\n\\s*\n(\n  (?:\n    [-a-zA-Z_0-9]|[^\\x00-\\x7F]       # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n    | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n    | \\.?\\$                          # Possible start of interpolation variable\n    | }                                # Possible end of interpolation\n  )+?\n)\n(?:\n  \\s*([~|^$*]?=)\\s*\n  (?:\n    (\n      (?:\n        [-a-zA-Z_0-9]|[^\\x00-\\x7F]       # Valid identifier characters\n        | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n        | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n        | \\.?\\$                          # Possible start of interpolation variable\n        | }                                # Possible end of interpolation\n      )+\n    )\n    |\n    ((\")(.*?)(\"))\n    |\n    ((')(.*?)('))\n  )\n)?\n\\s*\n(\\])",
+      "match": "(?xi)\n(\\[)\n\\s*\n(\n  (?:\n    [-a-zA-Z_0-9]|[^\\x00-\\x7F]       # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n  )+?\n)\n(?:\n  \\s*([~|^$*]?=)\\s*\n  (?:\n    (\n      (?:\n        [-a-zA-Z_0-9]|[^\\x00-\\x7F]       # Valid identifier characters\n        | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n      )+\n    )\n    |\n    ((\")(.*?)(\"))\n    |\n    ((')(.*?)('))\n  )\n)?\n\\s*\n(\\])",
       "name": "meta.attribute-selector.scss",
       "captures": {
         "1": {
@@ -1551,15 +598,8 @@
           "name": "string.unquoted.attribute-value.scss",
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.scss"
             }
           ]
         },
@@ -1573,15 +613,8 @@
           "name": "string.quoted.double.scss",
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.scss"
             }
           ]
         },
@@ -1598,15 +631,8 @@
           "name": "string.quoted.single.scss",
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.scss"
             }
           ]
         },
@@ -1619,7 +645,7 @@
       }
     },
     "selector_class": {
-      "match": "(?x)\n(\\.)                                  # Valid class-name\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n    | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n    | \\.?\\$                          # Possible start of interpolation variable\n    | }                                # Possible end of interpolation\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,\\#)\\[:{>+~|]                # - Another selector\n  | \\.[^$]                            # - Class selector, negating module variable\n  | /\\*                               # - A block comment\n  | ;                                  # - A semicolon\n)",
+      "match": "(?x)\n(\\.)                                  # Valid class-name\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,\\#)\\[:{>+~|]                # - Another selector\n  | \\.                              # - Class selector\n  | /\\*                               # - A block comment\n  | ;                                  # - A semicolon\n)",
       "name": "entity.other.attribute-name.class.css",
       "captures": {
         "1": {
@@ -1628,26 +654,15 @@
         "2": {
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.scss"
             }
           ]
         }
       }
     },
-    "selector_custom": {
-      "match": "\\b([a-zA-Z0-9]+(-[a-zA-Z0-9]+)+)(?=\\.|\\s++[^:]|\\s*[,\\[{]|:(link|visited|hover|active|focus|target|lang|disabled|enabled|checked|indeterminate|root|nth-(child|last-child|of-type|last-of-type)|first-child|last-child|first-of-type|last-of-type|only-child|only-of-type|empty|not|valid|invalid)(\\([0-9A-Za-z]*\\))?)",
-      "name": "entity.name.tag.custom.scss"
-    },
     "selector_id": {
-      "match": "(?x)\n(\\#)                                  # Valid id-name\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n    | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n    | \\.?\\$                          # Possible start of interpolation variable\n    | }                                # Possible end of interpolation\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,\\#)\\[:{>+~|]                # - Another selector\n  | \\.[^$]                            # - Class selector, negating module variable\n  | /\\*                               # - A block comment\n)",
+      "match": "(?x)\n(\\#)                                  # Valid id-name\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,\\#)\\[:{>+~|]                # - Another selector\n  | \\.                              # - Class selector\n  | /\\*                               # - A block comment\n)",
       "name": "entity.other.attribute-name.id.css",
       "captures": {
         "1": {
@@ -1656,46 +671,20 @@
         "2": {
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.identifier.scss"
             }
           ]
         }
       }
     },
     "selector_placeholder": {
-      "match": "(?x)\n(%)                                    # Valid placeholder-name\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n    | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n    | \\.\\$                           # Possible start of interpolation module scope variable\n    | \\$                              # Possible start of interpolation variable\n    | }                                # Possible end of interpolation\n  )+\n)                                      # Followed by either:\n(?= ;                                  # - End of statement\n  | $                                  # - End of the line\n  | [\\s,\\#)\\[:{>+~|]                # - Another selector\n  | \\.[^$]                            # - Class selector, negating module variable\n  | /\\*                               # - A block comment\n)",
-      "name": "entity.other.attribute-name.placeholder.css",
-      "captures": {
-        "1": {
-          "name": "punctuation.definition.entity.css"
-        },
-        "2": {
-          "patterns": [
-            {
-              "include": "#interpolation"
-            },
-            {
-              "match": "\\\\([0-9a-fA-F]{1,6}|.)",
-              "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.identifier.scss"
-            }
-          ]
-        }
-      }
+      "comment": "`%placeholder` is not Quark",
+      "match": "%[-\\w]+(?=[\\s,{:\\[>+~|]|$)",
+      "name": "invalid.illegal.placeholder.quark"
     },
     "parent_selector_suffix": {
-      "match": "(?x)\n(?<=&)\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n    | \\#\\{                           # Interpolation (escaped to avoid Coffeelint errors)\n    | \\$                              # Possible start of interpolation variable\n    | }                                # Possible end of interpolation\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,.\\#)\\[:{>+~|]               # - Another selector\n  | /\\*                               # - A block comment\n)",
+      "match": "(?x)\n(?<=&)\n(\n  (?: [-a-zA-Z_0-9]|[^\\x00-\\x7F]     # Valid identifier characters\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)       # Escape sequence\n  )+\n)                                      # Followed by either:\n(?= $                                  # - End of the line\n  | [\\s,.\\#)\\[:{>+~|]               # - Another selector\n  | /\\*                               # - A block comment\n)",
       "name": "entity.other.attribute-name.parent-selector-suffix.css",
       "captures": {
         "1": {
@@ -1704,15 +693,8 @@
         "2": {
           "patterns": [
             {
-              "include": "#interpolation"
-            },
-            {
               "match": "\\\\([0-9a-fA-F]{1,6}|.)",
               "name": "constant.character.escape.scss"
-            },
-            {
-              "match": "\\$|}",
-              "name": "invalid.illegal.identifier.scss"
             }
           ]
         }
@@ -1740,9 +722,6 @@
             }
           },
           "patterns": [
-            {
-              "include": "#interpolation"
-            },
             {
               "match": "\\d+",
               "name": "constant.numeric.css"
@@ -1940,9 +919,9 @@
       ]
     },
     "tag-names": {
-			"match": "(?xi) (?<![\\w:-])\n(?:\n    # HTML\n    a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound\n  | big|blink|blockquote|body|br|button|canvas|caption|center|cite|code|col|colgroup|command\n  | content|data|datalist|dd|del|details|dfn|dialog|dir|div|dl|dt|element|em|embed|fieldset\n  | figcaption|figure|font|footer|form|frame|frameset|h[1-6]|head|header|hgroup|hr|html|i\n  | iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|map|mark\n  | marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript\n  | object|ol|optgroup|option|output|p|param|picture|plaintext|pre|progress|q|rb|rp|rt|rtc\n  | ruby|s|samp|script|section|select|shadow|slot|small|source|spacer|span|strike|strong\n  | style|sub|summary|sup|table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr\n  | track|tt|u|ul|var|video|wbr|xmp\n\n  # SVG\n  | altGlyph|altGlyphDef|altGlyphItem|animate|animateColor|animateMotion|animateTransform\n  | circle|clipPath|color-profile|cursor|defs|desc|discard|ellipse|feBlend|feColorMatrix\n  | feComponentTransfer|feComposite|feConvolveMatrix|feDiffuseLighting|feDisplacementMap\n  | feDistantLight|feDropShadow|feFlood|feFuncA|feFuncB|feFuncG|feFuncR|feGaussianBlur\n  | feImage|feMerge|feMergeNode|feMorphology|feOffset|fePointLight|feSpecularLighting\n  | feSpotLight|feTile|feTurbulence|filter|font-face|font-face-format|font-face-name\n  | font-face-src|font-face-uri|foreignObject|g|glyph|glyphRef|hatch|hatchpath|hkern\n  | line|linearGradient|marker|mask|mesh|meshgradient|meshpatch|meshrow|metadata\n  | missing-glyph|mpath|path|pattern|polygon|polyline|radialGradient|rect|set|solidcolor\n  | stop|svg|switch|symbol|text|textPath|tref|tspan|use|view|vkern\n\n  # MathML\n  | annotation|annotation-xml|maction|maligngroup|malignmark|math|menclose|merror|mfenced\n  | mfrac|mglyph|mi|mlabeledtr|mlongdiv|mmultiscripts|mn|mo|mover|mpadded|mphantom|mroot\n  | mrow|ms|mscarries|mscarry|msgroup|msline|mspace|msqrt|msrow|mstack|mstyle|msub|msubsup\n  | msup|mtable|mtd|mtext|mtr|munder|munderover|semantics\n)\n(?=[+~>\\s,.\\#|){:\\[]|/\\*|$)",
-			"name": "constant.other.option.element.css"
-		},
+      "match": "(?xi) (?<![\\w:-])\n(?:\n    # HTML\n    a|abbr|acronym|address|applet|area|article|aside|audio|b|base|basefont|bdi|bdo|bgsound\n  | big|blink|blockquote|body|br|button|canvas|caption|center|cite|code|col|colgroup|command\n  | content|data|datalist|dd|del|details|dfn|dialog|dir|div|dl|dt|element|em|embed|fieldset\n  | figcaption|figure|font|footer|form|frame|frameset|h[1-6]|head|header|hgroup|hr|html|i\n  | iframe|image|img|input|ins|isindex|kbd|keygen|label|legend|li|link|listing|main|map|mark\n  | marquee|math|menu|menuitem|meta|meter|multicol|nav|nextid|nobr|noembed|noframes|noscript\n  | object|ol|optgroup|option|output|p|param|picture|plaintext|pre|progress|q|rb|rp|rt|rtc\n  | ruby|s|samp|script|section|select|shadow|slot|small|source|spacer|span|strike|strong\n  | style|sub|summary|sup|table|tbody|td|template|textarea|tfoot|th|thead|time|title|tr\n  | track|tt|u|ul|var|video|wbr|xmp\n\n  # SVG\n  | altGlyph|altGlyphDef|altGlyphItem|animate|animateColor|animateMotion|animateTransform\n  | circle|clipPath|color-profile|cursor|defs|desc|discard|ellipse|feBlend|feColorMatrix\n  | feComponentTransfer|feComposite|feConvolveMatrix|feDiffuseLighting|feDisplacementMap\n  | feDistantLight|feDropShadow|feFlood|feFuncA|feFuncB|feFuncG|feFuncR|feGaussianBlur\n  | feImage|feMerge|feMergeNode|feMorphology|feOffset|fePointLight|feSpecularLighting\n  | feSpotLight|feTile|feTurbulence|filter|font-face|font-face-format|font-face-name\n  | font-face-src|font-face-uri|foreignObject|g|glyph|glyphRef|hatch|hatchpath|hkern\n  | line|linearGradient|marker|mask|mesh|meshgradient|meshpatch|meshrow|metadata\n  | missing-glyph|mpath|path|pattern|polygon|polyline|radialGradient|rect|set|solidcolor\n  | stop|svg|switch|symbol|text|textPath|tref|tspan|use|view|vkern\n\n  # MathML\n  | annotation|annotation-xml|maction|maligngroup|malignmark|math|menclose|merror|mfenced\n  | mfrac|mglyph|mi|mlabeledtr|mlongdiv|mmultiscripts|mn|mo|mover|mpadded|mphantom|mroot\n  | mrow|ms|mscarries|mscarry|msgroup|msline|mspace|msqrt|msrow|mstack|mstyle|msub|msubsup\n  | msup|mtable|mtd|mtext|mtr|munder|munderover|semantics\n)\n(?=[+~>\\s,.\\#|){:\\[]|/\\*|$)",
+      "name": "constant.other.option.element.css"
+    },
     "selector-innards": {
       "patterns": [
         {
@@ -1967,6 +946,9 @@
             }
           },
           "match": "(?x)\n(?:^|(?<=[\\s,(};]))         # Follows whitespace, comma, semicolon, or bracket\n(?!\n  [-\\w*]+\n  \\|\n  (?!\n      [-\\[:.*\\#a-zA-Z_]    # Make sure there's a selector to match\n    | [^\\x00-\\x7F]\n  )\n)\n(\n  (?: [-a-zA-Z_]    | [^\\x00-\\x7F] )   # First letter\n  (?: [-a-zA-Z0-9_] | [^\\x00-\\x7F]     # Remainder of identifier\n    | \\\\(?:[0-9a-fA-F]{1,6}|.)\n  )*\n  |\n  \\*     # Universal namespace\n)?\n(\\|)     # Namespace separator"
+        },
+        {
+          "include": "#custom-element-names"
         },
         {
           "include": "#tag-names"
@@ -2117,10 +1099,6 @@
         },
         {
           "include": "#quark-functional-pseudo-classes"
-        },
-        {
-          "match": "(?x) (?<![@\\w-])\n(?=            # Custom element names must:\n  [a-z]        # - start with a lowercase ASCII letter,\n  \\w* -       # - contain at least one dash\n)\n(?:\n  (?![A-Z])    # No uppercase ASCII letters are allowed\n  [\\w-]       # Allow any other word character or dash\n)+\n(?![(\\w-])",
-          "name": "entity.name.tag.custom.css"
         }
       ]
     },
@@ -2131,9 +1109,6 @@
         },
         {
           "include": "#tag-names"
-        },
-        {
-          "include": "#selector_custom"
         },
         {
           "include": "#selector_class"
@@ -2220,16 +1195,6 @@
       "match": "\\*",
       "name": "entity.name.tag.wildcard.scss"
     },
-    "variable": {
-      "patterns": [
-        {
-          "include": "#variables"
-        },
-        {
-          "include": "#interpolation"
-        }
-      ]
-    },
     "variable_setting": {
       "begin": "(?=\\$[\\w-]+\\s*:)",
       "end": ";",
@@ -2260,16 +1225,13 @@
               "include": "#comment_block"
             },
             {
-              "include": "#comment_line"
-            },
-            {
               "include": "#map"
             },
             {
               "include": "#property_values"
             },
             {
-              "include": "#variable"
+              "include": "#variables"
             },
             {
               "match": ",",
@@ -2300,6 +1262,193 @@
           "name": "variable.other.constant.quark"
         }
       ]
+    },
+    "at_rule_on": {
+      "comment": "`@on input, change (debounce: 300, handle: save) { … }` / `@on submit (prevent-default);`: a comma list of event names (idents or strings), then the options group; the rule ends before the block so the body is highlighted as a rule body",
+      "begin": "\\s*((@)(on))\\s+((?:[\\w-]+|\"[^\"]*\"|\\'[^\\']*\\')(?:\\s*,\\s*(?:[\\w-]+|\"[^\"]*\"|\\'[^\\']*\\'))*)(?:\\s*(\\((?:[^()]|\\([^()]*\\))*\\)))?",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.on.quark"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.scss"
+        },
+        "4": {
+          "name": "meta.at-rule.on.events.quark",
+          "patterns": [
+            {
+              "match": "\"[^\"]*\"|\\'[^\\']*\\'",
+              "name": "string.quoted.event-name.quark"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.delimiter.scss"
+            },
+            {
+              "include": "#custom-attribute-name"
+            },
+            {
+              "include": "#attribute-name"
+            }
+          ]
+        },
+        "5": {
+          "name": "meta.at-rule.on.options.quark",
+          "patterns": [
+            {
+              "include": "#at_rule_on_options"
+            }
+          ]
+        }
+      },
+      "end": "\\s*(?=;|\\{|})",
+      "contentName": "meta.at-rule.on.options.quark",
+      "name": "meta.at-rule.on.quark",
+      "patterns": [
+        {
+          "include": "#at_rule_on_options"
+        }
+      ]
+    },
+    "at_rule_view_transition": {
+      "comment": "`@view-transition (types: \"t\", timeout: 500) { … }`: the options group (one line or wrapped) is tokenized like @on's; the rule ends before the block so the body is highlighted as a rule body",
+      "begin": "\\s*((@)(view-transition))(?![\\w-])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.view-transition.quark"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.scss"
+        }
+      },
+      "end": "\\s*(?=;|\\{|})",
+      "contentName": "meta.at-rule.view-transition.options.quark",
+      "name": "meta.at-rule.view-transition.quark",
+      "patterns": [
+        {
+          "include": "#at_rule_on_options"
+        }
+      ]
+    },
+    "at_rule_on_options": {
+      "comment": "`(target: \"li\", once, debounce: 300, handle: save)` after @on / @dispatch / @command names or @view-transition: option names as attribute names, values as property values",
+      "patterns": [
+        {
+          "match": "[()]",
+          "name": "punctuation.definition.parameters.quark"
+        },
+        {
+          "comment": "an option name follows `(`, `,` or the start of a wrapped line; a value after `:` falls through to #property_values",
+          "match": "(?:(?<=\\()|(?<=,)|^)\\s*([\\w-]+)(?=\\s*(?::|,|\\)|$))",
+          "captures": {
+            "1": {
+              "name": "support.type.property-name.listener-option.quark"
+            }
+          }
+        },
+        {
+          "match": ":",
+          "name": "punctuation.separator.key-value.scss"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.delimiter.scss"
+        },
+        {
+          "include": "#general"
+        },
+        {
+          "include": "#property_values"
+        }
+      ]
+    },
+    "at_rule_delay": {
+      "comment": "`@delay 2000 { … }` / `@delay $ms * 2 { … }`: the duration is an expression; the rule ends before the block so the body is highlighted as a rule body",
+      "begin": "\\s*((@)(delay))(?![\\w-])",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.delay.quark"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.scss"
+        }
+      },
+      "end": "\\s*(?=;|\\{|})",
+      "contentName": "meta.at-rule.delay.duration.quark",
+      "name": "meta.at-rule.delay.quark",
+      "patterns": [
+        {
+          "include": "#general"
+        },
+        {
+          "include": "#property_values"
+        }
+      ]
+    },
+    "at_rule_dispatch": {
+      "comment": "`@dispatch cart-add (detail: (sku: $sku), target: \"cart-view\");` / `@command --refresh (target: \"#feed\");`: statements inside @on blocks; names as attribute names (custom commands start with --), options like @on's",
+      "begin": "\\s*((@)(dispatch|command))\\s+((?:[\\w-]+|\"[^\"]*\"|\\'[^\\']*\\')(?:\\s*,\\s*(?:[\\w-]+|\"[^\"]*\"|\\'[^\\']*\\'))*)(?:\\s*(\\((?:[^()]|\\([^()]*\\))*\\)))?",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.at-rule.dispatch.quark"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.scss"
+        },
+        "4": {
+          "name": "meta.at-rule.dispatch.names.quark",
+          "patterns": [
+            {
+              "match": "\"[^\"]*\"|\\'[^\\']*\\'",
+              "name": "string.quoted.event-name.quark"
+            },
+            {
+              "match": ",",
+              "name": "punctuation.separator.delimiter.scss"
+            },
+            {
+              "include": "#custom-attribute-name"
+            },
+            {
+              "include": "#attribute-name"
+            }
+          ]
+        },
+        "5": {
+          "name": "meta.at-rule.dispatch.options.quark",
+          "patterns": [
+            {
+              "include": "#at_rule_on_options"
+            }
+          ]
+        }
+      },
+      "end": "\\s*(?=;|\\{|})",
+      "contentName": "meta.at-rule.dispatch.options.quark",
+      "name": "meta.at-rule.dispatch.quark",
+      "patterns": [
+        {
+          "include": "#at_rule_on_options"
+        }
+      ]
+    },
+    "at_rule_scope": {
+      "comment": "`@scope { … }`: no prelude; the block is an ordinary rule body",
+      "match": "((@)scope)(?![\\w-])",
+      "captures": {
+        "1": {
+          "name": "keyword.control.at-rule.scope.quark"
+        },
+        "2": {
+          "name": "punctuation.definition.keyword.scss"
+        }
+      },
+      "name": "meta.at-rule.scope.quark"
+    },
+    "at_rule_unknown": {
+      "comment": "every other at-rule is a parse error in Quark",
+      "match": "(@)[\\w-]+",
+      "name": "invalid.illegal.at-rule.quark"
     }
   }
 }

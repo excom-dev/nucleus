@@ -4,8 +4,8 @@ import {
   describe,
   expect,
   it,
-} from "@excom-dev/heft-rig/node_modules/vitest";
-import { fixture } from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/node_modules/vitest";
+import { fixture } from "@excom/heft-rig/profiles/default/config/test-utils";
 
 const FEATURES = [
   "geolocation",
@@ -75,7 +75,7 @@ describe("detect-features", () => {
     expect(full.includes("share")).toBe("share" in navigator);
     expect(full.includes("local-storage")).toBe("localStorage" in globalThis);
     expect(full.includes("dialog")).toBe("HTMLDialogElement" in globalThis);
-    expect(el.data).toEqual({
+    expect(el.provision).toEqual({
       fullSupport: full,
       noSupport: none,
     });

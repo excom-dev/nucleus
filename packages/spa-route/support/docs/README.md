@@ -24,11 +24,12 @@ Build a full SPA from HTML alone — screens, links, and view transitions.
 - **Scroll reset / restore** Per-axis control for push, replace, back, forward
 - **Nested layouts** Keep a parent route mounted under child paths
 - **404 fallbacks** Catch-alls that only fire when nothing else matched
+- **Per-route document title** `document.title` follows the active route
 - **History actions** Push, replace, back, forward from a link
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -50,7 +51,7 @@ Wrap screens in `<spa-manager>`, give each `<spa-route>` a `route-href`, and lin
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 
@@ -131,6 +132,28 @@ spa-a[is-active] {
         <p>Catch-all — only when no preceding sibling matched.</p>
       </section>
     </template>
+  </spa-route>
+</spa-manager>
+```
+
+#### Document title
+
+`document-title` sets `document.title` while its route is active. It keys off
+activation, not clicks, so cold loads and back / forward retitle too. The
+outermost `<spa-manager>` applies the last active route carrying one — a
+nested route beats its ancestor — and restores the page's own `<title>` once
+no active route has a title.
+
+```html
+<title>Nucleus · docs</title>
+
+<spa-manager>
+  <spa-route route-href="/" document-title="My company">
+    <template><p>The company page.</p></template>
+  </spa-route>
+  <!-- untitled: the page's own <title> comes back -->
+  <spa-route route-href="/docs">
+    <template><p>The docs.</p></template>
   </spa-route>
 </spa-manager>
 ```

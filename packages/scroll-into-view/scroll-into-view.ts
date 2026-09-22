@@ -1,8 +1,8 @@
-import { ListenableElement } from "@excom-dev/listenable-element";
-import { Nucleus } from "@excom-dev/nucleus";
-import { scrollElementIntoView } from "@excom-dev/uikit-scroller";
-import { selectOne } from "@excom-dev/uikit-utils";
-import { isNumber } from "@excom-dev/uikit-utils";
+import { scrollElementIntoView } from "@excom/kit-scroller";
+import { selectOne } from "@excom/kit-utils";
+import { isNumber } from "@excom/kit-utils";
+import { ListenableElement } from "@excom/listenable-element";
+import { Neutron, TokenList } from "@excom/neutron";
 
 /**
  * Scrolls an element into view, based on configuration. By default it
@@ -18,9 +18,9 @@ import { isNumber } from "@excom-dev/uikit-utils";
  *   See pricing
  * </scroll-into-view>
  */
-export const ScrollIntoView = Nucleus.compose([
+export const ScrollIntoView = Neutron.compose([
   ListenableElement,
-  Nucleus({
+  Neutron({
     tag: "scroll-into-view",
     props: {
       /**
@@ -40,7 +40,7 @@ export const ScrollIntoView = Nucleus.compose([
        * @values start | center | end | nearest | none
        */
       scrollAlign: {
-        type: DOMTokenList,
+        type: TokenList,
         isValid: (value: string) =>
           ["start", "center", "end", "nearest", "none"].includes(value),
         defaultValue: () => ["nearest", "start"],
@@ -52,7 +52,7 @@ export const ScrollIntoView = Nucleus.compose([
        * @default 0 0
        * @values <px> <px>
        */
-      scrollOffset: { type: DOMTokenList, defaultValue: () => ["0", "0"] },
+      scrollOffset: { type: TokenList, defaultValue: () => ["0", "0"] },
       /**
        * @option
        * Scroll animation.

@@ -6,8 +6,8 @@ import {
   fixture,
   it,
   vi,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
+import { KitLogger } from "@excom/kit-logger";
 
 const TAG = "fetchable-element-test";
 if (!customElements.get(TAG)) {
@@ -27,7 +27,7 @@ describe("FetchableElement", () => {
   it("starts with default state", () => {
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     expect(el).dom.to.equalTag(`<${TAG}></${TAG}>`);
-    expect(el.data).toBeFalsy();
+    expect(el.provision).toBeFalsy();
   });
 
   it("has default header values", () => {
@@ -50,17 +50,17 @@ describe("FetchableElement", () => {
     const data = { status: 200, body: { result: "ok" } };
     el.setSuccessState(data);
     expect(el).dom.to.equalTag(`<${TAG} is-success></${TAG}>`);
-    expect(el.data).toEqual(data);
+    expect(el.provision).toEqual(data);
   });
 
   it("sets error state", () => {
-    UIKitLogger.suppress();
+    KitLogger.suppress();
     const el = fixture<any>(`<${TAG}></${TAG}>`);
     const errorData = { status: 500, message: "Server error" };
     el.setErrorState(errorData);
     expect(el).dom.to.equalTag(`<${TAG} is-error></${TAG}>`);
-    expect(el.data).toEqual(errorData);
-    UIKitLogger.unsuppress();
+    expect(el.provision).toEqual(errorData);
+    KitLogger.unsuppress();
   });
 
   it("setCanceledState resets state when fetch is active", () => {

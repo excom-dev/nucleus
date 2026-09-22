@@ -1,4 +1,4 @@
-import { Nucleus } from "@excom-dev/nucleus";
+import { Neutron } from "@excom/neutron";
 // TODO swap this library for something lighter.
 import {
   format as formatInput,
@@ -41,7 +41,7 @@ const formatValue = (
  *   <input pattern="^\(\d{3}\)\s\d{3}-\d{4}" />
  * </super-input>
  */
-export const SuperInput = Nucleus({
+export const SuperInput = Neutron({
   tag: "super-input",
   props: {
     /**
@@ -68,7 +68,9 @@ export const SuperInput = Nucleus({
     reflectValue: Boolean,
     /**
      * @state
-     * Actively reflects the input's value when `reflect-value` is set.
+     * Mirrors the wrapped `<input>`'s value when `reflect-value` is set.
+     * Read-only from the app's point of view — writing it does not change
+     * the input.
      */
     currentValue: String,
     /**
@@ -124,12 +126,12 @@ export const SuperInput = Nucleus({
   .onPropChanged(
     ["_inputElement", "reflectValue", "textFormat"],
     ({ _inputElement, reflectValue, textFormat, handleInput }, previous) => [
-      // in the uncommon scenario where an input needs to be reformatted programatically
+      // Rare: reformat the input programmatically
       { doFormat: [previous?.textFormat ?? undefined] },
       { setCurrentValue: [] },
       _inputElement && {
         _inputElement: {
-          // both tasks need to be called from within the same handler because the tasks need to be run in order
+          // Same handler so these tasks stay in order
           toggleListeners: [
             ["input", handleInput, reflectValue || !!textFormat],
           ],
@@ -160,38 +162,4 @@ export const SuperInput = Nucleus({
       _inputElement.id = labelValue;
       labelElement.htmlFor = labelValue;
     }
-  })
-  /**
-   * @listens super-input-stepup - Dispatch this event at the element to
-   *   increment the wrapped numeric `<input>` by its `step` (or `1`).
-   *   Propagation is stopped so the event does not escape the element.
-   */
-  .onEvent("super-input-stepup", ({ _inputElement }, e) => {
-    e.stopPropagation();
-    return (
-      !!_inputElement && {
-        _inputElement: {
-          value: (
-            Number(_inputElement.value || 0) + Number(_inputElement.step || 1)
-          ).toString(),
-        },
-      }
-    );
-  })
-  /**
-   * @listens super-input-stepdown - Dispatch this event at the element to
-   *   decrement the wrapped numeric `<input>` by its `step` (or `1`).
-   *   Propagation is stopped so the event does not escape the element.
-   */
-  .onEvent("super-input-stepdown", ({ _inputElement }, e) => {
-    e.stopPropagation();
-    return (
-      !!_inputElement && {
-        _inputElement: {
-          value: (
-            Number(_inputElement.value || 0) - Number(_inputElement.step || 1)
-          ).toString(),
-        },
-      }
-    );
   });

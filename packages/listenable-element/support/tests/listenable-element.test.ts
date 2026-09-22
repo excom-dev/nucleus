@@ -8,7 +8,7 @@ import {
   it,
   vi,
   shouldHaveListeners,
-} from "@excom-dev/heft-rig/profiles/default/config/test-utils";
+} from "@excom/heft-rig/profiles/default/config/test-utils";
 
 const TAG = "listenable-element-test";
 if (!customElements.get(TAG)) {
@@ -47,6 +47,15 @@ describe("ListenableElement", () => {
     expect(event.stopPropagation).toHaveBeenCalled();
   });
 
+  it("calls stopImmediatePropagation when configured", () => {
+    const el = fixture<any>(`<${TAG} stop-immediate-propagation></${TAG}>`);
+    el.actionHandler = vi.fn();
+    const event = new Event("click");
+    vi.spyOn(event, "stopImmediatePropagation");
+    el.handleEvent(event);
+    expect(event.stopImmediatePropagation).toHaveBeenCalled();
+  });
+
   it("filters by keycode", () => {
     const el = fixture<any>(`<${TAG} keycode-filter="enter"></${TAG}>`);
     const handler = vi.fn();
@@ -57,6 +66,21 @@ describe("ListenableElement", () => {
 
     el.handleEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it("filters by modifier+key chords (order-independent, space = OR)", () => {
+    const el = fixture<any>(`<${TAG} keycode-filter="k+shift tab"></${TAG}>`);
+    const handler = vi.fn();
+    el.actionHandler = handler;
+
+    el.handleEvent(new KeyboardEvent("keydown", { key: "k", shiftKey: true }));
+    expect(handler).toHaveBeenCalledTimes(1);
+
+    el.handleEvent(new KeyboardEvent("keydown", { key: "k" }));
+    expect(handler).toHaveBeenCalledTimes(1);
+
+    el.handleEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    expect(handler).toHaveBeenCalledTimes(2);
   });
 
   it("filters by selector", () => {
@@ -97,7 +121,7 @@ describe("ListenableElement", () => {
 
   it("does not preventDefault or stopPropagation on lifecycle events", () => {
     const el = fixture<any>(
-      `<${TAG} prevent-default stop-propagation></${TAG}>`,
+      `<${TAG} prevent-default stop-propagation stop-immediate-propagation></${TAG}>`,
     );
     el.actionHandler = vi.fn();
     el.handleEvent("connected");

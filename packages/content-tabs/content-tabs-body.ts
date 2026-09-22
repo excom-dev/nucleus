@@ -1,4 +1,4 @@
-import { Nucleus } from "@excom-dev/nucleus";
+import { Neutron } from "@excom/neutron";
 
 /**
  * Panel paired with a `<content-tabs-header>` — shown when that header is
@@ -6,7 +6,7 @@ import { Nucleus } from "@excom-dev/nucleus";
  *
  * @summary Tab panel — visible when its paired header is open.
  */
-export const ContentTabsBody = Nucleus({
+export const ContentTabsBody = Neutron({
   tag: "content-tabs-body",
   props: {
     /**

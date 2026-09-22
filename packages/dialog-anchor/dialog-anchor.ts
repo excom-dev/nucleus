@@ -1,6 +1,6 @@
-import { ListenableElement } from "@excom-dev/listenable-element";
-import { Nucleus } from "@excom-dev/nucleus";
-import { selectOne } from "@excom-dev/uikit-utils";
+import { selectOne } from "@excom/kit-utils";
+import { ListenableElement } from "@excom/listenable-element";
+import { Neutron } from "@excom/neutron";
 
 /**
  * Click target that opens or closes a `<dialog>` without any JavaScript.
@@ -21,9 +21,9 @@ import { selectOne } from "@excom-dev/uikit-utils";
  * </dialog-anchor>
  * <dialog id="confirm">...</dialog>
  */
-export const DialogAnchor = Nucleus.compose([
+export const DialogAnchor = Neutron.compose([
   ListenableElement,
-  Nucleus({
+  Neutron({
     tag: "dialog-anchor",
     props: {
       /**

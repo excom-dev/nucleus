@@ -8,14 +8,14 @@ Fetch data with HTML. Pair it with Quark to render the data. Zero app JS.
 
 - **Provides data** Use Quark to render that data
 - **Auto-fetch** Fetches whenever `api-url` is set or changes
-- **Manual trigger** `provider-fetch-trigger` event forces a re-fetch
+- **Re-fetch on demand** The `--fetch` command (`<button command="--fetch" commandfor="…">`) forces a re-fetch
 - **Pausable** `is-paused` holds off auto-fetch without removing state
 - **Highly configurable** Headers, method, `form-ref`,
   credentials, redirect, etc
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -32,16 +32,16 @@ provider-fetch[is-error]::before { content: "An error occurred." }
 
 Or Quark:
 
-```scss
+```quark
 provider-fetch[is-success] {
-  $todo: data(&).body;
+  $todo: prop("provision").body;
   span { content: $todo.title; }
 }
 ```
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 ### Examples
 

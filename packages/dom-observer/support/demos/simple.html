@@ -6,11 +6,13 @@
       <p>Toggling this
         fired <code>dom-observer-change</code>.</p>
     </details>
-    <output class="atom-pre" style="white-space: pre;"></output>
+    <output class="tag-pre" style="white-space: pre;"></output>
   </section>
-  <quark-sheet default-module="/demo-utils">
+  <quark-sheet>
+    @use "/demo-utils" as *;
+
     section {
-      on-dom-observer-change: appendOutputFromDetail;
+      @on dom-observer-change (handle: appendOutputFromDetail);
     }
   </quark-sheet>
 </div>

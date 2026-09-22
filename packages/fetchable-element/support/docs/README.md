@@ -1,10 +1,12 @@
 # fetchable-element
 
-Composition base that owns the `fetch()` lifecycle for Nucleus elements —
+Composition base that owns the `fetch()` lifecycle for Neutron elements —
 build the request from attributes, a `<form>`, or a custom override, then
 track loading / success / error state automatically.
 
 ## Features
+
+- **Shared lifecycle** States, `provision` and events come from [loadable-element](/nucleus/packages/loadable-element)
 
 - **Attribute-driven requests** URL, method, headers, redirect, and
   credentials all configurable declaratively
@@ -12,14 +14,16 @@ track loading / success / error state automatically.
   enctype, and field values
 - **Merged payloads** Attributes, form, and custom args deep-merge
   (lowest → highest priority)
-- **Lifecycle state** `is-loading` / `is-success` / `is-error` / `data`
-  managed for you
+- **Lifecycle state** `is-loading` / `is-success` / `is-error` managed
+  for you
+- **Provision** `provision` is the parsed response (or error payload) for
+  Quark `prop("provision")` — not a reflected attribute
 - **Cancel-safe** Superseded or disconnected requests are aborted via
   `AbortableElement`
 
 ## Installation
 
-<include-content is-active template-ref="/views/install-section.html"></include-content>
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
 
 ## Usage
 
@@ -31,12 +35,12 @@ submit), and `<web-authn>` (WebAuthn ceremonies that still round-trip to
 a server).
 
 ```ts
-import { Nucleus } from "@excom-dev/nucleus";
-import { FetchableElement } from "@excom-dev/fetchable-element";
+import { Neutron } from "@excom/neutron";
+import { FetchableElement } from "@excom/fetchable-element";
 
-export const RefreshOnClick = Nucleus.compose([
+export const RefreshOnClick = Neutron.compose([
   FetchableElement,
-  Nucleus({ tag: "refresh-on-click" }),
+  Neutron({ tag: "refresh-on-click" }),
 ])
   .onEvent("click", ({ getFetchArgs }) => ({
     doFetch: getFetchArgs(),
@@ -56,8 +60,8 @@ and friends don't redeclare it.
 
 ### API Reference
 
-<include-content is-active template-ref="/views/api-reference.html"></include-content>
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
 
 There are no demos for this package — see
-[provider-fetch](/packages/provider-fetch) for `FetchableElement` in
+[provider-fetch](/nucleus/packages/provider-fetch) for `FetchableElement` in
 action against a real endpoint.

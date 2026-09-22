@@ -1,20 +1,28 @@
-import { defineConfig } from "vitest/config";
-import { createRigViteConfig } from "./vite-config.mjs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { realpathSync } from "node:fs";
 
-const config = defineConfig({
-  ...(await createRigViteConfig({
+/**
+ * The shared Vitest config for the package in `process.cwd()`.
+ *
+ * Exported as an async function (Vite calls it when it evaluates this file as
+ * `--config`) rather than a ready-made object, so merely importing this module
+ * stays cheap. The CLI wrapper below, `coverage.mjs` and the rig's own tests
+ * all import it, and building the config eagerly pulled Vite, esbuild and the
+ * plugin chain into the wrapper process — about a second per package that the
+ * spawned `vitest` process then paid again when it loaded the same file.
+ *
+ * @returns {Promise<import("vitest/config").UserConfig>}
+ */
+export default async function config() {
+  const { createRigViteConfig } = await import("./vite-config.mjs");
+  return createRigViteConfig({
     mode: "test",
     root: process.cwd(),
     entry: undefined,
-  })),
-});
-
-// Export config for when vitest loads this file
-export default config;
+  });
+}
 
 const WATCH_FLAGS = ["--watch", "-w"];
 

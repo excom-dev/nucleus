@@ -1,5 +1,5 @@
 /* Aliases */
-@custom-selector :--mapbox-view mapbox-view, .atom-mapbox-view;
+@custom-selector :--mapbox-view mapbox-view, .tag-mapbox-view;
 
 @define-mixin module-mapbox-view {
   :--mapbox-view {

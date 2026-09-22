@@ -53,8 +53,10 @@ function blankApi(decl) {
     cssClasses: [],
     cssAliases: [],
     listens: [],
+    commands: [],
     defaultActions: [],
     expectedChildren: [],
+    provisions: [],
   };
 }
 
@@ -65,7 +67,7 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
     if (m.kind !== "field") continue;
     surfaceByField.set(
       m.name,
-      m._nucleus?.surface ?? (m.readonly ? "state" : "option"),
+      m._neutron?.surface ?? (m.readonly ? "state" : "option"),
     );
   }
   for (const a of decl.attributes ?? []) {
@@ -74,7 +76,7 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
       : "option";
     const entry = {
       name: a.name,
-      type: a.type?.text,
+      ...flattenType(a.type),
       description: a.description ?? "",
       fieldName: a.fieldName,
       surface,
@@ -91,6 +93,7 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
     api.events.push({
       name: applyTagPlaceholder(e.name, tag),
       description: applyTagPlaceholder(e.description ?? "", tag),
+      ...flattenType(e.type),
     });
   }
   for (const s of decl.slots ?? []) {
@@ -104,10 +107,10 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
       default: c.default,
     });
   }
-  for (const c of decl._nucleus?.cssClasses ?? []) {
+  for (const c of decl._neutron?.cssClasses ?? []) {
     api.cssClasses.push({ name: c.name, description: c.description ?? "" });
   }
-  for (const a of decl._nucleus?.cssAliases ?? []) {
+  for (const a of decl._neutron?.cssAliases ?? []) {
     api.cssAliases.push({
       name: a.name,
       selectors: a.selectors ?? [],
@@ -115,19 +118,26 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
       description: a.description ?? "",
     });
   }
-  for (const l of decl._nucleus?.listens ?? []) {
+  for (const l of decl._neutron?.listens ?? []) {
     api.listens.push({
       name: applyTagPlaceholder(l.name, tag),
       description: applyTagPlaceholder(l.description ?? "", tag),
+      ...flattenType(l.type),
     });
   }
-  for (const d of decl._nucleus?.defaultActions ?? []) {
+  for (const c of decl._neutron?.commands ?? []) {
+    api.commands.push({
+      name: c.name,
+      description: applyTagPlaceholder(c.description ?? "", tag),
+    });
+  }
+  for (const d of decl._neutron?.defaultActions ?? []) {
     api.defaultActions.push({
       name: applyTagPlaceholder(d.name, tag),
       description: applyTagPlaceholder(d.description ?? "", tag),
     });
   }
-  for (const ld of decl._nucleus?.expectedChildren ?? []) {
+  for (const ld of decl._neutron?.expectedChildren ?? []) {
     api.expectedChildren.push({
       name: `${ld.relationship}:${ld.selector}`,
       relationship: ld.relationship,
@@ -136,6 +146,33 @@ function mergeFromDeclaration(api, decl, tagForPlaceholder) {
       description: ld.description ?? "",
     });
   }
+  for (const p of decl._neutron?.provisions ?? []) {
+    const entry = {
+      name: p.name,
+      ...flattenType(p.type),
+      description: p.description ?? "",
+      fieldName: p.fieldName,
+    };
+    if (p.default !== undefined) {
+      entry.default = JSON.stringify(coerceDefault(p.default, p.type?.text));
+    }
+    api.provisions.push(entry);
+  }
+}
+
+/**
+ * CEM `type` is `{ text, expanded? }`. Flatten to `type` (display name)
+ * plus `typeExpanded` (object shape / alias body) so the docs UI can bind
+ * both without walking nested objects.
+ */
+function flattenType(type) {
+  if (!type) return {};
+  const text = typeof type === "string" ? type : type.text;
+  const expanded = typeof type === "object" ? type.expanded : undefined;
+  const out = {};
+  if (text) out.type = text;
+  if (expanded) out.typeExpanded = expanded;
+  return out;
 }
 
 function resolveTagForPlaceholder(preferred, decl) {
@@ -198,8 +235,10 @@ function sortApiCollections(api) {
   api.cssClasses.sort(byName);
   api.cssAliases.sort(byName);
   api.listens.sort(byName);
+  api.commands.sort(byName);
   api.defaultActions.sort(byName);
   api.expectedChildren.sort(byName);
+  api.provisions.sort(byName);
 }
 
 function mergeTransitive(api, decl, fromPackage, seen, resolveMixinCem) {
@@ -224,8 +263,10 @@ const COUNTED_KEYS = [
   "cssClasses",
   "cssAliases",
   "listens",
+  "commands",
   "defaultActions",
   "expectedChildren",
+  "provisions",
 ];
 
 function snapshot(api) {

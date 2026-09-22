@@ -1,4 +1,4 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron } from "@excom/neutron";
 
 export type BrowserInfo = {
   browserName: string | null;
@@ -8,7 +8,6 @@ export type BrowserInfo = {
   operatingSystem: string | null;
   operatingPlatform: string | null;
   deviceType: string | null;
-  isTouch: boolean | null;
   isStandalone: boolean | null;
   languageId: string | null;
   cookiesEnabled: boolean | null;
@@ -22,9 +21,9 @@ export type BrowserInfo = {
 /**
  * Zero-JS browser / OS / device metadata provider. Sets attributes once on
  * connect so plain CSS can target Safari, iOS, standalone (installed PWA)
- * mode, touch devices, and more — no app JavaScript required. Values with
+ * mode, and more — no app JavaScript required. Values with
  * no CSS-friendly attribute form (full user agent, language list, hardware
- * hints) live on the `.data` property instead.
+ * hints) live on the `.provision` property instead.
  *
  * @summary CSS-selectable browser, OS, and device metadata.
  *
@@ -32,7 +31,7 @@ export type BrowserInfo = {
  * <detect-browser></detect-browser>
  * <!-- html:has(detect-browser[browser-name="safari"]) { ... } -->
  */
-export const DetectBrowser = Nucleus({
+export const DetectBrowser = Neutron({
   tag: "detect-browser",
   props: {
     /**
@@ -77,11 +76,6 @@ export const DetectBrowser = Nucleus({
     deviceType: String,
     /**
      * @state
-     * Present when the device reports touch support.
-     */
-    isTouch: Boolean,
-    /**
-     * @state
      * Present when running in standalone / installed PWA mode.
      */
     isStandalone: Boolean,
@@ -101,12 +95,14 @@ export const DetectBrowser = Nucleus({
      */
     doNotTrack: String,
     /**
-     * @state
+     * @provision
      * Every field above, plus values with no CSS-friendly attribute
      * form: full user agent string, `navigator.languages`, hardware
      * concurrency, and device memory (GB, where supported).
+     * Not reflected as an attribute.
+     * @type BrowserInfo
      */
-    data: Object as unknown as ConstructorType<BrowserInfo>,
+    provision: Object as unknown as ConstructorType<BrowserInfo>,
   },
 })
   .defineMethods({
@@ -159,7 +155,6 @@ export const DetectBrowser = Nucleus({
 
       // --- Device type ---
       const isMobile = /mobi|android|iphone|ipad|ipod/i.test(ua);
-      const isTouch = "ontouchstart" in window || nav.maxTouchPoints > 0;
       const deviceType = isMobile ? "Mobile" : "Desktop";
       const browserInfo = {
         browserName: name?.toLowerCase() || null,
@@ -169,7 +164,6 @@ export const DetectBrowser = Nucleus({
         operatingSystem: os?.toLowerCase() || null,
         operatingPlatform: platform?.toLowerCase() || null,
         deviceType: deviceType?.toLowerCase() || null,
-        isTouch: isTouch ?? null,
         isStandalone:
           window.matchMedia("(display-mode: standalone)").matches ||
           //  ...for safari...
@@ -181,7 +175,7 @@ export const DetectBrowser = Nucleus({
       };
       return {
         ...browserInfo,
-        data: {
+        provision: {
           ...browserInfo,
           userAgent: ua || null,
           languageIds: nav.languages || null,
@@ -192,8 +186,7 @@ export const DetectBrowser = Nucleus({
     },
   })
   .onConnected(
-    // no point in running this logic if the component has already done it
-    // in a previous connection
+    // Skip if we already ran this on a previous connection
     ({ wasMounted }) => {
       if (wasMounted) return;
       return {

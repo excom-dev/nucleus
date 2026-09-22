@@ -1,24 +1,58 @@
-import { AbortableElement } from "@excom-dev/abortable-element";
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
-import { UIKitLogger } from "@excom-dev/uikit-logger";
-import { requestIdleCb } from "@excom-dev/uikit-shims";
+import { AbortableElement } from "@excom/abortable-element";
+import { KitLogger } from "@excom/kit-logger";
+import { requestIdleCb } from "@excom/kit-shims";
 import {
   replaceNonTemplateChildren,
   resolveTemplateContent,
   selectOne,
-} from "@excom-dev/uikit-utils";
+} from "@excom/kit-utils";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
+
+export type RenderThunk = () => Promise<void>;
+export type UnrenderThunk = () => void;
+
+export type RenderableRenderEvent = TEvent & {
+  type: "{tag}-render";
+  detail: RenderThunk;
+};
+
+export type RenderableUnrenderEvent = TEvent & {
+  type: "{tag}-unrender";
+  detail: UnrenderThunk;
+};
+
+export type RenderableDidRenderEvent = TEvent & {
+  type: "{tag}-did-render";
+  detail: void;
+};
+
+export type RenderableDidUnrenderEvent = TEvent & {
+  type: "{tag}-did-unrender";
+  detail: void;
+};
+
+export type RenderableErrorEvent = TEvent & {
+  type: "{tag}-error";
+  detail: void;
+};
+
+export type RenderableAbortedEvent = TEvent & {
+  type: "{tag}-aborted";
+  detail: void;
+};
 
 const IFRAME_HOST_ATTR = "data-render-host";
-/** Iframes waiting on `load` before their body can be used as `renderHost`. */
+/** Iframes waiting on `load` so their body can be `renderHost`. */
 const pendingIframeLoads = new WeakSet<HTMLIFrameElement>();
 
+// Must stay `async` even when `resolveTemplateContent` is sync.
 const initTemplatePromise = async (
   element,
   opts: { forceBypassCache?: boolean } = {}
 ) => {
   const { templateRef, bypassCache, abortController } = element;
-  // Capture this controller's signal — `doAbort` rotates a fresh controller
-  // onto the element, so we must not read `element.abortController` after await.
+  // Snapshot this signal: `doAbort` rotates a fresh controller onto the
+  // element, so don't read `element.abortController` after await.
   const { signal } = abortController;
   try {
     return await resolveTemplateContent(templateRef, {
@@ -59,7 +93,7 @@ const makePromiseObject = () => {
  * attached shadow root, a child `<iframe data-render-host>`, or any
  * selector-resolved element). Not a registered element on its own (tag is
  * intentionally `noop-tag`) — compose it via
- * `Nucleus.compose([RenderableElement, ...])` and the consumer element
+ * `Neutron.compose([RenderableElement, ...])` and the consumer element
  * inherits every attribute, state, and event declared below.
  *
  * Subclasses only need to toggle `is-active` to drive the lifecycle:
@@ -67,7 +101,7 @@ const makePromiseObject = () => {
  * unsetting it unrenders. Templates are resolved via
  * `resolveTemplateContent`, so `template-ref` accepts in-document selectors
  * (`":scope > template"`, the default) as well as URLs to remote
- * templates. URL responses are memoized in uikit-utils (`TEMPLATES`);
+ * templates. URL responses are memoized in kit-utils (`TEMPLATES`);
  * `did-load` reflects that a resolve succeeded so consumers can treat
  * later toggles as warm. `persist-content` is separate: it keeps the
  * live rendered tree in `_persistedTree` across unrender / render.
@@ -86,29 +120,33 @@ const makePromiseObject = () => {
  *   down mid-flight (`startTeardown` while loading / `delaying-ready`).
  *   Call `preventDefault()` to defer rendering and invoke
  *   `event.detail()` later.
+ * @type RenderableRenderEvent
  * @fires {tag}-unrender - Cancelable. Dispatched when the element becomes
  *   inactive and content is already painted. `event.detail` is a thunk
  *   that removes the rendered children. Call `preventDefault()` to defer
  *   the removal. Not fired when teardown cancels an in-flight load —
  *   that path emits `aborted` instead.
+ * @type RenderableUnrenderEvent
  * @fires {tag}-did-render - Dispatched after the template content has
  *   actually been placed into the host.
+ * @type RenderableDidRenderEvent
  * @fires {tag}-did-unrender - Dispatched after rendered children have been
  *   removed from the host.
+ * @type RenderableDidUnrenderEvent
  * @fires {tag}-error - Dispatched when the template promise rejects with
  *   anything other than an `AbortError`.
+ * @type RenderableErrorEvent
  * @fires {tag}-aborted - Dispatched when an in-flight load / ready wait is
  *   canceled because `is-active` was unset (via `startTeardown`).
+ * @type RenderableAbortedEvent
  *
  * @default-action {tag}-render - Invokes `event.detail()` to load (if
  *   needed) and render the template into the host.
  * @default-action {tag}-unrender - Invokes `event.detail()` to remove
  *   rendered children from the host.
- * @default-action {tag}-reload - Aborts any in-flight fetch and re-resolves
- *   the template, forcing a cache bypass for URL refs.
- *
- * @listens {tag}-reload - Dispatch this event at the element to force a
- *   template reload (useful after remote content changes).
+ * @command --reload - Aborts any in-flight fetch and re-resolves the
+ *   template, bypassing the cache for URL refs (useful after remote content
+ *   changes).
  *
  * @child ?template - Optional immediate `<template>` child used when
  *   `template-ref` is the default `":scope > template"`. Not required when
@@ -118,9 +156,9 @@ const makePromiseObject = () => {
  *   iframe (e.g. with `srcdoc`); the element will not create one.
  */
 
-export const RenderableElement = Nucleus.compose([
+export const RenderableElement = Neutron.compose([
   AbortableElement,
-  Nucleus({
+  Neutron({
     tag: "noop-tag",
     events: {
       ["render"]: {
@@ -133,9 +171,6 @@ export const RenderableElement = Nucleus.compose([
         prefixWithTag: true,
       },
       ["did-unrender"]: {
-        prefixWithTag: true,
-      },
-      ["reload"]: {
         prefixWithTag: true,
       },
       error: {
@@ -169,8 +204,8 @@ export const RenderableElement = Nucleus.compose([
       preFetch: {
         type: String,
         isValid: (value: string) =>
-          // lazy is default. will only fetch when needed.
-          // empty string is alias for eager
+          // lazy (default): fetch only when needed.
+          // empty string aliases eager
           ["", "eager", "idle", "lazy"].includes(value),
         defaultValue: () => "lazy",
       },
@@ -215,8 +250,8 @@ export const RenderableElement = Nucleus.compose([
        * @state
        * Template resolved at least once. Stays set across `is-active`
        * toggles so consumers know later paints are warm (URL refs reuse
-       * the shared fetch cache in uikit-utils). Cleared when
-       * `template-ref` changes or `{tag}-reload` forces a fresh resolve.
+       * the shared fetch cache in kit-utils). Cleared when
+       * `template-ref` changes or `--reload` forces a fresh resolve.
        */
       didLoad: Boolean,
       /**
@@ -235,13 +270,12 @@ export const RenderableElement = Nucleus.compose([
       templatePromise: Promise as unknown as ConstructorType<
         Promise<HTMLTemplateElement>
       >,
-      // Live tree retained only when `persist-content` is set. Cleared on
-      // template change / reload. Without persist, each paint re-resolves
-      // (URL hits `TEMPLATES`) and `importNode`s a fresh clone.
+      /* Live tree kept only with `persist-content`. Cleared on template
+         change / reload. Without persist, each paint re-resolves (URL hits
+         `TEMPLATES`) and `importNode`s a fresh clone. */
       _persistedTree: Object as unknown as ConstructorType<Node | null>,
-      // current resolved render-host (null until set up, or while an
-      // iframe host is still loading). Falls back to the element itself
-      // for rendering when null. Not reflected as an attribute.
+      /* Current render-host (null until set up, or while an iframe host
+         is still loading). Null falls back to the element. Not an attribute. */
       renderHost: Object as unknown as ConstructorType<
         Element | ShadowRoot | null
       >,
@@ -261,12 +295,12 @@ export const RenderableElement = Nucleus.compose([
       },
     ],
     /**
-     * Resolves `hostRef` into a concrete render-host node:
-     *   - unset/empty   -> null (caller falls back to the element itself)
-     *   - "shadow"      -> element.shadowRoot (attaches one on first call)
+     * Resolve `hostRef` to a render-host:
+     *   - unset/empty   -> null (caller uses the element)
+     *   - "shadow"      -> element.shadowRoot (attaches on first call)
      *   - "iframe"      -> child `iframe[data-render-host]` body (null if
-     *                      missing or still loading; load handler sets
-     *                      `renderHost` and re-triggers paint)
+     *                      missing or still loading; load sets `renderHost`
+     *                      and paints)
      *   - any other str -> selectOne(value, { scope: element })
      */
     resolveRenderHost: (element) => {
@@ -285,9 +319,9 @@ export const RenderableElement = Nucleus.compose([
         const takeBody = () => iframe.contentDocument?.body ?? null;
         const body = takeBody();
         if (body) return { returns: body };
-        // Author-provided iframe not ready yet — wait for load, then paint.
-        // With parser-created `srcdoc` iframes, `load` may have already
-        // fired before upgrade; re-probe on a microtask as well.
+        /* Author iframe not ready: wait for load, then paint. Parser-created
+           `srcdoc` iframes may have already fired `load` before upgrade, so
+           re-probe on a microtask too. */
         if (!pendingIframeLoads.has(iframe)) {
           pendingIframeLoads.add(iframe);
           let settled = false;
@@ -316,8 +350,8 @@ export const RenderableElement = Nucleus.compose([
     renderChildren: (element, resolved?: Node) => {
       const source = resolved ?? element._persistedTree;
       if (!source) return;
-      // host configured but not yet ready (e.g. iframe still loading).
-      // The iframe's load handler retriggers this call.
+      // Host not ready yet (e.g. iframe still loading). Its load handler
+      // retriggers this call.
       if (element.hostRef && !element.renderHost) return;
       const host = (element.renderHost ?? element) as Element;
       const children = [
@@ -327,9 +361,11 @@ export const RenderableElement = Nucleus.compose([
       ];
       if (replaceNonTemplateChildren(host, children as Node[])) {
         return [
-          !element.readyOn && { completeReady: [] },
           {
-            emits: [["element-rendered-children"], ["did-render"]],
+            tryCompleteReady: ["renderChildren"],
+          },
+          {
+            emits: [["did-render"]],
           },
         ];
       }
@@ -339,12 +375,12 @@ export const RenderableElement = Nucleus.compose([
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
         return [
-          // Drop the non-persist source handle; `didLoad` stays so
-          // consumers know a warm re-resolve is available. With
-          // `persist-content`, keep `_persistedTree` (detached live nodes).
+          /* Drop the non-persist source; `didLoad` stays so a warm
+             re-resolve is available. With `persist-content`, keep
+             `_persistedTree` (detached live nodes). */
           !element.persistContent && { _persistedTree: null },
           {
-            emits: [["element-unrendered-children"], ["did-unrender"]],
+            emits: [["did-unrender"]],
           },
         ];
       }
@@ -355,15 +391,13 @@ export const RenderableElement = Nucleus.compose([
         ? [
             { setCanceledState: [] },
             { emit: ["aborted"] },
-            { completeReady: ["reject"] },
+            { tryCompleteReady: ["startTeardown", "reject"] },
           ]
         : {
             emit: [
-              // even though these events are emitted synchronously, it's still
-              // necessary to emit them in order, for listening parents to behave
-              // correctly.
+              /* Sync, but order still matters for listening parents. */
               "unrender",
-              // do not return promise, as this operation is sync
+              // Sync: do not return a promise
               { detail: unrenderChildren },
             ],
           };
@@ -372,13 +406,13 @@ export const RenderableElement = Nucleus.compose([
     setupRenderHost: ({ resolveRenderHost }) => ({
       renderHost: resolveRenderHost(),
     }),
-    // Clears the current host's children during a `hostRef` retarget so the
-    // immediately-following paint can retarget without a full teardown.
+    // Clear the current host's children on a `hostRef` retarget so the
+    // next paint can retarget without a full teardown.
     clearHostChildren: (element) => {
       const host = (element.renderHost ?? element) as Element;
       if (replaceNonTemplateChildren(host, [])) {
         return {
-          emits: [["element-unrendered-children"], ["did-unrender"]],
+          emits: [["did-unrender"]],
         };
       }
     },
@@ -394,23 +428,21 @@ export const RenderableElement = Nucleus.compose([
           },
       ];
     },
-    attemptPreFetch: (
+    attemptPreFetch: (element, opts: { forceBypassCache?: boolean } = {}) => {
       // @ts-ignore TODO defineMethods
-      { preFetch, isActive, attemptLoad },
-      opts: { forceBypassCache?: boolean } = {}
-    ) => {
-      // if pre-fetch is eager or empty attr || or if the element is active,
+      const { preFetch, isActive, attemptLoad } = element;
+      // Eager / empty `preFetch`, or the element is active.
       if (["eager", ""].includes(preFetch as string) || isActive)
         return { attemptLoad: [] };
       else if (preFetch === "idle") {
         const cb = () => {
-          // this double-checks that `preFetch` was not changed in the meantime
-          // Would use cancelIdleCallback, but it is not supported in Safari
-          if (preFetch === "idle") {
+          /* Re-read `preFetch` off the element; the captured value may be
+             stale. `cancelIdleCallback` would be nicer, but Safari lacks it. */
+          if (element.preFetch === "idle") {
             attemptLoad(opts);
           }
         };
-        // fallback: wait for next frame paint before fetching
+        // Fallback: wait until after the next paint
         requestIdleCb(cb, 17);
       }
     },
@@ -426,83 +458,121 @@ export const RenderableElement = Nucleus.compose([
         _persistedTree: null,
         isError: false,
       },
-      // bypass the in-memory template cache so reload always reflects the
-      // latest source content (relevant when the templateRef is a URL).
+      // Bypass the in-memory template cache so reload sees the latest
+      // source (matters when `templateRef` is a URL).
       isActive ? { attemptLoad: [opts] } : { attemptPreFetch: [opts] },
     ],
     readyContent: () => ({
       delayingReady: false,
     }),
     // @ts-ignore TODO defineMethods
-    startReady: ({ readyOn, readyContent }) => {
-      const readyPromiseObject = makePromiseObject();
+    startReady: ({ readyOn, readyContent, readyPromiseObject }) => {
+      if (readyPromiseObject) return false;
+      const newReadyPromiseObject = makePromiseObject();
       if (readyOn) {
-        // ignore abort rejects — readyContent only runs on success
-        readyPromiseObject!.promise.then(readyContent, () => {});
+        // Ignore abort rejects; `readyContent` only runs on success
+        newReadyPromiseObject!.promise.then(readyContent, () => {});
       }
-      return [readyOn && { delayingReady: true }, { readyPromiseObject }];
+      return [
+        readyOn && { delayingReady: true },
+        { readyPromiseObject: newReadyPromiseObject },
+      ];
     },
-    completeReady: (el, name: any) => {
-      const { readyPromiseObject } = el;
-      // this method may be called multiple times, since readyOn event may be emitted multiple times
-      // pass `"reject"` when tearing down mid-flight so waiters (e.g. spa-manager)
-      // can settle without treating the abort as a successful ready
-      if (name === "reject") {
-        // attach before reject so abort is not an unhandled rejection when
-        // no parent (yet) is awaiting the ready promise
-        readyPromiseObject?.promise.catch(() => {});
-        readyPromiseObject?.reject?.();
+    isResponsibleForReady: ({ readyOn }, caller: string | Event) => {
+      if (caller === "startTeardown") {
+        return { returns: true };
+      } else if (readyOn && caller instanceof Event) {
+        return { returns: true };
+      } else if (!readyOn && caller === "renderChildren") {
+        return { returns: true };
+      }
+      return { returns: false };
+    },
+    tryCompleteReady: (
+      // @ts-ignore TODO defineMethods
+      { readyPromiseObject, isResponsibleForReady },
+      caller: string | Event,
+      method: "reject" | any
+    ) => {
+      if (!readyPromiseObject || !isResponsibleForReady(caller)) {
+        return;
+      }
+      /* `readyOn` can fire more than once. Pass `"reject"` on mid-flight
+         teardown so waiters (e.g. spa-manager) don't treat the abort as ready. */
+      if (method === "reject") {
+        // Attach before reject so abort isn't an unhandled rejection when
+        // no parent is awaiting the ready promise yet
+        readyPromiseObject.promise.catch(() => {});
+        readyPromiseObject.reject?.();
       } else {
-        readyPromiseObject?.resolve?.();
+        readyPromiseObject.resolve?.();
       }
       return {
         readyPromiseObject: null,
       };
     },
-    renderCallback: ({ isActive, _persistedTree, readyPromiseObject }) =>
-      // need to check `isActive` again because
-      // 1. we don't know if/when the consumer will call this
-      // 2. if the load was canceled (`isActive`: false) in the interim
+    // @ts-ignore TODO defineMethods
+    renderCallback: ({ isActive, _persistedTree, tryCompleteReady }) =>
+      /* Re-check `isActive`: the consumer may call this later, and the
+         load may have been canceled (`isActive` false) in the meantime. */
       isActive
-        ? [
-            _persistedTree ? { renderChildren: [] } : { attemptLoad: [] },
-            { returns: readyPromiseObject?.promise },
-          ]
-        : { readyPromiseObject: null },
+        ? [_persistedTree ? { renderChildren: [] } : { attemptLoad: [] }]
+        : /* Torn down before a deferred render thunk ran (a parent such as
+             `<spa-manager>` batches these). Reject the ready promise rather
+             than dropping it: the thunk already handed it to the batch, and
+             an unsettled promise would hang the batch until its timeout. */
+          { tryCompleteReady: ["startTeardown", "reject"] },
+    firePromiseEvent: (
+      { readyPromiseObject },
+      eventName: string,
+      callback: () => void | Promise<void>
+    ) => ({
+      emit: [
+        eventName,
+        {
+          detail: () => {
+            queueMicrotask(() => {
+              callback();
+            });
+            return readyPromiseObject?.promise;
+          },
+        },
+      ],
+    }),
   })
-  .onPropChanged("readyOn", ({ readyOn, completeReady }, previous) => [
+  .onPropChanged("readyOn", ({ readyOn, tryCompleteReady }, previous) => [
     previous.readyOn && {
-      removeListener: [previous.readyOn, completeReady],
+      removeListener: [previous.readyOn, tryCompleteReady],
     },
     readyOn && {
-      addListener: [readyOn, completeReady],
+      addListener: [readyOn, tryCompleteReady],
     },
   ])
   .onPropSet("preFetch", () => ({
     attemptPreFetch: [],
   }))
-  // if templateRef is removed or changed to a different truthy value, reset state
+  // Reset when `templateRef` is removed or changed to a different truthy value
   .onPropChanged("templateRef", () => ({
     changeTemplate: [],
   }))
-  .onEventDefault("reload", () => ({
+  .onCommand("--reload", () => ({
     changeTemplate: [{ forceBypassCache: true }],
   }))
-  // Re-target rendering when `hostRef` is set, changed, or unset. Items
-  // are applied in order: clear the old host's children (so a kept host
-  // — element, shadow root, iframe body, or external selector target —
-  // is not left with stale content), resolve the new host, then re-render.
-  //
-  // With `persist-content`, `_persistedTree` is re-placed. Without it,
-  // `attemptLoad` re-resolves (URL refs hit the shared fetch cache).
-  //
-  // The iframe case may resolve asynchronously: if the author iframe's
-  // document is not ready, `resolveRenderHost` returns null and its load
-  // handler re-triggers paint once the body is available.
+  /*
+   * Retarget when `hostRef` is set, changed, or unset. Order: clear the
+   * old host's children (so a kept host, element / shadow / iframe body /
+   * portal, isn't left stale), resolve the new host, then re-render.
+   *
+   * `persist-content` re-places `_persistedTree`. Otherwise `attemptLoad`
+   * re-resolves (URL refs hit the shared fetch cache).
+   *
+   * An unreadied author iframe: `resolveRenderHost` returns null; its
+   * load handler paints once the body exists.
+   */
   .onPropChanged("hostRef", ({ isActive, _persistedTree }) => [
-    // Clear the previous host (light DOM / shadow / iframe body / portal)
-    // before resolving the new one. Author-owned iframes are kept; only
-    // their body children are cleared via `renderHost`.
+    /* Clear the previous host (light DOM / shadow / iframe body / portal)
+       before resolving the new one. Author iframes stay; only their body
+       children are cleared via `renderHost`. */
     isActive && { clearHostChildren: [] },
     { setupRenderHost: [] },
     isActive && (_persistedTree ? { renderChildren: [] } : { attemptLoad: [] }),
@@ -511,8 +581,8 @@ export const RenderableElement = Nucleus.compose([
     "templatePromise",
     ({ isActive, persistContent }, result) => [
       {
-        // Only retain the live tree when `persist-content` asks for it.
-        // Non-persist paints receive `resolved` as a method arg below.
+        // Keep the live tree only when `persist-content` asks. Non-persist
+        // paints get `resolved` as a method arg below.
         _persistedTree: persistContent ? result.templatePromise : null,
         templatePromise: null,
         isLoading: false,
@@ -524,7 +594,7 @@ export const RenderableElement = Nucleus.compose([
   )
   .onPromiseRejected("templatePromise", ({ localName }, result) => {
     if (result.templatePromise?.name !== "AbortError") {
-      UIKitLogger.error(
+      KitLogger.error(
         `${localName}: template load failed`,
         result.templatePromise
       );
@@ -536,20 +606,20 @@ export const RenderableElement = Nucleus.compose([
         emit: ["error"],
       };
     } else {
-      UIKitLogger.debug("templatePromise was aborted");
+      KitLogger.debug("templatePromise was aborted");
     }
   })
   .onPropUnset("isActive", () => ({ startTeardown: [] }))
   .onPropSet("isActive", ({ renderCallback }) => [
-    // Re-resolve host on activate so a late-ready author iframe is picked up
-    // even if `host-ref` was set before its document body existed.
+    // Re-resolve the host on activate so a late-ready author iframe is
+    // picked up even if `host-ref` was set before its body existed.
     { setupRenderHost: [] },
     { startReady: [] },
-    { emit: ["render", { detail: renderCallback }] },
+    { firePromiseEvent: ["render", renderCallback] },
   ])
-  // Abort in-flight template work when the node leaves the document so
-  // test teardown / SPA unmounts don't surface spurious "Failed to find
-  // template" errors after the light-DOM source is gone.
+  /* Abort in-flight template work on disconnect so test teardown / SPA
+     unmounts don't throw "Failed to find template" after the light-DOM
+     source is gone. */
   .onDisconnected(
     ({ templatePromise, isMoving }) =>
       !isMoving &&
@@ -564,5 +634,5 @@ export const RenderableElement = Nucleus.compose([
     detail();
   })
   .onError(({ localName }, error) => {
-    UIKitLogger.error(`${localName}:`, error);
+    KitLogger.error(`${localName}:`, error);
   });

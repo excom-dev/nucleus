@@ -22,8 +22,7 @@
         height: calc(1rem * var(--v-line-height, 1.5));
         margin-inline-start: 0.25rem;
         float: right;
-        /* TODO: find out why we need this magic number (0.2 rem)
-           for the marker to be aligned with the regular select */
+        /* TODO: why 0.2rem? Needed to align the marker with a regular select */
         transform: rotate(0deg) translateX(0.2rem);
         background-image: var(--v-icon-chevron);
         background-position: right center;
@@ -34,12 +33,12 @@
     }
   }
 
-  /* Container type accordion inside a nav */
+  /* Accordion-style dropdown inside a nav */
   :--nav :--details.dropdown {
     margin-bottom: 0;
   }
 
-  /* Button as a select inside container type accordion */
+  /* Select-style summary inside an accordion dropdown */
   :--details.dropdown > :--summary:not(:--button) {
     height: calc(
       1rem * var(--v-line-height) + var(--v-form-element-spacing-vertical) * 2 +
@@ -71,7 +70,7 @@
       box-shadow: 0 0 0 var(--v-outline-width) var(--v-form-element-focus-color);
     }
 
-    /* Reset focus visible from accordion component */
+    /* Undo accordion's `:focus-visible` */
     &:focus-visible {
       outline: none;
     }
@@ -190,19 +189,19 @@
         width: 100%;
       }
 
-      /* Not working in Firefox, which doesn't support `:has()` */
+      /* Firefox lacks `:has()`, so this misses there */
       &:has(:--label):hover {
         background-color: var(--v-dropdown-hover-background-color);
       }
     }
   }
 
-  /* Button opened (inside container type accordion) */
+  /* Open summary inside an accordion dropdown */
   :--details.dropdown:--details--open > :--summary {
     margin-bottom: 0;
   }
 
-  /* Menu opened — 1. Inside container type accordion */
+  /* Open menu inside an accordion dropdown */
   :--details.dropdown:--details--open > :--summary {
     + :--list {
       transform: scaleY(1);
@@ -214,7 +213,7 @@
     }
   }
 
-  /* Close for dropdown (inside container type accordion) */
+  /* Close control inside an accordion dropdown */
   :--details.dropdown:--details--open > :--summary {
     &::before {
       display: block;

@@ -1,6 +1,5 @@
 /**
- * Grid
- * Minimal grid system with auto-layout columns
+ * Minimal auto-layout grid
  */
 
 @define-mixin module-grid {

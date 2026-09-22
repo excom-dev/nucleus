@@ -1,6 +1,6 @@
-import { ConstructorType, Nucleus } from "@excom-dev/nucleus";
+import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 
-type GeoSuccess = {
+export type GeoSuccess = {
   coords: {
     longitude: number;
     latitude: number;
@@ -13,31 +13,46 @@ type GeoSuccess = {
   };
 };
 
+export type ProviderGeolocationSuccessEvent = TEvent & {
+  type: "provider-geolocation-success";
+  detail: GeoSuccess;
+};
+
+export type ProviderGeolocationErrorEvent = TEvent & {
+  type: "provider-geolocation-error";
+  detail: GeolocationPositionError;
+};
+
 /**
  * Wraps the Geolocation API as a declarative element — request the
  * user's position (once or continuously) and read the result from
  * attributes/state.
  *
+ * Lifecycle: a `watch-position` watch is cleared when the element leaves
+ * the document and started again on reconnect (unless `is-paused`); a
+ * DOM move keeps the current watch / request. A one-shot request that
+ * settles after the element was removed is dropped — no event, no state.
+ *
  * @fires provider-geolocation-success - Dispatched on every successful
  *   position read (including each update while `watch-position` is
- *   set). `event.detail` is `{ coords: { latitude, longitude, altitude,
- *   accuracy, altitudeAccuracy, heading, speed, timestamp } }`.
+ *   set).
+ * @type ProviderGeolocationSuccessEvent
  * @fires provider-geolocation-error - Dispatched when the request fails
  *   (permission denied, timeout, position unavailable, or a thrown
- *   error). `event.detail` is the `GeolocationPositionError` (or thrown
  *   error).
- * @listens provider-geolocation-request - Dispatch this event at the
- *   element to (re)request the position on demand — the standard way to
- *   trigger a request from a button click while `is-paused` is set, or
- *   to force a fresh read at any time.
+ * @type ProviderGeolocationErrorEvent
+ * @command --request - (Re)requests the position on demand — the standard
+ *   way to request from a button (`<button command="--request"
+ *   commandfor="…">`) while `is-paused` is set, or to force a fresh read
+ *   at any time.
  * @default-action provider-geolocation-success - Stores the result in
- *   `data` and sets `is-success` (clearing `is-requesting` /
+ *   `provision` and sets `is-success` (clearing `is-requesting` /
  *   `is-error`).
  * @default-action provider-geolocation-error - Stores the error in
- *   `data` and sets `is-error` (clearing `is-requesting` /
+ *   `provision` and sets `is-error` (clearing `is-requesting` /
  *   `is-success`).
  */
-export const ProviderGeolocation = Nucleus({
+export const ProviderGeolocation = Neutron({
   tag: "provider-geolocation",
   props: {
     // options
@@ -94,11 +109,13 @@ export const ProviderGeolocation = Nucleus({
      */
     isError: Boolean,
     /**
-     * @state
+     * @provision
      * Latest result: the coords object on success, or the
      * `GeolocationPositionError` (or thrown error) on failure.
+     * Not reflected as an attribute.
+     * @type GeoSuccess
      */
-    data: Object as unknown as ConstructorType<
+    provision: Object as unknown as ConstructorType<
       GeoSuccess | GeolocationPositionError | Error
     >,
     // private
@@ -109,29 +126,36 @@ export const ProviderGeolocation = Nucleus({
   },
 })
   .defineMethods({
-    handlePosition: (_, location: GeolocationPosition) => ({
-      // Emit success event for continuous updates
-      emit: [
-        "provider-geolocation-success",
-        {
-          detail: {
-            coords: {
-              latitude: location.coords.latitude,
-              longitude: location.coords.longitude,
-              altitude: location.coords.altitude ?? undefined,
-              accuracy: location.coords.accuracy ?? undefined,
-              altitudeAccuracy: location.coords.altitudeAccuracy ?? undefined,
-              heading: location.coords.heading ?? undefined,
-              speed: location.coords.speed ?? undefined,
-              timestamp: location.timestamp,
+    handlePosition: (element, location: GeolocationPosition) => {
+      // Settled after disconnect: drop it, don't mutate a detached node.
+      if (!element.isConnected) return;
+      return {
+        // Success for a continuous watch update
+        emit: [
+          "provider-geolocation-success",
+          {
+            detail: {
+              coords: {
+                latitude: location.coords.latitude,
+                longitude: location.coords.longitude,
+                altitude: location.coords.altitude ?? undefined,
+                accuracy: location.coords.accuracy ?? undefined,
+                altitudeAccuracy: location.coords.altitudeAccuracy ?? undefined,
+                heading: location.coords.heading ?? undefined,
+                speed: location.coords.speed ?? undefined,
+                timestamp: location.timestamp,
+              },
             },
           },
-        },
-      ],
-    }),
-    handleError: (_, error: GeolocationPositionError) => ({
-      emit: ["provider-geolocation-error", { detail: error }],
-    }),
+        ],
+      };
+    },
+    handleError: (element, error: GeolocationPositionError) => {
+      if (!element.isConnected) return;
+      return {
+        emit: ["provider-geolocation-error", { detail: error }],
+      };
+    },
     makeRequest: ({
       highAccuracy,
       geoTimeout,
@@ -161,8 +185,11 @@ export const ProviderGeolocation = Nucleus({
     },
   })
   .onConnected(
-    ({ isPaused }) =>
-      !isPaused && {
+    // A DOM move keeps the current request / watch. Only a fresh connect
+    // or a real reconnect requests again.
+    ({ isPaused, isMoving }) =>
+      !isPaused &&
+      !isMoving && {
         makeRequest: [],
       }
   )
@@ -174,20 +201,21 @@ export const ProviderGeolocation = Nucleus({
       navigator.geolocation.clearWatch(previous.existingWatchId);
     }
   })
-  .onEvent("provider-geolocation-request", () => ({ makeRequest: [] }))
+  .onCommand("--request", () => ({ makeRequest: [] }))
   .onEventDefault("provider-geolocation-success", (_, { detail }) => ({
-    data: detail,
+    provision: detail,
     isRequesting: false,
     isSuccess: true,
     isError: false,
   }))
   .onEventDefault("provider-geolocation-error", (_, { detail }) => ({
-    data: detail,
+    provision: detail,
     isRequesting: false,
     isSuccess: false,
     isError: true,
   }))
-  .onDisconnected(() => {
+  .onDisconnected(({ isMoving }) => {
+    if (isMoving) return;
     return {
       existingWatchId: null,
     };

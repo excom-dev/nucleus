@@ -1,5 +1,5 @@
 import { hashObject } from "../../index";
-import { describe, expect, it } from "@excom-dev/heft-rig/node_modules/vitest";
+import { describe, expect, it } from "@excom/heft-rig/node_modules/vitest";
 
 describe("hashObject", () => {
   it("returns deterministic hashes", () => {
@@ -146,5 +146,59 @@ describe("hashObject", () => {
       hashObject(null),
     ]);
     expect(results.size).toBe(6);
+  });
+});
+
+describe("hashObject (fallback branches)", () => {
+  it("hashes a symbol without a description", () => {
+    const anonymous = hashObject(Symbol());
+    expect(anonymous).toBe(hashObject(Symbol()));
+    expect(anonymous).toBe(hashObject(Symbol("")));
+    expect(anonymous).not.toBe(hashObject(Symbol("named")));
+  });
+
+  it("hashes an anonymous function like an empty name", () => {
+    const anonymous = hashObject([() => {}][0]);
+    expect(anonymous).toBe(hashObject([function () {}][0]));
+    expect(anonymous).not.toBe(hashObject(function named() {}));
+  });
+
+  it("hashes a typed array whose constructor is unavailable", () => {
+    const view = new Uint8Array([1, 2, 3]);
+    Object.defineProperty(view, "constructor", { value: undefined });
+    const hash = hashObject(view);
+    expect(typeof hash).toBe("string");
+    expect(hash).not.toBe(hashObject(new Uint8Array([1, 2, 3])));
+    // same bytes, same missing constructor -> same hash
+    const twin = new Uint8Array([1, 2, 3]);
+    Object.defineProperty(twin, "constructor", { value: undefined });
+    expect(hash).toBe(hashObject(twin));
+  });
+
+  it("orders equal-hashing Map entries and Set items stably", () => {
+    const mapA = new Map<object, number>([
+      [{ k: 1 }, 1],
+      [{ k: 1 }, 1],
+    ]);
+    const mapB = new Map<object, number>([
+      [{ k: 1 }, 1],
+      [{ k: 1 }, 1],
+    ]);
+    expect(hashObject(mapA)).toBe(hashObject(mapB));
+    expect(hashObject(mapA)).not.toBe(hashObject(new Map([[{ k: 1 }, 1]])));
+
+    const setA = new Set([{ k: 1 }, { k: 1 }]);
+    const setB = new Set([{ k: 1 }, { k: 1 }]);
+    expect(hashObject(setA)).toBe(hashObject(setB));
+    expect(hashObject(setA)).not.toBe(hashObject(new Set([{ k: 1 }])));
+  });
+
+  it("hashes null-prototype objects with an empty constructor name", () => {
+    const bare = Object.assign(Object.create(null), { a: 1 });
+    const plain = { a: 1 };
+    expect(hashObject(bare)).toBe(
+      hashObject(Object.assign(Object.create(null), { a: 1 })),
+    );
+    expect(hashObject(bare)).not.toBe(hashObject(plain));
   });
 });
