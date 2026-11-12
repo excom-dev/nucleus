@@ -1,7 +1,7 @@
 {
   "name": "@excom/spa-route",
   "version": "0.5.0",
-  "description": "<spa-route> custom element",
+  "description": "<spa-route> custom elements — a client-side router in HTML: routes, links and view transitions",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -39,12 +39,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/spa-route"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/spa-route/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/spa-route",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "spa-route",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "router",
+    "routing",
+    "spa",
+    "view-transitions"
   ],
   "excom": {
     "packageType": "kit-element"

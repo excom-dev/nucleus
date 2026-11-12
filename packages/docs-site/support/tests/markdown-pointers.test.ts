@@ -26,17 +26,27 @@ describe("a page's markdown file", () => {
     );
   });
 
+  it("is `/<package>/<page>.md` for a package's doc page", () => {
+    expect(entry.markdownHref("/packages/quark/js_api")).toBe(
+      "/quark/js_api.md"
+    );
+    expect(entry.markdownHref("/packages/nucleus-kit/breaking_changes")).toBe(
+      "/nucleus-kit/breaking_changes.md"
+    );
+  });
+
   it("is none for the pages with no markdown", () => {
     for (const pathname of [
       // the old address: no page here
       "/nucleus",
       "/nucleus/docs/quick_start",
       "/examples/todos",
-      // a package's doc page: only the package's own page is mirrored
-      "/packages/spa-route/quick_start",
       "/docs",
       "/docs/a/b",
       "/packages/",
+      "/packages/quark/",
+      // no page that deep
+      "/packages/quark/js_api/more",
       "/other/docs/quick_start",
       "/404",
     ]) {
@@ -51,6 +61,7 @@ describe("a prerendered page's head", () => {
     "/docs/introduction.md",
     "/docs/quick_start.md",
     "/spa-route.md",
+    "/quark/js_api.md",
   ]);
   const answer = (path: string) =>
     new Response(null, { status: SERVED.has(path) ? 200 : 404 });
@@ -111,6 +122,23 @@ describe("a prerendered page's head", () => {
     expect(document.head.querySelector('link[rel="canonical"]')).not.toBeNull();
   });
 
+  it("links a package's doc page to its own file, and one whose file is missing to none", async () => {
+    const { fetch, link } = await render("/packages/quark/js_api#md-run");
+    expect(fetch.mock.calls).toEqual([
+      ["/quark/js_api.md", { method: "HEAD" }],
+    ]);
+    expect(link!.getAttribute("href")).toBe(
+      `${location.origin}/quark/js_api.md`
+    );
+    document.head.innerHTML = "";
+    // an element package has one file: its doc pages, if any, have none
+    const missing = await render("/packages/spa-route/quick_start");
+    expect(missing.fetch).toHaveBeenCalledWith("/spa-route/quick_start.md", {
+      method: "HEAD",
+    });
+    expect(missing.link).toBeNull();
+  });
+
   it("links nothing when the request fails: an error is no answer", async () => {
     const failing = vi.fn(async () => {
       throw new TypeError("Failed to fetch");
@@ -125,7 +153,6 @@ describe("a prerendered page's head", () => {
   it("asks for no file for a page with no markdown, nor for the not-found page", async () => {
     for (const [url, routes] of [
       ["/examples/todos", ROUTED],
-      ["/packages/spa-route/quick_start", ROUTED],
       ["/404", ROUTE("is-fallback is-active")],
     ]) {
       const { fetch, link } = await render(url!, routes);
@@ -160,6 +187,7 @@ describe("robots.txt", () => {
       "/llms-full.txt",
       "/docs/<page>.md",
       "/<package>.md",
+      "/<package>/<page>.md",
     ]) {
       expect(comment, path).toContain(path);
     }

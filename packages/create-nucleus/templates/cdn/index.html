@@ -1,0 +1,55 @@
+<!-- #region head -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My first Nucleus app</title>
+    <link rel="stylesheet" href="https://unpkg.com/@excom/nucleus-kit/dist/basic.min.css">
+    <script src="https://unpkg.com/@excom/nucleus-kit/dist/index.umd.min.js"></script>
+  </head>
+<!-- #endregion head -->
+  <body>
+    <!-- #region mock -->
+    <service-worker></service-worker>
+    <quark-sheet src-url="/mock-api/mock-api.quark"></quark-sheet>
+    <script src="/mock-api/register.js"></script>
+    <!-- #endregion mock -->
+    <main>
+      <p>Edit <code>todo-app.quark</code> or <code>todo-app.css</code>, then reload to see it change.</p>
+      <!-- #region article -->
+      <article>
+        <link rel="stylesheet" href="/todo-app.css">
+        <quark-sheet src-url="/todo-app.quark"></quark-sheet>
+        <provider-fetch api-url="/api/todos" is-paused>
+          <ul>
+            <template>
+              <li>
+                <super-form>
+                  <form method="patch">
+                    <input type="checkbox" name="completed" aria-label="Done">
+                    <input name="title" required autocomplete="off" aria-label="Title">
+                  </form>
+                </super-form>
+                <super-form>
+                  <form method="delete">
+                    <button type="submit" class="outline secondary">Delete</button>
+                  </form>
+                </super-form>
+              </li>
+            </template>
+          </ul>
+          <super-form>
+            <form action="/api/todos" method="post">
+              <fieldset role="group">
+                <input name="title" required autocomplete="off" placeholder="New Reminder" aria-label="New reminder">
+                <button type="submit">Add</button>
+              </fieldset>
+            </form>
+          </super-form>
+        </provider-fetch>
+      </article>
+      <!-- #endregion article -->
+    </main>
+  </body>
+</html>

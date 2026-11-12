@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/super-input",
+      "comment": "Improve the npm listing: a description of what the element does, search keywords, and a `homepage` that opens its page on nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/super-input"
+}

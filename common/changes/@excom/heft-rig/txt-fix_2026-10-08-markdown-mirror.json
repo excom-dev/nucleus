@@ -1,0 +1,30 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Add a Markdown file for every library and tool page (`<package>.md`, `<package>/<page>.md`) to the docs mirror, and list them and the example apps in `llms.txt`",
+      "type": "minor"
+    },
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Fix links in the Markdown mirror, `llms.txt` and `llms-full.txt` that led to no file, and leave undocumented packages out of them",
+      "type": "minor"
+    },
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Fix npm READMEs of libraries growing into their whole docs: they stay the hand-written README now that libraries have a `build:docs` output",
+      "type": "patch"
+    },
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Add a check to the docs index: it fails when the built site lists packages and none was mirrored",
+      "type": "patch"
+    },
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Update `format-package-json`: a package with a page on the docs site gets the discovery keywords and that page as its `homepage`, any other published package the docs home",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

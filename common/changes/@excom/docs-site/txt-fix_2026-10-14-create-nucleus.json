@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the Quick Start to show the files of `npm create @excom/nucleus`'s cdn template, and link both templates on StackBlitz; add the create-nucleus package page",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

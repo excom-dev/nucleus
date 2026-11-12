@@ -1,7 +1,7 @@
 {
   "name": "@excom/data-table",
   "version": "0.1.5",
-  "description": "<data-table> custom element",
+  "description": "<data-table> custom elements — sortable, filterable tables from plain tags, styled in CSS",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/data-table"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/data-table/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/data-table",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "data-table",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "table",
+    "sortable",
+    "filter"
   ],
   "excom": {
     "packageType": "kit-element"

@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add the Markdown version link to every package doc page (`/<package>/<page>.md`), in the footer and as the alternate link, and name the library files in `robots.txt`",
+      "type": "none"
+    },
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the site's manifest: `dependencies` holds only what its code imports, the documented packages are `devDependencies`, and five packages it never used are gone",
+      "type": "none"
+    },
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Fix the not-found page being indexable at `/404`: it is `noindex` now",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

@@ -27,6 +27,7 @@
     "recoverage": "node -e \"console.log('nucleus-quark-highlighter: no recoverage')\"",
     "reformat": "node -e \"console.log('nucleus-quark-highlighter: no reformat')\"",
     "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs",
     "package:vsix": "node scripts/package-vsix.mjs",
     "publish:vsix": "node scripts/package-vsix.mjs --publish"
   },
@@ -43,11 +44,12 @@
     "url": "https://github.com/excom-dev/nucleus.git",
     "directory": "packages/nucleus-quark-highlighter"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/nucleus-quark-highlighter/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/nucleus-quark-highlighter",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "nucleus-quark-highlighter",
     "tool",
+    "nucleus-stack",
     "nucleus",
     "quark",
     "nucleus-syntax-highlighting",

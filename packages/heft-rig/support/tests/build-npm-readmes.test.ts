@@ -25,6 +25,8 @@ describe("buildNpmReadmes", () => {
 
       // Multi-element package: the package's own doc leads, rest A→Z.
       "packages/content-tabs/package.json": packageJson("@excom/content-tabs"),
+      // An element package: it has a CEM.
+      "packages/content-tabs/support/custom-elements.json": "{}",
       "packages/content-tabs/support/dist-docs/content-tabs-header.md": "# header\n",
       "packages/content-tabs/support/dist-docs/content-tabs.md": "# content-tabs\n",
       "packages/content-tabs/support/dist-docs/content-tabs-body.md": "# body\n",
@@ -32,10 +34,15 @@ describe("buildNpmReadmes", () => {
       // The hand-written overview loses to the compiled docs.
       "packages/content-tabs/support/docs/README.md": "# should not be used\n",
 
-      // Library package: no compiled element docs, overview used verbatim.
+      // Library package: no CEM, overview used verbatim. Its `build:docs`
+      // output (the whole docs in one file, links into the Markdown mirror)
+      // is not the npm README.
       "packages/quark/package.json": packageJson("@excom/quark"),
       "packages/quark/support/docs/README.md":
         "# quark\n\nSee [selectors](./SELECTORS.md) and [modules](/packages/quark/modules).\n",
+      "packages/quark/support/dist-docs/quark.md":
+        "# quark\n\nSee [selectors](./quark/selectors.md).\n\n## Selectors\n\nThe whole page.\n",
+      "packages/quark/support/dist-docs/quark/selectors.md": "# Selectors\n\nThe whole page.\n",
 
       // A `support/dist-docs/` with only a `docs/` subfolder (site-style
       // guides, no top-level `*.md`) also falls back to the overview.
@@ -104,6 +111,9 @@ describe("buildNpmReadmes", () => {
         "",
       ].join("\n"),
     );
+    // no page of the one-file docs, no link into the mirror
+    expect(read(repo, "packages/quark/README.md")).not.toContain("The whole page.");
+    expect(read(repo, "packages/quark/README.md")).not.toContain(".md)");
     // `support/dist-docs/docs/` without top-level `*.md` is not element docs.
     expect(read(repo, "packages/nucleus-kit/README.md")).toContain("# nucleus-kit");
     expect(read(repo, "packages/nucleus-kit/README.md")).not.toContain("# guide");

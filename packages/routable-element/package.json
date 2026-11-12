@@ -1,7 +1,7 @@
 {
   "name": "@excom/routable-element",
   "version": "0.2.2",
-  "description": "RoutableElement base for Neutron elements",
+  "description": "URL matching for Neutron elements — path patterns, params and regex routes through `route-href`",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -34,14 +34,20 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/routable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/routable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/routable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "RoutableElement",
     "routable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "router",
+    "url-pattern",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"

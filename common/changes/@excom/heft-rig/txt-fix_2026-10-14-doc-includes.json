@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Add include blocks to docs pages: an empty fenced block whose info string is `include=\"<file>#<region>\"` shows that file, or one `#region` of it, in the site's metas, the Markdown mirror and the npm README, so a guide and the template it teaches share one source. A missing file or region fails the docs build",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

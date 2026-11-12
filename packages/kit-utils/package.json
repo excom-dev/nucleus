@@ -31,7 +31,7 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/kit-utils"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/kit-utils/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "kit-utils"

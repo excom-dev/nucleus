@@ -1,7 +1,7 @@
 {
   "name": "@excom/super-form",
   "version": "0.1.8",
-  "description": "<super-form> custom element",
+  "description": "<super-form> custom element — submit a native form as an AJAX request and publish the response",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -37,12 +37,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/super-form"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/super-form/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/super-form",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "super-form",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "form",
+    "ajax",
+    "form-submit"
   ],
   "excom": {
     "packageType": "kit-element"

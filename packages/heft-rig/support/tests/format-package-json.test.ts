@@ -26,18 +26,42 @@ const isBalanced = (script: string) =>
   ['"', "'"].every((quote) => script.split(quote).length % 2 === 1);
 
 let counter = 0;
-const run = async (pkg: object) => {
-  const dir = path.join(root, `pkg-${counter++}`);
+/**
+ * Formats `pkg` as a package of a fixture repository whose docs site
+ * (`packages/docs-site/package.json`) is `site`; `outside` formats it against
+ * another repository instead, as a package that only links the rig.
+ */
+const run = async (
+  pkg: object,
+  { site = {}, outside = false }: { site?: object | null; outside?: boolean } = {},
+) => {
+  const repoRoot = path.join(root, `repo-${counter++}`);
+  const dir = path.join(repoRoot, "packages/pkg");
   await mkdir(dir, { recursive: true });
+  if (site) {
+    await mkdir(path.join(repoRoot, "packages/docs-site"), { recursive: true });
+    await writeFile(
+      path.join(repoRoot, "packages/docs-site/package.json"),
+      JSON.stringify(site),
+    );
+  }
   await writeFile(path.join(dir, "package.json"), JSON.stringify(pkg));
-  await formatPackageJson(dir);
+  const format = () =>
+    formatPackageJson(dir, {
+      repoRoot: outside ? path.join(root, "another-repository") : repoRoot,
+    });
+  await format();
   const text = await readFile(path.join(dir, "package.json"), "utf8");
   const json = JSON.parse(text);
   for (const script of Object.values<string>(json.scripts ?? {})) {
     expect(isBalanced(script), `unbalanced quotes: ${script}`).toBe(true);
   }
-  return { json, text };
+  return { json, text, dir, format };
 };
+
+const DOCS = "https://nucleus.excom.dev";
+const GITHUB_README = (name: string) =>
+  `https://github.com/excom-dev/nucleus/tree/main/packages/${name}/support/docs/README.md`;
 
 const RIG_SCRIPTS = {
   build: "node node_modules/@excom/heft-rig/scripts/vite-build.mjs",
@@ -74,7 +98,7 @@ describe("formatPackageJson", () => {
       scripts: { x: "y" },
     });
     expect(json).toEqual({ version: "1.0.0", name: "plain", scripts: { x: "y" } });
-    expect(text).toBe(JSON.stringify(json, null, 2));
+    expect(text).toBe(JSON.stringify(json, null, 2) + "\n");
   });
 
   it("applies kit-element defaults", async () => {
@@ -96,9 +120,8 @@ describe("formatPackageJson", () => {
       url: "excom-dev/nucleus",
       directory: "packages/super-input",
     });
-    expect(json.homepage).toBe(
-      "https://github.com/excom-dev/nucleus/tree/main/packages/super-input/support/docs/README.md",
-    );
+    // the docs site does not list it: no page, so the docs home and no discovery keywords
+    expect(json.homepage).toBe(`${DOCS}/`);
     expect(json.bugs).toBe("https://github.com/excom-dev/nucleus/issues");
     expect(json.keywords).toEqual([
       "super-input",
@@ -406,6 +429,126 @@ describe("formatPackageJson", () => {
       });
       const keys = Object.keys(json);
       expect(keys.indexOf("files")).toBeLessThan(keys.indexOf("scripts"));
+    });
+  });
+
+  describe("discovery: keywords and homepage follow the docs page", () => {
+    const element = {
+      name: "@excom/spa-route",
+      version: "1.0.0",
+      excom: { packageType: "kit-element" },
+    };
+    const listed = (name: string) => ({ devDependencies: { [name]: "workspace:^" } });
+
+    it("gives an element with a docs page the discovery keywords, before its own", async () => {
+      const { json } = await run(
+        { ...element, keywords: ["spa-route", "neutron", "custom-elements", "router"] },
+        { site: listed("@excom/spa-route") },
+      );
+      expect(json.keywords).toEqual([
+        "spa-route",
+        "web-components",
+        "web-component",
+        "custom-elements",
+        "nucleus-stack",
+        "neutron",
+        "router",
+      ]);
+      expect(json.homepage).toBe(`${DOCS}/packages/spa-route`);
+    });
+
+    it("gives a base with a docs page the same discovery keywords", async () => {
+      const { json } = await run(
+        { name: "@excom/fetchable-element", version: "1.0.0", excom: { packageType: "element-base" } },
+        { site: { dependencies: { "@excom/fetchable-element": "workspace:^" } } },
+      );
+      expect(json.keywords).toEqual([
+        "FetchableElement",
+        "fetchable-element",
+        "web-components",
+        "web-component",
+        "custom-elements",
+        "nucleus-stack",
+        "neutron",
+        "kit-element-base",
+      ]);
+      expect(json.homepage).toBe(`${DOCS}/packages/fetchable-element`);
+    });
+
+    it("gives a library and a tool with a docs page the stack keyword only", async () => {
+      const library = await run(
+        { name: "@excom/quark", version: "1.0.0", excom: { packageType: "library" } },
+        { site: listed("@excom/quark") },
+      );
+      expect(library.json.keywords).toEqual(["quark", "nucleus-stack"]);
+      const tool = await run(
+        { name: "@excom/quark-formatter", version: "1.0.0", excom: { packageType: "tool" } },
+        { site: listed("@excom/quark-formatter") },
+      );
+      expect(tool.json.keywords).toEqual(["quark-formatter", "tool", "nucleus-stack"]);
+      expect(tool.json.homepage).toBe(`${DOCS}/packages/quark-formatter`);
+    });
+
+    it("does not promote an undocumented package, even when the site lists it", async () => {
+      const { json } = await run(
+        { ...element, excom: { packageType: "kit-element", documented: false } },
+        { site: listed("@excom/spa-route") },
+      );
+      expect(json.keywords).toEqual(["spa-route", "neutron", "custom-elements"]);
+      expect(json.homepage).toBe(`${DOCS}/`);
+    });
+
+    it("counts no page when the repository has no docs site", async () => {
+      const { json } = await run(element, { site: null });
+      expect(json.keywords).toEqual(["spa-route", "neutron", "custom-elements"]);
+      expect(json.homepage).toBe(`${DOCS}/`);
+    });
+
+    it("replaces a homepage it generated and keeps one the package set", async () => {
+      const site = listed("@excom/spa-route");
+      const fromGithub = await run({ ...element, homepage: GITHUB_README("spa-route") }, { site });
+      expect(fromGithub.json.homepage).toBe(`${DOCS}/packages/spa-route`);
+      // the page is gone: the generated page URL falls back to the docs home
+      const pageGone = await run({ ...element, homepage: `${DOCS}/packages/spa-route` });
+      expect(pageGone.json.homepage).toBe(`${DOCS}/`);
+      // the page arrived: the generated docs home becomes the page
+      const pageNew = await run({ ...element, homepage: `${DOCS}/` }, { site });
+      expect(pageNew.json.homepage).toBe(`${DOCS}/packages/spa-route`);
+      const own = await run({ ...element, homepage: "https://example.test/spa" }, { site });
+      expect(own.json.homepage).toBe("https://example.test/spa");
+      // another package's page is not a value this script wrote for this package
+      const foreignPage = await run({ ...element, homepage: `${DOCS}/packages/quark` }, { site });
+      expect(foreignPage.json.homepage).toBe(`${DOCS}/packages/quark`);
+    });
+
+    it("leaves a private package without a homepage and without discovery keywords", async () => {
+      const { json } = await run(
+        { name: "@excom/nucleus-devtools", private: true, version: "1.0.0", excom: { packageType: "tool" } },
+        { site: listed("@excom/nucleus-devtools") },
+      );
+      expect("homepage" in json).toBe(false);
+      expect(json.keywords).toEqual(["nucleus-devtools", "tool"]);
+    });
+
+    it("writes neither for a package of another repository", async () => {
+      const bare = await run(element, { site: listed("@excom/spa-route"), outside: true });
+      expect("homepage" in bare.json).toBe(false);
+      expect(bare.json.keywords).toEqual(["spa-route", "neutron", "custom-elements"]);
+      const kept = await run(
+        { ...element, homepage: GITHUB_README("spa-route") },
+        { site: listed("@excom/spa-route"), outside: true },
+      );
+      expect(kept.json.homepage).toBe(GITHUB_README("spa-route"));
+    });
+
+    it("changes nothing on a second run, and ends the file with a newline", async () => {
+      const { text, dir, format } = await run(
+        { ...element, keywords: ["router"], homepage: GITHUB_README("spa-route") },
+        { site: listed("@excom/spa-route") },
+      );
+      expect(text.endsWith("}\n")).toBe(true);
+      await format();
+      expect(await readFile(path.join(dir, "package.json"), "utf8")).toBe(text);
     });
   });
 

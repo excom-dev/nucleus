@@ -16,7 +16,8 @@
     "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {},
   "peerDependencies": {},
@@ -27,10 +28,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/valence"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/valence/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/valence",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
-    "valence"
+    "valence",
+    "nucleus-stack",
+    "css",
+    "classless-css",
+    "semantic-css",
+    "css-framework",
+    "pico-css",
+    "design-tokens",
+    "dark-mode",
+    "custom-elements"
   ],
   "excom": {
     "packageType": "library"

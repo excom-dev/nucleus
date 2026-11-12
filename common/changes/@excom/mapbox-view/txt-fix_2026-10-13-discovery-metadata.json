@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/mapbox-view",
+      "comment": "Update the npm `homepage` to the docs site, nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/mapbox-view"
+}

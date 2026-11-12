@@ -53,7 +53,9 @@ const sheetSrc = [
 const index = {
   packages: [
     // no flag: no markdown file of its own
-    { shortName: "quark", packageType: "library", version: "1.0.0" },
+    { shortName: "neutron", packageType: "element-base", version: "1.0.0" },
+    // a library: its page and each of its doc pages have a file
+    { shortName: "quark", packageType: "library", version: "1.0.0", markdown: true },
     {
       shortName: "spa-route",
       packageType: "kit-element",
@@ -183,7 +185,7 @@ describe("the page's markdown link", () => {
   it("has none for a package whose index entry has no flag, or no entry", async () => {
     const { host, pageLink } = await mount();
     await goTo(host, `${SITE_BASE}/packages/spa-route`);
-    for (const name of ["quark", "no-such-package"]) {
+    for (const name of ["neutron", "no-such-package"]) {
       await goTo(host, `${SITE_BASE}/packages/${name}`);
       expect(pageLink.hasAttribute("href"), name).toBe(false);
       expect(pageLink.textContent, name).toBe("");
@@ -191,12 +193,26 @@ describe("the page's markdown link", () => {
     }
   });
 
-  it("has none for a sub-page of a package, or a flagged package's name anywhere else", async () => {
+  it("points a doc page of a package at its own file when the package's index entry says it has one", async () => {
+    const { host, pageLink } = await mount();
+    await goTo(host, `${SITE_BASE}/packages/quark/js_api`);
+    expect(pageLink.getAttribute("href")).toBe("/quark/js_api.md");
+    expect(pageLink.textContent).toBe("Markdown version of this page");
+    await goTo(host, `${SITE_BASE}/packages/quark/js_api?tab=api#md-run`);
+    expect(pageLink.getAttribute("href")).toBe("/quark/js_api.md");
+    // the package's own page keeps its own file, and the way back holds
+    await goTo(host, `${SITE_BASE}/packages/quark`);
+    expect(pageLink.getAttribute("href")).toBe("/quark.md");
+    await goTo(host, `${SITE_BASE}/packages/quark/on#md-options`);
+    expect(pageLink.getAttribute("href")).toBe("/quark/on.md");
+  });
+
+  it("has none for a doc page of a package with no flag, a path below a doc page, or a flagged package's name anywhere else", async () => {
     const { host, pageLink } = await mount();
     for (const url of [
-      `${SITE_BASE}/packages/spa-route/quick_start`,
-      `${SITE_BASE}/packages/spa-route/props`,
-      `${SITE_BASE}/packages/quark/spa-route`,
+      `${SITE_BASE}/packages/neutron/props`,
+      `${SITE_BASE}/packages/quark/js_api/more`,
+      `${SITE_BASE}/packages/neutron/spa-route`,
       `${SITE_BASE}/docs/spa-route`,
       `${SITE_BASE}/examples/spa-route`,
       "/spa-route",
@@ -214,14 +230,16 @@ describe("the page's markdown link", () => {
     expect(pageLink.getAttribute("href")).toBe("/docs/quick_start.md");
     await goTo(host, `${SITE_BASE}/packages/spa-route`);
     expect(pageLink.getAttribute("href")).toBe("/spa-route.md");
-    await goTo(host, `${SITE_BASE}/packages/quark`);
+    await goTo(host, `${SITE_BASE}/packages/neutron`);
     expect(pageLink.hasAttribute("href")).toBe(false);
     expect(pageLink.textContent).toBe("");
     await goTo(host, SITE_HOME);
     expect(pageLink.getAttribute("href")).toBe("/docs/introduction.md");
-    await goTo(host, `${SITE_BASE}/packages/quark/quick_start`);
+    await goTo(host, `${SITE_BASE}/packages/neutron/quick_start`);
     expect(pageLink.hasAttribute("href")).toBe(false);
     expect(pageLink.textContent).toBe("");
+    await goTo(host, `${SITE_BASE}/packages/quark/js_api`);
+    expect(pageLink.getAttribute("href")).toBe("/quark/js_api.md");
   });
 
   it("has none for what is no guide's page: examples, an unknown guide, the 404", async () => {
@@ -231,7 +249,7 @@ describe("the page's markdown link", () => {
       `${SITE_BASE}/docs/no_such_guide`,
       // the home guide has no /docs URL: that one is the 404
       `${SITE_BASE}/docs/${SITE_HOME_DOC}`,
-      `${SITE_BASE}/packages/quark/props`,
+      `${SITE_BASE}/packages/neutron/props`,
       "/404",
     ]) {
       await goTo(host, `${SITE_BASE}/docs/quick_start`);
@@ -258,7 +276,7 @@ describe("the page's markdown link", () => {
     kitRouter.pushState({ url: `${SITE_BASE}/packages/spa-route#md-usage` });
     await settle();
     expect(pageLink.getAttribute("href")).toBe("/spa-route.md");
-    kitRouter.pushState({ url: `${SITE_BASE}/packages/quark` });
+    kitRouter.pushState({ url: `${SITE_BASE}/packages/neutron` });
     await settle();
     expect(pageLink.hasAttribute("href")).toBe(false);
     kitRouter.pushState({ url: SITE_HOME });

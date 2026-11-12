@@ -282,6 +282,11 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom/create-nucleus",
+      "projectFolder": "packages/create-nucleus",
+      "shouldPublish": true
+    },
+    {
       "packageName": "@excom/web-authn",
       "projectFolder": "packages/web-authn",
       "shouldPublish": true
