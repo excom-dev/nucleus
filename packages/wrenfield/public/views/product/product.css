@@ -166,7 +166,7 @@
       color: var(--v-muted-color);
       font-size: 0.9375rem;
     }
-    super-form {
+    provider-fetch[listen-for="submit"] {
       margin: -0.55rem -0.65rem 0 0;
     }
   }
@@ -199,8 +199,8 @@
     margin-top: 1.25rem;
   }
 
-  provider-fetch > data-product > super-form,
-  provider-fetch > data-product > super-form > form {
+  provider-fetch > data-product > provider-fetch,
+  provider-fetch > data-product > provider-fetch > form {
     display: contents;
   }
   fieldset {

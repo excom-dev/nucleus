@@ -3,9 +3,8 @@
     <p>Seeded at: <output></output></p>
   </provider-storage>
   <button type="button">Seed localStorage &amp; re-read</button>
-  <small role="note">Same-tab writes only show up after
-    <code>key-name</code> is re-set; a write from another tab is picked up
-    live.</small>
+  <small role="note">Like a fetch, it reads when told: after app code
+    writes the key, the button sends <code>--get</code> to re-read.</small>
   <quark-sheet>
     @use "/demo-utils" as *;
 

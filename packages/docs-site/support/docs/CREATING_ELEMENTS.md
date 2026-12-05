@@ -78,7 +78,7 @@ Consumers now have a state attribute to style (`copy-button[did-copy]`), an even
 
 **Props.** Shorthand constructors (`String`, `Number`, `Boolean`, `TokenList`) reflect to kebab-case attributes. `TokenList` (exported by `@excom/neutron`) is a space-separated token attribute read as a `string[]`. `Object`, `Array`, elements, and promises stay on the instance. Rich config adds `defaultValue`, `isValid`, and custom `serialize` / `deserialize`. All custom attributes should contain dashes, to future-proof the element against later-defined native attributes.
 
-**Events.** Events listened-to and fired by the element. By default, they bubble and are composed. Strongly recommended to prefix them with the tag name (`submit` - bad, `super-form-submit` - good) to prevent name conflicts with native events.
+**Events.** Events listened-to and fired by the element. By default, they bubble and are composed. Strongly recommended to prefix them with the tag name (`submit` - bad, `provider-fetch-submit` - good) to prevent name conflicts with native events.
 
 **Methods.** Neutron lets you define instance methods, called via effect-syntax like so: `myMethod: [myFirstArg, mySecondArg]`. However - if your method is potentially useful/necessary for the consuming application to call or prevent, it is better to define an event default action instead of a method. Example: `.onEventDefault('my-tag-foo-action', (el, { detail }) => ...)` and call like so: `emit: ['my-tag-foo-action', { detail: { myFirstArg, mySecondArg } }]`.
 
@@ -101,7 +101,7 @@ See the [neutron](/packages/neutron) package for the complete API.
 | Tag | Prefix by shape: `super-` wraps a native, `content-` expects children, `provider-` publishes data | `super-form`, `content-drawer`, `provider-fetch` |
 | Attribute | Always contains a dash; booleans read as assertions | `target-ref`, `is-loading`, `did-fail`, `should-fetch` |
 | `*-ref` attribute | Holds a CSS selector or a URL | `template-ref`, `form-ref` |
-| Event | Prefixed with the tag name | `super-form-success` |
+| Event | Prefixed with the tag name | `provider-fetch-success` |
 | Private state / method | Leading underscore | `_queue`, `_flush()` |
 | Element base | `*Base` | `FetchableBase` |
 
@@ -112,7 +112,7 @@ Property and method names must not collide with anything on `HTMLElement`, now o
 - **Don't use shadow DOM** unless isolation is absolutely necessary, as around a region a rendering framework owns ([Handing rendering to a framework](/packages/quark/use#md-handing-rendering-to-a-framework)). It blocks the state-driven CSS and Quark rules the whole stack depends on and severely hampers composability even with slots.
 - **Don't hold hard references to other elements.** Use `WeakRef` / `WeakSet`, and clear any parent reference in `onDisconnected`.
 - **Don't render or mutate children** beyond the caveat above. If a parent must coordinate, fire events at children.
-- **Don't add cross-cutting features.** `super-form` should not grow a `success-scroll-to` attribute; it should fire `super-form-success` and let `scroll-into-view` do the scrolling.
+- **Don't add cross-cutting features.** `provider-fetch` should not grow a `success-scroll-to` attribute; it should fire `provider-fetch-success` and let `scroll-into-view` do the scrolling.
 - **Don't observe more than you need.** Every state attribute is something Quark may watch. Keep the surface minimally comprehensive.
 
 ## Documenting

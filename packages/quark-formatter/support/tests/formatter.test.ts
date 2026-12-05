@@ -360,11 +360,11 @@ img:not([alt]) {
   });
 
   it("formats @view-transition blocks: options normalized, empty group dropped, long groups wrapped", () => {
-    const input = `provider-fetch[is-success]{@view-transition(types:"todo-change",timeout:1500){ul{content:iterate($todos,none,"id");}}@view-transition  ( ){data-x:1;}}@view-transition(types:"a b",timeout:300*5,delay:200,first-render,if-active:replace,until:"[is-success], [is-error]"){#out{content:"done";}}`;
+    const input = `provider-fetch[is-success]{@view-transition(types:"todo-change",timeout:1500){ul{content:iterate($todos,"id");}}@view-transition  ( ){data-x:1;}}@view-transition(types:"a b",timeout:300*5,delay:200,first-render,if-active:replace,until:"[is-success], [is-error]"){#out{content:"done";}}`;
     const expected = `provider-fetch[is-success] {
   @view-transition (types: "todo-change", timeout: 1500) {
     ul {
-      content: iterate($todos, none, "id");
+      content: iterate($todos, "id");
     }
   }
   @view-transition {

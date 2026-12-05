@@ -1,6 +1,5 @@
 import "@excom/provider-fetch";
 import "@excom/quark-sheet";
-import "@excom/super-form";
 import { invokeCommand } from "@excom/neutron";
 import {
   afterEach,
@@ -60,7 +59,7 @@ const SEED = ["Emil, Hans", "Mustermann, Max", "Tisch, Roman"];
 const mountCrud = async (entries: Entry[] = SEED_ENTRIES.map((entry) => ({ ...entry }))) => {
   const api = fakeApi(entries);
   const { root, quark } = await mountView(html, quarkSrc);
-  const provider = root.querySelector<HTMLElement>("provider-fetch")!;
+  const provider = root.querySelector<HTMLElement>("provider-fetch:not([listen-for])")!;
   if (!provider.hasAttribute("is-success")) {
     await waitForEvent(provider, "provider-fetch-success");
   }
@@ -106,11 +105,18 @@ const mountCrud = async (entries: Entry[] = SEED_ENTRIES.map((entry) => ({ ...en
     press: async (name: string) => {
       const target = button(name);
       if (target.disabled) throw new Error(`${name} is disabled: a browser fires nothing`);
-      const form = root.querySelector<HTMLElement>(`#${target.getAttribute("commandfor")}`)!;
-      expect(target.getAttribute("command")).toBe("--submit");
-      await waitForEvent(provider, "provider-fetch-success", () =>
-        invokeCommand(form, "--submit", target),
-      );
+      const sender = root.querySelector<HTMLElement>(`#${target.getAttribute("commandfor")}`)!;
+      expect(target.getAttribute("command")).toBe("--fetch");
+      // the list's own success: a sender's bubbles through the list first
+      await new Promise<void>((resolve) => {
+        const heard = (event: Event) => {
+          if (event.target !== provider) return;
+          provider.removeEventListener("provider-fetch-success", heard);
+          resolve();
+        };
+        provider.addEventListener("provider-fetch-success", heard);
+        invokeCommand(sender, "--fetch", target);
+      });
       await flush();
       await flush();
     },

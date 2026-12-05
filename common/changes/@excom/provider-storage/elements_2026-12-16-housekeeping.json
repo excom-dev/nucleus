@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Update the storage demo note: the demo button re-reads with `--get`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/provider-storage"
+}

@@ -41,7 +41,7 @@
     margin: calc(var(--v-spacing) * 2) var(--v-spacing) var(--v-spacing);
     padding-top: var(--v-spacing);
     border-top: 1px solid var(--v-muted-border-color);
-    spa-a {
+    spa-a > a {
       padding: 0.6rem 0.9rem;
       border: 1px solid var(--v-muted-border-color);
       border-radius: var(--v-border-radius);
@@ -386,7 +386,7 @@ include-content[data-demo] {
           color: transparent;
         }
       }
-      spa-a {
+      spa-a > a {
         text-decoration: none;
         --v-color: revert;
       }

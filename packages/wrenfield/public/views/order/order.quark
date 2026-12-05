@@ -25,7 +25,7 @@ provider-fetch[did-load] {
     content: "Placed #{date.format($order.createdAt, "en-GB", (day: "numeric", month: "long", year: "numeric"))}";
   }
   [bind-timeline] {
-    content: iterate($order.timeline, none, "id");
+    content: iterate($order.timeline, "id");
     > li {
       is-done: item.isDone;
       aria-current: if(item.isCurrent: "step"; else: none);

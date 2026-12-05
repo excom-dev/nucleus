@@ -42,7 +42,7 @@
   &:not([data-is-outbound-invalid], [data-is-inbound-invalid], [data-is-return-early]) button[type="submit"] {
     disabled: none;
   }
-  super-form[is-success] {
+  provider-fetch[is-success] {
     $booking: prop("provision").body.json;
     [bind-confirmation] {
       content: "You have booked a #{$booking["data-trip"]} flight #{if($booking["data-trip"] == "return": "from #{$booking["data-outbound"]} to #{$booking["data-inbound"]}"; else: "on #{$booking["data-outbound"]}")}.";

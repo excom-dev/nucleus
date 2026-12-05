@@ -501,10 +501,10 @@ describe("buildPackageMetas", () => {
 
     expect(Object.keys(meta.docs).sort()).toEqual(["events", "props", "readme"]);
     expect(meta.readme).toContain(
-      '<spa-a route-href="/packages/paged-lib/props" role="link">Props</spa-a>',
+      '<spa-a><a href="/packages/paged-lib/props">Props</a></spa-a>',
     );
-    expect(meta.readme).toContain('route-href="/packages/paged-lib/events#md-emit"');
-    expect(meta.readme).toContain('route-href="/packages/paged-lib"');
+    expect(meta.readme).toContain('<a href="/packages/paged-lib/events#md-emit">');
+    expect(meta.readme).toContain('<a href="/packages/paged-lib">');
     expect(meta.readme).toContain('<a href="https://example.com/X.md">out</a>');
     expect(meta.docSections).toEqual([
       { id: "define", title: "Defining", docs: [{ name: "props", title: "Props" }] },
@@ -644,14 +644,14 @@ describe("buildPackageMetas", () => {
     );
   });
 
-  it("rewriteDocLinks routes site-package links under SITE_BASE on href and route-href, leaves other hrefs alone", () => {
+  it("rewriteDocLinks routes site-package links under SITE_BASE, leaves other hrefs alone", () => {
     expect(
       rewriteDocLinks(
-        '<spa-a route-href="./QUICK_START.md">a</spa-a><a href="/x.md">b</a><a href="README.md">c</a>',
+        '<spa-a><a href="./QUICK_START.md">a</a></spa-a><a href="/x.md">b</a><a href="README.md">c</a>',
         { shortName: "docs-site", packageType: "site" },
       ),
     ).toBe(
-      '<spa-a route-href="/docs/quick_start">a</spa-a><a href="/x.md">b</a><a href="/docs/readme">c</a>',
+      '<spa-a><a href="/docs/quick_start">a</a></spa-a><a href="/x.md">b</a><a href="/docs/readme">c</a>',
     );
     expect(rewriteDocLinks('<a href="./A.md">a</a>', {})).toBe('<a href="./A.md">a</a>');
     expect(rewriteDocLinks("", { shortName: "x" })).toBe("");
@@ -663,11 +663,11 @@ describe("buildPackageMetas", () => {
     expect(SITE_HOME).toBe("/");
     expect(
       rewriteDocLinks(
-        '<spa-a route-href="./INTRODUCTION.md">home</spa-a><a href="INTRODUCTION.md#md-why">why</a>',
+        '<spa-a><a href="./INTRODUCTION.md">home</a></spa-a><a href="INTRODUCTION.md#md-why">why</a>',
         { shortName: "docs-site", packageType: "site" },
       ),
     ).toBe(
-      '<spa-a route-href="/">home</spa-a><a href="/#md-why">why</a>',
+      '<spa-a><a href="/">home</a></spa-a><a href="/#md-why">why</a>',
     );
     // Only the site package: a library page named the same stays a package route.
     expect(

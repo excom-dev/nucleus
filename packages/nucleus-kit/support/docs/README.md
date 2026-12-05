@@ -67,7 +67,7 @@ An empty value loads everything; a space-separated list loads only the packages 
 
 ### Server entry
 
-`@excom/nucleus-kit/server` is the kit for [prerendering](/docs/prerendering) in Node: every export of the main entry except the elements that read the device or the person (`detect-browser`, `detect-features`, `detect-media`, `gesture-handler`, `network-status`, `provider-geolocation`, `provider-orientation`, `provider-storage`, `service-worker`, `web-authn`). Those stay as written in the prerendered page and upgrade in the browser; `SERVER_EXCLUDED_TAGS` lists their tags. It also exports the hooks a prerender runs around each page (`beforeRender`, `settle`, `afterRender`), so it is the whole `entry` of a [nucleus-ssr](/packages/nucleus-ssr) config: `entry: () => import("@excom/nucleus-kit/server")`. ES modules only, not for the browser.
+`@excom/nucleus-kit/server` is the kit for [prerendering](/docs/prerendering) in Node: every export of the main entry except the elements that read the device or the person, hold a live connection or wait on an image (`detect-browser`, `detect-features`, `detect-media`, `detect-permission`, `detect-visibility`, `gesture-handler`, `network-status`, `provider-geolocation`, `provider-orientation`, `provider-sse`, `provider-storage`, `provider-websocket`, `service-worker`, `super-img`, `web-authn`). Those stay as written in the prerendered page and upgrade in the browser; `SERVER_EXCLUDED_TAGS` lists their tags. It also exports the hooks a prerender runs around each page (`beforeRender`, `settle`, `afterRender`), so it is the whole `entry` of a [nucleus-ssr](/packages/nucleus-ssr) config: `entry: () => import("@excom/nucleus-kit/server")`. ES modules only, not for the browser.
 
 ### À la carte
 
@@ -121,6 +121,7 @@ A `.d.ts` file emits nothing: no runtime import, no bundle cost. À la carte app
 **Content / routing**
 
 - [`include-content`](/packages/include-content)
+- [`super-img`](/packages/super-img)
 - [`spa-route`](/packages/spa-route)
 - [`scroll-into-view`](/packages/scroll-into-view)
 
@@ -135,13 +136,18 @@ A `.d.ts` file emits nothing: no runtime import, no bundle cost. À la carte app
 - [`provider-fetch`](/packages/provider-fetch)
 - [`provider-geolocation`](/packages/provider-geolocation)
 - [`provider-orientation`](/packages/provider-orientation)
+- [`provider-sse`](/packages/provider-sse)
 - [`provider-storage`](/packages/provider-storage)
+- [`provider-websocket`](/packages/provider-websocket)
 
 **Platform**
 
+- [`clipboard-copy`](/packages/clipboard-copy)
 - [`detect-browser`](/packages/detect-browser)
 - [`detect-features`](/packages/detect-features)
 - [`detect-media`](/packages/detect-media)
+- [`detect-permission`](/packages/detect-permission)
+- [`detect-visibility`](/packages/detect-visibility)
 - [`dom-observer`](/packages/dom-observer)
 - [`event-handler`](/packages/event-handler)
 - [`gesture-handler`](/packages/gesture-handler)
@@ -150,6 +156,6 @@ A `.d.ts` file emits nothing: no runtime import, no bundle cost. À la carte app
 
 ### Not in NucleusKit
 
-Install separately when needed: `mapbox-view`, `super-img`, element bases
+Install separately when needed: `mapbox-view`, element bases
 (`abortable-element`, `fetchable-element`, …), and editor tooling such as
 [`nucleus-quark-highlighter`](/packages/nucleus-quark-highlighter).

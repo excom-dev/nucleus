@@ -527,3 +527,60 @@ describe("real workspace: spa-route", () => {
     expect(prov.type.expanded).toContain("active: {");
   });
 });
+
+describe("analyzeSource — comments inside prop values", () => {
+  const src = `import { Neutron } from "@excom/neutron";
+export const CommentEl = Neutron({
+  tag: "comment-el",
+  props: {
+    /**
+     * @option
+     * Has a line comment in its value.
+     */
+    first: {
+      type: String,
+      // this element won't hear it; a > or < here is not a bracket either
+      /* nor will it ' here */
+      defaultValue: () => "a",
+    },
+    /**
+     * @option
+     * Must survive the apostrophe above.
+     */
+    second: String,
+  },
+});
+`;
+  const cem = analyzeSource(src, {
+    modulePath: "comment-el.ts",
+    resolveImport: makeImportResolver(src),
+  });
+  const names = cem!.modules[0].declarations[0].attributes.map((a: any) => a.name);
+
+  it("skips comments so quotes and brackets in them do not swallow later props", () => {
+    expect(names).toEqual(["first", "second"]);
+  });
+});
+
+describe("analyzeSource — reflected default props", () => {
+  const src = `import { Neutron } from "@excom/neutron";
+export const MountEl = Neutron({
+  tag: "mount-el",
+  reflectDefaultProps: ["isMounted"],
+  props: {
+    /** @state Open. */
+    isOpen: Boolean,
+  },
+});
+`;
+  const decl = analyzeSource(src, {
+    modulePath: "mount-el.ts",
+    resolveImport: makeImportResolver(src),
+  })!.modules[0].declarations[0];
+
+  it("documents a reflected `isMounted` as the `is-mounted` state attribute", () => {
+    expect(decl.attributes.map((a: any) => a.name)).toEqual(["is-open", "is-mounted"]);
+    const field = decl.members.find((m: any) => m.name === "isMounted");
+    expect(field).toMatchObject({ readonly: true, _neutron: { surface: "state" } });
+  });
+});

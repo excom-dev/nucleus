@@ -525,3 +525,74 @@ describe("FetchableElement getFetchArgs", () => {
     expect(el.getFormElement()).toBeNull();
   });
 });
+
+describe("FetchableElement getFetchArgs from a given form", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const mount = () =>
+    fixture<any>(
+      `<${TAG} api-url="/api/attr" form-ref="#ref">
+        <form id="ref" action="/api/ref" method="put"><input name="r" value="1" /></form>
+        <form id="given" action="/api/given" method="post" enctype="text/plain">
+          <input name="g" value="2" />
+          <button name="op" value="save">Save</button>
+          <button formaction="/api/other" formmethod="patch" formenctype="application/x-json">Other</button>
+        </form>
+      </${TAG}>`,
+    );
+
+  it("builds the form layer from `from.form` and looks nothing up", () => {
+    const el = mount();
+    const getFormElement = vi.spyOn(el, "getFormElement");
+    const given = el.querySelector("#given");
+    const [url, init] = el.getFetchArgs(undefined, { form: given });
+    expect(getFormElement).not.toHaveBeenCalled();
+    expect(url).toBe("http://localhost:3000/api/given");
+    expect(init.method).toBe("POST");
+    expect(init.headers["Content-Type"]).toBe("text/plain");
+    expect(init.body).toEqual({ g: "2" });
+  });
+
+  it("`form: null` drops the form layer, ignoring form-ref", () => {
+    const [url, init] = mount().getFetchArgs(undefined, { form: null });
+    expect(url).toBe("http://localhost:3000/api/attr");
+    expect(init.method).toBe("GET");
+  });
+
+  it("a submitter's formaction / formmethod / formenctype beat the form's", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const other = given.querySelectorAll("button")[1];
+    const [url, init] = el.getFetchArgs(undefined, {
+      form: given,
+      submitter: other,
+    });
+    expect(url).toBe("http://localhost:3000/api/other");
+    expect(init.method).toBe("PATCH");
+    expect(init.headers["Content-Type"]).toBe("application/x-json");
+  });
+
+  it("includes a named submitter in the payload; a given payload wins", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const save = given.querySelector("button");
+    expect(
+      el.getFetchArgs(undefined, { form: given, submitter: save })[1].body,
+    ).toEqual({ g: "2", op: "save" });
+    expect(
+      el.getFetchArgs(undefined, { form: given, payload: { x: 1 } })[1].body,
+    ).toEqual({ x: 1 });
+  });
+
+  it("custom args still beat the given form", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const [url, init] = el.getFetchArgs(["/api/custom", { method: "delete" }], {
+      form: given,
+    });
+    expect(url).toBe("http://localhost:3000/api/custom?g=2");
+    expect(init.method).toBe("DELETE");
+  });
+});

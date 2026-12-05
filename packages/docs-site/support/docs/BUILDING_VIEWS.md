@@ -74,7 +74,7 @@ main:not([data-mode="edit"]) include-content[bind-editor] { is-active: none; }
 
 ### `spa-route`
 
-Routing is a set of tags. Each `spa-route` matches a URL pattern and renders a view; `spa-manager` (which is optional) batches changes into view transitions; `spa-a` navigates.
+Routing is a set of tags. Each `spa-route` matches a URL pattern and renders a view; `spa-manager` (which is optional) batches changes into view transitions; `spa-a` turns the `<a href>` inside it into an in-place navigation.
 
 ```html
 <spa-manager>
@@ -84,8 +84,8 @@ Routing is a set of tags. Each `spa-route` matches a URL pattern and renders a v
 </spa-manager>
 
 <nav>
-  <spa-a route-href="/">Home</spa-a>
-  <spa-a route-href="/users/42">Me</spa-a>
+  <spa-a><a href="/">Home</a></spa-a>
+  <spa-a><a href="/users/42">Me</a></spa-a>
 </nav>
 ```
 

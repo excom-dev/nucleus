@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add mock images (`/api/img/slow`, `/api/img/flaky`, `/api/img/missing`) for the super-img demos",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

@@ -1,6 +1,7 @@
 import {
   afterEach,
   beforeEach,
+  click as userClick,
   describe,
   expect,
   it,
@@ -45,7 +46,8 @@ type RouterInternals = {
 };
 const router = kitRouter as unknown as RouterInternals & typeof kitRouter;
 
-const click = (el: Element) => el.dispatchEvent(new Event("click"));
+// Like a user: a primary click on the link's anchor
+const click = (el: Element) => userClick(el.querySelector("a") ?? el);
 
 const captureEvent = <T = unknown>(target: EventTarget, type: string) => {
   const events: CustomEvent<T>[] = [];
@@ -86,18 +88,15 @@ describe("spa-a actions", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
-      <spa-a route-action="back"></spa-a>
-      <spa-a route-action="forward"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
+      <spa-a route-action="back"><a href="/a"></a></spa-a>
+      <spa-a route-action="forward"><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA, routeB] = qa<HTMLSpaRouteElement>("spa-route");
     const [linkA, linkB, back, forward] = qa<HTMLSpaAElement>("spa-a");
     const goSpy = vi.spyOn(history, "go").mockImplementation(() => {});
-    const errorSpy = vi
-      .spyOn(KitLogger, "error")
-      .mockImplementation(() => {});
     const backEvents = captureEvent(manager, "spa-manager-back");
     const forwardEvents = captureEvent(manager, "spa-manager-forward");
 
@@ -105,11 +104,6 @@ describe("spa-a actions", () => {
     await navigate(manager, () => click(linkB));
     expect(linkA.wasActive).toBe(true);
     expect(linkB.wasActive).toBe(false);
-
-    // cannot go forward from the newest entry: logs, does nothing
-    click(forward);
-    expect(goSpy).not.toHaveBeenCalled();
-    expect(errorSpy).toHaveBeenLastCalledWith("spa-a", "Cannot go forward");
 
     click(back);
     expect(goSpy).toHaveBeenLastCalledWith(-1);
@@ -133,14 +127,10 @@ describe("spa-a actions", () => {
     expect(routeB.isActive).toBe(true);
     expect(routeA.wasActive).toBe(true);
 
-    // back to the initial entry (no route matches), then back is refused
+    // back to the initial entry (no route matches)
     await navigate(manager, () => popstate(router.states[0]));
     expect(routeB.isActive).toBe(false);
     expect(hasRenderedContent(routeB)).toBe(false);
-    goSpy.mockClear();
-    click(back);
-    expect(goSpy).not.toHaveBeenCalled();
-    expect(errorSpy).toHaveBeenLastCalledWith("spa-a", "Cannot go back");
   });
 
   it("falls back to push when back / forward is impossible but route-href is set", async () => {
@@ -149,8 +139,8 @@ describe("spa-a actions", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-action="back" route-href="/a"></spa-a>
-      <spa-a route-action="forward" route-href="/b"></spa-a>
+      <spa-a route-action="back"><a href="/a"></a></spa-a>
+      <spa-a route-action="forward"><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -168,14 +158,27 @@ describe("spa-a actions", () => {
     expect(routeB.isActive).toBe(true);
   });
 
-  it("logs when there is nothing to navigate to", () => {
-    document.body.innerHTML = `<spa-a></spa-a>`;
+  it("logs when a redirect has nothing to navigate to", () => {
+    document.body.innerHTML = `
+      <spa-a listen-for="go-now" route-action="back"></spa-a>
+      <spa-a listen-for="go-now" route-action="forward"></spa-a>
+      <spa-a listen-for="go-now"></spa-a>
+    `;
     const errorSpy = vi
       .spyOn(KitLogger, "error")
       .mockImplementation(() => {});
+    const goSpy = vi.spyOn(history, "go").mockImplementation(() => {});
     const before = router.states.length;
-    click(q("spa-a"));
-    expect(errorSpy).toHaveBeenCalledWith("spa-a", "No route-href provided");
+    const messages = qa("spa-a").map((link) => {
+      link.dispatchEvent(new Event("go-now"));
+      return errorSpy.mock.lastCall?.[1];
+    });
+    expect(messages).toEqual([
+      "Cannot go back",
+      "Cannot go forward",
+      "Nothing to navigate to",
+    ]);
+    expect(goSpy).not.toHaveBeenCalled();
     expect(router.states.length).toBe(before);
   });
 
@@ -185,8 +188,8 @@ describe("spa-a actions", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/r"><template>R</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/r" route-action="replace"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a route-action="replace"><a href="/r"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA, routeR] = qa<HTMLSpaRouteElement>("spa-route");
@@ -218,7 +221,7 @@ describe("spa-a actions", () => {
         <spa-route route-href="/"><template>Home</template></spa-route>
         <spa-route route-href="/x"><template>X</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/x" route-action="replace"></spa-a>
+      <spa-a route-action="replace"><a href="/x"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [home, x] = qa<HTMLSpaRouteElement>("spa-route");
@@ -242,8 +245,8 @@ describe("spa-a actions", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/t"><template>T</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/t" document-title="Title T" transition-types="fade slide"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a document-title="Title T" transition-types="fade slide"><a href="/t"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [linkA, linkT] = qa<HTMLSpaAElement>("spa-a");
@@ -281,14 +284,14 @@ describe("spa-a actions", () => {
     );
   });
 
-  it("honours match-hash for is-active and resets is-active when route-href is removed", async () => {
+  it("honours match-hash for is-active and resets is-active when the href is removed", async () => {
     document.body.innerHTML = `
       <spa-manager>
         <spa-route route-href="/h"><template>H</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/h#x" match-hash></spa-a>
-      <spa-a route-href="/h#x"></spa-a>
-      <spa-a route-href="/h#y"></spa-a>
+      <spa-a match-hash><a href="/h#x"></a></spa-a>
+      <spa-a><a href="/h#x"></a></spa-a>
+      <spa-a><a href="/h#y"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [strict, loose, other] = qa<HTMLSpaAElement>("spa-a");
@@ -307,7 +310,7 @@ describe("spa-a actions", () => {
     expect(loose.wasActive).toBe(true);
     expect(other.isActive).toBe(true);
 
-    loose.routeHref = null;
+    loose.querySelector("a")!.removeAttribute("href");
     await wait(0);
     expect(loose.isActive).toBe(false);
     expect(loose.routeInstance).toBeNull();
@@ -315,8 +318,8 @@ describe("spa-a actions", () => {
 
   it("keeps a match-nested link active on its base, child and query URLs", async () => {
     document.body.innerHTML = `
-      <spa-a route-href="/checkout" match-nested></spa-a>
-      <spa-a route-href="/checkout"></spa-a>
+      <spa-a match-nested><a href="/checkout"></a></spa-a>
+      <spa-a><a href="/checkout"></a></spa-a>
     `;
     const [nested, exact] = qa<HTMLSpaAElement>("spa-a");
     const urls = [
@@ -346,8 +349,8 @@ describe("spa-a actions", () => {
         <spa-route route-href="/"><template>Home</template></spa-route>
         <spa-route route-href="/x"><template>X</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/x" route-action="replace"></spa-a>
-      <spa-a route-href="/" route-action="back"></spa-a>
+      <spa-a route-action="replace"><a href="/x"></a></spa-a>
+      <spa-a route-action="back"><a href="/"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [replace, back] = qa<HTMLSpaAElement>("spa-a");
@@ -371,7 +374,7 @@ describe("spa-a actions", () => {
         <spa-manager>
           <spa-route route-href="checkout"><template><p id="co">co</p></template></spa-route>
         </spa-manager>
-        <spa-a route-href="checkout?step=2"></spa-a>
+        <spa-a><a href="checkout?step=2"></a></spa-a>
       `;
       const manager = q<HTMLSpaManagerElement>("spa-manager");
       const link = q<HTMLSpaAElement>("spa-a");
@@ -391,7 +394,7 @@ describe("spa-a actions", () => {
       <spa-manager>
         <spa-route route-href="/a"><template><p>A</p></template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const route = q<HTMLSpaRouteElement>("spa-route");
@@ -427,7 +430,7 @@ describe("spa-route", () => {
           <template>Item</template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/items/123"></spa-a>
+      <spa-a><a href="/items/123"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const route = q<HTMLSpaRouteElement>("spa-route");
@@ -534,8 +537,8 @@ describe("spa-route", () => {
           </template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/users/42"></spa-a>
-      <spa-a route-href="/users/42/edit"></spa-a>
+      <spa-a><a href="/users/42"></a></spa-a>
+      <spa-a><a href="/users/42/edit"></a></spa-a>
     `;
     const outerManager = q<HTMLSpaManagerElement>("spa-manager");
     const layout = q<HTMLSpaRouteElement>("spa-route");
@@ -575,7 +578,7 @@ describe("spa-route", () => {
         <spa-route route-href="/users" match-nested><template><p id="layout">users</p></template></spa-route>
         <spa-route route-regex=".*" is-fallback><template>Not found</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/users"></spa-a>
+      <spa-a><a href="/users"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [layout, fallback] = qa<HTMLSpaRouteElement>("spa-route");
@@ -604,9 +607,9 @@ describe("spa-route", () => {
       document.body.innerHTML = `
         <spa-manager>
           <nav>
-            <spa-a route-href="/users">Users list</spa-a>
-            <spa-a route-href="/users/42">User 42</spa-a>
-            <spa-a route-href="/missing">Missing page</spa-a>
+            <spa-a><a href="/users">Users list</a></spa-a>
+            <spa-a><a href="/users/42">User 42</a></spa-a>
+            <spa-a><a href="/missing">Missing page</a></spa-a>
           </nav>
           <spa-route route-href="/users" match-nested>
             <template>
@@ -844,7 +847,7 @@ describe("spa-route", () => {
       <spa-manager>
         <spa-route route-href="/p" match-nested persist-content>
           <template>
-            <spa-a id="inner-link" route-href="/p/a"></spa-a>
+            <spa-a id="inner-link"><a href="/p/a"></a></spa-a>
             <spa-manager>
               <spa-route route-href="/p/a"><template><p id="pa">pa</p></template></spa-route>
             </spa-manager>
@@ -852,8 +855,8 @@ describe("spa-route", () => {
         </spa-route>
         <spa-route route-href="/q"><template>Q</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/p/a"></spa-a>
-      <spa-a route-href="/q"></spa-a>
+      <spa-a><a href="/p/a"></a></spa-a>
+      <spa-a><a href="/q"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [toPa, toQ] = qa<HTMLSpaAElement>("body > spa-a");
@@ -884,7 +887,7 @@ describe("spa-route", () => {
         <spa-manager>
           <spa-route route-href="/rd" ready-on="content-ready"><template>RD</template></spa-route>
         </spa-manager>
-        <spa-a route-href="/rd"></spa-a>
+        <spa-a><a href="/rd"></a></spa-a>
       `;
       const manager = q<HTMLSpaManagerElement>("spa-manager");
       const route = q<HTMLSpaRouteElement>("spa-route");
@@ -918,8 +921,8 @@ describe("spa-route", () => {
           <spa-route route-href="/rd" ready-on="content-ready"><template>RD</template></spa-route>
           <spa-route route-href="/a"><template>A</template></spa-route>
         </spa-manager>
-        <spa-a route-href="/rd"></spa-a>
-        <spa-a route-href="/a"></spa-a>
+        <spa-a><a href="/rd"></a></spa-a>
+        <spa-a><a href="/a"></a></spa-a>
       `;
       const manager = q<HTMLSpaManagerElement>("spa-manager");
       const [routeRd, routeA] = qa<HTMLSpaRouteElement>("spa-route");
@@ -987,8 +990,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1017,8 +1020,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1061,8 +1064,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1085,8 +1088,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [routeA, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1120,8 +1123,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1147,8 +1150,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [, routeB] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1184,8 +1187,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/slow" ready-on="content-ready"><template>Slow</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/slow"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/slow"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [, routeSlow] = qa<HTMLSpaRouteElement>("spa-route");
@@ -1210,8 +1213,8 @@ describe("spa-manager", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/broken" template-ref="#does-not-exist"></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/broken"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/broken"></a></spa-a>
     `;
     const manager = q<HTMLSpaManagerElement>("spa-manager");
     const [, routeBroken] = qa<HTMLSpaRouteElement>("spa-route");

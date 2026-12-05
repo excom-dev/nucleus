@@ -22,7 +22,7 @@ Drop this `<article>` into the `<main>`, and save the sheet and the stylesheet o
 ```html include="../../../create-nucleus/templates/cdn/index.html#article"
 ```
 
-[`provider-fetch`](/packages/provider-fetch) does the reading and publishes the response for the sheet to pick up. [`super-form`](/packages/super-form) wraps a `<form>` you write yourself and submits it over `fetch`, so `method="patch"` and `method="delete"` work where the browser only offers GET and POST.
+[`provider-fetch`](/packages/provider-fetch) does the reading: give it a URL and it fetches right away, publishing the response for the sheet to pick up. It does the writing too: add `listen-for="submit"` and the form inside it is sent over `fetch`, so `method="patch"` and `method="delete"` work where the browser only offers GET and POST. [`super-form`](/packages/super-form) gives the patch form a `--submit` command for the sheet to call; since it sits between the provider and its form, `form-ref` points the provider at the form.
 
 `/api/todos` answers `{ userId, id, title, completed }`, the fields the rules bind: the routes and shape of the public [JSONPlaceholder](https://jsonplaceholder.typicode.com) API, which would answer too but forgets every write. `is-paused` holds the first read until the stand-in API of step 5 is ready; with a server of your own, drop it.
 

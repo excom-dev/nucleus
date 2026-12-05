@@ -23,13 +23,13 @@ provider-fetch[did-load] {
     $product: $home.hero;
   }
   [bind-collections] {
-    content: iterate($home.collections, none, "slug");
+    content: iterate($home.collections, "slug");
     li {
       category-slug: item.slug;
       $count: item.count;
     }
-    spa-a {
-      route-href: item.href;
+    spa-a > a {
+      href: item.href;
     }
     img {
       src: item.image;

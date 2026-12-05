@@ -32,6 +32,7 @@ describe("nucleus-kit progressive entry", () => {
   it("covers every tag Nucleus Kit defines", () => {
     expect([...PROGRESSIVE_TAGS].sort()).toEqual(
       [
+        "clipboard-copy",
         "content-carousel",
         "content-carousel-slide",
         "content-drawer",
@@ -43,6 +44,8 @@ describe("nucleus-kit progressive entry", () => {
         "detect-browser",
         "detect-features",
         "detect-media",
+        "detect-permission",
+        "detect-visibility",
         "dialog-anchor",
         "dismiss-watcher",
         "dom-observer",
@@ -53,7 +56,9 @@ describe("nucleus-kit progressive entry", () => {
         "provider-fetch",
         "provider-geolocation",
         "provider-orientation",
+        "provider-sse",
         "provider-storage",
+        "provider-websocket",
         "quark-sheet",
         "scroll-into-view",
         "service-worker",
@@ -61,6 +66,7 @@ describe("nucleus-kit progressive entry", () => {
         "spa-manager",
         "spa-route",
         "super-form",
+        "super-img",
         "super-input",
         "web-authn",
       ].sort()

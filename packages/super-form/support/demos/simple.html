@@ -1,31 +1,24 @@
 <section>
-  <super-form>
-    <form action="/api/echo" method="post">
-      <input type="text" name="name" placeholder="Your name" required>
-      <button type="submit">Submit</button>
-    </form>
-    <h4></h4>
-    <span></span>
-  </super-form>
+  <provider-fetch listen-for="submit" form-ref="#demo-save-form">
+    <super-form>
+      <form id="demo-save-form" action="/api/echo" method="post">
+        <input name="name" value="Ada" required>
+        <button type="submit">Save</button>
+      </form>
+      <small>Unsaved changes</small>
+    </super-form>
+  </provider-fetch>
   <quark-sheet>
-    super-form[is-success] {
-      $res: prop("provision");
-      h4 { content: "Echoed name: #{$res.body.json.name}"; }
-    }
     super-form {
-      $res: prop("provision");
-      span { content: "HTTP status code: #{$res.status}"; }
+      $dirty: prop("provision").dirty;
+      button { disabled: $dirty.length == 0; }
+    }
+    provider-fetch[is-success] {
+      $saved: prop("provision").body.json;
+      input { value: $saved.name; }
     }
   </quark-sheet>
   <style>
-    #demo-super-form-simple super-form[is-loading] {
-      animation: pulse 1s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes pulse {
-      0% { opacity: 0.2; }
-      50% { opacity: 0.6; }
-      100% { opacity: 0.2; }
-    }
+    #demo-super-form-simple super-form:not([is-dirty]) small { visibility: hidden; }
   </style>
 </section>

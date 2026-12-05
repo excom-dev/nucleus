@@ -49,7 +49,7 @@ Element state attributes are the same hooks:
 ```css
 provider-fetch[is-loading] { opacity: 0.5; pointer-events: none; }
 provider-fetch[is-error]::before { content: "Something went wrong."; }
-spa-a[is-active] { color: var(--v-primary); }
+spa-a[is-active] > a { color: var(--v-primary); }
 ```
 
 The payoff: one attribute drives CSS, Quark, and assistive technology together, and it is visible in the inspector.

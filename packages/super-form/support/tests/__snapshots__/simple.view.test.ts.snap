@@ -1,24 +1,23 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`simple view > echoes the submitted name and stays within the complexity budget > complexity 1`] = `
+exports[`simple view > enables Save once the name changes and disables it when changed back > complexity 1`] = `
 {
-  "attributeRuns": 3,
+  "attributeRuns": 1,
   "closest": 0,
-  "getVar": 3,
+  "getVar": 1,
   "importNode": 0,
   "listenerRuns": 0,
-  "matches": 6,
-  "parentElement": 3,
-  "parentNode": 0,
-  "quarkRuns": 3,
-  "queryScopeCost": 15,
-  "querySelectorAll": 4,
+  "matches": 5,
+  "parentElement": 4,
+  "quarkRuns": 2,
+  "queryScopeCost": 4,
+  "querySelectorAll": 1,
   "removeAttribute": 1,
-  "ruleRuns": 6,
-  "schedulePaint": 3,
+  "ruleRuns": 2,
+  "schedulePaint": 1,
   "setAttribute": 3,
-  "setVar": 3,
-  "textContent": 2,
-  "variableRuns": 3,
+  "setVar": 1,
+  "textContent": 0,
+  "variableRuns": 1,
 }
 `;

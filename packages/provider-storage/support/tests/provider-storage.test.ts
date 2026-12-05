@@ -1,3 +1,5 @@
+import { KitLogger } from "@excom/kit-logger";
+import { invokeCommand } from "@excom/neutron";
 import {
   afterEach,
   beforeEach,
@@ -6,6 +8,7 @@ import {
   fixture,
   it,
   vi,
+  wait,
   waitForEvent,
 } from "@excom/nucleus-test";
 import "../../index";
@@ -40,7 +43,16 @@ const otherTabWrites = (
   );
 };
 
-const flushDisconnect = () => new Promise<void>((r) => queueMicrotask(r));
+const stored = (key: string, store: Storage = localStorage) =>
+  JSON.parse(store.getItem(key) ?? "null");
+
+/** A provider wrapping a form with `fields`; returns both. */
+const withForm = (attrs: string, fields: string) => {
+  const el = fixture<HTMLProviderStorageElement>(
+    `<provider-storage ${attrs}><form>${fields}</form></provider-storage>`,
+  );
+  return { el, form: el.querySelector("form")! };
+};
 
 describe("provider-storage", () => {
   afterEach(() => {
@@ -160,10 +172,18 @@ describe("provider-storage", () => {
       expect(el.isError).toBe(false);
     });
 
-    it("never writes to either store", () => {
-      const setSpy = vi.spyOn(Storage.prototype, "setItem");
-      const removeSpy = vi.spyOn(Storage.prototype, "removeItem");
-      const clearSpy = vi.spyOn(Storage.prototype, "clear");
+    it("reading never writes to either store", () => {
+      // seeded so a read has something to (wrongly) rewrite or evict
+      localStorage.setItem("prefs", JSON.stringify({ theme: "dark" }));
+      localStorage.setItem("count", "42");
+      sessionStorage.setItem("count", "7");
+      const before = [localStorage, sessionStorage].map((s) => ({ ...s }));
+      // instance spies: happy-dom's storages need not go through the prototype
+      const spies = [localStorage, sessionStorage].flatMap((s) =>
+        (["setItem", "removeItem", "clear"] as const).map((m) =>
+          vi.spyOn(s, m),
+        ),
+      );
 
       const el = mount(`key-name="prefs"`);
       el.keyName = "count";
@@ -171,9 +191,10 @@ describe("provider-storage", () => {
       el.removeAttribute("key-name");
       el.remove();
 
-      expect(setSpy).not.toHaveBeenCalled();
-      expect(removeSpy).not.toHaveBeenCalled();
-      expect(clearSpy).not.toHaveBeenCalled();
+      spies.forEach((spy) => expect(spy).not.toHaveBeenCalled());
+      expect([localStorage, sessionStorage].map((s) => ({ ...s }))).toEqual(
+        before,
+      );
     });
   });
 
@@ -311,209 +332,339 @@ describe("provider-storage", () => {
     });
   });
 
-  describe("storage events (other tabs)", () => {
-    beforeEach(() => {
-      localStorage.setItem("prefs", JSON.stringify({ theme: "dark" }));
-    });
-
-    it("re-reads and fires provider-storage-changed when another tab writes the key", () => {
-      const el = mount(`key-name="prefs"`);
-      const seenAtChanged: unknown[] = [];
-      const changed = vi.fn(() => seenAtChanged.push(el.provision));
-      const provisioned = vi.fn();
+  describe("writing", () => {
+    it("put stores the submitted form; provision is the stored value", () => {
+      localStorage.setItem("draft", JSON.stringify({ old: true }));
+      const { el, form } = withForm(
+        `key-name="draft" store-method="put" listen-for="submit"`,
+        `<input name="title" value="Hi"><input name="n" type="number" value="2">`,
+      );
+      expect(el.provision).toBe(null);
+      const changed = vi.fn();
       el.addEventListener("provider-storage-changed", changed);
-      el.addEventListener("neutron-provision", provisioned);
 
-      otherTabWrites("prefs", { theme: "light" });
+      form.requestSubmit();
 
-      expect(el.provision).toEqual({ theme: "light" });
-      expect(el.isSuccess).toBe(true);
-      expect(changed).toHaveBeenCalledTimes(1);
+      expect(stored("draft")).toEqual({ title: "Hi", n: 2 });
+      expect(el.provision).toEqual({ title: "Hi", n: 2 });
+      expect(el).dom.to.equalTag(
+        `<provider-storage is-success key-name="draft" store-method="put" listen-for="submit"></provider-storage>`,
+      );
       const e = changed.mock.calls[0][0] as ProviderStorageChangedEvent;
       expect(e.detail).toEqual({
-        keyName: "prefs",
-        oldValue: { theme: "dark" },
-        newValue: { theme: "light" },
+        keyName: "draft",
+        oldValue: { old: true },
+        newValue: { title: "Hi", n: 2 },
       });
-      // provision + state are already applied when the changed event fires…
-      expect(seenAtChanged).toEqual([{ theme: "light" }]);
-      // …and the read is still published like any other
-      expect(provisioned).toHaveBeenCalledTimes(1);
     });
 
-    it("bubbles provider-storage-changed to ancestors", () => {
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.parentElement!.addEventListener("provider-storage-changed", spy);
-
-      otherTabWrites("prefs", 2);
-
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect((spy.mock.calls[0][0] as Event).target).toBe(el);
-      expect((spy.mock.calls[0][0] as CustomEvent).detail.newValue).toBe(2);
+    it("the form's method picks the write: submit button > form > store-method", () => {
+      const { form } = withForm(
+        `key-name="k" store-method="put" listen-for="submit"`,
+        `<input name="a" value="1"><button id="patch" formmethod="patch"></button>`,
+      );
+      form.requestSubmit();
+      expect(stored("k")).toEqual({ a: "1" });
+      localStorage.removeItem("k");
+      form.setAttribute("method", "POST");
+      form.setAttribute("action", "/api/ignored");
+      form.requestSubmit();
+      expect(stored("k")).toEqual([{ a: "1" }]);
+      form.setAttribute("method", "get"); // no write verb: store-method
+      form.requestSubmit();
+      expect(stored("k")).toEqual({ a: "1" });
+      localStorage.setItem("k", JSON.stringify({ b: "keep" }));
+      form.requestSubmit(form.querySelector<HTMLButtonElement>("#patch"));
+      expect(stored("k")).toEqual({ b: "keep", a: "1" });
     });
 
-    it("reports null when another tab removes the key", () => {
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
+    it("without store-method: put with a form, get without", () => {
+      localStorage.setItem("k", JSON.stringify({ old: 1 }));
+      const reader = mount(`key-name="k"`);
+      expect(reader.provision).toEqual({ old: 1 });
+      const { form } = withForm(`key-name="k" listen-for="submit"`, `<input name="a" value="1">`);
+      form.requestSubmit();
+      expect(stored("k")).toEqual({ a: "1" });
+    });
 
-      otherTabWrites("prefs", null);
+    it("patch merges the form into the stored object (RFC 7386)", () => {
+      localStorage.setItem(
+        "prefs",
+        JSON.stringify({ theme: "dark", size: 2, nested: { a: 1, b: 2 }, list: [1] }),
+      );
+      const { form } = withForm(
+        `key-name="prefs" store-method="patch" listen-for="submit"`,
+        `<input name="theme" value="light"><input name="nested.b" value="3"><input name="list[]" value="9">`,
+      );
+      form.requestSubmit();
+      expect(stored("prefs")).toEqual({
+        theme: "light",
+        size: 2,
+        nested: { a: 1, b: "3" },
+        list: ["9"],
+      });
+    });
 
+    it("patch starts an object when the key is absent", () => {
+      const { form } = withForm(
+        `key-name="p" store-method="patch" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      form.requestSubmit();
+      expect(stored("p")).toEqual({ a: "1" });
+    });
+
+    it("post appends the form to the stored list, starting one when absent", () => {
+      const { el, form } = withForm(
+        `key-name="items" store-method="post" listen-for="submit"`,
+        `<input name="title" value="A">`,
+      );
+      form.requestSubmit();
+      expect(stored("items")).toEqual([{ title: "A" }]);
+      form.querySelector("input")!.value = "B";
+      form.requestSubmit();
+      expect(stored("items")).toEqual([{ title: "A" }, { title: "B" }]);
+      expect(el.provision).toEqual([{ title: "A" }, { title: "B" }]);
+    });
+
+    it("post onto a stored non-list is an error and writes nothing", () => {
+      const log = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+      localStorage.setItem("items", JSON.stringify({ not: "a list" }));
+      const { el, form } = withForm(
+        `key-name="items" store-method="post" listen-for="submit"`,
+        `<input name="title" value="A">`,
+      );
+      const onError = vi.fn();
+      el.addEventListener("provider-storage-error", onError);
+      form.requestSubmit();
+      expect(stored("items")).toEqual({ not: "a list" });
+      expect(el.isError).toBe(true);
+      expect(el.isSuccess).toBe(false);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(onError.mock.calls[0][0].detail.message).toMatch(/not an array/);
+    });
+
+    it("patch / post over a stored value that is not JSON is an error; put overwrites it", () => {
+      vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+      localStorage.setItem("k", "{broken");
+      const { el, form } = withForm(
+        `key-name="k" store-method="patch" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      form.requestSubmit();
+      expect(localStorage.getItem("k")).toBe("{broken");
+      expect(el.isError).toBe(true);
+
+      el.storeMethod = "put";
+      form.requestSubmit();
+      expect(stored("k")).toEqual({ a: "1" });
+      expect(el).dom.to.equalTag(
+        `<provider-storage is-success key-name="k" store-method="put" listen-for="submit"></provider-storage>`,
+      );
+    });
+
+    it("a refused write (quota) sets is-error and keeps provision", async () => {
+      const log = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+      vi.stubGlobal("localStorage", {
+        getItem: () => JSON.stringify({ a: "0" }),
+        setItem: () => {
+          throw new DOMException("full", "QuotaExceededError");
+        },
+      });
+      const { el, form } = withForm(
+        `key-name="k" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      invokeCommand(el, "--get");
+      await wait();
+      expect(el.provision).toEqual({ a: "0" });
+      form.requestSubmit();
+      expect(el.isError).toBe(true);
+      expect(el.isSuccess).toBe(false);
+      expect(el.provision).toEqual({ a: "0" });
+      expect(log).toHaveBeenCalledTimes(1);
+    });
+
+    it("delete removes the key", async () => {
+      localStorage.setItem("k", "1");
+      const el = mount(`key-name="k"`);
+      expect(el.provision).toBe(1);
+      invokeCommand(el, "--delete");
+      await wait();
+      expect(localStorage.getItem("k")).toBe(null);
       expect(el.provision).toBe(null);
       expect(el.isSuccess).toBe(true);
-      expect(spy.mock.calls[0][0].detail).toEqual({
-        keyName: "prefs",
-        oldValue: { theme: "dark" },
-        newValue: null,
+    });
+
+    it("a command verb beats the form and store-method and sends its form", async () => {
+      localStorage.setItem("k", JSON.stringify({ a: "0", b: "keep" }));
+      const { el } = withForm(
+        `id="store" key-name="k" store-method="put" listen-for=""`,
+        `<input name="a" value="1"><button type="button" command="--patch" commandfor="store">Save</button>`,
+      );
+      el.querySelector("form")!.setAttribute("method", "post");
+      invokeCommand(el, "--patch", el.querySelector("button")!);
+      await wait();
+      expect(stored("k")).toEqual({ a: "1", b: "keep" });
+    });
+
+    it("--get re-reads a value app code wrote", async () => {
+      const el = mount(`key-name="k"`);
+      localStorage.setItem("k", "5");
+      invokeCommand(el, "--get");
+      await wait();
+      expect(el.provision).toBe(5);
+    });
+
+    it("a write without a form warns and writes nothing", async () => {
+      const warn = vi.spyOn(KitLogger, "warn").mockImplementation(() => {});
+      const setItem = vi.fn();
+      vi.stubGlobal("localStorage", { getItem: () => null, setItem });
+      const el = mount(`key-name="k" listen-for=""`);
+      invokeCommand(el, "--post");
+      await wait();
+      expect(setItem).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0].join(" ")).toMatch(/post: no form to store/);
+    });
+
+    it("form-ref matching no form: nothing written, is-error, provider-storage-error, console error", async () => {
+      const log = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+      const setItem = vi.spyOn(localStorage, "setItem");
+      const el = mount(`key-name="k" listen-for="" form-ref="#nope"`);
+      const onError = vi.fn();
+      el.addEventListener("provider-storage-error", onError);
+      invokeCommand(el, "--put");
+      await wait();
+      expect(setItem).not.toHaveBeenCalled();
+      expect(el.isError).toBe(true);
+      expect(onError).toHaveBeenCalledOnce();
+      expect(log).toHaveBeenCalledTimes(1);
+    });
+
+    it("an unknown store-method warns and does nothing, inherited names included", () => {
+      const warn = vi.spyOn(KitLogger, "warn").mockImplementation(() => {});
+      localStorage.setItem("k", "1");
+      const { form } = withForm(
+        `key-name="k" store-method="constructor" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      form.requestSubmit();
+      expect(warn.mock.calls[0].join(" ")).toMatch(/unknown store-method "constructor"/);
+      expect(localStorage.getItem("k")).toBe("1");
+    });
+
+    it("connecting never writes its form: a saved draft survives connect and reinsert", async () => {
+      localStorage.setItem("draft", JSON.stringify({ note: "saved" }));
+      const { el } = withForm(`key-name="draft"`, `<textarea name="note"></textarea>`);
+      expect(stored("draft")).toEqual({ note: "saved" });
+      expect(el.provision).toEqual({ note: "saved" });
+      const host = el.parentElement!;
+      el.remove();
+      await wait();
+      host.append(el);
+      expect(stored("draft")).toEqual({ note: "saved" });
+    });
+
+    it("a key-name change reads; it never copies the form", () => {
+      localStorage.setItem("b", JSON.stringify({ note: "b" }));
+      const { el } = withForm(`key-name="a"`, `<textarea name="note">typed</textarea>`);
+      el.keyName = "b";
+      expect(stored("b")).toEqual({ note: "b" });
+      expect(localStorage.getItem("a")).toBe(null);
+      expect(el.provision).toEqual({ note: "b" });
+    });
+
+    it("a write store-method does not apply to connect: it reads", () => {
+      localStorage.setItem("k", "1");
+      const el = mount(`key-name="k" store-method="delete"`);
+      expect(localStorage.getItem("k")).toBe("1");
+      expect(el.provision).toBe(1);
+    });
+
+    it("patch with null removes the key (RFC 7386)", () => {
+      localStorage.setItem("p", JSON.stringify({ keep: 1, drop: 2, deep: { x: 1, y: 2 } }));
+      const el = mount(`key-name="p" listen-for=""`) as HTMLProviderStorageElement & {
+        _act: (action: object) => void;
+      };
+      el._act({
+        trigger: "command",
+        verb: "patch",
+        form: null,
+        submitter: null,
+        payload: { drop: null, deep: { y: null }, add: [1] },
       });
+      expect(stored("p")).toEqual({ keep: 1, deep: { x: 1 }, add: [1] });
     });
 
-    it("treats a clear() in another tab (key === null) as a change", () => {
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
+    it("a writer listening for provider-storage-changed does not loop on its own", () => {
+      const log = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+      const setItem = vi.spyOn(localStorage, "setItem");
+      const writer = fixture<HTMLProviderStorageElement>(`<provider-storage key-name="k" store-method="post" listen-for="submit provider-storage-changed">
+        <form><input name="a" value="1"></form>
+        <provider-storage key-name="k"></provider-storage>
+      </provider-storage>`);
+      writer.querySelector("form")!.requestSubmit();
+      expect(log).not.toHaveBeenCalled();
+      expect(stored("k")).toEqual([{ a: "1" }]);
+      expect(setItem).toHaveBeenCalledTimes(1);
+      writer.querySelector("form")!.requestSubmit();
+      expect(stored("k")).toEqual([{ a: "1" }, { a: "1" }]);
+    });
 
-      otherTabWrites(null, null);
-
+    it("listen-for without lifecycle:connected does not read on connect", () => {
+      localStorage.setItem("k", "1");
+      const el = mount(`key-name="k" listen-for="submit"`);
       expect(el.provision).toBe(null);
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(spy.mock.calls[0][0].detail.newValue).toBe(null);
+      el.keyName = "other";
+      expect(el.isSuccess).toBeFalsy();
     });
 
-    it("ignores writes to other keys", () => {
+    it("works in sessionStorage", () => {
+      const { form } = withForm(
+        `key-name="k" store-name="session" store-method="put" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      form.requestSubmit();
+      expect(stored("k", sessionStorage)).toEqual({ a: "1" });
+      expect(localStorage.getItem("k")).toBe(null);
+    });
+  });
+
+  describe("readers re-read when told (fetch-like)", () => {
+    it("a write does not refresh other providers on the key", () => {
+      const reader = mount(`key-name="k"`);
+      const { el: writer, form } = withForm(
+        `key-name="k" listen-for="submit"`,
+        `<input name="a" value="1">`,
+      );
+      form.requestSubmit();
+      expect(writer.provision).toEqual({ a: "1" });
+      expect(reader.provision).toBe(null);
+    });
+
+    it("an outer reader re-reads on its writer's provider-storage-changed", () => {
+      localStorage.setItem("k", JSON.stringify({ a: "0" }));
+      const reader = fixture<HTMLProviderStorageElement>(`<provider-storage key-name="k" listen-for="lifecycle:connected provider-storage-changed">
+        <provider-storage key-name="k" listen-for="submit">
+          <form><input name="a" value="1"></form>
+        </provider-storage>
+      </provider-storage>`);
+      expect(reader.provision).toEqual({ a: "0" });
+      reader.querySelector("form")!.requestSubmit();
+      expect(reader.provision).toEqual({ a: "1" });
+    });
+
+    it("a write in another tab is not picked up; --get reads it", async () => {
+      localStorage.setItem("prefs", JSON.stringify({ theme: "dark" }));
       const el = mount(`key-name="prefs"`);
       const changed = vi.fn();
-      const provisioned = vi.fn();
       el.addEventListener("provider-storage-changed", changed);
-      el.addEventListener("neutron-provision", provisioned);
-
-      otherTabWrites("other", { x: 1 });
-
+      otherTabWrites("prefs", { theme: "light" });
+      expect(el.provision).toEqual({ theme: "dark" });
       expect(changed).not.toHaveBeenCalled();
-      expect(provisioned).not.toHaveBeenCalled();
-      expect(el.provision).toEqual({ theme: "dark" });
-    });
-
-    it("ignores writes to the same key in the other store", () => {
-      sessionStorage.setItem("prefs", JSON.stringify({ from: "session" }));
-      const local = mount(`key-name="prefs"`);
-      const session = fixture<HTMLProviderStorageElement>(
-        `<provider-storage key-name="prefs" store-name="session"></provider-storage>`,
-      );
-      const localSpy = vi.fn();
-      const sessionSpy = vi.fn();
-      local.addEventListener("provider-storage-changed", localSpy);
-      session.addEventListener("provider-storage-changed", sessionSpy);
-
-      otherTabWrites("prefs", { from: "session-2" }, sessionStorage);
-
-      expect(localSpy).not.toHaveBeenCalled();
-      expect(local.provision).toEqual({ theme: "dark" });
-      expect(sessionSpy).toHaveBeenCalledTimes(1);
-      expect(session.provision).toEqual({ from: "session-2" });
-
-      otherTabWrites("prefs", { theme: "light" }, localStorage);
-
-      expect(localSpy).toHaveBeenCalledTimes(1);
-      expect(sessionSpy).toHaveBeenCalledTimes(1);
-      expect(local.provision).toEqual({ theme: "light" });
-    });
-
-    it("ignores storage events while key-name is unset", () => {
-      const el = mount();
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
-
-      otherTabWrites("prefs", { theme: "light" });
-
-      expect(spy).not.toHaveBeenCalled();
-      expect(el.provision).toBe(null);
-    });
-
-    it("sets is-error and a null provision when the other tab wrote invalid JSON", () => {
-      vi.spyOn(console, "error").mockImplementation(() => {});
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
-
-      localStorage.setItem("prefs", "{nope");
-      window.dispatchEvent(
-        new StorageEvent("storage", {
-          key: "prefs",
-          oldValue: JSON.stringify({ theme: "dark" }),
-          newValue: "{nope",
-          storageArea: localStorage,
-        }),
-      );
-
-      expect(el).dom.to.equalTag(
-        `<provider-storage is-error key-name="prefs"></provider-storage>`,
-      );
-      expect(el.provision).toBe(null);
-      expect(spy.mock.calls[0][0].detail).toEqual({
-        keyName: "prefs",
-        oldValue: { theme: "dark" },
-        newValue: null,
-      });
-    });
-
-    it("listens on window once per element while connected", () => {
-      const addSpy = vi.spyOn(window, "addEventListener");
-      mount(`key-name="prefs"`);
-      expect(
-        addSpy.mock.calls.filter(([type]) => type === "storage"),
-      ).toHaveLength(1);
-    });
-
-    it("stops listening once disconnected", async () => {
-      const removeSpy = vi.spyOn(window, "removeEventListener");
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
-
-      el.remove();
-      await flushDisconnect();
-
-      expect(
-        removeSpy.mock.calls.filter(([type]) => type === "storage"),
-      ).toHaveLength(1);
-
-      otherTabWrites("prefs", { theme: "light" });
-      expect(spy).not.toHaveBeenCalled();
-      expect(el.provision).toEqual({ theme: "dark" });
-    });
-
-    it("keeps listening across a synchronous move", async () => {
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
-      const newParent = document.createElement("section");
-      document.body.append(newParent);
-
-      newParent.append(el); // disconnect + connect in the same tick
-      await flushDisconnect();
-
-      otherTabWrites("prefs", { theme: "light" });
-      expect(spy).toHaveBeenCalledTimes(1);
-      expect(el.provision).toEqual({ theme: "light" });
-
-      // and only once, no duplicate listener after the move
-      otherTabWrites("prefs", { theme: "dark" });
-      expect(spy).toHaveBeenCalledTimes(2);
-    });
-
-    it("listens again after a later re-insert", async () => {
-      const el = mount(`key-name="prefs"`);
-      const spy = vi.fn();
-      el.addEventListener("provider-storage-changed", spy);
-
-      el.remove();
-      await flushDisconnect();
-      document.body.append(el);
-
-      otherTabWrites("prefs", { theme: "light" });
-      expect(spy).toHaveBeenCalledTimes(1);
+      invokeCommand(el, "--get");
+      await wait();
       expect(el.provision).toEqual({ theme: "light" });
     });
   });

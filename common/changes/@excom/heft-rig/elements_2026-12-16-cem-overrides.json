@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Fix duplicate API rows: an attribute, event or other entry an element overrides from a base is listed once (the element's own, with the fields it leaves out filled from the base)",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

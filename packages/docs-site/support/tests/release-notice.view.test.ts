@@ -1,6 +1,6 @@
 import "@excom/content-drawer";
 import "@excom/quark-sheet";
-import "@excom/super-form";
+import "@excom/provider-fetch";
 import { invokeCommand } from "@excom/neutron";
 import {
   afterEach,
@@ -118,11 +118,11 @@ describe("release notice view", () => {
     const fetchSpy = spyFetch({ status: 200, body: JSON.stringify({ ok: 1 }) });
     const page = mountView();
     const form = page.querySelector<HTMLFormElement>("form")!;
-    const superForm = page.querySelector<HTMLElement>("super-form")!;
+    const sender = page.querySelector<HTMLElement>('provider-fetch[listen-for="submit"]')!;
     form.querySelector<HTMLInputElement>('[name="email"]')!.value =
       "ada@example.com";
 
-    await waitForEvent(superForm, "super-form-success", () => {
+    await waitForEvent(sender, "provider-fetch-success", () => {
       form.dispatchEvent(
         new Event("submit", { bubbles: true, cancelable: true }),
       );
@@ -139,7 +139,7 @@ describe("release notice view", () => {
       email: "ada@example.com",
       website: "",
     });
-    expect(superForm.hasAttribute("is-success")).toBe(true);
+    expect(sender.hasAttribute("is-success")).toBe(true);
   });
 
   it("keeps its clicks from bubbling past the banner (shell sheet)", async () => {

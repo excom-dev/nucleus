@@ -1,0 +1,15 @@
+<section>
+  <provider-fetch listen-for="submit">
+    <form action="/api/echo" method="post">
+      <input name="title" value="Buy milk" required>
+      <button>Save</button>
+    </form>
+    <output></output>
+  </provider-fetch>
+  <quark-sheet>
+    provider-fetch[is-success] {
+      $saved: prop("provision").body.json;
+      output { content: "Saved: #{$saved.title}"; }
+    }
+  </quark-sheet>
+</section>

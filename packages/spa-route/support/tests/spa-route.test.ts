@@ -1,5 +1,6 @@
 import {
   afterEach,
+  click as userClick,
   describe,
   expect,
   it,
@@ -10,6 +11,9 @@ import {
 } from "@excom/nucleus-test";
 import { urlMatchesHref } from "../../src/utils";
 import "../../index";
+
+// Like a user: a primary click on the link's anchor
+const click = (el: Element) => userClick(el.querySelector("a") ?? el);
 
 const happyDomScopeHack = (element: Element | Document) => {
   const _oldQS = element.querySelector;
@@ -51,8 +55,8 @@ describe("spa-route / spa-a", () => {
             <template>Test 2</template>
           </spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b/123"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b/123"></a></spa-a>
       <template id="rt"><p></p></template>
     `;
     const spaManager = document.querySelector(
@@ -95,7 +99,7 @@ describe("spa-route / spa-a", () => {
     expect(spaManager.lastMove).toBe(null);
     expect(spaManager.activeUrl).toBe("/");
     expect(spaRouteA.children.length).toBe(0);
-    spaAA.dispatchEvent(new Event("click"));
+    click(spaAA);
     await waitForEvent(spaRouteA, "spa-route-did-render");
     expect(mockListener).toHaveBeenCalled();
     expect(spaManager.hasRendered).toBe(true);
@@ -115,7 +119,7 @@ describe("spa-route / spa-a", () => {
 
     // switch to route B / B2
     await waitForEvent(spaManager, "spa-manager-push", () => {
-      spaAB.dispatchEvent(new Event("click"));
+      click(spaAB);
     });
     await new Promise((resolve) => setTimeout(resolve, 2));
     expect(fetchSpy).toHaveBeenCalledWith("/b/detail.html", expect.any(Object));
@@ -186,9 +190,9 @@ describe("spa-route / spa-a", () => {
         <spa-route route-regex=".*" is-fallback><template>Fallback</template></spa-route>
         <spa-route route-href="/"><template>C</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/b"></spa-a>
-      <spa-a route-href="/nothing"></spa-a>
-      <spa-a route-href="/nothing-else"></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
+      <spa-a><a href="/nothing"></a></spa-a>
+      <spa-a><a href="/nothing-else"></a></spa-a>
     `;
     const spaRouteA = document.querySelector(
       "spa-route:first-of-type",
@@ -214,7 +218,7 @@ describe("spa-route / spa-a", () => {
       "spa-a:nth-of-type(2)",
     ) as HTMLSpaAElement;
     await waitForEvent(document.body, "spa-manager-rendered", () => {
-      spaAB.dispatchEvent(new Event("click"));
+      click(spaAB);
     });
     expect(spaRouteA.isActive).toBe(false);
     expect(spaRouteB.isActive).toBe(true);
@@ -224,7 +228,7 @@ describe("spa-route / spa-a", () => {
     expect(spaANothing.isActive).toBe(false);
 
     await waitForEvent(document.body, "spa-manager-rendered", () => {
-      spaANothing.dispatchEvent(new Event("click"));
+      click(spaANothing);
     });
     expect(spaRouteA.isActive).toBe(false);
     expect(spaRouteB.isActive).toBe(false);
@@ -238,7 +242,7 @@ describe("spa-route / spa-a", () => {
       "spa-a:nth-of-type(3)",
     ) as HTMLSpaAElement;
     await waitForEvent(document.body, "spa-manager-rendered", () => {
-      spaANothingElse.dispatchEvent(new Event("click"));
+      click(spaANothingElse);
     });
     expect(spaRouteFallback.isActive).toBe(true);
     expect(spaRouteFallback.textContent).toContain("Fallback");
@@ -260,9 +264,9 @@ describe("spa-manager rapid navigation", () => {
         <spa-route route-href="/b"><template>B</template></spa-route>
         <spa-route route-href="/c"><template>C</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
-      <spa-a route-href="/c"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
+      <spa-a><a href="/c"></a></spa-a>
     `;
     const spaManager = document.querySelector(
       "spa-manager",
@@ -279,7 +283,7 @@ describe("spa-manager rapid navigation", () => {
     // Cold first nav: no transition (`hasRendered` still false), so the
     // route renders synchronously and we land on /a.
     await waitForEvent(spaRouteA, "spa-route-did-render", () => {
-      spaAA.dispatchEvent(new Event("click"));
+      click(spaAA);
     });
     expect(spaRouteA.isActive).toBe(true);
     expect(spaManager.hasRendered).toBe(true);
@@ -320,7 +324,7 @@ describe("spa-manager rapid navigation", () => {
 
     // Click B. Transition 1 starts (shim update swaps the DOM sync), but
     // `finished` is held open.
-    spaAB.dispatchEvent(new Event("click"));
+    click(spaAB);
     await wait(0);
     expect(inFlight.length).toBe(1);
     expect(spaRouteA.isActive).toBe(false);
@@ -330,7 +334,7 @@ describe("spa-manager rapid navigation", () => {
     // Click C while transition 1 is in flight. Manager should skip it so
     // queued callbacks drain immediately.
     const renderedPromise = waitForEvent(spaManager, "spa-manager-rendered");
-    spaAC.dispatchEvent(new Event("click"));
+    click(spaAC);
     await wait(0);
     expect(spaRouteB.isActive).toBe(false);
     expect(spaRouteC.isActive).toBe(true);
@@ -364,8 +368,8 @@ describe("spa-manager rapid navigation", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const spaManager = document.querySelector(
       "spa-manager",
@@ -378,10 +382,10 @@ describe("spa-manager rapid navigation", () => {
     ) as HTMLSpaAElement[];
 
     await waitForEvent(spaRouteA, "spa-route-did-render", () => {
-      spaAA.dispatchEvent(new Event("click"));
+      click(spaAA);
     });
     await waitForEvent(spaManager, "spa-manager-rendered", () => {
-      spaAB.dispatchEvent(new Event("click"));
+      click(spaAB);
     });
     expect(spaRouteB.isActive).toBe(true);
 
@@ -454,8 +458,8 @@ describe("spa-route same-route + scroll", () => {
           <template><input id="keep" /></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/users/1"></spa-a>
-      <spa-a route-href="/users/2"></spa-a>
+      <spa-a><a href="/users/1"></a></spa-a>
+      <spa-a><a href="/users/2"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const [link1, link2] = Array.from(
@@ -463,14 +467,14 @@ describe("spa-route same-route + scroll", () => {
     ) as HTMLSpaAElement[];
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link1.dispatchEvent(new Event("click"));
+      click(link1);
     });
     const input = route.querySelector("#keep") as HTMLInputElement;
     input.value = "typed";
     expect(route.provision?.params).toEqual({ id: "1" });
 
     await waitForEvent(document.body, "spa-manager-rendered", () => {
-      link2.dispatchEvent(new Event("click"));
+      click(link2);
     });
     expect(route.isActive).toBe(true);
     expect(route.provision?.params).toEqual({ id: "2" });
@@ -486,8 +490,8 @@ describe("spa-route same-route + scroll", () => {
           <template><input id="fresh" /></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/users/1"></spa-a>
-      <spa-a route-href="/users/2"></spa-a>
+      <spa-a><a href="/users/1"></a></spa-a>
+      <spa-a><a href="/users/2"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const [link1, link2] = Array.from(
@@ -495,13 +499,13 @@ describe("spa-route same-route + scroll", () => {
     ) as HTMLSpaAElement[];
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link1.dispatchEvent(new Event("click"));
+      click(link1);
     });
     const firstInput = route.querySelector("#fresh") as HTMLInputElement;
     firstInput.value = "typed";
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link2.dispatchEvent(new Event("click"));
+      click(link2);
     });
     expect(route.isActive).toBe(true);
     expect(route.provision?.params).toEqual({ id: "2" });
@@ -516,8 +520,8 @@ describe("spa-route same-route + scroll", () => {
         <spa-route route-href="/a"><template>A</template></spa-route>
         <spa-route route-href="/b"><template>B</template></spa-route>
       </spa-manager>
-      <spa-a route-href="/a"></spa-a>
-      <spa-a route-href="/b"></spa-a>
+      <spa-a><a href="/a"></a></spa-a>
+      <spa-a><a href="/b"></a></spa-a>
     `;
     const manager = document.querySelector(
       "spa-manager",
@@ -537,7 +541,7 @@ describe("spa-route same-route + scroll", () => {
     expect("setScroll" in routeA).toBe(false);
 
     await waitForEvent(manager, "spa-manager-rendered", () => {
-      linkA.dispatchEvent(new Event("click"));
+      click(linkA);
     });
     expect(scrollToSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({ top: 0, left: 0 }),
@@ -546,7 +550,7 @@ describe("spa-route same-route + scroll", () => {
     document.documentElement.scrollLeft = 12;
 
     await waitForEvent(manager, "spa-manager-rendered", () => {
-      linkB.dispatchEvent(new Event("click"));
+      click(linkB);
     });
     expect(scrollToSpy).toHaveBeenLastCalledWith(
       expect.objectContaining({ top: 0, left: 0 }),
@@ -584,7 +588,7 @@ describe("spa-route host targeting (host-ref)", () => {
           <template><p>shadow</p></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
@@ -595,7 +599,7 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.isActive).toBe(false);
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
 
     expect(route.isActive).toBe(true);
@@ -613,7 +617,7 @@ describe("spa-route host targeting (host-ref)", () => {
           <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
@@ -624,7 +628,7 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(iframe).not.toBeNull();
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
 
     expect(route.renderHost).toBe(iframe.contentDocument!.body);
@@ -646,7 +650,7 @@ describe("spa-route host targeting (host-ref)", () => {
           <template><p>elsewhere</p></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
@@ -655,7 +659,7 @@ describe("spa-route host targeting (host-ref)", () => {
     expect(route.renderHost).toBe(target);
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
 
     expect(target.querySelector("p")?.textContent).toBe("elsewhere");
@@ -670,13 +674,13 @@ describe("spa-route host targeting (host-ref)", () => {
           <iframe data-render-host srcdoc="<!doctype html><html><body></body></html>"></iframe>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
     const iframe = route.querySelector(
       "iframe[data-render-host]",
@@ -699,13 +703,13 @@ describe("spa-route host targeting (host-ref)", () => {
           <template><p>moves</p></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
     expect(route.querySelector("p")?.textContent).toBe("moves");
     expect(route.shadowRoot).toBeNull();
@@ -727,14 +731,14 @@ describe("spa-route host targeting (host-ref)", () => {
           <template><p>routed</p></template>
         </spa-route>
       </spa-manager>
-      <spa-a route-href="/test"></spa-a>
+      <spa-a><a href="/test"></a></spa-a>
     `;
     const route = document.querySelector("spa-route") as HTMLSpaRouteElement;
     const link = document.querySelector("spa-a") as HTMLSpaAElement;
     const target = document.getElementById("render-target")!;
 
     await waitForEvent(route, "spa-route-did-render", () => {
-      link.dispatchEvent(new Event("click"));
+      click(link);
     });
     expect(target.querySelector("p")).not.toBeNull();
 

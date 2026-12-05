@@ -27,6 +27,7 @@ const spaRoute: Loader = () => import("@excom/spa-route");
 
 /** Element tag → the package that defines it. */
 export const PROGRESSIVE_LOADERS: Readonly<Record<string, Loader>> = {
+  "clipboard-copy": () => import("@excom/clipboard-copy"),
   "content-carousel": contentCarousel,
   "content-carousel-slide": contentCarousel,
   "content-drawer": contentDrawer,
@@ -38,6 +39,8 @@ export const PROGRESSIVE_LOADERS: Readonly<Record<string, Loader>> = {
   "detect-browser": () => import("@excom/detect-browser"),
   "detect-features": () => import("@excom/detect-features"),
   "detect-media": () => import("@excom/detect-media"),
+  "detect-permission": () => import("@excom/detect-permission"),
+  "detect-visibility": () => import("@excom/detect-visibility"),
   "dialog-anchor": () => import("@excom/dialog-anchor"),
   "dismiss-watcher": () => import("@excom/dismiss-watcher"),
   "dom-observer": () => import("@excom/dom-observer"),
@@ -48,7 +51,9 @@ export const PROGRESSIVE_LOADERS: Readonly<Record<string, Loader>> = {
   "provider-fetch": () => import("@excom/provider-fetch"),
   "provider-geolocation": () => import("@excom/provider-geolocation"),
   "provider-orientation": () => import("@excom/provider-orientation"),
+  "provider-sse": () => import("@excom/provider-sse"),
   "provider-storage": () => import("@excom/provider-storage"),
+  "provider-websocket": () => import("@excom/provider-websocket"),
   "quark-sheet": () => import("@excom/quark-sheet"),
   "scroll-into-view": () => import("@excom/scroll-into-view"),
   "service-worker": () => import("@excom/service-worker"),
@@ -56,6 +61,7 @@ export const PROGRESSIVE_LOADERS: Readonly<Record<string, Loader>> = {
   "spa-manager": spaRoute,
   "spa-route": spaRoute,
   "super-form": () => import("@excom/super-form"),
+  "super-img": () => import("@excom/super-img"),
   "super-input": () => import("@excom/super-input"),
   "web-authn": () => import("@excom/web-authn"),
 };

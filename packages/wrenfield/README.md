@@ -67,7 +67,7 @@ The Nucleus Stack loads the progressive NucleusKit bundle, which imports each el
 
 **Shared binders.** The shell fills any `[bind-products]` list with product cards, `[bind-bag-lines]` with bag lines, `[bind-bag]` with a total, `[bind-item]` with a field of the row it sits in, `[bind-count]` with a count of pieces and `[bind-error]` with the API's own message. A view publishes the binding (`$products`, `$bag`, `$count`) and writes the markup; most views need little else.
 
-**Forms are the only way to change anything.** Saving, adding to the bag, changing a quantity, each checkout step, placing the order, switching trade pricing and resetting the demo are plain `<form>`s inside `super-form`. Every answer, success or refusal, bubbles up to `#me`, which fetches again, so all screens agree. A form inside `<spa-a listen-for="super-form-success">` moves on once it succeeds.
+**Forms are the only way to change anything.** Saving, adding to the bag, changing a quantity, each checkout step, placing the order, switching trade pricing and resetting the demo are plain `<form>`s inside `<provider-fetch listen-for="submit">`. Every answer, success or refusal, bubbles up to `#me`, which fetches again, so all screens agree. A form inside `<spa-a listen-for="provider-fetch-success">` moves on once it succeeds.
 
 **The service worker is the backend.** Answers take 80 to 250 ms, so loading states are real.
 

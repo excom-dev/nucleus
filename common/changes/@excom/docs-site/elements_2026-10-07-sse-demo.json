@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add mock Server-Sent Events streams (`/api/sse/prices`, `/api/sse/orders`) for the provider-sse demos",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

@@ -1,4 +1,4 @@
-import { formToJson, parseFormInputValue } from "../../form";
+import { formToJson, ownForms, parseFormInputValue } from "../../form";
 import {
   afterEach,
   describe,
@@ -269,6 +269,40 @@ world</textarea>
     expect(formToJson(form)).toEqual({ keep: "k" });
   });
 
+  it("adds a named submit button's name and value, as a native submit does", () => {
+    const form = fixture<HTMLFormElement>(`<form>
+      <input type="text" name="title" value="t">
+      <button name="intent" value="archive">Archive</button>
+      <button name="intent" value="delete">Delete</button>
+    </form>`);
+    const [, remove] = form.querySelectorAll("button");
+    expect(formToJson(form, remove)).toEqual({ title: "t", intent: "delete" });
+    expect(formToJson(form)).toEqual({ title: "t" });
+  });
+
+  it("adds an input[type=submit] submitter", () => {
+    const form = fixture<HTMLFormElement>(
+      `<form><input type="submit" name="op" value="save"></form>`,
+    );
+    expect(formToJson(form, form.querySelector("input"))).toEqual({
+      op: "save",
+    });
+  });
+
+  it("ignores a submitter that is no submit button of the form", () => {
+    const wrap = fixture<HTMLElement>(`<section>
+      <form><input name="a" value="1"><button type="button" name="b" value="2"></button></form>
+      <form><button name="c" value="3"></button></form>
+    </section>`);
+    const [form, other] = Array.from(wrap.querySelectorAll("form"));
+    const plain = form.querySelector("button");
+    const foreign = other.querySelector("button");
+    expect(formToJson(form, plain)).toEqual({ a: "1" });
+    expect(formToJson(form, foreign)).toEqual({ a: "1" });
+    expect(formToJson(form, wrap)).toEqual({ a: "1" });
+    expect(formToJson(form, null)).toEqual({ a: "1" });
+  });
+
   it("parseFormInputValue: passes the value through without a control", () => {
     const form = fixture<HTMLFormElement>(`<form></form>`);
     expect(parseFormInputValue(form, undefined, "k", "raw")).toBe("raw");
@@ -293,5 +327,45 @@ world</textarea>
     expect(parseFormInputValue(form, box, "flag", "on")).toBe(true);
     box.checked = false;
     expect(parseFormInputValue(form, box, "flag", "off")).toBe(false);
+  });
+});
+
+describe("ownForms", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("without formRef: direct-child forms only, in order", () => {
+    const el = fixture(
+      `<div><form id="a"></form><section><form id="deep"></form></section><form id="b"></form></div>`
+    );
+    expect(ownForms(el).map((f) => f.id)).toEqual(["a", "b"]);
+    expect(ownForms(el, "")).toHaveLength(2);
+  });
+
+  it("with formRef: the named forms anywhere, never the direct child", () => {
+    const el = fixture(
+      `<section><div id="p"><form id="child"></form></div><form id="x"></form><p id="x2"></p></section>`
+    ).querySelector("#p")!;
+    expect(ownForms(el, "#x").map((f) => f.id)).toEqual(["x"]);
+    // matches that are no form are dropped
+    expect(ownForms(el, "#x2, #x").map((f) => f.id)).toEqual(["x"]);
+    expect(ownForms(el, "#missing")).toEqual([]);
+    expect(ownForms(el, "#x[")).toEqual([]); // invalid: no throw
+  });
+
+  it("resolves a :scope selector on the element without tagging it", () => {
+    const el = fixture(
+      `<div><super-form><form id="wrapped"></form></super-form></div>`
+    );
+    const setAttribute = vi.spyOn(el, "setAttribute");
+    expect(ownForms(el, ":scope > super-form > form").map((f) => f.id)).toEqual(
+      ["wrapped"]
+    );
+    // happy-dom's own `:scope` shim tags too; `selectAll`'s tag is the cost
+    expect(
+      setAttribute.mock.calls.filter(([name]) => name.startsWith("n-util-"))
+    ).toEqual([]);
   });
 });

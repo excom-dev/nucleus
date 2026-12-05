@@ -299,42 +299,6 @@
   }
 }
 
-[id^="demo-super-form-"] > :first-child {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--v-spacing, 1rem) * 0.5);
-  align-items: flex-start;
-
-  form {
-    display: flex;
-    gap: calc(var(--v-spacing, 1rem) * 0.5);
-    align-items: end;
-  }
-
-  event-handler[role="button"] {
-    cursor: pointer;
-    text-decoration: underline;
-  }
-
-  output {
-    display: block;
-    font-family: var(--v-font-family-monospace, monospace);
-    font-size: 0.875em;
-  }
-  output::after {
-    content: "status: idle";
-  }
-  super-form[is-loading] ~ output::after {
-    content: "status: loading…";
-  }
-  super-form[is-success] ~ output::after {
-    content: "status: ✅ success";
-  }
-  super-form[is-error] ~ output::after {
-    content: "status: ❌ error";
-  }
-}
-
 [id^="demo-web-authn-"] > :first-child {
   display: flex;
   flex-direction: column;

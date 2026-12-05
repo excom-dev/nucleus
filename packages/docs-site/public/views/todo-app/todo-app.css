@@ -41,7 +41,8 @@
   event-handler:not(:has(> super-form)),
   provider-fetch,
   ul super-form,
-  ul super-form form {
+  ul super-form form,
+  ul provider-fetch form {
     display: contents;
   }
 
@@ -198,7 +199,7 @@
     }
   }
 
-  super-form:has(form[method="post"]) {
+  provider-fetch:has(> form[method="post"]) {
     display: block;
     margin-top: var(--todo-gap);
     padding: var(--todo-row-pad-y) var(--todo-row-pad-x);

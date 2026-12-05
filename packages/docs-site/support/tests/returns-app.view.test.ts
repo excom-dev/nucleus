@@ -1,6 +1,5 @@
 import "@excom/provider-fetch";
 import "@excom/quark-sheet";
-import "@excom/super-form";
 import {
   afterEach,
   describe,
@@ -693,11 +692,11 @@ describe("returns-app view", () => {
           date: "2026-09-14",
         }),
       });
-      const superForm = root.querySelector<HTMLSuperFormElement>("super-form")!;
-      await waitForEvent(superForm, "super-form-success", () => {
-        superForm
-          .getFormElement()!
-          .dispatchEvent(new Event("submit", { bubbles: true }));
+      const sender = root.querySelector<HTMLElement>('provider-fetch[listen-for="submit"]')!;
+      await waitForEvent(sender, "provider-fetch-success", () => {
+        sender
+          .querySelector("form")!
+          .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       });
       await settle();
 

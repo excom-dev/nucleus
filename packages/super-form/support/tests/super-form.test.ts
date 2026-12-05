@@ -1,3 +1,7 @@
+import "../../index";
+import "@excom/provider-fetch";
+import { KitLogger } from "@excom/kit-logger";
+import { invokeCommand } from "@excom/neutron";
 import {
   afterEach,
   describe,
@@ -6,120 +10,62 @@ import {
   it,
   spyFetch,
   vi,
-  waitForEvent,
+  wait,
 } from "@excom/nucleus-test";
-import { KitLogger } from "@excom/kit-logger";
-import "../../index";
 
-const fetchStubs = {
-  success: () => ({
-    status: 200,
-    body: JSON.stringify({ results: [{ a: 1 }] }),
-  }),
-  error: () => ({
-    status: 500,
-    body: JSON.stringify({ message: "something broke" }),
-  }),
-};
+const STATES = ["is-dirty", "is-invalid", "was-submitted"];
 
-const formHtml = `
-<form action="/api/submit" method="put">
-  <!-- Simple primitives -->
-  <input type="text" name="name" value="John Doe">
-  <input type="email" name="email" value="j@doe.com">
-  <input type="number" name="age" value="50">
-  <input type="range" name="volume" min="0" max="100" value="20">
-  <input type="tel" name="phone" value="123-456-7890">
-  <input type="url" name="website" value="https://example.com">
-  <input type="color" name="favoriteColor" value="#ff0000">
-  <input type="password" name="password" value="secret">
-
-  <!-- Checkbox -->
-  <input type="checkbox" name="isAdmin" checked>
-  <input type="checkbox" name="isModerator">
-
-  <!-- Checkbox array -->
-  <input type="checkbox" name="hobbies" value="reading" checked>
-  <input type="checkbox" name="hobbies" value="cooking">
-  <input type="checkbox" name="hobbies" value="gaming" checked>
-
-  <!-- Radio -->
-  <input type="radio" name="activity" value="running">
-  <input type="radio" name="activity" value="swimming" checked>
-
-  <!-- Datetimes -->
-  <input type="date" name="birthday" value="1999-10-01">
-  <input type="time" name="wakeupTime" value="08:00">
-  <input type="datetime-local" name="meetingTime" value="2023-10-01T10:00">
-  <input type="month" name="birthMonth" value="1999-10">
-  <input type="week" name="birthWeek" value="1999-W40">
-
-  <!-- Select -->
+const FORM = `
+<form>
+  <input name="name" value="Ada">
+  <input name="email" type="email" value="ada@example.com" required>
+  <input name="volume" type="range">
+  <input name="isAdmin" type="checkbox" checked>
+  <input name="activity" type="radio" value="run">
+  <input name="activity" type="radio" value="swim" checked>
   <select name="country">
-    <option value="USA">United States</option>
-    <option value="CAN" selected>Canada</option>
-    <option value="MEX">Mexico</option>
+    <option>USA</option>
+    <option>CAN</option>
   </select>
-
-  <!-- Select multiple -->
   <select name="languages" multiple>
-    <option value="english" selected>English</option>
-    <option value="french">French</option>
-    <option value="spanish" selected>Spanish</option>
-    <option value="german">German</option>
-    <option value="chinese">Chinese</option>
+    <option selected>English</option>
+    <option>French</option>
   </select>
+  <textarea name="bio">Hi</textarea>
+  <input name="locked" value="x" disabled>
+  <button name="action" value="save">Save</button>
+</form>`;
 
-  <!-- Arrays -->
-  <input type="text" name="tags[]" value="smart">
-  <input type="text" name="tags[]" value="athletic">
-  <input type="text" name="tags[]" value="kind">
+const mount = (attrs = "", children = FORM) =>
+  fixture<HTMLSuperFormElement>(
+    `<super-form ${attrs}>${children}</super-form>`,
+  );
 
-  <!-- Nested -->
-  <input type="text" name="address.city" value="Anytown">
-  <input type="text" name="address.state" value="CA">
-  <input type="number" name="address.zip" value="12345">
-  <input type="number" name="address.coordinates[]" value="37.7749">
-  <input type="number" name="address.coordinates[]" value="-122.4194">
+const states = (el: Element) => STATES.filter((name) => el.hasAttribute(name));
 
-  <!-- Disabled -->
-  <input type="text" name="disabledValue" value="test" disabled>
-  <button type="submit">Submit</button>
-</form>
-`;
-const formJson = {
-  name: "John Doe",
-  email: "j@doe.com",
-  age: 50,
-  volume: 20,
-  phone: "123-456-7890",
-  website: "https://example.com",
-  favoriteColor: "#ff0000",
-  password: "secret",
-  isAdmin: true,
-  isModerator: false,
-  activity: "swimming",
-  hobbies: ["reading", "gaming"],
-  birthday: "1999-10-01",
-  wakeupTime: "08:00",
-  meetingTime: "2023-10-01T10:00",
-  birthMonth: "1999-10",
-  birthWeek: "1999-W40",
-  country: "CAN",
-  languages: ["english", "spanish"],
-  tags: ["smart", "athletic", "kind"],
-  address: {
-    city: "Anytown",
-    state: "CA",
-    zip: 12345,
-    coordinates: [37.7749, -122.4194],
-  },
+const control = <T extends Element = HTMLInputElement>(
+  el: Element,
+  name: string,
+) => el.querySelector<T>(`[name="${name}"]`)!;
+
+/** Sets a value as a user would: the live property, then `input`. */
+const type = (input: HTMLInputElement | HTMLTextAreaElement, value: string) => {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 };
 
-const submitForm = (superForm: HTMLSuperFormElement) => {
-  superForm
-    .getFormElement()!
-    .dispatchEvent(new Event("submit", { bubbles: true }));
+/** Commands run one microtask after dispatch; mutation records too. */
+const settle = () => wait(0);
+
+/** Stands in for a provider: a submit that reaches `document` goes nowhere. */
+const blockNavigation = () => {
+  const seen: SubmitEvent[] = [];
+  const listener = (e: Event) => {
+    seen.push(e as SubmitEvent);
+    e.preventDefault();
+  };
+  document.addEventListener("submit", listener);
+  return { seen, stop: () => document.removeEventListener("submit", listener) };
 };
 
 describe("super-form", () => {
@@ -130,214 +76,421 @@ describe("super-form", () => {
     KitLogger.level = level;
   });
 
-  it("sets state attributes and submits properly", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
-    );
-    const fetchSpy = spyFetch(fetchStubs.success() as any);
-
-    // Assert loading in the handler: fetch can settle before an awaited
-    // `waitForEvent` continuation runs.
-    superForm.addEventListener("super-form-loading", () => {
-      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.provision).toEqual(null);
-      expect(fetchSpy).toHaveBeenCalledWith(
-        "http://localhost:3000/api/submit",
-        expect.objectContaining({
-          method: "PUT",
-          credentials: "include",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: expect.toSatisfy((body: string) => {
-            expect(JSON.parse(body)).toEqual(expect.objectContaining(formJson));
-            return true;
-          }),
-        }),
-      );
+  describe("dirty", () => {
+    it("starts clean: defaults, a range with no value, a dropdown with no `selected`", () => {
+      const el = mount();
+      expect(states(el)).toEqual([]);
+      expect(el.provision).toEqual({ dirty: [], errors: {} });
     });
 
-    await waitForEvent(superForm, "super-form-success", () => {
-      submitForm(superForm);
-    });
-    expect(superForm).dom.to.equalTag(
-      `<super-form is-success did-load></super-form>`,
-    );
-    expect(superForm.provision?.body).toEqual({ results: [{ a: 1 }] });
-  });
+    it("lists each edited control by name and clears when edited back", () => {
+      const el = mount();
+      type(control(el, "name"), "Grace");
+      expect(states(el)).toEqual(["is-dirty"]);
+      expect(el.provision?.dirty).toEqual(["name"]);
 
-  it("can be configured to send a body on methods that don't usually send one", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form has-body>${formHtml}</super-form>`,
-    );
-    const form = superForm.getFormElement()!;
-    form.setAttribute("method", "delete");
-    const fetchSpy = spyFetch(fetchStubs.success as any);
-
-    superForm.addEventListener("super-form-loading", () => {
-      expect(superForm).dom.to.equalTag(
-        `<super-form is-loading has-body></super-form>`,
-      );
-      expect(fetchSpy).toHaveBeenCalledWith(
-        "http://localhost:3000/api/submit",
-        expect.objectContaining({
-          method: "DELETE",
-          credentials: "include",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: expect.toSatisfy((body: string) => {
-            expect(JSON.parse(body)).toEqual(expect.objectContaining(formJson));
-            return true;
-          }),
-        }),
-      );
+      type(control(el, "name"), "Ada");
+      expect(states(el)).toEqual([]);
+      expect(el.provision?.dirty).toEqual([]);
     });
 
-    await waitForEvent(superForm, "super-form-success", () => {
-      form.dispatchEvent(new Event("submit", { bubbles: true }));
+    it("reads checkboxes, radio groups, selects and textareas", () => {
+      const el = mount();
+      const change = (c: Element) =>
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+      control(el, "isAdmin").checked = false;
+      el.querySelector<HTMLInputElement>('[value="run"]')!.checked = true;
+      control<HTMLSelectElement>(el, "country").selectedIndex = 1;
+      control<HTMLSelectElement>(el, "languages").options[1].selected = true;
+      control<HTMLTextAreaElement>(el, "bio").value = "Hello";
+      change(control(el, "bio"));
+      expect(el.provision?.dirty).toEqual([
+        "isAdmin",
+        "activity",
+        "country",
+        "languages",
+        "bio",
+      ]);
     });
-  });
 
-  it("converts the form to url params if no body is sent", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
-    );
-    const form = superForm.getFormElement()!;
-    form.setAttribute("method", "get");
-    const fetchSpy = spyFetch(fetchStubs.success as any);
-
-    await waitForEvent(superForm, "super-form-loading", () => {
-      form.dispatchEvent(new Event("submit", { bubbles: true }));
-    });
-    expect(fetchSpy).toHaveBeenCalledWith(
-      "http://localhost:3000/api/submit?name=John+Doe&email=j%40doe.com&age=50&volume=20&phone=123-456-7890&website=https%3A%2F%2Fexample.com&favoriteColor=%23ff0000&password=secret&isAdmin=true&hobbies=%5B%22reading%22%2C%22gaming%22%5D&activity=swimming&birthday=1999-10-01&wakeupTime=08%3A00&meetingTime=2023-10-01T10%3A00&birthMonth=1999-10&birthWeek=1999-W40&country=CAN&languages=%5B%22english%22%2C%22spanish%22%5D&tags=%5B%22smart%22%2C%22athletic%22%2C%22kind%22%5D&address=%7B%22city%22%3A%22Anytown%22%2C%22state%22%3A%22CA%22%2C%22zip%22%3A12345%2C%22coordinates%22%3A%5B37.7749%2C-122.4194%5D%7D&isModerator=false",
-      expect.objectContaining({
-        method: "GET",
-        credentials: "include",
-        headers: {
-          Accept: "application/json",
+    it("compares with the default as the browser sanitizes it", () => {
+      // as a browser: a range with no `value` holds its midpoint
+      const native = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        "value",
+      )!;
+      vi.spyOn(HTMLInputElement.prototype, "value", "get").mockImplementation(
+        function (this: HTMLInputElement) {
+          const value = native.get!.call(this);
+          return this.type === "range" && value === "" ? "50" : value;
         },
-      }),
-    );
-  });
-
-  it("handles fetch error", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
-    );
-    const fetchSpy = spyFetch(fetchStubs.error as any);
-
-    KitLogger.suppress();
-    superForm.addEventListener("super-form-loading", () => {
-      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.provision).toEqual(null);
-      expect(fetchSpy).toHaveBeenCalledWith(
-        "http://localhost:3000/api/submit",
-        expect.objectContaining({
-          method: "PUT",
-          credentials: "include",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-          },
-          body: expect.toSatisfy((body: string) => {
-            expect(JSON.parse(body)).toEqual(expect.objectContaining(formJson));
-            return true;
-          }),
-        }),
       );
+      const el = mount();
+      expect(control(el, "volume").value).toBe("50");
+      expect(el.provision?.dirty).toEqual([]);
+      type(control(el, "volume"), "80");
+      expect(el.provision?.dirty).toEqual(["volume"]);
     });
 
-    await waitForEvent(superForm, "super-form-error", () => {
-      submitForm(superForm);
+    it("ignores disabled controls and buttons", () => {
+      const el = mount();
+      control(el, "locked").value = "y";
+      control<HTMLButtonElement>(el, "action").value = "other";
+      type(control(el, "name"), "Ada");
+      expect(el.provision?.dirty).toEqual([]);
     });
-    KitLogger.unsuppress();
-    expect(superForm).dom.to.equalTag(`<super-form is-error></super-form>`);
-    expect(superForm.provision?.body).toEqual({ message: "something broke" });
+
+    it("stays clean when a value is filled through its attribute (Quark `value:`)", async () => {
+      const el = mount();
+      const name = control(el, "name");
+      name.value = "Grace";
+      name.setAttribute("value", "Grace");
+      await settle();
+      expect(el.provision?.dirty).toEqual([]);
+      // a new default with the old live value: the control is now dirty
+      name.setAttribute("value", "Linus");
+      name.value = "Grace";
+      await settle();
+      expect(el.provision?.dirty).toEqual(["name"]);
+    });
+
+    it("picks up controls rendered into the form", async () => {
+      const el = mount();
+      const extra = document.createElement("input");
+      extra.name = "nickname";
+      extra.required = true;
+      el.querySelector("form")!.append(extra);
+      await settle();
+      expect(states(el)).toEqual(["is-invalid"]);
+      expect(Object.keys(el.provision!.errors)).toEqual(["nickname"]);
+    });
   });
 
-  it("a 422 logs one line and keeps the response body as the provision", async () => {
-    KitLogger.level = 2;
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const error = vi.spyOn(console, "error").mockImplementation(() => {});
-    spyFetch({ status: 422, body: JSON.stringify({ email: "taken" }) });
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
-    );
+  describe("validation", () => {
+    it("sets `is-invalid` and maps each invalid name to its message", async () => {
+      const el = mount();
+      const email = control(el, "email");
+      email.setCustomValidity("Use your work email");
+      type(email, "ada@example.com");
+      expect(states(el)).toEqual(["is-invalid"]);
+      expect(el.provision?.errors).toEqual({ email: "Use your work email" });
 
-    await waitForEvent(superForm, "super-form-error", () => {
-      submitForm(superForm);
+      email.setCustomValidity("");
+      type(email, "");
+      expect(states(el)).toEqual(["is-dirty", "is-invalid"]);
+      expect(Object.keys(el.provision!.errors)).toEqual(["email"]);
     });
-    expect(warn).toHaveBeenCalledTimes(1);
-    expect(error).not.toHaveBeenCalled();
-    expect(superForm.provision?.status).toBe(422);
-    expect(superForm.provision?.body).toEqual({ email: "taken" });
+
+    it("ignores controls barred from validation", () => {
+      const el = mount(
+        "",
+        `<form><input name="code" required readonly></form>`,
+      );
+      expect(el.querySelector("input")!.validity.valid).toBe(false);
+      expect(states(el)).toEqual([]);
+      expect(el.provision?.errors).toEqual({});
+    });
+
+    it("never fires `invalid` itself", () => {
+      const el = mount();
+      const invalid = vi.fn();
+      el.addEventListener("invalid", invalid, true);
+      type(control(el, "email"), "");
+      expect(states(el)).toContain("is-invalid");
+      expect(invalid).not.toHaveBeenCalled();
+    });
   });
 
-  it("interpolates params from its own attributes and merges them with GET request attributes", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
-    );
-    const form = superForm.getFormElement()!;
-    // will override languages param
-    form.setAttribute("action", "/api/users/123?test=abc&languages=what");
-    form.setAttribute("method", "get");
-
-    const fetchSpy = spyFetch(fetchStubs.success as any);
-
-    superForm.addEventListener("super-form-loading", () => {
-      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-      expect(superForm.provision).toEqual(null);
+  describe("submit", () => {
+    it("sets `was-submitted` on submit and never prevents it", () => {
+      const el = mount();
+      const { seen, stop } = blockNavigation();
+      el.querySelector("form")!.requestSubmit();
+      stop();
+      expect(seen).toHaveLength(1);
+      expect(states(el)).toEqual(["was-submitted"]);
     });
 
-    await waitForEvent(superForm, "super-form-success", () => {
-      submitForm(superForm);
+    it("sets `was-submitted` on a submit blocked by validation", () => {
+      const el = mount();
+      const { seen, stop } = blockNavigation();
+      type(control(el, "email"), "");
+      el.querySelector("form")!.requestSubmit();
+      stop();
+      expect(seen).toHaveLength(0);
+      expect(states(el)).toContain("was-submitted");
     });
-    expect(superForm).dom.to.equalTag(
-      `<super-form is-success did-load></super-form>`,
-    );
-    expect(superForm.provision?.body).toEqual({ results: [{ a: 1 }] });
-    const calledUrl = new URL(fetchSpy.mock.calls[0][0] as URL);
-    expect(calledUrl.pathname).toBe("/api/users/123");
-    expect(calledUrl.searchParams.get("test")).toBe("abc");
-    expect(calledUrl.searchParams.get("email")).toBe("j@doe.com");
-    expect(
-      JSON.parse(calledUrl.searchParams.get("languages") as string),
-    ).toEqual(["english", "spanish"]);
+
+    it("keeps `was-submitted` through a prevented reset", async () => {
+      const el = mount();
+      const form = el.querySelector("form")!;
+      const { stop } = blockNavigation();
+      form.requestSubmit();
+      stop();
+      // a later listener cancels it: the browser resets nothing
+      form.addEventListener("reset", (e) => e.preventDefault());
+      form.dispatchEvent(
+        new Event("reset", { bubbles: true, cancelable: true }),
+      );
+      await settle();
+      expect(states(el)).toEqual(["was-submitted"]);
+    });
+
+    it("recomputes once the browser has reset the controls", async () => {
+      const el = mount();
+      const form = el.querySelector("form")!;
+      const name = control(el, "name");
+      type(name, "Grace");
+      // browser order: the `reset` event, then the controls reset
+      form.dispatchEvent(
+        new Event("reset", { bubbles: true, cancelable: true }),
+      );
+      name.value = name.defaultValue;
+      await settle();
+      expect(states(el)).toEqual([]);
+    });
+
+    it("does not carry `was-submitted` over to a replaced form", async () => {
+      const el = mount();
+      const { stop } = blockNavigation();
+      el.querySelector("form")!.requestSubmit();
+      stop();
+      el.querySelector("form")!.replaceWith(document.createElement("form"));
+      await settle();
+      expect(states(el)).toEqual([]);
+    });
+
+    it("turns every state off when the form goes away", async () => {
+      const el = mount();
+      const { stop } = blockNavigation();
+      type(control(el, "email"), "");
+      el.querySelector("form")!.requestSubmit();
+      stop();
+      expect(states(el)).toEqual(["is-dirty", "is-invalid", "was-submitted"]);
+      el.querySelector("form")!.remove();
+      await settle();
+      expect(states(el)).toEqual([]);
+      expect(el.provision).toEqual({ dirty: [], errors: {} });
+    });
+
+    it("ignores another form's submit", () => {
+      const el = mount("", `${FORM}<form id="search"></form>`);
+      const { stop } = blockNavigation();
+      el.querySelector<HTMLFormElement>("#search")!.requestSubmit();
+      stop();
+      expect(states(el)).toEqual([]);
+    });
+
+    it("clears `was-submitted` and the dirty fields on reset", async () => {
+      const el = mount();
+      const { stop } = blockNavigation();
+      type(control(el, "name"), "Grace");
+      el.querySelector("form")!.requestSubmit();
+      stop();
+      expect(states(el)).toEqual(["is-dirty", "was-submitted"]);
+      el.querySelector("form")!.reset();
+      await settle();
+      expect(states(el)).toEqual([]);
+      expect(el.provision?.dirty).toEqual([]);
+    });
   });
 
-  it("aborts existing fetch when new one is triggered", async () => {
-    const superForm = fixture<HTMLSuperFormElement>(
-      `<super-form>${formHtml}</super-form>`,
+  describe("commands", () => {
+    it("--submit requests a submit, so validation and providers run", async () => {
+      const el = mount();
+      const requestSubmit = vi.spyOn(
+        el.querySelector("form")!,
+        "requestSubmit",
+      );
+      const { seen, stop } = blockNavigation();
+      invokeCommand(el, "--submit");
+      await settle();
+      stop();
+      expect(requestSubmit).toHaveBeenCalledOnce();
+      expect(seen).toHaveLength(1);
+      expect(states(el)).toEqual(["was-submitted"]);
+    });
+
+    it("--reset resets the form", async () => {
+      const el = mount();
+      type(control(el, "name"), "Grace");
+      invokeCommand(el, "--reset");
+      await settle();
+      await settle();
+      expect(control(el, "name").value).toBe("Ada");
+      expect(states(el)).toEqual([]);
+    });
+
+    it("--validate reports validity without counting as a submit", async () => {
+      const el = mount();
+      type(control(el, "email"), "");
+      const report = vi.spyOn(el.querySelector("form")!, "reportValidity");
+      invokeCommand(el, "--validate");
+      await settle();
+      expect(report).toHaveBeenCalledOnce();
+      expect(states(el)).toEqual(["is-dirty", "is-invalid"]);
+    });
+
+    it("warns when no form matches", async () => {
+      KitLogger.level = 2;
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const el = mount("", "");
+      invokeCommand(el, "--submit");
+      await settle();
+      expect(warn).toHaveBeenCalledOnce();
+      expect(warn.mock.calls[0].join(" ")).toMatch(/no direct-child <form>.*form-ref/);
+      expect(states(el)).toEqual([]);
+      expect(el.provision).toEqual({ dirty: [], errors: {} });
+      el.setAttribute("form-ref", "#nope");
+      invokeCommand(el, "--submit");
+      await settle();
+      expect(warn.mock.calls[1].join(" ")).toMatch(/form-ref="#nope" matches no <form>/);
+    });
+  });
+
+  describe("its form", () => {
+    it("a deeper form is not its form", () => {
+      const el = mount("", `<div>${FORM}</div>`);
+      type(control(el, "name"), "Grace");
+      expect(el.provision?.dirty).toEqual([]);
+      expect(states(el)).toEqual([]);
+    });
+
+    it("form-ref names a form inside a provider", () => {
+      const el = mount(
+        'form-ref="#wrapped"',
+        `<provider-fetch listen-for="submit">${FORM.replace("<form>", '<form id="wrapped">')}</provider-fetch>`,
+      );
+      type(control(el, "name"), "Grace");
+      expect(el.provision?.dirty).toEqual(["name"]);
+    });
+  });
+
+  describe("validation veto", () => {
+    const submitEvent = (form: HTMLFormElement, submitter?: HTMLElement) => {
+      const event = new SubmitEvent("submit", {
+        bubbles: true,
+        cancelable: true,
+        submitter: submitter ?? null,
+      });
+      form.dispatchEvent(event);
+      return event;
+    };
+
+    it("prevents a submit while the form is invalid (novalidate), not while valid", () => {
+      const el = mount(
+        "",
+        `<form novalidate><input name="email" required><button formnovalidate></button></form>`,
+      );
+      const form = el.querySelector("form")!;
+      expect(submitEvent(form).defaultPrevented).toBe(true);
+      expect(states(el)).toContain("was-submitted");
+      // `formnovalidate`: the author submits anyway
+      expect(submitEvent(form, el.querySelector("button")!).defaultPrevented).toBe(false);
+      control(el, "email").value = "a";
+      expect(submitEvent(form).defaultPrevented).toBe(false);
+    });
+
+    // the provider's bubble listener runs after the veto, whichever wraps which
+    it.each([
+      [
+        "provider > super-form > form",
+        `<provider-fetch listen-for="submit" form-ref="#f"><super-form><form id="f" action="/api/x" method="post" novalidate><input name="a" required></form></super-form></provider-fetch>`,
+      ],
+      [
+        "super-form > provider > form",
+        `<super-form form-ref="#f"><provider-fetch listen-for="submit"><form id="f" action="/api/x" method="post" novalidate><input name="a" required></form></provider-fetch></super-form>`,
+      ],
+    ])("a provider sends nothing while invalid: %s", async (_, html) => {
+      const fetchSpy = spyFetch({ status: 200, body: "{}" });
+      const root = fixture<HTMLElement>(`<div>${html}</div>`);
+      const form = root.querySelector("form")!;
+      const { stop } = blockNavigation();
+      submitEvent(form);
+      await wait(5);
+      expect(fetchSpy).not.toHaveBeenCalled();
+      control(root, "a").value = "ok";
+      const event = submitEvent(form);
+      await wait(5);
+      stop();
+      expect(event.defaultPrevented).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("form-ref", () => {
+    it("tracks a form outside the element", async () => {
+      const root = fixture<HTMLElement>(
+        `<div>${FORM.replace("<form>", '<form id="outside">')}<super-form form-ref="#outside"></super-form></div>`,
+      );
+      const el = root.querySelector("super-form")!;
+      type(control(root, "name"), "Grace");
+      expect(el.provision?.dirty).toEqual(["name"]);
+
+      invokeCommand(el, "--reset");
+      await settle();
+      await settle();
+      expect(states(el)).toEqual([]);
+    });
+
+    it("finds an outside form added after connect on the next command", async () => {
+      const root = fixture<HTMLElement>(
+        `<div><super-form form-ref="#late"></super-form></div>`,
+      );
+      const el = root.querySelector("super-form")!;
+      root.insertAdjacentHTML(
+        "afterbegin",
+        `<form id="late"><input name="a"></form>`,
+      );
+      const { seen, stop } = blockNavigation();
+      invokeCommand(el, "--submit");
+      await settle();
+      stop();
+      expect(seen).toHaveLength(1);
+      expect(states(el)).toEqual(["was-submitted"]);
+    });
+
+    it("follows a `form-ref` change", async () => {
+      const root = fixture<HTMLElement>(
+        `<div><form id="a"><input name="a" required></form><form id="b"><input name="b"></form><super-form form-ref="#a"></super-form></div>`,
+      );
+      const el = root.querySelector("super-form")!;
+      expect(states(el)).toEqual(["is-invalid"]);
+      el.setAttribute("form-ref", "#b");
+      await settle();
+      expect(states(el)).toEqual([]);
+      type(control(root, "a"), "");
+      expect(states(el)).toEqual([]);
+      type(control(root, "b"), "x");
+      expect(el.provision?.dirty).toEqual(["b"]);
+    });
+  });
+
+  it("keeps the provision object while the facts stay the same", () => {
+    const el = mount();
+    const before = el.provision;
+    type(control(el, "name"), "Ada");
+    expect(el.provision).toBe(before);
+  });
+
+  it("keeps tracking through a move", async () => {
+    const el = mount();
+    document.body.prepend(el);
+    await settle();
+    type(control(el, "name"), "Grace");
+    expect(el.provision?.dirty).toEqual(["name"]);
+  });
+
+  it("stops listening once removed", async () => {
+    const root = fixture<HTMLElement>(
+      `<div><form id="outside"><input name="a"></form><super-form form-ref="#outside"></super-form></div>`,
     );
-    // Small delay so the second submit can abort the first in-flight request
-    spyFetch(fetchStubs.success as any, 5);
-
-    let loadingCount = 0;
-    let numberOfSuccesses = 0;
-    let numberOfErrors = 0;
-    superForm.addEventListener("super-form-loading", () => {
-      loadingCount++;
-      expect(superForm).dom.to.equalTag(`<super-form is-loading></super-form>`);
-    });
-    superForm.addEventListener("super-form-success", () => {
-      numberOfSuccesses++;
-    });
-    superForm.addEventListener("super-form-error", () => {
-      numberOfErrors++;
-    });
-
-    const success = waitForEvent(superForm, "super-form-success");
-    submitForm(superForm);
-    submitForm(superForm);
-    await success;
-
-    expect(loadingCount).toBe(2);
-    expect(numberOfSuccesses).toBe(1);
-    expect(numberOfErrors).toBe(0);
+    const el = root.querySelector("super-form")!;
+    el.remove();
+    await settle();
+    const { stop } = blockNavigation();
+    root.querySelector("form")!.requestSubmit();
+    stop();
+    expect(states(el)).toEqual([]);
   });
 });
-

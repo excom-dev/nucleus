@@ -127,6 +127,11 @@
       "shouldPublish": true
     },
     {
+      "packageName": "@excom/providable-element",
+      "projectFolder": "packages/providable-element",
+      "shouldPublish": true
+    },
+    {
       "packageName": "@excom/loadable-element",
       "projectFolder": "packages/loadable-element",
       "shouldPublish": true
@@ -239,6 +244,31 @@
     {
       "packageName": "@excom/provider-storage",
       "projectFolder": "packages/provider-storage",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/provider-sse",
+      "projectFolder": "packages/provider-sse",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/provider-websocket",
+      "projectFolder": "packages/provider-websocket",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/detect-visibility",
+      "projectFolder": "packages/detect-visibility",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/clipboard-copy",
+      "projectFolder": "packages/clipboard-copy",
+      "shouldPublish": true
+    },
+    {
+      "packageName": "@excom/detect-permission",
+      "projectFolder": "packages/detect-permission",
       "shouldPublish": true
     },
     {

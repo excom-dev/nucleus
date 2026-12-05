@@ -1,7 +1,7 @@
-provider-fetch[is-success] {
+provider-fetch[api-url][is-success] {
   $todos: prop("provision").body;
   ul {
-    content: iterate($todos, none, "id");
+    content: iterate($todos, "id");
     form {
       action: "/api/todos/#{item.id}";
     }
@@ -19,7 +19,7 @@ provider-fetch[is-success] {
     }
   }
   /* Re-fetches todos after successful form submission. */
-  @on super-form-success {
+  @on provider-fetch-success (target: "provider-fetch[listen-for='submit']") {
     @command --fetch;
   }
 }

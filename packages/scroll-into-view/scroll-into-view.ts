@@ -103,10 +103,9 @@ export const ScrollIntoView = Neutron.compose([
     },
   })
   .onConnected(
-    ({ listenFor, listenForLifecycle, isMoving }) =>
+    ({ listenFor, isMoving }) =>
       !isMoving &&
-      !listenFor?.length &&
-      !listenForLifecycle?.length && {
+      !listenFor?.length && {
         handleEvent: ["connected"],
       }
   );

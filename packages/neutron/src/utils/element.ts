@@ -147,9 +147,11 @@ export const createPropConfig = (
         : PropSerializer.dfault;
   const result = {
     prop: name,
-    attr: isPrimitiveConstructor(configuredObject.type)
-      ? Converter.getAttrName(name)
-      : false,
+    // `_name` is private: never an attribute unless it states `attr`
+    attr:
+      !name.startsWith("_") && isPrimitiveConstructor(configuredObject.type)
+        ? Converter.getAttrName(name)
+        : false,
     defaultValue: () =>
       Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     isValid: configuredObject.isValid ?? null,

@@ -29,7 +29,7 @@ const ast = parse(`
 `);
 // ast.type === "stylesheet"; ast.body[0].type === "rule"; ...
 
-const expr = parseExpression(`iterate($items, ":scope > template", "id")`);
+const expr = parseExpression(`iterate($items, "id", ":scope > template")`);
 // expr.type === "function"
 ```
 
@@ -351,7 +351,7 @@ name-list = ( ident | string ) { "," ( ident | string ) }
   img:not([alt]) { @warn "img needs alt"; }
   provider-fetch[is-success] {
     @view-transition (types: "todo-change", timeout: 500) {
-      ul { content: iterate($todos, none, "id"); }
+      ul { content: iterate($todos, "id"); }
     }
   }
 }

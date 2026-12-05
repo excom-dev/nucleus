@@ -169,10 +169,9 @@ export const EventHandler = Neutron.compose([
     },
   })
   .onConnected(
-    ({ listenFor, listenForLifecycle, handleEvent, isMoving }) =>
+    ({ listenFor, handleEvent, isMoving }) =>
       !isMoving &&
-      !listenFor?.length &&
-      !listenForLifecycle?.length && {
+      !listenFor?.length && {
         addListener: ["click", handleEvent],
       }
   );

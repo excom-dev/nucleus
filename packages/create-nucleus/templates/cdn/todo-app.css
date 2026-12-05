@@ -1,6 +1,6 @@
 @scope {
   /* data-driven css */
-  provider-fetch[is-error] ul::before {
+  provider-fetch[api-url][is-error] ul::before {
     display: block;
     padding: 0.6rem 1rem;
     color: var(--v-del-color);
@@ -23,7 +23,10 @@
     align-items: center;
     gap: var(--v-spacing);
   }
-  li > super-form:first-child,
+  li super-form {
+    display: contents;
+  }
+  li > provider-fetch:first-child,
   li input[name="title"] {
     flex: 1;
   }

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/valence",
+      "comment": "Update the link aliases note for the new `spa-a` shape",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/valence"
+}

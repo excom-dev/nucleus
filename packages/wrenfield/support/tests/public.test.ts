@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, readFileRelative, serveStatic, vi } fr
 import { ROOT } from "./backend/worker.mjs";
 
 const html = readFileRelative(import.meta.url, "../../index.html");
-// and the worker it registers; `route-href` and `api-url` name routes and the API, not files
-const links = [...html.matchAll(/(?:(?<![\w-])(?:href|src|src-url|template-ref)=|register\()"(\/[^"?#]+)/g)].map(
+// and the worker it registers; `route-href`, a `spa-a`'s `<a href>` and `api-url` name routes and the API, not files
+const links = [...html.replace(/(<spa-a[^>]*>\s*)<a\s[^>]*>/g, "$1").matchAll(/(?:(?<![\w-])(?:href|src|src-url|template-ref)=|register\()"(\/[^"?#]+)/g)].map(
   ([, link]) => link,
 );
 
@@ -79,7 +79,7 @@ describe("index.html", () => {
   it("keeps a form from submitting until the element that takes it over is defined", async () => {
     await boot(Object.assign(container(), { controller: {} })).done;
     document.body.innerHTML = `
-      <super-form><form id="add" action="/api/bag" method="post"><button>Add</button></form></super-form>
+      <provider-fetch listen-for="submit"><form id="add" action="/api/bag" method="post"><button>Add</button></form></provider-fetch>
       <spa-a><form id="search"><input name="q"></form></spa-a>
       <form id="plain"></form>`;
     const submitted = (id: string) => document.getElementById(id)!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));

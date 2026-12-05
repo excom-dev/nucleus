@@ -108,6 +108,69 @@ describe("evaluator", () => {
       expect(ev("$n.toUpperCase()")).toBeUndefined();
       expect(ev("null.x")).toBeUndefined();
     });
+
+    it("reads prototype members as undefined, dot and bracket alike", () => {
+      const vars = { s: "hello plain text", o: { title: "T" }, a: [1], n: 1.5 };
+      for (const src of [
+        "$s.at",
+        "$s.constructor",
+        "$s.__proto__",
+        '$s["constructor"]',
+        "$s.constructor.constructor",
+        "$o.constructor",
+        "$o.__proto__",
+        '$o["__proto__"]',
+        "$o.hasOwnProperty",
+        "$a.map",
+        '$a["map"]',
+        "$n.toFixed",
+        // allowlisted names too: a method is only reachable by calling it
+        "$s.toUpperCase",
+        "$o.toString",
+      ]) {
+        expect(ev(src, vars), src).toBeUndefined();
+      }
+      expect(ev('"#{$s.at}"', vars)).toBe("");
+    });
+
+    it("keeps own keys, indexes, length and host / class fields readable", () => {
+      const fn = () => 1;
+      class Cart {
+        items = [1, 2];
+        get count() {
+          return this.items.length;
+        }
+        total() {
+          return 3;
+        }
+      }
+      const vars = {
+        s: "abc",
+        o: { title: "T", key: "k", fn },
+        a: ["p", "q"],
+        el: element,
+        e: new CustomEvent("x", { detail: { id: 7 } }),
+        c: new Cart(),
+      };
+      expect(ev("$o.title", vars)).toBe("T");
+      expect(ev('$o["key"]', vars)).toBe("k");
+      expect(ev("$o.fn", vars)).toBe(fn);
+      expect(ev("$a[0]", vars)).toBe("p");
+      expect(ev("$a.length", vars)).toBe(2);
+      expect(ev("$s.length", vars)).toBe(3);
+      expect(ev("$s[1]", vars)).toBe("b");
+      expect(ev("$el.localName", vars)).toBe("div");
+      expect(ev("$el.dataset", vars)).toBe(element.dataset);
+      expect(ev("$e.detail.id", vars)).toBe(7);
+      expect(ev("$e.type", vars)).toBe("x");
+      expect(ev("$c.count", vars)).toBe(2);
+      // a getter on a built-in prototype is a field too
+      expect(ev("$sym.description", { sym: Symbol("d") })).toBe("d");
+      // inherited functions stay unreachable on hosts / classes too
+      expect(ev("$el.focus", vars)).toBeUndefined();
+      expect(ev("$el.constructor", vars)).toBeUndefined();
+      expect(ev("$c.total", vars)).toBeUndefined();
+    });
   });
 
   describe("calls", () => {
@@ -132,6 +195,34 @@ describe("evaluator", () => {
       expect(ev("api.version()", {}, { api: { version: () => "v2" } })).toBe(
         "v2"
       );
+      const ns = Object.assign(Object.create(null), { fn: () => "ns" });
+      expect(ev("ns.fn()", {}, { ns })).toBe("ns");
+      expect(ev("#{ns.fn}()", {}, { ns })).toBe("ns");
+    });
+
+    it("never calls or reads functions of host objects / class instances", () => {
+      const win = element.ownerDocument.defaultView;
+      const button = document.createElement("button");
+      button.onclick = () => 9;
+      class Store {
+        save = () => "saved";
+      }
+      const vars = { win, button, store: new Store() };
+      expect(() => ev('$win.eval("1+1")', vars)).toThrow(
+        'Method "eval" is not allowed'
+      );
+      expect(() => ev('#{$win.Function("return 7")}()', vars)).toThrow(
+        'Method "Function" is not allowed'
+      );
+      expect(() => ev("#{$button.onclick}()", vars)).toThrow(
+        "is not a function"
+      );
+      expect(() => ev("$store.save()", vars)).toThrow(
+        'Method "save" is not allowed'
+      );
+      expect(ev("$win.Function", vars)).toBeUndefined();
+      expect(ev("$button.onclick", vars)).toBeUndefined();
+      expect(ev("$store.save", vars)).toBeUndefined();
     });
 
     it("allows allowlisted prototype methods only", () => {
@@ -139,6 +230,12 @@ describe("evaluator", () => {
       expect(ev('$l.join("-")', { l: ["a", "b"] })).toBe("a-b");
       expect(() => ev("$s.splice(0)", { s: "ab" })).toThrow(
         'Method "splice" is not allowed'
+      );
+      expect(ev("$n.toFixed(1)", { n: 1.25 })).toBe("1.3");
+      expect(ev("$s.at(-1)", { s: "ab" })).toBe("b");
+      // a prototype function read through interpolation is not callable
+      expect(() => ev('#{$s.constructor}("x")', { s: "ab" })).toThrow(
+        '"<expression>" is not a function'
       );
       // allowlisted name that is not a function on this value
       expect(() => ev("$o.trim()", { o: { trim: 5 } })).toThrow(

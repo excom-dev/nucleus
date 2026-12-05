@@ -1,0 +1,13 @@
+<form>
+  <super-img file-ref="#demo-avatar-input">
+    <img src="/api/img/slow?w=160&h=160" alt="Current photo" width="160" height="160">
+    <img slot="preview" alt="Selected photo">
+  </super-img>
+  <input id="demo-avatar-input" type="file" accept="image/*" aria-label="Photo">
+  <button type="reset">Reset</button>
+  <style>
+    #demo-super-img-preview super-img > img {
+      border-radius: 50%;
+    }
+  </style>
+</form>

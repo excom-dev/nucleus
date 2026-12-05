@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Update to work like a fetch: connecting always reads, whatever `store-method` says; an event or command writes its form (the command, else the form's `method`, else `store-method`, else `put`); after a write `provision` is the stored value and `provider-storage-changed` bubbles from the writer",
+      "type": "minor"
+    },
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Remove the automatic re-read of other `provider-storage` elements after a write, on this page and in other tabs: re-read with `listen-for` / `--get`",
+      "type": "minor"
+    },
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Add `provider-storage-error`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-storage"
+}

@@ -1,24 +1,23 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`external-trigger view > lists the echo after an outside trigger > complexity 1`] = `
+exports[`external-trigger view > shows inline errors after an outside submit and clears them on reset > complexity 1`] = `
 {
-  "attributeRuns": 12,
-  "closest": 20,
+  "attributeRuns": 2,
+  "closest": 0,
   "getVar": 2,
-  "importNode": 12,
+  "importNode": 0,
   "listenerRuns": 0,
-  "matches": 6,
-  "parentElement": 14,
-  "parentNode": 0,
-  "quarkRuns": 2,
-  "queryScopeCost": 88,
-  "querySelectorAll": 12,
-  "removeAttribute": 1,
-  "ruleRuns": 12,
-  "schedulePaint": 12,
-  "setAttribute": 5,
+  "matches": 10,
+  "parentElement": 16,
+  "quarkRuns": 1,
+  "queryScopeCost": 7,
+  "querySelectorAll": 1,
+  "removeAttribute": 0,
+  "ruleRuns": 2,
+  "schedulePaint": 2,
+  "setAttribute": 1,
   "setVar": 1,
-  "textContent": 10,
+  "textContent": 1,
   "variableRuns": 1,
 }
 `;

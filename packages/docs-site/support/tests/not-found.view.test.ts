@@ -56,8 +56,8 @@ describe("not-found view", () => {
     expect(page.querySelector("h1")?.textContent).toBe("Page not found");
     expect(page.querySelector("[bind-path]")?.textContent).toBe("/nope");
     expect(
-      [...page.querySelectorAll("nav spa-a")].map((a) =>
-        a.getAttribute("route-href"),
+      [...page.querySelectorAll("nav spa-a > a")].map((a) =>
+        a.getAttribute("href"),
       ),
     ).toEqual(["/", "/docs/quick_start"]);
     expect(

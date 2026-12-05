@@ -12,7 +12,7 @@ Available in every expression, after `@use` exports: element reads, loop context
 | Name | Description |
 | --- | --- |
 | `attr("name")` | The matched element's attribute value (`null` when absent). `attr("content")` returns its `innerHTML`. A literal name is observed: the rule re-runs when that attribute changes, even if it is not in the selector. `attr($name)` reads but does not subscribe. |
-| `prop("name")` | The matched element's JS property (`prop("provision")` reads a Neutron provision). A literal name is observed: the rule re-runs when JS assigns `element.name` (coalesced per microtask). In-place mutation and browser-driven native state are not observed. `prop($name)` reads but does not subscribe. |
+| `prop("name")` | The matched element's JS property (`prop("provision")` reads a Neutron provision). A literal name is observed: the rule re-runs when JS assigns `element.name` (coalesced per microtask). In-place mutation and browser-driven native state are not observed. `prop($name)` reads but does not subscribe. A method name reads `undefined`. |
 | `closest("selector")` | `element.closest(selector)` from the matched element: the nearest ancestor-or-self matching the selector, else `null`. Not observed. |
 | `element` | The matched element itself — the node the rule is applied to (inside an `@on … { }` block the listening element; `target` is the delegate). It reaches a neighbour without a selector: `@command toggle-popover (target: element.nextElementSibling)`. Reads through it are not observed — use `attr()` / `prop()` for reactive reads. |
 
@@ -27,7 +27,7 @@ Available in every expression, after `@use` exports: element reads, loop context
 
 | Name | Description |
 | --- | --- |
-| `iterate(collection, "template-ref"?, "key-property"?)` | For `content`: renders one clone of the element's `<template>` child (or the template at `template-ref`, a selector / URL) per array item or object entry, keyed by `key-property` (else a content hash) so existing rows are reused. `null` / `undefined` wipes the rows; an empty collection or a non-collection clears them. |
+| `iterate(collection, "key-property"?, "template-ref"?)` | For `content`: renders one clone of the element's `<template>` child (or the template at `template-ref`, a selector / URL) per array item or object entry, keyed by `key-property` (else a content hash) so existing rows are reused; `none` skips an argument. `null` / `undefined` wipes the rows; an empty collection or a non-collection clears them. |
 | `template("template-ref"?)` | For `content`: renders one clone of the referenced `<template>` (selector or URL; defaults to the element's own `<template>` child). |
 | `dangerous-html(html)` | For `content`: sets `innerHTML` to the string. No sanitizing: never pass user-controlled markup. |
 

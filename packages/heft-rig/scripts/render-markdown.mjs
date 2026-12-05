@@ -3,8 +3,8 @@
  *
  * Full README bodies use `renderMarkdown` (fenced blocks become inert
  * `<include-content data-language>` wrappers; headings get stable `md-*`
- * ids; relative links become `<spa-a>` so the SPA navigates without a
- * reload). CEM / JSDoc description strings use `renderMarkdownInline` so
+ * ids; relative links are wrapped in `<spa-a>` so the SPA navigates
+ * without a reload). CEM / JSDoc description strings use `renderMarkdownInline` so
  * backticks, emphasis, etc. become HTML without wrapping `<p>` tags.
  */
 import { marked } from "marked";
@@ -34,14 +34,15 @@ marked.use({
         .replace(/^-|-$/g, "");
       return `<h${depth} id="md-${slug}">${text}</h${depth}>\n`;
     },
-    /* Relative links → `<spa-a route-href>` (`role="link"` keeps the
-       Valence.css link styling); external and `#hash` links stay `<a>`. */
+    /* Relative links → `<spa-a><a href>` (SPA navigation); external and
+       `#hash` links stay a bare `<a>`. */
     link({ href, title, tokens }) {
       const text = this.parser.parseInline(tokens);
       const titleAttr = title ? ` title="${escapeAttr(title)}"` : "";
+      const anchor = `<a href="${escapeAttr(href)}"${titleAttr}>${text}</a>`;
       return isRelativeLink(href)
-        ? `<spa-a route-href="${escapeAttr(href)}" role="link"${titleAttr}>${text}</spa-a>`
-        : `<a href="${escapeAttr(href)}"${titleAttr}>${text}</a>`;
+        ? `<spa-a>${anchor}</spa-a>`
+        : anchor;
     },
     code({ text, lang }) {
       const language = (lang ?? "").split(/\s+/)[0] ?? "";

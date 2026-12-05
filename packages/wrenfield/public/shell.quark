@@ -12,10 +12,17 @@
 }
 
 #me {
-  @on super-form-success, super-form-error, web-authn-success {
+  @on provider-fetch-success, provider-fetch-error (
+    target: "provider-fetch[listen-for='submit']"
+  ) {
     @command --fetch;
   }
-  @on super-form-success (target: "super-form:has(> form[action='/api/bag'])") {
+  @on web-authn-success {
+    @command --fetch;
+  }
+  @on provider-fetch-success (
+    target: "provider-fetch[listen-for='submit']:has(> form[action='/api/bag'])"
+  ) {
     @command --open (target: "#bag-sheet");
   }
   @on spa-manager-push, spa-manager-back, spa-manager-forward {
@@ -48,19 +55,11 @@ spa-route {
     document-title: "#{event.detail} · Wrenfield";
   }
 }
-spa-a[role] {
-  tabindex: 0;
-  @on keydown (key: "Enter") {
-    @dispatch click;
-  }
-}
-spa-a[role="button"] {
+/* A link styled as a button presses with Space too (Enter is native) */
+spa-a > a[role="button"] {
   @on keydown (key: "Space", prevent-default) {
     @dispatch click;
   }
-}
-header nav > spa-a {
-  aria-current: if(attr("is-active") != null: "page"; else: none);
 }
 [bind-search] {
   @on input {
@@ -94,7 +93,7 @@ main provider-fetch {
 }
 
 [bind-products] {
-  content: iterate($products, "#product-card", "sku");
+  content: iterate($products, "sku", "#product-card");
   > data-product {
     $product: item;
   }
@@ -111,7 +110,7 @@ data-product {
     content: $product[attr("bind-product")];
   }
   [bind-product-link] {
-    route-href: $product.href;
+    href: $product.href;
   }
   [bind-product-image] {
     src: $product.image;
@@ -142,14 +141,14 @@ data-product {
 }
 
 [bind-bag-lines] {
-  content: iterate($bag.items, "#bag-line", "id");
+  content: iterate($bag.items, "id", "#bag-line");
 }
 data-line {
   is-unique: item.isUnique;
   line-qty: item.qty;
 
   [bind-line-link] {
-    route-href: item.href;
+    href: item.href;
   }
   [bind-line-image] {
     src: item.image;

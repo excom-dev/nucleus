@@ -5,25 +5,27 @@
     <ul>
       <template>
         <li>
-          <super-form>
-            <form method="patch">
-              <input type="checkbox" name="completed">
-              <input name="title" required autocomplete="off">
-            </form>
-          </super-form>
-          <super-form>
+          <provider-fetch listen-for="submit" form-ref=":scope > super-form > form">
+            <super-form>
+              <form method="patch">
+                <input type="checkbox" name="completed">
+                <input name="title" required autocomplete="off">
+              </form>
+            </super-form>
+          </provider-fetch>
+          <provider-fetch listen-for="submit">
             <form method="delete">
               <button type="submit"></button>
             </form>
-          </super-form>
+          </provider-fetch>
         </li>
       </template>
     </ul>
-    <super-form>
+    <provider-fetch listen-for="submit">
       <form action="/api/todos" method="post">
         <input name="title" required autocomplete="off" placeholder="New Reminder">
         <button type="submit"></button>
       </form>
-    </super-form>
+    </provider-fetch>
   </provider-fetch>
 </article>

@@ -6,6 +6,7 @@ import {
   VALUE_MAP,
 } from "./constants";
 import { QuarkEvalError } from "./evaluator";
+import { readMember } from "./language-tables";
 import { getQuarkInternal } from "./quark-internal";
 import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
@@ -116,12 +117,18 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
     ({ elRef, options }: BuiltinContext) =>
     (name: string): unknown =>
       di.apply([elRef], (el) => {
-        if (typeof name !== "string") return undefined;
+        // a method is not a prop: no subscription, reads `undefined`
+        if (
+          typeof name !== "string" ||
+          typeof (el as unknown as Record<string, unknown>)[name] === "function"
+        ) {
+          return undefined;
+        }
         const property = options.property;
         if (property?.referencedPropNames.includes(name)) {
           options.rule?.quarkInstance.subscribeProp(el, name);
         }
-        return (el as unknown as Record<string, unknown>)[name];
+        return readMember(el, name);
       }),
   attr:
     ({ elRef }: BuiltinContext) =>
@@ -203,8 +210,8 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
     ({ elRef, options }: BuiltinContext) =>
     (
       result,
-      templateRef,
-      keyProperty
+      keyProperty,
+      templateRef
     ):
       | Promise<ExpressionResult | null>
       | PromiseLike<unknown>
@@ -254,7 +261,7 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
             const returnChildren = entriesResult.map(
               ([resultIndex, resultItem]) => {
                 const resultKey = keyProperty
-                  ? resultItem[keyProperty]
+                  ? (readMember(resultItem, keyProperty) as string | undefined)
                   : hashObject(resultItem);
                 // use hash for key if key property is not provided
                 const hash = !keyProperty ? resultKey : hashObject(resultItem);

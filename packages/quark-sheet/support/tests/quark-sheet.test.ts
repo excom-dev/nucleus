@@ -402,3 +402,70 @@ describe("quark-sheet", () => {
     expect(qi.host.deref()).toBe(hostB);
   });
 });
+
+describe("quark-sheet parse timing", () => {
+  const stubLoading = () =>
+    Object.defineProperty(document, "readyState", {
+      configurable: true,
+      get: () => "loading",
+    });
+
+  afterEach(() => {
+    delete (document as any).readyState;
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  it("reads inline text at DOMContentLoaded when empty while loading", () => {
+    stubLoading();
+    const el = document.createElement("quark-sheet") as HTMLQuarkSheetElement;
+    document.body.append(el);
+    expect(el.quarkInstance).toBeFalsy();
+
+    el.textContent = quarkSrc;
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+
+    expect(el.isSuccess).toBe(true);
+    expect(el.quarkInstance).toBeDefined();
+  });
+
+  it("registers once when DOMContentLoaded fires twice", () => {
+    stubLoading();
+    const el = document.createElement("quark-sheet") as HTMLQuarkSheetElement;
+    document.body.append(el);
+    el.textContent = quarkSrc;
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    const first = el.quarkInstance;
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(el.quarkInstance).toBe(first);
+  });
+
+  it("does not wait when the document has loaded", () => {
+    const add = vi.spyOn(document, "addEventListener");
+    const el = fixture<HTMLQuarkSheetElement>(`<quark-sheet></quark-sheet>`);
+    expect(add).not.toHaveBeenCalledWith(
+      "DOMContentLoaded",
+      expect.anything(),
+      expect.anything(),
+    );
+    expect(el.quarkInstance).toBeFalsy();
+  });
+
+  it("drops the listener when removed before DOMContentLoaded", async () => {
+    stubLoading();
+    const remove = vi.spyOn(document, "removeEventListener");
+    const el = document.createElement("quark-sheet") as HTMLQuarkSheetElement;
+    document.body.append(el);
+    el.remove();
+    await wait(10);
+    expect(remove).toHaveBeenCalledWith(
+      "DOMContentLoaded",
+      expect.anything(),
+      expect.anything(),
+    );
+
+    el.textContent = quarkSrc;
+    document.dispatchEvent(new Event("DOMContentLoaded"));
+    expect(el.quarkInstance).toBeFalsy();
+  });
+});

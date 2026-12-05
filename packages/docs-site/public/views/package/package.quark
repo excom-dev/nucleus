@@ -31,18 +31,18 @@ provider-fetch.doc-page {
     }
     /* doc pages only: elsewhere the hidden crumb would link /packages/, no page */
     &[data-is-package-doc] [bind-package-link] {
-      route-href: "/packages/#{$package-name}";
+      href: "/packages/#{$package-name}";
       content: $package-name;
     }
     [bind-doc-title] {
       content: docTitle($package-meta, $doc-name);
     }
     [bind-prev-page] {
-      route-href: $neighbors.prev.href;
+      href: $neighbors.prev.href;
       content: $neighbors.prev.title;
     }
     [bind-next-page] {
-      route-href: $neighbors.next.href;
+      href: $neighbors.next.href;
       content: $neighbors.next.title;
     }
   }

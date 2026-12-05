@@ -212,7 +212,7 @@ describe("@view-transition", () => {
         `<ul id="list" data-count="2"><template><li><span bind-label></span></li></template></ul>`,
         `#list {
           $rows: rows(attr("data-count"));
-          @view-transition (types: "rows") { content: iterate($rows, none, "id"); }
+          @view-transition (types: "rows") { content: iterate($rows, "id"); }
         }
         [bind-label] { content: item.label; }`,
         { rows }
@@ -701,7 +701,7 @@ describe("@view-transition", () => {
         name: "content wipes with and without a template",
         html: `<p id="t" data-v="1">text</p><ul id="u" data-v="2"><template><li></li></template></ul>`,
         sheet: `#t { @view-transition { content: if(attr("data-v") == "0": none; else: preserve); } }
-          #u { @view-transition { content: iterate(if(attr("data-v") == "0": none; else: rows(attr("data-v"))), none, "id"); } }`,
+          #u { @view-transition { content: iterate(if(attr("data-v") == "0": none; else: rows(attr("data-v"))), "id"); } }`,
         steps: [
           { act: set("#t", "data-v", "0"), transitions: 1 },
           { act: set("#t", "data-v", "0"), transitions: 0 },
@@ -712,7 +712,7 @@ describe("@view-transition", () => {
       {
         name: "keyed rows: same nodes, added rows, reordered rows",
         html: `<ul id="t" data-v="2"><template><li></li></template></ul>`,
-        sheet: `#t { @view-transition { content: iterate(rows(attr("data-v")), none, "id"); } }`,
+        sheet: `#t { @view-transition { content: iterate(rows(attr("data-v")), "id"); } }`,
         steps: [
           { act: set("#t", "data-v", "2"), transitions: 0 },
           { act: set("#t", "data-v", "-2"), transitions: 1 },
@@ -968,7 +968,7 @@ describe("@view-transition", () => {
         `#box {
           $n: attr("data-n");
           @view-transition (types: "box-#{attr("data-kind")}") { p { data-copy: $n; } }
-          ul { content: iterate(items(), none, "id"); }
+          ul { content: iterate(items(), "id"); }
         }
         #box li { @view-transition (types: "row-#{item.kind}") { span { data-copy: $n; } } }`,
         { items: () => items }

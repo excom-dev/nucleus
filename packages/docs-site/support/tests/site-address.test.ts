@@ -86,7 +86,7 @@ describe("the site's address", () => {
       ["nav", nav, ["Introduction", "Nucleus Stack home"]],
     ] as const) {
       const home = [
-        ...root.querySelectorAll(`spa-a[route-href="${SITE_HOME}"]`),
+        ...root.querySelectorAll(`spa-a > a[href="${SITE_HOME}"]`),
       ].map(
         (link) => link.getAttribute("aria-label") ?? link.textContent!.trim()
       );
@@ -104,7 +104,7 @@ describe("the site's address", () => {
 
   it("orders the nav's libraries by routes under the base", () => {
     const ordered = [
-      ...read("shell.css").matchAll(/spa-a\[route-href="([^"]+)"\]/g),
+      ...read("shell.css").matchAll(/spa-a > a\[href="([^"]+)"\]/g),
     ].map(([, href]) => href);
     expect(ordered).toEqual(
       ["quark", "valence", "neutron"].map(

@@ -75,9 +75,11 @@ const COUNTER_LINE =
 const SITE_FIXTURE = {
   "packages/docs-site/index.html": [
     // a long name wraps in the sidebar's markup
-    '<spa-a route-href="/examples/todos" role="link" class="secondary">Todo\n                    App</spa-a>',
-    '<spa-a route-href="/examples/counter" role="link"> Counter </spa-a>',
-    '<spa-a route-href="/examples/counter" role="link">Second link</spa-a>',
+    '<spa-a><a href="/examples/todos" class="secondary">Todo\n                    App</a></spa-a>',
+    '<spa-a>',
+    '  <a href="/examples/counter"> Counter </a>',
+    '</spa-a>',
+    '<spa-a><a href="/examples/counter">Second link</a></spa-a>',
     '<spa-route route-href="/docs/:name" template-ref="/views/package/package.html"></spa-route>',
     '<!-- <spa-route route-href="/examples/old" data-app="todo-app"></spa-route> -->',
     '<spa-route route-href="/examples/todos" template-ref="/views/live-app/live-app.html"',

@@ -4,7 +4,7 @@
 
 ## `prop()`
 
-`prop("<name>")` reads a JS property of the **matched element**; it mirrors `attr("<name>")`. `prop("provision")` reads a Neutron element's provision:
+`prop("<name>")` reads a JS property of the **matched element**; it mirrors `attr("<name>")`. A method name (`prop("focus")`) reads `undefined`. `prop("provision")` reads a Neutron element's provision:
 
 ```quark
 provider-fetch[is-success] {

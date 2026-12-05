@@ -119,11 +119,12 @@ describe("expressions", () => {
 
   describe("functions", () => {
     it("parses calls with mixed arguments", () => {
-      const e = expr('iterate($items, ":scope > template", "id")');
+      const e = expr('iterate($items, "id", ":scope > template")');
       expect(e.callee.name).toBe("iterate");
       expect(e.args).toHaveLength(3);
       expect(e.args[0].value).toMatchObject({ type: "variable", name: "items" });
-      expect(e.args[1].value.value).toBe(":scope > template");
+      expect(e.args[1].value.value).toBe("id");
+      expect(e.args[2].value.value).toBe(":scope > template");
     });
 
     it("parses & as an argument (fn(&))", () => {

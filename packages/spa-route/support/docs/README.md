@@ -11,14 +11,15 @@ Build a full SPA from HTML alone — screens, links, and view transitions.
 </spa-manager>
 
 <nav>
-  <spa-a route-href="/">Home</spa-a>
-  <spa-a route-href="/about">About</spa-a>
+  <spa-a><a href="/">Home</a></spa-a>
+  <spa-a><a href="/about">About</a></spa-a>
 </nav>
 ```
 
 ## Features
 
 - **Pure CSS View Transitions** Write CSS, get beautiful animations between routes
+- **Real links** Your own `<a href>`: keyboard, screen readers, open in new tab, no-JS fallback
 - **Active / was-active** Style current and outgoing links & screens (nav chrome, card expansion)
 - **Same-route reuse / refresh** Keep or rebuild the view when only params change
 - **Scroll reset / restore** Per-axis control for push, replace, back, forward
@@ -33,7 +34,7 @@ Build a full SPA from HTML alone — screens, links, and view transitions.
 
 ## Usage
 
-Wrap screens in `<spa-manager>`, give each `<spa-route>` a `route-href`, and link with `<spa-a>`.
+Wrap screens in `<spa-manager>`, give each `<spa-route>` a `route-href`, and wrap links in `<spa-a>`.
 
 ```html
 <!-- Optional SPA manager for View Transitions and batched router config -->
@@ -44,9 +45,19 @@ Wrap screens in `<spa-manager>`, give each `<spa-route>` a `route-href`, and lin
 </spa-manager>
 <nav>
   <!-- SPA links -->
-  <spa-a route-href="/">Home</spa-a>
-  <spa-a route-href="/about">About</spa-a>
+  <spa-a><a href="/">Home</a></spa-a>
+  <spa-a><a href="/about">About</a></spa-a>
 </nav>
+```
+
+**A link.** Write an ordinary `<a href>` inside `<spa-a>`. A click navigates in place; everything else a link does (open in new tab, keyboard, screen readers) keeps working. Style the current page's link with `spa-a[is-active] > a`.
+
+**A redirect on an event.** Without an `<a>` inside, `spa-a` navigates to its `route-href` when the `listen-for` event fires, such as a saved form:
+
+```html
+<spa-a route-href="/checkout/payment" listen-for="provider-fetch-success">
+  <provider-fetch listen-for="submit"><form>…</form></provider-fetch>
+</spa-a>
 ```
 
 Tests in Vitest on happy-dom import the router helpers from `@excom/spa-route/testing`: `resetRouter`, `navigate`, `popstate`, `installViewTransition`, `trackUnhandledRejections`.
@@ -61,15 +72,15 @@ For [prerendering](/docs/prerendering), `@excom/spa-route/server` exports the ro
 
 #### Minimal SPA
 
-Three routes, three links. Active links style via `spa-a[is-active]`.
+Three routes, three links. Active links style via `spa-a[is-active] > a`.
 
 ```html
 <spa-manager>
   <nav>
-    <spa-a route-href="/home">Home</spa-a>
-    <spa-a route-href="/users">Users</spa-a>
-    <spa-a route-href="/about">About</spa-a>
-    <spa-a route-href="/contact">Contact</spa-a>
+    <spa-a><a href="/home">Home</a></spa-a>
+    <spa-a><a href="/users">Users</a></spa-a>
+    <spa-a><a href="/about">About</a></spa-a>
+    <spa-a><a href="/contact">Contact</a></spa-a>
   </nav>
   <spa-route route-href="/home">
     <template>
@@ -95,7 +106,7 @@ Three routes, three links. Active links style via `spa-a[is-active]`.
 ```
 
 ```css
-spa-a[is-active] {
+spa-a[is-active] > a {
   font-weight: bold;
   pointer-events: none;
   text-decoration: none;
@@ -109,9 +120,9 @@ spa-a[is-active] {
 ```html
 <spa-manager>
   <nav>
-    <spa-a route-href="/users">Users list</spa-a>
-    <spa-a route-href="/users/42">User 42</spa-a>
-    <spa-a route-href="/missing">Missing page</spa-a>
+    <spa-a><a href="/users">Users list</a></spa-a>
+    <spa-a><a href="/users/42">User 42</a></spa-a>
+    <spa-a><a href="/missing">Missing page</a></spa-a>
   </nav>
   <spa-route route-href="/users" match-nested>
     <template>
@@ -160,17 +171,17 @@ spa-a[is-active] {
 
 #### History actions
 
-`route-action="back"` / `"forward"` walk in-app history only: with none to walk, the link pushes its `route-href`, and without a `route-href` it logs an error and does nothing. `"replace"` swaps the current entry instead of pushing.
+`route-action="back"` / `"forward"` walk in-app history only: with none to walk, the link pushes its `href`. `"replace"` swaps the current entry instead of pushing.
 
 ```html
 <spa-manager>
   <nav>
-    <spa-a route-action="back">‹ Back</spa-a>
-    <spa-a route-action="forward">Forward ›</spa-a>
-    <spa-a route-href="/one">Push /one</spa-a>
-    <spa-a route-href="/two">Push /two</spa-a>
-    <spa-a route-href="/login" route-action="replace">
-      Replace with /login
+    <spa-a route-action="back"><a href="/one">‹ Back</a></spa-a>
+    <spa-a route-action="forward"><a href="/two">Forward ›</a></spa-a>
+    <spa-a><a href="/one">Push /one</a></spa-a>
+    <spa-a><a href="/two">Push /two</a></spa-a>
+    <spa-a route-action="replace">
+      <a href="/login">Replace with /login</a>
     </spa-a>
   </nav>
   <spa-route route-href="/one">
@@ -200,14 +211,14 @@ The outermost `<spa-manager>` wraps each navigation in one `document.startViewTr
 ```
 
 #### View Transitions - Localized
-If you had a list of cards, and clicking on one expanded it to the detail view (and vice versa, contracting), you would achieve it similarly to the code example below. This technique relies on styling the `<spa-a>` with its `[is-active]` (incoming view) and `[was-active]` (outgoing view).
+If you had a list of cards, and clicking on one expanded it to the detail view (and vice versa, contracting), you would achieve it similarly to the code example below. This technique relies on styling the anchor inside `<spa-a>` by its `[is-active]` (incoming view) and `[was-active]` (outgoing view).
 
 ```html
 <spa-manager>
   <spa-route id="route-list" route-href="/list">
     <template>
-      <spa-a route-href="/detail/123" transition-types="card-morph" class="mini-card">
-        Go to detail
+      <spa-a transition-types="card-morph">
+        <a href="/detail/123" class="mini-card">Go to detail</a>
       </spa-a>
     </template>
   </spa-route>
@@ -223,8 +234,8 @@ If you had a list of cards, and clicking on one expanded it to the detail view (
 
 ```css
 html:active-view-transition-type(card-morph) {
-  #route-list spa-a[transition-types="card-morph"][was-active], /* outgoing list card (forward) */
-  #route-list spa-a[transition-types="card-morph"][is-active], /* incoming list card (back) */
+  #route-list spa-a[transition-types="card-morph"][was-active] > a, /* outgoing list card (forward) */
+  #route-list spa-a[transition-types="card-morph"][is-active] > a, /* incoming list card (back) */
   #detail-card /* detail card (forward & back) */ {
     contain: layout;
     height: fit-content;

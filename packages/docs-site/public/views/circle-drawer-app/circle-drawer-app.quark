@@ -23,7 +23,7 @@
     disabled: $step == $changes.length;
   }
   [bind-circles] {
-    content: iterate($circles, none, "id");
+    content: iterate($circles, "id");
     li {
       --x: item.x;
       --y: item.y;

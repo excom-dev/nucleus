@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-websocket",
+      "comment": "Remove `parse-json`: text messages are parsed as JSON by default, and text that is not JSON stays a string (no longer an error)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-websocket"
+}

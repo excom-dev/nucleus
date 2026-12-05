@@ -30,6 +30,18 @@ type FetchInit = {
   requestInit: RequestInit;
 };
 
+/**
+ * The form layer of `getFetchArgs`, when the caller already knows it (a
+ * provider's trigger). `form: null`: no form layer.
+ */
+export type FetchFrom = {
+  form: HTMLFormElement | null;
+  /** Submit button / command invoker: its `form*` attributes override the form's. */
+  submitter?: HTMLElement | null;
+  /** Precomputed `formToJson(form, submitter)`. */
+  payload?: Record<string, unknown> | null;
+};
+
 export type FetchError = FetchResponse | { message: string; stack?: string };
 
 export type FetchableLoadingEvent = TEvent & {
@@ -55,15 +67,15 @@ export type FetchableErrorEvent = TEvent & {
  * `AbortableElement`) when superseded or disconnected. Not a registered element on its own (tag is intentionally
  * `noop-tag`) — compose it via `Neutron.compose([FetchableElement, ...])`
  * and the consumer element inherits every attribute, state, and event
- * declared below. Concrete consumers include `<provider-fetch>`
- * (fetch-on-attribute-change), `<super-form>` (fetch-on-submit), and
- * `<web-authn>` (WebAuthn ceremonies that still round-trip to a server).
+ * declared below. Concrete consumers include `<provider-fetch>` (fetch on
+ * connect / submit / any event) and `<web-authn>` (WebAuthn ceremonies that
+ * still round-trip to a server).
  *
  * Subclasses call `doFetch([url, requestInit])` — typically built via
- * `getFetchArgs(customFetchArgs?)`, which deep-merges (lowest → highest
- * priority) the element's own attributes, the `<form>` referenced by
- * `form-ref` (action/method/enctype/fields), and any custom args passed
- * in — to run the request and drive `is-loading` / `is-success` /
+ * `getFetchArgs(customFetchArgs?, from?)`, which deep-merges (lowest →
+ * highest priority) the element's own attributes, a `<form>`
+ * (action/method/enctype/fields; `from.form`, else the `form-ref` match),
+ * and any custom args passed in — to run the request and drive `is-loading` / `is-success` /
  * `is-error` / `provision` automatically. A prior in-flight request is
  * canceled before a new one starts.
  *
@@ -274,10 +286,19 @@ export const FetchableElement = Neutron.compose([
         // @ts-expect-error
         getFormElement,
       },
-      customFetchArgs: [string, RequestInit]
+      customFetchArgs?: [url?: string, init?: RequestInit],
+      from?: FetchFrom
     ): [string, RequestInit] => {
-      const form = getFormElement();
-      const fetchInit: FetchInit = deepMerge(
+      const form: HTMLFormElement | null = from ? from.form : getFormElement();
+      const submitter = from?.submitter ?? null;
+      // Attrs, not properties: ignore the form's defaults (we have our own).
+      // A submitter's `formaction` / `formmethod` / `formenctype` win, as natively.
+      const formAttr = (name: string) =>
+        submitter?.getAttribute(`form${name}`) ||
+        form!.getAttribute(name) ||
+        undefined;
+      // layers are partial `FetchInit`s
+      const fetchInit = deepMerge<Record<string, any>>(
         // Defaults (lowest priority): the element's own attributes
         {
           url: apiUrl,
@@ -297,14 +318,11 @@ export const FetchableElement = Neutron.compose([
         form &&
           deleteUndefined(
             {
-              // Attrs, not methods: ignore the form's defaults (we have our own)
-              url: form.getAttribute("action") || undefined,
-              payload: formToJson(form),
+              url: formAttr("action"),
+              payload: from?.payload ?? formToJson(form, submitter),
               requestInit: {
-                method: form.getAttribute("method") || undefined,
-                headers: {
-                  "Content-Type": form.getAttribute("enctype") || undefined,
-                },
+                method: formAttr("method"),
+                headers: { "Content-Type": formAttr("enctype") },
               },
             },
             { nested: true }
@@ -314,7 +332,7 @@ export const FetchableElement = Neutron.compose([
           ...(customFetchArgs?.[0] ? { url: customFetchArgs?.[0] } : {}),
           requestInit: customFetchArgs?.[1] || {},
         }
-      );
+      ) as FetchInit;
 
       // Uppercase the method
       fetchInit.requestInit.method =

@@ -70,7 +70,7 @@ web-authn {
   }
 }
 [bind-sign-out] {
-  @on super-form-success {
+  @on provider-fetch-success {
     @command --fetch (target: "#account-orders");
   }
 }
@@ -86,12 +86,12 @@ web-authn {
   order-count: $orders.length;
 
   [bind-orders] {
-    content: iterate($orders, none, "id");
+    content: iterate($orders, "id");
     > li {
       order-status: item.status;
     }
-    spa-a {
-      route-href: "/account/orders/#{item.id}";
+    spa-a > a {
+      href: "/account/orders/#{item.id}";
     }
     [bind-order-total] {
       value: item.total;
@@ -108,15 +108,12 @@ web-authn {
 }
 
 [bind-trade] {
-  @on change {
-    @command --submit;
-  }
   input {
     checked: $me.isTrade;
   }
 }
 [bind-reset] {
-  @on super-form-success {
+  @on provider-fetch-success {
     @command --close (target: "#reset-demo");
     @command --fetch (target: "#account-orders");
   }

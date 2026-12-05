@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Add `providable-element` notes to the breaking changes: `super-form` no longer sends forms (use `provider-fetch listen-for=\"submit\"`), `listen-for-lifecycle` is now a `lifecycle:` token in `listen-for`, and `provider-websocket` sends forms instead of `send-ref` / `data-message`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

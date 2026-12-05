@@ -1,3 +1,4 @@
+import { KitLogger } from "@excom/kit-logger";
 import { ListenableElement } from "../../index";
 import {
   afterEach,
@@ -188,7 +189,7 @@ describe("ListenableElement", () => {
 
   it("listens to lifecycles once", async () => {
     const el = fixture<typeof ListenableElement.CustomElement>(
-      `<${TAG} listen-for-lifecycle="disconnected" listen-once></${TAG}>`,
+      `<${TAG} listen-for="lifecycle:disconnected" listen-once></${TAG}>`,
     );
     el.actionHandler = vi.fn();
     el.remove();
@@ -200,6 +201,43 @@ describe("ListenableElement", () => {
     el.remove();
     await wait(0);
     expect(el.actionHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("mixes events and lifecycles in listen-for", async () => {
+    const el = fixture<any>(
+      `<${TAG} listen-for="input lifecycle:connected"></${TAG}>`,
+    );
+    expect(el).toContainListeners({ input: 1, click: 0 });
+    el.actionHandler = vi.fn();
+    el.dispatchEvent(new Event("input"));
+    expect(el.actionHandler).toHaveBeenCalledTimes(1);
+    el.dispatchEvent(new Event("click"));
+    expect(el.actionHandler).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds no click listener when listen-for holds only lifecycles", () => {
+    const el = fixture<any>(
+      `<${TAG} listen-for="lifecycle:disconnected"></${TAG}>`,
+    );
+    expect(el).toContainListeners({ click: 0 });
+    el.actionHandler = vi.fn();
+    el.dispatchEvent(new Event("click"));
+    expect(el.actionHandler).not.toHaveBeenCalled();
+  });
+
+  it("still defaults to click when listen-for is empty", () => {
+    const el = fixture<any>(`<${TAG} listen-for=""></${TAG}>`);
+    expect(el).toContainListeners({ click: 1 });
+  });
+
+  it("warns once and ignores an unknown lifecycle token", () => {
+    const warn = vi.spyOn(KitLogger, "warn").mockImplementation(() => {});
+    const el = fixture<any>(
+      `<${TAG} listen-for="lifecycle:mount lifecycle:nope"></${TAG}>`,
+    );
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(el).toContainListeners({ click: 0 });
+    expect(el.shouldLifecycleOnce("connected")).toBe(false);
   });
 
   it("listens on a CSS host-ref target", async () => {

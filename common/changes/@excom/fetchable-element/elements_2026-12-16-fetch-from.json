@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/fetchable-element",
+      "comment": "Add a `from` argument to `getFetchArgs` to build the request from a given form; a submit button's `formaction` / `formmethod` / `formenctype` override the form's",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/fetchable-element"
+}

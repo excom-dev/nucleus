@@ -221,7 +221,7 @@ describe("Quark DevTools hook", () => {
       </section>`,
       `[bind-tpl] { content: template("#t"); }
        [bind-html] { content: dangerous-html("<b>bold</b>"); }
-       [bind-list] { $items: items; content: iterate($items, none, "id"); }
+       [bind-list] { $items: items; content: iterate($items, "id"); }
        [bind-text] { content: "plain"; }`,
       { items: [{ id: "a" }, { id: "b" }] },
     );
@@ -304,7 +304,7 @@ describe("Quark DevTools hook", () => {
     installHook();
     const { root, quark, register } = createSheet(
       `<ul><template><li></li></template></ul>`,
-      `ul { $items: items; content: iterate($items, none, "id"); }`,
+      `ul { $items: items; content: iterate($items, "id"); }`,
       { items: [{ id: "a" }, { id: "b" }] },
     );
     register();

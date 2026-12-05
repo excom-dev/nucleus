@@ -1,0 +1,16 @@
+<figure>
+  <super-img>
+    <img src="/api/img/slow?delay-ms=2500" alt="A generated landscape" width="480" height="320">
+    <img slot="placeholder" src="/api/img/slow?w=24&h=16" alt="">
+  </super-img>
+  <style>
+    #demo-super-img-simple {
+      & super-img {
+        overflow: hidden;
+      }
+      & [slot="placeholder"] {
+        filter: blur(12px);
+      }
+    }
+  </style>
+</figure>

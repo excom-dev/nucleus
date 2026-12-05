@@ -507,8 +507,7 @@ describe("event-handler", () => {
     document.body.addEventListener("test-event", cb);
     const eventHandler = fixture<HTMLEventHandlerElement>(
       `<event-handler
-        listen-for="click"
-        listen-for-lifecycle="connected disconnected"
+        listen-for="click lifecycle:connected lifecycle:disconnected"
         fire-event="test-event">
       </event-handler>`,
     );

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add the five new element packages to the site's dependencies",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

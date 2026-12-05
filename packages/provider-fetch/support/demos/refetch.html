@@ -28,8 +28,8 @@
     provider-fetch[is-success] {
       $res: prop("provision");
       li { content: "#{index}: #{item}"; }
-      ul:first-of-type { content: iterate($res.body, "#demo-refetch-item"); }
-      ul:last-of-type { content: iterate($res, "#demo-refetch-item"); }
+      ul:first-of-type { content: iterate($res.body, none, "#demo-refetch-item"); }
+      ul:last-of-type { content: iterate($res, none, "#demo-refetch-item"); }
     }
   </quark-sheet>
 </section>

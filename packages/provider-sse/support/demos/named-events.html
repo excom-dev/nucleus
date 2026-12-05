@@ -1,0 +1,11 @@
+<section>
+  <provider-sse source-url="/api/sse/orders" event-names="order-created order-shipped">
+    <p bind-order>Waiting for orders…</p>
+  </provider-sse>
+  <quark-sheet>
+    provider-sse {
+      $order: prop("provision");
+      [bind-order] { content: $order and "#{$order.type}: ##{$order.data.id} #{$order.data.item}" or "Waiting for orders…"; }
+    }
+  </quark-sheet>
+</section>

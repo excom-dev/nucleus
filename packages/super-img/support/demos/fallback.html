@@ -1,0 +1,24 @@
+<section>
+  <super-img id="demo-flaky-img" retry-count="2" retry-delay-ms="800">
+    <img src="/api/img/flaky?fails=3" alt="A generated landscape" width="480" height="320">
+    <p slot="fallback">Image unavailable</p>
+  </super-img>
+  <p bind-status></p>
+  <button type="button" command="--reload" commandfor="demo-flaky-img">Reload</button>
+  <quark-sheet>
+    :scope {
+      @on super-img-error { $attempts: event.detail.attempts; }
+    }
+    super-img[is-loading] ~ [bind-status] { content: "Loading…"; }
+    super-img[is-success] ~ [bind-status] { content: "Loaded"; }
+    super-img[is-error] ~ [bind-status] { content: "Failed after #{$attempts} attempts"; }
+  </quark-sheet>
+  <style>
+    #demo-super-img-fallback [slot="fallback"] {
+      margin: 0;
+      align-content: center;
+      text-align: center;
+      background: var(--v-card-background-color);
+    }
+  </style>
+</section>

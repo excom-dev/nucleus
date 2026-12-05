@@ -39,15 +39,15 @@ describe("renderMarkdown", () => {
     );
   });
 
-  it("renders relative links as spa-a and keeps external / hash links as a", () => {
+  it("wraps relative links in spa-a and keeps external / hash links a bare a", () => {
     expect(renderMarkdownInline("[Intro](/docs/introduction)")).toBe(
-      '<spa-a route-href="/docs/introduction" role="link">Intro</spa-a>',
+      '<spa-a><a href="/docs/introduction">Intro</a></spa-a>',
     );
     expect(renderMarkdownInline('[P](./PROPS.md#md-x "Props & more")')).toBe(
-      '<spa-a route-href="./PROPS.md#md-x" role="link" title="Props &amp; more">P</spa-a>',
+      '<spa-a><a href="./PROPS.md#md-x" title="Props &amp; more">P</a></spa-a>',
     );
     expect(renderMarkdownInline("[`code`](../x)")).toBe(
-      '<spa-a route-href="../x" role="link"><code>code</code></spa-a>',
+      '<spa-a><a href="../x"><code>code</code></a></spa-a>',
     );
     expect(renderMarkdownInline("[ext](https://example.com/a?b=1)")).toBe(
       '<a href="https://example.com/a?b=1">ext</a>',
@@ -58,7 +58,7 @@ describe("renderMarkdown", () => {
     );
     expect(renderMarkdownInline("[same page](#md-usage)")).toBe('<a href="#md-usage">same page</a>');
     expect(renderMarkdown("See [a](/x) and [b](http://y).\n")).toBe(
-      '<p>See <spa-a route-href="/x" role="link">a</spa-a> and <a href="http://y">b</a>.</p>\n',
+      '<p>See <spa-a><a href="/x">a</a></spa-a> and <a href="http://y">b</a>.</p>\n',
     );
   });
 
@@ -69,12 +69,12 @@ describe("renderMarkdown", () => {
     );
     // inline in a sentence, around text, or not a custom element: a paragraph as before
     expect(renderMarkdown(`See ${demo} here.\n`)).toBe(`<p>See ${demo} here.</p>\n`);
-    expect(renderMarkdown('<spa-a route-href="/x">Home</spa-a>\n')).toBe(
-      '<p><spa-a route-href="/x">Home</spa-a></p>\n',
+    expect(renderMarkdown('<spa-a><a href="/x">Home</a></spa-a>\n')).toBe(
+      '<p><spa-a><a href="/x">Home</a></spa-a></p>\n',
     );
     expect(renderMarkdown("<kbd></kbd>\n")).toBe("<p><kbd></kbd></p>\n");
     expect(renderMarkdown("[Home](/x)\n")).toBe(
-      '<p><spa-a route-href="/x" role="link">Home</spa-a></p>\n',
+      '<p><spa-a><a href="/x">Home</a></spa-a></p>\n',
     );
   });
 

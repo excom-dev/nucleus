@@ -39,8 +39,8 @@ const mountTodos = async () => {
 };
 
 const rows = (root: HTMLElement) => [...root.querySelectorAll<HTMLLIElement>("li")];
-const submit = (form: HTMLSuperFormElement) =>
-  form.getFormElement()!.dispatchEvent(new Event("submit", { bubbles: true }));
+const submit = (provider: HTMLElement) =>
+  provider.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
 describe("todo-app view", () => {
   afterEach(() => {
@@ -62,14 +62,14 @@ describe("todo-app view", () => {
       rows(root).map((li) => li.querySelector("form")!.getAttribute("action")),
     ).toEqual(["/api/todos/1", "/api/todos/2"]);
 
-    const creator = root.querySelector<HTMLSuperFormElement>(
-      'super-form:has(form[method="post"])',
+    const creator = root.querySelector<HTMLElement>(
+      'provider-fetch:has(> form[method="post"])',
     )!;
     const title = creator.querySelector<HTMLInputElement>('input[name="title"]')!;
     title.value = "Write tests";
 
     const meter = measureComplexity(quark);
-    await waitForEvent(creator, "super-form-success", () => submit(creator));
+    await waitForEvent(creator, "provider-fetch-success", () => submit(creator));
     await flush();
     const budget = meter.take();
     meter.stop();
@@ -84,21 +84,21 @@ describe("todo-app view", () => {
 
     // toggling the checkbox triggers the row's patch form
     const checkbox = first.querySelector<HTMLInputElement>('input[name="completed"]')!;
-    const patcher = checkbox.closest<HTMLSuperFormElement>("super-form")!;
-    expect(patcher.getFormElement()!.getAttribute("method")).toBe("patch");
+    const patcher = checkbox.closest<HTMLElement>("provider-fetch")!;
+    expect(patcher.querySelector("form")!.getAttribute("method")).toBe("patch");
     checkbox.checked = true;
-    await waitForEvent(patcher, "super-form-success", () => {
+    await waitForEvent(patcher, "provider-fetch-success", () => {
       checkbox.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await flush();
     expect(patcher.hasAttribute("is-success")).toBe(true);
 
     // the delete form submits to the same resource
-    const deleter = first.querySelector<HTMLSuperFormElement>(
-      'super-form:has(form[method="delete"])',
+    const deleter = first.querySelector<HTMLElement>(
+      'provider-fetch:has(> form[method="delete"])',
     )!;
-    expect(deleter.getFormElement()!.getAttribute("action")).toBe("/api/todos/1");
-    await waitForEvent(deleter, "super-form-success", () => submit(deleter));
+    expect(deleter.querySelector("form")!.getAttribute("action")).toBe("/api/todos/1");
+    await waitForEvent(deleter, "provider-fetch-success", () => submit(deleter));
     await flush();
     expect(deleter.hasAttribute("is-success")).toBe(true);
   });

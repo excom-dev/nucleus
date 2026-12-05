@@ -22,10 +22,10 @@
       content: "#{$search-results.length} results";
     }
     #search-results {
-      content: iterate($search-results, none, "id");
+      content: iterate($search-results, "id");
     }
-    li spa-a {
-      route-href: searchResultHref(item);
+    li spa-a > a {
+      href: searchResultHref(item);
     }
     [bind-result-type] {
       content: mapPackageType($package-indices, item.kind, item.package);

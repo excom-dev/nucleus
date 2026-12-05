@@ -37,7 +37,7 @@ Pure helpers for numbers, lists, maps, strings and dates, imported like JS modul
 | `sqrt(value)` | Square root. |
 | `percentage(fraction)` | `"25%"` for `0.25` — a string, ready for an attribute or CSS variable. |
 
-**`quark:list`** — Arrays (an object counts as the list of its values). `"path"` arguments are dot paths into each item; comparisons are loose (`==`), like `find()`.
+**`quark:list`** — Arrays (an object counts as the list of its values). `"path"` arguments are dot paths into each item, read like `.field`; comparisons are loose (`==`), like `find()`.
 
 | Name | Description |
 | --- | --- |

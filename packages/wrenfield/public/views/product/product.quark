@@ -2,15 +2,15 @@
 @use "quark:list" as list;
 @use "quark:map" as map;
 
-provider-fetch {
+provider-fetch:not([listen-for]) {
   api-url: "/api/products/#{$route.params.slug}";
-  @on provider-fetch-success {
+  @on provider-fetch-success (self) {
     @dispatch view-title (detail: event.detail.body.name);
   }
-  @on provider-fetch-error {
+  @on provider-fetch-error (self) {
     @dispatch view-title (detail: "Piece not found");
   }
-  @on super-form-error {
+  @on provider-fetch-error (target: "provider-fetch[listen-for='submit']") {
     @command --fetch;
   }
 }
@@ -27,7 +27,7 @@ provider-fetch[did-load] {
   }
 
   [bind-back] {
-    route-href: "/shop/#{$piece.category}";
+    href: "/shop/#{$piece.category}";
     span {
       content: $piece.categoryName;
     }
@@ -47,14 +47,14 @@ provider-fetch[did-load] {
   }
 
   [bind-gallery] {
-    content: iterate($piece.gallery, none, "src");
+    content: iterate($piece.gallery, "src");
     img {
       src: item.src;
       alt: item.alt;
     }
   }
   [bind-dots] {
-    content: iterate($piece.gallery, none, "src");
+    content: iterate($piece.gallery, "src");
   }
   model-viewer {
     alt: "A 3D model of the #{$piece.name}";
@@ -71,7 +71,7 @@ provider-fetch[did-load] {
     value: $piece.sku;
   }
   [bind-finishes] {
-    content: iterate($piece.finishes, none, "id");
+    content: iterate($piece.finishes, "id");
     label {
       title: item.name;
       --swatch: item.swatch;
@@ -146,7 +146,7 @@ provider-fetch > data-product {
   [bind-held] {
     content: "Held for you until #{date.format(list.find($bag.items, "sku", $product.sku).heldUntil, "en-US", (timeStyle: "short"))}";
   }
-  super-form {
+  provider-fetch[listen-for="submit"] {
     $reply: prop("provision").body;
     [bind-add-error] {
       content: $reply.message;

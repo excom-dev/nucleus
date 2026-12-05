@@ -1,4 +1,5 @@
 import { isNumber } from "./common";
+import { selectAll } from "./dom";
 import * as pathval from "pathval";
 
 export function parseFormInputValue(
@@ -38,6 +39,16 @@ export function parseFormInputValue(
 
 type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+/** `FormData(form, submitter)` throws for anything but a submit button of `form`. */
+const isSubmitButtonOf = (
+  form: HTMLFormElement,
+  el: HTMLElement | null | undefined
+): el is HTMLButtonElement | HTMLInputElement =>
+  ((el instanceof HTMLButtonElement && el.type === "submit") ||
+    (el instanceof HTMLInputElement &&
+      ["submit", "image"].includes(el.type))) &&
+  el.form === form;
+
 /**
  * Serialize a form to a nested JSON object. Field names are paths
  * (`address.city`, `tags[]`); values are typed from the control
@@ -47,10 +58,20 @@ type FormControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
  *
  * Controls are indexed once by `name` from `form.elements`, so a form with
  * thousands of fields serializes in one pass (no per-field selector query).
+ *
+ * `submitter`: a named submit button of `form` adds its `name` / `value`, as
+ * a native submit does (`<button name="intent" value="archive">`). Anything
+ * else is ignored.
  */
-export function formToJson(form: HTMLFormElement) {
+export function formToJson(
+  form: HTMLFormElement,
+  submitter?: HTMLElement | null
+) {
   const json = {};
-  const formData = new FormData(form);
+  const formData = new FormData(
+    form,
+    isSubmitButtonOf(form, submitter) ? submitter : null
+  );
   /* name → controls, document order. `form.elements` also lists
    * controls associated via `form=`, matching `FormData`. */
   const byName = new Map<string, FormControl[]>();
@@ -97,3 +118,32 @@ export function formToJson(form: HTMLFormElement) {
   });
   return json;
 }
+
+const isForm = (el: Element): el is HTMLFormElement => el.localName === "form";
+
+/**
+ * The `<form>`s an element owns: the ones `formRef` (a CSS selector) names,
+ * else its direct-child `<form>`s. Providers and `super-form` share this
+ * rule: a deeper form, or the form an event came from, never counts.
+ * Resolved on every call; nothing is stored. An invalid selector names no
+ * form (callers report a missing form) instead of throwing.
+ */
+export const ownForms = (
+  el: Element,
+  formRef?: string | null
+): HTMLFormElement[] => {
+  if (!formRef) return [...el.children].filter(isForm);
+  try {
+    // `:scope` on the element first: no attribute write. Only a selector
+    // that reaches outside it (`:scope + form`) falls back to `selectAll`,
+    // which must tag the element for `:scope` to mean it page-wide
+    const own = formRef.includes(":scope")
+      ? [...el.querySelectorAll(formRef)]
+      : [];
+    return (
+      own.length ? own : (selectAll(formRef, { scope: el }) ?? [])
+    ).filter(isForm);
+  } catch {
+    return [];
+  }
+};

@@ -382,7 +382,10 @@ export function copySource(e) {
 
 export const resetDemo = (src: string) => (e) => {
   const demoRoot = e.target.closest(".live-demo");
-  const textarea = demoRoot.querySelector("textarea");
+  /* the editor's, not a textarea inside the demo preview */
+  const textarea = demoRoot.querySelector(
+    ":scope > footer .edit-code textarea"
+  );
   textarea.value = src;
   textarea.dispatchEvent(new Event("input", { bubbles: true }));
 };
@@ -595,9 +598,9 @@ export const formatTsType = (_type: string, tag: string): string => {
 
 export const focusInput = (e) => e.target.querySelector("input")?.focus();
 
+/** A `spa-a` whose link (`<a href>`) the session already visited. */
 export const didCompleteLink = (element: Element): boolean => {
   const past = element.closest("spa-manager")?.router?.previousStates;
-  return !!past?.find(
-    (state) => state.url === element.getAttribute("route-href")
-  );
+  const href = element.querySelector("a")?.getAttribute("href");
+  return !!past?.find((state) => state.url === href);
 };

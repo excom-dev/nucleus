@@ -1002,7 +1002,7 @@ describe("Quark features", () => {
         options: { isScoped: true },
         src: `data-provider[is-success] {
           $items: prop("provision");
-          ul { content: iterate($items, ":scope > template", "id"); }
+          ul { content: iterate($items, "id", ":scope > template"); }
           [bind-label] { content: item.label; }
         }`,
       });
@@ -2578,13 +2578,13 @@ describe("Quark features", () => {
       ]
     > = {
       ":empty, rows": [
-        `[bind-x]:empty { content: iterate($items, "#row"); }`,
+        `[bind-x]:empty { content: iterate($items, none, "#row"); }`,
         () => {},
         (el) => el.replaceChildren(),
         (el) => el.children.length === 2,
       ],
       ":has(), rows": [
-        `[bind-x]:has(li) { content: iterate($items, "#row"); }`,
+        `[bind-x]:has(li) { content: iterate($items, none, "#row"); }`,
         () => {},
         (el) => el.lastElementChild!.remove(),
         (el) => el.children.length === 2,

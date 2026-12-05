@@ -1,9 +1,11 @@
 /**
  * `@excom/nucleus-kit/server`: the Nucleus Kit for prerendering in Node. Every
- * `index` export except the elements that read the device or the person, which
- * must never upgrade on the server, plus the hooks run around each page: a
- * complete `entry` for `@excom/nucleus-ssr`. Not for the browser.
+ * `index` export except the elements that read the device or the person, hold
+ * a live connection or wait on an image, which must never upgrade on the
+ * server, plus the hooks run around each page: a complete `entry` for
+ * `@excom/nucleus-ssr`. Not for the browser.
  */
+export * from "@excom/clipboard-copy";
 export * from "@excom/content-carousel";
 export * from "@excom/content-drawer";
 export * from "@excom/content-tabs";
@@ -33,11 +35,16 @@ export const SERVER_EXCLUDED_TAGS: readonly string[] = [
   "detect-browser",
   "detect-features",
   "detect-media",
+  "detect-permission",
+  "detect-visibility",
   "gesture-handler",
   "network-status",
   "provider-geolocation",
   "provider-orientation",
+  "provider-sse",
   "provider-storage",
+  "provider-websocket",
   "service-worker",
+  "super-img",
   "web-authn",
 ];

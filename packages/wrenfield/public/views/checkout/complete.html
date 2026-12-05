@@ -39,15 +39,15 @@
     </section>
 
     <footer class="actions">
-      <spa-a role="button" bind-order-link>View order</spa-a>
-      <spa-a route-href="/shop" role="button" class="secondary" transition-types="tab">Keep shopping</spa-a>
+      <spa-a><a role="button" bind-order-link>View order</a></spa-a>
+      <spa-a transition-types="tab"><a href="/shop" role="button" class="secondary">Keep shopping</a></spa-a>
     </footer>
 
     <section class="error">
       <svg aria-hidden="true"><use href="/img/icons.svg#receipt"/></svg>
       <h2>No order to show</h2>
       <p bind-error></p>
-      <spa-a route-href="/shop" role="button" transition-types="tab">Browse the collection</spa-a>
+      <spa-a transition-types="tab"><a href="/shop" role="button">Browse the collection</a></spa-a>
     </section>
   </provider-fetch>
 </section>

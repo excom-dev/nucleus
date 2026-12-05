@@ -114,7 +114,7 @@ describe("resolvers", () => {
       });
       const { root } = mount(
         `<ul bind-rows></ul><ul bind-one></ul>`,
-        `[bind-rows] { content: iterate(letters, "${url}"); }
+        `[bind-rows] { content: iterate(letters, none, "${url}"); }
          [bind-rows] [bind-label] { content: item; }
          [bind-one] { content: template("${url}"); }`,
         { letters: ["a", "b"] }
@@ -340,7 +340,7 @@ describe("resolvers", () => {
         `[bind-list] { content: getList(); }
          [bind-frag] { content: getFragment(); }
          [bind-arr] { data-x: getArray(); }
-         [bind-fail] { content: iterate(getArray(), "#missing"); }`,
+         [bind-fail] { content: iterate(getArray(), none, "#missing"); }`,
         {
           getList: () => wrap.childNodes,
           getFragment: () => fragment,

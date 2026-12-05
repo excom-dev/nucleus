@@ -88,6 +88,21 @@ export function analyzeSource(src, { modulePath, resolveImport, packageRoot }) {
     def.propsBody,
     typeCtx,
   );
+  for (const name of def.reflectedDefaults) {
+    const description = REFLECTED_DEFAULT_DOCS[name];
+    if (!description || attributes.some((a) => a.fieldName === name)) continue;
+    const type = { text: "boolean" };
+    attributes.push({ name: camelToKebab(name), type, description, fieldName: name });
+    members.push({
+      kind: "field",
+      name,
+      type,
+      privacy: "public",
+      readonly: true,
+      description,
+      _neutron: { surface: "state" },
+    });
+  }
   if (attributes.length) declaration.attributes = attributes;
   if (members.length) declaration.members = members;
 
@@ -162,7 +177,22 @@ function findElementDefinition(src) {
     propsBody: propsBody ?? "",
     exportName,
     composedBases,
+    reflectedDefaults: findReflectedDefaults(innerCall.objectSource),
   };
+}
+
+/*
+ * Neutron's built-in instance props an element reflects
+ * (`reflectDefaultProps: ["isMounted"]`): documented as state attributes.
+ */
+const REFLECTED_DEFAULT_DOCS = {
+  isMounted: "The element is connected to the document; off when it is not.",
+};
+
+function findReflectedDefaults(objectSource) {
+  const m = /\breflectDefaultProps\s*:\s*\[([^\]]*)\]/.exec(objectSource);
+  if (!m) return [];
+  return [...m[1].matchAll(/["'`](\w+)["'`]/g)].map((x) => x[1]);
 }
 
 // Inner `Neutron({ tag: ..., props: ... })` in a composition: object-literal
@@ -330,6 +360,18 @@ function parsePropsEntries(body) {
         // swallow later props.
         if (ch === "=" && body[i + 1] === ">") {
           i += 2;
+          continue;
+        }
+        // Skip comments — an apostrophe in `// won't` would open a string
+        // and swallow later props.
+        if (ch === "/" && body[i + 1] === "/") {
+          const end = body.indexOf("\n", i);
+          i = end < 0 ? body.length : end + 1;
+          continue;
+        }
+        if (ch === "/" && body[i + 1] === "*") {
+          const end = body.indexOf("*/", i + 2);
+          i = end < 0 ? body.length : end + 2;
           continue;
         }
         // Skip strings at any depth — a `>` in `":scope > template"` would

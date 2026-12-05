@@ -302,7 +302,7 @@ describe("a provider whose data stays out of the island", () => {
     <p id="special"></p>
     <quark-sheet>
       provider-fetch[is-success] + ul {
-        content: iterate(element.previousElementSibling.provision.body, ":scope > template", "id");
+        content: iterate(element.previousElementSibling.provision.body, "id", ":scope > template");
         li { content: item.title; }
       }
       provider-fetch[is-success] + p {

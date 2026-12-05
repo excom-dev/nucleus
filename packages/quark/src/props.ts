@@ -70,10 +70,15 @@ export const subscribeProp = (element: Element, name: string): (() => void) => {
     const tag = element.localName;
     if (tag.includes("-") && !customElements.get(tag)) {
       customElements.whenDefined(tag).then(() => {
-        // still wanted? re-observe: a no-op when the wrapper survived
+        // still wanted? re-observe: a no-op when the wrapper survived.
+        // Upgrade made it a method: drop the wrapper, which would shadow it
         if (byName?.get(name) === subscription) {
           unsubscribe();
-          unsubscribe = observeProperty(element, name, observer);
+          unsubscribe =
+            typeof (element as unknown as Record<string, unknown>)[name] ===
+            "function"
+              ? () => {}
+              : observeProperty(element, name, observer);
         }
       });
     }

@@ -114,7 +114,7 @@
       min: $order.today;
     }
     .items {
-      content: iterate($order.items, none, "sku");
+      content: iterate($order.items, "sku");
       > data-item {
         /* every API field on its own line; component-count is how many parts
            the item has — only a bundle has any */
@@ -138,7 +138,7 @@
         is-in-warranty: $order.deliveredDaysAgo <= item.warrantyDays;
         is-oversized: item.weightKg > 30;
         .components {
-          content: iterate(item.components, none, "sku");
+          content: iterate(item.components, "sku");
           > data-part {
             sku-id: item.sku;
             item-name: item.name;
@@ -248,13 +248,13 @@
     }
   }
 
-  super-form[is-success] {
+  provider-fetch[listen-for="submit"][is-success] {
     $rma: prop("provision").body;
     [bind-confirmation] {
       content: "Return #{$rma.rma} created for #{$rma.itemCount} line(s) — #{$rma.mode}, $#{$rma.amount} via #{$rma.method} on #{$rma.date}.";
     }
   }
-  super-form[is-error] [bind-confirmation] {
+  provider-fetch[listen-for="submit"][is-error] [bind-confirmation] {
     content: none;
   }
 }

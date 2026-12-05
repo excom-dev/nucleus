@@ -1,0 +1,18 @@
+<section>
+  <provider-sse source-url="/api/sse/prices?symbol=ACME" listen-for="change lifecycle:connected">
+    <form>
+      <select name="symbol" aria-label="Symbol">
+        <option>ACME</option>
+        <option>GLOBEX</option>
+        <option>INITECH</option>
+      </select>
+    </form>
+    <output bind-quote>Waiting…</output>
+  </provider-sse>
+  <quark-sheet>
+    provider-sse {
+      $quote: prop("provision").data;
+      [bind-quote] { content: $quote and "#{$quote.symbol} #{$quote.price}" or "Waiting…"; }
+    }
+  </quark-sheet>
+</section>

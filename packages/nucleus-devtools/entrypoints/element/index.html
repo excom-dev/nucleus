@@ -42,7 +42,7 @@
             }
           }
           [bind-neutron-log] {
-            content: iterate($dt-effects, none, "key");
+            content: iterate($dt-effects, "key");
           }
           [bind-neutron-empty] {
             hidden: if(hasRows($dt-effects): ""; else: none);
@@ -56,7 +56,7 @@
             }
           }
           [bind-quark-log] {
-            content: iterate($dt-applies, none, "key");
+            content: iterate($dt-applies, "key");
           }
           [bind-quark-empty] {
             hidden: if(hasRows($dt-applies): ""; else: none);

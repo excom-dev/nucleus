@@ -9,8 +9,8 @@
   }
   [bind-inherited-from] {
     content: if(item.inheritedFrom: template("#inherited-from-link"));
-    spa-a {
-      route-href: "/packages/#{fileNameOf(item.inheritedFrom)}";
+    spa-a > a {
+      href: "/packages/#{fileNameOf(item.inheritedFrom)}";
       content: fileNameOf(item.inheritedFrom);
     }
   }

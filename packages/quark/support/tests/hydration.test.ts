@@ -163,7 +163,7 @@ describe("iterate() rows", () => {
     [bind-name] { content: item.name; data-index: index; }
     [bind-tag] { content: item; }
     [bind-tags] { content: iterate(item.tags); }
-    [bind-list] { content: iterate(prop("rows"), ":scope > template", "id"); }
+    [bind-list] { content: iterate(prop("rows"), "id", ":scope > template"); }
     [bind-word] { content: "#{index}: #{item}"; }
     [bind-words] { content: iterate(prop("words")); }
   `;
@@ -267,7 +267,7 @@ describe("iterate() rows", () => {
   it("hydrating, a sheet inside an adopted row reads its item at once", async () => {
     // the iterating sheet waits on @use: the rows' own sheets run first
     const LIST = `@use "/rows" as *;
-      [bind-list] { content: iterate(rows(), ":scope > template", "id"); }`;
+      [bind-list] { content: iterate(rows(), "id", ":scope > template"); }`;
     const ROW = `[bind-name] { content: item.name; }`;
     const BODY = `<ul bind-list><template><li><div data-sheet></div><b bind-name></b></li></template></ul>`;
     const registerRows = (root: Element) =>
@@ -310,7 +310,7 @@ describe("iterate() rows", () => {
 
   it("hydrating, another sheet over the list reads adopted rows' items at once", async () => {
     const LIST = `@use "/rows" as *;
-      [bind-list] { content: iterate(rows(), ":scope > template", "id"); }`;
+      [bind-list] { content: iterate(rows(), "id", ":scope > template"); }`;
     const READER = `[bind-name] { content: item.name; }`;
     const BODY = `<div data-reader></div><ul bind-list><template><li><b bind-name></b></li></template></ul>`;
     const registerReader = (root: Element) =>
@@ -515,7 +515,7 @@ describe("template() and dangerous-html() paints", () => {
 describe("the window and Quark's own follow-up work", () => {
   // nested paints run in the pass requeued after iterate() adopts the rows
   const SHEET = `
-    [bind-list] { content: iterate(prop("rows"), ":scope > template", "id"); }
+    [bind-list] { content: iterate(prop("rows"), "id", ":scope > template"); }
     [bind-body] { content: dangerous-html(item.html); }
     [bind-card] { content: template(); }
   `;

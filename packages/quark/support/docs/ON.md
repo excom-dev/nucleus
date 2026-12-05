@@ -14,7 +14,7 @@ The prelude says *when*: which events, which filters. The block says *what*: wri
 
 ## Events
 
-`@on click`, `@on super-form-success`, `@on "my:event"` — a bare name or a string. A comma list shares one listener and one block: `@on input, change { … }`. `event.type` tells them apart inside the block.
+`@on click`, `@on provider-fetch-success`, `@on "my:event"` — a bare name or a string. A comma list shares one listener and one block: `@on input, change { … }`. `event.type` tells them apart inside the block.
 
 ## Blocks
 

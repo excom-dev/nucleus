@@ -273,11 +273,32 @@ function snapshot(api) {
   return Object.fromEntries(COUNTED_KEYS.map((key) => [key, api[key].length]));
 }
 
+/*
+ * Tags the entries a mixin just added. An entry the element (or a nearer
+ * mixin) already lists is an override: the earlier entry stays, takes only
+ * the fields it leaves out, and the mixin's copy is dropped — one row per
+ * name.
+ */
 function tagInherited(api, before, fromPackage) {
   for (const key of COUNTED_KEYS) {
     const arr = api[key];
-    for (let i = before[key]; i < arr.length; i++) {
-      if (!arr[i].inheritedFrom) arr[i].inheritedFrom = fromPackage;
+    const known = new Map(
+      arr.slice(0, before[key]).map((entry) => [entry.name, entry]),
+    );
+    const added = arr.splice(before[key]);
+    for (const entry of added) {
+      const own = known.get(entry.name);
+      if (own) {
+        for (const [field, value] of Object.entries(entry)) {
+          if (field !== "inheritedFrom" && own[field] === undefined) {
+            own[field] = value;
+          }
+        }
+        continue;
+      }
+      if (!entry.inheritedFrom) entry.inheritedFrom = fromPackage;
+      known.set(entry.name, entry);
+      arr.push(entry);
     }
   }
 }

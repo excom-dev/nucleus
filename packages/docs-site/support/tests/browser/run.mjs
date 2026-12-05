@@ -219,7 +219,7 @@ if (import.meta.main) {
       await checkHydration(page, "/packages/quark", { loading: LOADING });
       await page.do(() => {
         window.sameDocument = true;
-        document.querySelector('spa-a[route-href="/packages/neutron"]').click();
+        document.querySelector('spa-a > a[href="/packages/neutron"]').click();
       });
       const shown = () =>
         page.run(() => ({

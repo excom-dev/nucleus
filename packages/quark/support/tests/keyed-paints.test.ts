@@ -245,7 +245,7 @@ describe("keyed paints", () => {
       ],
       [
         "iterate(), then text",
-        `content: iterate($items, none, "id");`,
+        `content: iterate($items, "id");`,
         `content: "done";`,
         "done<li>row</li>",
       ],
@@ -254,7 +254,7 @@ describe("keyed paints", () => {
       [
         "text, then iterate()",
         `content: "t";`,
-        `content: iterate($items, none, "id");`,
+        `content: iterate($items, "id");`,
         "t",
       ],
       [
@@ -275,7 +275,7 @@ describe("keyed paints", () => {
     });
 
     it.each([
-      ["iterate()", `content: iterate($items, none, "id");`, "y"],
+      ["iterate()", `content: iterate($items, "id");`, "y"],
       ["a wipe", `content: none;`, "y"],
       ["dangerous-html()", `content: dangerous-html("<b>h</b>");`, "y"],
     ])("text, %s, text", async (_, between, html) => {
@@ -294,7 +294,7 @@ describe("keyed paints", () => {
     it("an empty iterate(), then the empty state's text", async () => {
       const el = await painted(
         `<ul bind-x data-is-empty><template><li></li></template></ul>`,
-        `content: iterate($items, none, "id");`,
+        `content: iterate($items, "id");`,
         `content: "Nothing to do";`,
         []
       );
@@ -304,8 +304,8 @@ describe("keyed paints", () => {
     it("two iterate() rows stay current", async () => {
       const { root, register } = createSheet(
         `<ul bind-list filtered><template><li></li></template></ul>`,
-        `[bind-list] { content: iterate($items, none, "id"); }
-         [bind-list][filtered] { content: iterate($items, none, "id"); }
+        `[bind-list] { content: iterate($items, "id"); }
+         [bind-list][filtered] { content: iterate($items, "id"); }
          li { content: item.label; }`
       );
       const labels = () =>

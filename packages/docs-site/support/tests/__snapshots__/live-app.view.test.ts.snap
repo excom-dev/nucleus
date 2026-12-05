@@ -3,7 +3,7 @@
 exports[`live-app view > renders one editor per file, saves edits, reloads the preview, and resets > complexity 1`] = `
 {
   "attributeRuns": 4,
-  "closest": 0,
+  "closest": 1,
   "getVar": 1,
   "importNode": 2,
   "listenerRuns": 0,

@@ -146,9 +146,7 @@ async function readSupportDocs(packageRoot, { shortName, packageType } = {}) {
 }
 
 /**
- * `./PAGE.md#hash` → the page's site route under `SITE_BASE`, on `href`
- * (external `<a>`) and `route-href` (the `<spa-a>` the renderer emits for
- * relative links) alike.
+ * `./PAGE.md#hash` in an `href` → the page's site route under `SITE_BASE`.
  *
  * Site package: `/docs/<page>`, except `INTRODUCTION.md` — the docs
  * home is `SITE_HOME` (`/`) and `/docs/introduction` is a 404.
@@ -157,8 +155,8 @@ async function readSupportDocs(packageRoot, { shortName, packageType } = {}) {
 export function rewriteDocLinks(html, { shortName, packageType } = {}) {
   if (!html || !shortName) return html;
   return html.replace(
-    /\b(route-href|href)="(?:\.\/)?([\w-]+)\.md(#[^"]*)?"/gi,
-    (_full, attr, name, hash = "") => {
+    /\bhref="(?:\.\/)?([\w-]+)\.md(#[^"]*)?"/gi,
+    (_full, name, hash = "") => {
       const key = name.toLowerCase();
       const route =
         packageType === "site"
@@ -168,7 +166,7 @@ export function rewriteDocLinks(html, { shortName, packageType } = {}) {
           : key === "readme"
             ? `${SITE_BASE}/packages/${shortName}`
             : `${SITE_BASE}/packages/${shortName}/${key}`;
-      return `${attr}="${route}${hash}"`;
+      return `href="${route}${hash}"`;
     },
   );
 }

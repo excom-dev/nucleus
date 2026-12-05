@@ -6,7 +6,7 @@
   </blockquote>
   <!-- cross-origin: the company site's API (CORS allows this origin). Sent without
        credentials: the API takes none, and does not allow a credentialed request. -->
-  <super-form fetch-credentials="omit">
+  <provider-fetch listen-for="submit" fetch-credentials="omit">
     <form action="https://excom.dev/api/release-subscribers" method="post">
       <fieldset role="group">
         <input type="email" name="email" required autocomplete="email" placeholder="you@example.com">
@@ -19,6 +19,6 @@
     </form>
     <p bind-thanks role="status">Thanks — we'll email you when it ships.</p>
     <p bind-error role="alert">Something went wrong. Please try again.</p>
-  </super-form>
+  </provider-fetch>
   <button type="button" class="close" command="--close" commandfor="release-notice" aria-label="Dismiss"></button>
 </content-drawer>

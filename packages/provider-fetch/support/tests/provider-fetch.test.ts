@@ -7,6 +7,7 @@ import {
   it,
   spyFetch,
   vi,
+  wait,
   waitForEvent,
 } from "@excom/nucleus-test";
 import { KitLogger } from "@excom/kit-logger";
@@ -69,7 +70,7 @@ describe("provider-fetch", () => {
 
   it("sets state attributes and fetches data with formRef", async () => {
     const providerFetch = fixture<HTMLProviderFetchElement>(
-      `<provider-fetch form-ref="form" api-method="post">
+      `<provider-fetch form-ref="form" api-method="post" listen-for="">
         <form>
           <input type="text" name="name" value="John Doe">
           <input type="email" name="email" value="j@doe.com">
@@ -84,7 +85,7 @@ describe("provider-fetch", () => {
 
     providerFetch.addEventListener("provider-fetch-loading", () => {
       expect(providerFetch).dom.to.equalTag(
-        `<provider-fetch is-loading form-ref="form" api-method="post" api-url="/api/test"></provider-fetch>`,
+        `<provider-fetch is-loading form-ref="form" api-method="post" listen-for="" api-url="/api/test"></provider-fetch>`,
       );
       expect(providerFetch.provision).toEqual(null);
       expect(fetchSpy).toHaveBeenCalledWith(
@@ -115,13 +116,15 @@ describe("provider-fetch", () => {
 
     providerFetch.addEventListener("provider-fetch-success", () => {
       expect(providerFetch).dom.to.equalTag(
-        `<provider-fetch is-success did-load form-ref="form" api-method="post" api-url="/api/test"></provider-fetch>`,
+        `<provider-fetch is-success did-load form-ref="form" api-method="post" listen-for="" api-url="/api/test"></provider-fetch>`,
       );
       expect(providerFetch.provision?.body).toEqual({ foo: "bar" });
     });
 
     await waitForEvent(providerFetch, "provider-fetch-success", () => {
+      // a command sends the form (connecting never does)
       providerFetch.setAttribute("api-url", "/api/test");
+      invokeCommand(providerFetch, "--fetch");
     });
     expect.assertions(6);
   });
@@ -229,5 +232,340 @@ describe("provider-fetch", () => {
       invokeCommand(providerFetch, "--fetch");
     });
     expect.assertions(3);
+  });
+});
+
+describe("provider-fetch triggers and forms", () => {
+  const level = KitLogger.level;
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+    KitLogger.level = level;
+  });
+
+  // the fetch is the default action of `provider-fetch-submit`: a task later
+  const settle = () => wait(5);
+  const ok = () => spyFetch({ status: 200, body: "{}" });
+  const call = (spy: ReturnType<typeof ok>, i = 0) => {
+    const [url, init] = spy.mock.calls[i] as [string, RequestInit];
+    return {
+      url,
+      method: init.method,
+      body: init.body ? JSON.parse(init.body as string) : undefined,
+    };
+  };
+  const submit = (form: HTMLFormElement, submitter?: HTMLElement) => {
+    const event = new SubmitEvent("submit", {
+      bubbles: true,
+      cancelable: true,
+      submitter: submitter ?? null,
+    });
+    form.dispatchEvent(event);
+    return event;
+  };
+
+  it("fetches api-url on connect, without a deeper form's fields", async () => {
+    const fetchSpy = ok();
+    fixture(`<provider-fetch api-url="/api/list">
+      <div><form action="/api/add" method="post"><input name="q" value="x"></form></div>
+    </provider-fetch>`);
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/list",
+      method: "GET",
+      body: undefined,
+    });
+  });
+
+  it("connecting never sends a form: a direct-child POST form sends no POST", async () => {
+    const fetchSpy = ok();
+    fixture(`<provider-fetch api-url="/api/list">
+      <form action="/api/add" method="post"><input name="q" value="x"></form>
+    </provider-fetch>`);
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/list",
+      method: "GET",
+      body: undefined,
+    });
+  });
+
+  it("a form-only provider (no api-url) sends nothing on connect", async () => {
+    const fetchSpy = ok();
+    fixture(`<provider-fetch><form action="/api/add" method="post"><input name="q" value="x"></form></provider-fetch>`);
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("a filter form (change lifecycle:connected): connect without its query, change with it", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch api-url="/api/search" listen-for="change lifecycle:connected">
+      <form><input name="q" value="milk"></form>
+    </provider-fetch>`);
+    await settle();
+    el.querySelector("input")!.value = "eggs";
+    el.querySelector("input")!.dispatchEvent(new Event("change", { bubbles: true }));
+    await settle();
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
+      "http://localhost:3000/api/search",
+      "http://localhost:3000/api/search?q=eggs",
+    ]);
+  });
+
+  it("a form wrapped in super-form is not its form: no body, native submit kept", async () => {
+    const fetchSpy = ok();
+    vi.spyOn(KitLogger, "warn").mockImplementation(() => {});
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="submit">
+      <super-form><form action="/api/todos" method="post"><input name="t" value="1"></form></super-form>
+    </provider-fetch>`);
+    const event = submit(el.querySelector("form")!);
+    await settle();
+    expect(event.defaultPrevented).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("form-ref names a wrapped form: submit sends it", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="submit" form-ref=":scope > super-form > form">
+      <super-form><form action="/api/todos" method="post"><input name="t" value="1"></form></super-form>
+    </provider-fetch>`);
+    const event = submit(el.querySelector("form")!);
+    await settle();
+    expect(event.defaultPrevented).toBe(true);
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/todos",
+      method: "POST",
+      body: { t: "1" },
+    });
+  });
+
+  it("form-ref matching no form: no request, is-error, provider-fetch-error, console error", async () => {
+    const fetchSpy = ok();
+    const error = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+    const el = fixture<HTMLProviderFetchElement>(
+      `<provider-fetch api-url="/api/a" listen-for="" form-ref="#nope"></provider-fetch>`,
+    );
+    const onError = vi.fn();
+    el.addEventListener("provider-fetch-error", onError);
+    invokeCommand(el, "--fetch");
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(el.isError).toBe(true);
+    expect(onError).toHaveBeenCalledOnce();
+    expect(el.provision).toMatchObject({ message: expect.stringContaining("matches no <form>") });
+    expect(error).toHaveBeenCalledOnce();
+  });
+
+  it("a missing form-ref form aborts the request in flight (latest wins)", async () => {
+    vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+    const fetchSpy = spyFetch({ status: 200, body: "{}" }, 50);
+    const el = fixture<HTMLProviderFetchElement>(
+      `<provider-fetch api-url="/api/a" listen-for="lifecycle:connected"></provider-fetch>`,
+    );
+    await settle();
+    expect(el.isLoading).toBe(true);
+    const { signal } = fetchSpy.mock.calls[0][1] as RequestInit;
+    el.setAttribute("form-ref", "#nope");
+    invokeCommand(el, "--fetch");
+    await settle();
+    expect(signal!.aborted).toBe(true);
+    await wait(80); // past the mock's answer: the old request must not land
+    expect(el.isLoading).toBe(false);
+    expect(el.isError).toBe(true);
+  });
+
+  it("a paused provider does nothing on its automatic fires: no form lookup, no error, no abort", async () => {
+    const error = vi.spyOn(KitLogger, "error").mockImplementation(() => {});
+    const fetchSpy = spyFetch({ status: 200, body: "{}" }, 50);
+    fixture(`<provider-fetch api-url="/api/a" is-paused form-ref="#nope"></provider-fetch>`);
+    await settle();
+    expect(error).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch api-url="/api/a"></provider-fetch>`);
+    await settle();
+    const { signal } = fetchSpy.mock.calls[0][1] as RequestInit;
+    el.setAttribute("form-ref", "#nope");
+    el.setAttribute("is-paused", "");
+    el.setAttribute("api-url", "/api/b");
+    await settle();
+    expect(error).not.toHaveBeenCalled();
+    expect(signal!.aborted).toBe(false);
+    await waitForEvent(el, "provider-fetch-success");
+  });
+
+  it("--fetch from a button in another form sends its own form, not that one", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch id="p" listen-for="">
+      <form action="/api/own" method="post"><input name="own" value="1"></form>
+      <div><form action="/api/other" method="post"><input name="other" value="2"><button type="button" command="--fetch" commandfor="p"></button></form></div>
+    </provider-fetch>`);
+    invokeCommand(el, "--fetch", el.querySelector("button"));
+    await settle();
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/own",
+      method: "POST",
+      body: { own: "1" },
+    });
+  });
+
+  it("listen-for=submit sends the form to its action / method and prevents the native submit", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="submit">
+      <form action="/api/todos" method="post"><input name="title" value="Milk"><input type="number" name="qty" value="2"></form>
+    </provider-fetch>`);
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    const event = submit(el.querySelector("form")!);
+    expect(event.defaultPrevented).toBe(true);
+    await settle();
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/todos",
+      method: "POST",
+      body: { title: "Milk", qty: 2 },
+    });
+  });
+
+  it("a submitter's formaction / formmethod and name / value are sent", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="submit">
+      <form action="/api/todos" method="post">
+        <input name="id" value="7">
+        <button name="intent" value="archive" formaction="/api/todos/7" formmethod="put">Archive</button>
+      </form>
+    </provider-fetch>`);
+    submit(el.querySelector("form")!, el.querySelector("button")!);
+    await settle();
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/todos/7",
+      method: "PUT",
+      body: { id: "7", intent: "archive" },
+    });
+  });
+
+  it("a verb command inside a form sends that form with the verb's method", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch id="p" listen-for="">
+      <form action="/api/todos/7" method="post">
+        <input name="title" value="Eggs">
+        <button type="button" command="--put" commandfor="p">Save</button>
+      </form>
+    </provider-fetch>`);
+    invokeCommand(el, "--put", el.querySelector("button"));
+    await settle();
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/todos/7",
+      method: "PUT",
+      body: { title: "Eggs" },
+    });
+  });
+
+  it("--fetch keeps the configured method: the form's beats api-method", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="" api-method="delete">
+      <form action="/api/todos" method="post"><input name="t" value="1"></form>
+    </provider-fetch>`);
+    const button = document.createElement("button");
+    el.querySelector("form")!.append(button);
+    invokeCommand(el, "--fetch", button);
+    await settle();
+    expect(call(fetchSpy).method).toBe("POST");
+  });
+
+  it("--delete outside any form uses api-url and puts no body", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(
+      `<provider-fetch listen-for="" api-url="/api/todos/7"></provider-fetch>`,
+    );
+    invokeCommand(el, "--delete");
+    await settle();
+    expect(call(fetchSpy)).toEqual({
+      url: "http://localhost:3000/api/todos/7",
+      method: "DELETE",
+      body: undefined,
+    });
+  });
+
+  it("form-ref: a command sends the named form, as query params for a GET; connect does not", async () => {
+    const fetchSpy = ok();
+    const el = fixture(`<section>
+      <form id="filters"><input name="q" value="milk"></form>
+      <provider-fetch api-url="/api/search" form-ref="#filters"></provider-fetch>
+    </section>`).querySelector("provider-fetch")!;
+    await settle();
+    invokeCommand(el, "--fetch");
+    await settle();
+    expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
+      "http://localhost:3000/api/search",
+      "http://localhost:3000/api/search?q=milk",
+    ]);
+  });
+
+  it("is-paused holds automatic fetches only; unpausing fetches", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch api-url="/api/a" is-paused listen-for="submit lifecycle:connected">
+      <form><input name="x" value="1"></form>
+    </provider-fetch>`);
+    el.setAttribute("api-url", "/api/b");
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    submit(el.querySelector("form")!);
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    invokeCommand(el, "--fetch");
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    el.removeAttribute("is-paused");
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    // an automatic fire never sends its form
+    expect(call(fetchSpy, 2).url).toBe("http://localhost:3000/api/b");
+  });
+
+  it("without any URL: silent on connect, warns for a command, never fetches", async () => {
+    const fetchSpy = ok();
+    const warn = vi.spyOn(KitLogger, "warn").mockImplementation(() => {});
+    const el = fixture<HTMLProviderFetchElement>(`<provider-fetch></provider-fetch>`);
+    expect(warn).not.toHaveBeenCalled();
+    invokeCommand(el, "--fetch");
+    await settle();
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("refetches on a real reconnect", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(
+      `<provider-fetch api-url="/api/a"></provider-fetch>`,
+    );
+    const host = el.parentElement!;
+    await waitForEvent(el, "provider-fetch-success");
+    el.remove();
+    await settle();
+    host.append(el);
+    await settle();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("listen-for='' never fetches by itself", async () => {
+    const fetchSpy = ok();
+    const el = fixture<HTMLProviderFetchElement>(
+      `<provider-fetch listen-for="" api-url="/api/a"></provider-fetch>`,
+    );
+    el.setAttribute("api-url", "/api/b");
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("a canceled provider-fetch-submit sends nothing", async () => {
+    const fetchSpy = ok();
+    const host = document.createElement("div");
+    host.addEventListener("provider-fetch-submit", (e) => e.preventDefault());
+    host.innerHTML = `<provider-fetch api-url="/api/a"></provider-fetch>`;
+    document.body.append(host);
+    await settle();
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

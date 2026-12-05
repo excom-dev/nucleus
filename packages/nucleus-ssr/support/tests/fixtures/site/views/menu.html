@@ -22,7 +22,7 @@
         content: $menu.special;
         @delay 3000 { content: "Sold out"; }
       }
-      [bind-dishes] { content: iterate($menu.dishes, ":scope > template", "name"); }
+      [bind-dishes] { content: iterate($menu.dishes, "name", ":scope > template"); }
       [bind-dish] { content: item.name; }
       [bind-tags] { content: iterate(item.tags); }
       [bind-tag] { content: item; }

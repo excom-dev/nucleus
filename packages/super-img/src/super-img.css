@@ -1,8 +1,72 @@
+/**
+ * Styles for `<super-img>`. Layout sits in an anonymous layer (any rule of
+ * yours wins); helper geometry and show / hide are unlayered, so generic
+ * resets (`img { display: block }`) cannot reveal a hidden helper, while a
+ * rule as specific as these (`super-img[is-error] > [slot="fallback"]`) still
+ * overrides them.
+ * @element super-img
+ */
+
 /* Aliases */
 @custom-selector :--super-img super-img, .tag-super-img;
 
+/* Layered: the host. */
 @define-mixin module-super-img {
+  /* Sized by its image; helpers cover that box. */
   :--super-img {
-    display: block;
+    position: relative;
+    display: grid;
+    width: fit-content;
+    /* keeps the placeholder's `z-index: -1` inside */
+    isolation: isolate;
+
+    /* no baseline gap under a `<picture>`'s image */
+    & > picture > img {
+      display: block;
+    }
+  }
+}
+
+/* Unlayered: helpers and states. */
+@define-mixin module-super-img-states {
+  super-img > [slot] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Under the image: shows without JS until the image paints, and while it
+     waits to be revealed. Fallback / preview stay above. */
+  super-img > [slot="placeholder"] {
+    z-index: -1;
+  }
+
+  /* Placeholder until the first load settles; fallback on error; preview
+     while a picked file shows. */
+  super-img:not([is-error]) > [slot="fallback"],
+  super-img:is([did-load], [is-error]) > [slot="placeholder"],
+  super-img:not([is-previewing]) > [slot="preview"] {
+    display: none;
+  }
+
+  /* Reveal after decode, only with a placeholder: the image is hidden (still
+     laid out) until it has loaded, so the preview shows instead. Without one
+     it stays visible like a plain `<img>`: browsers skip an `opacity: 0`
+     image as the LCP candidate, and hiding it on define would flicker. A
+     broken image without a fallback keeps showing its `alt`. */
+  super-img:defined:not([did-load], [is-error]):has(> [slot="placeholder"])
+    > :is(img, picture):not([slot]) {
+    opacity: 0;
+  }
+
+  super-img[is-error]:has(> [slot="fallback"]) > :is(img, picture):not([slot]) {
+    visibility: hidden;
+  }
+
+  /* The tag alias has no states: its image only. */
+  .tag-super-img > [slot] {
+    display: none;
   }
 }
