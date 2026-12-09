@@ -1,6 +1,6 @@
 {
   "name": "@excom/super-input",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "<super-input> custom element — a native <input> with live formatting, custom validity messages and auto-labeling",
   "license": "MIT",
   "engines": {

@@ -2,6 +2,37 @@
   "name": "@excom/provider-fetch",
   "entries": [
     {
+      "version": "0.1.6",
+      "tag": "@excom/provider-fetch_v0.1.6",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Fix the `doFetch([url, requestInit])` wording in the API reference"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Improve the npm listing: a description of what the element does, search keywords, and a `homepage` that opens its page on nucleus.excom.dev"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/fetchable-element\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^0.2.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/provider-fetch_v0.1.5",
       "date": "Wed, 07 Oct 2026 20:47:39 GMT",

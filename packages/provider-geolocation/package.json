@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-geolocation",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<provider-geolocation> custom element — the Geolocation API as attributes: request a position and read the result",
   "license": "MIT",
   "engines": {

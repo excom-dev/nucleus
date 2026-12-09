@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-orientation",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<provider-orientation> custom element — device orientation as attributes: a compass heading normalized across iOS and Android",
   "license": "MIT",
   "engines": {

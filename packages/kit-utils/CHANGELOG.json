@@ -2,6 +2,28 @@
   "name": "@excom/kit-utils",
   "entries": [
     {
+      "version": "0.3.1",
+      "tag": "@excom/kit-utils_v0.3.1",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Add tests for the key filter"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Update the npm `homepage` to the docs site, nucleus.excom.dev"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.3.0",
       "tag": "@excom/kit-utils_v0.3.0",
       "date": "Wed, 07 Oct 2026 20:47:39 GMT",

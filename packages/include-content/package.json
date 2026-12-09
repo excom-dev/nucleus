@@ -1,6 +1,6 @@
 {
   "name": "@excom/include-content",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<include-content> custom element — render a template or a remote view where and when it is needed: lazy, conditional or portalled",
   "license": "MIT",
   "engines": {

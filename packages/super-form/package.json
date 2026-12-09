@@ -1,6 +1,6 @@
 {
   "name": "@excom/super-form",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "<super-form> custom element — submit a native form as an AJAX request and publish the response",
   "license": "MIT",
   "engines": {

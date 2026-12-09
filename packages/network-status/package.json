@@ -1,6 +1,6 @@
 {
   "name": "@excom/network-status",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<network-status> custom element — online / offline state, connection type and speed as live attributes",
   "license": "MIT",
   "engines": {

@@ -1,6 +1,6 @@
 {
   "name": "@excom/dialog-anchor",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<dialog-anchor> custom element — open and close a native <dialog> on click, without JavaScript",
   "license": "MIT",
   "engines": {

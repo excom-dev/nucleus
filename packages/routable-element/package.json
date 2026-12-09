@@ -1,6 +1,6 @@
 {
   "name": "@excom/routable-element",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "URL matching for Neutron elements — path patterns, params and regex routes through `route-href`",
   "license": "MIT",
   "engines": {

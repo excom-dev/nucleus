@@ -1,6 +1,6 @@
 {
   "name": "@excom/kit-logger",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "kit-logger library",
   "license": "MIT",
   "engines": {

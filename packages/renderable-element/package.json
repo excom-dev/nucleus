@@ -1,6 +1,6 @@
 {
   "name": "@excom/renderable-element",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Base for Neutron elements that render a <template> on demand — owns the load and render lifecycle",
   "license": "MIT",
   "engines": {

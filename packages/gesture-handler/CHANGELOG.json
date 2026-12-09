@@ -2,6 +2,44 @@
   "name": "@excom/gesture-handler",
   "entries": [
     {
+      "version": "0.2.5",
+      "tag": "@excom/gesture-handler_v0.2.5",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Improve the npm listing: a description of what the element does, search keywords, and a `homepage` that opens its page on nucleus.excom.dev"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^0.2.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-carousel\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-drawer\" to `^0.2.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/event-handler\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^0.4.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^0.2.2`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.4",
       "tag": "@excom/gesture-handler_v0.2.4",
       "date": "Thu, 08 Oct 2026 09:18:50 GMT",

@@ -1,6 +1,6 @@
 {
   "name": "@excom/web-authn",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "<web-authn> custom element — passkey registration and sign-in (WebAuthn) from an HTML form",
   "license": "MIT",
   "engines": {

@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-fetch",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "<provider-fetch> custom element — fetch data from HTML attributes and publish the response for Quark to render",
   "license": "MIT",
   "engines": {

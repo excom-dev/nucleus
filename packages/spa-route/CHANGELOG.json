@@ -2,6 +2,44 @@
   "name": "@excom/spa-route",
   "entries": [
     {
+      "version": "0.5.1",
+      "tag": "@excom/spa-route_v0.5.1",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Improve the npm listing: a description of what the element does, search keywords, and a `homepage` that opens its page on nucleus.excom.dev"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-router\" to `^0.2.3`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/listenable-element\" to `^0.2.3`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^0.2.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/renderable-element\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/routable-element\" to `^0.2.3`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.5.0",
       "tag": "@excom/spa-route_v0.5.0",
       "date": "Thu, 08 Oct 2026 05:32:46 GMT",

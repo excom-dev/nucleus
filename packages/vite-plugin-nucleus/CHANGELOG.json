@@ -2,6 +2,31 @@
   "name": "@excom/vite-plugin-nucleus",
   "entries": [
     {
+      "version": "0.1.3",
+      "tag": "@excom/vite-plugin-nucleus_v0.1.3",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Add the package's pages to the docs site's Markdown mirror (`build:docs` script)"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Improve the npm listing: search keywords, and a `homepage` that opens the package's page on nucleus.excom.dev"
+          },
+          {
+            "comment": "Fix `npm install` of a project with the plugin and Vite 8.3 failing on a peer conflict over `sugarss`: the plugin now uses `postcss-mixins` 12, whose `sugarss` is the one Vite accepts. The CSS it builds is unchanged"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.2",
       "tag": "@excom/vite-plugin-nucleus_v0.1.2",
       "date": "Thu, 08 Oct 2026 07:48:57 GMT",

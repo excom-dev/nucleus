@@ -1,6 +1,6 @@
 {
   "name": "@excom/scroll-into-view",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<scroll-into-view> custom element — scroll an element into view on connect, on click or on any event",
   "license": "MIT",
   "engines": {

@@ -1,6 +1,6 @@
 {
   "name": "@excom/listenable-element",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Declarative event and lifecycle listening for Neutron elements, with filters and debounce",
   "license": "MIT",
   "engines": {
