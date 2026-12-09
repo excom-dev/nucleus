@@ -1,0 +1,6 @@
+@import "@excom/nucleus-kit/basic.css";
+
+/* the link of the page on screen */
+spa-a[is-active] {
+  font-weight: bold;
+}

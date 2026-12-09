@@ -29,19 +29,22 @@ export const moduleFile = (url: string): string => {
 Quark.moduleLoader = (url) => import(/* @vite-ignore */ moduleFile(url));
 
 const GUIDE = new RegExp(`^${SITE_BASE}/docs/([^/]+)$`);
-const PACKAGE = new RegExp(`^${SITE_BASE}/packages/([^/]+)$`);
+const PACKAGE = new RegExp(`^${SITE_BASE}/packages/([^/]+)(?:/([^/]+))?$`);
 
 /**
  * The site path of a page's markdown file: a guide's is `/docs/<name>.md`
- * (the docs home is the Introduction), a package's page `/<package>.md`.
- * Undefined for any other page. It maps the route only: a package may have
- * no file, so `afterRender` asks for it.
+ * (the docs home is the Introduction), a package's page `/<package>.md`, one
+ * of its doc pages `/<package>/<page>.md`. Undefined for any other page. It
+ * maps the route only: a package or a page may have no file, so `afterRender`
+ * asks for it.
  */
 export const markdownHref = (pathname: string): string | undefined => {
   const guide =
     pathname === SITE_HOME ? SITE_HOME_DOC : GUIDE.exec(pathname)?.[1];
-  const pkg = PACKAGE.exec(pathname)?.[1];
-  return guide ? `/docs/${guide}.md` : pkg && `/${pkg}.md`;
+  const [, pkg, page] = PACKAGE.exec(pathname) ?? [];
+  return guide
+    ? `/docs/${guide}.md`
+    : pkg && (page ? `/${pkg}/${page}.md` : `/${pkg}.md`);
 };
 
 /** Adds the alternate link to `markdown` when a HEAD request for it is ok; an error is no answer. */
@@ -71,12 +74,19 @@ const linkMarkdown = async (
  * is the page's own so the prerender cache sees it: a file that appears or
  * goes is a changed page. The kit's check runs first: it fails a sitemap
  * URL only the fallback route matches (a soft 404), and a not-found path a
- * route matches. The not-found page gets none of these.
+ * route matches. The not-found page gets none of these and is kept out of
+ * the index: the host answers an unknown path with it and a 404, but `/404`
+ * itself with a 200.
  */
 export const afterRender = (page: RenderPage & { document: Document }) => {
   checkRoute(page);
-  if (page.notFound) return;
   const { url, window, document } = page;
+  if (page.notFound) {
+    document
+      .querySelector('meta[name="robots"]')
+      ?.setAttribute("content", "noindex");
+    return;
+  }
   const { origin, pathname } = new URL(url, document.location.href);
   const canonical = Object.assign(document.createElement("link"), {
     rel: "canonical",

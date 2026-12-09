@@ -18,7 +18,8 @@
     "zip": "wxt zip",
     "compile": "tsc --noEmit",
     "postinstall": "wxt prepare",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "@excom/content-tabs": "workspace:^",

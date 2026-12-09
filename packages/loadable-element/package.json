@@ -1,7 +1,7 @@
 {
   "name": "@excom/loadable-element",
   "version": "0.2.2",
-  "description": "LoadableElement base for Neutron elements",
+  "description": "Loading / success / error state, a provision and three events for Neutron elements that do async work",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,14 +33,20 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/loadable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/loadable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/loadable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "LoadableElement",
     "loadable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "loading-state",
+    "async",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"

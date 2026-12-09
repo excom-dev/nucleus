@@ -1,7 +1,7 @@
 {
   "name": "@excom/detect-media",
   "version": "0.1.8",
-  "description": "<detect-media> custom element",
+  "description": "<detect-media> custom element — a live media query as an attribute that CSS and Quark can select on",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -36,12 +36,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/detect-media"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/detect-media/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/detect-media",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "detect-media",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "media-query",
+    "matchmedia",
+    "responsive"
   ],
   "excom": {
     "packageType": "kit-element"

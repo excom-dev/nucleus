@@ -167,6 +167,18 @@ describe("prerender entry", () => {
     ).toEqual([undefined, undefined]);
   });
 
+  it("keeps the not-found page out of the index, and no routed page", () => {
+    const robots = document.createElement("meta");
+    robots.setAttribute("name", "robots");
+    robots.setAttribute("content", "index,follow");
+    document.head.append(robots);
+    render("/packages/quark", `<spa-route is-active></spa-route>`);
+    expect(robots.getAttribute("content")).toBe("index,follow");
+    render(config.NOT_FOUND, `<spa-route is-fallback is-active></spa-route>`);
+    expect(robots.getAttribute("content")).toBe("noindex");
+    robots.remove();
+  });
+
   it("fails a soft 404 and a not-found path a route matched", () => {
     expect(() =>
       render("/nope", `<spa-route is-fallback is-active></spa-route>`)

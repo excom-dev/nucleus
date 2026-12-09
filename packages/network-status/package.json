@@ -1,7 +1,7 @@
 {
   "name": "@excom/network-status",
   "version": "0.1.4",
-  "description": "<network-status> custom element",
+  "description": "<network-status> custom element — online / offline state, connection type and speed as live attributes",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,12 +33,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/network-status"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/network-status/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/network-status",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "network-status",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "online",
+    "offline",
+    "network-information"
   ],
   "excom": {
     "packageType": "kit-element"

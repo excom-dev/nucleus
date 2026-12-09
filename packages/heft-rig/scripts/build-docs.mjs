@@ -1,44 +1,89 @@
 #!/usr/bin/env node
 /**
- * `rush build:docs` / `pnpm build:docs`: one Markdown file per CEM element
- * into `support/dist-docs/<element>.md`.
+ * `rush build:docs` / `pnpm build:docs`: a package's Markdown into
+ * `support/dist-docs/`, laid out as `build:docs-index` mirrors it
+ * (`<repo>/dist-docs/`, then the site). What is written depends on the package:
  *
- * Inputs (CEM required; rest optional):
+ *   - CEM (`support/custom-elements.json`): one `<element>.md` per declaration
+ *   - no CEM, `excom.packageType: "site"`: its guides, `docs/<page>.md`
+ *   - no CEM otherwise, a library or tool: `<shortName>.md`, its whole docs in
+ *     one file, plus `<shortName>/<page>.md` per page of a multi-page one
+ *
+ * Inputs (all optional but the CEM for an element package):
  *   - `support/custom-elements.json` — this package's CEM
  *     (from build:package-metas)
  *   - `node_modules/@<scope>/<pkg>/support/custom-elements.json` —
  *     upstream CEMs via `mixins[].package` (flatten composition)
- *   - `support/docs/README.md` — prose, primary element only; skeleton
- *     with placeholders expanded in place (mirrors the docs site)
- *   - `CHANGELOG.json` — release notes, primary only: the newest
- *     `RELEASE_NOTES_LIMIT` releases, then a link to the rest on the site
- *   - `support/demos/*.html` (not index) — snippets, primary only
+ *   - `support/docs/README.md` — prose: the primary element's skeleton, a
+ *     library's main page; placeholders expanded in place (mirrors the docs
+ *     site)
+ *   - `support/docs/<PAGE>.md` — a library's other pages, a site's guides
+ *     (`INTERNAL.md`, contributor notes, never); in every page, include
+ *     blocks are expanded first (`doc-includes.mjs`)
+ *   - `support/docs-sections.json` — a library's page order
+ *   - `CHANGELOG.json` — release notes, primary element / library README: the
+ *     newest `RELEASE_NOTES_LIMIT` releases, then a link to the rest on the site
+ *   - `support/demos/*.html` (not index) — snippets
  *
- * README placeholders (same as the docs site):
+ * README / page placeholders (same as the docs site):
  *   - `<include-content data-demo="NAME">` → fenced HTML demo source
  *   - `<live-demo src="pkg/NAME">` → fenced HTML demo source
  *   - `template-ref="/views/install-section/install-section.html"` → install/import
  *   - `template-ref="/views/api-reference/api-reference.html"` → CEM API tables
+ *     (a library has no CEM: one line linking the reference on the site)
  *
- * Output names: tag (`spa-a.md`) or kebab declaration (`listenable-element.md`
- * for `ListenableElement`). Primary = filename matching the package shortname
- * (`spa-route.md` in `spa-route`), else first decl. Only primary gets README,
- * release notes and demos.
+ * Element output names: tag (`spa-a.md`) or kebab declaration
+ * (`listenable-element.md` for `ListenableElement`). Primary = filename
+ * matching the package shortname (`spa-route.md` in `spa-route`), else first
+ * decl. Only primary gets README, release notes and demos. Mixin
+ * attributes/events/slots fold into the API table with `Inherited from`.
  *
- * Mixin attributes/events/slots fold into the API table with `Inherited from`.
- * No CEM → silent skip (Rush bulk stays runnable).
+ * Library output: `<shortName>.md` is the README, its release notes, then
+ * every other page one heading level deeper (one `#` per file), in
+ * `docs-sections.json` order, the unlisted pages after by name. A page that
+ * does not start with its `# title` gets one from its key (`titleCaseKey`,
+ * as the site titles it), so it is a section of its own, never the tail of
+ * the one before.
+ * `<shortName>/<page>.md` is one page, headings as written, named like its
+ * route (`/packages/<shortName>/<page>`).
+ *
+ * Links between a package's pages (`./PAGE.md#hash`, any case) point at the
+ * page's own file, relative to the file written, so they resolve wherever the
+ * mirror is read. Site routes stay as written: only `build:docs-index` knows
+ * which of them have a file.
+ *
+ * Nothing to render (no CEM declarations, no README, no guides) → silent
+ * skip (Rush bulk stays runnable).
  */
-import { readFile, readdir, mkdir, writeFile, rm, copyFile } from "node:fs/promises";
+import { readFile, readdir, mkdir, writeFile, rm } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
 import { packageUrl } from "./build-npm-readmes.mjs";
+import { expandIncludes } from "./doc-includes.mjs";
+import { titleCaseKey } from "./build-search-docs.mjs";
 import { readReleaseNotes } from "./release-notes.mjs";
 
-/** Newest releases inlined in the primary element's docs. */
+/** Newest releases inlined in the primary element's docs / a library's README. */
 export const RELEASE_NOTES_LIMIT = 3;
+
+// Constants stay above the `isMain` run below: it would read a later `const` unset.
+
+/** A fenced code block (regex source, `m` flag), to pass through untouched. */
+export const FENCE = String.raw`^[ \t]*(\`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$`;
+
+/* Code (fenced, then an inline span), or the target of an inline link / image with its optional title. */
+const CODE_OR_LINK = new RegExp(
+  String.raw`${FENCE}|\`[^\`\n]*\`|(\]\()([^)\s]+)((?:\s+(?:"[^"]*"|'[^']*'))?\))`,
+  "gm",
+);
+
+const FENCE_OR_HEADING = new RegExp(String.raw`${FENCE}|^#{1,5}(?=[ \t])`, "gm");
+
+/** A sibling page: `PAGE.md`, `./PAGE.md`, either with a `#hash`. */
+const PAGE_LINK = /^(?:\.\/)?([\w-]+)\.md(#.*)?$/i;
 
 export async function buildDocs(packageRoot = process.cwd()) {
   const pkg = JSON.parse(
@@ -50,7 +95,9 @@ export async function buildDocs(packageRoot = process.cwd()) {
     path.resolve(packageRoot, "support/custom-elements.json"),
   );
   if (!cem) {
-    await buildSiteDocs(packageRoot);
+    await (pkg.excom?.packageType === "site"
+      ? buildSiteDocs(packageRoot)
+      : buildLibraryDocs(packageRoot, pkg, shortName));
     return;
   }
 
@@ -62,9 +109,8 @@ export async function buildDocs(packageRoot = process.cwd()) {
     flats.push(await flattenDeclaration(decl, packageRoot));
   }
 
-  const readme = await readIfExists(
-    path.resolve(packageRoot, "support/docs/README.md"),
-  );
+  const readmePath = path.resolve(packageRoot, "support/docs/README.md");
+  const readme = await readIfExists(readmePath).then((md) => md && expandIncludes(md, readmePath));
   const demos = await readDemos(path.resolve(packageRoot, "support/demos"));
   const installation = buildInstallation(pkg, packageRoot);
   const releaseNotes = renderReleaseNotes(
@@ -167,27 +213,150 @@ if (await isMain()) {
 }
 
 /**
- * No CEM: copy `support/docs/*.md` → `support/dist-docs/docs/<lowercase>.md`
+ * Site package: `support/docs/*.md` → `support/dist-docs/docs/<lowercase>.md`
  * for `build:docs-index` to mirror into repo-root `dist-docs/`.
  */
 async function buildSiteDocs(packageRoot) {
-  const docsDir = path.resolve(packageRoot, "support/docs");
-  if (!existsSync(docsDir)) return;
-  // `INTERNAL.md` holds contributor notes, never consumer docs.
+  const sources = await readPages(path.resolve(packageRoot, "support/docs"));
+  if (!sources.size) return;
+  const files = new Map([...sources.keys()].map((key) => [key, `docs/${key}.md`]));
+
+  const outDir = path.resolve(packageRoot, "support/dist-docs");
+  await rm(outDir, { recursive: true, force: true });
+  await mkdir(path.resolve(outDir, "docs"), { recursive: true });
+
+  for (const [key, source] of sources) {
+    const file = files.get(key);
+    await writeFile(path.resolve(outDir, file), linkPages(source, file, files), "utf8");
+  }
+}
+
+/**
+ * Library / tool (no CEM, not a site): `<shortName>.md`, plus
+ * `<shortName>/<page>.md` per page when it has more than its README. See the
+ * header for the layout. No README → nothing written.
+ */
+async function buildLibraryDocs(packageRoot, pkg, shortName) {
+  const sources = await readPages(path.resolve(packageRoot, "support/docs"));
+  if (!sources.get("readme")) return;
+
+  const { sections } =
+    (await readJson(path.resolve(packageRoot, "support/docs-sections.json"))) ?? {};
+  const pages = orderPages(
+    [...sources.keys()].filter((key) => key !== "readme"),
+    sections,
+  );
+  const whole = `${shortName}.md`;
+  const files = new Map([
+    ["readme", whole],
+    ...pages.map((key) => [key, `${shortName}/${key}.md`]),
+  ]);
+  const includes = {
+    demos: await readDemos(path.resolve(packageRoot, "support/demos")),
+    installation: buildInstallation(pkg, packageRoot),
+  };
+  // A page as it reads in `file`: its links from there, placeholders expanded.
+  const render = (key, file) =>
+    expandReadmeIncludes(linkPages(sources.get(key), file, files), includes).markdown.trim();
+  const releaseNotes = renderReleaseNotes(
+    await readReleaseNotes(packageRoot, pkg.name),
+    shortName,
+  );
+
+  const outDir = path.resolve(packageRoot, "support/dist-docs");
+  await rm(outDir, { recursive: true, force: true });
+  // `mkdir -p`: the pages' folder when there are pages, else `outDir` alone.
+  await mkdir(path.resolve(outDir, pages.length ? shortName : "."), { recursive: true });
+
+  // Each page a section of the one file, under its own title or one made from its key.
+  const section = (key) => {
+    const page = render(key, whole);
+    return demoteHeadings(/^#[ \t]/.test(page) ? page : `# ${titleCaseKey(key)}\n\n${page}`);
+  };
+  await writeFile(
+    path.resolve(outDir, whole),
+    [
+      [render("readme", whole), "", ...releaseNotes].join("\n").trimEnd(),
+      ...pages.map(section),
+    ].join("\n\n") + "\n",
+    "utf8",
+  );
+  for (const key of pages) {
+    const file = files.get(key);
+    await writeFile(path.resolve(outDir, file), `${render(key, file)}\n`, "utf8");
+  }
+}
+
+/** `support/docs/*.md` by lowercase basename, include blocks expanded. `INTERNAL.md` holds contributor notes, never consumer docs. */
+async function readPages(docsDir) {
+  if (!existsSync(docsDir)) return new Map();
   const files = (await readdir(docsDir)).filter(
     (f) => f.endsWith(".md") && f.toLowerCase() !== "internal.md",
   );
-  if (!files.length) return;
+  return new Map(
+    await Promise.all(
+      files.map(async (file) => [
+        file.replace(/\.md$/i, "").toLowerCase(),
+        expandIncludes(await readFile(path.resolve(docsDir, file), "utf8"), path.resolve(docsDir, file)),
+      ]),
+    ),
+  );
+}
 
-  const outDir = path.resolve(packageRoot, "support/dist-docs");
-  const docsOut = path.resolve(outDir, "docs");
-  await rm(outDir, { recursive: true, force: true });
-  await mkdir(docsOut, { recursive: true });
+/**
+ * Page keys in `docs-sections.json` order (`sections[].docs`), then the
+ * unlisted ones by name. Listed keys with no page are dropped.
+ *
+ * @param {string[]} keys
+ * @param {{ docs?: string[] }[]} [sections]
+ */
+export function orderPages(keys, sections) {
+  const listed = (Array.isArray(sections) ? sections : [])
+    .flatMap((section) => section?.docs ?? [])
+    .filter((key) => keys.includes(key));
+  return [...new Set([...listed, ...[...keys].sort()])];
+}
 
-  for (const file of files) {
-    const name = file.replace(/\.md$/i, "").toLowerCase();
-    await copyFile(path.resolve(docsDir, file), path.resolve(docsOut, `${name}.md`));
-  }
+// --- Links and headings --------------------------------------------------
+
+/**
+ * Every Markdown link target outside code through `map`; a falsy result
+ * keeps the target as written.
+ *
+ * @param {string} md
+ * @param {(target: string) => string | undefined} map
+ */
+export function mapLinks(md, map) {
+  return md.replace(CODE_OR_LINK, (full, _fence, open, target, close) => {
+    const next = open && map(target);
+    return next ? `${open}${next}${close}` : full;
+  });
+}
+
+/**
+ * The link from one mirror file to another, both as paths from the mirror
+ * root. Relative, so it holds in `dist-docs/` on disk and on the site alike.
+ */
+export function relativeLink(from, to) {
+  const link = path.posix.relative(path.posix.dirname(from), to);
+  return link.startsWith(".") ? link : `./${link}`;
+}
+
+/**
+ * Source links between a package's pages → each page's file in `files`
+ * (page key → mirror path), relative to `file`. A link to no page stays.
+ */
+function linkPages(md, file, files) {
+  return mapLinks(md, (target) => {
+    const [, name, hash = ""] = PAGE_LINK.exec(target) ?? [];
+    const to = files.get(name?.toLowerCase());
+    return to && relativeLink(file, to) + hash;
+  });
+}
+
+/** Every heading outside code one level deeper (`######` stays): a page under its library's one `#`. */
+function demoteHeadings(md) {
+  return md.replace(FENCE_OR_HEADING, (full, fence) => (fence ? full : `#${full}`));
 }
 
 // --- I/O helpers --------------------------------------------------------
@@ -415,8 +584,9 @@ function renderReleaseNotes(releases, shortName) {
 }
 
 /**
- * Expand docs-site include markers in a README so the file matches the portal
- * after Quark resolves them.
+ * Expand docs-site include markers in a README / page so the file matches the
+ * portal after Quark resolves them. No `decl` (a library): the API marker
+ * becomes a line that points at the reference on the site.
  */
 function expandReadmeIncludes(readme, { decl, demos, installation }) {
   const demosByName = new Map(demos.map((d) => [d.name, d]));
@@ -445,6 +615,12 @@ function expandReadmeIncludes(readme, { decl, demos, installation }) {
     }
     if (templateRef.includes("api-reference")) {
       usedApi = true;
+      // A library has no CEM: its tables are on the site, where the README's heading anchors.
+      if (!decl) {
+        return installation
+          ? `\nSee the [API reference](${packageUrl(installation.shortName)}#md-api-reference) on the site.\n`
+          : "";
+      }
       const lines = [];
       // Nested under the README `### API Reference` heading.
       renderDeclSections(lines, decl, {

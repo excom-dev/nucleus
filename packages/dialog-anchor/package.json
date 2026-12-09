@@ -1,7 +1,7 @@
 {
   "name": "@excom/dialog-anchor",
   "version": "0.1.4",
-  "description": "<dialog-anchor> custom element",
+  "description": "<dialog-anchor> custom element — open and close a native <dialog> on click, without JavaScript",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/dialog-anchor"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/dialog-anchor/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/dialog-anchor",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "dialog-anchor",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "dialog",
+    "modal"
   ],
   "excom": {
     "packageType": "kit-element"

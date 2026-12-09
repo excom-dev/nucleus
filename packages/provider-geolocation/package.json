@@ -1,7 +1,7 @@
 {
   "name": "@excom/provider-geolocation",
   "version": "0.1.4",
-  "description": "<provider-geolocation> custom element",
+  "description": "<provider-geolocation> custom element — the Geolocation API as attributes: request a position and read the result",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,12 +33,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/provider-geolocation"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/provider-geolocation/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/provider-geolocation",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "provider-geolocation",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "geolocation",
+    "location",
+    "gps"
   ],
   "excom": {
     "packageType": "kit-element"

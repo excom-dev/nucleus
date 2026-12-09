@@ -1,0 +1,11 @@
+// Cloudflare Workers static assets: `vite preview` serves dist/ by these
+// options, and `npx wrangler deploy` publishes it as they say.
+{
+  "name": "nucleus-app",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist",
+    // every route has its prerendered file; any other path answers 404.html
+    "not_found_handling": "404-page"
+  }
+}

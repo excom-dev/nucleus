@@ -438,10 +438,10 @@ describe("buildDocs", () => {
     expect(md).toBe("# T\n\n## Installation\n\n`@excom/empty-api` v1.2.3\n\n```bash\npnpm add @excom/empty-api\n```\n\n```bash\nnpm install @excom/empty-api\n```\n\n```bash\nyarn add @excom/empty-api\n```\n\n### Import\n\n```ts\nimport \"@excom/empty-api\";\n```\n");
   });
 
-  it("copies support/docs for packages without a CEM", async () => {
+  it("copies support/docs for a site package", async () => {
     const root = path.join(tmp, "site");
     writeFiles(root, {
-      "package.json": packageJson("@excom/site"),
+      "package.json": packageJson("@excom/site", { excom: { packageType: "site" } }),
       "support/docs/QUICK_START.md": "# Quick",
       "support/docs/Other.md": "# Other",
       "support/docs/INTERNAL.md": "# contributor notes, never copied",
@@ -465,14 +465,24 @@ describe("buildDocs", () => {
     await buildDocs(noMd);
     expect(existsSync(path.join(noMd, "support/dist-docs"))).toBe(false);
 
+    // a corrupt CEM is no CEM: a site's guides, a library's README
     const corrupt = path.join(tmp, "corrupt");
     writeFiles(corrupt, {
-      "package.json": packageJson("@excom/corrupt"),
+      "package.json": packageJson("@excom/corrupt", { excom: { packageType: "site" } }),
       "support/custom-elements.json": "{ nope",
       "support/docs/A.md": "# A",
     });
     await buildDocs(corrupt);
     expect(read(corrupt, "support/dist-docs/docs/a.md")).toBe("# A");
+
+    const corruptLibrary = path.join(tmp, "corrupt-library");
+    writeFiles(corruptLibrary, {
+      "package.json": packageJson("@excom/corrupt-library"),
+      "support/custom-elements.json": "{ nope",
+      "support/docs/README.md": "# R",
+    });
+    await buildDocs(corruptLibrary);
+    expect(read(corruptLibrary, "support/dist-docs/corrupt-library.md")).toBe("# R\n");
 
     const empty = path.join(tmp, "empty");
     writeFiles(empty, {
@@ -481,5 +491,248 @@ describe("buildDocs", () => {
     });
     await buildDocs(empty);
     expect(existsSync(path.join(empty, "support/dist-docs"))).toBe(false);
+  });
+
+  it("points a site package's links between its guides at their files", async () => {
+    const root = path.join(tmp, "site-links");
+    writeFiles(root, {
+      "package.json": packageJson("@excom/site-links", { excom: { packageType: "site" } }),
+      "support/docs/INTRODUCTION.md":
+        "# Intro\n\n[Start](./QUICK_START.md#md-install), [same](quick_start.md), [notes](./INTERNAL.md), [route](/docs/quick_start).\n\n`[code](./QUICK_START.md)`\n",
+      "support/docs/QUICK_START.md": "# Quick\n\nBack [home](./INTRODUCTION.md).\n",
+      "support/docs/INTERNAL.md": "# contributor notes",
+    });
+    await buildDocs(root);
+    expect(read(root, "support/dist-docs/docs/introduction.md")).toBe(
+      "# Intro\n\n[Start](./quick_start.md#md-install), [same](./quick_start.md), [notes](./INTERNAL.md), [route](/docs/quick_start).\n\n`[code](./QUICK_START.md)`\n",
+    );
+    expect(read(root, "support/dist-docs/docs/quick_start.md")).toBe(
+      "# Quick\n\nBack [home](./introduction.md).\n",
+    );
+  });
+
+  describe("a library (no CEM, not a site)", () => {
+    const LIB_README = `# lib
+
+Lib does things. Second sentence.
+
+## Installation
+
+<include-content is-active template-ref="/views/install-section/install-section.html"></include-content>
+
+## Usage
+
+See [Guide](./GUIDE.md), [setup](GUIDE.md#md-setup), [Zed](./zed.md), [self](./README.md#md-usage), [notes](./INTERNAL.md), [gone](./GONE.md) and [site](/docs/intro).
+
+\`[code](./GUIDE.md)\`
+
+### API Reference
+
+<include-content is-active template-ref="/views/api-reference/api-reference.html"></include-content>
+`;
+
+    const LIB_GUIDE = `# Guide
+
+Lead sentence.
+
+## Setup
+
+Back to [the README](./README.md) or on to [Zed](./ZED.md#md-end).
+
+<include-content data-demo="basic"></include-content>
+
+\`\`\`bash
+# not a heading
+[not a link](./ZED.md)
+\`\`\`
+
+###### Deepest
+`;
+
+    const buildLib = async (name: string, files: Record<string, string>) => {
+      const root = path.join(tmp, name);
+      writeFiles(root, {
+        "package.json": packageJson(`@excom/${name}`, { excom: { packageType: "library" } }),
+        ...files,
+      });
+      await buildDocs(root);
+      return root;
+    };
+
+    const multiPage = () =>
+      buildLib("lib", {
+        "support/docs/README.md": LIB_README,
+        "support/docs/GUIDE.md": LIB_GUIDE,
+        "support/docs/ZED.md": "# Zed\n\nLast.\n\n## End\n",
+        "support/docs/ALPHA.md": "# Alpha\n\nUnlisted.\n",
+        "support/docs/INTERNAL.md": "# contributor notes, never rendered",
+        "support/docs/notes.txt": "x",
+        // order: zed, guide; `missing` has no page; alpha is in no section
+        "support/docs-sections.json": JSON.stringify({
+          sections: [
+            { id: "a", title: "A", docs: ["zed", "missing"] },
+            { id: "empty", title: "Empty" },
+            { id: "b", title: "B", docs: ["guide", "zed"] },
+          ],
+        }),
+        "support/demos/basic.html": "<p>demo</p>\n",
+        "support/demos/unused.html": "<p>unused</p>",
+        "support/dist-docs/stale.md": "stale",
+        "support/dist-docs/docs/readme.md": "stale: what the old build wrote",
+        "CHANGELOG.json": changelogJson("@excom/lib", [{ version: "0.2.0", comments: { minor: ["Add `x`"] } }]),
+      });
+
+    it("writes its whole docs in one file and one file per page", async () => {
+      const root = await multiPage();
+      const out = path.join(root, "support/dist-docs");
+      expect(readdirSync(out).sort()).toEqual(["lib", "lib.md"]);
+      // every page but the README and INTERNAL.md, named like its route
+      expect(readdirSync(path.join(out, "lib")).sort()).toEqual(["alpha.md", "guide.md", "zed.md"]);
+      expect(read(out, "lib/zed.md")).toBe("# Zed\n\nLast.\n\n## End\n");
+      expect(read(out, "lib.md")).not.toContain("contributor notes");
+    });
+
+    it("orders the one file: README, release notes, then the pages one heading level deeper", async () => {
+      const md = read(await multiPage(), "support/dist-docs/lib.md");
+      expect(md.match(/^#+ .*/gm)).toEqual([
+        "# lib",
+        "## Installation",
+        "### Import",
+        "## Usage",
+        "### API Reference",
+        "## Release notes",
+        "### 0.2.0 (2026-09-30)",
+        // docs-sections order, each page once, then the unlisted ones by name
+        "## Zed",
+        "### End",
+        "## Guide",
+        "### Setup",
+        // code is not a heading
+        "# not a heading",
+        // no seventh level
+        "###### Deepest",
+        "## Alpha",
+      ]);
+      expect(md.match(/^# /gm)).toHaveLength(2);
+      expect(md).toContain("- Add `x`\n\n## Zed\n\nLast.\n\n### End\n\n## Guide\n\nLead sentence.");
+      expect(md.endsWith("## Alpha\n\nUnlisted.\n")).toBe(true);
+    });
+
+    it("leaves a page's headings as written in its own file", async () => {
+      const md = read(await multiPage(), "support/dist-docs/lib/guide.md");
+      expect(md.match(/^#+ .*/gm)).toEqual(["# Guide", "## Setup", "# not a heading", "###### Deepest"]);
+    });
+
+    it("expands the placeholders as the site does, and drops the API one", async () => {
+      const root = await multiPage();
+      const md = read(root, "support/dist-docs/lib.md");
+      expect(md).toContain("## Installation\n\n\n`@excom/lib` v1.2.3\n\n```bash\npnpm add @excom/lib\n```");
+      expect(md).toContain('import { /* … */ } from "@excom/lib";');
+      // no CEM, no tables: the heading keeps a line that leads to them
+      expect(md).toContain(
+        "### API Reference\n\n\nSee the [API reference](https://nucleus.excom.dev/packages/lib#md-api-reference) on the site.\n\n## Release notes",
+      );
+      expect(md).not.toContain("<include-content");
+      // a demo shows where a page asks for it: none is appended
+      expect(md).toContain("```html\n<p>demo</p>\n```");
+      expect(md).not.toContain("unused");
+      expect(md).not.toContain("Demo sources");
+      expect(md.match(/## Installation/g)).toHaveLength(1);
+      expect(read(root, "support/dist-docs/lib/guide.md")).toContain("```html\n<p>demo</p>\n```");
+    });
+
+    it("points the links between its pages at their files, from the file each is written in", async () => {
+      const root = await multiPage();
+      // the README, in the one file
+      const whole = read(root, "support/dist-docs/lib.md");
+      expect(whole).toContain(
+        "See [Guide](./lib/guide.md), [setup](./lib/guide.md#md-setup), [Zed](./lib/zed.md), [self](./lib.md#md-usage), " +
+          // no page: as written. A site route too: the index step knows which have a file
+          "[notes](./INTERNAL.md), [gone](./GONE.md) and [site](/docs/intro).",
+      );
+      // a page, in the one file
+      expect(whole).toContain("Back to [the README](./lib.md) or on to [Zed](./lib/zed.md#md-end).");
+      // the same page, in its own file
+      const page = read(root, "support/dist-docs/lib/guide.md");
+      expect(page).toContain("Back to [the README](../lib.md) or on to [Zed](./zed.md#md-end).");
+      // code is never rewritten
+      for (const md of [whole, page]) expect(md).toContain("# not a heading\n[not a link](./ZED.md)\n");
+      expect(whole).toContain("`[code](./GUIDE.md)`");
+    });
+
+    it("gives a page without a title one from its key, so it is a section of its own under no other", async () => {
+      const root = await buildLib("untitled", {
+        "support/docs/README.md": "# untitled\n\nLead.\n",
+        // a list alone, a title that is not first, a page that starts a level down
+        "support/docs/BREAKING_CHANGES.md": "- Renamed `a`\n- Removed `b`\n",
+        "support/docs/LATE_TITLE.md": "Before.\n\n# Late\n\nAfter.\n",
+        "support/docs/SUB-ONLY.md": "## Sub\n\nText.\n",
+        "support/docs/TITLED.md": "# Titled\n\nText.\n",
+        "CHANGELOG.json": changelogJson("@excom/untitled", [{ version: "0.2.0", comments: { minor: ["Add `x`"] } }]),
+      });
+      // README, its release notes, then the pages: none of them under the notes
+      expect(read(root, "support/dist-docs/untitled.md")).toBe(
+        [
+          "# untitled",
+          "Lead.",
+          "## Release notes",
+          "### 0.2.0 (2026-09-30)",
+          "- Add `x`",
+          "## Breaking Changes",
+          "- Renamed `a`\n- Removed `b`",
+          "## Late Title",
+          "Before.",
+          "## Late",
+          "After.",
+          "## Sub Only",
+          "### Sub",
+          "Text.",
+          "## Titled",
+          "Text.",
+        ].join("\n\n") + "\n",
+      );
+      // its own file stays as written
+      expect(read(root, "support/dist-docs/untitled/breaking_changes.md")).toBe("- Renamed `a`\n- Removed `b`\n");
+    });
+
+    it("is just its README when that is its only page", async () => {
+      const root = await buildLib("solo", {
+        "support/docs/README.md": "# solo\n\nOne page, [itself](./README.md).\n\n## Usage\n",
+        "support/docs/INTERNAL.md": "# notes",
+        // a sections file without sections, or one that is no JSON, orders nothing
+        "support/docs-sections.json": "{ nope",
+      });
+      expect(readdirSync(path.join(root, "support/dist-docs"))).toEqual(["solo.md"]);
+      expect(read(root, "support/dist-docs/solo.md")).toBe(
+        "# solo\n\nOne page, [itself](./solo.md).\n\n## Usage\n",
+      );
+    });
+
+    it("orders its pages by name without a sections file, or with one of another shape", async () => {
+      for (const [name, sections] of [
+        ["no-sections", undefined],
+        ["odd-sections", JSON.stringify({ sections: "none" })],
+        ["null-sections", "null"],
+      ] as const) {
+        const root = await buildLib(name, {
+          "support/docs/README.md": "# r",
+          "support/docs/B.md": "# B",
+          "support/docs/A.md": "# A",
+          ...(sections ? { "support/docs-sections.json": sections } : {}),
+        });
+        expect(read(root, `support/dist-docs/${name}.md`), name).toBe("# r\n\n## A\n\n## B\n");
+      }
+    });
+
+    it("writes nothing without a README, and leaves what is there", async () => {
+      for (const [name, files] of [
+        ["no-readme", { "support/docs/GUIDE.md": "# Guide" }],
+        ["empty-readme", { "support/docs/README.md": "", "support/docs/GUIDE.md": "# Guide" }],
+        ["no-docs", {}],
+      ] as const) {
+        const root = await buildLib(name, { ...files, "support/dist-docs/kept.md": "kept" });
+        expect(readdirSync(path.join(root, "support/dist-docs")), name).toEqual(["kept.md"]);
+      }
+    });
   });
 });

@@ -1,7 +1,7 @@
 {
   "name": "@excom/content-tabs",
   "version": "0.1.5",
-  "description": "<content-tabs> custom element",
+  "description": "<content-tabs> custom elements — tabs and accordions with single, multi or toggle selection",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -34,12 +34,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/content-tabs"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/content-tabs/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/content-tabs",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "content-tabs",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "tabs",
+    "accordion"
   ],
   "excom": {
     "packageType": "kit-element"

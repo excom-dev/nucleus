@@ -1,8 +1,9 @@
 # Plain-text documentation, as markdown:
-#   /llms.txt         index of every guide and package page
-#   /llms-full.txt    all docs in one file
-#   /docs/<page>.md   one guide
-#   /<package>.md     one package page
+#   /llms.txt               index of every guide, package page and example
+#   /llms-full.txt          all docs in one file
+#   /docs/<page>.md         one guide
+#   /<package>.md           one element, or the whole docs of a library or tool
+#   /<package>/<page>.md    one page of a library's docs
 
 User-agent: *
 Allow: /

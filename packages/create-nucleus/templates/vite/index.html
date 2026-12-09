@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Nucleus app</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32">
+    <link rel="stylesheet" href="./shell.css">
+    <script type="module">import "@excom/nucleus-kit/nucleus-kit.progressive";</script>
+  </head>
+  <body>
+    <spa-manager class="abstract">
+      <header>
+        <nav>
+          <ul>
+            <li><strong>Nucleus app</strong></li>
+          </ul>
+          <ul>
+            <li><spa-a route-href="/" role="link">Home</spa-a></li>
+            <li><spa-a route-href="/about" role="link">About</spa-a></li>
+          </ul>
+        </nav>
+      </header>
+      <main>
+        <spa-route route-href="/" template-ref="/views/home/home.html" document-title="Home · Nucleus app"></spa-route>
+        <spa-route route-href="/about" template-ref="/views/about/about.html" document-title="About · Nucleus app"></spa-route>
+        <spa-route route-regex=".*" is-fallback template-ref="/views/not-found/not-found.html" document-title="Not found · Nucleus app"></spa-route>
+      </main>
+    </spa-manager>
+  </body>
+</html>

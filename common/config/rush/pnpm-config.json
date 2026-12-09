@@ -136,7 +136,7 @@
     // doesn't go stale and trigger the "browsers data is X months old"
     // warning during builds/tests. Bump this string occasionally; no need
     // to touch any package.json.
-    "caniuse-lite": "1.0.30001793"
+    "caniuse-lite": "1.0.30001832"
   },
 
   /**

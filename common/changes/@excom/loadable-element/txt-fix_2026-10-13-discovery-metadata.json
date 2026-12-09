@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/loadable-element",
+      "comment": "Improve the npm listing: a description of what the base does, search keywords, and a `homepage` that opens its page on nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/loadable-element"
+}

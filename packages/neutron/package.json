@@ -18,7 +18,8 @@
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "@excom/kit-devtools": "workspace:^",
@@ -34,14 +35,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/neutron"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/neutron/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/neutron",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "Neutron",
     "neutron",
-    "kit-element-base",
+    "web-components",
+    "web-component",
     "custom-elements",
-    "nucleus-stack"
+    "nucleus-stack",
+    "kit-element-base",
+    "element-factory",
+    "typescript",
+    "lifecycle"
   ],
   "excom": {
     "packageType": "element-base"

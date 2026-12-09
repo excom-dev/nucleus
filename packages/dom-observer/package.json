@@ -34,13 +34,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/dom-observer"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/dom-observer/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/dom-observer",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "dom-observer",
-    "neutron",
+    "web-components",
+    "web-component",
     "custom-elements",
-    "mutation-observer"
+    "nucleus-stack",
+    "neutron",
+    "mutation-observer",
+    "dom"
   ],
   "excom": {
     "documented": true,

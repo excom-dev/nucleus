@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  caniuse-lite: 1.0.30001793
+  caniuse-lite: 1.0.30001832
 
 pnpmfileChecksum: sha256-La8sfCMI7irxJPTW6u4mJb4vNiyLrXeEbKaXv5G3dL0=
 
@@ -76,6 +76,27 @@ importers:
       '@excom/nucleus-test':
         specifier: workspace:^
         version: link:../nucleus-test
+
+  ../../packages/create-nucleus:
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-kit':
+        specifier: workspace:^
+        version: link:../nucleus-kit
+      '@excom/nucleus-ssr':
+        specifier: workspace:^
+        version: link:../nucleus-ssr
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+      '@excom/vite-plugin-nucleus':
+        specifier: workspace:^
+        version: link:../vite-plugin-nucleus
+      vite:
+        specifier: ^8.3.0
+        version: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
 
   ../../packages/data-table:
     dependencies:
@@ -196,6 +217,25 @@ importers:
 
   ../../packages/docs-site:
     dependencies:
+      '@excom/nucleus-kit':
+        specifier: workspace:^
+        version: link:../nucleus-kit
+      '@excom/nucleus-quark-highlighter':
+        specifier: workspace:^
+        version: link:../nucleus-quark-highlighter
+      idb:
+        specifier: ^8.0.3
+        version: 8.0.3
+      js-beautify:
+        specifier: ^1.15.4
+        version: 1.15.4
+      minisearch:
+        specifier: ^7.2.0
+        version: 7.2.0
+      shiki:
+        specifier: ^4.0.2
+        version: 4.0.2
+    devDependencies:
       '@excom/abortable-element':
         specifier: workspace:^
         version: link:../abortable-element
@@ -208,6 +248,9 @@ importers:
       '@excom/content-tabs':
         specifier: workspace:^
         version: link:../content-tabs
+      '@excom/create-nucleus':
+        specifier: workspace:^
+        version: link:../create-nucleus
       '@excom/data-table':
         specifier: workspace:^
         version: link:../data-table
@@ -238,21 +281,15 @@ importers:
       '@excom/gesture-handler':
         specifier: workspace:^
         version: link:../gesture-handler
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
       '@excom/include-content':
         specifier: workspace:^
         version: link:../include-content
-      '@excom/kit-logger':
-        specifier: workspace:^
-        version: link:../kit-logger
       '@excom/kit-router':
         specifier: workspace:^
         version: link:../kit-router
-      '@excom/kit-scroller':
-        specifier: workspace:^
-        version: link:../kit-scroller
-      '@excom/kit-shims':
-        specifier: workspace:^
-        version: link:../kit-shims
       '@excom/kit-utils':
         specifier: workspace:^
         version: link:../kit-utils
@@ -262,9 +299,6 @@ importers:
       '@excom/loadable-element':
         specifier: workspace:^
         version: link:../loadable-element
-      '@excom/mapbox-view':
-        specifier: workspace:^
-        version: link:../mapbox-view
       '@excom/network-status':
         specifier: workspace:^
         version: link:../network-status
@@ -274,12 +308,15 @@ importers:
       '@excom/nucleus-devtools':
         specifier: workspace:^
         version: link:../nucleus-devtools
-      '@excom/nucleus-kit':
+      '@excom/nucleus-dom':
         specifier: workspace:^
-        version: link:../nucleus-kit
-      '@excom/nucleus-quark-highlighter':
+        version: link:../nucleus-dom
+      '@excom/nucleus-ssr':
         specifier: workspace:^
-        version: link:../nucleus-quark-highlighter
+        version: link:../nucleus-ssr
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
       '@excom/provider-fetch':
         specifier: workspace:^
         version: link:../provider-fetch
@@ -295,6 +332,9 @@ importers:
       '@excom/quark':
         specifier: workspace:^
         version: link:../quark
+      '@excom/quark-formatter':
+        specifier: workspace:^
+        version: link:../quark-formatter
       '@excom/quark-sheet':
         specifier: workspace:^
         version: link:../quark-sheet
@@ -316,49 +356,18 @@ importers:
       '@excom/super-form':
         specifier: workspace:^
         version: link:../super-form
-      '@excom/super-img':
-        specifier: workspace:^
-        version: link:../super-img
       '@excom/super-input':
         specifier: workspace:^
         version: link:../super-input
       '@excom/valence':
         specifier: workspace:^
         version: link:../valence
-      '@excom/web-authn':
-        specifier: workspace:^
-        version: link:../web-authn
-      idb:
-        specifier: ^8.0.3
-        version: 8.0.3
-      js-beautify:
-        specifier: ^1.15.4
-        version: 1.15.4
-      minisearch:
-        specifier: ^7.2.0
-        version: 7.2.0
-      shiki:
-        specifier: ^4.0.2
-        version: 4.0.2
-    devDependencies:
-      '@excom/heft-rig':
-        specifier: workspace:^
-        version: link:../heft-rig
-      '@excom/nucleus-dom':
-        specifier: workspace:^
-        version: link:../nucleus-dom
-      '@excom/nucleus-ssr':
-        specifier: workspace:^
-        version: link:../nucleus-ssr
-      '@excom/nucleus-test':
-        specifier: workspace:^
-        version: link:../nucleus-test
-      '@excom/quark-formatter':
-        specifier: workspace:^
-        version: link:../quark-formatter
       '@excom/vite-plugin-nucleus':
         specifier: workspace:^
         version: link:../vite-plugin-nucleus
+      '@excom/web-authn':
+        specifier: workspace:^
+        version: link:../web-authn
 
   ../../packages/dom-observer:
     dependencies:
@@ -509,16 +518,16 @@ importers:
         version: 5.9.3
       vite:
         specifier: ^8.3.0
-        version: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
       vite-bundle-analyzer:
         specifier: ^1.3.2
         version: 1.3.2
       vite-plugin-dts:
         specifier: ^5.1.0
-        version: 5.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 5.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
       vitest:
         specifier: ^4.1.11
-        version: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
 
   ../../packages/include-content:
     dependencies:
@@ -729,7 +738,7 @@ importers:
         version: 5.9.3
       wxt:
         specifier: ^0.20.5
-        version: 0.20.27(@types/node@20.19.27)(eslint@9.39.2(jiti@2.7.0))(jiti@2.7.0)(rolldown@1.2.8)
+        version: 0.20.27(@types/node@20.19.27)(eslint@9.39.2(jiti@2.7.0))(jiti@2.7.0)(rolldown@1.2.8)(sugarss@5.0.2(postcss@8.5.28))
 
   ../../packages/nucleus-dom:
     dependencies:
@@ -892,7 +901,7 @@ importers:
         version: link:../heft-rig
       vitest:
         specifier: ^4.1.11
-        version: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+        version: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
 
   ../../packages/provider-fetch:
     dependencies:
@@ -1229,8 +1238,8 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1(postcss@8.5.28)
       postcss-mixins:
-        specifier: ^11.0.3
-        version: 11.0.3(postcss@8.5.28)
+        specifier: ^12.1.2
+        version: 12.1.2(postcss@8.5.28)
       postcss-preset-env:
         specifier: ^10.5.0
         version: 10.5.0(postcss@8.5.28)
@@ -1243,7 +1252,7 @@ importers:
         version: link:../nucleus-test
       vite:
         specifier: ^8.3.0
-        version: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+        version: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
 
   ../../packages/web-authn:
     dependencies:
@@ -2846,8 +2855,8 @@ packages:
     resolution: {integrity: sha512-8WB3Jcas3swSvjIeA2yvCJ+Miyz5l1ZmB6HFb9R1317dt9LCQoswg/BGrmAmkWVEszSrrg4RwmO46qIm2OEnSA==}
     engines: {node: '>=16'}
 
-  caniuse-lite@1.0.30001793:
-    resolution: {integrity: sha512-iwSsYWaCOoh26cV8NwNRViHlrfUvYsHDfRVcbtmw0Kg6PJIZZXwMkj1442FYLBGkeUf1juAsU3DTfxW579mrPA==}
+  caniuse-lite@1.0.30001832:
+    resolution: {integrity: sha512-0KbDOsXFf/+Ix/qEevRwpAiXFlsOzDcLU0dJsM9uc8G4q+6lzuJ60mz0qZoRPmdXD4lrd6Vl5iC1fn1zw8Qgvw==}
 
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
@@ -4622,9 +4631,9 @@ packages:
     peerDependencies:
       postcss: ^8.4
 
-  postcss-mixins@11.0.3:
-    resolution: {integrity: sha512-HZa6DHlN7uCkp7GTFNvhpyK/Gi9+vrVG7FPl2oQdj+sXUuYo4ri9OsWBseTnvnLfWxRWOq8/VwcHcixtZPrRRg==}
-    engines: {node: ^18.0 || ^ 20.0 || >= 22.0}
+  postcss-mixins@12.1.2:
+    resolution: {integrity: sha512-90pSxmZVfbX9e5xCv7tI5RV1mnjdf16y89CJKbf/hD7GyOz1FCxcYMl8ZYA8Hc56dbApTKKmU9HfvgfWdCxlwg==}
+    engines: {node: ^20.0 || ^22.0 || >=24.0}
     peerDependencies:
       postcss: ^8.2.14
 
@@ -5095,9 +5104,9 @@ packages:
   stubborn-utils@1.0.2:
     resolution: {integrity: sha512-zOh9jPYI+xrNOyisSelgym4tolKTJCQd5GBhK0+0xJvcYDcwlOoxF/rnFKQ2KRZknXSG9jWAp66fwP6AxN9STg==}
 
-  sugarss@4.0.1:
-    resolution: {integrity: sha512-WCjS5NfuVJjkQzK10s8WOBY+hhDxxNt/N6ZaGwxFZ+wN3/lKKFSaaKUNecULcTTvE4urLcKaZFQD8vO0mOZujw==}
-    engines: {node: '>=12.0'}
+  sugarss@5.0.2:
+    resolution: {integrity: sha512-30Zt7tXECUXZbVRmmo/2+90UMl/mD8gBrNeRozE/6Gp2uEktD01m/hVFRrTsgg7Ca2ZmW68HX40aZ23byUiwdg==}
+    engines: {node: '>=18.0'}
     peerDependencies:
       postcss: ^8.3.3
 
@@ -6805,7 +6814,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+      vitest: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
 
   '@vitest/expect@4.1.11':
     dependencies:
@@ -6816,13 +6825,13 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.1.1
 
-  '@vitest/mocker@4.1.11(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))':
+  '@vitest/mocker@4.1.11(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
 
   '@vitest/pretty-format@4.1.11':
     dependencies:
@@ -7069,7 +7078,7 @@ snapshots:
   autoprefixer@10.4.23(postcss@8.5.28):
     dependencies:
       browserslist: 4.28.1
-      caniuse-lite: 1.0.30001793
+      caniuse-lite: 1.0.30001832
       fraction.js: 5.3.4
       picocolors: 1.1.1
       postcss: 8.5.28
@@ -7110,7 +7119,7 @@ snapshots:
   browserslist@4.28.1:
     dependencies:
       baseline-browser-mapping: 2.9.11
-      caniuse-lite: 1.0.30001793
+      caniuse-lite: 1.0.30001832
       electron-to-chromium: 1.5.267
       node-releases: 2.0.27
       update-browserslist-db: 1.2.3(browserslist@4.28.1)
@@ -7167,7 +7176,7 @@ snapshots:
 
   camelcase@8.0.0: {}
 
-  caniuse-lite@1.0.30001793: {}
+  caniuse-lite@1.0.30001832: {}
 
   ccount@2.0.1: {}
 
@@ -8948,13 +8957,13 @@ snapshots:
       postcss: 8.5.28
       postcss-value-parser: 4.2.0
 
-  postcss-mixins@11.0.3(postcss@8.5.28):
+  postcss-mixins@12.1.2(postcss@8.5.28):
     dependencies:
       postcss: 8.5.28
       postcss-js: 4.1.0(postcss@8.5.28)
       postcss-simple-vars: 7.0.1(postcss@8.5.28)
-      sugarss: 4.0.1(postcss@8.5.28)
-      tinyglobby: 0.2.15
+      sugarss: 5.0.2(postcss@8.5.28)
+      tinyglobby: 0.2.17
 
   postcss-nesting@13.0.2(postcss@8.5.28):
     dependencies:
@@ -9483,7 +9492,7 @@ snapshots:
 
   stubborn-utils@1.0.2: {}
 
-  sugarss@4.0.1(postcss@8.5.28):
+  sugarss@5.0.2(postcss@8.5.28):
     dependencies:
       postcss: 8.5.28
 
@@ -9576,7 +9585,7 @@ snapshots:
 
   undici-types@6.21.0: {}
 
-  unimport@6.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)):
+  unimport@6.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))):
     dependencies:
       acorn: 8.17.0
       escape-string-regexp: 5.0.0
@@ -9590,7 +9599,7 @@ snapshots:
       scule: 1.3.0
       strip-literal: 3.1.0
       tinyglobby: 0.2.17
-      unplugin: 3.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0))
+      unplugin: 3.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
       unplugin-utils: 0.3.2
     optionalDependencies:
       rolldown: 1.2.8
@@ -9631,7 +9640,7 @@ snapshots:
 
   unpipe@1.0.0: {}
 
-  unplugin-dts@1.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)):
+  unplugin-dts@1.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))):
     dependencies:
       '@rollup/pluginutils': 5.3.0
       '@volar/typescript': 2.4.27
@@ -9647,7 +9656,7 @@ snapshots:
       '@microsoft/api-extractor': 7.55.5(@types/node@20.19.27)
       esbuild: 0.28.2
       rolldown: 1.2.8
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
     transitivePeerDependencies:
       - supports-color
 
@@ -9663,7 +9672,7 @@ snapshots:
       picomatch: 4.0.5
       webpack-virtual-modules: 0.6.2
 
-  unplugin@3.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)):
+  unplugin@3.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       picomatch: 4.0.7
@@ -9671,7 +9680,7 @@ snapshots:
     optionalDependencies:
       esbuild: 0.27.2
       rolldown: 1.2.8
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
 
   update-browserslist-db@1.2.3(browserslist@4.28.1):
     dependencies:
@@ -9714,13 +9723,13 @@ snapshots:
 
   vite-bundle-analyzer@1.3.2: {}
 
-  vite-node@6.0.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0):
+  vite-node@6.0.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)):
     dependencies:
       cac: 7.0.0
       es-module-lexer: 2.3.0
       obug: 2.1.1
       pathe: 2.0.3
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
     transitivePeerDependencies:
       - '@types/node'
       - '@vitejs/devtools'
@@ -9735,12 +9744,12 @@ snapshots:
       - tsx
       - yaml
 
-  vite-plugin-dts@5.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)):
+  vite-plugin-dts@5.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))):
     dependencies:
-      unplugin-dts: 1.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+      unplugin-dts: 1.1.0(@microsoft/api-extractor@7.55.5(@types/node@20.19.27))(esbuild@0.28.2)(rolldown@1.2.8)(typescript@5.9.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
     optionalDependencies:
       '@microsoft/api-extractor': 7.55.5(@types/node@20.19.27)
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
     transitivePeerDependencies:
       - '@rspack/core'
       - '@vue/language-core'
@@ -9750,7 +9759,7 @@ snapshots:
       - typescript
       - webpack
 
-  vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0):
+  vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -9762,8 +9771,9 @@ snapshots:
       esbuild: 0.27.2
       fsevents: 2.3.3
       jiti: 2.7.0
+      sugarss: 5.0.2(postcss@8.5.28)
 
-  vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0):
+  vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -9775,11 +9785,12 @@ snapshots:
       esbuild: 0.28.2
       fsevents: 2.3.3
       jiti: 2.7.0
+      sugarss: 5.0.2(postcss@8.5.28)
 
-  vitest@4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)):
+  vitest@4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0))
+      '@vitest/mocker': 4.1.11(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11
@@ -9796,7 +9807,7 @@ snapshots:
       tinyexec: 1.2.4
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
       why-is-node-running: 2.3.0
     optionalDependencies:
       '@types/node': 20.19.27
@@ -9911,7 +9922,7 @@ snapshots:
       is-wsl: 3.1.1
       powershell-utils: 0.1.0
 
-  wxt@0.20.27(@types/node@20.19.27)(eslint@9.39.2(jiti@2.7.0))(jiti@2.7.0)(rolldown@1.2.8):
+  wxt@0.20.27(@types/node@20.19.27)(eslint@9.39.2(jiti@2.7.0))(jiti@2.7.0)(rolldown@1.2.8)(sugarss@5.0.2(postcss@8.5.28)):
     dependencies:
       '@1natsu/wait-element': 4.2.0
       '@aklinker1/rollup-plugin-visualizer': 5.12.0
@@ -9951,9 +9962,9 @@ snapshots:
       publish-browser-extension: 4.0.5
       scule: 1.3.0
       tinyglobby: 0.2.17
-      unimport: 6.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0))
-      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)
-      vite-node: 6.0.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)
+      unimport: 6.3.0(esbuild@0.27.2)(rolldown@1.2.8)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
+      vite: 8.3.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
+      vite-node: 6.0.0(@types/node@20.19.27)(esbuild@0.27.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28))
       web-ext-run: 0.2.4
     optionalDependencies:
       eslint: 9.39.2(jiti@2.7.0)

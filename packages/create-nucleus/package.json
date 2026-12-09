@@ -1,0 +1,65 @@
+{
+  "name": "@excom/create-nucleus",
+  "version": "0.1.0",
+  "description": "Start a Nucleus Stack project: npm create @excom/nucleus",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.13.0"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "*.mjs",
+    "*.d.mts",
+    "src",
+    "templates"
+  ],
+  "scripts": {
+    "build": "node -e \"console.log('create-nucleus: no build output')\"",
+    "build:watch": "node -e \"console.log('create-nucleus: no build watch')\"",
+    "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
+    "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
+    "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
+  },
+  "dependencies": {},
+  "peerDependencies": {},
+  "devDependencies": {
+    "@excom/heft-rig": "workspace:^",
+    "@excom/nucleus-kit": "workspace:^",
+    "@excom/nucleus-ssr": "workspace:^",
+    "@excom/nucleus-test": "workspace:^",
+    "@excom/vite-plugin-nucleus": "workspace:^",
+    "vite": "^8.3.0"
+  },
+  "repository": {
+    "url": "excom-dev/nucleus",
+    "directory": "packages/create-nucleus"
+  },
+  "homepage": "https://nucleus.excom.dev/packages/create-nucleus",
+  "bugs": "https://github.com/excom-dev/nucleus/issues",
+  "keywords": [
+    "create-nucleus",
+    "tool",
+    "nucleus-stack",
+    "create",
+    "scaffolding",
+    "starter",
+    "template"
+  ],
+  "excom": {
+    "documented": true,
+    "packageType": "tool",
+    "testExclude": [
+      "templates/**"
+    ],
+    "umd": false
+  },
+  "bin": {
+    "create-nucleus": "./create-nucleus.mjs"
+  },
+  "exports": {
+    ".": "./index.mjs"
+  }
+}

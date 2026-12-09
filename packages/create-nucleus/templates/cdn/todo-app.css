@@ -1,0 +1,36 @@
+@scope {
+  /* data-driven css */
+  provider-fetch[is-error] ul::before {
+    display: block;
+    padding: 0.6rem 1rem;
+    color: var(--v-del-color);
+    font-size: 0.875rem;
+    content: "Could not load todos.";
+  }
+  li:has(:checked) input[name="title"] {
+    color: var(--v-muted-color);
+    text-decoration: line-through;
+  }
+
+  /* layout: a row per todo, no list markers; Valence styles the controls */
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  li,
+  form[method="patch"] {
+    display: flex;
+    align-items: center;
+    gap: var(--v-spacing);
+  }
+  li > super-form:first-child,
+  li input[name="title"] {
+    flex: 1;
+  }
+  li :is(input, button) {
+    margin: 0;
+  }
+  li button {
+    width: auto;
+  }
+}

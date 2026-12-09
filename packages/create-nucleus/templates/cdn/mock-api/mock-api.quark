@@ -1,0 +1,10 @@
+/*
+ * The stand-in API answers once its worker controls this page, a moment after
+ * a first visit loads: note it on <service-worker>, then let the list read.
+ */
+service-worker {
+  data-api-ready: prop("provision").hasController;
+}
+:scope:has(service-worker[data-api-ready]) provider-fetch[is-paused] {
+  is-paused: none;
+}

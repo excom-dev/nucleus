@@ -1,0 +1,11 @@
+/* When the list has loaded, render one row per link and fill it from its item. */
+provider-fetch[is-success] {
+  $links: prop("provision").body;
+  ul {
+    content: iterate($links, none, "href");
+  }
+  a {
+    href: item.href;
+    content: item.title;
+  }
+}

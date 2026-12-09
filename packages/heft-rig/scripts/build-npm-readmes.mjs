@@ -10,12 +10,15 @@
  *
  * Inputs (first one that exists wins, per package):
  *   - `<repo>/packages/<pkg>/support/dist-docs/<element>.md` — per-element
- *     docs from `build:docs`. Concatenated: the file named after the package
- *     first, then the rest alphabetically, separated by `---`.
+ *     docs from `build:docs`, for a package with a CEM
+ *     (`support/custom-elements.json`). Concatenated: the file named after
+ *     the package first, then the rest alphabetically, separated by `---`.
  *   - `<repo>/packages/<pkg>/support/docs/README.md` — the hand-written
- *     overview / page index, used verbatim. Library packages (quark,
- *     neutron, quark-parser, valence, …) have no CEM and so no per-element
- *     docs; this is their source.
+ *     overview / page index, used verbatim but for its include blocks
+ *     (`doc-includes.mjs`). Library packages (quark,
+ *     neutron, quark-parser, valence, …) have no CEM: this is their source.
+ *     Their `build:docs` output (`<pkg>.md`, the whole docs in one file with
+ *     links into the Markdown mirror) is for `build:docs-index`, not for npm.
  *
  * Skipped: `"private": true` packages, directories with no `package.json`,
  * and packages with neither source.
@@ -48,6 +51,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
 
+import { expandIncludes } from "./doc-includes.mjs";
 import { SITE_BASE } from "./site-base.mjs";
 
 /** Origin the published docs are served from. */
@@ -104,12 +108,14 @@ export function packageUrl(shortName) {
 }
 
 /**
- * Per-element docs concatenated (package's own element first, the rest
- * alphabetically), else the hand-written overview, else `undefined`.
+ * An element package's per-element docs concatenated (package's own element
+ * first, the rest alphabetically), else the hand-written overview, else
+ * `undefined`.
  */
 async function readReadmeBody(packageRoot, shortName) {
   const distDocs = path.resolve(packageRoot, "support/dist-docs");
-  if (existsSync(distDocs)) {
+  const hasCem = existsSync(path.resolve(packageRoot, "support/custom-elements.json"));
+  if (hasCem && existsSync(distDocs)) {
     const files = orderDocs(
       (await readdir(distDocs)).filter((f) => f.endsWith(".md")),
       shortName,
@@ -124,7 +130,7 @@ async function readReadmeBody(packageRoot, shortName) {
   }
   const overview = path.resolve(packageRoot, "support/docs/README.md");
   if (!existsSync(overview)) return undefined;
-  const md = (await readFile(overview, "utf8")).trim();
+  const md = expandIncludes(await readFile(overview, "utf8"), overview).trim();
   return md || undefined;
 }
 

@@ -1,7 +1,7 @@
 {
   "name": "@excom/listenable-element",
   "version": "0.2.2",
-  "description": "ListenableElement base for Neutron elements",
+  "description": "Declarative event and lifecycle listening for Neutron elements, with filters and debounce",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,14 +35,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/listenable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/listenable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/listenable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "ListenableElement",
     "listenable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "events",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"

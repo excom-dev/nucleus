@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   collectDocsMetas,
+  listSitePackages,
   prepareSiteDocs,
   topoPackageRoots,
 } from "../../scripts/collect-docs-metas.mjs";
@@ -284,6 +285,41 @@ describe("collectDocsMetas", () => {
     const outDir = await collectDocsMetas(root);
     expect(readJson(path.join(outDir, "index.json"))).toEqual({ packages: [{ shortName: "bare" }], docs: [] });
     expect(readdirSync(outDir)).toContain("bare.json");
+  });
+
+  it("listSitePackages names the site's dependencies that have a meta, then the site itself", async () => {
+    const root = path.join(tmp, "listed-site");
+    writeFiles(root, {
+      "node_modules/@excom/with-meta/support/package-meta.json": meta("with-meta"),
+      "node_modules/@excom/no-meta/package.json": "{}",
+      "node_modules/@excom/file.txt": "not a dir",
+      "node_modules/other/support/package-meta.json": meta("other"),
+      "support/package-meta.json": meta("listed-site"),
+    });
+    writeFiles(tmp, { "listed-link/support/package-meta.json": meta("listed-link") });
+    linkNodeModule(root, "@excom/linked", path.join(tmp, "listed-link"));
+    const at = (...parts: string[]) => path.join(root, ...parts);
+    expect((await listSitePackages(root)).sort((a, b) => a.name.localeCompare(b.name))).toEqual([
+      { name: "linked", root: at("node_modules/@excom/linked"), metaPath: at("node_modules/@excom/linked/support/package-meta.json") },
+      { name: "listed-site", root, metaPath: at("support/package-meta.json") },
+      { name: "with-meta", root: at("node_modules/@excom/with-meta"), metaPath: at("node_modules/@excom/with-meta/support/package-meta.json") },
+    ]);
+    // the site last: a dependency of the same short name wins
+    expect((await listSitePackages(root)).at(-1)!.root).toBe(root);
+    // no dependencies: the site alone, or nothing; a folder that is not there has none
+    const bare = path.join(tmp, "listed-bare");
+    writeFiles(bare, { "support/package-meta.json": meta("listed-bare") });
+    expect((await listSitePackages(bare)).map(({ name }) => name)).toEqual(["listed-bare"]);
+    expect(await listSitePackages(path.join(tmp, "listed-nowhere"))).toEqual([]);
+  });
+
+  it("keeps listSitePackages in a module of Node built-ins only: the docs index loads no builder with it", () => {
+    const scripts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../scripts");
+    const imports = (file: string) =>
+      [...readFileSync(path.join(scripts, file), "utf8").matchAll(/^import\b[^;]*?from\s+"([^"]+)";/gm)].map(([, from]) => from!);
+    expect(imports("site-packages.mjs").filter((from) => !from.startsWith("node:"))).toEqual([]);
+    expect(imports("build-docs-index.mjs")).toContain("./site-packages.mjs");
+    expect(imports("build-docs-index.mjs")).not.toContain("./collect-docs-metas.mjs");
   });
 
   it("topoPackageRoots visits dependencies before dependents and ignores cycles", () => {

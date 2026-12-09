@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/kit-logger",
+      "comment": "Update the npm `homepage` to the docs site, nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/kit-logger"
+}

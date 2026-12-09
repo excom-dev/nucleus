@@ -1,0 +1,6 @@
+[
+  { "title": "Core Concepts: the mental model, in one sitting", "href": "https://nucleus.excom.dev/docs/core_concepts" },
+  { "title": "Orchestrating: get familiar with Quark", "href": "https://nucleus.excom.dev/docs/orchestrating" },
+  { "title": "Building Views: routes, views, lazy loading", "href": "https://nucleus.excom.dev/docs/building_views" },
+  { "title": "Prerendering: what npm run build writes", "href": "https://nucleus.excom.dev/docs/prerendering" }
+]

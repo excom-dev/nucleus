@@ -24,6 +24,9 @@ import {
   titleFromDocHtml,
 } from "./build-search-docs.mjs";
 import { buildPackageMetas } from "./build-package-metas.mjs";
+import { listSitePackages } from "./site-packages.mjs";
+
+export { listSitePackages };
 
 const OUT_DIR_NAME = "package-metas";
 
@@ -137,16 +140,11 @@ export async function collectDocsMetas(packageRoot = process.cwd()) {
     return outDir;
   }
 
-  const entries = (await readdir(nodeModules, { withFileTypes: true })).filter(
-    (d) => d.isDirectory() || d.isSymbolicLink(),
-  );
-
   const catalog = [];
   const metas = [];
   const seen = new Set();
 
   const ingest = async (metaPath, fallbackName) => {
-    if (!(await exists(metaPath))) return;
     const meta = JSON.parse(await readFile(metaPath, "utf8"));
     const shortName = meta.shortName || fallbackName;
     if (seen.has(shortName)) return;
@@ -165,18 +163,9 @@ export async function collectDocsMetas(packageRoot = process.cwd()) {
     });
   };
 
-  for (const entry of entries) {
-    await ingest(
-      path.resolve(nodeModules, entry.name, "support/package-meta.json"),
-      entry.name,
-    );
+  for (const { metaPath, name } of await listSitePackages(packageRoot)) {
+    await ingest(metaPath, name);
   }
-  // Site packages are not a dependency of themselves, pick up the
-  // local `support/package-meta.json` (repo architecture markdown).
-  await ingest(
-    path.resolve(packageRoot, "support/package-meta.json"),
-    path.basename(packageRoot),
-  );
 
   catalog.sort((a, b) => a.shortName.localeCompare(b.shortName));
   const packages = catalog.filter((c) => c.packageType !== "site");

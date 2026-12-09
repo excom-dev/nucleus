@@ -1,7 +1,7 @@
 {
   "name": "@excom/renderable-element",
   "version": "0.3.0",
-  "description": "RenderableElement base for Neutron elements",
+  "description": "Base for Neutron elements that render a <template> on demand — owns the load and render lifecycle",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -37,14 +37,20 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/renderable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/renderable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/renderable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "RenderableElement",
     "renderable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "template",
+    "lazy-loading",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"
