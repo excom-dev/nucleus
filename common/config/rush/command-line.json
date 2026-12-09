@@ -146,8 +146,8 @@
     {
       "name": "build:docs-index",
       "commandKind": "global",
-      "summary": "Aggregate per-element and site docs into <repo>/dist-docs",
-      "description": "Mirrors every packages/<pkg>/support/dist-docs/<element>.md and docs-site guides into <repo>/dist-docs/ (generated, not committed), then writes llms.txt and llms-full.txt. When packages/docs-site/dist exists, copies those two files there for Cloudflare (/llms.txt). Guide order comes from packages/docs-site/support/docs-sections.json.",
+      "summary": "Aggregate per-package and site docs into <repo>/dist-docs",
+      "description": "Mirrors the support/dist-docs/ Markdown of every package the docs site shows (<element>.md, a library's <package>.md and <package>/<page>.md; not excom.documented: false) and the docs-site guides into <repo>/dist-docs/ (generated, not committed), with site routes rewritten to relative links between those files, then writes llms.txt and llms-full.txt. When packages/docs-site/dist exists, copies the mirror and those two files there for Cloudflare (/llms.txt). Guide order comes from packages/docs-site/support/docs-sections.json.",
       "shellCommand": "node packages/heft-rig/scripts/build-docs-index.mjs"
     },
     {
@@ -190,7 +190,7 @@
       "name": "build:docs",
       "commandKind": "bulk",
       "summary": "Render per-package Markdown documentation",
-      "description": "Runs each project's build:docs script. Neutron element packages render support/dist-docs/<element>.md (one per element) from their own CEM and any upstream mixin CEMs (via the heft-rig renderer).",
+      "description": "Runs each project's build:docs script. Neutron element packages render support/dist-docs/<element>.md (one per element) from their own CEM and any upstream mixin CEMs (via the heft-rig renderer). Libraries and tools (no CEM) render support/dist-docs/<package>.md, their whole docs in one file, plus <package>/<page>.md per page; the docs site copies its guides to docs/<page>.md.",
       "safeForSimultaneousRushProcesses": false,
       "enableParallelism": true,
       "ignoreDependencyOrder": false,

@@ -1,0 +1,15 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-ssr",
+      "comment": "Add the package's pages to the docs site's Markdown mirror (`build:docs` script)",
+      "type": "none"
+    },
+    {
+      "packageName": "@excom/nucleus-ssr",
+      "comment": "Improve the npm listing: search keywords, and a `homepage` that opens the package's page on nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/nucleus-ssr"
+}

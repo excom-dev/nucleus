@@ -1,7 +1,7 @@
 {
   "name": "@excom/service-worker",
   "version": "0.1.4",
-  "description": "<service-worker> custom element",
+  "description": "<service-worker> custom element — the page's service worker state as attributes, with its events relayed",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -34,12 +34,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/service-worker"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/service-worker/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/service-worker",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "service-worker",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "pwa",
+    "offline"
   ],
   "excom": {
     "packageType": "kit-element"

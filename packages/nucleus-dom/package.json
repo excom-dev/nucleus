@@ -16,7 +16,8 @@
     "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "happy-dom": "20.8.3",
@@ -30,10 +31,11 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/nucleus-dom"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/nucleus-dom/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/nucleus-dom",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "nucleus-dom",
+    "nucleus-stack",
     "happy-dom",
     "dom",
     "testing",

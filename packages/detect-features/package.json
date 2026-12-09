@@ -1,7 +1,7 @@
 {
   "name": "@excom/detect-features",
   "version": "0.1.4",
-  "description": "<detect-features> custom element",
+  "description": "<detect-features> custom element — browser feature detection as attributes, to gate content in plain CSS",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,12 +33,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/detect-features"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/detect-features/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/detect-features",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "detect-features",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "feature-detection",
+    "progressive-enhancement"
   ],
   "excom": {
     "packageType": "kit-element"

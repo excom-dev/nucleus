@@ -1,7 +1,7 @@
 {
   "name": "@excom/scroll-into-view",
   "version": "0.1.4",
-  "description": "<scroll-into-view> custom element",
+  "description": "<scroll-into-view> custom element — scroll an element into view on connect, on click or on any event",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -36,12 +36,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/scroll-into-view"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/scroll-into-view/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/scroll-into-view",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "scroll-into-view",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "scroll",
+    "scrollintoview"
   ],
   "excom": {
     "packageType": "kit-element"

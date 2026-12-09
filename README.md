@@ -41,7 +41,13 @@ Every piece stands alone. Use one element on an existing site, or compose the wh
 
 ## Packages
 
-Every package in `packages/` is published to npm under the `@excom` scope. The whole stack is one install:
+Every package in `packages/` is published to npm under the `@excom` scope. A new project is one command, a prerendered app built with Vite ([open in StackBlitz](https://stackblitz.com/github/excom-dev/nucleus/tree/main/packages/create-nucleus/templates/vite)):
+
+```bash
+npm create @excom/nucleus
+```
+
+`-- --template cdn` writes the [Quick Start](https://nucleus.excom.dev/docs/quick_start) page instead: no install, no build ([open in StackBlitz](https://stackblitz.com/github/excom-dev/nucleus/tree/main/packages/create-nucleus/templates/cdn)). In an existing project, the whole stack is one install:
 
 ```bash
 npm install @excom/nucleus-kit

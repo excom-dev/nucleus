@@ -1,7 +1,7 @@
 {
   "name": "@excom/web-authn",
   "version": "0.1.5",
-  "description": "<web-authn> custom element",
+  "description": "<web-authn> custom element — passkey registration and sign-in (WebAuthn) from an HTML form",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/web-authn"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/web-authn/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/web-authn",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "web-authn",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "webauthn",
+    "passkeys",
+    "authentication"
   ],
   "excom": {
     "packageType": "kit-element"

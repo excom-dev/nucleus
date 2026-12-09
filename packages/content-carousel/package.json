@@ -1,7 +1,7 @@
 {
   "name": "@excom/content-carousel",
   "version": "0.1.4",
-  "description": "<content-carousel> custom element",
+  "description": "<content-carousel> custom element — a slide carousel with auto-play, slide / fade transitions and command-driven navigation",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -34,12 +34,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/content-carousel"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/content-carousel/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/content-carousel",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "content-carousel",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "carousel",
+    "slider",
+    "slideshow"
   ],
   "excom": {
     "packageType": "kit-element"

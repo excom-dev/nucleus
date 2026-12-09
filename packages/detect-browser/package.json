@@ -1,7 +1,7 @@
 {
   "name": "@excom/detect-browser",
   "version": "0.1.4",
-  "description": "<detect-browser> custom element",
+  "description": "<detect-browser> custom element — browser, OS, device and language facts as attributes for CSS and Quark",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,12 +33,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/detect-browser"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/detect-browser/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/detect-browser",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "detect-browser",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "browser-detection",
+    "user-agent",
+    "pwa"
   ],
   "excom": {
     "packageType": "kit-element"

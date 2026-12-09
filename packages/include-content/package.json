@@ -1,7 +1,7 @@
 {
   "name": "@excom/include-content",
   "version": "0.1.4",
-  "description": "<include-content> custom element",
+  "description": "<include-content> custom element — render a template or a remote view where and when it is needed: lazy, conditional or portalled",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -36,12 +36,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/include-content"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/include-content/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/include-content",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "include-content",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "html-include",
+    "lazy-loading",
+    "template"
   ],
   "excom": {
     "packageType": "kit-element"

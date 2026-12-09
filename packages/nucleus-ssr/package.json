@@ -17,7 +17,8 @@
     "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "@excom/kit-utils": "workspace:^",
@@ -33,10 +34,11 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/nucleus-ssr"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/nucleus-ssr/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/nucleus-ssr",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "nucleus-ssr",
+    "nucleus-stack",
     "ssr",
     "prerender",
     "hydration",

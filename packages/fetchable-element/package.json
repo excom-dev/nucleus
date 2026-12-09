@@ -1,7 +1,7 @@
 {
   "name": "@excom/fetchable-element",
   "version": "0.3.0",
-  "description": "FetchableElement base for Neutron elements",
+  "description": "Base for Neutron elements that fetch — builds the request from attributes or a form and tracks loading / success / error",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -37,14 +37,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/fetchable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/fetchable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/fetchable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "FetchableElement",
     "fetchable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "fetch",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"

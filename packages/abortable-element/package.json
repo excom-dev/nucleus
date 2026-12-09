@@ -1,7 +1,7 @@
 {
   "name": "@excom/abortable-element",
   "version": "0.1.4",
-  "description": "AbortableElement base for Neutron elements",
+  "description": "AbortController ownership for Neutron elements — cancel in-flight work when a newer request supersedes it",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,14 +33,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/abortable-element"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/abortable-element/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/abortable-element",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "AbortableElement",
     "abortable-element",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
     "kit-element-base",
-    "custom-elements"
+    "abortcontroller",
+    "mixin"
   ],
   "excom": {
     "packageType": "element-base"

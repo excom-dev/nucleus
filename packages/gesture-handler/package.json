@@ -1,7 +1,7 @@
 {
   "name": "@excom/gesture-handler",
   "version": "0.2.4",
-  "description": "<gesture-handler> custom element",
+  "description": "<gesture-handler> custom element — drag, swipe, pinch and fling gestures as events and CSS custom properties",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -39,16 +39,20 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/gesture-handler"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/gesture-handler/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/gesture-handler",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "gesture-handler",
-    "neutron",
+    "web-components",
+    "web-component",
     "custom-elements",
+    "nucleus-stack",
+    "neutron",
     "gestures",
     "swipe",
     "pinch",
-    "drag"
+    "drag",
+    "touch"
   ],
   "excom": {
     "packageType": "kit-element"

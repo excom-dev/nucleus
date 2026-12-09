@@ -1,7 +1,7 @@
 {
   "name": "@excom/provider-fetch",
   "version": "0.1.5",
-  "description": "<provider-fetch> custom element",
+  "description": "<provider-fetch> custom element — fetch data from HTML attributes and publish the response for Quark to render",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/provider-fetch"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/provider-fetch/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/provider-fetch",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "provider-fetch",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "fetch",
+    "ajax",
+    "data-fetching"
   ],
   "excom": {
     "packageType": "kit-element"

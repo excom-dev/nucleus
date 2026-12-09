@@ -62,10 +62,21 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/nucleus-kit"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/nucleus-kit/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/nucleus-kit",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
-    "nucleus-kit"
+    "nucleus-kit",
+    "nucleus-stack",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "html-first",
+    "no-build",
+    "declarative",
+    "spa",
+    "router",
+    "quark",
+    "valence"
   ],
   "excom": {
     "packageType": "library",

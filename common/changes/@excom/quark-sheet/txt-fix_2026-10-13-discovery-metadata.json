@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark-sheet",
+      "comment": "Improve the npm listing: search keywords, and a `homepage` that opens the package's page on nucleus.excom.dev",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/quark-sheet"
+}

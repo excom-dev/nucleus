@@ -182,16 +182,18 @@
         }
       }
       /* the page's markdown file, for the footer link: the docs home and each
-         guide the index lists, and a package's page whose index entry says
-         `markdown` (build-docs-index sets it; the dev server's index has none,
-         so no link there). siteDocHref and the path check say which URL is
-         the page's own: the 404 and a package's doc pages have none */
+         guide the index lists, and the page or a doc page of a package whose
+         index entry says `markdown` (build-docs-index sets it; the dev
+         server's index has none, so no link there). siteDocHref and the path
+         checks say which URL is the page's own: the 404 has none */
       > spa-manager[active-url] {
         $page-path: attr("active-url").split("#").at(0).split("?").at(0);
         $page-name: if($page-path == SITE_HOME: SITE_HOME_DOC; else: $page-path.split("/").at(-1));
         $page-guide: list.find($package-indices.docs, "name", $page-name);
         $page-package: list.find($package-indices.packages, "shortName", $page-name);
-        $page-markdown: if($page-guide and siteDocHref($page-guide.name) == $page-path: "/docs/#{$page-guide.name}.md"; $page-package.markdown and "#{SITE_BASE}/packages/#{$page-package.shortName}" == $page-path: "/#{$page-package.shortName}.md");
+        /* a doc page is one segment under its package */
+        $page-owner: list.find($package-indices.packages, "shortName", $page-path.split("/").at(-2));
+        $page-markdown: if($page-guide and siteDocHref($page-guide.name) == $page-path: "/docs/#{$page-guide.name}.md"; $page-package.markdown and "#{SITE_BASE}/packages/#{$page-package.shortName}" == $page-path: "/#{$page-package.shortName}.md"; $page-owner.markdown and "#{SITE_BASE}/packages/#{$page-owner.shortName}/#{$page-name}" == $page-path: "/#{$page-owner.shortName}/#{$page-name}.md");
         footer [bind-page-markdown] {
           href: $page-markdown;
           content: ternary($page-markdown, "Markdown version of this page");

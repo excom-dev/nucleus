@@ -37,12 +37,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/quark-sheet"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/quark-sheet/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/quark-sheet",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "quark-sheet",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "quark",
+    "declarative",
+    "data-binding"
   ],
   "excom": {
     "packageType": "kit-element"

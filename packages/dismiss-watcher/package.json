@@ -1,7 +1,7 @@
 {
   "name": "@excom/dismiss-watcher",
   "version": "0.1.8",
-  "description": "<dismiss-watcher> custom element",
+  "description": "<dismiss-watcher> custom element — Escape, back gesture and outside-click dismissal for drawers, menus, dialogs and popovers",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -39,12 +39,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/dismiss-watcher"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/dismiss-watcher/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/dismiss-watcher",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "dismiss-watcher",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "close-watcher",
+    "click-outside",
+    "escape-key"
   ],
   "excom": {
     "packageType": "kit-element"

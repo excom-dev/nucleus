@@ -26,6 +26,7 @@ import {
   extractMixinCustomProperties,
   mergeCssDocsIntoDeclaration,
 } from "./cem-analyze-css.mjs";
+import { expandIncludes } from "./doc-includes.mjs";
 import { renderMarkdown, renderMarkdownInline } from "./render-markdown.mjs";
 import { titleFromDocHtml, titleCaseKey } from "./build-search-docs.mjs";
 import { readReleaseNotes } from "./release-notes.mjs";
@@ -126,7 +127,7 @@ async function writePackageMeta(packageRoot, meta) {
  * rewritten to the site routes here (`/packages/<pkg>/props`, the
  * README to `/packages/<pkg>`; site packages `/docs/<page>`).
  * The README is rendered through the same rewrite — its `./PAGE.md` links
- * get the base too.
+ * get the base too. Include blocks are expanded first (`doc-includes.mjs`).
  */
 async function readSupportDocs(packageRoot, { shortName, packageType } = {}) {
   const docsDir = path.resolve(packageRoot, "support/docs");
@@ -137,7 +138,8 @@ async function readSupportDocs(packageRoot, { shortName, packageType } = {}) {
     if (!entry.isFile() || !/\.md$/i.test(entry.name)) continue;
     if (entry.name.toLowerCase() === "internal.md") continue;
     const key = entry.name.replace(/\.md$/i, "").toLowerCase();
-    const md = await readFile(path.join(docsDir, entry.name), "utf8");
+    const file = path.join(docsDir, entry.name);
+    const md = expandIncludes(await readFile(file, "utf8"), file);
     docs[key] = rewriteDocLinks(renderMarkdown(md), { shortName, packageType });
   }
   return docs;

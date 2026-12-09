@@ -1,7 +1,7 @@
 {
   "name": "@excom/provider-orientation",
   "version": "0.1.4",
-  "description": "<provider-orientation> custom element",
+  "description": "<provider-orientation> custom element — device orientation as attributes: a compass heading normalized across iOS and Android",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -33,12 +33,17 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/provider-orientation"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/provider-orientation/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/provider-orientation",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "provider-orientation",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "device-orientation",
+    "compass"
   ],
   "excom": {
     "packageType": "kit-element"

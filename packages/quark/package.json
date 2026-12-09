@@ -18,7 +18,8 @@
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
     "dev": "node node_modules/@excom/heft-rig/scripts/vite-dev.mjs",
     "preview": "node node_modules/@excom/heft-rig/scripts/vite-preview.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
     "@excom/hash-object": "workspace:^",
@@ -38,10 +39,19 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/quark"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/quark/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/quark",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
-    "quark"
+    "quark",
+    "nucleus-stack",
+    "declarative",
+    "dom",
+    "orchestration",
+    "data-binding",
+    "reactive",
+    "css-syntax",
+    "html-first",
+    "web-components"
   ],
   "excom": {
     "packageType": "library"

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/create-nucleus",
+      "comment": "Initial release of `@excom/create-nucleus`: `npm create @excom/nucleus [folder] -- [--template vite|cdn]` starts a Nucleus Stack project, asking in a terminal for what the command line leaves out. `vite` is a routed app built with `@excom/vite-plugin-nucleus` and prerendered by `nucleus-ssr`; `cdn` is the Quick Start page, NucleusKit from unpkg, with a stand-in API in a service worker that keeps its writes in the browser. `scaffold()` writes a template from a script",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/create-nucleus"
+}

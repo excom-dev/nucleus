@@ -1,7 +1,7 @@
 {
   "name": "@excom/content-drawer",
   "version": "0.2.3",
-  "description": "<content-drawer> custom element",
+  "description": "<content-drawer> custom element — slide-in drawers and sheets from any edge, with peek stages",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/content-drawer"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/content-drawer/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/content-drawer",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "content-drawer",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "drawer",
+    "bottom-sheet",
+    "off-canvas"
   ],
   "excom": {
     "packageType": "kit-element"

@@ -8,7 +8,8 @@
  *
  * Static assets and internals stay at the root whatever the base:
  * `/sandbox/*`, `/api/*`, `/views/*`, `/img/*`, `/package-metas/*`,
- * `/llms.txt`, the Markdown mirror (`/docs/<page>.md`, `/<pkg>.md`).
+ * `/llms.txt`, the Markdown mirror (`/docs/<page>.md`, `/<pkg>.md`,
+ * `/<pkg>/<page>.md`).
  */
 export const SITE_BASE = "";
 

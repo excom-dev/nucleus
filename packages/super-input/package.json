@@ -1,7 +1,7 @@
 {
   "name": "@excom/super-input",
   "version": "0.1.5",
-  "description": "<super-input> custom element",
+  "description": "<super-input> custom element — a native <input> with live formatting, custom validity messages and auto-labeling",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -35,12 +35,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/super-input"
   },
-  "homepage": "https://github.com/excom-dev/nucleus/tree/main/packages/super-input/support/docs/README.md",
+  "homepage": "https://nucleus.excom.dev/packages/super-input",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "super-input",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "input",
+    "input-mask",
+    "validation"
   ],
   "excom": {
     "packageType": "kit-element"

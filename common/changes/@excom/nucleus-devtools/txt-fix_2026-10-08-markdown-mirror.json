@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-devtools",
+      "comment": "Add the package's pages to the docs site's Markdown mirror (`build:docs` script)",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/nucleus-devtools"
+}

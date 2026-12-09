@@ -382,7 +382,7 @@ include-content[data-demo] {
       &:has(spa-a[data-completed], spa-a[is-active], spa-a[was-active]) {
         background: var(--v-contrast-inverse);
         &::before {
-          background: var(--v-icon-valid);
+          background: var(--v-icon-valid) center/cover no-repeat;
           color: transparent;
         }
       }
