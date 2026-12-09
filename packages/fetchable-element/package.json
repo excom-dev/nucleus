@@ -1,6 +1,6 @@
 {
   "name": "@excom/fetchable-element",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Base for Neutron elements that fetch — builds the request from attributes or a form and tracks loading / success / error",
   "license": "MIT",
   "engines": {

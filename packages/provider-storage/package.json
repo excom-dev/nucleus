@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-storage",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<provider-storage> custom element — read a JSON value from localStorage / sessionStorage and keep it in sync across tabs",
   "license": "MIT",
   "engines": {

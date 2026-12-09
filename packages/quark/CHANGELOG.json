@@ -2,6 +2,49 @@
   "name": "@excom/quark",
   "entries": [
     {
+      "version": "0.4.2",
+      "tag": "@excom/quark_v0.4.2",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Add the package's pages to the docs site's Markdown mirror (`build:docs` script)"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Improve the npm listing: search keywords, and a `homepage` that opens the package's page on nucleus.excom.dev"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/hash-object\" to `^0.1.4`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-devtools\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-parser\" to `^0.1.5`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-fetch\" to `^0.1.6`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-storage\" to `^0.1.5`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.4.1",
       "tag": "@excom/quark_v0.4.1",
       "date": "Thu, 08 Oct 2026 09:18:50 GMT",

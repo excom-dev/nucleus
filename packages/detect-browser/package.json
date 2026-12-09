@@ -1,6 +1,6 @@
 {
   "name": "@excom/detect-browser",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<detect-browser> custom element — browser, OS, device and language facts as attributes for CSS and Quark",
   "license": "MIT",
   "engines": {

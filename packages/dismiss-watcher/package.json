@@ -1,6 +1,6 @@
 {
   "name": "@excom/dismiss-watcher",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "<dismiss-watcher> custom element — Escape, back gesture and outside-click dismissal for drawers, menus, dialogs and popovers",
   "license": "MIT",
   "engines": {

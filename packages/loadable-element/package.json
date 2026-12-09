@@ -1,6 +1,6 @@
 {
   "name": "@excom/loadable-element",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Loading / success / error state, a provision and three events for Neutron elements that do async work",
   "license": "MIT",
   "engines": {

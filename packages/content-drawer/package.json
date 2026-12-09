@@ -1,6 +1,6 @@
 {
   "name": "@excom/content-drawer",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "<content-drawer> custom element — slide-in drawers and sheets from any edge, with peek stages",
   "license": "MIT",
   "engines": {

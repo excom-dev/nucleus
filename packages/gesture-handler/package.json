@@ -1,6 +1,6 @@
 {
   "name": "@excom/gesture-handler",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "<gesture-handler> custom element — drag, swipe, pinch and fling gestures as events and CSS custom properties",
   "license": "MIT",
   "engines": {

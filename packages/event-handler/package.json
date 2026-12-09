@@ -1,6 +1,6 @@
 {
   "name": "@excom/event-handler",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<event-handler> custom element — map DOM events and lifecycles to custom events and HTML commands on any target",
   "license": "MIT",
   "engines": {

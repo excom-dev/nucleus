@@ -1,6 +1,6 @@
 {
   "name": "@excom/abortable-element",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "AbortController ownership for Neutron elements — cancel in-flight work when a newer request supersedes it",
   "license": "MIT",
   "engines": {

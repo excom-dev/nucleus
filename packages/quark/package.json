@@ -1,6 +1,6 @@
 {
   "name": "@excom/quark",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "CSS-like DOM orchestration language for binding, rendering, and events",
   "license": "MIT",
   "engines": {

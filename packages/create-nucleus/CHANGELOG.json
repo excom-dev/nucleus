@@ -1,0 +1,31 @@
+{
+  "name": "@excom/create-nucleus",
+  "entries": [
+    {
+      "version": "0.1.1",
+      "tag": "@excom/create-nucleus_v0.1.1",
+      "date": "Wed, 09 Dec 2026 06:04:45 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Initial release of `@excom/create-nucleus`: `npm create @excom/nucleus [folder] -- [--template vite|cdn]` starts a Nucleus Stack project, asking in a terminal for what the command line leaves out. `vite` is a routed app built with `@excom/vite-plugin-nucleus` and prerendered by `nucleus-ssr`; `cdn` is the Quick Start page, NucleusKit from unpkg, with a stand-in API in a service worker that keeps its writes in the browser. `scaffold()` writes a template from a script"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-kit\" to `^0.5.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-ssr\" to `^0.2.2`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^0.3.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/vite-plugin-nucleus\" to `^0.1.3`"
+          }
+        ]
+      }
+    }
+  ]
+}

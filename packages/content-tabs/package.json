@@ -1,6 +1,6 @@
 {
   "name": "@excom/content-tabs",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "<content-tabs> custom elements — tabs and accordions with single, multi or toggle selection",
   "license": "MIT",
   "engines": {

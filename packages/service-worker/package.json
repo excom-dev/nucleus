@@ -1,6 +1,6 @@
 {
   "name": "@excom/service-worker",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "<service-worker> custom element — the page's service worker state as attributes, with its events relayed",
   "license": "MIT",
   "engines": {
