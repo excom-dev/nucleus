@@ -27,6 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
   <link rel="stylesheet" href="./shell.css">
+  <meta name="nucleus-kit-idle" content="all">
   <script type="module">
     // The page shows as it is; the Nucleus Kit loads once the service worker controls it, so no element asks /api/
     // before the worker answers. A form does nothing until the element that takes it over is defined: submitted
@@ -49,7 +50,7 @@
   <!-- model-viewer by import() from a classic script, as an async script would load it: an async module script beside the kit's makes the build defer both -->
   <script>import("https://unpkg.com/@google/model-viewer@4.3.1/dist/model-viewer.min.js");</script>
 </head>
-<body nucleus-kit-idle>
+<body>
   <quark-sheet src-url="/shell.quark"></quark-sheet>
   <detect-media media-query="(width < 768px)"></detect-media>
   <detect-media media-query="(width >= 768px)"></detect-media>

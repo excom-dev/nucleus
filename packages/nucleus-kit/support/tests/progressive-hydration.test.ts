@@ -31,10 +31,13 @@ const observers: MutationObserver[] = [];
  * Package `name` imported by hand: its import stays pending until `settle()`
  * (`settle(error)` fails it). `started()` waits for the one import attempt.
  */
-const stubPackage = (name: string) => {
+const stubPackage = (name: string, tags = [name.replace("@excom/", "")]) => {
   const gate = Promise.withResolvers<void>();
   gate.promise.catch(() => {});
-  const imports = vi.fn(() => gate.promise.then(() => ({})));
+  // importing a package defines its tags
+  const define = () =>
+    tags.forEach((tag) => customElements.get(tag) || customElements.define(tag, class extends HTMLElement {}));
+  const imports = vi.fn(() => gate.promise.then(() => (define(), {})));
   vi.doMock(name, imports);
   stubbed.push(name);
   return {
@@ -78,6 +81,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     observers.splice(0).forEach((observer) => observer.disconnect());
     resetHydration();
     stubbed.splice(0).forEach((name) => vi.doUnmock(name));
@@ -97,13 +101,19 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     await closes();
   });
 
-  it("closes after a failed import too, which is still logged", async () => {
+  it("holds through the retries of a failed import, then closes and logs it", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const anchor = stubPackage("@excom/dialog-anchor");
     prerendered("<dialog-anchor></dialog-anchor>");
     await enter();
     await staysOpen();
+    // retries wait 1 s then 3 s: a retry that succeeds still hydrates
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
     anchor.settle(new Error("offline"));
+    await vi.advanceTimersByTimeAsync(3999);
+    expect(isHydrating()).toBe(true);
+    // `vi.waitFor` runs the fake timers too
+    await vi.advanceTimersByTimeAsync(1);
     await closes();
     expect(error).toHaveBeenCalledWith(
       "[nucleus-kit] failed to load <dialog-anchor>",
@@ -120,14 +130,18 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     );
     await enter();
     await Promise.all([include, fetcher].map((stub) => stub.started()));
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
     include.settle(new Error("offline"));
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(isHydrating()).toBe(true);
+    vi.useRealTimers();
     await staysOpen();
     fetcher.settle();
     await closes();
   });
 
   it("waits for every package the initial scan found, nested tags too", async () => {
-    const table = stubPackage("@excom/data-table");
+    const table = stubPackage("@excom/data-table", ["data-table", "data-th"]);
     const form = stubPackage("@excom/super-form");
     prerendered(
       "<data-table></data-table><section><super-form></super-form></section>"

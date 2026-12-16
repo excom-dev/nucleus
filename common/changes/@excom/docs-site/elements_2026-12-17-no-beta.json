@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Remove the beta banner, add GitHub and Tabletop Simulator to the sponsors, and drop beta wording from the docs",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

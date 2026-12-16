@@ -34,8 +34,6 @@ body {
   /* phones: no double-tap-to-zoom delay on taps (pinch zoom stays) */
   touch-action: manipulation;
   --site-header-height: 64px;
-  /* room for the fixed `#release-notice` bar (views/release-notice) */
-  --release-notice-height: 4.5rem;
 }
 
 /* wait until loaded so no FOUC */
@@ -190,7 +188,6 @@ main > provider-fetch {
 }
 
 body > main > provider-fetch > aside {
-  /* last links stay above the fixed `#release-notice` bar */
   padding: 24px 24px 0;
   position: sticky;
   top: var(--site-header-height);
@@ -580,24 +577,16 @@ body {
   --site-nav-footer-bottom: 0;
 }
 
-/* ---- Mobile (≤ 768px): bottom tab bar (views/site-header), in-flow beta banner
-   (views/release-notice), nav in a bottom sheet. Last so it wins ties. ---- */
+/* ---- Mobile (≤ 768px): bottom tab bar (views/site-header), nav in a bottom
+   sheet. Last so it wins ties. ---- */
 @media (max-width: 768px) {
   body {
     --site-header-height: 56px;
-    --release-notice-height: calc(9.25rem + env(safe-area-inset-top));
     --site-nav-footer-bottom: var(--site-header-height);
     /* the tab bar (views/site-header) is fixed to the bottom edge */
     padding-bottom: calc(
       var(--site-header-height) + env(safe-area-inset-bottom)
     );
-    /* Give the page room under the open banner, and take it back in step with
-       the banner's own slide-out rather than snapping the content upwards. */
-    transition: padding-top var(--content-drawer-transition-duration)
-      var(--content-drawer-transition-ease);
-    &:has(#release-notice[is-open]) {
-      padding-top: var(--release-notice-height);
-    }
     /* the sheet scrolls, not the page behind it */
     &:has(#site-menu[is-open]) {
       overflow: hidden;
@@ -808,15 +797,9 @@ body {
 }
 
 body {
-  --intro-beta-bg: oklch(0.95 0.07 119.38);
-  --intro-beta-border: oklch(0.78 0.14 116.47);
-  --intro-beta-color: oklch(41.737% 0.09798 121.698);
-  --intro-beta-icon: oklch(68.353% 0.14066 96.351);
+  --intro-accent-icon: oklch(68.353% 0.14066 96.351);
 
   @media (prefers-color-scheme: dark) {
-    --intro-beta-bg: oklch(0.32 0.07 119.38);
-    --intro-beta-border: oklch(0.79 0.17 116.47);
-    --intro-beta-color: oklch(0.93 0.05 121.45);
-    --intro-beta-icon: oklch(0.84 0.12 87.6);
+    --intro-accent-icon: oklch(0.84 0.12 87.6);
   }
 }

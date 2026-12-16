@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Update the `<name>.progressive.ts` build: the prebuilt `.min.js` preloads each chunk's imports, and a readable `<name>.js` that keeps its package imports is built for bundlers",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

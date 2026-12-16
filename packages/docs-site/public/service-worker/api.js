@@ -9,8 +9,7 @@ import { handleWebAuthn } from "./webauthn.js";
 
 /*
  * Only demo routes are mocked. Anything else under `/api/` goes to the
- * network. The release-notice form posts to another origin, which this
- * worker never sees.
+ * network.
  */
 export async function handleApi(request) {
   const path = new URL(request.url).pathname;

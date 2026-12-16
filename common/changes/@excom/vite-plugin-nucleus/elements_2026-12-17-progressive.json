@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/vite-plugin-nucleus",
+      "comment": "Fix `kit: \"unpkg\"` to load the prebuilt `.min` file of a kit entry, by any spelling (`.js`, `dist/`), when the kit exports a bundler build under the plain name",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/vite-plugin-nucleus"
+}

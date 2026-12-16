@@ -110,7 +110,7 @@ Runtime
 
 - [JS API](./JS_API.md) — `Quark`, `whenSettled()`, DevTools
 - [Loop guard](./LOOP_GUARD.md) — runaway chains are cut
-- [Limitations](./LIMITATIONS.md) — beta limits and pitfalls
+- [Limitations](./LIMITATIONS.md) — current limits and pitfalls
 
 The grammar (EBNF, precedence, AST) is the `quark-parser` package's *Language reference*.
 

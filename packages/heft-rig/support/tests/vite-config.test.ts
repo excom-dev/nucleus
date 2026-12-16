@@ -433,12 +433,24 @@ describe("createRigViteConfig", () => {
       expect(umdExternals(undefined)).toEqual([]);
     });
 
+    it("build-js gives a <name>.progressive entry its readable ESM only", async () => {
+      const progressive = { name: "kit.progressive", type: "ts", path: "/pkg/kit.progressive.ts" };
+      const config = await createRigViteConfig({ mode: "build-js", root: ws.lib, entry: progressive });
+      const outputs = config.build!.rolldownOptions!.output as { entryFileNames: string }[];
+      expect(outputs.map((output) => output.entryFileNames)).toEqual(["kit.progressive.js"]);
+    });
+
     it("build-js-progressive emits one ESM entry plus a chunk per workspace package", async () => {
       const progressive = { name: "kit.progressive", type: "ts", path: "/pkg/kit.progressive.ts" };
       const config = await createRigViteConfig({ mode: "build-js-progressive", root: ws.lib, entry: progressive });
       expect(config.build!.minify).toBe(false);
       expect(config.build!.sourcemap).toBe(true);
-      expect(config.build!.lib).toEqual({ entry: "/pkg/kit.progressive.ts" });
+      // an app build, so Vite preloads each chunk's imports, resolved against the importer
+      expect(config.build!.lib).toBeUndefined();
+      expect(config.base).toBe("./");
+      expect(config.build!.modulePreload).toEqual({ polyfill: false });
+      expect(config.build!.copyPublicDir).toBe(false);
+      expect(config.build!.rolldownOptions!.input).toBe("/pkg/kit.progressive.ts");
       expect(config.build!.rolldownOptions!.external).toEqual([]);
       expect(config.build!.rolldownOptions!.preserveEntrySignatures).toBe("allow-extension");
       const [output] = config.build!.rolldownOptions!.output as {
@@ -464,6 +476,8 @@ describe("createRigViteConfig", () => {
       expect(chunks("/repo/packages/neutron/src/a.ts")).toBe("neutron");
       expect(chunks("C:\\repo\\packages\\kit-utils\\dom.ts")).toBe("kit-utils");
       expect(chunks("/repo/packages/nucleus-kit/nucleus-kit.progressive.ts")).toBeUndefined();
+      // not the entry: the chunks using it would import the entry back
+      expect(chunks("\0vite/preload-helper.js")).toBe("preload-helper");
       // Without a chunking context there is nothing to walk.
       expect(chunks("/repo/node_modules/.pnpm/input-format@1/index.js")).toBeUndefined();
 

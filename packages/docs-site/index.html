@@ -80,6 +80,7 @@
     import "@excom/nucleus-kit/nucleus-kit.progressive";
     // deprecated, no longer in Nucleus Kit; its docs page still demos it
   </script>
+  <meta name="nucleus-kit-idle" content="all">
   <link rel="stylesheet" href="./shell.css">
   <link rel="preload" as="style" href="/views/site-header/site-header.css">
   <link rel="manifest" href="/manifest.json">
@@ -91,25 +92,13 @@
   </script>
 </head>
 
-<body nucleus-kit-idle>
+<body>
   <!-- Observes the worker registered above; views branch on [is-mounted] / [is-ready] -->
   <service-worker></service-worker>
   <detect-browser></detect-browser>
   <quark-sheet>
     @use "/shell" as *;
     @use "quark:list" as list;
-
-    #release-notice {
-      /* opens once: sheet re-runs restart a delay, so gate it on the fact it writes */
-      &:not([data-did-open]) {
-        @delay 7000 {
-          is-open: "";
-          data-did-open: "";
-        }
-      }
-      /* prevent clicks from bubbling to the sheet */
-      @on mouseup, click (stop-propagation);
-    }
 
     provider-fetch[api-url*="package-metas/index.json"][is-success] {
       $package-indices: prop("provision").body;
@@ -574,9 +563,6 @@
       </dialog>
     </provider-fetch>
   </main>
-
-  <include-content is-active class="abstract"
-    template-ref="/views/release-notice/release-notice.html"></include-content>
 </body>
 
 </html>

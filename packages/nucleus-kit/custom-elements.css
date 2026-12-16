@@ -16,3 +16,16 @@
 @import "@excom/super-img/index.css";
 @import "@excom/super-input/index.css";
 /* @import "@excom/detect-features/index.css"; */
+
+/*
+ * Before its package loads (progressive entry, slow network) a closed sheet
+ * drawer would show its content in the page flow: keep it hidden until it
+ * upgrades. Inline (`.relative`) and open drawers stay visible, and so does
+ * every drawer once its package failed to load.
+ */
+@layer {
+  :root:not([nucleus-kit-error~="content-drawer"])
+    content-drawer:not(:defined, .relative, [is-open]) {
+    display: none;
+  }
+}

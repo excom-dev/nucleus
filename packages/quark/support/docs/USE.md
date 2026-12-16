@@ -25,7 +25,7 @@ A path (`/x.js`, `./x.js`, `x.js`) resolves against the site root, not the sheet
 
 ## Writing module functions
 
-A module should be pure business logic: simple functions that take values and return one. It is also the exit for anything Quark cannot yet declare (until the Nucleus stack is out of Beta).
+A module should be pure business logic: simple functions that take values and return one. It is also the exit for anything Quark cannot yet declare (until a future release).
 
 ```js
 /* pricing.js */

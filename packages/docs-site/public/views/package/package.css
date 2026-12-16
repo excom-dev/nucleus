@@ -231,7 +231,7 @@ include-content[data-demo] {
     text-align: center;
   }
   strong > em {
-    color: var(--intro-beta-icon);
+    color: var(--intro-accent-icon);
     font-style: normal;
     &::before,
     &::after {
@@ -354,6 +354,26 @@ include-content[data-demo] {
 
         small {
           font-size: 0.8rem;
+        }
+
+        /* a sponsor: a solid plate around its logo link */
+        &.sponsor {
+          border-style: solid;
+          color: var(--v-color);
+
+          > a {
+            display: grid;
+            justify-items: center;
+            gap: 0.4rem;
+            color: inherit;
+            text-decoration: none;
+          }
+
+          img {
+            display: block;
+            height: 6rem;
+            width: auto;
+          }
         }
       }
     }

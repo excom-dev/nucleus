@@ -198,6 +198,44 @@ describe("analyzeSource — full surface", () => {
     );
   });
 
+  it("takes the description from the element declaration's block, not the first block in the file", () => {
+    const src = `
+import { Neutron } from "@excom/neutron";
+
+/** Attributes that pick the image, a helper type's note. */
+export type Pick = { a: string };
+
+export const Other = 1;
+
+/**
+ * The real description of this element.
+ *
+ * @summary Real summary.
+ */
+export const Thing = Neutron({
+  tag: "thing-el",
+  props: {
+    /** A prop doc that is longer than twenty characters. */
+    label: String,
+  },
+});
+`;
+    const d = analyzeSource(src, { modulePath: "src/thing.ts" })!.modules[0].declarations[0];
+    expect(d.description).toBe("The real description of this element.");
+    expect(d.name).toBe("Thing");
+  });
+
+  it("leaves the description off when the declaration has no block of its own", () => {
+    const src = `
+/** A leading block about something else entirely, long enough. */
+export type Pick = { a: string };
+
+export const Thing = Neutron({ tag: "thing-el", props: {} });
+`;
+    const d = analyzeSource(src, { modulePath: "src/thing.ts" })!.modules[0].declarations[0];
+    expect(d.description).toBeUndefined();
+  });
+
   it("collects events with `@type` attached only to the preceding `@fires`", () => {
     expect(decl.events).toEqual([
       {

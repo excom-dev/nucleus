@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/neutron",
+      "comment": "Update the docs to drop beta wording",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/neutron"
+}

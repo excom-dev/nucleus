@@ -2,7 +2,7 @@
 
 What the current engine does not observe or support, and the pitfalls that follow from it.
 
-## Beta limits
+## Current limits
 
 - Selector features backed by state the DOM does not reflect are not observed: interaction and validity pseudo-classes (`:hover`, `:focus`, `:checked`, `:invalid`, …) match on the first run only, and the rule logs a warning at build. Everything else the native engine matches is observed — see [Selectors](./SELECTORS.md) for the list and the partial cases (`:empty` ignores text-only changes, `:nth-child(… of S)` observes only the attributes in `S`, `:open` covers `<details>` / `<dialog>` only, sibling-relative `:has(+ …)` re-runs the whole rule)
 - A sheet containing an at-rule Quark does not have (`@media`, `@keyframes`, `@supports`, …) fails to load: media queries, keyframes and the rest of the browser's style engine stay in your stylesheet. Quark's own at-rules are listed under [At-rules](./AT_RULES.md)

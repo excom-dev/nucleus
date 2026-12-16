@@ -59,7 +59,7 @@ Views: home, shop, product, saved, bag, checkout (four steps), account, order, s
 
 ## How it is built
 
-The Nucleus Stack loads the progressive NucleusKit bundle, which imports each element the first time its tag appears and, with `nucleus-kit-idle` on `body`, fetches the rest while the page is idle, and Valence.css with the elements' own styles. The app itself is HTML views, Quark sheets (Quark is a derivative of CSS that writes to the document) and CSS.
+The Nucleus Stack loads the progressive NucleusKit bundle, which imports each element the first time its tag appears and, with a `<meta name="nucleus-kit-idle">` tag, fetches the rest while the page is idle, and Valence.css with the elements' own styles. The app itself is HTML views, Quark sheets (Quark is a derivative of CSS that writes to the document) and CSS.
 
 **One provider, read everywhere.** `index.html` wraps the app in a single `provider-fetch#me` for `GET /api/me`. `shell.quark` publishes the answer as bindings every view reads (`$me`, `$bag`, `$saved-skus`, `$bag-skus`) and as facts on `#me` (`is-trade`, `bag-count`, `saved-count`). The whole Saved sheet is two bindings, the list and its count.
 
