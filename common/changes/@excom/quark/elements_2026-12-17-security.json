@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark",
+      "comment": "Fix script URLs from data: a `javascript:`, `vbscript:` or `data:text/html` value bound to `href`, `src`, `action`, `formaction`, `srcset`, `poster`, `data` or `xlink:href` is dropped with a warning, and a rule never writes an event-handler attribute (`onclick`, `onerror`, ...)",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/quark"
+}

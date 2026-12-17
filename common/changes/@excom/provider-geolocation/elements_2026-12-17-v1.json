@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-geolocation",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/provider-geolocation"
+}

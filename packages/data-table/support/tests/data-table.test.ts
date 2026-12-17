@@ -701,4 +701,53 @@ describe("data-table (filter / export edge cases)", () => {
     expect(body).toContain("Jane Doe");
     expect(body).not.toContain("John Doe");
   });
+
+  it("neutralises formula cells in csv, keeping plain numbers as numbers", async () => {
+    const dataTable = buildTable();
+    const cells = [
+      "=HYPERLINK(\"http://x\",\"a,b\")",
+      "+1+cmd|' /C calc'!A0",
+      "-12.5",
+      "@SUM(A1)",
+      "\t=1+1",
+      "-1,234.56",
+      "+3",
+      "-2+3",
+    ];
+    const tbody = dataTable.querySelector("data-tbody")!;
+    tbody.replaceChildren(
+      ...cells.map((cell) => {
+        const tr = document.createElement("data-tr");
+        tr.append(Object.assign(document.createElement("data-td"), { textContent: cell }));
+        return tr;
+      }),
+    );
+    const csv = await captureDownload(() => exportWith(dataTable, { full: true }));
+    const lines = decodeURIComponent(
+      csv.href.replace("data:text/csv;charset=utf-8,", ""),
+    )
+      .split("\n")
+      .slice(1);
+    expect(lines).toEqual([
+      `"'=HYPERLINK(""http://x"",""a,b"")"`,
+      `"'+1+cmd|' /C calc'!A0"`,
+      `"-12.5"`,
+      `"'@SUM(A1)"`,
+      `"'\t=1+1"`,
+      `"-1,234.56"`,
+      `"+3"`,
+      `"'-2+3"`,
+    ]);
+  });
+
+  it("leaves json cells as written", async () => {
+    const dataTable = buildTable();
+    dataTable.querySelector("data-td")!.textContent = "=1+1";
+    const json = await captureDownload(() => exportWith(dataTable, { full: true, fileType: "json" }));
+    expect(
+      JSON.parse(
+        decodeURIComponent(json.href.replace("data:text/json;charset=utf-8,", "")),
+      )[0].Name,
+    ).toBe("=1+1");
+  });
 });

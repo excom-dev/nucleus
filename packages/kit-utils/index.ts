@@ -97,7 +97,12 @@ export {
   _observeProperty,
 } from "./property";
 /** @internal */
-export { _jsonToSearchParams, _mergeSearchParamsIntoUrl } from "./url";
+export {
+  _jsonToSearchParams,
+  _mergeSearchParamsIntoUrl,
+  _safeUrl,
+  _URL_ATTRS,
+} from "./url";
 
 // Internal too, but `@excom/neutron`'s published types name them: kept in the
 // declarations.

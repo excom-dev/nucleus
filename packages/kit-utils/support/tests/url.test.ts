@@ -108,4 +108,39 @@ describe("url", () => {
     );
     expect(result).toBe(`${window.location.origin}/api/items?x=1&y=2`);
   });
+
+  it("safeUrl: blocks script URLs the way the browser parses them", () => {
+    [
+      "javascript:alert(1)",
+      "JavaScript:alert(1)",
+      "  javascript:alert(1)",
+      "\u0001javascript:alert(1)",
+      "java\tscript:alert(1)",
+      "java\nscr\ript:alert(1)",
+      "vbscript:msgbox(1)",
+      "data:text/html,<script>alert(1)</script>",
+      "DATA: text/html;base64,PHNjcmlwdD4=",
+      "data:application/xhtml+xml,<x/>",
+    ].forEach((url) => expect(utils._safeUrl(url), url).toBeNull());
+  });
+
+  it("safeUrl: passes ordinary URLs unchanged", () => {
+    [
+      "/users/1",
+      "users/1?tab=javascript:",
+      "https://example.com/javascript:",
+      "#top",
+      "mailto:a@example.com",
+      "data:image/png;base64,iVBOR",
+      "data:text/csv,a,b",
+      "data:text/htmlx,",
+      "",
+    ].forEach((url) => expect(utils._safeUrl(url), url).toBe(url));
+  });
+
+  it("URL_ATTRS: the loading / navigating attributes", () => {
+    expect([...utils._URL_ATTRS].sort()).toEqual(
+      ["action", "data", "formaction", "href", "poster", "src", "srcset", "xlink:href"]
+    );
+  });
 });

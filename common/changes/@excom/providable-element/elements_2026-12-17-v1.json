@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/providable-element",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/providable-element"
+}
