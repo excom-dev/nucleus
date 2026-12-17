@@ -1,9 +1,9 @@
 import {
+  _injectRenderersIfNeeded,
+  _registerRenderer,
+  _toDevtoolsJson,
   type DevtoolsRenderer,
-  injectRenderersIfNeeded,
   NUCLEUS_DEVTOOLS_HOOK_VERSION,
-  registerRenderer,
-  toDevtoolsJson,
 } from "@excom/kit-devtools";
 
 /**
@@ -21,7 +21,6 @@ import {
  */
 export {
   attachDevtools,
-  DEVTOOLS_SERIALIZERS,
   type DevtoolsHook,
   type DevtoolsRenderer,
   type DevtoolsRendererKind,
@@ -65,7 +64,7 @@ const renderer: NeutronRenderer = {
     const props: Record<string, unknown> = {};
     for (const name of propNames) {
       try {
-        props[name] = toDevtoolsJson(el[name as keyof typeof el]);
+        props[name] = _toDevtoolsJson(el[name as keyof typeof el]);
       } catch {
         props[name] = "[unreadable]";
       }
@@ -83,11 +82,11 @@ const renderer: NeutronRenderer = {
   },
 };
 
-registerRenderer(renderer);
+_registerRenderer(renderer);
 
 /**
  * Inject the Neutron renderer into an installed hook (no-op when none, or
  * when already injected). Called on the first `define()` after a hook is
  * installed at `document_start`; late attachers use `attachDevtools()`.
  */
-export const injectRendererIfNeeded = injectRenderersIfNeeded;
+export const injectRendererIfNeeded = _injectRenderersIfNeeded;

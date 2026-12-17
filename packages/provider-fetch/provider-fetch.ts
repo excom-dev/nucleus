@@ -1,7 +1,11 @@
 import { FetchableElement } from "@excom/fetchable-element";
 import { KitLogger } from "@excom/kit-logger";
 import { Neutron, TEvent } from "@excom/neutron";
-import { ProvidableAction, ProvidableElement } from "@excom/providable-element";
+import {
+  _formSendable,
+  ProvidableAction,
+  ProvidableElement,
+} from "@excom/providable-element";
 
 export type FetchArgs = [url: string, requestInit: RequestInit];
 
@@ -24,8 +28,9 @@ const VERBS = ["get", "post", "put", "patch", "delete"];
  * attribute list.
  *
  * @fires provider-fetch-submit - Internal — dispatched whenever a fetch is
- *   about to run. Built by `getFetchArgs()`. Cancelable; default action
- *   calls `doFetch()`, which aborts a request still in flight (latest
+ *   about to run. `event.detail` is the `[url, requestInit]` tuple built by
+ *   `getFetchArgs()`; a listener may edit it (`detail[1].body`). Cancelable;
+ *   default action calls `doFetch()`, which aborts a request still in flight (latest
  *   wins).
  * @type ProviderFetchSubmitEvent
  * @command --fetch - Re-runs the request with the configured method, even
@@ -69,6 +74,14 @@ export const ProviderFetch = Neutron.compose([
        * attributes. Sent on a `listen-for` event or a command, not on
        * connect; no match then: nothing sent, `is-error`. Without any form,
        * the request is built from attributes alone.
+       *
+       * Fields go as JSON. File uploads: `enctype="multipart/form-data"`
+       * sends `FormData`, files included (the browser sets `Content-Type`);
+       * `application/x-www-form-urlencoded` sends the text fields
+       * URL-encoded. A submit button's `formenctype` wins. A `GET` puts the
+       * fields in the query string, files not sent. A body a
+       * `provider-fetch-submit` listener swaps in beats the form's. No
+       * upload progress (`fetch` has none).
        * @values <CSS Selector>
        */
       formRef: String,
@@ -94,8 +107,9 @@ export const ProviderFetch = Neutron.compose([
     ],
     _act: (
       { isPaused, apiUrl, localName, getFetchArgs },
-      { trigger, verb, form, submitter, payload }: ProvidableAction
+      action: ProvidableAction
     ) => {
+      const { trigger, verb, form, submitter, payload } = action;
       if (trigger === "lifecycle" && isPaused) return;
       const hasUrl =
         apiUrl ||
@@ -109,17 +123,16 @@ export const ProviderFetch = Neutron.compose([
         }
         return;
       }
+      if (!_formSendable(action)) return;
       return {
         emit: [
           "provider-fetch-submit",
           {
-            detail: [
-              getFetchArgs([undefined, verb ? { method: verb } : {}], {
-                form,
-                submitter,
-                payload,
-              }),
-            ],
+            detail: getFetchArgs([undefined, verb ? { method: verb } : {}], {
+              form,
+              submitter,
+              payload,
+            }),
           },
         ],
       };
@@ -134,5 +147,5 @@ export const ProviderFetch = Neutron.compose([
     (_, e) => ({ _runCommand: [e, e.command.slice(2)] })
   )
   .onEventDefault("provider-fetch-submit", (_, { detail }) => ({
-    doFetch: [detail[0], detail[1]],
+    doFetch: [detail],
   }));

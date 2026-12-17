@@ -5,8 +5,8 @@ export interface DetectMediaProvision {
   isMatched: boolean;
 }
 
-export type DetectMediaChangeEvent = TEvent & {
-  type: "detect-media-change";
+export type DetectMediaChangedEvent = TEvent & {
+  type: "detect-media-changed";
   detail: DetectMediaProvision;
 };
 
@@ -22,9 +22,9 @@ export type DetectMediaChangeEvent = TEvent & {
  * <detect-media media-query="(pointer: coarse)"></detect-media>
  * <!-- detect-media[is-matched] ... -->
  *
- * @fires detect-media-change - Dispatched every time the query flips (not
+ * @fires detect-media-changed - Dispatched every time the query flips (not
  *   on mount). `event.detail` is the `.provision` payload.
- * @type DetectMediaChangeEvent
+ * @type DetectMediaChangedEvent
  */
 export const DetectMedia = Neutron({
   tag: "detect-media",
@@ -68,7 +68,7 @@ export const DetectMedia = Neutron({
       return {
         isMatched: provision.isMatched,
         provision,
-        emit: ["detect-media-change", { detail: provision }],
+        emit: ["detect-media-changed", { detail: provision }],
       };
     },
   })

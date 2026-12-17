@@ -1,21 +1,24 @@
 type Falsy = false | 0 | "" | null | undefined;
 
-export const toArray = <T>(val: T) =>
+/** @internal */
+export const _toArray = <T>(val: T) =>
   (Array.isArray(val) ? val : [val]) as T extends Array<any> ? T : T[];
 
-export const isPojo = (obj: unknown): boolean => {
+/** @internal */
+export const _isPojo = (obj: unknown): boolean => {
   if (!obj || typeof obj !== "object") return false;
   const proto = Object.getPrototypeOf(obj);
   return proto === Object.prototype || proto === null;
 };
 
-export const deepMerge = <T extends object>(...objects: (T | Falsy)[]): T => {
+/** @internal */
+export const _deepMerge = <T extends object>(...objects: (T | Falsy)[]): T => {
   return objects.reduce<T>((acc, source) => {
     if (!source) return acc;
     const output = Object.assign({}, acc);
     Object.keys(source).forEach((key) => {
-      if (isPojo(source[key]) && key in acc) {
-        output[key] = deepMerge(acc[key], source[key]);
+      if (_isPojo(source[key]) && key in acc) {
+        output[key] = _deepMerge(acc[key], source[key]);
       } else {
         output[key] = source[key];
       }
@@ -38,7 +41,8 @@ export const pathJoin = (parts: string[], sep?: string) => {
   return parts.join(separator);
 };
 
-export const tc = (t: () => any): any => {
+/** @internal */
+export const _tc = (t: () => any): any => {
   try {
     return t();
   } catch (_) {
@@ -46,14 +50,16 @@ export const tc = (t: () => any): any => {
   }
 };
 
-export const wait = (ms: number = 0) =>
+/** @internal */
+export const _wait = (ms: number = 0) =>
   new Promise((resolve) => {
     setTimeout(() => {
       resolve(true);
     }, ms);
   });
 
-export const execWhenReady = (valOrPromise, cb) => {
+/** @internal */
+export const _execWhenReady = (valOrPromise, cb) => {
   if (valOrPromise instanceof Promise) {
     return valOrPromise.then((a) => cb(a));
   } else {
@@ -68,13 +74,15 @@ export const wrapInPromise = <T>(valOrPromise: T | Promise<T>): Promise<T> => {
     : Promise.resolve(valOrPromise);
 };
 
-export const isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
+/** @internal */
+export const _isNumber = (n: unknown) => typeof n === "number" && !isNaN(n);
 
 /**
  * Deterministic 53-bit string hash (cyrb53), base 36. Same value in every
  * engine: it reads UTF-16 code units, so server and browser agree.
+ * @internal
  */
-export const hashString = (text: string): string => {
+export const _hashString = (text: string): string => {
   let h1 = 0xdeadbeef;
   let h2 = 0x41c6ce57;
   for (let i = 0; i < text.length; i++) {
@@ -91,32 +99,35 @@ export const hashString = (text: string): string => {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 };
 
-export const deleteUndefined = <T extends Record<string, any>>(
+/** @internal */
+export const _deleteUndefined = <T extends Record<string, any>>(
   obj: T,
   opts?: { nested?: boolean }
 ): T => {
   Object.keys(obj).forEach((key) => {
     if (obj[key] === undefined) {
       delete obj[key];
-    } else if (opts?.nested && isPojo(obj[key])) {
-      deleteUndefined(obj[key], opts);
+    } else if (opts?.nested && _isPojo(obj[key])) {
+      _deleteUndefined(obj[key], opts);
     }
   });
   return obj;
 };
 
-export const unique = <T>(arr: T[]): T[] =>
+/** @internal */
+export const _unique = <T>(arr: T[]): T[] =>
   arr.filter((v, i, a) => a.indexOf(v) === i);
 
-export const deepClone = <T>(obj: T): T => {
+/** @internal */
+export const _deepClone = <T>(obj: T): T => {
   if (typeof obj !== "object" || obj === null) {
     return obj;
   }
   if (Array.isArray(obj)) {
-    return obj.map(deepClone) as T;
+    return obj.map(_deepClone) as T;
   }
   return Object.fromEntries(
-    Object.entries(obj).map(([key, value]) => [key, deepClone(value)])
+    Object.entries(obj).map(([key, value]) => [key, _deepClone(value)])
   ) as T;
 };
 
@@ -128,17 +139,17 @@ type UnwrapTuple<T extends readonly unknown[]> = {
 };
 type DiRef = WeakRef<WeakKey>;
 
-function _di<T extends readonly DiRef[], R>(
+function diCall<T extends readonly DiRef[], R>(
   refs: [...T],
   cb: (...args: UnwrapTuple<T>) => R,
   opts: { optional: boolean; method: "apply" }
 ): R | undefined;
-function _di<T extends readonly DiRef[], R>(
+function diCall<T extends readonly DiRef[], R>(
   refs: [...T],
   cb: (...args: UnwrapTuple<T>) => R,
   opts: { optional: boolean; method: "bind" }
 ): (() => R) | undefined;
-function _di<T extends readonly DiRef[], R>(
+function diCall<T extends readonly DiRef[], R>(
   refs: [...T],
   cb: (...args: UnwrapTuple<T>) => R,
   opts: { optional: boolean; method: "apply" | "bind" }
@@ -151,20 +162,21 @@ function _di<T extends readonly DiRef[], R>(
   };
   return opts.method === "apply" ? wrapper() : wrapper;
 }
-export const di = {
+/** @internal */
+export const _di = {
   apply: <T extends readonly DiRef[], R>(
     refs: [...T],
     cb: (...args: UnwrapTuple<T>) => R,
     opts?: { optional?: boolean }
   ): R | undefined =>
-    _di(refs, cb, { optional: opts?.optional ?? false, method: "apply" }),
+    diCall(refs, cb, { optional: opts?.optional ?? false, method: "apply" }),
 
   bind: <T extends readonly DiRef[], R>(
     refs: [...T],
     cb: (...args: UnwrapTuple<T>) => R,
     opts?: { optional?: boolean }
   ): (() => R) | undefined =>
-    _di(refs, cb, { optional: opts?.optional ?? false, method: "bind" }),
+    diCall(refs, cb, { optional: opts?.optional ?? false, method: "bind" }),
 };
 
 export type JsonSafeSerializer = (value: any) => any;
@@ -185,8 +197,9 @@ const JSON_SAFE_SERIALIZERS: Record<string, JsonSafeSerializer> = {
 /**
  * Deep JSON-safe clone. Non-POJOs are replaced via serializers (defaults or
  * overrides). Useful for DevTools / structured-clone boundaries.
+ * @internal
  */
-export const toJsonSafe = (
+export const _toJsonSafe = (
   value: unknown,
   _serializers: Record<string, JsonSafeSerializer> = {}
 ): unknown => {
@@ -205,7 +218,7 @@ export const toJsonSafe = (
         // Re-run discrimination on serializer output (e.g. WeakRef → Element).
         return replace(serializers[ctorName](v));
       }
-      if (!Array.isArray(v) && !isPojo(v)) {
+      if (!Array.isArray(v) && !_isPojo(v)) {
         return serializers.UnknownObject(v);
       }
       seen.add(v as object);
@@ -219,7 +232,8 @@ export const toJsonSafe = (
   }
 };
 
-export const deepCompare = (a: unknown, b: unknown): boolean => {
+/** @internal */
+export const _deepCompare = (a: unknown, b: unknown): boolean => {
   if (Object.is(a, b)) return true;
   if (
     a == null ||
@@ -234,11 +248,11 @@ export const deepCompare = (a: unknown, b: unknown): boolean => {
       Array.isArray(a) &&
       Array.isArray(b) &&
       a.length === b.length &&
-      a.every((v, i) => deepCompare(v, b[i]))
+      a.every((v, i) => _deepCompare(v, b[i]))
     );
   }
   // Class instances / non-POJOs: reference equality only (=== via Object.is above).
-  if (!isPojo(a) || !isPojo(b)) return false;
+  if (!_isPojo(a) || !_isPojo(b)) return false;
   const aKeys = Object.keys(a);
   const bKeys = Object.keys(b);
   return (
@@ -246,7 +260,7 @@ export const deepCompare = (a: unknown, b: unknown): boolean => {
     aKeys.every(
       (key) =>
         Object.hasOwn(b, key) &&
-        deepCompare(
+        _deepCompare(
           (a as Record<string, unknown>)[key],
           (b as Record<string, unknown>)[key]
         )

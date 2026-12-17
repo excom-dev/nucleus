@@ -41,7 +41,7 @@
       }
     }
     .live-state dom-observer {
-      @on dom-observer-change (handle: renderPreFormatted);
+      @on dom-observer-changed (handle: renderPreFormatted);
     }
   }
 }

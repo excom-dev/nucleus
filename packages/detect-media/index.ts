@@ -4,7 +4,7 @@ DetectMedia.define();
 
 export { DetectMedia };
 export type {
-  DetectMediaChangeEvent,
+  DetectMediaChangedEvent,
   DetectMediaProvision,
 } from "./detect-media";
 

@@ -32,7 +32,7 @@ import { addBusyCheck, holdWindow, whenSettled } from "./settle";
 import type { PaintFn } from "./types";
 import { QuarkLogger } from "./utils";
 import { getDevtoolsHook, publicize } from "@excom/kit-devtools";
-import { LoopGuard, tc } from "@excom/kit-utils";
+import { _tc, LoopGuard } from "@excom/kit-utils";
 
 let callbacksToRun: Array<() => void> = [];
 let commitTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -208,18 +208,18 @@ const isTransitionActive = () =>
   !!ownTransition ||
   !!(document as Document & { activeViewTransition?: unknown })
     .activeViewTransition ||
-  tc(() => document.documentElement.matches(":active-view-transition")) ===
+  _tc(() => document.documentElement.matches(":active-view-transition")) ===
     true;
 
 /** The flagged paints that would change the document (a throwing check counts). */
 const changing = (entries: Iterable<PaintEntry>) =>
-  [...entries].filter((e) => !e.willChange || tc(e.willChange) !== false);
+  [...entries].filter((e) => !e.willChange || _tc(e.willChange) !== false);
 
 /** Why a commit with flagged paints commits plainly; `null` when it can animate. */
 const skipReason = (changed: PaintEntry[]): string | null => {
   if (typeof document.startViewTransition !== "function") return "unsupported";
   if (
-    tc(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches) ===
+    _tc(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches) ===
     true
   ) {
     return "reduced-motion";

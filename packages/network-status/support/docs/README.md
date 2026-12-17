@@ -8,7 +8,7 @@ speed where the browser exposes them.
 ## Features
 
 - **CSS-driven UI** Style from `[is-online]` / `[connection-type]`
-- **Live events** `online` / `offline` / `change` fire as connectivity
+- **Live events** `online` / `offline` / `changed` fire as connectivity
   shifts — on transitions, never at mount
 - **Bindable state** `.provision` is the full snapshot; read it from Quark
   with `prop("provision")`

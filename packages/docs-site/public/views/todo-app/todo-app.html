@@ -5,13 +5,11 @@
     <ul>
       <template>
         <li>
-          <provider-fetch listen-for="submit" form-ref=":scope > super-form > form">
-            <super-form>
-              <form method="patch">
-                <input type="checkbox" name="completed">
-                <input name="title" required autocomplete="off">
-              </form>
-            </super-form>
+          <provider-fetch listen-for="change submit">
+            <form method="patch">
+              <input type="checkbox" name="completed">
+              <input name="title" required autocomplete="off">
+            </form>
           </provider-fetch>
           <provider-fetch listen-for="submit">
             <form method="delete">

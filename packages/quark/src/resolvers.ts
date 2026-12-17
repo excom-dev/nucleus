@@ -25,25 +25,25 @@ import type { ContextField, ExpressionResult, TransitionSpec } from "./types";
 import { QuarkLogger } from "./utils";
 import { createScope } from "./variables";
 import {
-  canAdopt,
-  getChildren,
+  _canAdopt,
+  _getChildren,
+  _INERT_ATTR,
+  _isHydrating,
+  _isPojo,
+  _objToAttrs,
+  _Queue,
+  _STAMP_ATTR,
+  _tc,
   htmlIdentity,
-  INERT_ATTR,
-  isHydrating,
-  isPojo,
   isServerRender,
   LoopGuard,
-  objToAttrs,
-  Queue,
   replaceNonTemplateChildren,
-  STAMP_ATTR,
-  tc,
 } from "@excom/kit-utils";
 
 /** Content that no longer renders a stamped source drops the stamp (no stale adoption). */
 const unstamp = (host: Node) => {
-  if ((host as Element).hasAttribute?.(STAMP_ATTR)) {
-    (host as Element).removeAttribute(STAMP_ATTR);
+  if ((host as Element).hasAttribute?.(_STAMP_ATTR)) {
+    (host as Element).removeAttribute(_STAMP_ATTR);
   }
 };
 
@@ -68,9 +68,9 @@ const markHtmlSource = (
   identity: string | null
 ) => {
   if (!isServerRender()) return unstamp(host);
-  if (identity) host.setAttribute(STAMP_ATTR, identity);
+  if (identity) host.setAttribute(_STAMP_ATTR, identity);
   else unstamp(host);
-  scriptsIn(into).forEach((script) => script.setAttribute(INERT_ATTR, ""));
+  scriptsIn(into).forEach((script) => script.setAttribute(_INERT_ATTR, ""));
 };
 
 /**
@@ -97,7 +97,7 @@ const isSoleText = (node: ChildNode, text: string) =>
 
 /** Clear rendered content. `null` from expressions (e.g. `none`) lands here. */
 const wipeContent = (element: Element) => {
-  const { templateChild } = getChildren(element);
+  const { templateChild } = _getChildren(element);
   if (templateChild) {
     // Keep the source <template>; drop siblings (elements + text).
     replaceNonTemplateChildren(element, []);
@@ -296,7 +296,7 @@ export const resolveTransitionOptions = (
     } else if (name === "until") {
       const value = evaluate(text);
       if (typeof value === "string" && value.trim()) {
-        if (tc(() => args.element.matches(value)) === undefined) {
+        if (_tc(() => args.element.matches(value)) === undefined) {
           warn(name, `until: "${value}" is not a valid selector`);
         } else {
           opts.until = { selector: value };
@@ -331,7 +331,7 @@ const transitionOwner = (
   const selector = owner.isScoped
     ? owner.scopedSelector()
     : owner.matchSelector;
-  return tc(() => element.closest(selector)) ?? null;
+  return _tc(() => element.closest(selector)) ?? null;
 };
 
 /**
@@ -403,7 +403,7 @@ const attrWillChange = (
 
 /** Would replacing `element`'s non-template children with `nodes` change them? */
 const childrenWillChange = (element: Element, nodes: Node[]): boolean => {
-  const { otherChildren } = getChildren(element);
+  const { otherChildren } = _getChildren(element);
   return (
     otherChildren.length !== nodes.length ||
     nodes.some((node, index) => otherChildren[index] !== node)
@@ -412,8 +412,8 @@ const childrenWillChange = (element: Element, nodes: Node[]): boolean => {
 
 /** Would `wipeContent(element)` change it? */
 const wipeWillChange = (element: Element): boolean =>
-  getChildren(element).templateChild
-    ? getChildren(element).otherChildren.length > 0
+  _getChildren(element).templateChild
+    ? _getChildren(element).otherChildren.length > 0
     : element.firstChild !== null;
 
 /** Would `paintText(target, text)` change it? */
@@ -605,7 +605,7 @@ export const FIELD_RESOLVERS = {
       return resolved;
     }
     // wipe values (and other falsy) clear prior data-* attrs
-    const result = objToAttrs((isWipe(resolved) ? {} : resolved) || {}, {
+    const result = _objToAttrs((isWipe(resolved) ? {} : resolved) || {}, {
       prefix: "data-",
       convertNonPrimitives: true,
       preserveKey: false,
@@ -632,7 +632,7 @@ export const FIELD_RESOLVERS = {
     if (isNoop(resolved)) {
       return resolved;
     }
-    const result = objToAttrs((isWipe(resolved) ? {} : resolved) || {}, {
+    const result = _objToAttrs((isWipe(resolved) ? {} : resolved) || {}, {
       prefix: "aria-",
       convertNonPrimitives: true,
       preserveKey: false,
@@ -670,7 +670,7 @@ export const FIELD_RESOLVERS = {
           ? result
           : undefined;
     const flips = (): [string, unknown][] =>
-      isPojo(result)
+      _isPojo(result)
         ? Object.entries(result).filter(
             ([k, v]) => element.classList.contains(k) !== !!v
           )
@@ -811,7 +811,7 @@ export const FIELD_RESOLVERS = {
       // a settle wait (view transitions, `Quark.whenSettled`) covers the
       // paint this promise will schedule
       if (isThenable(result)) trackPending(result, element);
-      new Queue()
+      new _Queue()
         .settle(result)
         /*
          * If this settles sync, dependents see the new value. If async,
@@ -862,7 +862,7 @@ export const FIELD_RESOLVERS = {
               withTransition(
                 transition,
                 () =>
-                  !canAdopt(element, identity) &&
+                  !_canAdopt(element, identity) &&
                   childrenWillChange(element, nodeArray)
               )
             );
@@ -875,12 +875,12 @@ export const FIELD_RESOLVERS = {
             const identity =
               source &&
               !willRenderIntoTemplate &&
-              (isServerRender() || isHydrating())
+              (isServerRender() || _isHydrating())
                 ? htmlIdentity(source)
                 : null;
             schedulePaint(
               () => {
-                if (canAdopt(element, identity)) return res.after?.();
+                if (_canAdopt(element, identity)) return res.after?.();
                 // element insertions are one causal hop (see LoopGuard)
                 LoopGuard.write(element, "content", () => {
                   element.innerHTML = html;
@@ -894,7 +894,7 @@ export const FIELD_RESOLVERS = {
               withTransition(
                 transition,
                 () =>
-                  !canAdopt(element, identity) && element.innerHTML !== source
+                  !_canAdopt(element, identity) && element.innerHTML !== source
               )
             );
           } else {

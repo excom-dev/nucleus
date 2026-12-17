@@ -15,10 +15,10 @@ import {
   type PublicizePath,
 } from "@excom/kit-devtools";
 import {
-  bootHydration,
-  HYDRATION_ISLAND_ID,
-  resetHydration,
-  SSR_ATTR,
+  _bootHydration,
+  _HYDRATION_ISLAND_ID,
+  _resetHydration,
+  _SSR_ATTR,
 } from "@excom/kit-utils";
 import {
   afterEach,
@@ -512,16 +512,16 @@ describe("Quark DevTools hook", () => {
       const el = root.querySelector("p")!;
       const renderer = quarkRenderer()!;
       expect(renderer.evaluate(el, '"a #{$later}"')).toBe("a ");
-      document.documentElement.setAttribute(SSR_ATTR, "");
+      document.documentElement.setAttribute(_SSR_ATTR, "");
       fixture(
-        `<script type="application/json" id="${HYDRATION_ISLAND_ID}">{"v":1,"provisions":{},"responses":[]}</script>`,
+        `<script type="application/json" id="${_HYDRATION_ISLAND_ID}">{"v":1,"provisions":{},"responses":[]}</script>`,
       );
-      bootHydration();
+      _bootHydration();
       try {
         expect(renderer.evaluate(el, '"a #{$later}"')).toBe(SYMBOL_NOOP);
       } finally {
-        resetHydration();
-        document.documentElement.removeAttribute(SSR_ATTR);
+        _resetHydration();
+        document.documentElement.removeAttribute(_SSR_ATTR);
       }
       quark.unregister();
     });

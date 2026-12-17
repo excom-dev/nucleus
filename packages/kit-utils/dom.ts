@@ -1,8 +1,9 @@
-import { isNumber, isPojo } from "./common";
-import { canAdopt, isServerRender, STAMP_ATTR } from "./hydration";
+import { _isNumber, _isPojo } from "./common";
+import { _canAdopt, _STAMP_ATTR, isServerRender } from "./hydration";
 import { LoopGuard } from "./loop-guard";
 
-export const createElement = (
+/** @internal */
+export const _createElement = (
   tagName,
   props = {},
   children: HTMLElement[] = []
@@ -27,7 +28,8 @@ export const createElement = (
   return element;
 };
 
-export const getChildren = (element: Element) => {
+/** @internal */
+export const _getChildren = (element: Element) => {
   const templateChild =
     element.children?.[0] instanceof HTMLTemplateElement
       ? element.children?.[0]
@@ -59,7 +61,7 @@ export const replaceNonTemplateChildren = (
   newChildren: Node[] = [],
   options: { identity?: string | null } = {}
 ): boolean | "adopted" =>
-  newChildren.length > 0 && canAdopt(element, options.identity)
+  newChildren.length > 0 && _canAdopt(element, options.identity)
     ? "adopted"
     : LoopGuard.write(element, "content", () => {
         const changed = replaceChildrenUnguarded(element, newChildren);
@@ -74,8 +76,8 @@ export const replaceNonTemplateChildren = (
 const markSource = (host: Element, identity?: string | null) => {
   // a ShadowRoot host carries no attributes: it hydrates cold
   if (!host.setAttribute) return;
-  if (identity) host.setAttribute(STAMP_ATTR, identity);
-  else if (host.hasAttribute(STAMP_ATTR)) host.removeAttribute(STAMP_ATTR);
+  if (identity) host.setAttribute(_STAMP_ATTR, identity);
+  else if (host.hasAttribute(_STAMP_ATTR)) host.removeAttribute(_STAMP_ATTR);
 };
 
 const replaceChildrenUnguarded = (
@@ -86,7 +88,7 @@ const replaceChildrenUnguarded = (
   if (newChildren.length > 0) {
     newChildren.forEach((newChild, index) => {
       // children mutate each pass, so re-read otherChildren
-      const { otherChildren } = getChildren(element);
+      const { otherChildren } = _getChildren(element);
       const oldChild = otherChildren[index];
       if (oldChild) {
         if (oldChild !== newChild) {
@@ -113,7 +115,7 @@ const replaceChildrenUnguarded = (
         didChangeChildren = true;
       }
     });
-    const { otherChildren } = getChildren(element);
+    const { otherChildren } = _getChildren(element);
     if (newChildren.length < otherChildren.length) {
       otherChildren.slice(newChildren.length).forEach((oldChild) => {
         // leftover old nodes
@@ -123,7 +125,7 @@ const replaceChildrenUnguarded = (
     }
   } else {
     // empty new list: strip everything but the <template>
-    const { otherChildren } = getChildren(element);
+    const { otherChildren } = _getChildren(element);
     otherChildren.forEach((oldChild) => {
       oldChild.remove();
       didChangeChildren = true;
@@ -259,7 +261,8 @@ export const selectAll = <EnableRootRefs extends boolean = false>(
   });
 };
 
-export const attributesToEntries = (
+/** @internal */
+export const _attributesToEntries = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
   attrFormatter?: (attr: Attr) => [string, string]
@@ -272,13 +275,14 @@ export const attributesToEntries = (
       attrFormatter ? attrFormatter(a) : ([a.name, a.value] as [string, string])
     );
 
-export const attributesToObject = (
+/** @internal */
+export const _attributesToObject = (
   attributes: NamedNodeMap,
   attrNamespace?: string,
   attrFormatter?: (attr: Attr) => [string, string]
 ): Record<string, string> => {
   return Object.fromEntries(
-    attributesToEntries(attributes, attrNamespace, attrFormatter)
+    _attributesToEntries(attributes, attrNamespace, attrFormatter)
   );
 };
 
@@ -302,11 +306,12 @@ type AttrType =
   | "string"
   | "tokens";
 type AttrValue = string | null;
-export const Converter = {
+/** @internal */
+export const _Converter = {
   boolean: {
     attr: {
       convert: (attrValue: AttrValue) => (attrValue === null ? false : true),
-      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      isTruthy: (attrValue: AttrValue) => !_isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
@@ -321,49 +326,49 @@ export const Converter = {
       convert: (attrValue: AttrValue) => {
         if (["", null].includes(attrValue)) return null;
         const num = Number(attrValue);
-        return isNumber(num) ? num : null;
+        return _isNumber(num) ? num : null;
       },
       isTruthy: (attrValue: AttrValue) =>
-        !isNullish(attrValue) && attrValue !== "",
+        !_isNullish(attrValue) && attrValue !== "",
       defaultValue: null,
     },
     prop: {
       convert: (propValue: unknown) =>
-        isNullish(propValue) || propValue === "" ? null : propValue + "",
-      isTruthy: (propValue: unknown) => isNumber(propValue),
+        _isNullish(propValue) || propValue === "" ? null : propValue + "",
+      isTruthy: (propValue: unknown) => _isNumber(propValue),
       defaultValue: null,
     },
   },
   string: {
     attr: {
       convert: (attrValue: AttrValue) =>
-        isNullish(attrValue) ? null : attrValue,
-      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+        _isNullish(attrValue) ? null : attrValue,
+      isTruthy: (attrValue: AttrValue) => !_isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
       convert: (propValue: unknown) =>
-        isNullish(propValue) ? null : propValue + "",
-      isTruthy: (propValue: unknown) => !isNullish(propValue),
+        _isNullish(propValue) ? null : propValue + "",
+      isTruthy: (propValue: unknown) => !_isNullish(propValue),
       defaultValue: null,
     },
   },
   tokens: {
     attr: {
       convert: (attrValue: AttrValue) => {
-        if (isNullish(attrValue)) return null;
+        if (_isNullish(attrValue)) return null;
         return attrValue
           .split(" ")
           .map((t) => t.trim())
           .filter((t) => t);
       },
-      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      isTruthy: (attrValue: AttrValue) => !_isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
       convert: (propValue: unknown) => {
         if (Array.isArray(propValue)) {
-          return propValue.filter((v) => !isNullish(v) && v !== "").join(" ");
+          return propValue.filter((v) => !_isNullish(v) && v !== "").join(" ");
         } else {
           return null;
         }
@@ -377,7 +382,7 @@ export const Converter = {
       convert: (_: AttrValue) => {
         throw new Error("Cannot convert non-primitive to attribute");
       },
-      isTruthy: (attrValue: AttrValue) => !isNullish(attrValue),
+      isTruthy: (attrValue: AttrValue) => !_isNullish(attrValue),
       defaultValue: null,
     },
     prop: {
@@ -385,7 +390,7 @@ export const Converter = {
         try {
           return Array.isArray(propValue)
             ? propValue.length + ""
-            : isPojo(propValue)
+            : _isPojo(propValue)
               ? Object.keys(propValue as Record<string, unknown>).length + ""
               : !!propValue
                 ? ""
@@ -394,35 +399,35 @@ export const Converter = {
           return !!propValue ? "" : null;
         }
       },
-      isTruthy: (propValue: unknown) => !isNullish(propValue),
+      isTruthy: (propValue: unknown) => !_isNullish(propValue),
       defaultValue: null,
     },
   },
-  getAttrName: (propName: string) => camelToDash(propName),
-  getPropName: (attrName: string) => dashToCamel(attrName),
+  getAttrName: (propName: string) => _camelToDash(propName),
+  getPropName: (attrName: string) => _dashToCamel(attrName),
   type: <T>(
     type: T,
     options?: { convertNonPrimitives?: boolean }
-  ): T extends AttrType ? (typeof Converter)["string"] : void => {
+  ): T extends AttrType ? (typeof _Converter)["string"] : void => {
     switch (type) {
       case String:
-        return Converter.string;
+        return _Converter.string;
       case Boolean:
-        return Converter.boolean;
+        return _Converter.boolean;
       case Number:
-        return Converter.number;
+        return _Converter.number;
       case TokenList:
-        return Converter.tokens;
+        return _Converter.tokens;
       default:
         if (
           ["string", "number", "boolean", "tokens"].includes(type as string)
         ) {
-          return Converter[type];
+          return _Converter[type];
         } else if (options?.convertNonPrimitives) {
-          if (isNullish(type)) {
+          if (_isNullish(type)) {
             return undefined;
           } else {
-            return Converter.nonPrimitive;
+            return _Converter.nonPrimitive;
           }
         } else {
           return undefined;
@@ -431,12 +436,13 @@ export const Converter = {
   },
 };
 
-export const setAttr = (
+/** @internal */
+export const _setAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string,
   value: unknown
 ) => {
-  const shouldRemove = isNullish(value);
+  const shouldRemove = _isNullish(value);
   if (elementOrNamedNodeMap instanceof HTMLElement) {
     const element = elementOrNamedNodeMap;
     const oldVal = element.getAttribute(name);
@@ -467,7 +473,8 @@ export const setAttr = (
   }
 };
 
-export const getAttr = (
+/** @internal */
+export const _getAttr = (
   elementOrNamedNodeMap: HTMLElement | NamedNodeMap,
   name: string
 ) => {
@@ -479,22 +486,28 @@ export const getAttr = (
   }
 };
 
-export const isNullish = <T>(value: T): value is T & (null | undefined) =>
+/** @internal */
+export const _isNullish = <T>(value: T): value is T & (null | undefined) =>
   [null, undefined].includes(value as any);
 
-export const isPrimitive = (value: unknown): boolean =>
+/** @internal */
+export const _isPrimitive = (value: unknown): boolean =>
   ["string", "number", "boolean", "tokens"].includes(value as any);
 
-export const isPrimitiveConstructor = (value: AttrType | any): boolean =>
+/** @internal */
+export const _isPrimitiveConstructor = (value: AttrType | any): boolean =>
   [String, Number, Boolean, TokenList].includes(value);
 
-export const dashToCamel = (str: string): string =>
+/** @internal */
+export const _dashToCamel = (str: string): string =>
   str.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
 
-export const camelToDash = (str: string): string =>
+/** @internal */
+export const _camelToDash = (str: string): string =>
   str.replace(/([A-Z])/g, (g) => `-${g[0].toLowerCase()}`);
 
-export const objToAttrs = (
+/** @internal */
+export const _objToAttrs = (
   obj: Record<string, unknown>,
   options: {
     preserveKey?: boolean;
@@ -507,21 +520,22 @@ export const objToAttrs = (
     Object.entries(obj).map(([key, val]) => {
       const valType =
         Array.isArray(val) &&
-        val.every((v) => typeof v === "string" || isNullish(v))
+        val.every((v) => typeof v === "string" || _isNullish(v))
           ? TokenList
           : typeof val;
-      const converter = Converter.type(valType, {
+      const converter = _Converter.type(valType, {
         convertNonPrimitives: options?.convertNonPrimitives,
       });
       return [
-        `${prefix}${options?.preserveKey ? key.toLowerCase() : camelToDash(key)}`,
+        `${prefix}${options?.preserveKey ? key.toLowerCase() : _camelToDash(key)}`,
         converter?.prop.convert(val) ?? null,
       ];
     })
   );
 };
 
-export const PropSerializer = {
+/** @internal */
+export const _PropSerializer = {
   dfault: {
     serialize: (v: unknown) => v,
     deserialize: (v: unknown) => v,

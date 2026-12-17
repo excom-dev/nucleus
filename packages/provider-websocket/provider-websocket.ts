@@ -1,6 +1,7 @@
 import { KitLogger } from "@excom/kit-logger";
 import { ConstructorType, Neutron, TEvent, TokenList } from "@excom/neutron";
 import {
+  _formSendable,
   parseMessage,
   ProvidableAction,
   ProvidableElement,
@@ -269,7 +270,9 @@ export const ProviderWebsocket = Neutron.compose([
        * What sends its form, space-separated: `submit`, `change` (send on
        * every change), any event. To send a form, list an event:
        * `listen-for="submit"`. The default (`lifecycle:connected`) only
-       * connects.
+       * connects. An invalid form is not sent: the browser shows its
+       * messages (skipped silently on `input` / `keydown` / `keyup`). A
+       * `novalidate` form or a `formnovalidate` button sends unchecked.
        * @default lifecycle:connected
        * @values <EventName>… | lifecycle:connected
        */
@@ -386,13 +389,15 @@ export const ProviderWebsocket = Neutron.compose([
   .defineMethods({
     // a form's `action` / `method` and a command verb do not apply; the
     // connect fire sends nothing (joining is `onConnected`'s)
-    _act: ({ _entry }, { trigger, payload }: ProvidableAction) => {
+    _act: ({ _entry }, action: ProvidableAction) => {
+      const { trigger, payload } = action;
       if (trigger === "lifecycle") return;
       const socket = _entry?.socket;
       if (!payload) {
         KitLogger.warn(TAG, "send: no form to send");
         return;
       }
+      if (!_formSendable(action)) return;
       if (socket?.readyState !== 1) {
         KitLogger.warn(TAG, "send: socket not open");
         const readyState = socket?.readyState ?? CLOSED;

@@ -1,6 +1,5 @@
 import "@excom/provider-fetch";
 import "@excom/quark-sheet";
-import "@excom/super-form";
 import {
   afterEach,
   describe,
@@ -8,6 +7,7 @@ import {
   it,
   readFileRelative,
   spyFetch,
+  vi,
   waitForEvent,
 } from "@excom/nucleus-test";
 import {
@@ -27,7 +27,7 @@ const todos = [
 
 /** Mount the view and wait for the todo list to load. */
 const mountTodos = async () => {
-  spyFetch({ status: 200, body: JSON.stringify(todos) });
+  const fetchSpy = spyFetch({ status: 200, body: JSON.stringify(todos) });
   const { root, quark } = await mountView(html, quarkSrc);
   const list = root.querySelector<HTMLElement>("provider-fetch[api-url]")!;
   if (!list.hasAttribute("is-success")) {
@@ -35,16 +35,24 @@ const mountTodos = async () => {
     await flush();
   }
   await flush();
-  return { root, quark: quark!, list };
+  return { root, quark: quark!, list, fetchSpy };
 };
 
 const rows = (root: HTMLElement) => [...root.querySelectorAll<HTMLLIElement>("li")];
 const submit = (provider: HTMLElement) =>
   provider.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
+/** PATCH bodies sent so far. */
+const patches = (fetchSpy: { mock: { calls: unknown[][] } }) =>
+  fetchSpy.mock.calls
+    .map((args) => args[1] as RequestInit | undefined)
+    .filter((init) => init?.method === "PATCH")
+    .map((init) => JSON.parse(init!.body as string));
+
 describe("todo-app view", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
 
   it("lists todos, posts a new one, and stays within the complexity budget", async () => {
@@ -101,5 +109,23 @@ describe("todo-app view", () => {
     await waitForEvent(deleter, "provider-fetch-success", () => submit(deleter));
     await flush();
     expect(deleter.hasAttribute("is-success")).toBe(true);
+  });
+
+  it("an edited title saves on change; a cleared title is not saved", async () => {
+    const { root, fetchSpy } = await mountTodos();
+    const [first] = rows(root);
+    const title = first.querySelector<HTMLInputElement>('input[name="title"]')!;
+    const form = title.form!;
+    const report = vi.spyOn(form, "reportValidity");
+
+    title.value = "";
+    title.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(report).toHaveBeenCalledOnce();
+
+    // the next save is the first PATCH: the empty title never went out
+    title.value = "Buy oat milk";
+    title.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(patches(fetchSpy)).toHaveLength(1));
+    expect(patches(fetchSpy)[0]).toEqual({ completed: false, title: "Buy oat milk" });
   });
 });

@@ -18,15 +18,15 @@ import type {
 } from "../types";
 import { effector } from "./effect";
 import {
-  camelToDash,
-  Converter,
-  isNullish,
-  isPojo,
-  isPrimitiveConstructor,
-  PropSerializer,
+  _camelToDash,
+  _Converter,
+  _isNullish,
+  _isPojo,
+  _isPrimitiveConstructor,
+  _PropSerializer,
 } from "@excom/kit-utils";
-import { getAttr, setAttr, TokenList } from "@excom/kit-utils";
-import { deepClone, unique } from "@excom/kit-utils";
+import { _getAttr, _setAttr, TokenList } from "@excom/kit-utils";
+import { _deepClone, _unique } from "@excom/kit-utils";
 
 export const isBuiltInElement = (el: HTMLElement): boolean =>
   !!el?.nodeName && !el?.nodeName.includes("-");
@@ -45,7 +45,7 @@ const defaultGetProp = (
     const isTokens = propConfig.type === TokenList;
     // invalid / nullish → default
     const isValid = (v) => !propConfig.isValid || propConfig.isValid(v);
-    if (isNullish(value) || (!isTokens && !isValid(value))) {
+    if (_isNullish(value) || (!isTokens && !isValid(value))) {
       const defaultValue = propConfig.defaultValue();
       if (canSetDefault) {
         /* `setAttr()` serializes; defaults are props, so store raw
@@ -81,9 +81,11 @@ const defaultGetProp = (
     );
   } else {
     // attribute-backed: parse the live attr
-    const val = Converter.type(propConfig.type).attr.convert(
-      propConfig.deserialize(getAttr(element, propConfig.attr as string))
-    );
+    const val = _Converter
+      .type(propConfig.type)
+      .attr.convert(
+        propConfig.deserialize(_getAttr(element, propConfig.attr as string))
+      );
     return validatePropValue(val, { canSetDefault: false });
   }
 };
@@ -98,10 +100,10 @@ const defaultSetProp = (
   const attrName = propConfig.attr;
   // prop → attribute
   const reflect = () =>
-    setAttr(
+    _setAttr(
       element,
       attrName as string,
-      propConfig.serialize(Converter.type(propConfig.type).prop.convert(value))
+      propConfig.serialize(_Converter.type(propConfig.type).prop.convert(value))
     );
   if (attrName && !propConfig.reflectOnly) {
     reflect();
@@ -132,7 +134,7 @@ export const createPropConfig = (
   isDefault: boolean = false
 ): PropConfig => {
   const configuredObject = (
-    isPojo(conf) ? conf : { type: conf }
+    _isPojo(conf) ? conf : { type: conf }
   ) as OptsPropConfig;
   if (!configuredObject.type) {
     throw new NeutronError(
@@ -141,19 +143,19 @@ export const createPropConfig = (
   }
   const serializer =
     typeof configuredObject.store === "string"
-      ? PropSerializer[configuredObject.store] || PropSerializer.dfault
+      ? _PropSerializer[configuredObject.store] || _PropSerializer.dfault
       : typeof configuredObject.store === "object"
         ? configuredObject.store
-        : PropSerializer.dfault;
+        : _PropSerializer.dfault;
   const result = {
     prop: name,
     // `_name` is private: never an attribute unless it states `attr`
     attr:
-      !name.startsWith("_") && isPrimitiveConstructor(configuredObject.type)
-        ? Converter.getAttrName(name)
+      !name.startsWith("_") && _isPrimitiveConstructor(configuredObject.type)
+        ? _Converter.getAttrName(name)
         : false,
     defaultValue: () =>
-      Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
+      _Converter.type(configuredObject.type)?.prop.defaultValue ?? null,
     isValid: configuredObject.isValid ?? null,
     notify: false as const,
     get: defaultGetProp,
@@ -244,7 +246,7 @@ export const createRuntimeConfig = (
       key,
       value.map(([nameArray, fn]) => {
         const conf = LifecycleConfigMap[key];
-        const batchNames = unique(conf.batchNames?.(nameArray) || nameArray);
+        const batchNames = _unique(conf.batchNames?.(nameArray) || nameArray);
         const opts: EffectorOptions = conf?.effectorOptions?.(nameArray) || {};
         return [batchNames, effector(fn, opts)];
       }),
@@ -276,7 +278,7 @@ export const createRuntimeConfig = (
               propName as DefaultPropName
             )
           ) {
-            acc[propName].attr = camelToDash(propName);
+            acc[propName].attr = _camelToDash(propName);
             acc[propName].reflectOnly = true;
           }
           return acc;
@@ -299,7 +301,7 @@ export const createRuntimeConfig = (
 function buildPropNotify(propConfig: PropConfig): "attr" | "prop" {
   return propConfig.attr &&
     !propConfig.reflectOnly &&
-    isPrimitiveConstructor(propConfig.type)
+    _isPrimitiveConstructor(propConfig.type)
     ? "attr"
     : "prop";
 }
@@ -322,7 +324,7 @@ export type MergeConfig<T extends { Config: any }[]> = T extends [
 export const compose = <T extends any[]>(inheriting: [...T]) => {
   return Neutron<MergeCustomTypes<T>, MergeConfig<T>>(
     inheriting
-      .map(({ builtConfig }) => deepClone(builtConfig))
+      .map(({ builtConfig }) => _deepClone(builtConfig))
       .reduce(
         (acc: BuiltConfig, conf: BuiltConfig) => {
           if (!acc) return conf;

@@ -1,5 +1,5 @@
 import { KitLogger } from "@excom/kit-logger";
-import { ownForms } from "@excom/kit-utils";
+import { _ownForms } from "@excom/kit-utils";
 import { ConstructorType, Neutron } from "@excom/neutron";
 
 const TAG = "super-form";
@@ -60,7 +60,7 @@ const toggleListeners = (
 
 /** Its form: the direct-child `<form>`, else the first `form-ref` form (the providers' rule). */
 const formOf = (el: HTMLElement & { formRef?: string | null }) =>
-  ownForms(el, el.formRef)[0] ?? null;
+  _ownForms(el, el.formRef)[0] ?? null;
 
 /** Enabled controls that hold a value (no buttons / fieldsets / outputs). */
 const controlsOf = (form: HTMLFormElement) =>

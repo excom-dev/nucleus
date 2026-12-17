@@ -12,7 +12,7 @@ Know what changed, what's invalid and whether a submit was tried, on any HTML fo
 - **Your own error messages** Swap the browser's bubbles for yours; an invalid form still isn't sent
 - **Progressively enhanced** Wraps a native `form`; native validation, submit and reset keep working
 - **Outside buttons** Submit, reset or validate from any button, inside the form or not
-- **Any transport** Pair it with `provider-fetch`, `provider-storage` or `provider-websocket` to send the form
+- **Any transport** Pair it with `provider-fetch`, `provider-storage` or `provider-websocket` to send the form (providers already refuse an invalid one)
 
 ## Installation
 

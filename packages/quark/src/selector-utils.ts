@@ -5,7 +5,7 @@
  */
 import { ATTRIBUTE_BLACKLIST_REGEXES } from "./constants";
 import { PSEUDO_CLASS_SUPPORT } from "./language-tables";
-import { tc } from "@excom/kit-utils";
+import { _tc } from "@excom/kit-utils";
 import type {
   PseudoClassSelector,
   Selector,
@@ -288,9 +288,9 @@ const visitPseudo = (
       const raw = part.argument?.type === "raw" ? part.argument.value : "";
       const ofAt = raw.search(/\bof\b/);
       if (ofAt >= 0) {
-        const list = tc(() => parseSelectorList(raw.slice(ofAt + 2).trim())) as
-          | SelectorList
-          | undefined;
+        const list = _tc(() =>
+          parseSelectorList(raw.slice(ofAt + 2).trim())
+        ) as SelectorList | undefined;
         list?.selectors.forEach((arm) => {
           c.siblingInArgs = true;
           visitArm(arm, c, earlierBucket(bucket), unobserved);

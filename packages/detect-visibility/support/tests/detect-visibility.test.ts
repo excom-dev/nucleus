@@ -65,7 +65,7 @@ describe("detect-visibility", () => {
     stubIntersectionObserver();
     const el = mount();
     const change = vi.fn();
-    el.parentElement!.addEventListener("detect-visibility-change", change);
+    el.parentElement!.addEventListener("detect-visibility-changed", change);
 
     lastFake().report(false);
     // first report, still hidden: provision only
@@ -103,7 +103,7 @@ describe("detect-visibility", () => {
     stubIntersectionObserver();
     const el = mount();
     const change = vi.fn();
-    el.parentElement!.addEventListener("detect-visibility-change", change);
+    el.parentElement!.addEventListener("detect-visibility-changed", change);
 
     lastFake().report(true);
 

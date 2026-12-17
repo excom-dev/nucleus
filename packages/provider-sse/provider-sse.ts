@@ -1,7 +1,11 @@
 import { KitLogger } from "@excom/kit-logger";
-import { jsonToSearchParams, mergeSearchParamsIntoUrl } from "@excom/kit-utils";
+import {
+  _jsonToSearchParams,
+  _mergeSearchParamsIntoUrl,
+} from "@excom/kit-utils";
 import { ConstructorType, Neutron, TEvent, TokenList } from "@excom/neutron";
 import {
+  _formSendable,
   parseMessage,
   ProvidableAction,
   ProvidableElement,
@@ -51,7 +55,7 @@ const wire = (source: EventSource, names: string[], handler: Function) =>
 /** `payload` as query params of `url`; `url` untouched without fields. */
 const withParams = (url: string, payload: Record<string, unknown> | null) =>
   payload && Object.keys(payload).length
-    ? mergeSearchParamsIntoUrl(url, jsonToSearchParams(payload))
+    ? _mergeSearchParamsIntoUrl(url, _jsonToSearchParams(payload))
     : url;
 
 /** One received message → provision + event. */
@@ -214,7 +218,9 @@ export const ProviderSse = Neutron.compose([
   })
   .defineMethods({
     // SSE is a GET: a form's `action` and fields count, never its `method`
-    _act: ({ sourceUrl }, { form, submitter, payload }: ProvidableAction) => {
+    _act: ({ sourceUrl }, action: ProvidableAction) => {
+      const { form, submitter, payload } = action;
+      if (!_formSendable(action)) return;
       const url =
         submitter?.getAttribute("formaction") ||
         form?.getAttribute("action") ||

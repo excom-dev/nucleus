@@ -348,6 +348,53 @@ describe("provider-sse", () => {
     });
   });
 
+  describe("validation", () => {
+    const ORIGIN = "http://localhost:3000";
+    const mountRequired = (listenFor: string, formAttrs = "") => {
+      const el = fixture<HTMLProviderSseElement>(`<provider-sse id="feed" source-url="/feed" listen-for="${listenFor}">
+        <form ${formAttrs}><input name="room" required><button type="button" command="--connect" commandfor="feed">Join</button></form>
+      </provider-sse>`);
+      const input = el.querySelector("input")!;
+      const report = vi.spyOn(el.querySelector("form")!, "reportValidity");
+      const fire = (type: string) =>
+        input.dispatchEvent(new Event(type, { bubbles: true }));
+      return { el, input, report, fire };
+    };
+
+    it("an invalid form on change opens nothing and shows the browser's messages; a valid one opens", () => {
+      const { el, input, report, fire } = mountRequired("change");
+      fire("change");
+      expect(sources()).toHaveLength(0);
+      expect(states(el)).toEqual([]);
+      expect(report).toHaveBeenCalledOnce();
+      input.value = "7";
+      fire("change");
+      expect(last().url).toBe(`${ORIGIN}/feed?room=7`);
+    });
+
+    it("a novalidate form opens unchecked", () => {
+      const { report, fire } = mountRequired("change", "novalidate");
+      fire("change");
+      expect(last().url).toBe(`${ORIGIN}/feed?room=`);
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("--connect with an invalid form: the browser's messages, nothing opened", async () => {
+      const { el, report } = mountRequired("");
+      invokeCommand(el, "--connect", el.querySelector("button")!);
+      await wait();
+      expect(report).toHaveBeenCalledOnce();
+      expect(sources()).toHaveLength(0);
+    });
+
+    it("an input trigger skips an invalid form silently", () => {
+      const { report, fire } = mountRequired("input");
+      fire("input");
+      expect(sources()).toHaveLength(0);
+      expect(report).not.toHaveBeenCalled();
+    });
+  });
+
   it("logs once and sets is-error without EventSource", () => {
     vi.stubGlobal("EventSource", undefined);
     const log = vi.spyOn(KitLogger, "error").mockImplementation(() => {});

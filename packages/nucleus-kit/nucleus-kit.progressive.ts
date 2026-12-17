@@ -18,7 +18,7 @@
  * - Prerendered pages: the packages for the tags present at startup load
  *   before hydration ends, so those elements adopt the server markup.
  */
-import { bootHydration, holdHydration } from "@excom/kit-utils";
+import { _bootHydration, holdHydration } from "@excom/kit-utils";
 
 type Loader = () => Promise<unknown>;
 
@@ -322,7 +322,7 @@ const settled = async (loads: Promise<unknown>[]) => {
 
 // prerendered page: open the hydration window before any package loads. Not
 // a prerendered page: a no-op, as is the hold below.
-bootHydration();
+_bootHydration();
 
 /**
  * Resolves once the packages for the tags in the document at startup have

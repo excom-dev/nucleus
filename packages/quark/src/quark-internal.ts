@@ -10,7 +10,7 @@ export interface ListenerMeta {
 }
 import { deref, QuarkLogger } from "./utils";
 import { hashObject } from "@excom/hash-object";
-import { isHydrating, LoopGuard } from "@excom/kit-utils";
+import { _isHydrating, LoopGuard } from "@excom/kit-utils";
 export interface TQuarkElement extends HTMLElement {
   _q_: QuarkInternal;
 }
@@ -266,7 +266,7 @@ export class QuarkInternal {
     }
     if (_val !== shownVal) {
       instance.attributes[name] = true;
-    } else if (!shouldRemove && isHydrating()) {
+    } else if (!shouldRemove && _isHydrating()) {
       // the server painted it: this sheet owns it, as after a cold write
       // (a `dataset` key it drops later is removed)
       instance.attributes[name] = true;

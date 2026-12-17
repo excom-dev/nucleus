@@ -25,21 +25,21 @@ import {
 } from "./utils";
 import { KitLogger } from "@excom/kit-logger";
 import {
-  bootHydration,
-  claimProvision,
-  defineObservableProperty,
-  isIslandPending,
+  _bootHydration,
+  _claimProvision,
+  _defineObservableProperty,
+  _isIslandPending,
+  _NO_SSR_ATTR,
   isServerRender,
   LoopGuard,
-  NO_SSR_ATTR,
   TokenList,
 } from "@excom/kit-utils";
 import {
-  BatchHandlers,
-  BatchManager,
-  Converter,
-  createElement,
-  QueueManager,
+  _BatchHandlers,
+  _BatchManager,
+  _Converter,
+  _createElement,
+  _QueueManager,
 } from "@excom/kit-utils";
 
 /** Run `fn`; its error is reported instead of thrown, so a loop goes on. */
@@ -57,7 +57,7 @@ const isolated = (fn: () => void) => {
  * not keep the others from mounting. */
 const gatedMounts = new Set<NeutronInternal>();
 const releaseMounts = () => {
-  isolated(bootHydration);
+  isolated(_bootHydration);
   const internals = [...gatedMounts];
   gatedMounts.clear();
   internals.forEach((internal) => isolated(() => internal.connectedCallback()));
@@ -67,7 +67,7 @@ export class NeutronInternal {
   static builtConfig: BuiltConfig;
   static runtimeConfig: RuntimeConfig;
   static batchLinkFns: AnyFunction[];
-  static batchHandlers: BatchHandlers;
+  static batchHandlers: _BatchHandlers;
 
   static CustomElement: typeof TNeutronElement;
 
@@ -81,8 +81,8 @@ export class NeutronInternal {
   broadcastListeners: EventListenerArgs[] = [];
   disconnectedBroadcastListeners: EventListenerArgs[] = [];
   propStore: Obj = {};
-  queueManager = new QueueManager();
-  batchManager: BatchManager;
+  queueManager = new _QueueManager();
+  batchManager: _BatchManager;
   execDisconnect?: null | (() => void);
   /* Pre-upgrade values of attribute-backed props, set at first connect. An
    * upgrade queues an `attributeChangedCallback` per parsed attribute, run
@@ -110,7 +110,7 @@ export class NeutronInternal {
   ) {
     if (!customElements.get(tag)) {
       // provisions land on the page's elements before any upgrades
-      bootHydration();
+      _bootHydration();
       this.runtimeConfig = createRuntimeConfig(this.builtConfig);
       this.CustomElement.observedAttributes = this.getObservedAttrs();
       this.buildBatching();
@@ -258,7 +258,7 @@ export class NeutronInternal {
           attr && (notify === "attr" || reflectOnly)
       )
       .map((propConfig) => propConfig.attr as string)
-      .concat(NO_SSR_ATTR);
+      .concat(_NO_SSR_ATTR);
   }
   private static buildBatching() {
     const linkTracker = {};
@@ -307,7 +307,7 @@ export class NeutronInternal {
     this.ctr.runtimeConfig.methods.forEach(([name, fn]) => {
       this.element[name] = fn.bind(this.elementRef);
     });
-    this.batchManager = new BatchManager({
+    this.batchManager = new _BatchManager({
       execHandlerCtx: this.element,
       handlers: this.ctr.batchHandlers,
       // keep notifs until mount so first-connect handlers see them
@@ -345,7 +345,7 @@ export class NeutronInternal {
     if (
       isServerRender() &&
       (this.ctr.runtimeConfig.ssr === false ||
-        this.element.closest(`[${NO_SSR_ATTR}]`))
+        this.element.closest(`[${_NO_SSR_ATTR}]`))
     )
       return this.holdOut();
     if (this.heldOut) {
@@ -355,7 +355,7 @@ export class NeutronInternal {
     }
     // a move or a remount never waits: only a first mount needs the island
     const isFirst = !this.element.isMounted && !this.element.wasMounted;
-    if (isFirst && isIslandPending()) {
+    if (isFirst && _isIslandPending()) {
       if (!gatedMounts.size) {
         document.addEventListener("DOMContentLoaded", releaseMounts, {
           once: true,
@@ -372,7 +372,7 @@ export class NeutronInternal {
         const pending = [...this.upgradedAttrValues];
         this.upgradedAttrValues.clear();
         pending.forEach(([name, value]) => (this.element[name] = value));
-        const claim = claimProvision(this.element);
+        const claim = _claimProvision(this.element);
         if (claim) this.element["provision"] = claim.value;
         this.setConfiguredRenderRoot();
         this.linkBatching();
@@ -445,7 +445,7 @@ export class NeutronInternal {
     oldValue: string | null,
     newValue: string | null
   ) {
-    if (name === NO_SSR_ATTR) {
+    if (name === _NO_SSR_ATTR) {
       // server render: written late, it unmounts; removed, it mounts
       if (isServerRender() && this.element.isConnected) {
         if (newValue !== null) this.holdOut();
@@ -460,13 +460,13 @@ export class NeutronInternal {
        * wrote, whatever the foreign value parses to. */
       const stored = propConfig.get(this.element, this.propStore, propConfig);
       const written = propConfig.serialize(
-        Converter.type(propConfig.type).prop.convert(stored)
+        _Converter.type(propConfig.type).prop.convert(stored)
       );
       if ((written ?? null) !== newValue) {
         propConfig.set(this.element, this.propStore, propConfig, stored);
       }
     } else if (propConfig) {
-      const converter = Converter.type(propConfig.type);
+      const converter = _Converter.type(propConfig.type);
       const parsedOldVal = converter.attr.convert(
         propConfig.deserialize(oldValue)
       );
@@ -515,7 +515,7 @@ export class NeutronInternal {
         /* Accessors live here; `Neutron()` owns the types. Shared
          * helper so a pre-upgrade observer (Quark `prop()`) stays on
          * top of the base getter/setter. */
-        defineObservableProperty(this.element, propName, {
+        _defineObservableProperty(this.element, propName, {
           get: () => propConfig.get(this.element, this.propStore, propConfig),
           set: (newValue) => {
             this.upgradedAttrValues.delete(propName);
@@ -607,7 +607,7 @@ export class NeutronInternal {
             mode: rootConfig.shadow,
           })
         : this.element;
-      const defaultRenderRootElement = createElement(
+      const defaultRenderRootElement = _createElement(
         rootConfig.tag,
         rootConfig.shadow
           ? {
@@ -619,7 +619,7 @@ export class NeutronInternal {
         ...[
           defaultRenderRootElement,
           rootConfig.defaultSlots &&
-            createElement("slot", {
+            _createElement("slot", {
               name: "neutron-adopt",
               onslotchange: (e) => {
                 const slot = e.target as HTMLSlotElement;

@@ -903,7 +903,7 @@ describe("spa-route", () => {
       expect(route.readyPromiseObject).not.toBeNull();
       expect(scrollToSpy).not.toHaveBeenCalled();
       // the batched provision waits on ready (first paint: no View Transition)
-      expect(manager.executingTransition).toBe(true);
+      expect(manager._executingTransition).toBe(true);
 
       await navigate(manager, () =>
         route.dispatchEvent(new Event("content-ready"))

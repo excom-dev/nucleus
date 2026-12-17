@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Remove the Neutron internals from the package entry (`NeutronInternal`, `effector`, the config builders, `compose`, …); use `Neutron.compose`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

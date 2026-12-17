@@ -1,4 +1,9 @@
-import { formToJson, ownForms, parseFormInputValue } from "../../form";
+import {
+  _formSendable,
+  formToJson,
+  _ownForms,
+  parseFormInputValue,
+} from "../../form";
 import {
   afterEach,
   describe,
@@ -340,19 +345,19 @@ describe("ownForms", () => {
     const el = fixture(
       `<div><form id="a"></form><section><form id="deep"></form></section><form id="b"></form></div>`
     );
-    expect(ownForms(el).map((f) => f.id)).toEqual(["a", "b"]);
-    expect(ownForms(el, "")).toHaveLength(2);
+    expect(_ownForms(el).map((f) => f.id)).toEqual(["a", "b"]);
+    expect(_ownForms(el, "")).toHaveLength(2);
   });
 
   it("with formRef: the named forms anywhere, never the direct child", () => {
     const el = fixture(
       `<section><div id="p"><form id="child"></form></div><form id="x"></form><p id="x2"></p></section>`
     ).querySelector("#p")!;
-    expect(ownForms(el, "#x").map((f) => f.id)).toEqual(["x"]);
+    expect(_ownForms(el, "#x").map((f) => f.id)).toEqual(["x"]);
     // matches that are no form are dropped
-    expect(ownForms(el, "#x2, #x").map((f) => f.id)).toEqual(["x"]);
-    expect(ownForms(el, "#missing")).toEqual([]);
-    expect(ownForms(el, "#x[")).toEqual([]); // invalid: no throw
+    expect(_ownForms(el, "#x2, #x").map((f) => f.id)).toEqual(["x"]);
+    expect(_ownForms(el, "#missing")).toEqual([]);
+    expect(_ownForms(el, "#x[")).toEqual([]); // invalid: no throw
   });
 
   it("resolves a :scope selector on the element without tagging it", () => {
@@ -360,12 +365,90 @@ describe("ownForms", () => {
       `<div><super-form><form id="wrapped"></form></super-form></div>`
     );
     const setAttribute = vi.spyOn(el, "setAttribute");
-    expect(ownForms(el, ":scope > super-form > form").map((f) => f.id)).toEqual(
+    expect(_ownForms(el, ":scope > super-form > form").map((f) => f.id)).toEqual(
       ["wrapped"]
     );
     // happy-dom's own `:scope` shim tags too; `selectAll`'s tag is the cost
     expect(
       setAttribute.mock.calls.filter(([name]) => name.startsWith("n-util-"))
     ).toEqual([]);
+  });
+});
+
+describe("formSendable", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  const mount = (attrs = "", value = "") => {
+    const form = fixture<HTMLFormElement>(
+      `<form ${attrs}><input name="title" required value="${value}"><button formnovalidate>Draft</button></form>`
+    );
+    const report = vi.spyOn(form, "reportValidity");
+    const invalid = vi.fn();
+    form.addEventListener("invalid", invalid, true);
+    return { form, report, invalid };
+  };
+  const on = (type: string, target: EventTarget) => {
+    const event = new Event(type);
+    target.dispatchEvent(event);
+    return event;
+  };
+
+  it("no form: sendable", () => {
+    expect(_formSendable({ form: null })).toBe(true);
+  });
+
+  it("a valid form: sendable, nothing reported", () => {
+    const { form, report } = mount("", "Milk");
+    expect(_formSendable({ form, event: on("change", form) })).toBe(true);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it("an invalid form on change / a command: not sendable, the browser's messages shown", () => {
+    const { form, report } = mount();
+    expect(_formSendable({ form, event: on("change", form) })).toBe(false);
+    expect(_formSendable({ form, event: null })).toBe(false);
+    expect(report).toHaveBeenCalledTimes(2);
+  });
+
+  it("an invalid form on a typing event: skipped silently, no invalid event", () => {
+    const { form, report, invalid } = mount();
+    for (const type of ["input", "keydown", "keyup"]) {
+      expect(_formSendable({ form, event: on(type, form) })).toBe(false);
+    }
+    expect(report).not.toHaveBeenCalled();
+    expect(invalid).not.toHaveBeenCalled();
+  });
+
+  it("an invalid form sent by an event from elsewhere: skipped silently", () => {
+    const { form, report } = mount();
+    const elsewhere = document.createElement("div");
+    document.body.append(elsewhere);
+    expect(
+      _formSendable({ form, event: on("provider-fetch-success", elsewhere) })
+    ).toBe(false);
+    expect(report).not.toHaveBeenCalled();
+    elsewhere.remove();
+  });
+
+  it("novalidate / a formnovalidate submitter: sent unchecked", () => {
+    const { form, report } = mount("novalidate");
+    expect(_formSendable({ form })).toBe(true);
+    form.noValidate = false;
+    expect(
+      _formSendable({ form, submitter: form.querySelector("button") })
+    ).toBe(true);
+    expect(report).not.toHaveBeenCalled();
+  });
+
+  it("the form's own submit: the browser already checked it; another form's submit does not count", () => {
+    const { form, report } = mount();
+    expect(_formSendable({ form, event: on("submit", form) })).toBe(true);
+    const other = document.body.appendChild(document.createElement("form"));
+    expect(_formSendable({ form, event: on("submit", other) })).toBe(false);
+    // the other form's submit comes from outside this form: no messages here
+    expect(report).not.toHaveBeenCalled();
   });
 });

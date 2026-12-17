@@ -43,10 +43,10 @@ import {
   stringToHash,
 } from "./utils";
 import {
+  _isHydrating,
+  _resolveModuleReference,
   holdHydration,
-  isHydrating,
   LoopGuard,
-  resolveModuleReference,
   whenHydrated,
 } from "@excom/kit-utils";
 import type { UseRule } from "@excom/quark-parser";
@@ -152,7 +152,7 @@ export class Quark {
    * origin; an absolute `http(s)` URL loads as it is. Overridable (stubbed
    * in tests, or a bundler-aware loader).
    */
-  static moduleLoader: (url: string) => Promise<Vars> = resolveModuleReference;
+  static moduleLoader: (url: string) => Promise<Vars> = _resolveModuleReference;
   /**
    * Install the Nucleus DevTools hook (shared with
    * `Neutron.attachDevtools`). Chrome extensions install the global at
@@ -768,7 +768,7 @@ export class Quark {
       return;
     }
     // no window to wait for: nothing would come back to it
-    if (!isHydrating()) return;
+    if (!_isHydrating()) return;
     if (!this.pendingReads.size) {
       whenHydrated().then(() => this.rerunPendingReads());
     }

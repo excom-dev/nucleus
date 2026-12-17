@@ -1,4 +1,4 @@
-import { isNumber } from "./common";
+import { _isNumber } from "./common";
 import { selectAll } from "./dom";
 import * as pathval from "pathval";
 
@@ -97,7 +97,7 @@ export function formToJson(
   const arrayPaths = {};
   formEntries.forEach(([key, value]) => {
     if (key?.includes("[]")) {
-      if (isNumber(arrayPaths[key])) {
+      if (_isNumber(arrayPaths[key])) {
         arrayPaths[key] += 1;
       } else {
         arrayPaths[key] = 0;
@@ -127,8 +127,9 @@ const isForm = (el: Element): el is HTMLFormElement => el.localName === "form";
  * rule: a deeper form, or the form an event came from, never counts.
  * Resolved on every call; nothing is stored. An invalid selector names no
  * form (callers report a missing form) instead of throwing.
+ * @internal
  */
-export const ownForms = (
+export const _ownForms = (
   el: Element,
   formRef?: string | null
 ): HTMLFormElement[] => {
@@ -146,4 +147,51 @@ export const ownForms = (
   } catch {
     return [];
   }
+};
+
+/** Typing triggers: a validation popup here would take focus mid-word. */
+const TYPING = ["input", "keydown", "keyup"];
+
+/**
+ * Whether a provider may send `form` for a trigger, as `requestSubmit()`
+ * decides: a `novalidate` form or a `formnovalidate` submitter skips the
+ * check, and the form's own `submit` event was already checked by the
+ * browser. An invalid form shows the browser's messages
+ * (`reportValidity()`), except on a typing event or an event from outside
+ * the form, where it is skipped silently. No form: nothing to check.
+ *
+ * Reads `validity` rather than calling `checkValidity()`: a silent skip
+ * fires no `invalid` (`super-form` counts that as a submit attempt).
+ * @internal
+ */
+export const _formSendable = ({
+  form,
+  submitter,
+  event,
+}: {
+  form: HTMLFormElement | null;
+  submitter?: HTMLElement | null;
+  /** What fired the send; `null` for a command. */
+  event?: Event | null;
+}): boolean => {
+  if (
+    !form ||
+    form.noValidate ||
+    submitter?.hasAttribute("formnovalidate") ||
+    (event?.type === "submit" && event.target === form)
+  )
+    return true;
+  const valid = [...form.elements].every(
+    (c) =>
+      (c as HTMLInputElement).willValidate === false ||
+      (c as HTMLInputElement).validity?.valid !== false
+  );
+  // Show the messages for a command or a non-typing event from the form
+  // itself; a send from elsewhere (another element's event) stays silent,
+  // so focus never jumps to a form the user is not working in.
+  const fromForm =
+    !event || (event.target instanceof Node && form.contains(event.target));
+  if (!valid && fromForm && !TYPING.includes(event?.type ?? ""))
+    form.reportValidity();
+  return valid;
 };

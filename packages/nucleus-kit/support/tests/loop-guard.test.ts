@@ -42,7 +42,7 @@ describe("nucleus-kit: loop guard across elements and Quark", () => {
       `<section>
         <quark-sheet>
           dom-observer {
-            @on dom-observer-change {
+            @on dom-observer-changed {
               #box { data-n: attr("data-n") + "x"; }
             }
           }
@@ -71,7 +71,7 @@ describe("nucleus-kit: loop guard across elements and Quark", () => {
       `<section>
         <quark-sheet>
           dom-observer {
-            @on dom-observer-change {
+            @on dom-observer-changed {
               #box { data-seen: attr("data-n"); }
             }
           }

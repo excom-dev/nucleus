@@ -4,7 +4,7 @@ DetectVisibility.define();
 
 export { DetectVisibility };
 export type {
-  DetectVisibilityChangeEvent,
+  DetectVisibilityChangedEvent,
   DetectVisibilityProvision,
 } from "./detect-visibility";
 

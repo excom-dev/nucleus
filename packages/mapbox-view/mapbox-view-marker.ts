@@ -9,7 +9,7 @@ import {
   parseNumsFromTokens,
   queueTask,
 } from "./src/utils";
-import { deleteUndefined, selectOne } from "@excom/kit-utils";
+import { _deleteUndefined, selectOne } from "@excom/kit-utils";
 import { ConstructorType, Neutron, TokenList } from "@excom/neutron";
 
 // Workaround until partial type inference lands: https://github.com/Microsoft/TypeScript/pull/26349
@@ -109,7 +109,7 @@ type PartialProps = Partial<(typeof MapboxViewMarker)["Props"]>;
 
 const markerOpts = (element: PartialProps): TMapboxglMarkerOptions => {
   // @ts-ignore
-  return deleteUndefined({
+  return _deleteUndefined({
     element: element.pinTag
       ? document.createElement(element.pinTag)
       : undefined,

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/super-form",
+      "comment": "Update the docs: providers already refuse an invalid form, so `<super-form>` is for form state, not needed to validate",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/super-form"
+}

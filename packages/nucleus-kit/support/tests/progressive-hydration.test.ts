@@ -5,10 +5,10 @@
  * held. On a page that is not prerendered it changes nothing.
  */
 import {
-  bootHydration,
-  isHydrating,
-  resetHydration,
-  SSR_ATTR,
+  _bootHydration,
+  _isHydrating,
+  _resetHydration,
+  _SSR_ATTR,
 } from "@excom/kit-utils";
 import {
   afterEach,
@@ -48,7 +48,7 @@ const stubPackage = (name: string, tags = [name.replace("@excom/", "")]) => {
 
 /** A prerendered document: `<html>` stamped, `body` then the island. */
 const prerendered = (body: string) => {
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   document.body.innerHTML = body + ISLAND;
 };
 
@@ -62,11 +62,11 @@ const enter = (): Promise<Entry> => {
 const staysOpen = async (ticks = 5) => {
   for (let tick = 0; tick < ticks; tick++) {
     await wait(0);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
   }
 };
 
-const closes = () => vi.waitFor(() => expect(isHydrating()).toBe(false));
+const closes = () => vi.waitFor(() => expect(_isHydrating()).toBe(false));
 
 describe("nucleus-kit progressive entry: hydration window", () => {
   beforeEach(() => {
@@ -83,10 +83,10 @@ describe("nucleus-kit progressive entry: hydration window", () => {
   afterEach(() => {
     vi.useRealTimers();
     observers.splice(0).forEach((observer) => observer.disconnect());
-    resetHydration();
+    _resetHydration();
     stubbed.splice(0).forEach((name) => vi.doUnmock(name));
     vi.restoreAllMocks();
-    document.documentElement.removeAttribute(SSR_ATTR);
+    document.documentElement.removeAttribute(_SSR_ATTR);
     document.body.innerHTML = "";
   });
 
@@ -94,7 +94,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     const drawer = stubPackage("@excom/content-drawer");
     prerendered("<content-drawer></content-drawer>");
     await enter();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await drawer.started();
     await staysOpen();
     drawer.settle();
@@ -111,7 +111,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     anchor.settle(new Error("offline"));
     await vi.advanceTimersByTimeAsync(3999);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     // `vi.waitFor` runs the fake timers too
     await vi.advanceTimersByTimeAsync(1);
     await closes();
@@ -133,7 +133,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     vi.useFakeTimers({ toFake: ["setTimeout"] });
     include.settle(new Error("offline"));
     await vi.advanceTimersByTimeAsync(4000);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     vi.useRealTimers();
     await staysOpen();
     fetcher.settle();
@@ -156,7 +156,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
   it("holds nothing when no kit tag is present at startup", async () => {
     prerendered("");
     await enter();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await closes();
   });
 
@@ -176,7 +176,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
     await Promise.all(
       [watcher, observer, handler].map((stub) => stub.started())
     );
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     watcher.settle();
     // the other two are still pending
     await closes();
@@ -191,22 +191,22 @@ describe("nucleus-kit progressive entry: hydration window", () => {
   ])("boots and holds nothing without an island: %s", async (_, stamped) => {
     const scroller = stubPackage("@excom/scroll-into-view");
     document.body.innerHTML = `<scroll-into-view n-ssr="s1"></scroll-into-view>`;
-    if (stamped) document.documentElement.setAttribute(SSR_ATTR, "");
+    if (stamped) document.documentElement.setAttribute(_SSR_ATTR, "");
     const before = document.documentElement.outerHTML;
     await enter();
     // loads on first sight, as before
     await scroller.started();
     for (let tick = 0; tick < 5; tick++) {
-      expect(isHydrating()).toBe(false);
+      expect(_isHydrating()).toBe(false);
       await wait(0);
     }
     // nothing claimed or touched
     expect(document.documentElement.outerHTML).toBe(before);
     // nothing spent either: an island parsed later still boots
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     document.body.insertAdjacentHTML("beforeend", ISLAND);
-    bootHydration();
-    expect(isHydrating()).toBe(true);
+    _bootHydration();
+    expect(_isHydrating()).toBe(true);
     scroller.settle();
   });
 
@@ -217,7 +217,7 @@ describe("nucleus-kit progressive entry: hydration window", () => {
       this: CustomElementRegistry,
       ...args: Parameters<CustomElementRegistry["define"]>
     ) {
-      windows.push([args[0], isHydrating()]);
+      windows.push([args[0], _isHydrating()]);
       return define.apply(this, args);
     });
     prerendered("<content-tabs></content-tabs><super-input></super-input>");

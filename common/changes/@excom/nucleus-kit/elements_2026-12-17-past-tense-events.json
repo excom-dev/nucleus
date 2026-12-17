@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Update the five change events to past tense (see BREAKING_CHANGES)",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

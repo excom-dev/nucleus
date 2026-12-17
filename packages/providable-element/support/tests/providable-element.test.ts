@@ -123,6 +123,7 @@ describe("ProvidableElement", () => {
           form,
           submitter: button,
           payload: { n: 2, go: "1" },
+          event,
         },
       ]);
     });
@@ -432,6 +433,7 @@ describe("ProvidableElement", () => {
       expect(acts[0].form).toBe(el.querySelector("form"));
       expect(acts[0].submitter).toBe(button);
       expect(acts[0].payload).toMatchObject({ a: "1" });
+      expect(acts[0].event).toBeNull();
     });
 
     it("an invoker in a form it does not own sends its own first form, without a submitter", async () => {

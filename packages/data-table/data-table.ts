@@ -1,6 +1,6 @@
 import type { DataTh } from "./data-th";
 import type { DataThSortEvent } from "./data-th";
-import { getChildren } from "@excom/kit-utils";
+import { _getChildren } from "@excom/kit-utils";
 import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 
 export type { DataThSortEvent };
@@ -240,7 +240,7 @@ export const DataTable = Neutron({
     },
     fireSortEvent: ({ activeDataTh, dataTbody }) => {
       if (!activeDataTh || !dataTbody) return {};
-      const rows = getChildren(dataTbody).otherChildren;
+      const rows = _getChildren(dataTbody).otherChildren;
       if (!rows?.length || rows.length < 2) return {};
       const sortDirection = (activeDataTh.getAttribute("sort-direction") ||
         "desc") as Directions;

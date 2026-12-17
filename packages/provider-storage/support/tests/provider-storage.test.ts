@@ -631,6 +631,63 @@ describe("provider-storage", () => {
     });
   });
 
+  describe("validation", () => {
+    const mountRequired = (listenFor: string, formAttrs = "") => {
+      const el = fixture<HTMLProviderStorageElement>(`<provider-storage id="store" key-name="k" listen-for="${listenFor}">
+        <form ${formAttrs}><input name="note" required><button type="button" command="--put" commandfor="store">Save</button></form>
+      </provider-storage>`);
+      const input = el.querySelector("input")!;
+      const report = vi.spyOn(el.querySelector("form")!, "reportValidity");
+      const changed = vi.fn();
+      el.addEventListener("provider-storage-changed", changed);
+      const fire = (type: string) =>
+        input.dispatchEvent(new Event(type, { bubbles: true }));
+      return { el, input, report, changed, fire };
+    };
+
+    it("an invalid form on change writes nothing and shows the browser's messages; a valid one writes", () => {
+      const { el, input, report, changed, fire } = mountRequired("change");
+      fire("change");
+      expect(localStorage.getItem("k")).toBeNull();
+      expect(changed).not.toHaveBeenCalled();
+      expect(el.isSuccess).toBeFalsy();
+      expect(report).toHaveBeenCalledOnce();
+      input.value = "hi";
+      fire("change");
+      expect(stored("k")).toEqual({ note: "hi" });
+    });
+
+    it("a novalidate form writes unchecked", () => {
+      const { report, fire } = mountRequired("change", "novalidate");
+      fire("change");
+      expect(stored("k")).toEqual({ note: "" });
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("--put with an invalid form: the browser's messages, nothing written; --get and --delete still run", async () => {
+      localStorage.setItem("k", "1");
+      const { el, report } = mountRequired("");
+      invokeCommand(el, "--put", el.querySelector("button")!);
+      await wait();
+      expect(report).toHaveBeenCalledOnce();
+      expect(stored("k")).toBe(1);
+      invokeCommand(el, "--get", el.querySelector("button")!);
+      await wait();
+      expect(el.provision).toBe(1);
+      invokeCommand(el, "--delete", el.querySelector("button")!);
+      await wait();
+      expect(localStorage.getItem("k")).toBeNull();
+      expect(report).toHaveBeenCalledOnce();
+    });
+
+    it("an input trigger skips an invalid form silently", () => {
+      const { report, fire } = mountRequired("input");
+      fire("input");
+      expect(localStorage.getItem("k")).toBeNull();
+      expect(report).not.toHaveBeenCalled();
+    });
+  });
+
   describe("readers re-read when told (fetch-like)", () => {
     it("a write does not refresh other providers on the key", () => {
       const reader = mount(`key-name="k"`);

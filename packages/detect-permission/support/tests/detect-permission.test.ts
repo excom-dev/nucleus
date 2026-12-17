@@ -36,7 +36,7 @@ describe("detect-permission", () => {
   it("reads the initial state without firing change", async () => {
     const query = stubPermissions({ notifications: "granted" });
     const change = vi.fn();
-    document.body.addEventListener("detect-permission-change", change);
+    document.body.addEventListener("detect-permission-changed", change);
 
     const el = mount("notifications");
     await settle();
@@ -70,7 +70,7 @@ describe("detect-permission", () => {
     await settle();
     const status = lastStatus();
     const change = vi.fn();
-    el.parentElement!.addEventListener("detect-permission-change", change);
+    el.parentElement!.addEventListener("detect-permission-changed", change);
     const before = el.provision;
 
     status.flip("granted");

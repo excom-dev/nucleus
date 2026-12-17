@@ -8,8 +8,8 @@ export interface DetectVisibilityProvision {
   time: number;
 }
 
-export type DetectVisibilityChangeEvent = TEvent & {
-  type: "detect-visibility-change";
+export type DetectVisibilityChangedEvent = TEvent & {
+  type: "detect-visibility-changed";
   detail: DetectVisibilityProvision;
 };
 
@@ -35,10 +35,10 @@ const toThresholds = (tokens?: string[] | null) => {
  * </detect-visibility>
  * <!-- detect-visibility[is-visible] ... -->
  *
- * @fires detect-visibility-change - Dispatched whenever `is-visible`
+ * @fires detect-visibility-changed - Dispatched whenever `is-visible`
  *   changes. The first report fires it only when already visible.
  *   `event.detail` is the `.provision` payload.
- * @type DetectVisibilityChangeEvent
+ * @type DetectVisibilityChangedEvent
  */
 export const DetectVisibility = Neutron({
   tag: "detect-visibility",
@@ -131,7 +131,7 @@ export const DetectVisibility = Neutron({
           ...(isIntersecting && { wasVisible: true }),
         },
         isIntersecting !== !!isVisible && {
-          emit: ["detect-visibility-change", { detail: provision }],
+          emit: ["detect-visibility-changed", { detail: provision }],
         },
         observeOnce && isIntersecting && { _unobserve: [] },
       ].filter(Boolean);

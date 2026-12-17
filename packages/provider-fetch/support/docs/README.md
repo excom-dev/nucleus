@@ -53,14 +53,25 @@ To send a form, put it inside and add `listen-for="submit"`. The form goes to it
 </provider-fetch>
 ```
 
-`listen-for` takes any event: `input` for a live search, `change` for autosave. A button can fetch too:
+For file uploads, add `enctype="multipart/form-data"`: the form goes as `FormData`, files included.
+
+```html
+<provider-fetch listen-for="submit">
+  <form action="/api/photos" method="post" enctype="multipart/form-data">
+    <input type="file" name="photo">
+    <button>Upload</button>
+  </form>
+</provider-fetch>
+```
+
+`listen-for` takes any event: `input` for a live search, `change` for autosave. An invalid form is never sent; add `novalidate` to send it anyway. A button can fetch too:
 
 ```html
 <button command="--fetch" commandfor="todos">Refresh</button>
 <provider-fetch id="todos" api-url="/api/todos"></provider-fetch>
 ```
 
-When the form sits somewhere else on the page, or inside a wrapper such as `<super-form>`, point at it with `form-ref="#my-form"`.
+When the form sits somewhere else on the page, point at it with `form-ref="#my-form"`.
 
 ### API Reference
 

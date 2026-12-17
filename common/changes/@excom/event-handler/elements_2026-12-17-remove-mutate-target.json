@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/event-handler",
+      "comment": "Remove `mutate-target` and the `attr-*` attributes it read; write attributes from a Quark `@on <event> { … }` block instead",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/event-handler"
+}

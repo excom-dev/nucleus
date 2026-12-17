@@ -4,7 +4,7 @@
  * hacks) so regressions stay visible.
  */
 import { Quark } from "../../index";
-import { isObservedProperty, LoopGuard } from "@excom/kit-utils";
+import { _isObservedProperty, LoopGuard } from "@excom/kit-utils";
 import { QuarkLogger } from "../../src/utils";
 import {
   afterEach,
@@ -749,7 +749,7 @@ describe("Quark features", () => {
       expect(input.getAttribute("value")).toBe("typed");
       quark.unregister();
       // subscriptions are released with the sheet
-      expect(isObservedProperty(input, "value")).toBe(false);
+      expect(_isObservedProperty(input, "value")).toBe(false);
     });
 
     it("coalesces several assignments in one tick into one re-run", async () => {
@@ -826,7 +826,7 @@ describe("Quark features", () => {
       await flush();
       const input = root.querySelector("input") as HTMLInputElement;
       expect(input.getAttribute("data-x")).toBe("v");
-      expect(isObservedProperty(input, "value")).toBe(false);
+      expect(_isObservedProperty(input, "value")).toBe(false);
       warn.mockRestore();
       quark.unregister();
     });

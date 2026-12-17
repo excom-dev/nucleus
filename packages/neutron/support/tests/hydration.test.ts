@@ -1,17 +1,17 @@
 import { Neutron } from "../../src/neutron";
 import {
-  bootHydration,
+  _bootHydration,
   type FetchRecord,
   fetchRecord,
-  HYDRATION_ISLAND_ID,
+  _HYDRATION_ISLAND_ID,
   type HydrationIsland,
-  isHydrating,
-  observeProperty,
+  _isHydrating,
+  _observeProperty,
   replaceNonTemplateChildren,
-  resetHydration,
-  SSR_ATTR,
-  STAMP_ATTR,
-  TEMPLATE_ID_ATTR,
+  _resetHydration,
+  _SSR_ATTR,
+  _STAMP_ATTR,
+  _TEMPLATE_ID_ATTR,
   templateIdentity,
 } from "@excom/kit-utils";
 import {
@@ -30,9 +30,9 @@ const uniqueTag = () => `hydration-el-${++count}`;
 
 /** A prerendered page: `<html n-ssr>`, its island at the end of the body. */
 const island = (data: Partial<HydrationIsland> = {}) => {
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   return fixture(
-    `<script type="application/json" id="${HYDRATION_ISLAND_ID}">${JSON.stringify(
+    `<script type="application/json" id="${_HYDRATION_ISLAND_ID}">${JSON.stringify(
       { v: 1, provisions: {}, responses: [], ...data }
     )}</script>`
   );
@@ -40,7 +40,7 @@ const island = (data: Partial<HydrationIsland> = {}) => {
 
 const boot = (data: Partial<HydrationIsland> = {}) => {
   island(data);
-  bootHydration();
+  _bootHydration();
 };
 
 const record = (body: string): FetchRecord => ({
@@ -78,18 +78,18 @@ const parsed = (readyState: ReturnType<typeof loading>) => {
 };
 
 afterEach(() => {
-  resetHydration();
+  _resetHydration();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   document.body.innerHTML = "";
-  document.documentElement.removeAttribute(SSR_ATTR);
+  document.documentElement.removeAttribute(_SSR_ATTR);
 });
 
 describe("Hydration: provisions", () => {
   it("boots at define; an element upgraded by replacement claims its provision", () => {
     const tag = uniqueTag();
-    fixture(`<${tag} ${SSR_ATTR}="r1"></${tag}>`);
+    fixture(`<${tag} ${_SSR_ATTR}="r1"></${tag}>`);
     island({ provisions: { r1: { title: "Prerendered" } } });
     const provisioned = vi.fn();
     document.addEventListener("neutron-provision", provisioned);
@@ -98,9 +98,9 @@ describe("Hydration: provisions", () => {
     const el = document.querySelector(tag) as HTMLElement & {
       provision: unknown;
     };
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect(el.provision).toEqual({ title: "Prerendered" });
-    expect(el.hasAttribute(SSR_ATTR)).toBe(false);
+    expect(el.hasAttribute(_SSR_ATTR)).toBe(false);
     expect(provisioned).toHaveBeenCalledTimes(1);
   });
 
@@ -114,14 +114,14 @@ describe("Hydration: provisions", () => {
     const el = document.createElement(tag) as HTMLElement & {
       provision: unknown;
     };
-    el.setAttribute(SSR_ATTR, "late");
+    el.setAttribute(_SSR_ATTR, "late");
     document.body.append(el);
     expect(el.provision).toEqual([1]);
-    expect(el.hasAttribute(SSR_ATTR)).toBe(false);
+    expect(el.hasAttribute(_SSR_ATTR)).toBe(false);
     expect(provisionSet).toHaveBeenCalledTimes(1);
-    const unknown = fixture<typeof el>(`<${tag} ${SSR_ATTR}="none"></${tag}>`);
+    const unknown = fixture<typeof el>(`<${tag} ${_SSR_ATTR}="none"></${tag}>`);
     expect(unknown.provision).toBeNull();
-    expect(unknown.hasAttribute(SSR_ATTR)).toBe(false);
+    expect(unknown.hasAttribute(_SSR_ATTR)).toBe(false);
   });
 });
 
@@ -158,7 +158,7 @@ describe("Hydration: values set before an in-place upgrade", () => {
     const el = document.createElement(tag) as any;
     const seen = vi.fn();
     // a sheet subscribed before boot; boot assigned the provision
-    observeProperty(el, "provision", seen);
+    _observeProperty(el, "provision", seen);
     el.provision = { from: "island" };
     const Internal = Neutron({ tag, props: { provision: Object } });
     Internal.define();
@@ -229,7 +229,7 @@ describe("Hydration: deferred defaults", () => {
     );
     await nextTask();
     await nextTask();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect((await results[0]).body).toBe("served");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -240,7 +240,7 @@ describe("Hydration: deferred defaults", () => {
     );
     await nextTask();
     await nextTask();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     await vi.runAllTimersAsync();
     expect((await results[0]).body).toBe("network");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -271,7 +271,7 @@ describe("Hydration: deferred defaults", () => {
       .define();
     boot();
     const el = fixture(
-      `<${tag} ${STAMP_ATTR}="#t1"><template ${TEMPLATE_ID_ATTR}="t1"><p>x</p></template><p id="server">x</p></${tag}>`
+      `<${tag} ${_STAMP_ATTR}="#t1"><template ${_TEMPLATE_ID_ATTR}="t1"><p>x</p></template><p id="server">x</p></${tag}>`
     );
     const server = el.querySelector("#server");
     setTimeout(() => el.dispatchEvent(new Event(`${tag}-update`)), 0);
@@ -286,10 +286,10 @@ describe("Hydration: mount gate", () => {
   it("a prerendered page's elements mount once the island is parsed", () => {
     const tag = uniqueTag();
     Neutron({ tag, props: { provision: Object } }).define();
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     const readyState = loading();
     const el = document.createElement(tag) as any;
-    el.setAttribute(SSR_ATTR, "g1");
+    el.setAttribute(_SSR_ATTR, "g1");
     const provisioned = vi.fn();
     el.addEventListener("neutron-provision", provisioned);
     document.body.append(el);
@@ -303,7 +303,7 @@ describe("Hydration: mount gate", () => {
     // the parser reaches the island, then the document is parsed
     island({ provisions: { g1: { ok: true } } });
     parsed(readyState);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect(el.isMounted).toBe(true);
     expect(el.provision).toEqual({ ok: true });
     expect(provisioned).toHaveBeenCalledTimes(1);
@@ -324,7 +324,7 @@ describe("Hydration: mount gate", () => {
     const tag = uniqueTag();
     Neutron({ tag, props: {} }).define();
     const el = fixture<any>(`<${tag}></${tag}>`);
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     loading();
     document.body.prepend(el);
     await Promise.resolve();
@@ -341,7 +341,7 @@ describe("Hydration: mount gate", () => {
       })
       .define();
     Neutron({ tag, props: {} }).define();
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     const readyState = loading();
     document.body.append(document.createElement(failing));
     const el = document.body.appendChild(document.createElement(tag)) as any;

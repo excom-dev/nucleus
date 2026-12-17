@@ -1,6 +1,10 @@
 import { KitLogger } from "@excom/kit-logger";
 import { Neutron, TEvent } from "@excom/neutron";
-import { ProvidableAction, ProvidableElement } from "@excom/providable-element";
+import {
+  _formSendable,
+  ProvidableAction,
+  ProvidableElement,
+} from "@excom/providable-element";
 
 const TAG = "provider-storage";
 
@@ -204,10 +208,8 @@ export const ProviderStorage = Neutron.compose([
   }),
 ])
   .defineMethods({
-    _act: (
-      { keyName, storeName, storeMethod },
-      { trigger, verb, form, submitter, payload }: ProvidableAction
-    ) => {
+    _act: ({ keyName, storeName, storeMethod }, action: ProvidableAction) => {
+      const { trigger, verb, form, submitter, payload } = action;
       if (!keyName) return;
       // connect / an address change only reads; else command > form > attribute
       const method =
@@ -230,6 +232,8 @@ export const ProviderStorage = Neutron.compose([
         );
         return;
       }
+      // a write that stores the form checks it first; `delete` sends none
+      if (method !== "delete" && !_formSendable(action)) return;
       const store = getStore(storeName);
       const read = () => JSON.parse(store.getItem(keyName) || "null");
       // a broken value: `put` / `delete` replace it, the others fail below

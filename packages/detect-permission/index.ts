@@ -4,7 +4,7 @@ DetectPermission.define();
 
 export { DetectPermission };
 export type {
-  DetectPermissionChangeEvent,
+  DetectPermissionChangedEvent,
   DetectPermissionProvision,
 } from "./detect-permission";
 

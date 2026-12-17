@@ -22,7 +22,7 @@ import {
   vi,
   wait,
 } from "@excom/nucleus-test";
-import { clearFetchCaches, LoopGuard, type LoopGuardTrip } from "@excom/kit-utils";
+import { _clearFetchCaches, LoopGuard, type LoopGuardTrip } from "@excom/kit-utils";
 import type { QuarkRenderer } from "../../src/devtools-hook";
 import {
   createSheet,
@@ -260,7 +260,7 @@ describe("@view-transition", () => {
       await stub.calls[1].updateCallbackDone;
       expect(warnings().filter((m) => m.includes("did not settle within 40ms"))).toHaveLength(1);
       box.remove();
-      clearFetchCaches("/tpls/never.html");
+      _clearFetchCaches("/tpls/never.html");
     });
 
     it("holds delayed writes back and commits them in their own transition", async () => {

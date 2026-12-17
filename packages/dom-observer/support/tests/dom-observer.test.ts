@@ -13,23 +13,23 @@ import "../../index";
 describe("dom-observer", () => {
   /*
    * Listen at document before any fixture, so the sync
-   * `dom-observer-change` on connect is captured.
+   * `dom-observer-changed` on connect is captured.
    */
   let events: CustomEvent[];
   const listener = (e: Event) => events.push(e as CustomEvent);
 
   beforeEach(() => {
     events = [];
-    document.addEventListener("dom-observer-change", listener);
+    document.addEventListener("dom-observer-changed", listener);
   });
 
   afterEach(() => {
-    document.removeEventListener("dom-observer-change", listener);
+    document.removeEventListener("dom-observer-changed", listener);
     document.body.innerHTML = "";
     vi.restoreAllMocks();
   });
 
-  it("emits dom-observer-change once the target is resolved", async () => {
+  it("emits dom-observer-changed once the target is resolved", async () => {
     const target = document.createElement("div");
     target.id = "watched";
     document.body.appendChild(target);
@@ -44,7 +44,7 @@ describe("dom-observer", () => {
     expect(el.targetElement).toBe(target);
   });
 
-  it("emits dom-observer-change on attribute mutations of the target", async () => {
+  it("emits dom-observer-changed on attribute mutations of the target", async () => {
     const target = document.createElement("div");
     target.id = "watched";
     document.body.appendChild(target);
@@ -64,7 +64,7 @@ describe("dom-observer", () => {
     expect(last.detail.mutations[0].attributeName).toBe("data-state");
   });
 
-  it("emits dom-observer-change on childList mutations of the target", async () => {
+  it("emits dom-observer-changed on childList mutations of the target", async () => {
     const target = document.createElement("ul");
     target.id = "watched";
     document.body.appendChild(target);
@@ -127,7 +127,7 @@ describe("dom-observer", () => {
     expect(types).toContain("childList");
   });
 
-  it("emits dom-observer-change on characterData mutations of the target", async () => {
+  it("emits dom-observer-changed on characterData mutations of the target", async () => {
     const target = document.createElement("p");
     target.id = "watched";
     target.textContent = "before";

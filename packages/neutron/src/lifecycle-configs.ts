@@ -3,7 +3,12 @@ import { NeutronError } from "./neutron-error";
 import type { NeutronInternal as NeutronInternalType } from "./neutron-internal";
 import { AnyFunction, EffectorOptions } from "./types";
 import { isChildEffect, setDebugLifecycleSignature } from "./utils";
-import { Converter, ExecHandlerFn, toArray, unique } from "@excom/kit-utils";
+import {
+  _Converter,
+  _ExecHandlerFn,
+  _toArray,
+  _unique,
+} from "@excom/kit-utils";
 
 interface TLifecycleConfig {
   key: string;
@@ -15,7 +20,7 @@ interface TLifecycleConfig {
     name: string
   ) => void;
   batchNames?: (names: string[]) => string[];
-  batchExecFn?: ExecHandlerFn;
+  batchExecFn?: _ExecHandlerFn;
   effectorOptions?: (nameArray: string[]) => EffectorOptions;
 }
 
@@ -74,10 +79,12 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
           (name) =>
             nameArray.includes(name) &&
             !(
-              Converter.type(
-                element._n_.ctr.CustomElement.getPropConfig({ prop: name })!
-                  .type
-              )?.prop.isTruthy(element[name]) ?? element[name]
+              _Converter
+                .type(
+                  element._n_.ctr.CustomElement.getPropConfig({ prop: name })!
+                    .type
+                )
+                ?.prop.isTruthy(element[name]) ?? element[name]
             )
         ) && [element, previous],
       validateOutput: ([element], mutation) =>
@@ -108,9 +115,12 @@ export const LifecycleConfigs: TLifecycleConfig[] = [
         !!Object.keys(previous).find(
           (name) =>
             nameArray.includes(name) &&
-            (Converter.type(
-              element._n_.ctr.CustomElement.getPropConfig({ prop: name })!.type
-            )?.prop.isTruthy(element[name]) ??
+            (_Converter
+              .type(
+                element._n_.ctr.CustomElement.getPropConfig({ prop: name })!
+                  .type
+              )
+              ?.prop.isTruthy(element[name]) ??
               !!element[name])
         ) && [element, previous],
       validateOutput: ([element], mutation) =>
@@ -254,7 +264,7 @@ export const registerLifecycle = (
   nameArg: string | string[],
   fn: AnyFunction
 ) => {
-  const nameArray = unique(toArray(nameArg));
+  const nameArray = _unique(_toArray(nameArg));
   if (lifecycleName === "command") {
     nameArray.forEach((name) => {
       if (!isCustomCommand(name)) {
@@ -275,7 +285,7 @@ export const unregisterLifecycle = (
   nameArg: string | string[],
   fn: AnyFunction
 ) => {
-  const nameArray = unique(toArray(nameArg));
+  const nameArray = _unique(_toArray(nameArg));
   /* Drop the entry when every name matches `entry[0]`; otherwise
    * strip only the matching names from `entry[0]`. */
   ctr.builtConfig.lifecycles[lifecycleName] = ctr.builtConfig.lifecycles[

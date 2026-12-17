@@ -1,19 +1,19 @@
 import {
+  _injectRenderersIfNeeded,
+  _registerRenderer,
+  _toDevtoolsJson,
   attachDevtools,
-  DEVTOOLS_SERIALIZERS,
+  type DevtoolsHook,
+  type DevtoolsRenderer,
   getDevtoolsHook,
-  getRenderer,
-  injectRenderersIfNeeded,
   NUCLEUS_DEVTOOLS_ATTACH_EVENT,
   NUCLEUS_DEVTOOLS_HOOK_KEY,
   NUCLEUS_DEVTOOLS_HOOK_VERSION,
   pathMatches,
   publicize,
-  registerRenderer,
-  toDevtoolsJson,
-  type DevtoolsHook,
-  type DevtoolsRenderer,
 } from "../../index";
+import * as index from "../../index";
+import { DEVTOOLS_SERIALIZERS, getRenderer } from "../../src/hook";
 import {
   afterEach,
   describe,
@@ -33,6 +33,25 @@ const makeRenderer = (
   version: NUCLEUS_DEVTOOLS_HOOK_VERSION,
   kind,
   inspect,
+});
+
+describe("package entry", () => {
+  // serializers and the renderer registry stay in `src`
+  it("exports no unprefixed runtime value beyond the public API", () => {
+    expect(
+      Object.keys(index)
+        .filter((name) => !name.startsWith("_"))
+        .sort()
+    ).toEqual([
+      "NUCLEUS_DEVTOOLS_ATTACH_EVENT",
+      "NUCLEUS_DEVTOOLS_HOOK_KEY",
+      "NUCLEUS_DEVTOOLS_HOOK_VERSION",
+      "attachDevtools",
+      "getDevtoolsHook",
+      "pathMatches",
+      "publicize",
+    ]);
+  });
 });
 
 describe("hook basics", () => {
@@ -83,13 +102,13 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
   });
 
   it("serializes functions", () => {
-    expect(toDevtoolsJson({ fn: () => 1 })).toEqual({
+    expect(_toDevtoolsJson({ fn: () => 1 })).toEqual({
       fn: { $constructor: "Function" },
     });
   });
 
   it("serializes symbols with and without a description", () => {
-    expect(toDevtoolsJson({ s: Symbol("tag") })).toEqual({
+    expect(_toDevtoolsJson({ s: Symbol("tag") })).toEqual({
       s: { $constructor: "Symbol", description: "tag" },
     });
     expect(DEVTOOLS_SERIALIZERS.symbol(Symbol())).toEqual({
@@ -103,7 +122,7 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
     withId.id = "one";
     const noId = document.createElement("section");
     const text = document.createTextNode("hi");
-    expect(toDevtoolsJson({ withId, noId, text })).toEqual({
+    expect(_toDevtoolsJson({ withId, noId, text })).toEqual({
       withId: { $element: "my-widget", id: "one" },
       noId: { $element: "section", id: null },
       text: { $node: "#text" },
@@ -113,7 +132,7 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
   it("derefs WeakRefs and nulls dead ones", () => {
     const el = document.createElement("p");
     el.id = "weak";
-    expect(toDevtoolsJson({ ref: new WeakRef(el) })).toEqual({
+    expect(_toDevtoolsJson({ ref: new WeakRef(el) })).toEqual({
       ref: { $element: "p", id: "weak" },
     });
     const dead = { deref: () => undefined } as unknown as WeakRef<object>;
@@ -122,7 +141,7 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
 
   it("tags non-POJOs with their constructor name", () => {
     class Thing {}
-    expect(toDevtoolsJson({ m: new Map(), p: Promise.resolve(), t: new Thing() })).toEqual({
+    expect(_toDevtoolsJson({ m: new Map(), p: Promise.resolve(), t: new Thing() })).toEqual({
       m: { $constructor: "Map" },
       p: { $constructor: "Promise" },
       t: { $constructor: "Thing" },
@@ -144,7 +163,7 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
   it("marks circular references", () => {
     const obj: Record<string, unknown> = { name: "loop" };
     obj.self = obj;
-    expect(toDevtoolsJson(obj)).toEqual({
+    expect(_toDevtoolsJson(obj)).toEqual({
       name: "loop",
       self: { $constructor: "Circular" },
     });
@@ -156,13 +175,13 @@ describe("toDevtoolsJson / DEVTOOLS_SERIALIZERS", () => {
         throw new Error("nope");
       },
     };
-    expect(toDevtoolsJson(broken)).toEqual({ $unserializable: true });
+    expect(_toDevtoolsJson(broken)).toEqual({ $unserializable: true });
     expect(DEVTOOLS_SERIALIZERS.Failed()).toEqual({ $unserializable: true });
     expect(DEVTOOLS_SERIALIZERS.Circular()).toEqual({ $constructor: "Circular" });
   });
 
   it("passes primitives, arrays and POJOs through", () => {
-    expect(toDevtoolsJson({ a: [1, "two", null, { b: true }] })).toEqual({
+    expect(_toDevtoolsJson({ a: [1, "two", null, { b: true }] })).toEqual({
       a: [1, "two", null, { b: true }],
     });
   });
@@ -218,18 +237,18 @@ describe("renderer registry", () => {
 
   it("stores renderers without a hook and exposes them via getRenderer", () => {
     const neutron = makeRenderer("neutron", () => ({ kind: "n" }));
-    registerRenderer(neutron);
+    _registerRenderer(neutron);
     expect(getRenderer("neutron")).toBe(neutron);
     expect(getRenderer("neutron")!.inspect(document.body)).toEqual({ kind: "n" });
     // No hook installed: injecting is a silent no-op.
-    expect(() => injectRenderersIfNeeded()).not.toThrow();
+    expect(() => _injectRenderersIfNeeded()).not.toThrow();
   });
 
   it("injects registered renderers when a hook is attached, once per hook", () => {
     const neutron = makeRenderer("neutron");
     const quark = makeRenderer("quark");
-    registerRenderer(neutron);
-    registerRenderer(quark);
+    _registerRenderer(neutron);
+    _registerRenderer(quark);
 
     const inject = vi.fn();
     const hook: DevtoolsHook = { version: 1, inject };
@@ -238,14 +257,14 @@ describe("renderer registry", () => {
     expect(inject.mock.calls.map((c) => c[0].kind).sort()).toEqual(["neutron", "quark"]);
 
     // Repeated injection requests are de-duplicated per hook object.
-    injectRenderersIfNeeded();
-    injectRenderersIfNeeded();
+    _injectRenderersIfNeeded();
+    _injectRenderersIfNeeded();
     expect(inject).toHaveBeenCalledTimes(2);
   });
 
   it("re-injects everything when attachDevtools is called again with the same hook", () => {
-    registerRenderer(makeRenderer("neutron"));
-    registerRenderer(makeRenderer("quark"));
+    _registerRenderer(makeRenderer("neutron"));
+    _registerRenderer(makeRenderer("quark"));
     const inject = vi.fn();
     const hook: DevtoolsHook = { version: 1, inject };
     attachDevtools(hook);
@@ -254,7 +273,7 @@ describe("renderer registry", () => {
   });
 
   it("injects into a different hook object independently", () => {
-    registerRenderer(makeRenderer("neutron"));
+    _registerRenderer(makeRenderer("neutron"));
     const first = vi.fn();
     const second = vi.fn();
     attachDevtools({ version: 1, inject: first });
@@ -269,27 +288,27 @@ describe("renderer registry", () => {
     attachDevtools({ version: 1, inject });
     const before = inject.mock.calls.length;
     const replacement = makeRenderer("quark", () => ({ replaced: true }));
-    registerRenderer(replacement);
+    _registerRenderer(replacement);
     expect(inject).toHaveBeenCalledTimes(before + 1);
     expect(inject).toHaveBeenLastCalledWith(replacement);
     expect(getRenderer("quark")).toBe(replacement);
 
     // Re-registering the same kind replaces and re-injects it.
     const again = makeRenderer("quark");
-    registerRenderer(again);
+    _registerRenderer(again);
     expect(inject).toHaveBeenLastCalledWith(again);
     expect(inject).toHaveBeenCalledTimes(before + 2);
   });
 
   it("does nothing when the hook has no inject", () => {
     const hook: DevtoolsHook = { version: 1 };
-    registerRenderer(makeRenderer("neutron"));
+    _registerRenderer(makeRenderer("neutron"));
     expect(() => attachDevtools(hook)).not.toThrow();
-    expect(() => registerRenderer(makeRenderer("quark"))).not.toThrow();
+    expect(() => _registerRenderer(makeRenderer("quark"))).not.toThrow();
   });
 
   it("injects into a hook installed by hand once the attach event fires", () => {
-    registerRenderer(makeRenderer("neutron"));
+    _registerRenderer(makeRenderer("neutron"));
     const inject = vi.fn();
     // an injected bundle sets the global itself, it has no attachDevtools
     (globalThis as Record<string, unknown>)[NUCLEUS_DEVTOOLS_HOOK_KEY] = {

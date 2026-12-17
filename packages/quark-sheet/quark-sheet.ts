@@ -1,5 +1,5 @@
 import { KitLogger } from "@excom/kit-logger";
-import { clearFetchCaches, fetchPlainText } from "@excom/kit-utils";
+import { _clearFetchCaches, _fetchPlainText } from "@excom/kit-utils";
 import { LoadableElement } from "@excom/loadable-element";
 import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 import { Quark } from "@excom/quark";
@@ -150,14 +150,14 @@ export const QuarkSheet = Neutron.compose([
   })
   /* `src-url` set: fetch the remote sheet. */
   .onPropSet("srcUrl", ({ srcUrl }) => ({
-    srcPromise: fetchPlainText(srcUrl),
+    srcPromise: _fetchPlainText(srcUrl),
   }))
   /* Reload: drop the shared cache entry and fetch again. */
   .onCommand("--reload", ({ srcUrl }) => {
     if (!srcUrl) return;
-    clearFetchCaches(srcUrl);
+    _clearFetchCaches(srcUrl);
     // clear `srcText` too: identical remote text must still re-register
-    return { srcText: null, srcPromise: fetchPlainText(srcUrl) };
+    return { srcText: null, srcPromise: _fetchPlainText(srcUrl) };
   })
   /* Fetch settled: drop `srcPromise`, write `srcText`. */
   .onPromiseResolved("srcPromise", (_, result) => ({

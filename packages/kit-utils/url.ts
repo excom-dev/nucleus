@@ -1,4 +1,5 @@
-export function jsonToSearchParams(json) {
+/** @internal */
+export function _jsonToSearchParams(json) {
   const params = new URLSearchParams();
   Object.entries(json).forEach(([key, value]) => {
     if ([undefined, null].includes(value as undefined)) {
@@ -28,7 +29,8 @@ export function mergeSearchParams(
   return merged;
 }
 
-export function mergeSearchParamsIntoUrl(
+/** @internal */
+export function _mergeSearchParamsIntoUrl(
   url: string,
   newParams: URLSearchParams
 ): string {

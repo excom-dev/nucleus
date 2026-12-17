@@ -5,10 +5,10 @@ import type { QuarkInternal, TQuarkElement } from "./quark-internal";
 import type { Rule } from "./rule";
 import { createScope } from "./variables";
 import {
+  _registerRenderer,
+  _toDevtoolsJson,
   type DevtoolsRenderer,
   NUCLEUS_DEVTOOLS_HOOK_VERSION,
-  registerRenderer,
-  toDevtoolsJson,
 } from "@excom/kit-devtools";
 
 /**
@@ -242,7 +242,7 @@ const inspectInternal = (
   const vars: Record<string, unknown> = {};
   for (const name of Object.keys(internal.vars)) {
     try {
-      vars[name] = toDevtoolsJson(internal.getVar(name));
+      vars[name] = _toDevtoolsJson(internal.getVar(name));
     } catch {
       vars[name] = "[unreadable]";
     }
@@ -288,7 +288,7 @@ const inspectInternal = (
     listeners,
     loop:
       index !== undefined || key !== undefined
-        ? { index: index ?? null, key: toDevtoolsJson(key ?? null) }
+        ? { index: index ?? null, key: _toDevtoolsJson(key ?? null) }
         : null,
     sheets: Object.keys(internal.instances),
   };
@@ -308,4 +308,4 @@ const renderer: QuarkRenderer = {
   evaluate: evaluateOn,
 };
 
-registerRenderer(renderer);
+_registerRenderer(renderer);

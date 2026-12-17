@@ -1,7 +1,7 @@
 import {
-  defineObservableProperty,
-  isObservedProperty,
-  observeProperty,
+  _defineObservableProperty,
+  _isObservedProperty,
+  _observeProperty,
 } from "../../property";
 import {
   afterEach,
@@ -19,7 +19,7 @@ describe("observeProperty", () => {
   it("observes an own data property and keeps its value", () => {
     const obj: { n: number } = { n: 1 };
     const seen = vi.fn();
-    const stop = observeProperty(obj, "n", seen);
+    const stop = _observeProperty(obj, "n", seen);
     expect(obj.n).toBe(1);
     obj.n = 2;
     expect(obj.n).toBe(2);
@@ -31,7 +31,7 @@ describe("observeProperty", () => {
 
   it("restores a data property when the last observer leaves", () => {
     const obj: { n: number } = { n: 1 };
-    const stop = observeProperty(obj, "n", () => {});
+    const stop = _observeProperty(obj, "n", () => {});
     obj.n = 5;
     expect(Object.getOwnPropertyDescriptor(obj, "n")?.get).toBeTypeOf(
       "function",
@@ -40,7 +40,7 @@ describe("observeProperty", () => {
     const restored = Object.getOwnPropertyDescriptor(obj, "n");
     expect(restored?.value).toBe(5);
     expect(restored?.writable).toBe(true);
-    expect(isObservedProperty(obj, "n")).toBe(false);
+    expect(_isObservedProperty(obj, "n")).toBe(false);
   });
 
   it("shadows an inherited accessor and still runs its setter", () => {
@@ -57,7 +57,7 @@ describe("observeProperty", () => {
     }
     const box = new Box();
     const seen = vi.fn();
-    const stop = observeProperty(box, "v", seen);
+    const stop = _observeProperty(box, "v", seen);
     box.v = "b";
     expect(box.v).toBe("b");
     expect(box.calls).toBe(1);
@@ -73,7 +73,7 @@ describe("observeProperty", () => {
     const input = document.createElement("input");
     document.body.append(input);
     const seen = vi.fn();
-    const stop = observeProperty(input, "value", seen);
+    const stop = _observeProperty(input, "value", seen);
     input.value = "typed";
     expect(input.value).toBe("typed");
     expect(seen).toHaveBeenCalledWith("typed", "");
@@ -87,8 +87,8 @@ describe("observeProperty", () => {
     const obj: { n: number } = { n: 0 };
     const a = vi.fn();
     const b = vi.fn();
-    const stopA = observeProperty(obj, "n", a);
-    const stopB = observeProperty(obj, "n", b);
+    const stopA = _observeProperty(obj, "n", a);
+    const stopB = _observeProperty(obj, "n", b);
     obj.n = 1;
     expect(a).toHaveBeenCalledTimes(1);
     expect(b).toHaveBeenCalledTimes(1);
@@ -96,32 +96,32 @@ describe("observeProperty", () => {
     obj.n = 2;
     expect(a).toHaveBeenCalledTimes(1);
     expect(b).toHaveBeenCalledTimes(2);
-    expect(isObservedProperty(obj, "n")).toBe(true);
+    expect(_isObservedProperty(obj, "n")).toBe(true);
     stopB();
-    expect(isObservedProperty(obj, "n")).toBe(false);
+    expect(_isObservedProperty(obj, "n")).toBe(false);
     expect(obj.n).toBe(2);
   });
 
   it("does nothing for read-only properties", () => {
     const obj = Object.freeze({ n: 1 });
-    const stop = observeProperty(obj, "n", () => {});
+    const stop = _observeProperty(obj, "n", () => {});
     expect(obj.n).toBe(1);
-    expect(isObservedProperty(obj, "n")).toBe(false);
+    expect(_isObservedProperty(obj, "n")).toBe(false);
     stop();
     const getterOnly = {
       get g() {
         return 1;
       },
     };
-    expect(isObservedProperty(getterOnly, "g")).toBe(false);
-    observeProperty(getterOnly, "g", () => {})();
+    expect(_isObservedProperty(getterOnly, "g")).toBe(false);
+    _observeProperty(getterOnly, "g", () => {})();
     expect(getterOnly.g).toBe(1);
   });
 
   it("observes a property that does not exist yet", () => {
     const obj: Record<string, unknown> = {};
     const seen = vi.fn();
-    const stop = observeProperty(obj, "later", seen);
+    const stop = _observeProperty(obj, "later", seen);
     expect(obj.later).toBeUndefined();
     obj.later = { a: 1 };
     expect(seen).toHaveBeenCalledWith({ a: 1 }, undefined);
@@ -134,7 +134,7 @@ describe("defineObservableProperty", () => {
   it("defines a storage-owning accessor when nothing observes", () => {
     const obj: { n?: number } = {};
     let store = 0;
-    defineObservableProperty(obj, "n", {
+    _defineObservableProperty(obj, "n", {
       get: () => store,
       set: (v) => {
         store = (v as number) * 10;
@@ -152,10 +152,10 @@ describe("defineObservableProperty", () => {
     };
     el.provision = { early: true };
     const seen = vi.fn();
-    const stop = observeProperty(el, "provision", seen);
+    const stop = _observeProperty(el, "provision", seen);
     // upgrade: the element class takes over storage
     let store: unknown = null;
-    defineObservableProperty(el, "provision", {
+    _defineObservableProperty(el, "provision", {
       get: () => store,
       set: (v) => {
         store = v;
@@ -176,14 +176,14 @@ describe("defineObservableProperty", () => {
     const obj: { n?: number } = {};
     const order: string[] = [];
     let store = 0;
-    defineObservableProperty(obj, "n", {
+    _defineObservableProperty(obj, "n", {
       get: () => store,
       set: (v) => {
         order.push("base");
         store = v as number;
       },
     });
-    observeProperty(obj, "n", () => order.push("observer"));
+    _observeProperty(obj, "n", () => order.push("observer"));
     obj.n = 1;
     expect(order).toEqual(["base", "observer"]);
   });
@@ -191,7 +191,7 @@ describe("defineObservableProperty", () => {
   it("falls through to a plain define when the wrapper was replaced", () => {
     const obj: Record<string, unknown> = { n: 1 };
     const seen = vi.fn();
-    const stop = observeProperty(obj, "n", seen);
+    const stop = _observeProperty(obj, "n", seen);
     // something redefines the property over the wrapper
     Object.defineProperty(obj, "n", {
       value: 5,
@@ -200,7 +200,7 @@ describe("defineObservableProperty", () => {
       enumerable: true,
     });
     let store = 0;
-    defineObservableProperty(obj, "n", {
+    _defineObservableProperty(obj, "n", {
       get: () => store,
       set: (v) => {
         store = v as number;
@@ -219,7 +219,7 @@ describe("defineObservableProperty", () => {
   it("installs the observer over an existing own accessor and restores it", () => {
     const obj: Record<string, unknown> = {};
     let store = "a";
-    defineObservableProperty(obj, "v", {
+    _defineObservableProperty(obj, "v", {
       get: () => store,
       set: (next) => {
         store = next as string;
@@ -227,7 +227,7 @@ describe("defineObservableProperty", () => {
       enumerable: true,
     });
     const seen = vi.fn();
-    const stop = observeProperty(obj, "v", seen);
+    const stop = _observeProperty(obj, "v", seen);
     obj.v = "b";
     expect(seen).toHaveBeenCalledWith("b", "a");
     stop();
@@ -245,7 +245,7 @@ describe("observeProperty edge cases", () => {
     const proto = { n: 1 };
     const obj = Object.create(proto) as { n: number };
     const seen = vi.fn();
-    const stop = observeProperty(obj, "n", seen);
+    const stop = _observeProperty(obj, "n", seen);
     expect(obj.n).toBe(1);
     obj.n = 2;
     expect(seen).toHaveBeenCalledWith(2, 1);
@@ -267,24 +267,24 @@ describe("observeProperty edge cases", () => {
       configurable: false,
     });
     const seen = vi.fn();
-    const stop = observeProperty(obj, "x", seen);
+    const stop = _observeProperty(obj, "x", seen);
     obj.x = 2;
     expect(store).toBe(2);
     expect(seen).not.toHaveBeenCalled();
-    expect(isObservedProperty(obj, "x")).toBe(false);
+    expect(_isObservedProperty(obj, "x")).toBe(false);
     stop();
   });
 
   it("does not restore when something redefined the property meanwhile", () => {
     const obj: Record<string, unknown> = { n: 1 };
-    const stop = observeProperty(obj, "n", () => {});
+    const stop = _observeProperty(obj, "n", () => {});
     Object.defineProperty(obj, "n", {
       value: "redefined",
       writable: false,
       configurable: true,
     });
     stop();
-    expect(isObservedProperty(obj, "n")).toBe(false);
+    expect(_isObservedProperty(obj, "n")).toBe(false);
     const descriptor = Object.getOwnPropertyDescriptor(obj, "n");
     expect(descriptor?.value).toBe("redefined");
     expect(descriptor?.writable).toBe(false);
@@ -294,16 +294,16 @@ describe("observeProperty edge cases", () => {
     const obj: { n: number } = { n: 1 };
     const a = vi.fn();
     const b = vi.fn();
-    const stopA = observeProperty(obj, "n", a);
-    const stopB = observeProperty(obj, "n", b);
+    const stopA = _observeProperty(obj, "n", a);
+    const stopB = _observeProperty(obj, "n", b);
     stopA();
     stopA();
-    expect(isObservedProperty(obj, "n")).toBe(true);
+    expect(_isObservedProperty(obj, "n")).toBe(true);
     obj.n = 2;
     expect(a).not.toHaveBeenCalled();
     expect(b).toHaveBeenCalledWith(2, 1);
     stopB();
-    expect(isObservedProperty(obj, "n")).toBe(false);
+    expect(_isObservedProperty(obj, "n")).toBe(false);
     expect(Object.getOwnPropertyDescriptor(obj, "n")?.value).toBe(2);
   });
 
@@ -311,7 +311,7 @@ describe("observeProperty edge cases", () => {
     const el = document.createElement("div");
     document.body.append(el);
     const seen = vi.fn();
-    const stop = observeProperty(el, "title", seen);
+    const stop = _observeProperty(el, "title", seen);
     el.title = "hint";
     expect(el.getAttribute("title")).toBe("hint");
     expect(seen).toHaveBeenCalledWith("hint", "");
@@ -338,7 +338,7 @@ describe("observeProperty edge cases", () => {
     }
     const w = new Widget();
     const seen = vi.fn();
-    const stop = observeProperty(w, "count", seen);
+    const stop = _observeProperty(w, "count", seen);
     // the wrapper is an own property; the class accessor stays on the prototype
     expect(Object.getOwnPropertyDescriptor(w, "count")?.get).toBeTypeOf(
       "function",

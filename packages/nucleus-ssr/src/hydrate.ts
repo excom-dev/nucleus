@@ -649,18 +649,18 @@ export async function hydrate(
     undo.push(() => server.dispose());
     const log = logRequests(window);
     undo.push(log.stop);
-    const keptOut = watchKeptOut(window, kit.NO_SSR_ATTR);
+    const keptOut = watchKeptOut(window, kit._NO_SSR_ATTR);
     const changes = recordChanges(window, keptOut);
     undo.push(changes.stop);
-    const missing = watchFlashes(window, kit.SSR_ATTR, keptOut);
+    const missing = watchFlashes(window, kit._SSR_ATTR, keptOut);
     undo.push(missing.stop);
     try {
       await resetDocument(window, {
         url,
         html,
         beforeParse: async () => {
-          kit.resetHydration();
-          kit.clearFetchCaches();
+          kit._resetHydration();
+          kit._clearFetchCaches();
           await beforeParse?.();
           // a document being parsed: first mounts wait for its island
           Object.defineProperty(document, "readyState", {
@@ -700,7 +700,7 @@ export async function hydrate(
       new window.Event("DOMContentLoaded", { bubbles: true })
     );
     const hydrated = kit.whenHydrated();
-    const opened = kit.isHydrating();
+    const opened = kit._isHydrating();
     if ((await within(hydrated, timeout)) === EXPIRED)
       throw new Error(
         `nucleus-ssr: the hydration window stayed open past ${timeout} ms`
@@ -713,7 +713,7 @@ export async function hydrate(
       ...compare(
         document,
         server.document,
-        kit.SSR_ATTR,
+        kit._SSR_ATTR,
         changes.stop(),
         keptOut.of
       ),

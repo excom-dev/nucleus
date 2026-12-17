@@ -113,7 +113,7 @@ describe("FetchableElement", () => {
     expect(args).toHaveLength(2);
     expect(args[1].method).toBe("GET");
     expect(args[1].headers.Accept).toBe("application/json");
-    expect(args[1].credentials).toBe("include");
+    expect(args[1].credentials).toBe("same-origin");
     expect(args[1].headers["Content-Type"]).toBeUndefined();
   });
 
@@ -158,10 +158,10 @@ describe("FetchableElement", () => {
 
   it("getFetchArgs respects custom credentials", () => {
     const el = fixture<any>(
-      `<${TAG} api-url="/api/items" fetch-credentials="same-origin"></${TAG}>`,
+      `<${TAG} api-url="/api/items" fetch-credentials="include"></${TAG}>`,
     );
     const args = el.getFetchArgs();
-    expect(args[1].credentials).toBe("same-origin");
+    expect(args[1].credentials).toBe("include");
   });
 
   it("getFetchArgs defaults to GET method", () => {
@@ -170,10 +170,10 @@ describe("FetchableElement", () => {
     expect(args[1].method).toBe("GET");
   });
 
-  it("getFetchArgs defaults credentials to include", () => {
+  it("getFetchArgs defaults credentials to same-origin", () => {
     const el = fixture<any>(`<${TAG} api-url="/api/items"></${TAG}>`);
     const args = el.getFetchArgs();
-    expect(args[1].credentials).toBe("include");
+    expect(args[1].credentials).toBe("same-origin");
   });
 
   it("doFetch rejects when no fetch args provided", () => {

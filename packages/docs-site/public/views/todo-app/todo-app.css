@@ -38,11 +38,8 @@
     border-radius: var(--todo-radius-page);
   }
 
-  event-handler:not(:has(> super-form)),
   provider-fetch,
-  ul super-form,
-  ul super-form form,
-  ul provider-fetch form {
+  ul form[method="delete"] {
     display: contents;
   }
 
@@ -76,7 +73,7 @@
     }
   }
 
-  event-handler:has(> super-form > form[method="patch"]) {
+  ul form[method="patch"] {
     display: flex;
     align-items: center;
     gap: var(--todo-gap);

@@ -1,13 +1,13 @@
 import { FetchableElement } from "../../index";
 import { KitLogger } from "@excom/kit-logger";
 import {
-  bootHydration,
+  _bootHydration,
+  _HYDRATION_ISLAND_ID,
+  _resetHydration,
+  _SSR_ATTR,
   type FetchRecord,
   holdHydration,
-  HYDRATION_ISLAND_ID,
   type HydrationIsland,
-  resetHydration,
-  SSR_ATTR,
 } from "@excom/kit-utils";
 import {
   afterEach,
@@ -45,13 +45,13 @@ const record = (fields: Partial<FetchRecord> = {}): FetchRecord => ({
 
 /** A prerendered page whose window stays open: the stubbed network answers a task later. */
 const bootWith = (responses: HydrationIsland["responses"]) => {
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   fixture(
-    `<script type="application/json" id="${HYDRATION_ISLAND_ID}">${JSON.stringify(
+    `<script type="application/json" id="${_HYDRATION_ISLAND_ID}">${JSON.stringify(
       { v: 1, provisions: {}, responses }
     )}</script>`
   );
-  bootHydration();
+  _bootHydration();
   holdHydration(new Promise(() => {}));
 };
 
@@ -60,9 +60,9 @@ const load = (el: any) =>
 
 describe("FetchableElement hydration", () => {
   afterEach(() => {
-    resetHydration();
+    _resetHydration();
     document.body.innerHTML = "";
-    document.documentElement.removeAttribute(SSR_ATTR);
+    document.documentElement.removeAttribute(_SSR_ATTR);
     vi.restoreAllMocks();
     KitLogger.unsuppress();
   });
@@ -81,7 +81,7 @@ describe("FetchableElement hydration", () => {
     const served = el.provision;
     expect(served.body).toEqual({ items: [1, 2] });
 
-    resetHydration();
+    _resetHydration();
     spyFetch({
       body: record().body,
       headers: new Headers(record().headers),

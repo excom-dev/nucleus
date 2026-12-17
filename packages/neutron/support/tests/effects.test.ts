@@ -11,7 +11,7 @@ import {
   wait,
 } from "@excom/nucleus-test";
 import { KitLogger } from "@excom/kit-logger";
-import { observeProperty } from "@excom/kit-utils";
+import { _observeProperty } from "@excom/kit-utils";
 
 Neutron({
   tag: "order-host",
@@ -43,13 +43,13 @@ describe("Effects: application", () => {
   it("applies the keys of one effect in the documented order", async () => {
     const el = await mount();
     const order: string[] = [];
-    observeProperty(el, "childEl", () => {
+    _observeProperty(el, "childEl", () => {
       order.push("childEl");
     });
-    observeProperty(el, "stepText", () => {
+    _observeProperty(el, "stepText", () => {
       order.push("stepText");
     });
-    observeProperty(el, "provision", () => {
+    _observeProperty(el, "provision", () => {
       order.push("provision");
     });
     el.recordFn = function () {

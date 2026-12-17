@@ -37,8 +37,8 @@ export type NetworkStatusOfflineEvent = TEvent & {
   detail: NetworkStatusProvision;
 };
 
-export type NetworkStatusChangeEvent = TEvent & {
-  type: "network-status-change";
+export type NetworkStatusChangedEvent = TEvent & {
+  type: "network-status-changed";
   detail: NetworkStatusProvision;
 };
 
@@ -66,11 +66,11 @@ export type NetworkStatusChangeEvent = TEvent & {
  *   to offline, never at mount. `event.detail` is the full `.provision`
  *   payload.
  * @type NetworkStatusOfflineEvent
- * @fires network-status-change - Dispatched when connection details
+ * @fires network-status-changed - Dispatched when connection details
  *   change without an online/offline transition (Network Information API
  *   only), never at mount. `event.detail` is the full `.provision`
  *   payload.
- * @type NetworkStatusChangeEvent
+ * @type NetworkStatusChangedEvent
  */
 export const NetworkStatus = Neutron({
   tag: "network-status",
@@ -140,7 +140,7 @@ export const NetworkStatus = Neutron({
         effectiveType: _effectiveType,
         provision: newData as NetworkStatusProvision,
         /* First read is state, not a transition: nothing fires at mount.
-           After that: `online` / `offline` on a flip, `change` otherwise. */
+           After that: `online` / `offline` on a flip, `changed` otherwise. */
         ...(isFirstRead
           ? {}
           : {
@@ -150,7 +150,7 @@ export const NetworkStatus = Neutron({
                     ? _isOnline
                       ? "online"
                       : "offline"
-                    : "change"
+                    : "changed"
                 }`,
                 { detail: newData },
               ],

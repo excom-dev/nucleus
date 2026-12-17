@@ -47,7 +47,7 @@ describe("provider-fetch", () => {
         "http://localhost:3000/api/test",
         expect.objectContaining({
           method: "GET",
-          credentials: "include",
+          credentials: "same-origin",
           headers: {
             Accept: "application/json",
           },
@@ -92,7 +92,7 @@ describe("provider-fetch", () => {
         "http://localhost:3000/api/test",
         expect.objectContaining({
           method: "POST",
-          credentials: "include",
+          credentials: "same-origin",
           headers: {
             Accept: "application/json",
             "Content-Type": "application/json",
@@ -145,7 +145,7 @@ describe("provider-fetch", () => {
         "http://localhost:3000/api/test",
         expect.objectContaining({
           method: "GET",
-          credentials: "include",
+          credentials: "same-origin",
           headers: {
             Accept: "application/json",
           },
@@ -574,5 +574,147 @@ describe("provider-fetch triggers and forms", () => {
     document.body.append(host);
     await settle();
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  describe("validation", () => {
+    // a blocked send emits nothing: the next valid one is the first request
+    const mountRequired = (listenFor: string, formAttrs = "") => {
+      const el = fixture<HTMLProviderFetchElement>(`<provider-fetch id="p" listen-for="${listenFor}">
+        <form action="/api/todos/1" method="patch" ${formAttrs}><input name="title" required><button type="button" command="--fetch" commandfor="p">Save</button></form>
+      </provider-fetch>`);
+      const input = el.querySelector("input")!;
+      const report = vi.spyOn(el.querySelector("form")!, "reportValidity");
+      const submitted = vi.fn();
+      el.addEventListener("provider-fetch-submit", submitted);
+      const fire = (type: string) =>
+        input.dispatchEvent(new Event(type, { bubbles: true }));
+      return { el, input, report, submitted, fire };
+    };
+
+    it("an invalid form on change: no request, no provider-fetch-submit, the browser's messages; a valid one is sent", async () => {
+      const fetchSpy = ok();
+      const { el, input, report, submitted, fire } = mountRequired("change");
+      fire("change");
+      expect(report).toHaveBeenCalledOnce();
+      expect(submitted).not.toHaveBeenCalled();
+      expect(el.hasAttribute("is-loading")).toBe(false);
+      input.value = "Milk";
+      fire("change");
+      await settle(fetchSpy);
+      expect(fetchSpy).toHaveBeenCalledOnce();
+      expect(call(fetchSpy).body).toEqual({ title: "Milk" });
+    });
+
+    it("a novalidate form is sent unchecked", async () => {
+      const fetchSpy = ok();
+      const { report, fire } = mountRequired("change", "novalidate");
+      fire("change");
+      await settle(fetchSpy);
+      expect(call(fetchSpy).body).toEqual({ title: "" });
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("a command with an invalid form: the browser's messages, no request", async () => {
+      const fetchSpy = ok();
+      const { el, input, report } = mountRequired("");
+      const button = el.querySelector("button")!;
+      invokeCommand(el, "--fetch", button);
+      await vi.waitFor(() => expect(report).toHaveBeenCalledOnce());
+      input.value = "Eggs";
+      invokeCommand(el, "--patch", button);
+      await settle(fetchSpy);
+      expect(fetchSpy).toHaveBeenCalledOnce();
+      expect(call(fetchSpy).body).toEqual({ title: "Eggs" });
+    });
+
+    it("an input trigger skips an invalid form silently", async () => {
+      const fetchSpy = ok();
+      const { input, report, fire } = mountRequired("input");
+      fire("input");
+      input.value = "M";
+      fire("input");
+      await settle(fetchSpy);
+      expect(fetchSpy).toHaveBeenCalledOnce();
+      expect(call(fetchSpy).body).toEqual({ title: "M" });
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("its form's submit was checked by the browser: sent, not reported again", async () => {
+      const fetchSpy = ok();
+      const { el, report } = mountRequired("submit");
+      submit(el.querySelector("form")!);
+      await settle(fetchSpy);
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("a request without a form is unaffected", async () => {
+      const fetchSpy = ok();
+      const el = fixture<HTMLProviderFetchElement>(
+        `<provider-fetch listen-for="" api-url="/api/todos"><div><form><input name="q" required></form></div></provider-fetch>`,
+      );
+      invokeCommand(el, "--fetch");
+      await settle(fetchSpy);
+      expect(call(fetchSpy).url).toBe("http://localhost:3000/api/todos");
+    });
+  });
+
+  describe("file upload", () => {
+    const photo = new File(["x"], "photo.png", { type: "image/png" });
+    const mount = (formAttrs: string, buttons = "") => {
+      const el = fixture<HTMLProviderFetchElement>(`<provider-fetch listen-for="submit">
+        <form action="/api/photos" method="post" ${formAttrs}>
+          <input name="title" value="Cat"><input type="file" name="photo">${buttons}
+        </form>
+      </provider-fetch>`);
+      // happy-dom: `FormData` reads what `files` was set to
+      (el.querySelector("[type=file]") as any).files = [photo];
+      return el;
+    };
+    const sent = (spy: ReturnType<typeof ok>, i = 0) =>
+      (spy.mock.calls[i] as [string, RequestInit])[1];
+
+    it("a multipart form sends FormData with the File, no Content-Type", async () => {
+      const fetchSpy = ok();
+      const el = mount(`enctype="multipart/form-data"`);
+      submit(el.querySelector("form")!);
+      await settle(fetchSpy);
+      const init = sent(fetchSpy);
+      expect(init.body).toBeInstanceOf(FormData);
+      expect((init.body as FormData).get("photo")).toBe(photo);
+      expect((init.body as FormData).get("title")).toBe("Cat");
+      expect(init.headers).toEqual({ Accept: "application/json" });
+    });
+
+    it("a submitter's formenctype switches the encoding per button", async () => {
+      const fetchSpy = ok();
+      const el = mount(
+        "",
+        `<button formenctype="multipart/form-data">Upload</button><button>Save</button>`,
+      );
+      const [upload, save] = el.querySelectorAll("button");
+      submit(el.querySelector("form")!, upload);
+      await settle(fetchSpy);
+      submit(el.querySelector("form")!, save);
+      await settle(fetchSpy, 2);
+      expect(sent(fetchSpy, 0).body).toBeInstanceOf(FormData);
+      // JSON forms are unchanged
+      expect(sent(fetchSpy, 1).headers).toEqual(
+        expect.objectContaining({ "Content-Type": "application/json" }),
+      );
+      expect(JSON.parse(sent(fetchSpy, 1).body as string)).toEqual(
+        expect.objectContaining({ title: "Cat" }),
+      );
+    });
+
+    it("a body a provider-fetch-submit listener swaps in beats the form's", async () => {
+      const fetchSpy = ok();
+      const el = mount(`enctype="multipart/form-data"`);
+      el.addEventListener("provider-fetch-submit", (e) => {
+        (e as CustomEvent).detail[1].body = "override";
+      });
+      submit(el.querySelector("form")!);
+      await settle(fetchSpy);
+      expect(sent(fetchSpy).body).toBe("override");
+    });
   });
 });

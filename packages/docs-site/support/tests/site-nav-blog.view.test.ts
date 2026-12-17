@@ -84,7 +84,8 @@ describe("the blog group of the site nav", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(LIST);
-    expect(init.credentials).toBe("omit");
+    // the default `same-origin`: a cross-origin request carries no cookies
+    expect(init.credentials).toBe("same-origin");
     expect(
       [...blog.querySelectorAll("li a")].map((a) => [
         a.textContent,

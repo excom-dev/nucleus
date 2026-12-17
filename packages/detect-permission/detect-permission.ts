@@ -6,8 +6,8 @@ export interface DetectPermissionProvision {
   state: PermissionState;
 }
 
-export type DetectPermissionChangeEvent = TEvent & {
-  type: "detect-permission-change";
+export type DetectPermissionChangedEvent = TEvent & {
+  type: "detect-permission-changed";
   detail: DetectPermissionProvision;
 };
 
@@ -34,11 +34,11 @@ const RESET = {
  * <detect-permission permission-name="notifications"></detect-permission>
  * <!-- detect-permission[is-granted] ... -->
  *
- * @fires detect-permission-change - Dispatched when the user (or browser
+ * @fires detect-permission-changed - Dispatched when the user (or browser
  *   settings) changes the permission after it was first read; select on
  *   `permission-state` / `is-granted` for the initial state.
  *   `event.detail` is the `.provision` payload.
- * @type DetectPermissionChangeEvent
+ * @type DetectPermissionChangedEvent
  */
 export const DetectPermission = Neutron({
   tag: "detect-permission",
@@ -98,7 +98,7 @@ export const DetectPermission = Neutron({
         permissionState: provision.state,
         isGranted: provision.state === "granted",
         provision,
-        emit: ["detect-permission-change", { detail: provision }],
+        emit: ["detect-permission-changed", { detail: provision }],
       };
     },
   })

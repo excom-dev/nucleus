@@ -174,8 +174,9 @@ const uninstall = (target: object, name: string, entry: Entry) => {
  * Observe assignments to `target[name]`. Returns an unsubscribe function.
  * Read-only properties (no setter / non-writable) cannot change by
  * assignment, so nothing is installed and the returned function is a no-op.
+ * @internal
  */
-export const observeProperty = (
+export const _observeProperty = (
   target: object,
   name: string,
   observer: PropertyObserver
@@ -193,8 +194,9 @@ export const observeProperty = (
  * Define the storage-owning accessor of `target[name]`. Keeps an installed
  * observer wrapper on top (its base is swapped), so an element upgrading
  * after a sheet subscribed keeps that subscription.
+ * @internal
  */
-export const defineObservableProperty = (
+export const _defineObservableProperty = (
   target: object,
   name: string,
   descriptor: BaseDescriptor
@@ -220,6 +222,9 @@ export const defineObservableProperty = (
   });
 };
 
-/** Whether `target[name]` currently has observers. */
-export const isObservedProperty = (target: object, name: string): boolean =>
+/**
+ * Whether `target[name]` currently has observers.
+ * @internal
+ */
+export const _isObservedProperty = (target: object, name: string): boolean =>
   (REGISTRY.get(target)?.get(name)?.subscribers.size ?? 0) > 0;

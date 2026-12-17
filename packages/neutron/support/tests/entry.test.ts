@@ -19,13 +19,28 @@ describe("Package entry", () => {
   it("re-exports the public surface", () => {
     expect(barrel.Neutron).toBeTypeOf("function");
     expect(barrel.NeutronElement).toBeTypeOf("function");
-    expect(barrel.NeutronInternal).toBeTypeOf("function");
     expect(barrel.TokenList).toBeTypeOf("function");
     expect(barrel.attachDevtools).toBeTypeOf("function");
-    expect(barrel.effector).toBeTypeOf("function");
-    expect(barrel.compose).toBe(barrel.Neutron.compose);
+    expect(barrel.Neutron.compose).toBeTypeOf("function");
     expect(barrel.Neutron.DOM.TokenList).toBe(barrel.TokenList);
     expect(barrel.Neutron.attachDevtools).toBe(barrel.attachDevtools);
+  });
+
+  // internals (`NeutronInternal`, `effector`, config builders) stay in `src`
+  it("exports no runtime value beyond the public API", () => {
+    expect(Object.keys(barrel).sort()).toEqual([
+      "NUCLEUS_DEVTOOLS_HOOK_KEY",
+      "NUCLEUS_DEVTOOLS_HOOK_VERSION",
+      "Neutron",
+      "NeutronElement",
+      "TokenList",
+      "attachDevtools",
+      "createCommandEvent",
+      "getDevtoolsHook",
+      "invokeCommand",
+      "pathMatches",
+      "publicize",
+    ]);
   });
 
   describe("window.Neutron global", () => {

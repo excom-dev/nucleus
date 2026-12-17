@@ -1,10 +1,10 @@
-import { parseListenFor } from "../../listen-for";
+import { _parseListenFor } from "../../listen-for";
 import { describe, expect, it } from "@excom/nucleus-test";
 
 describe("parseListenFor", () => {
   it("splits events from lifecycles, keeping order", () => {
     expect(
-      parseListenFor(["submit", "lifecycle:connected", "click"]),
+      _parseListenFor(["submit", "lifecycle:connected", "click"]),
     ).toEqual({
       events: ["submit", "click"],
       lifecycles: ["connected"],
@@ -14,7 +14,7 @@ describe("parseListenFor", () => {
 
   it("knows all three lifecycles", () => {
     expect(
-      parseListenFor([
+      _parseListenFor([
         "lifecycle:connected",
         "lifecycle:disconnected",
         "lifecycle:adopted",
@@ -23,7 +23,7 @@ describe("parseListenFor", () => {
   });
 
   it("reports unknown lifecycle names, neither event nor lifecycle", () => {
-    expect(parseListenFor(["lifecycle:mount", "lifecycle:"])).toEqual({
+    expect(_parseListenFor(["lifecycle:mount", "lifecycle:"])).toEqual({
       events: [],
       lifecycles: [],
       unknown: ["lifecycle:mount", "lifecycle:"],
@@ -31,12 +31,12 @@ describe("parseListenFor", () => {
   });
 
   it("treats a bare lifecycle name as an event", () => {
-    expect(parseListenFor(["connected"]).events).toEqual(["connected"]);
+    expect(_parseListenFor(["connected"]).events).toEqual(["connected"]);
   });
 
   it("drops duplicates and blanks", () => {
     expect(
-      parseListenFor([
+      _parseListenFor([
         "click",
         "click",
         "",
@@ -54,8 +54,8 @@ describe("parseListenFor", () => {
 
   it("accepts null / undefined / empty", () => {
     const empty = { events: [], lifecycles: [], unknown: [] };
-    expect(parseListenFor(null)).toEqual(empty);
-    expect(parseListenFor(undefined)).toEqual(empty);
-    expect(parseListenFor([])).toEqual(empty);
+    expect(_parseListenFor(null)).toEqual(empty);
+    expect(_parseListenFor(undefined)).toEqual(empty);
+    expect(_parseListenFor([])).toEqual(empty);
   });
 });

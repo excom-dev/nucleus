@@ -17,7 +17,7 @@ import {
   vi,
   wait,
 } from "@excom/nucleus-test";
-import { clearFetchCaches } from "@excom/kit-utils";
+import { _clearFetchCaches } from "@excom/kit-utils";
 import { createSheet, flush, mount, unregisterAll } from "./helpers";
 
 const REFUSED =
@@ -124,7 +124,7 @@ describe("resolvers", () => {
         [...root.querySelectorAll("[bind-rows] li")].map((li) => li.textContent)
       ).toEqual(["a", "b"]);
       expect(root.querySelectorAll("[bind-one] li")).toHaveLength(1);
-      clearFetchCaches(url);
+      _clearFetchCaches(url);
     });
 
     it("re-paints only when the text differs from the sole text node", async () => {

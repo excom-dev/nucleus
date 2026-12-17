@@ -1,6 +1,13 @@
 import { KitLogger } from "@excom/kit-logger";
-import { formToJson, ownForms, parseListenFor } from "@excom/kit-utils";
+import { _ownForms, _parseListenFor, formToJson } from "@excom/kit-utils";
 import { Neutron, TCommandEvent, TokenList } from "@excom/neutron";
+
+/**
+ * Whether a provider may send its action's form: the shared rule (see
+ * `@excom/kit-utils`), re-exported for providers that do not depend on it.
+ * @internal
+ */
+export { _formSendable } from "@excom/kit-utils";
 
 /** What made the provider act. */
 export type ProvidableTrigger = "event" | "lifecycle" | "command";
@@ -19,6 +26,8 @@ export interface ProvidableAction {
   submitter: HTMLElement | null;
   /** `formToJson(form, submitter)`; `null` without a form. */
   payload: Record<string, unknown> | null;
+  /** The `listen-for` event that fired it; `null` for a command / lifecycle. */
+  event: Event | null;
 }
 
 /** Methods as the element exposes them; all private to provider packages. */
@@ -98,7 +107,9 @@ export const ProvidableElement = Neutron({
      * a live search. Events are heard from its descendants (custom events
      * too) and from `form-ref` forms; nested providers that list the same
      * event all act, each with its own form. Empty (`listen-for=""`):
-     * commands only.
+     * commands only. An invalid form is not sent: the browser shows its
+     * messages (skipped silently on `input` / `keydown` / `keyup`). A
+     * `novalidate` form or a `formnovalidate` button sends unchecked.
      * @default lifecycle:connected
      * @values <EventName>… | lifecycle:connected
      */
@@ -155,7 +166,7 @@ export const ProvidableElement = Neutron({
       } = el;
       // detached: tracked listeners are parked; `onConnected` rebinds
       if (!isMounted) return;
-      const { events, lifecycles, unknown } = parseListenFor(listenFor);
+      const { events, lifecycles, unknown } = _parseListenFor(listenFor);
       warnIgnored(el, [
         ...unknown,
         ...lifecycles
@@ -190,7 +201,7 @@ export const ProvidableElement = Neutron({
       if (el.contains(e.target as Node)) return;
       const origin = formOf(e.target);
       return (
-        !!origin && ownForms(el, el.formRef).includes(origin) && take(el, e)
+        !!origin && _ownForms(el, el.formRef).includes(origin) && take(el, e)
       );
     },
   })
@@ -213,7 +224,7 @@ type ProviderLike = HTMLElement & {
 type MarkedEvent = Event & { [PROVIDABLE_TAKEN]?: true };
 
 const actsOnConnect = ({ listenFor }: ProviderLike) =>
-  parseListenFor(listenFor).lifecycles.includes("connected");
+  _parseListenFor(listenFor).lifecycles.includes("connected");
 
 /**
  * Picks the form to send, or reports a `form-ref` that matches none. A
@@ -226,12 +237,13 @@ function fire(
   trigger: ProvidableTrigger,
   verb: string | null,
   origin: HTMLFormElement | null,
-  submitter: HTMLElement | null
+  submitter: HTMLElement | null,
+  event: Event | null = null
 ) {
   if (trigger === "lifecycle") {
-    return { _act: [action(trigger, verb, null, null)] };
+    return { _act: [action(trigger, verb, null, null, null)] };
   }
-  const forms = ownForms(el, el.formRef);
+  const forms = _ownForms(el, el.formRef);
   if (el.formRef && !forms.length) {
     const message = `<${el.localName}> form-ref="${el.formRef}" matches no <form>: nothing sent`;
     KitLogger.error(message);
@@ -240,7 +252,9 @@ function fire(
   const form = origin && forms.includes(origin) ? origin : (forms[0] ?? null);
   const owned = (submitter as { form?: unknown } | null)?.form === form;
   return {
-    _act: [action(trigger, verb, form, form && owned ? submitter : null)],
+    _act: [
+      action(trigger, verb, form, form && owned ? submitter : null, event),
+    ],
   };
 }
 
@@ -248,13 +262,15 @@ const action = (
   trigger: ProvidableTrigger,
   verb: string | null,
   form: HTMLFormElement | null,
-  submitter: HTMLElement | null
+  submitter: HTMLElement | null,
+  event: Event | null
 ): ProvidableAction => ({
   trigger,
   verb,
   form,
   submitter,
   payload: form ? formToJson(form, submitter) : null,
+  event,
 });
 
 /**
@@ -268,12 +284,19 @@ function take(el: ProviderLike, e: MarkedEvent) {
     // `method="dialog"` closes its `<dialog>`: not a request
     if (isDialogSubmit(e as SubmitEvent, origin)) return;
     if (e.defaultPrevented && !e[PROVIDABLE_TAKEN]) return;
-    if (origin && ownForms(el, el.formRef).includes(origin)) {
+    if (origin && _ownForms(el, el.formRef).includes(origin)) {
       e.preventDefault();
       e[PROVIDABLE_TAKEN] = true;
     }
   }
-  return fire(el, "event", null, origin, (e as SubmitEvent).submitter ?? null);
+  return fire(
+    el,
+    "event",
+    null,
+    origin,
+    (e as SubmitEvent).submitter ?? null,
+    e
+  );
 }
 
 const isDialogSubmit = (

@@ -1,5 +1,5 @@
 import * as dom from "../../dom";
-import { createElement } from "../../dom";
+import { _createElement } from "../../dom";
 import {
   afterEach,
   describe,
@@ -11,84 +11,84 @@ import {
 
 describe("dom", () => {
   it("Converter: converts attributes correctly", () => {
-    expect(dom.Converter.type("boolean").attr.convert("")).to.be.true;
-    expect(dom.Converter.type("boolean").attr.convert(null)).to.be.false;
-    expect(dom.Converter.type("number").attr.convert("1")).to.equal(1);
-    expect(dom.Converter.type("number").attr.convert("1.1")).to.equal(1.1);
-    expect(dom.Converter.type("number").attr.convert("")).to.equal(null);
-    expect(dom.Converter.type("string").attr.convert("")).to.equal("");
-    expect(dom.Converter.type("string").attr.convert(null)).to.equal(null);
-    expect(dom.Converter.type("string").attr.convert("hello")).to.equal(
+    expect(dom._Converter.type("boolean").attr.convert("")).to.be.true;
+    expect(dom._Converter.type("boolean").attr.convert(null)).to.be.false;
+    expect(dom._Converter.type("number").attr.convert("1")).to.equal(1);
+    expect(dom._Converter.type("number").attr.convert("1.1")).to.equal(1.1);
+    expect(dom._Converter.type("number").attr.convert("")).to.equal(null);
+    expect(dom._Converter.type("string").attr.convert("")).to.equal("");
+    expect(dom._Converter.type("string").attr.convert(null)).to.equal(null);
+    expect(dom._Converter.type("string").attr.convert("hello")).to.equal(
       "hello",
     );
-    expect(dom.Converter.type("tokens").attr.convert("hello")).to.deep.equal([
+    expect(dom._Converter.type("tokens").attr.convert("hello")).to.deep.equal([
       "hello",
     ]);
     expect(
-      dom.Converter.type("tokens").attr.convert("hello world"),
+      dom._Converter.type("tokens").attr.convert("hello world"),
     ).to.deep.equal(["hello", "world"]);
-    expect(dom.Converter.type("tokens").attr.convert(null)).to.equal(null);
-    expect(dom.Converter.type("tokens").attr.convert("")).to.deep.equal([]);
+    expect(dom._Converter.type("tokens").attr.convert(null)).to.equal(null);
+    expect(dom._Converter.type("tokens").attr.convert("")).to.deep.equal([]);
   });
 
   it("Converter: converts properties correctly", () => {
-    expect(dom.Converter.type("boolean").prop.convert(true)).to.equal("");
-    expect(dom.Converter.type("boolean").prop.convert(false)).to.be.null;
-    expect(dom.Converter.type("tokens").prop.convert(["hello"])).to.equal(
+    expect(dom._Converter.type("boolean").prop.convert(true)).to.equal("");
+    expect(dom._Converter.type("boolean").prop.convert(false)).to.be.null;
+    expect(dom._Converter.type("tokens").prop.convert(["hello"])).to.equal(
       "hello",
     );
     expect(
-      dom.Converter.type("tokens").prop.convert(["hello", "world"]),
+      dom._Converter.type("tokens").prop.convert(["hello", "world"]),
     ).to.equal("hello world");
-    expect(dom.Converter.type("number").prop.convert(1)).to.equal("1");
-    expect(dom.Converter.type("number").prop.convert(1.1)).to.equal("1.1");
-    expect(dom.Converter.type("string").prop.convert("hello")).to.equal(
+    expect(dom._Converter.type("number").prop.convert(1)).to.equal("1");
+    expect(dom._Converter.type("number").prop.convert(1.1)).to.equal("1.1");
+    expect(dom._Converter.type("string").prop.convert("hello")).to.equal(
       "hello",
     );
-    expect(dom.Converter.type("string").prop.convert(null)).to.equal(null);
-    expect(dom.Converter.type("string").prop.convert("")).to.equal("");
-    expect(dom.Converter.type("tokens").prop.convert(null)).to.equal(null);
-    expect(dom.Converter.type("tokens").prop.convert([])).to.equal("");
+    expect(dom._Converter.type("string").prop.convert(null)).to.equal(null);
+    expect(dom._Converter.type("string").prop.convert("")).to.equal("");
+    expect(dom._Converter.type("tokens").prop.convert(null)).to.equal(null);
+    expect(dom._Converter.type("tokens").prop.convert([])).to.equal("");
   });
 
   it("Converter: sets attributes correctly", () => {
     const el = document.createElement("div");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("boolean").prop.convert(true),
+      dom._Converter.type("boolean").prop.convert(true),
     );
     expect(el.getAttribute("auto-play")).to.equal("");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("boolean").prop.convert(false),
+      dom._Converter.type("boolean").prop.convert(false),
     );
     expect(el.getAttribute("auto-play")).to.be.null;
-    dom.setAttr(el, "auto-play", dom.Converter.type("number").prop.convert(1));
+    dom._setAttr(el, "auto-play", dom._Converter.type("number").prop.convert(1));
     expect(el.getAttribute("auto-play")).to.equal("1");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("number").prop.convert(1.1),
+      dom._Converter.type("number").prop.convert(1.1),
     );
     expect(el.getAttribute("auto-play")).to.equal("1.1");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("string").prop.convert("hello"),
+      dom._Converter.type("string").prop.convert("hello"),
     );
     expect(el.getAttribute("auto-play")).to.equal("hello");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("tokens").prop.convert(["hello"]),
+      dom._Converter.type("tokens").prop.convert(["hello"]),
     );
     expect(el.getAttribute("auto-play")).to.equal("hello");
-    dom.setAttr(
+    dom._setAttr(
       el,
       "auto-play",
-      dom.Converter.type("tokens").prop.convert(["hello", "world"]),
+      dom._Converter.type("tokens").prop.convert(["hello", "world"]),
     );
     expect(el.getAttribute("auto-play")).to.equal("hello world");
   });
@@ -97,35 +97,35 @@ describe("dom", () => {
     const el = document.createElement("div");
     el.setAttribute("auto-play", "true");
     expect(
-      dom.Converter.type("boolean").attr.convert(dom.getAttr(el, "auto-play")),
+      dom._Converter.type("boolean").attr.convert(dom._getAttr(el, "auto-play")),
     ).to.be.true;
     el.setAttribute("auto-play", "1");
     expect(
-      dom.Converter.type("number").attr.convert(dom.getAttr(el, "auto-play")),
+      dom._Converter.type("number").attr.convert(dom._getAttr(el, "auto-play")),
     ).to.equal(1);
     el.setAttribute("auto-play", "hello");
     expect(
-      dom.Converter.type("string").attr.convert(dom.getAttr(el, "auto-play")),
+      dom._Converter.type("string").attr.convert(dom._getAttr(el, "auto-play")),
     ).to.equal("hello");
     el.setAttribute("auto-play", "hello world");
     expect(
-      dom.Converter.type("tokens").attr.convert(dom.getAttr(el, "auto-play")),
+      dom._Converter.type("tokens").attr.convert(dom._getAttr(el, "auto-play")),
     ).to.deep.equal(["hello", "world"]);
   });
 
   it("Converter: gets attribute names correctly", () => {
-    expect(dom.Converter.getAttrName("myProp")).to.equal("my-prop");
-    expect(dom.Converter.getAttrName("myPropAbc")).to.equal("my-prop-abc");
-    expect(dom.Converter.getAttrName("myBOOL")).to.equal("my-b-o-o-l");
-    expect(dom.Converter.getAttrName("myTokens")).to.equal("my-tokens");
-    expect(dom.Converter.getAttrName("mytokens")).to.equal("mytokens");
+    expect(dom._Converter.getAttrName("myProp")).to.equal("my-prop");
+    expect(dom._Converter.getAttrName("myPropAbc")).to.equal("my-prop-abc");
+    expect(dom._Converter.getAttrName("myBOOL")).to.equal("my-b-o-o-l");
+    expect(dom._Converter.getAttrName("myTokens")).to.equal("my-tokens");
+    expect(dom._Converter.getAttrName("mytokens")).to.equal("mytokens");
   });
 
   it("Converter: gets property names correctly", () => {
-    expect(dom.Converter.getPropName("my-bool")).to.equal("myBool");
-    expect(dom.Converter.getPropName("my-b-o-o-l")).to.equal("myBOOL");
-    expect(dom.Converter.getPropName("my-prop-abc")).to.equal("myPropAbc");
-    expect(dom.Converter.getPropName("my-tokens")).to.equal("myTokens");
+    expect(dom._Converter.getPropName("my-bool")).to.equal("myBool");
+    expect(dom._Converter.getPropName("my-b-o-o-l")).to.equal("myBOOL");
+    expect(dom._Converter.getPropName("my-prop-abc")).to.equal("myPropAbc");
+    expect(dom._Converter.getPropName("my-tokens")).to.equal("myTokens");
   });
 
   it("objToAttrs: converts object to object of attribute key-value pairs", () => {
@@ -233,7 +233,7 @@ describe("dom", () => {
     expectationMatrix.names.forEach(({ input, opts, output }) => {
       expectationMatrix.values.forEach(([inputVal, outputVal]) => {
         expect(
-          dom.objToAttrs({ [input]: inputVal }, opts),
+          dom._objToAttrs({ [input]: inputVal }, opts),
           `(${input}: ${inputVal?.constructor.name || "unknown"}<${String(inputVal)}>)`,
         ).to.deep.equal({
           [output]: outputVal,
@@ -405,7 +405,7 @@ describe("dom: element helpers", () => {
 
   it("createElement: sets props, attributes and children", () => {
     const span = document.createElement("span");
-    const el = dom.createElement(
+    const el = dom._createElement(
       "div",
       { id: "made", className: "box", attributes: { "data-role": "card" } },
       [span, "tail" as unknown as HTMLElement],
@@ -421,10 +421,10 @@ describe("dom: element helpers", () => {
   });
 
   it("createElement: tolerates missing props, empty attributes and no children", () => {
-    const bare = dom.createElement("p");
+    const bare = dom._createElement("p");
     expect(bare.tagName).to.equal("P");
     expect(bare.childNodes.length).to.equal(0);
-    const nullAttrs = dom.createElement("p", { attributes: null });
+    const nullAttrs = dom._createElement("p", { attributes: null });
     expect(nullAttrs.attributes.length).to.equal(0);
   });
 
@@ -432,20 +432,20 @@ describe("dom: element helpers", () => {
     const el = fixture<HTMLElement>(
       `<div><template><i></i></template><a></a><b></b></div>`,
     );
-    const { templateChild, otherChildren } = dom.getChildren(el);
+    const { templateChild, otherChildren } = dom._getChildren(el);
     expect(templateChild).to.be.instanceOf(HTMLTemplateElement);
     expect(otherChildren.map((c) => c.tagName)).to.deep.equal(["A", "B"]);
   });
 
   it("getChildren: only a first-child <template> counts as the template", () => {
     const el = fixture<HTMLElement>(`<div><a></a><template></template></div>`);
-    const { templateChild, otherChildren } = dom.getChildren(el);
+    const { templateChild, otherChildren } = dom._getChildren(el);
     expect(templateChild).to.equal(null);
     expect(otherChildren.map((c) => c.tagName)).to.deep.equal([
       "A",
       "TEMPLATE",
     ]);
-    const empty = dom.getChildren(document.createElement("div"));
+    const empty = dom._getChildren(document.createElement("div"));
     expect(empty.templateChild).to.equal(null);
     expect(empty.otherChildren).to.deep.equal([]);
   });
@@ -597,36 +597,36 @@ describe("dom: selection roots", () => {
 
 describe("dom: Converter details", () => {
   it("maps constructors and type names to converters", () => {
-    expect(dom.Converter.type(String)).to.equal(dom.Converter.string);
-    expect(dom.Converter.type(Boolean)).to.equal(dom.Converter.boolean);
-    expect(dom.Converter.type(Number)).to.equal(dom.Converter.number);
-    expect(dom.Converter.type(dom.TokenList)).to.equal(dom.Converter.tokens);
-    expect(dom.Converter.type("string")).to.equal(dom.Converter.string);
-    expect(dom.Converter.type("boolean")).to.equal(dom.Converter.boolean);
-    expect(dom.Converter.type("number")).to.equal(dom.Converter.number);
-    expect(dom.Converter.type("tokens")).to.equal(dom.Converter.tokens);
+    expect(dom._Converter.type(String)).to.equal(dom._Converter.string);
+    expect(dom._Converter.type(Boolean)).to.equal(dom._Converter.boolean);
+    expect(dom._Converter.type(Number)).to.equal(dom._Converter.number);
+    expect(dom._Converter.type(dom.TokenList)).to.equal(dom._Converter.tokens);
+    expect(dom._Converter.type("string")).to.equal(dom._Converter.string);
+    expect(dom._Converter.type("boolean")).to.equal(dom._Converter.boolean);
+    expect(dom._Converter.type("number")).to.equal(dom._Converter.number);
+    expect(dom._Converter.type("tokens")).to.equal(dom._Converter.tokens);
   });
 
   it("returns undefined for unknown types unless non-primitives are allowed", () => {
-    expect(dom.Converter.type("object")).to.equal(undefined);
-    expect(dom.Converter.type(Object)).to.equal(undefined);
-    expect(dom.Converter.type(Array, {})).to.equal(undefined);
+    expect(dom._Converter.type("object")).to.equal(undefined);
+    expect(dom._Converter.type(Object)).to.equal(undefined);
+    expect(dom._Converter.type(Array, {})).to.equal(undefined);
     expect(
-      dom.Converter.type("object", { convertNonPrimitives: true }),
-    ).to.equal(dom.Converter.nonPrimitive);
+      dom._Converter.type("object", { convertNonPrimitives: true }),
+    ).to.equal(dom._Converter.nonPrimitive);
     expect(
-      dom.Converter.type(Object, { convertNonPrimitives: true }),
-    ).to.equal(dom.Converter.nonPrimitive);
-    expect(dom.Converter.type(null, { convertNonPrimitives: true })).to.equal(
+      dom._Converter.type(Object, { convertNonPrimitives: true }),
+    ).to.equal(dom._Converter.nonPrimitive);
+    expect(dom._Converter.type(null, { convertNonPrimitives: true })).to.equal(
       undefined,
     );
     expect(
-      dom.Converter.type(undefined, { convertNonPrimitives: true }),
+      dom._Converter.type(undefined, { convertNonPrimitives: true }),
     ).to.equal(undefined);
   });
 
   it("boolean: truthiness and defaults", () => {
-    const { attr, prop } = dom.Converter.boolean;
+    const { attr, prop } = dom._Converter.boolean;
     expect(attr.isTruthy("")).to.equal(true);
     expect(attr.isTruthy("false")).to.equal(true);
     expect(attr.isTruthy(null)).to.equal(false);
@@ -642,7 +642,7 @@ describe("dom: Converter details", () => {
   });
 
   it("number: truthiness, defaults and invalid input", () => {
-    const { attr, prop } = dom.Converter.number;
+    const { attr, prop } = dom._Converter.number;
     expect(attr.convert("abc")).to.equal(null);
     expect(attr.convert(null)).to.equal(null);
     expect(attr.convert("-2")).to.equal(-2);
@@ -661,7 +661,7 @@ describe("dom: Converter details", () => {
   });
 
   it("string: truthiness and defaults", () => {
-    const { attr, prop } = dom.Converter.string;
+    const { attr, prop } = dom._Converter.string;
     expect(attr.isTruthy("")).to.equal(true);
     expect(attr.isTruthy(null)).to.equal(false);
     expect(attr.defaultValue).to.equal(null);
@@ -673,7 +673,7 @@ describe("dom: Converter details", () => {
   });
 
   it("tokens: trims, drops blanks and rejects non-arrays", () => {
-    const { attr, prop } = dom.Converter.tokens;
+    const { attr, prop } = dom._Converter.tokens;
     expect(attr.convert("  a   b ")).to.deep.equal(["a", "b"]);
     expect(attr.isTruthy("")).to.equal(true);
     expect(attr.isTruthy(null)).to.equal(false);
@@ -686,7 +686,7 @@ describe("dom: Converter details", () => {
   });
 
   it("nonPrimitive: cannot read attributes, counts arrays and objects", () => {
-    const { attr, prop } = dom.Converter.nonPrimitive;
+    const { attr, prop } = dom._Converter.nonPrimitive;
     expect(() => attr.convert("x")).to.throw(
       "Cannot convert non-primitive to attribute",
     );
@@ -712,7 +712,7 @@ describe("dom: Converter details", () => {
         },
       },
     );
-    expect(dom.Converter.nonPrimitive.prop.convert(hostile)).to.equal("");
+    expect(dom._Converter.nonPrimitive.prop.convert(hostile)).to.equal("");
   });
 });
 
@@ -722,9 +722,9 @@ describe("dom: attribute helpers", () => {
     el.setAttribute("data-x", "1");
     const set = vi.spyOn(el, "setAttribute");
     const remove = vi.spyOn(el, "removeAttribute");
-    dom.setAttr(el, "data-x", "1");
+    dom._setAttr(el, "data-x", "1");
     expect(set).not.toHaveBeenCalled();
-    dom.setAttr(el, "data-x", undefined);
+    dom._setAttr(el, "data-x", undefined);
     expect(remove.mock.calls[0][0]).to.equal("data-x");
     expect(el.hasAttribute("data-x")).to.equal(false);
   });
@@ -732,20 +732,20 @@ describe("dom: attribute helpers", () => {
   it("setAttr/getAttr: work on a NamedNodeMap", () => {
     const el = document.createElement("div");
     const map = el.attributes;
-    expect(dom.getAttr(map, "data-x")).to.equal(null);
-    dom.setAttr(map, "data-x", "1");
+    expect(dom._getAttr(map, "data-x")).to.equal(null);
+    dom._setAttr(map, "data-x", "1");
     expect(el.getAttribute("data-x")).to.equal("1");
-    expect(dom.getAttr(map, "data-x")).to.equal("1");
+    expect(dom._getAttr(map, "data-x")).to.equal("1");
     // unchanged value: no new attr node
     const before = map.getNamedItem("data-x");
-    dom.setAttr(map, "data-x", "1");
+    dom._setAttr(map, "data-x", "1");
     expect(map.getNamedItem("data-x")).to.equal(before);
-    dom.setAttr(map, "data-x", "2");
+    dom._setAttr(map, "data-x", "2");
     expect(el.getAttribute("data-x")).to.equal("2");
-    expect(dom.getAttr(el, "data-x")).to.equal("2");
-    dom.setAttr(map, "data-x", null);
+    expect(dom._getAttr(el, "data-x")).to.equal("2");
+    dom._setAttr(map, "data-x", null);
     expect(el.hasAttribute("data-x")).to.equal(false);
-    expect(dom.getAttr(map, "data-x")).to.equal(null);
+    expect(dom._getAttr(map, "data-x")).to.equal(null);
   });
 
   it("attributesToEntries/attributesToObject: filter by namespace and format", () => {
@@ -753,48 +753,48 @@ describe("dom: attribute helpers", () => {
     el.setAttribute("data-a", "1");
     el.setAttribute("data-b", "2");
     el.setAttribute("aria-label", "x");
-    expect(dom.attributesToEntries(el.attributes)).to.deep.equal([
+    expect(dom._attributesToEntries(el.attributes)).to.deep.equal([
       ["data-a", "1"],
       ["data-b", "2"],
       ["aria-label", "x"],
     ]);
-    expect(dom.attributesToObject(el.attributes, "data-")).to.deep.equal({
+    expect(dom._attributesToObject(el.attributes, "data-")).to.deep.equal({
       "data-a": "1",
       "data-b": "2",
     });
     expect(
-      dom.attributesToObject(el.attributes, "data-", (a) => [
+      dom._attributesToObject(el.attributes, "data-", (a) => [
         a.name.replace("data-", ""),
         a.value + "!",
       ]),
     ).to.deep.equal({ a: "1!", b: "2!" });
-    expect(dom.attributesToEntries(el.attributes, "aria-", (a) => [
+    expect(dom._attributesToEntries(el.attributes, "aria-", (a) => [
       a.name,
       a.value.toUpperCase(),
     ])).to.deep.equal([["aria-label", "X"]]);
     expect(
-      dom.attributesToObject(document.createElement("i").attributes),
+      dom._attributesToObject(document.createElement("i").attributes),
     ).to.deep.equal({});
   });
 
   it("objToAttrs: defaults to no prefix and drops non-primitives unless asked", () => {
-    expect(dom.objToAttrs({ fooBar: 1, isOn: true })).to.deep.equal({
+    expect(dom._objToAttrs({ fooBar: 1, isOn: true })).to.deep.equal({
       "foo-bar": "1",
       "is-on": "",
     });
-    expect(dom.objToAttrs({ dataObj: { a: 1 } })).to.deep.equal({
+    expect(dom._objToAttrs({ dataObj: { a: 1 } })).to.deep.equal({
       "data-obj": null,
     });
     expect(
-      dom.objToAttrs({ dataObj: { a: 1 } }, { convertNonPrimitives: true }),
+      dom._objToAttrs({ dataObj: { a: 1 } }, { convertNonPrimitives: true }),
     ).to.deep.equal({ "data-obj": "1" });
     expect(
-      dom.objToAttrs({ fooBar: "x" }, { prefix: 5 as unknown as string }),
+      dom._objToAttrs({ fooBar: "x" }, { prefix: 5 as unknown as string }),
     ).to.deep.equal({ "foo-bar": "x" });
     expect(
-      dom.objToAttrs({ tokenList: ["a", undefined, "b"] }),
+      dom._objToAttrs({ tokenList: ["a", undefined, "b"] }),
     ).to.deep.equal({ "token-list": "a b" });
-    expect(dom.objToAttrs({ tokenList: ["a", 1] })).to.deep.equal({
+    expect(dom._objToAttrs({ tokenList: ["a", 1] })).to.deep.equal({
       "token-list": null,
     });
   });
@@ -802,29 +802,29 @@ describe("dom: attribute helpers", () => {
 
 describe("dom: predicates and casing", () => {
   it("isNullish / isPrimitive / isPrimitiveConstructor", () => {
-    expect(dom.isNullish(null)).to.equal(true);
-    expect(dom.isNullish(undefined)).to.equal(true);
-    expect(dom.isNullish(0)).to.equal(false);
-    expect(dom.isNullish("")).to.equal(false);
-    expect(dom.isPrimitive("string")).to.equal(true);
-    expect(dom.isPrimitive("tokens")).to.equal(true);
-    expect(dom.isPrimitive("object")).to.equal(false);
-    expect(dom.isPrimitive(String)).to.equal(false);
-    expect(dom.isPrimitiveConstructor(String)).to.equal(true);
-    expect(dom.isPrimitiveConstructor(Number)).to.equal(true);
-    expect(dom.isPrimitiveConstructor(Boolean)).to.equal(true);
-    expect(dom.isPrimitiveConstructor(dom.TokenList)).to.equal(true);
-    expect(dom.isPrimitiveConstructor(Array)).to.equal(false);
-    expect(dom.isPrimitiveConstructor(Object)).to.equal(false);
-    expect(dom.isPrimitiveConstructor("string")).to.equal(false);
+    expect(dom._isNullish(null)).to.equal(true);
+    expect(dom._isNullish(undefined)).to.equal(true);
+    expect(dom._isNullish(0)).to.equal(false);
+    expect(dom._isNullish("")).to.equal(false);
+    expect(dom._isPrimitive("string")).to.equal(true);
+    expect(dom._isPrimitive("tokens")).to.equal(true);
+    expect(dom._isPrimitive("object")).to.equal(false);
+    expect(dom._isPrimitive(String)).to.equal(false);
+    expect(dom._isPrimitiveConstructor(String)).to.equal(true);
+    expect(dom._isPrimitiveConstructor(Number)).to.equal(true);
+    expect(dom._isPrimitiveConstructor(Boolean)).to.equal(true);
+    expect(dom._isPrimitiveConstructor(dom.TokenList)).to.equal(true);
+    expect(dom._isPrimitiveConstructor(Array)).to.equal(false);
+    expect(dom._isPrimitiveConstructor(Object)).to.equal(false);
+    expect(dom._isPrimitiveConstructor("string")).to.equal(false);
   });
 
   it("dashToCamel / camelToDash round-trip", () => {
-    expect(dom.dashToCamel("my-prop-name")).to.equal("myPropName");
-    expect(dom.dashToCamel("plain")).to.equal("plain");
-    expect(dom.camelToDash("myPropName")).to.equal("my-prop-name");
-    expect(dom.camelToDash("plain")).to.equal("plain");
-    expect(dom.dashToCamel(dom.camelToDash("someLongName"))).to.equal(
+    expect(dom._dashToCamel("my-prop-name")).to.equal("myPropName");
+    expect(dom._dashToCamel("plain")).to.equal("plain");
+    expect(dom._camelToDash("myPropName")).to.equal("my-prop-name");
+    expect(dom._camelToDash("plain")).to.equal("plain");
+    expect(dom._dashToCamel(dom._camelToDash("someLongName"))).to.equal(
       "someLongName",
     );
   });
@@ -839,14 +839,14 @@ describe("dom: predicates and casing", () => {
 
   it("PropSerializer: default is identity, weak wraps in WeakRef", () => {
     const obj = { a: 1 };
-    expect(dom.PropSerializer.dfault.serialize(obj)).to.equal(obj);
-    expect(dom.PropSerializer.dfault.deserialize(obj)).to.equal(obj);
-    const ref = dom.PropSerializer.weak.serialize(obj);
+    expect(dom._PropSerializer.dfault.serialize(obj)).to.equal(obj);
+    expect(dom._PropSerializer.dfault.deserialize(obj)).to.equal(obj);
+    const ref = dom._PropSerializer.weak.serialize(obj);
     expect(ref).to.be.instanceOf(WeakRef);
-    expect(dom.PropSerializer.weak.deserialize(ref)).to.equal(obj);
-    expect(dom.PropSerializer.weak.serialize(null)).to.equal(null);
-    expect(dom.PropSerializer.weak.serialize(undefined)).to.equal(undefined);
-    expect(dom.PropSerializer.weak.deserialize("plain")).to.equal("plain");
-    expect(dom.PropSerializer.weak.deserialize(null)).to.equal(null);
+    expect(dom._PropSerializer.weak.deserialize(ref)).to.equal(obj);
+    expect(dom._PropSerializer.weak.serialize(null)).to.equal(null);
+    expect(dom._PropSerializer.weak.serialize(undefined)).to.equal(undefined);
+    expect(dom._PropSerializer.weak.deserialize("plain")).to.equal("plain");
+    expect(dom._PropSerializer.weak.deserialize(null)).to.equal(null);
   });
 });

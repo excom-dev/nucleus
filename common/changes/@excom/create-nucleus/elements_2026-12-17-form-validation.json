@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/create-nucleus",
+      "comment": "Update the cdn template: each todo row saves on `change` through its provider, without `<super-form>`; a cleared title is not saved",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/create-nucleus"
+}

@@ -12,19 +12,19 @@ import "../../index";
 import { installViewTransition, navigate, resetRouter } from "../../testing";
 import { kitRouter } from "@excom/kit-router";
 import {
-  bootHydration,
-  clearFetchCaches,
-  HYDRATION_ISLAND_ID,
+  _bootHydration,
+  _clearFetchCaches,
+  _HYDRATION_ISLAND_ID,
   type HydrationIsland,
-  isHydrating,
-  resetHydration,
-  type ServerRender,
-  SSR_ATTR,
-  STAMP_ATTR,
+  _isHydrating,
+  _resetHydration,
+  type _ServerRender,
+  _SSR_ATTR,
+  _STAMP_ATTR,
 } from "@excom/kit-utils";
 
 const router = kitRouter as unknown as { routes: unknown[] } & typeof kitRouter;
-const ssr = globalThis as { __NUCLEUS_SSR__?: ServerRender };
+const ssr = globalThis as { __NUCLEUS_SSR__?: _ServerRender };
 
 const VIEWS = {
   "/views/a.html": `<section class="a"><h1>Alpha</h1></section>`,
@@ -59,7 +59,7 @@ const prerenderPage = async (
   html: string,
   views: Record<string, string> = VIEWS
 ) => {
-  const server: ServerRender = { responses: [] };
+  const server: _ServerRender = { responses: [] };
   ssr.__NUCLEUS_SSR__ = server;
   const fetchSpy = serveViews(views);
   const announce = ({ target }: Event) =>
@@ -78,13 +78,13 @@ const prerenderPage = async (
     await wait(0);
     router.routes = [];
     delete ssr.__NUCLEUS_SSR__;
-    clearFetchCaches();
+    _clearFetchCaches();
     fetchSpy.mockRestore();
   }
 };
 
 const islandOf = (responses: HydrationIsland["responses"]) =>
-  `<script type="application/json" id="${HYDRATION_ISLAND_ID}">${JSON.stringify(
+  `<script type="application/json" id="${_HYDRATION_ISLAND_ID}">${JSON.stringify(
     { v: 1, provisions: {}, responses }
   ).replace(/</g, "\\u003c")}</script>`;
 
@@ -94,8 +94,8 @@ const islandOf = (responses: HydrationIsland["responses"]) =>
  * mutation from then on is recorded.
  */
 const loadPage = (markup: string, responses: HydrationIsland["responses"]) => {
-  resetHydration();
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  _resetHydration();
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   const readyState = vi
     .spyOn(document, "readyState", "get")
     .mockReturnValue("loading");
@@ -124,10 +124,10 @@ const loadPageUngated = (
   markup: string,
   responses: HydrationIsland["responses"]
 ) => {
-  resetHydration();
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  _resetHydration();
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   document.body.insertAdjacentHTML("beforeend", islandOf(responses));
-  bootHydration();
+  _bootHydration();
   const root = document.createElement("div");
   document.body.append(root);
   // attached, so happy-dom mounts the manager before parsing its routes
@@ -181,12 +181,12 @@ beforeEach(() => {
 afterEach(() => {
   vt?.restore();
   vt = undefined;
-  resetHydration();
-  document.documentElement.removeAttribute(SSR_ATTR);
+  _resetHydration();
+  document.documentElement.removeAttribute(_SSR_ATTR);
   document.body.innerHTML = "";
   router.routes = [];
   delete ssr.__NUCLEUS_SSR__;
-  clearFetchCaches();
+  _clearFetchCaches();
   vi.restoreAllMocks();
   resetRouter();
   document.documentElement.scrollTop = 0;
@@ -196,7 +196,7 @@ describe("spa-route hydration", () => {
   it("keeps a prerendered route: no replacement, refetch, teardown, hiding or transition", async () => {
     const { markup, responses } = await prerenderPage("/a", SHELL);
     expect(markup).toContain("has-rendered");
-    expect(markup).toContain(`${STAMP_ATTR}="/views/a.html#`);
+    expect(markup).toContain(`${_STAMP_ATTR}="/views/a.html#`);
     // a reload: the browser restores no scroll (manual), history has it
     resetRouter("/a", { scrollX: 0, scrollY: 640 });
     vt = installViewTransition();
@@ -216,7 +216,7 @@ describe("spa-route hydration", () => {
     ]);
     // the first-mount load, then the one spa-manager's render thunk starts
     const loads = trace(a, "attemptLoad", () => manager._updating);
-    const renders = trace(a, "renderChildren", isHydrating);
+    const renders = trace(a, "renderChildren", _isHydrating);
     const rendered = waitForEvent(manager, "spa-manager-rendered");
     page.mount();
     await null;
@@ -347,7 +347,7 @@ describe("spa-route hydration", () => {
       await rendered;
 
       expect(page.root.querySelector(leaving)).toBeNull();
-      expect(host.hasAttribute(STAMP_ATTR)).toBe(false);
+      expect(host.hasAttribute(_STAMP_ATTR)).toBe(false);
       expect(page.root.querySelector(".b")).not.toBeNull();
     }
   );
@@ -406,7 +406,7 @@ describe("spa-route hydration", () => {
       (e) => e.preventDefault(),
       { once: true }
     );
-    const renders = trace(a, "renderChildren", isHydrating);
+    const renders = trace(a, "renderChildren", _isHydrating);
     const events = captureEvents(page.root, ["spa-route-did-render"]);
     page.mount();
     // long past two quiet tasks, which close a window nothing holds

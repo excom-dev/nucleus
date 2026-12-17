@@ -277,7 +277,7 @@ describe("web-authn", () => {
 
     expect(loadDetail[0]).toBe("http://localhost:3000/api/42/verify");
     expect(loadDetail[1].method).toBe("POST");
-    expect(loadDetail[1].credentials).toBe("include");
+    expect(loadDetail[1].credentials).toBe("same-origin");
   });
 
   describe("--submit command", () => {

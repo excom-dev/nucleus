@@ -1,6 +1,6 @@
 import { selectOne } from "../kit-utils/dom";
-import { matchesKey } from "../kit-utils/key-filter";
-import { parseListenFor } from "../kit-utils/listen-for";
+import { _matchesKey } from "../kit-utils/key-filter";
+import { _parseListenFor } from "../kit-utils/listen-for";
 import { KitLogger } from "@excom/kit-logger";
 import { Neutron, TokenList } from "@excom/neutron";
 import { debounce } from "throttle-debounce";
@@ -152,7 +152,7 @@ export const ListenableElement = Neutron({
       lc: "connected" | "adopted" | "disconnected"
     ) => {
       const willRun =
-        parseListenFor(listenFor).lifecycles.includes(lc) &&
+        _parseListenFor(listenFor).lifecycles.includes(lc) &&
         (!listenOnce || !_lifecycleTracker.includes(lc));
       return [
         willRun && {
@@ -228,7 +228,7 @@ export const ListenableElement = Neutron({
 const warnedUnknownLifecycle = new WeakSet<Element>();
 
 function warnUnknown(element: any, listenFor: string[] | null | undefined) {
-  const { unknown } = parseListenFor(listenFor);
+  const { unknown } = _parseListenFor(listenFor);
   if (!unknown.length || warnedUnknownLifecycle.has(element)) return;
   warnedUnknownLifecycle.add(element);
   KitLogger.warn(
@@ -238,14 +238,14 @@ function warnUnknown(element: any, listenFor: string[] | null | undefined) {
 
 /** Event names to bind: `click` when the list is empty, none for lifecycles only. */
 function eventsOf(listenFor: string[] | null | undefined) {
-  return listenFor?.length ? parseListenFor(listenFor).events : ["click"];
+  return listenFor?.length ? _parseListenFor(listenFor).events : ["click"];
 }
 
 const warnedBlankKeycode = new WeakSet<Element>();
 
 function matchesKeycode(element: any, e: Event) {
   if (element.keycodeFilter?.length) {
-    return matchesKey(element.keycodeFilter, e);
+    return _matchesKey(element.keycodeFilter, e);
   }
   // `keycode-filter=" "` meant the space bar, not "no filter"
   const raw = element.getAttribute("keycode-filter");

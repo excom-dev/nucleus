@@ -2,12 +2,12 @@ import { AbortableElement } from "@excom/abortable-element";
 import { KitLogger } from "@excom/kit-logger";
 import { requestIdleCb } from "@excom/kit-shims";
 import {
-  canAdopt,
-  getChildren,
-  hasServerContent,
+  _canAdopt,
+  _getChildren,
+  _hasServerContent,
+  _resolveTemplateContent,
   isServerRender,
   replaceNonTemplateChildren,
-  resolveTemplateContent,
   selectOne,
   templateIdentity,
 } from "@excom/kit-utils";
@@ -75,7 +75,7 @@ const initTemplatePromise = async (
   // element, so don't read `element.abortController` after await.
   const { signal } = abortController;
   try {
-    return await resolveTemplateContent(templateRef, {
+    return await _resolveTemplateContent(templateRef, {
       scope: element,
       bypassCache: bypassCache || opts.forceBypassCache,
       reqInit: { signal },
@@ -393,13 +393,13 @@ export const RenderableElement = Neutron.compose([
       const { templateRef, persistContent, readyOn, readyPromiseObject } =
         element;
       // Before the write, which drops the host's `n-tpl`
-      const fromServer = hasServerContent(host);
+      const fromServer = _hasServerContent(host);
       // A server render writes it to the host's `n-tpl`; hydration compares
       const identity =
         fromServer || isServerRender()
           ? templateIdentity(templateRef as string, { scope: element })
           : null;
-      const adopting = canAdopt(host, identity);
+      const adopting = _canAdopt(host, identity);
       const rendered = replaceNonTemplateChildren(
         host,
         [
@@ -415,7 +415,7 @@ export const RenderableElement = Neutron.compose([
         return [
           // The live tree, so a later toggle keeps it
           persistContent && {
-            _persistedTree: getChildren(host).otherChildren[0],
+            _persistedTree: _getChildren(host).otherChildren[0],
           },
           { tryCompleteReady: ["adopted"] },
           !repeat && { emits: [["did-render"]] },
@@ -468,7 +468,7 @@ export const RenderableElement = Neutron.compose([
             { emit: ["aborted"] },
             { tryCompleteReady: ["startTeardown", "reject"] },
             // Prerendered content leaves too; a cold first load shows none
-            host && hasServerContent(host) && unrender,
+            host && _hasServerContent(host) && unrender,
           ]
         : unrender;
     },
@@ -552,7 +552,8 @@ export const RenderableElement = Neutron.compose([
       const host = hostOf(element);
       return [
         // Prerendered content stays on screen: its render keeps it
-        readyOn && !(host && hasServerContent(host)) && { delayingReady: true },
+        readyOn &&
+          !(host && _hasServerContent(host)) && { delayingReady: true },
         { readyPromiseObject: newReadyPromiseObject },
       ];
     },
@@ -578,7 +579,7 @@ export const RenderableElement = Neutron.compose([
            its view may have changed, what replaces it announces itself */
         (caller instanceof Event &&
           !!host &&
-          hasServerContent(host) &&
+          _hasServerContent(host) &&
           !announced.has(element))
       ) {
         return;

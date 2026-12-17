@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the live demo to listen for `dom-observer-changed`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

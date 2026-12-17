@@ -25,7 +25,7 @@ import { resolveExpression } from "./resolvers";
 import type { Rule } from "./rule";
 import type { QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
-import { formToJson, LoopGuard, selectAll, tc } from "@excom/kit-utils";
+import { _tc, formToJson, LoopGuard, selectAll } from "@excom/kit-utils";
 
 export type ActionKind = "dispatch" | "command";
 
@@ -106,7 +106,7 @@ export class Action {
     element: HTMLElement,
     selector: string
   ): Element[] | undefined {
-    return tc(() => selectAll(selector, { scope: element }) ?? []);
+    return _tc(() => selectAll(selector, { scope: element }) ?? []);
   }
 
   /** `target:` / `host:` → the event targets; the matched element by default. */

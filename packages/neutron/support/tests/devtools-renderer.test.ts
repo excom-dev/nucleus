@@ -1,12 +1,14 @@
 import {
   type DevtoolsHook,
-  injectRendererIfNeeded,
   Neutron,
   NUCLEUS_DEVTOOLS_HOOK_KEY,
-  type NeutronRenderer,
   type PublicizeMeta,
   type PublicizePath,
 } from "../../index";
+import {
+  injectRendererIfNeeded,
+  type NeutronRenderer,
+} from "../../src/devtools-hook";
 import {
   afterEach,
   beforeEach,

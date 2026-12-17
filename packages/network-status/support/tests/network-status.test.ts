@@ -165,7 +165,7 @@ describe("network-status", () => {
       const provisionSpy = vi.fn();
       el.addEventListener("network-status-online", online);
       el.addEventListener("network-status-offline", offline);
-      el.addEventListener("network-status-change", change);
+      el.addEventListener("network-status-changed", change);
       el.addEventListener("neutron-provision", provisionSpy);
 
       document.body.append(el);
@@ -215,7 +215,7 @@ describe("network-status", () => {
       const change = vi.fn();
       el.addEventListener("network-status-online", online);
       el.addEventListener("network-status-offline", offline);
-      el.addEventListener("network-status-change", change);
+      el.addEventListener("network-status-changed", change);
 
       setOnLine(false);
       window.dispatchEvent(new Event("offline"));
@@ -253,12 +253,12 @@ describe("network-status", () => {
       expect(el.provision?.lastOffline).toBe(2000);
     });
 
-    it("emits network-status-change when online fires without a transition", () => {
+    it("emits network-status-changed when online fires without a transition", () => {
       const el = mount();
       const online = vi.fn();
       const change = vi.fn();
       el.addEventListener("network-status-online", online);
-      el.addEventListener("network-status-change", change);
+      el.addEventListener("network-status-changed", change);
 
       // already online, a second `online` is not a transition
       window.dispatchEvent(new Event("online"));
@@ -297,7 +297,7 @@ describe("network-status", () => {
       expect(el.connectionType).toBe("bluetooth");
     });
 
-    it("emits network-status-change (not online/offline) on a connection change", () => {
+    it("emits network-status-changed (not online/offline) on a connection change", () => {
       const connection = createConnection({ effectiveType: "4g" });
       setConnection("connection", connection);
       const el = mount();
@@ -306,7 +306,7 @@ describe("network-status", () => {
       const change = vi.fn();
       el.addEventListener("network-status-online", online);
       el.addEventListener("network-status-offline", offline);
-      el.addEventListener("network-status-change", change);
+      el.addEventListener("network-status-changed", change);
 
       connection.effectiveType = "slow-2g";
       connection.dispatchEvent(new Event("change"));

@@ -6,14 +6,14 @@ export type DomObserverChangeDetail = {
   mutations: MutationRecord[];
 };
 
-export type DomObserverChangeEvent = TEvent & {
-  type: "dom-observer-change";
+export type DomObserverChangedEvent = TEvent & {
+  type: "dom-observer-changed";
   detail: DomObserverChangeDetail;
 };
 
 /**
  * Resolves a target element via a CSS selector and fires a
- * `dom-observer-change` event whenever that element mutates. Renders
+ * `dom-observer-changed` event whenever that element mutates. Renders
  * nothing of its own — pair it with `<event-handler>` (or Quark) to
  * react to the changes.
  *
@@ -27,22 +27,22 @@ export type DomObserverChangeEvent = TEvent & {
  * authored template children would be invisible (they don't live as
  * descendants of the `<template>` element in the DOM tree).
  *
- * @fires dom-observer-change - Fires whenever the resolved target mutates,
+ * @fires dom-observer-changed - Fires whenever the resolved target mutates,
  *   and once immediately (with `mutations: []`) as soon as the target is
  *   resolved so listeners can seed from current state. `mutations` is
  *   the `MutationRecord[]` from the underlying `MutationObserver`
  *   callback (empty on that first fire).
- * @type DomObserverChangeEvent
+ * @type DomObserverChangedEvent
  *
  * @example Log every mutation on a specific element
- * <event-handler listen-for="dom-observer-change" target-ref="window">
+ * <event-handler listen-for="dom-observer-changed" target-ref="window">
  *   <dom-observer target-ref="#watched"></dom-observer>
  * </event-handler>
  */
 export const DomObserver = Neutron({
   tag: "dom-observer",
   events: {
-    change: { prefixWithTag: true },
+    changed: { prefixWithTag: true },
   },
   props: {
     /**
@@ -114,7 +114,7 @@ export const DomObserver = Neutron({
       };
     },
     notifyChange: ({ targetElement }, mutations: MutationRecord[] = []) => ({
-      emit: ["change", { detail: { target: targetElement, mutations } }],
+      emit: ["changed", { detail: { target: targetElement, mutations } }],
     }),
   })
   .onPropChanged(
@@ -138,7 +138,7 @@ export const DomObserver = Neutron({
         if (!targetElement) return { targetChangeObserver: null };
       }
       if (targetElement) {
-        /* The change event continues the chain that made the mutation
+        /* The changed event continues the chain that made the mutation
            (a Quark rule writing an attribute, an effect inserting
            children): inherit the loop-guard depth on those addresses. */
         const observer = new MutationObserver((mutations) =>

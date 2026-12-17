@@ -1,12 +1,12 @@
-import { execWhenReady, hashString, tc } from "./common";
+import { _execWhenReady, _hashString, _tc } from "./common";
 import { buildContent, selectOne } from "./dom";
 import {
+  _INERT_ATTR,
+  _isHydrating,
+  type _ServerRender,
+  _TEMPLATE_ID_ATTR,
   fetchRecord,
-  INERT_ATTR,
-  isHydrating,
   isServerRender,
-  type ServerRender,
-  TEMPLATE_ID_ATTR,
 } from "./hydration";
 
 const TEMPLATES: {
@@ -17,18 +17,18 @@ const TEMPLATES: {
 const IDENTITIES: Record<string, string> = {};
 
 /** The server render these caches belong to. */
-let cachesRender: ServerRender | undefined;
+let cachesRender: _ServerRender | undefined;
 
 /**
  * Each server render starts with empty caches, so every prerendered page
  * fetches, and records, what it uses. No effect outside a server render.
  */
 const cachesForRender = () => {
-  const render = (globalThis as { __NUCLEUS_SSR__?: ServerRender })
+  const render = (globalThis as { __NUCLEUS_SSR__?: _ServerRender })
     .__NUCLEUS_SSR__;
   if (render && render !== cachesRender) {
     cachesRender = render;
-    clearFetchCaches();
+    _clearFetchCaches();
   }
 };
 
@@ -102,8 +102,8 @@ export const fetchTemplate = async (
   const template = document.createElement("template");
   const text = await fetchText(templateRef, options?.reqInit);
   // only a server render and hydration compare identities
-  if (isServerRender() || isHydrating()) {
-    IDENTITIES[templateRef] = `${templateRef}#${hashString(text)}`;
+  if (isServerRender() || _isHydrating()) {
+    IDENTITIES[templateRef] = `${templateRef}#${_hashString(text)}`;
   }
   template.innerHTML = text;
   /* Its scripts, and their clones, never run on a cold client, but would
@@ -111,7 +111,7 @@ export const fetchTemplate = async (
    * the ones a server render marks. */
   if (isServerRender()) {
     scriptsIn(template.content).forEach((script) =>
-      script.setAttribute(INERT_ATTR, "")
+      script.setAttribute(_INERT_ATTR, "")
     );
   }
   return template.content;
@@ -136,16 +136,16 @@ export const templateIdentity = (
 ): string | null => {
   cachesForRender();
   if (isUrlRef(templateRef)) return IDENTITIES[templateRef] ?? null;
-  const template: Element | null | undefined = tc(() =>
+  const template: Element | null | undefined = _tc(() =>
     selectOne(templateRef, {
       scope: (options?.scope || document) as Element,
     })
   );
   if (template?.localName !== "template") return null;
-  if (isServerRender() && !template.hasAttribute(TEMPLATE_ID_ATTR)) {
-    template.setAttribute(TEMPLATE_ID_ATTR, hashString(template.innerHTML));
+  if (isServerRender() && !template.hasAttribute(_TEMPLATE_ID_ATTR)) {
+    template.setAttribute(_TEMPLATE_ID_ATTR, _hashString(template.innerHTML));
   }
-  const id = template.getAttribute(TEMPLATE_ID_ATTR);
+  const id = template.getAttribute(_TEMPLATE_ID_ATTR);
   return id === null ? null : `#${id}`;
 };
 
@@ -157,8 +157,9 @@ export const templateIdentity = (
  * only this caller's wait, and an aborted one throws at once. It cannot
  * cancel or time out the request: later callers join one that hangs until
  * it settles, or until `bypassCache` / `clearFetchCaches` starts a new one.
+ * @internal
  */
-export const resolveTemplateContent = (
+export const _resolveTemplateContent = (
   templateRef: string,
   options?: {
     scope?: Element;
@@ -203,7 +204,7 @@ export const resolveTemplateContent = (
   if (!templateContent) {
     throw new Error(`Template not found: ${templateRef}`);
   }
-  return execWhenReady(templateContent, (t) =>
+  return _execWhenReady(templateContent, (t) =>
     buildContent(t, {
       skipCloning: options?.skipCloning,
     })
@@ -228,7 +229,8 @@ export const resolveModuleUrl = (
   return url.href;
 };
 
-export const resolveModuleReference = async (ref: string) =>
+/** @internal */
+export const _resolveModuleReference = async (ref: string) =>
   await import(/* @vite-ignore */ resolveModuleUrl(ref));
 
 const PLAIN_TEXTS: { [url: string]: string | Promise<string> } = {};
@@ -241,8 +243,9 @@ const PLAIN_TEXTS: { [url: string]: string | Promise<string> } = {};
  * to forget one entry, omit it to forget everything. In-flight requests are
  * not cancelled; their result simply is not kept. Returns the number of
  * entries removed.
+ * @internal
  */
-export const clearFetchCaches = (url?: string): number => {
+export const _clearFetchCaches = (url?: string): number => {
   const stores: Array<Record<string, unknown>> = [TEMPLATES, PLAIN_TEXTS];
   let removed = 0;
   for (const store of stores) {
@@ -265,8 +268,9 @@ export const clearFetchCaches = (url?: string): number => {
  * a failed URL is fetched again on the next call. `reqInit.signal` ends only
  * this caller's wait (see `resolveTemplateContent`), and an aborted one
  * rejects at once.
+ * @internal
  */
-export const fetchPlainText = async (
+export const _fetchPlainText = async (
   url: string,
   options?: { reqInit?: RequestInit }
 ) => {

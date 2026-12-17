@@ -402,6 +402,53 @@ describe("provider-websocket", () => {
     });
   });
 
+  describe("validation", () => {
+    const mountRequired = (listenFor: string, formAttrs = "") => {
+      const el = mount(
+        `id="ws" socket-url="wss://x.test" listen-for="${listenFor}"`,
+        `<form ${formAttrs}><input name="text" required><button type="button" command="--send" commandfor="ws">Send</button></form>`,
+      );
+      last().open();
+      const input = el.querySelector("input")!;
+      const report = vi.spyOn(el.querySelector("form")!, "reportValidity");
+      const fire = (type: string) =>
+        input.dispatchEvent(new Event(type, { bubbles: true }));
+      return { el, input, report, fire };
+    };
+
+    it("an invalid form on change sends nothing and shows the browser's messages; a valid one sends", () => {
+      const { el, input, report, fire } = mountRequired("change");
+      fire("change");
+      expect(last().send).not.toHaveBeenCalled();
+      expect(states(el)).toEqual(["is-open"]);
+      expect(report).toHaveBeenCalledOnce();
+      input.value = "hi";
+      fire("change");
+      expect(last().send).toHaveBeenCalledWith(`{"text":"hi"}`);
+    });
+
+    it("a novalidate form sends unchecked", () => {
+      const { report, fire } = mountRequired("change", "novalidate");
+      fire("change");
+      expect(last().send).toHaveBeenCalledWith(`{"text":""}`);
+      expect(report).not.toHaveBeenCalled();
+    });
+
+    it("--send with an invalid form: the browser's messages, nothing sent", async () => {
+      const { el, report } = mountRequired("");
+      await command(el, "--send", el.querySelector("button")!);
+      expect(report).toHaveBeenCalledOnce();
+      expect(last().send).not.toHaveBeenCalled();
+    });
+
+    it("an input trigger skips an invalid form silently", () => {
+      const { report, fire } = mountRequired("input");
+      fire("input");
+      expect(last().send).not.toHaveBeenCalled();
+      expect(report).not.toHaveBeenCalled();
+    });
+  });
+
   describe("ignore-messages", () => {
     it("never sets provision nor fires message; states still follow the socket", () => {
       const el = mount(`socket-url="wss://x.test" ignore-messages`);

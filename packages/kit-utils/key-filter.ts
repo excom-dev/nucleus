@@ -37,8 +37,9 @@ const matchesToken = (token: string, e: KeyboardEvent): boolean => {
 /**
  * Whether keyboard event `e` matches `filter` (`"Escape Shift+Space"`, or
  * its tokens). A filter without tokens matches no key.
+ * @internal
  */
-export const matchesKey = (
+export const _matchesKey = (
   filter: string | readonly string[],
   e: Event
 ): boolean =>

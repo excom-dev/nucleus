@@ -23,9 +23,6 @@
     align-items: center;
     gap: var(--v-spacing);
   }
-  li super-form {
-    display: contents;
-  }
   li > provider-fetch:first-child,
   li input[name="title"] {
     flex: 1;

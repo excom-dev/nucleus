@@ -14,8 +14,9 @@ const PREFIX = "lifecycle:";
  * A `lifecycle:` token naming anything else lands in `unknown` (the caller
  * warns) and is neither an event nor a lifecycle. Duplicates are dropped,
  * order is kept.
+ * @internal
  */
-export function parseListenFor(tokens: readonly string[] | null | undefined): {
+export function _parseListenFor(tokens: readonly string[] | null | undefined): {
   events: string[];
   lifecycles: Lifecycle[];
   unknown: string[];
