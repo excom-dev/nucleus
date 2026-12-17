@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/dialog-anchor",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/dialog-anchor"
+}

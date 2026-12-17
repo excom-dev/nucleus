@@ -13,7 +13,7 @@ import {
   wait,
   waitForEvent,
 } from "@excom/nucleus-test";
-import { createElement, TokenList } from "@excom/kit-utils";
+import { _createElement, TokenList } from "@excom/kit-utils";
 
 let serializeFn = (value: unknown) => value;
 let deserializeFn = (value: unknown) => value;
@@ -431,7 +431,7 @@ describe("Neutron: test-element", () => {
     testProps(testElement, testMatrix4);
   });
 
-  const p = createElement("p");
+  const p = _createElement("p");
   const testMatrix5A = [
     {
       property: {
@@ -444,7 +444,7 @@ describe("Neutron: test-element", () => {
       propUnsetExpect: 0,
     },
   ];
-  const span = createElement("span");
+  const span = _createElement("span");
   const testMatrix5B = [
     {
       property: {

@@ -17,8 +17,9 @@ import { prepareSiteDocs } from "./collect-docs-metas.mjs";
  * Run the full Vite build for the current package (or given root).
  * Site and app packages emit a static site into `dist/` (`@excom/vite-plugin-nucleus`; a site
  * collects its docs first). Library packages discover root-level .ts/.css entry
- * files, run all build modes (a `<name>.progressive.ts` entry runs only the
- * progressive mode; `excom.umd: false` skips the UMD, for Node-only libraries,
+ * files, run all build modes (a `<name>.progressive.ts` entry runs the
+ * progressive mode plus a readable ESM for bundlers, no UMD; `excom.umd: false`
+ * skips the UMD, for Node-only libraries,
  * and a `testing.ts` / `server.ts` entry never gets one), then buildExports and
  * the size report.
  * @param {string} [packageRoot=process.cwd()]
@@ -65,8 +66,10 @@ export async function runFullBuild(packageRoot = process.cwd(), { kit } = {}) {
         type,
         path: p,
       };
+      // prebuilt `.min.js` + chunks for a CDN; `<name>.js` keeps its
+      // `@excom/*` imports, so a bundler shares one copy with the app's own
       if (type === "ts" && name.endsWith(".progressive")) {
-        return [{ mode: "build-js-progressive", entry }];
+        return [{ mode: "build-js-progressive", entry }, { mode: "build-js", entry }];
       }
       // `build-js` emits `<name>.js` + `<name>.min.js` from one bundle; the
       // UMD needs its own bundle (different externals); a Node-only entry

@@ -503,8 +503,10 @@ describe("FetchableElement getFetchArgs", () => {
     expect(url).toContain("/api/from-form");
     expect(url).not.toContain("/api/ignored");
     expect(init.method).toBe("POST");
-    expect(init.headers["Content-Type"]).toBe("multipart/form-data");
-    expect(init.body).toEqual({ title: "hello" });
+    // multipart: the browser sets `Content-Type` (with its boundary)
+    expect(init.headers["Content-Type"]).toBeUndefined();
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(init.body.get("title")).toBe("hello");
   });
 
   it("falls back to attribute url and method when the form has neither", () => {
@@ -523,5 +525,202 @@ describe("FetchableElement getFetchArgs", () => {
   it("getFormElement returns null when the form-ref selector matches nothing", () => {
     const el = fixture<any>(`<${TAG} form-ref="#no-such-form"></${TAG}>`);
     expect(el.getFormElement()).toBeNull();
+  });
+});
+
+describe("FetchableElement getFetchArgs from a given form", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+  });
+
+  const mount = () =>
+    fixture<any>(
+      `<${TAG} api-url="/api/attr" form-ref="#ref">
+        <form id="ref" action="/api/ref" method="put"><input name="r" value="1" /></form>
+        <form id="given" action="/api/given" method="post" enctype="text/plain">
+          <input name="g" value="2" />
+          <button name="op" value="save">Save</button>
+          <button formaction="/api/other" formmethod="patch" formenctype="application/x-json">Other</button>
+        </form>
+      </${TAG}>`,
+    );
+
+  it("builds the form layer from `from.form` and looks nothing up", () => {
+    const el = mount();
+    const getFormElement = vi.spyOn(el, "getFormElement");
+    const given = el.querySelector("#given");
+    const [url, init] = el.getFetchArgs(undefined, { form: given });
+    expect(getFormElement).not.toHaveBeenCalled();
+    expect(url).toBe("http://localhost:3000/api/given");
+    expect(init.method).toBe("POST");
+    expect(init.headers["Content-Type"]).toBe("text/plain");
+    expect(init.body).toEqual({ g: "2" });
+  });
+
+  it("`form: null` drops the form layer, ignoring form-ref", () => {
+    const [url, init] = mount().getFetchArgs(undefined, { form: null });
+    expect(url).toBe("http://localhost:3000/api/attr");
+    expect(init.method).toBe("GET");
+  });
+
+  it("a submitter's formaction / formmethod / formenctype beat the form's", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const other = given.querySelectorAll("button")[1];
+    const [url, init] = el.getFetchArgs(undefined, {
+      form: given,
+      submitter: other,
+    });
+    expect(url).toBe("http://localhost:3000/api/other");
+    expect(init.method).toBe("PATCH");
+    expect(init.headers["Content-Type"]).toBe("application/x-json");
+  });
+
+  it("includes a named submitter in the payload; a given payload wins", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const save = given.querySelector("button");
+    expect(
+      el.getFetchArgs(undefined, { form: given, submitter: save })[1].body,
+    ).toEqual({ g: "2", op: "save" });
+    expect(
+      el.getFetchArgs(undefined, { form: given, payload: { x: 1 } })[1].body,
+    ).toEqual({ x: 1 });
+  });
+
+  it("custom args still beat the given form", () => {
+    const el = mount();
+    const given = el.querySelector("#given");
+    const [url, init] = el.getFetchArgs(["/api/custom", { method: "delete" }], {
+      form: given,
+    });
+    expect(url).toBe("http://localhost:3000/api/custom?g=2");
+    expect(init.method).toBe("DELETE");
+  });
+});
+
+describe("FetchableElement form encodings", () => {
+  afterEach(() => {
+    document.body.innerHTML = "";
+    vi.restoreAllMocks();
+  });
+
+  const photo = new File(["x"], "photo.png", { type: "image/png" });
+  const mount = (formAttrs: string, extra = "") => {
+    const el = fixture<any>(
+      `<${TAG} api-url="/api/up" form-ref=":scope form">
+        <form ${formAttrs}>
+          <input name="title" value="Hi" />
+          <input type="file" name="photo" />
+          ${extra}
+        </form>
+      </${TAG}>`,
+    );
+    // happy-dom: `FormData` reads what `files` was set to
+    (el.querySelector("[type=file]") as any).files = [photo];
+    return el;
+  };
+
+  it("multipart sends the form's FormData, file included, without Content-Type", async () => {
+    const el = mount(`method="post" enctype="multipart/form-data"`);
+    const [, init] = el.getFetchArgs();
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(init.body.get("photo")).toBe(photo);
+    expect(init.body.get("title")).toBe("Hi");
+    expect(init.headers["Content-Type"]).toBeUndefined();
+    expect(init.headers.Accept).toBe("application/json");
+
+    // sent as is, never JSON-stringified
+    const fetchSpy = spyFetch({ body: "{}" });
+    await waitForEvent(el, EVT("success"), () => el.doFetch(["/api/up", init]));
+    expect(fetchSpy.mock.calls[0][1]!.body).toBe(init.body);
+  });
+
+  it("a submitter's formenctype picks the encoding per button", () => {
+    const el = mount(
+      `method="post"`,
+      `<button name="as" value="file" formenctype="multipart/form-data">Upload</button>
+       <button name="as" value="json">Save</button>`,
+    );
+    const form = el.querySelector("form");
+    const [upload, save] = form.querySelectorAll("button");
+
+    const [, multipart] = el.getFetchArgs(undefined, {
+      form,
+      submitter: upload,
+    });
+    expect(multipart.body).toBeInstanceOf(FormData);
+    expect(multipart.body.get("as")).toBe("file");
+    expect(multipart.headers["Content-Type"]).toBeUndefined();
+
+    const [, json] = el.getFetchArgs(undefined, { form, submitter: save });
+    expect(json.body).toEqual(
+      expect.objectContaining({ title: "Hi", as: "json" }),
+    );
+    expect(json.headers["Content-Type"]).toBe("application/json");
+  });
+
+  it("a command invoker as submitter: its formenctype counts, its name does not", () => {
+    const el = mount(
+      `method="post"`,
+      `<button type="button" name="op" value="x" formenctype="multipart/form-data">Go</button>`,
+    );
+    const form = el.querySelector("form");
+    const [, init] = el.getFetchArgs(undefined, {
+      form,
+      submitter: form.querySelector("button"),
+    });
+    expect(init.body).toBeInstanceOf(FormData);
+    expect(init.body.has("op")).toBe(false);
+    expect(init.body.get("photo")).toBe(photo);
+  });
+
+  it("URL-encoded sends the text fields as URLSearchParams, files dropped", () => {
+    const el = mount(
+      `method="post" enctype="application/x-www-form-urlencoded"`,
+    );
+    const [, init] = el.getFetchArgs();
+    expect(init.body).toBeInstanceOf(URLSearchParams);
+    expect(init.body.toString()).toBe("title=Hi");
+    expect(init.headers["Content-Type"]).toBe(
+      "application/x-www-form-urlencoded",
+    );
+  });
+
+  it("a bodyless method keeps the fields in the query string, no body", () => {
+    const el = mount(`enctype="multipart/form-data"`);
+    const [url, init] = el.getFetchArgs();
+    expect(url).toContain("title=Hi");
+    expect(init.method).toBe("GET");
+    expect(init.body).toBeUndefined();
+    expect(init.headers["Content-Type"]).toBeUndefined();
+  });
+
+  it("an explicit body beats the form's FormData", () => {
+    const el = mount(`method="post" enctype="multipart/form-data"`);
+    const [, init] = el.getFetchArgs([undefined, { body: "raw" }]);
+    expect(init.body).toBe("raw");
+    // a custom FormData body also drops the form's Content-Type
+    const custom = new FormData();
+    const [, own] = el.getFetchArgs([undefined, { body: custom }]);
+    expect(own.body).toBe(custom);
+    expect(own.headers["Content-Type"]).toBeUndefined();
+  });
+
+  it("doFetch JSON-stringifies plain objects and arrays only", async () => {
+    const el = fixture<any>(`<${TAG}></${TAG}>`);
+    const fetchSpy = spyFetch({ body: "{}" });
+    const params = new URLSearchParams("a=1");
+    for (const body of [{ a: 1 }, [1, 2], "raw", params]) {
+      await waitForEvent(el, EVT("success"), () =>
+        el.doFetch(["/api/x", { method: "POST", body }]),
+      );
+    }
+    expect(fetchSpy.mock.calls.map(([, init]) => init!.body)).toEqual([
+      '{"a":1}',
+      "[1,2]",
+      "raw",
+      params,
+    ]);
   });
 });

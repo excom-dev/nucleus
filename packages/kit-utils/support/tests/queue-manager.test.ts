@@ -1,4 +1,4 @@
-import { Queue, QueueManager } from "../../queue-manager";
+import { _Queue, _QueueManager } from "../../queue-manager";
 import {
   describe,
   expect,
@@ -30,7 +30,7 @@ const flush = async () => {
 
 describe("queue-manager", () => {
   it("QueueManager", () => {
-    const queueManager = new QueueManager();
+    const queueManager = new _QueueManager();
     expect(queueManager).toBeDefined();
 
     // createQueue
@@ -64,7 +64,7 @@ describe("queue-manager", () => {
     expect(queueManager.queues["testQueue2"]).toBeUndefined();
   });
   it("Queue happypath", async () => {
-    const queueManager = new QueueManager();
+    const queueManager = new _QueueManager();
     const queue = queueManager.getQueue("testQueue", { initialValue: "foo" });
 
     // starts pending
@@ -257,7 +257,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue pending callbacks fire on init and reset, once() only once", () => {
-    const queue = new Queue({ initialValue: "start" });
+    const queue = new _Queue({ initialValue: "start" });
     const pendingCb = vi.fn(() => {});
     queue.onPending(pendingCb);
     // already pending: invoked immediately
@@ -287,7 +287,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue once callbacks for rejected, canceled and settling", () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const onceRejected = vi.fn(() => {});
     queue.onceRejected(onceRejected);
     queue.reject("bad");
@@ -326,7 +326,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue settling callbacks can be added, invoked immediately and removed", async () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const settlingCb = vi.fn(() => {});
     const inFlight = deferred<string>();
     queue.settle(inFlight.promise);
@@ -344,7 +344,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue settle with a plain value resolves unless already finished", () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const resolved = vi.fn(() => {});
     queue.onResolved(resolved);
     expect(queue.settle("sync")).toBe(queue);
@@ -361,7 +361,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue settle with a promise is ignored once finished", async () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const settlingCb = vi.fn(() => {});
     const resolvedCb = vi.fn(() => {});
     queue.onSettling(settlingCb);
@@ -377,7 +377,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue replacing an in-flight promise ignores the stale result", async () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const resolvedCb = vi.fn(() => {});
     const rejectedCb = vi.fn(() => {});
     queue.onResolved(resolvedCb);
@@ -403,7 +403,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue cancel during a rejecting promise wins", async () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const canceledCb = vi.fn(() => {});
     const rejectedCb = vi.fn(() => {});
     queue.onCanceled(canceledCb);
@@ -420,7 +420,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue does not register the same callback twice", () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const cb = vi.fn(() => {});
     queue.onResolved(cb);
     queue.onResolved([cb, cb]);
@@ -435,7 +435,7 @@ describe("queue-manager", () => {
   });
 
   it("Queue callbacks may unsubscribe themselves during dispatch", () => {
-    const queue = new Queue();
+    const queue = new _Queue();
     const order: string[] = [];
     const first = () => {
       order.push("first");
@@ -451,7 +451,7 @@ describe("queue-manager", () => {
   });
 
   it("QueueManager cancels a queue it replaces and reports missing deletes", () => {
-    const queueManager = new QueueManager();
+    const queueManager = new _QueueManager();
     const original = queueManager.createQueue("q");
     const canceled = vi.fn(() => {});
     original.onCanceled(canceled);

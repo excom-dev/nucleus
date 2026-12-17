@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Add `provider-sse`, `provider-websocket`, `detect-visibility`, `detect-permission` and `clipboard-copy` to NucleusKit (the full entry and the progressive loader)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-sse",
+      "comment": "Add `listen-for` / `form-ref`: a form reopens the stream with its fields as query params, and its `action` takes over from `source-url`; `--connect` inside a form sends that form",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-sse"
+}

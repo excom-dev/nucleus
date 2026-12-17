@@ -14,7 +14,7 @@
   }
 
   event-handler,
-  super-form {
+  provider-fetch {
     display: contents;
   }
 

@@ -10,11 +10,11 @@ type Configured = { getConfig?(): unknown };
 
 /** The kit-utils names of the island and its markers. */
 export interface IslandNames {
-  HYDRATION_ISLAND_ID: string;
-  SSR_ATTR: string;
-  INERT_ATTR: string;
-  STAMP_ATTR: string;
-  NO_SSR_ATTR: string;
+  _HYDRATION_ISLAND_ID: string;
+  _SSR_ATTR: string;
+  _INERT_ATTR: string;
+  _STAMP_ATTR: string;
+  _NO_SSR_ATTR: string;
 }
 
 /** What the shell parsed into, before the render touched it. */
@@ -246,8 +246,13 @@ export const serialize = (
   document: Document,
   { names, responses, shell, doctype }: SerializeOptions
 ): Serialized => {
-  const { HYDRATION_ISLAND_ID, SSR_ATTR, INERT_ATTR, STAMP_ATTR, NO_SSR_ATTR } =
-    names;
+  const {
+    _HYDRATION_ISLAND_ID: HYDRATION_ISLAND_ID,
+    _SSR_ATTR: SSR_ATTR,
+    _INERT_ATTR: INERT_ATTR,
+    _STAMP_ATTR: STAMP_ATTR,
+    _NO_SSR_ATTR: NO_SSR_ATTR,
+  } = names;
   const root = document.documentElement;
   const view = document.defaultView!;
   const relative = (url: string) => {

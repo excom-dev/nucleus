@@ -16,7 +16,7 @@
  * as `Quark.whenSettled()` for tests and tools; sheets have no
  * after-render hook.
  */
-import { holdHydration, isHydrating, tc } from "@excom/kit-utils";
+import { _isHydrating, _tc, holdHydration } from "@excom/kit-utils";
 
 const busyChecks: Array<() => boolean> = [];
 const pendingWork = new Set<{ ref?: WeakRef<Element> }>();
@@ -34,7 +34,7 @@ export const addBusyCheck = (check: () => boolean): void => {
  * `debounce`, a transition `delay`) never hold it. No window: a no-op.
  */
 export const holdWindow = (): (() => void) => {
-  if (!isHydrating()) return NO_HOLD;
+  if (!_isHydrating()) return NO_HOLD;
   let release!: () => void;
   holdHydration(new Promise<void>((resolve) => (release = resolve)));
   return release;
@@ -140,7 +140,7 @@ export const whenSettled = ({
         const owner = until.owner.deref();
         isMet =
           !owner?.isConnected ||
-          tc(() => owner.matches(until.selector)) === true;
+          _tc(() => owner.matches(until.selector)) === true;
       }
       if (isMet && !isQuarkBusy()) {
         finish(until ? "until" : "settled");

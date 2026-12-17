@@ -3,3 +3,5 @@
 @layer {
   @mixin module-super-img;
 }
+
+@mixin module-super-img-states;

@@ -73,7 +73,7 @@
     }
   }
 
-  section > [role="link"] {
+  section > spa-a > a {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;

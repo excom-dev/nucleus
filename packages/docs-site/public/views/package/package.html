@@ -6,15 +6,15 @@
       <!-- doc pages only: the package this page belongs to -->
       <nav class="page-breadcrumb" aria-label="breadcrumb">
         <ul>
-          <li><spa-a role="link" bind-package-link></spa-a></li>
+          <li><spa-a><a bind-package-link></a></spa-a></li>
           <li><span bind-doc-title aria-current="page"></span></li>
         </ul>
       </nav>
       <article class="md-content"></article>
       <!-- doc pages only: previous / next page in docs-sections order -->
       <nav class="page-neighbors" aria-label="Pages">
-        <spa-a role="link" class="secondary" rel="prev" transition-types="page-prev" bind-prev-page></spa-a>
-        <spa-a role="link" class="secondary" rel="next" transition-types="page-next" bind-next-page></spa-a>
+        <spa-a transition-types="page-prev"><a class="secondary" rel="prev" bind-prev-page></a></spa-a>
+        <spa-a transition-types="page-next"><a class="secondary" rel="next" bind-next-page></a></spa-a>
       </nav>
       <template id="copy-source-button">
         <event-handler target-ref="pre:has(+ [bind-copy-button] > :scope)"

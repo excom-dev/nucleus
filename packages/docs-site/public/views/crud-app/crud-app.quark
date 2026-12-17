@@ -2,21 +2,22 @@
    selected entry's id. The names are the API's (`/api/names`): the sheet
    reads the provision and never holds a copy. Every entry keeps its row: a
    row hides when its surname does not start with the prefix, and a hidden row
-   is never the selected one. */
+   is never the selected one. The list is the provider without `listen-for`;
+   the three with `listen-for=""` only send, on their button's command. */
 @use "quark:list" as *;
 
 :scope {
   $prefix: (attr("data-prefix") or "").toLowerCase();
   $selected: attr("data-selected");
 
-  provider-fetch[is-success] {
+  provider-fetch:not([listen-for])[is-success] {
     $names: prop("provision").body;
     $current: find($names, "id", $selected);
     /* selected and showing: the one entry Update and Delete may act on */
     $is-active: $current and $current.surname.toLowerCase().startsWith($prefix);
 
     fieldset {
-      content: iterate($names, none, "id");
+      content: iterate($names, "id");
       label {
         $is-listed: item.surname.toLowerCase().startsWith($prefix);
         hidden: not $is-listed;
@@ -47,7 +48,7 @@
       }
     }
     /* the API changed: read it again */
-    @on super-form-success {
+    @on provider-fetch-success (target: "provider-fetch[listen-for]") {
       @command --fetch;
     }
   }
@@ -60,7 +61,7 @@
   @on change (target: "fieldset input") {
     data-selected: target.value;
   }
-  @on super-form-success (target: "#crud-delete") {
+  @on provider-fetch-success (target: "#crud-delete") {
     data-selected: none;
   }
 }

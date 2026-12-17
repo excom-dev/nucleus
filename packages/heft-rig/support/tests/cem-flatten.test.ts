@@ -232,3 +232,56 @@ describe("flattenCem", () => {
     expect(flattenCem(undefined, () => undefined)).toEqual([]);
   });
 });
+
+describe("flattenCem — overrides", () => {
+  const base = baseCem({
+    kind: "mixin",
+    name: "Base",
+    attributes: [
+      { name: "listen-for", description: "Base text.", type: { text: "string" }, default: "click" },
+      { name: "only-base", type: { text: "string" } },
+    ],
+    events: [{ name: "{tag}-done", description: "Base event." }],
+    mixins: [{ name: "Deeper", package: "@excom/deeper" }],
+  });
+  const deeper = baseCem({
+    kind: "mixin",
+    name: "Deeper",
+    attributes: [{ name: "listen-for", description: "Deeper text.", fieldName: "listenFor" }],
+  });
+  const el = {
+    schemaVersion: "1.0.0",
+    modules: [
+      {
+        path: "el.ts",
+        declarations: [
+          {
+            kind: "class",
+            name: "El",
+            tagName: "my-el",
+            attributes: [{ name: "listen-for", description: "Own text." }],
+            events: [{ name: "my-el-done", description: "Own event." }],
+            mixins: [{ name: "Base", package: "@excom/base" }],
+          },
+        ],
+      },
+    ],
+  };
+  const api = flattenCem(el, (pkg: string) =>
+    ({ "@excom/base": base, "@excom/deeper": deeper } as Record<string, object>)[pkg],
+  )[0];
+
+  it("keeps one row per name: the element's own wins over every base", () => {
+    expect(api.attributes.map((a: any) => a.name)).toEqual(["listen-for", "only-base"]);
+    expect(api.events.map((e: any) => e.name)).toEqual(["my-el-done"]);
+    const own = api.attributes[0];
+    expect(own.description).toBe("Own text.");
+    expect(own.inheritedFrom).toBeUndefined();
+    expect(api.events[0].description).toBe("Own event.");
+  });
+
+  it("fills only the fields the override leaves out, nearest base first", () => {
+    expect(api.attributes[0].default).toBe(`"click"`);
+    expect(api.attributes[1].inheritedFrom).toBe("@excom/base");
+  });
+});

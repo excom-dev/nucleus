@@ -21,11 +21,11 @@
     </article>
     <article class="card" bind-signed-in hidden>
       <p>Signed in as <strong bind-user-name></strong> · since <time bind-user-since></time></p>
-      <super-form bind-sign-out>
+      <provider-fetch listen-for="submit" bind-sign-out>
         <form action="/api/passkeys/session" method="delete">
           <button type="submit" class="secondary">Sign out</button>
         </form>
-      </super-form>
+      </provider-fetch>
     </article>
   </section>
 
@@ -36,11 +36,13 @@
       <ul class="list" bind-orders>
         <template>
           <li>
-            <spa-a role="link">
-              <strong bind-item="id"></strong>
-              <data bind-order-total></data>
-              <small bind-order-date></small>
-              <small class="badge" bind-item="statusLabel"></small>
+            <spa-a>
+              <a>
+                <strong bind-item="id"></strong>
+                <data bind-order-total></data>
+                <small bind-order-date></small>
+                <small class="badge" bind-item="statusLabel"></small>
+              </a>
             </spa-a>
           </li>
         </template>
@@ -60,13 +62,13 @@
 
   <section>
     <h2 class="eyebrow">Trade programme</h2>
-    <super-form bind-trade>
+    <provider-fetch listen-for="change" bind-trade>
       <form action="/api/session" method="patch">
         <ul class="list">
           <li><label>Trade pricing <input type="checkbox" role="switch" name="isTrade"></label></li>
         </ul>
       </form>
-    </super-form>
+    </provider-fetch>
     <p>Fifteen per cent off every piece for designers and architects, shown beside the list price.</p>
   </section>
 
@@ -74,13 +76,17 @@
     <h2 class="eyebrow">Wrenfield</h2>
     <ul class="list">
       <li>
-        <spa-a route-href="/account/story" role="link">
-          <span><svg aria-hidden="true"><use href="/img/icons.svg#book-open"/></svg>Our story</span>
+        <spa-a>
+          <a href="/account/story">
+            <span><svg aria-hidden="true"><use href="/img/icons.svg#book-open"/></svg>Our story</span>
+          </a>
         </spa-a>
       </li>
       <li>
-        <spa-a route-href="/account/delivery-returns" role="link">
-          <span><svg aria-hidden="true"><use href="/img/icons.svg#truck"/></svg>Delivery and returns</span>
+        <spa-a>
+          <a href="/account/delivery-returns">
+            <span><svg aria-hidden="true"><use href="/img/icons.svg#truck"/></svg>Delivery and returns</span>
+          </a>
         </spa-a>
       </li>
     </ul>
@@ -110,11 +116,11 @@
       <p>This signs you out and forgets your passkeys, empties your bag, clears your saved pieces and orders, switches trade pricing off and puts the prefilled checkout details back.</p>
       <footer>
         <button type="button" class="secondary" command="--close" commandfor="reset-demo">Cancel</button>
-        <super-form bind-reset>
+        <provider-fetch listen-for="submit" bind-reset>
           <form action="/api/demo" method="delete">
             <button type="submit">Reset demo</button>
           </form>
-        </super-form>
+        </provider-fetch>
       </footer>
     </content-drawer>
     <event-handler role="presentation" target-ref="content-drawer:has(+ :scope)" command-name="--close"></event-handler>

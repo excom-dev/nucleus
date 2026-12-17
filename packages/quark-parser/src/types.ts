@@ -430,7 +430,7 @@ export interface EventName extends BaseNode {
 /**
  * `@on <event>[, <event>] [(options)] { … }` / `@on <event> (options);`:
  * Quark's listener at-rule. Events are bare identifiers (`click`,
- * `super-form-success`) or strings, comma-separated. An optional
+ * `provider-fetch-success`) or strings, comma-separated. An optional
  * parenthesised options group follows (`(target: "li", once, handle:
  * focusInput)`; names are idents, values single expressions; a bare
  * name is a flag). Then either a block — an ordinary rule body the

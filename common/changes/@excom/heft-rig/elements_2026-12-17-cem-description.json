@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Fix the element API analyzer describing an element with the first JSDoc block in its file: the description now comes from the block above the element's own declaration",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

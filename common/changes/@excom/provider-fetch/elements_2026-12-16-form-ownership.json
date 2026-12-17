@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-fetch",
+      "comment": "Update form pickup: connecting never sends a form (use `listen-for=\"submit\"`); an event or command sends only its direct-child `<form>` or the `form-ref` form; a form wrapped in another element needs `form-ref`; a `form-ref` that matches no form fails the request (`is-error`, `provider-fetch-error`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-fetch"
+}

@@ -173,15 +173,15 @@ describe("QuarkInternal", () => {
 describe("prop subscriptions", () => {
   it("refcounts subscriptions per element and name", async () => {
     const { subscribeProp } = await import("../../src/props");
-    const { isObservedProperty } = await import("@excom/kit-utils");
+    const { _isObservedProperty } = await import("@excom/kit-utils");
     const el = document.createElement("div");
     const first = subscribeProp(el, "thing");
     const second = subscribeProp(el, "thing");
-    expect(isObservedProperty(el, "thing")).toBe(true);
+    expect(_isObservedProperty(el, "thing")).toBe(true);
     first();
-    expect(isObservedProperty(el, "thing")).toBe(true);
+    expect(_isObservedProperty(el, "thing")).toBe(true);
     second();
-    expect(isObservedProperty(el, "thing")).toBe(false);
+    expect(_isObservedProperty(el, "thing")).toBe(false);
   });
 });
 

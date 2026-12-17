@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/network-status",
+      "comment": "Update the connection-details event to past tense: `network-status-change` is now `network-status-changed` (and `NetworkStatusChangedEvent`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/network-status"
+}

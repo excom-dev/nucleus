@@ -66,7 +66,7 @@ provider-fetch[api-url*='settings'][is-success] data-me {
   }
 
   #sighting-list {
-    content: iterate(sortSightings($sightings, $currentCoords, $currentUser.sighting.id), "", "id");
+    content: iterate(sortSightings($sightings, $currentCoords, $currentUser.sighting.id), "id");
 
     data-sighting {
       $specie: find($species, "id", item.species_id);
@@ -121,7 +121,7 @@ provider-fetch {
 
 .tags-output {
   $tags: prop("provision").body;
-  content: iterate(sortTags($tags), "#tags-template");
+  content: iterate(sortTags($tags), none, "#tags-template");
 
   fieldset {
     $tagIndex: index;

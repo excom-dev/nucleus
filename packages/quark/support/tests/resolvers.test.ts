@@ -17,7 +17,7 @@ import {
   vi,
   wait,
 } from "@excom/nucleus-test";
-import { clearFetchCaches } from "@excom/kit-utils";
+import { _clearFetchCaches } from "@excom/kit-utils";
 import { createSheet, flush, mount, unregisterAll } from "./helpers";
 
 const REFUSED =
@@ -114,7 +114,7 @@ describe("resolvers", () => {
       });
       const { root } = mount(
         `<ul bind-rows></ul><ul bind-one></ul>`,
-        `[bind-rows] { content: iterate(letters, "${url}"); }
+        `[bind-rows] { content: iterate(letters, none, "${url}"); }
          [bind-rows] [bind-label] { content: item; }
          [bind-one] { content: template("${url}"); }`,
         { letters: ["a", "b"] }
@@ -124,7 +124,7 @@ describe("resolvers", () => {
         [...root.querySelectorAll("[bind-rows] li")].map((li) => li.textContent)
       ).toEqual(["a", "b"]);
       expect(root.querySelectorAll("[bind-one] li")).toHaveLength(1);
-      clearFetchCaches(url);
+      _clearFetchCaches(url);
     });
 
     it("re-paints only when the text differs from the sole text node", async () => {
@@ -340,7 +340,7 @@ describe("resolvers", () => {
         `[bind-list] { content: getList(); }
          [bind-frag] { content: getFragment(); }
          [bind-arr] { data-x: getArray(); }
-         [bind-fail] { content: iterate(getArray(), "#missing"); }`,
+         [bind-fail] { content: iterate(getArray(), none, "#missing"); }`,
         {
           getList: () => wrap.childNodes,
           getFragment: () => fragment,

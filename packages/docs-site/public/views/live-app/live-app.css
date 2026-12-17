@@ -4,12 +4,10 @@
   margin: 0;
   background: transparent;
 
-  /* both panes fit between the site header and the release-notice bar; the
+  /* both panes fit below the site header; the
      preview scrolls as a whole, the editor scrolls inside the open file so
      the file tabs stay put */
-  --pane-height: calc(
-    100vh - var(--site-header-height) - var(--release-notice-height)
-  );
+  --pane-height: calc(100vh - var(--site-header-height));
   &:is([data-mini] > .live-app) {
     margin-bottom: var(--v-typography-spacing-vertical);
     --pane-height: 400px;

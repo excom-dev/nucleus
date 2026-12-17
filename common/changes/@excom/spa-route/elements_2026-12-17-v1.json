@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/spa-route",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/spa-route"
+}

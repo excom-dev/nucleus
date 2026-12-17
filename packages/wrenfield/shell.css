@@ -97,7 +97,6 @@ html {
 body,
 a,
 button,
-spa-a,
 input,
 textarea,
 summary,
@@ -187,12 +186,12 @@ output,
 time {
   font-variant-numeric: tabular-nums;
 }
-spa-a[role="link"] {
+spa-a > a:not([role]) {
   --v-color: inherit;
   color: inherit;
   text-decoration: none;
 
-  p > & {
+  p > spa-a > & {
     color: var(--v-primary);
     text-decoration: underline;
   }
@@ -283,7 +282,7 @@ spa-manager > header {
     justify-content: start;
     gap: 1.25rem;
   }
-  nav spa-a {
+  nav spa-a > a {
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.1em;
@@ -291,7 +290,7 @@ spa-manager > header {
     text-underline-offset: 0.5em;
     white-space: nowrap;
 
-    &:is(:hover, [is-active], [aria-current]) {
+    &:is(:hover, [aria-current]) {
       text-decoration: underline;
     }
   }
@@ -395,7 +394,7 @@ spa-manager > header {
         backdrop-filter: var(--wf-blur);
         view-transition-name: tabs;
       }
-      #tabs spa-a {
+      #tabs spa-a > a {
         position: relative;
         display: grid;
         justify-items: center;
@@ -664,7 +663,7 @@ spa-manager > footer {
   nav {
     gap: 2rem;
   }
-  spa-a {
+  spa-a > a {
     font-size: 0.8125rem;
   }
   small {
@@ -694,7 +693,7 @@ section:where(:not(spa-route > *)) {
       grid-column: 1 / -1;
       margin-bottom: 0.5rem;
     }
-    > [role="link"] {
+    > spa-a > a {
       padding-bottom: 0.2rem;
       color: var(--v-primary);
       font-size: 0.8125rem;
@@ -782,7 +781,8 @@ section:where(:not(spa-route > *)) {
     &:last-child {
       border-bottom: 0;
     }
-    > :is(spa-a, label) {
+    > label,
+    > spa-a > a {
       flex: 1;
       display: flex;
       align-items: center;
@@ -790,7 +790,7 @@ section:where(:not(spa-route > *)) {
       gap: 1rem;
       margin: 0;
     }
-    > spa-a::after {
+    > spa-a > a::after {
       content: "";
       width: 0.5rem;
       height: 0.5rem;
@@ -969,7 +969,7 @@ details:not(.card) {
     --v-color: var(--v-muted-color);
     opacity: 1;
   }
-  super-form[is-loading] & {
+  provider-fetch[listen-for="submit"][is-loading] & {
     opacity: 0.5;
     pointer-events: none;
   }
@@ -1050,7 +1050,7 @@ label {
     animation: none;
   }
 }
-spa-a:has(> .stage) {
+spa-a > a:has(> .stage) {
   display: grid;
   gap: 0.15rem;
 
@@ -1131,7 +1131,7 @@ data-product {
       opacity: 0.4;
     }
   }
-  > super-form {
+  > provider-fetch {
     position: absolute;
     top: 0;
     right: 0;
@@ -1151,7 +1151,7 @@ data-line {
   &:last-child {
     border-bottom: 0;
   }
-  > spa-a {
+  > spa-a > a {
     grid-row: span 2;
   }
   .stage {
@@ -1203,7 +1203,7 @@ data-line {
       text-align: center;
     }
   }
-  > super-form {
+  > provider-fetch {
     grid-column: 3;
     align-self: center;
     font-size: 0.8125rem;
@@ -1214,10 +1214,10 @@ data-line {
   .summary > & {
     grid-template-columns: 3.5rem 1fr auto;
 
-    > spa-a {
+    > spa-a > a {
       grid-row: 1;
     }
-    super-form,
+    provider-fetch,
     &[line-qty="1"] fieldset {
       display: none;
     }

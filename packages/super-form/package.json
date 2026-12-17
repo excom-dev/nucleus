@@ -1,7 +1,7 @@
 {
   "name": "@excom/super-form",
   "version": "0.1.9",
-  "description": "<super-form> custom element — submit a native form as an AJAX request and publish the response",
+  "description": "<super-form> custom element — form state as attributes (dirty, invalid, submitted) and submit / reset / validate commands for a native form",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -22,14 +22,15 @@
     "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
-    "@excom/fetchable-element": "workspace:^",
+    "@excom/kit-logger": "workspace:^",
+    "@excom/kit-utils": "workspace:^",
     "@excom/neutron": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
     "@excom/heft-rig": "workspace:^",
-    "@excom/kit-logger": "workspace:^",
     "@excom/nucleus-test": "workspace:^",
+    "@excom/provider-fetch": "workspace:^",
     "@excom/quark": "workspace:^",
     "@excom/quark-sheet": "workspace:^"
   },
@@ -47,8 +48,8 @@
     "nucleus-stack",
     "neutron",
     "form",
-    "ajax",
-    "form-submit"
+    "form-state",
+    "validation"
   ],
   "excom": {
     "packageType": "kit-element"

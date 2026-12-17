@@ -191,13 +191,13 @@ describe("runFullBuild", () => {
     await rm(path.join(ws.lib, `${name}.ts`));
   });
 
-  it("runs only the progressive mode for a <name>.progressive.ts entry", async () => {
+  it("runs the progressive mode plus a bundler ESM, no UMD, for a <name>.progressive.ts entry", async () => {
     const { runFullBuild } = await load();
     vi.spyOn(console, "log").mockImplementation(() => {});
     await writeTree(ws.lib, { "kit.progressive.ts": "export const kit = 1;\n" });
     await runFullBuild(ws.lib);
     const modes = libModes();
-    expect(modes.filter((m) => m.startsWith("kit.progressive"))).toEqual(["kit.progressive.min.js"]);
+    expect(modes.filter((m) => m.startsWith("kit.progressive")).sort()).toEqual(["kit.progressive.js", "kit.progressive.min.js"]);
     const progressive = mocks.build.mock.calls.find(([c]) => outputNames(c.build).includes("kit.progressive.min.js"))![0];
     expect(progressive.build.rolldownOptions.output[0].chunkFileNames).toBe("progressive/[name].min.js");
     const map = JSON.parse(await readFile(path.join(ws.lib, "dist/exports.generated.json"), "utf8"));

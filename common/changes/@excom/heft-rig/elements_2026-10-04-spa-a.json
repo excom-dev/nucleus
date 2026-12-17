@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Update relative markdown links to render as `<spa-a><a href>` instead of `<spa-a route-href role=\"link\">`",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

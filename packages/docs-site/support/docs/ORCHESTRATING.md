@@ -236,7 +236,7 @@ Two `@on`s for one event may coexist when their options differ. There is no `@of
 `@dispatch` and `@command` inside an `@on` block send an event or a command from it — the outgoing half of `@on`, and what `<event-handler>`'s `fire-event` / `command-name` do:
 
 ```quark
-provider-fetch { @on super-form-success { @command --fetch; } }
+provider-fetch[api-url] { @on provider-fetch-success (target: "provider-fetch[listen-for='submit']") { @command --fetch; } }
 todo-item { @on click (target: "[data-remove]") { @dispatch todo-remove (detail: (id: attr("data-id"))); } }
 [data-help] { @on click { @command toggle-popover (target: element.nextElementSibling); } }
 ```
@@ -262,7 +262,7 @@ Before writing a helper, check the built-in modules: `@use "quark:math"`, `quark
 @use "quark:list" as list;
 @use "quark:string" as *;
 
-ul { content: iterate(list.sort-by(list.filter($todos, "completed", false), "title"), none, "id"); }
+ul { content: iterate(list.sort-by(list.filter($todos, "completed", false), "title"), "id"); }
 [bind-left] { content: plural(list.count($todos, "completed", false), (one: "# item left", other: "# items left")); }
 ```
 
@@ -305,7 +305,7 @@ Wrap writes in `@view-transition [(options)] { … }` and they commit inside `do
 provider-fetch[is-success] {
   $todos: prop("provision").body;
   @view-transition (types: "todo-change") {
-    ul { content: iterate($todos, none, "id"); }
+    ul { content: iterate($todos, "id"); }
     [bind-count] { content: $todos.length; }
   }
 }

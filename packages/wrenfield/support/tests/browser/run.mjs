@@ -70,7 +70,7 @@ const helpers = () => {
     where: () => ({
       url: location.pathname + location.search,
       title: document.title,
-      tab: document.querySelector("#tabs > [aria-current]")?.dataset.tab ?? null,
+      tab: document.querySelector("#tabs > spa-a > [aria-current]")?.dataset.tab ?? null,
     }),
     api: async (method, path, body) => {
       const init = { method, headers: { "content-type": "application/json" }, body: body && JSON.stringify(body) };
@@ -79,10 +79,10 @@ const helpers = () => {
     // Navigates in the app, as a link would.
     push: async (href) => {
       const link = Object.assign(document.createElement("spa-a"), { hidden: true });
-      link.setAttribute("route-href", href);
+      link.innerHTML = `<a href="${href}"></a>`;
       document.body.append(link);
       await customElements.whenDefined("spa-a");
-      link.click();
+      link.querySelector("a").click();
       link.remove();
     },
     // Types into each input, keyed by selector.
@@ -147,7 +147,7 @@ const hostAnswer = async (origin, url, shell) => {
 const works = async (page) => {
   await page.do(() => {
     window.sameDocument = true;
-    t.click("#tabs spa-a[data-tab=shop]");
+    t.click("#tabs spa-a > a[data-tab=shop]");
   });
   const listing = () => ({ ...t.where(), sameDocument: !!window.sameDocument });
   const shop = { url: "/shop", title: "All pieces · Wrenfield", tab: "shop", sameDocument: true };
@@ -290,11 +290,11 @@ const CHECKS = [
         addEventListener("keydown", record, { once: true });
         return document.activeElement === element;
       };
-      await expect(page, "focus link", focus, true, "#home spa-a[role=link][route-href='/shop']");
+      await expect(page, "focus link", focus, true, "#home spa-a > a[href='/shop']");
       await page.key("Enter");
       await expect(page, "Enter", () => t.where().url, "/shop");
       await page.goto("/account/story");
-      const button = "#story spa-a[role=button][route-href='/account/delivery-returns']";
+      const button = "#story spa-a > a[role=button][href='/account/delivery-returns']";
       await expect(page, "focus button", focus, true, button);
       await page.key("Space");
       const pressed = { url: "/account/delivery-returns", keys: [{ key: " ", prevented: true }] };
@@ -371,7 +371,7 @@ const CHECKS = [
     run: async (page) => {
       const where = () => ({ url: t.where().url, y: Math.round(scrollY) });
       const openCard = () => {
-        const cards = [...document.querySelectorAll("#shop spa-a[bind-product-link]")];
+        const cards = [...document.querySelectorAll("#shop [bind-product-link]")];
         cards.find((card) => card.getBoundingClientRect().top > 100).click();
       };
       await expect(page, "list", () => document.querySelectorAll("#shop [bind-products] > data-product").length, 44);
@@ -500,7 +500,7 @@ const BOOT = [
         t.click("#product form[action='/api/bag'] button[type=submit]");
       });
       const submitted = () => ({
-        kit: !!customElements.get("super-form"),
+        kit: !!customElements.get("provider-fetch"),
         prevented: window.prevented ?? null,
         stayed: !!window.stayed,
         url: t.where().url,

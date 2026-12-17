@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Update the breaking-changes list with the new `iterate()` argument order",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

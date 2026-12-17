@@ -14,14 +14,14 @@
       padding: 0;
       list-style: none;
     }
-    spa-a {
+    spa-a > a {
       display: block;
       margin: 0;
       padding: 0.55rem 0 0;
       border-top: 2px solid var(--v-muted-border-color);
       border-radius: 0;
     }
-    li:has(~ li [aria-current]) spa-a,
+    li:has(~ li [aria-current]) a,
     [aria-current] {
       border-color: var(--wf-ink);
       color: var(--wf-ink);
@@ -75,8 +75,8 @@
       color: var(--v-muted-color);
       font-size: 0.875rem;
     }
-    spa-a:has(> super-form),
-    super-form,
+    spa-a:has(> provider-fetch),
+    provider-fetch[listen-for="submit"],
     form {
       display: contents;
     }
@@ -151,7 +151,7 @@
   }
 
   @scope (#checkout-review) {
-    .list > li > spa-a {
+    .list > li > spa-a > a {
       padding-block: 0.6rem;
 
       > :first-child {

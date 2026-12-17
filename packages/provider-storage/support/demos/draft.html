@@ -1,0 +1,17 @@
+<section>
+  <provider-storage key-name="demo-draft" listen-for="lifecycle:connected provider-storage-changed">
+    <provider-storage id="draft-store" key-name="demo-draft" listen-for="submit">
+      <form>
+        <textarea name="note" placeholder="Write, save, reload the page"></textarea>
+        <button>Save</button>
+        <button type="button" command="--delete" commandfor="draft-store">Clear</button>
+      </form>
+    </provider-storage>
+  </provider-storage>
+  <quark-sheet>
+    provider-storage:has(> provider-storage) {
+      $draft: prop("provision");
+      textarea { content: $draft.note or ""; }
+    }
+  </quark-sheet>
+</section>

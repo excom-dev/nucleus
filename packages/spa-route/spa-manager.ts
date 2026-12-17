@@ -4,7 +4,7 @@ import type {
 } from "./spa-route";
 import { KitLogger } from "@excom/kit-logger";
 import { type KitRouteData, kitRouter } from "@excom/kit-router";
-import { holdHydration, tc } from "@excom/kit-utils";
+import { _tc, holdHydration } from "@excom/kit-utils";
 import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 import type {
   RenderableErrorEvent,
@@ -175,7 +175,7 @@ const dueScroll = (
   const fragment =
     !held && location.hash
       ? document.getElementById(
-          tc(() => decodeURIComponent(location.hash.slice(1))) ?? ""
+          _tc(() => decodeURIComponent(location.hash.slice(1))) ?? ""
         )
       : null;
   if (fragment) return { fragment };
@@ -339,7 +339,7 @@ export const SpaManager = Neutron.compose([
       router: Object as unknown as ConstructorType<typeof kitRouter>,
       // private
       // an update is scheduled or running, or its transition is finishing
-      executingTransition: { type: Boolean, attr: false },
+      _executingTransition: { type: Boolean, attr: false },
       // the update is running its routes: route events join it
       _updating: { type: Boolean, attr: false },
       // the queued batch has a render / unrender that may animate
@@ -406,11 +406,11 @@ export const SpaManager = Neutron.compose([
         _routeCallbacks,
         _updating,
         isTransitioning,
-        executingTransition,
+        _executingTransition,
         _activeViewTransition,
       } = element;
       // @ts-ignore TODO defineMethods
-      const isIdle = !executingTransition && !element.hasCallbacks();
+      const isIdle = !_executingTransition && !element.hasCallbacks();
       /* A navigation after the update, while its transition still animates:
          skip it so `doCleanup` starts the next update now. During the update
          the route joins it instead (a nested route rendered by a layout). */
@@ -442,7 +442,7 @@ export const SpaManager = Neutron.compose([
         return [{ _activeViewTransition: null }, { updateRoutes: [true] }];
       }
       return [
-        { _activeViewTransition: null, executingTransition: false },
+        { _activeViewTransition: null, _executingTransition: false },
         // Nested managers whose routes took part announce it too; not
         // bubbling, so the outermost one gets one event per update
         ...joinedManagers(element).map((target) => ({
@@ -547,7 +547,7 @@ export const SpaManager = Neutron.compose([
       // An engine that rejects the options (no transition types) throws
       const transition: ViewTransition | undefined =
         animate &&
-        tc(() =>
+        _tc(() =>
           document.startViewTransition({
             update: () => (updating = update()),
             types: [provision?.move ? "route-" + provision.move : undefined]
@@ -870,11 +870,11 @@ export const SpaManager = Neutron.compose([
   .onPropChanged("maxStates", ({ maxStates, router }) => {
     router!.MAX_STATES = maxStates ?? router!.DEFAULT_MAX_STATES;
   })
-  .onPropSet("executingTransition", () => ({
+  .onPropSet("_executingTransition", () => ({
     updateRoutes: [true],
   }))
   .onPropUnset(
-    "executingTransition",
+    "_executingTransition",
     ({ resetTransitionDelayId, _activeViewTransition }) => {
       // @ts-ignore TODO fix `onPropUnset` typing for boolean props
       resetTransitionDelayId(true);
@@ -897,7 +897,7 @@ export const SpaManager = Neutron.compose([
     pushRouteCallback: [e, "provision", e.detail],
   }))
   .onEventDefault("spa-manager-will-transition", () => ({
-    executingTransition: true,
+    _executingTransition: true,
   }))
   // Nested: announced by the outermost manager's update
   .onEvent(

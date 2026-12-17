@@ -1,7 +1,7 @@
 {
   "name": "@excom/provider-storage",
   "version": "0.1.5",
-  "description": "<provider-storage> custom element — read a JSON value from localStorage / sessionStorage and keep it in sync across tabs",
+  "description": "<provider-storage> custom element — read and write a JSON value in localStorage / sessionStorage from attributes and forms",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -23,7 +23,9 @@
   },
   "dependencies": {
     "@excom/kit-logger": "workspace:^",
-    "@excom/neutron": "workspace:^"
+    "@excom/kit-utils": "workspace:^",
+    "@excom/neutron": "workspace:^",
+    "@excom/providable-element": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {

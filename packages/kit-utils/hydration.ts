@@ -7,7 +7,7 @@
  * the hydration window is open. With neither, every function here is inert.
  * State is global: two bundle copies share it.
  */
-import { hashString, isPojo, tc } from "./common";
+import { _hashString, _isPojo, _tc } from "./common";
 
 /** A response as plain data; `body` is the response text. */
 export interface FetchRecord {
@@ -36,31 +36,48 @@ export interface HydrationIsland {
   }>;
 }
 
-/** `globalThis.__NUCLEUS_SSR__`: installed by the prerenderer while it renders. */
-export interface ServerRender {
+/**
+ * `globalThis.__NUCLEUS_SSR__`: installed by the prerenderer while it renders.
+ * @internal
+ */
+export interface _ServerRender {
   /** Recorded responses, for the island: one per method and path, repeats counted. */
   responses: HydrationIsland["responses"];
   /** Absolute request URLs never recorded (answered from client state). */
   exclude?: (url: string) => boolean;
 }
 
-export const HYDRATION_ISLAND_ID = "nucleus-hydration";
-/** `n-ssr="<id>"`: the element's provision is in the island. Bare on `<html>`: a prerendered document. */
-export const SSR_ATTR = "n-ssr";
-/** On a render host: the source identity of what the server rendered into it. */
-export const STAMP_ATTR = "n-tpl";
-/** On an in-document `<template>`: its identity token. */
-export const TEMPLATE_ID_ATTR = "n-tpl-id";
-/** On a `<script>` an html paint inserted during a server render. Inert in a browser at runtime, live once the page is parsed: the prerenderer neutralizes it. */
-export const INERT_ATTR = "n-inert";
+/** @internal */
+export const _HYDRATION_ISLAND_ID = "nucleus-hydration";
+/**
+ * `n-ssr="<id>"`: the element's provision is in the island. Bare on `<html>`: a prerendered document.
+ * @internal
+ */
+export const _SSR_ATTR = "n-ssr";
+/**
+ * On a render host: the source identity of what the server rendered into it.
+ * @internal
+ */
+export const _STAMP_ATTR = "n-tpl";
+/**
+ * On an in-document `<template>`: its identity token.
+ * @internal
+ */
+export const _TEMPLATE_ID_ATTR = "n-tpl-id";
+/**
+ * On a `<script>` an html paint inserted during a server render. Inert in a browser at runtime, live once the page is parsed: the prerenderer neutralizes it.
+ * @internal
+ */
+export const _INERT_ATTR = "n-inert";
 /**
  * On an element: the Neutron elements in its region (it and what it holds)
  * stay out of the prerender and mount in the browser only. Write it in the
  * markup, or first in the rule that activates the element. Methods called
  * from outside still run on a kept-out element; removing it from an
  * ancestor does not mount what the ancestor holds.
+ * @internal
  */
-export const NO_SSR_ATTR = "no-ssr";
+export const _NO_SSR_ATTR = "no-ssr";
 
 const DEADLINE_MS = 10_000;
 const UNCACHED = ["no-store", "no-cache", "reload"];
@@ -86,7 +103,7 @@ type Provided = Element & { provision?: unknown };
 const KEY = Symbol.for("@excom/kit-utils:hydration");
 const g = globalThis as typeof globalThis & {
   [KEY]?: State;
-  __NUCLEUS_SSR__?: ServerRender;
+  __NUCLEUS_SSR__?: _ServerRender;
 };
 
 const fresh = (): State => {
@@ -139,41 +156,43 @@ export const isServerRender = (): boolean => !!g.__NUCLEUS_SSR__;
 /**
  * Whether the hydration window is open: from boot until nothing has held it
  * (see `holdHydration`) for two macrotasks, 10 s at most.
+ * @internal
  */
-export const isHydrating = (): boolean => state().open;
+export const _isHydrating = (): boolean => state().open;
 
 const isPrerendered = () =>
-  !isServerRender() && document.documentElement.hasAttribute(SSR_ATTR);
+  !isServerRender() && document.documentElement.hasAttribute(_SSR_ATTR);
 
 /**
  * A prerendered page still being parsed, its island not read yet: Neutron
  * holds first mounts until the document is parsed, so they find their
  * provisions.
+ * @internal
  */
-export const isIslandPending = (): boolean =>
+export const _isIslandPending = (): boolean =>
   !state().booted && document.readyState === "loading" && isPrerendered();
 
 /** A response as `fetchRecord` resolves one: what serving it relies on. */
 const isRecord = (record: any): record is FetchRecord =>
-  isPojo(record) &&
+  _isPojo(record) &&
   typeof record.url === "string" &&
-  !!tc(() => new URL(record.url, location.href)) &&
+  !!_tc(() => new URL(record.url, location.href)) &&
   Number.isInteger(record.status) &&
   typeof record.statusText === "string" &&
   typeof record.ok === "boolean" &&
   typeof record.redirected === "boolean" &&
   typeof record.type === "string" &&
   Array.isArray(record.headers) &&
-  !!tc(() => new Headers(record.headers)) &&
+  !!_tc(() => new Headers(record.headers)) &&
   typeof record.body === "string";
 
 const isIsland = (data: any): data is HydrationIsland =>
   data?.v === 1 &&
-  isPojo(data.provisions) &&
+  _isPojo(data.provisions) &&
   Array.isArray(data.responses) &&
   data.responses.every(
     (entry) =>
-      isPojo(entry) &&
+      _isPojo(entry) &&
       typeof entry.method === "string" &&
       typeof entry.url === "string" &&
       isRecord(entry.record) &&
@@ -185,7 +204,7 @@ const isIsland = (data: any): data is HydrationIsland =>
 const findIsland = () =>
   Array.from(
     document.querySelectorAll(
-      `script[type="application/json"]#${HYDRATION_ISLAND_ID}`
+      `script[type="application/json"]#${_HYDRATION_ISLAND_ID}`
     )
   ).at(-1);
 
@@ -193,10 +212,10 @@ const findIsland = () =>
 const provide = (element: Provided, s: State) => {
   try {
     if (customElements.get(element.localName)) {
-      const claim = claimProvision(element);
+      const claim = _claimProvision(element);
       if (claim) element.provision = claim.value;
     } else {
-      const id = element.getAttribute(SSR_ATTR)!;
+      const id = element.getAttribute(_SSR_ATTR)!;
       // an own property until upgrade; the attribute stays for the upgraded
       // element's claim (an upgrade may replace the element, as happy-dom's)
       if (s.provisions.has(id)) element.provision = s.provisions.get(id);
@@ -214,12 +233,13 @@ const provide = (element: Provided, s: State) => {
  * the island may be partial. No island yet: nothing happens, a later call may
  * boot. A malformed island leaves the page cold, with one warning. Never
  * throws.
+ * @internal
  */
-export const bootHydration = (): void => {
+export const _bootHydration = (): void => {
   const s = state();
   if (s.booted || !isPrerendered()) return;
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootHydration, {
+    document.addEventListener("DOMContentLoaded", _bootHydration, {
       once: true,
     });
     return;
@@ -227,9 +247,9 @@ export const bootHydration = (): void => {
   const island = findIsland();
   if (!island) return;
   s.booted = true;
-  const data = tc(() => JSON.parse(island.textContent ?? ""));
+  const data = _tc(() => JSON.parse(island.textContent ?? ""));
   if (!isIsland(data)) {
-    console.warn(`#${HYDRATION_ISLAND_ID} is malformed: mounting cold`);
+    console.warn(`#${_HYDRATION_ISLAND_ID} is malformed: mounting cold`);
     return;
   }
   s.provisions = new Map(Object.entries(data.provisions));
@@ -247,7 +267,7 @@ export const bootHydration = (): void => {
     closeWindow(s);
   }, DEADLINE_MS);
   const refused = Array.from(
-    document.querySelectorAll<Provided>(`[${SSR_ATTR}]:not(html)`)
+    document.querySelectorAll<Provided>(`[${_SSR_ATTR}]:not(html)`)
   ).filter((element) => !provide(element, s));
   if (refused.length) {
     console.warn("These elements refused their provision:", refused);
@@ -258,16 +278,17 @@ export const bootHydration = (): void => {
 /**
  * The island provision of an `[n-ssr]` element, once; the attribute goes
  * either way. Neutron claims for each element at its first connect.
+ * @internal
  */
-export const claimProvision = (
+export const _claimProvision = (
   element: Element
 ): { value: unknown } | undefined => {
-  if (!element.hasAttribute(SSR_ATTR)) return;
-  bootHydration();
+  if (!element.hasAttribute(_SSR_ATTR)) return;
+  _bootHydration();
   // a boot that just ran claimed it already
-  const id = element.getAttribute(SSR_ATTR);
+  const id = element.getAttribute(_SSR_ATTR);
   if (id === null) return;
-  element.removeAttribute(SSR_ATTR);
+  element.removeAttribute(_SSR_ATTR);
   const { provisions } = state();
   if (!provisions.has(id)) return;
   const value = provisions.get(id);
@@ -301,10 +322,10 @@ export const holdHydration = <T>(work: Promise<T>): Promise<T> => {
  * window the parsed page opens.
  */
 export const whenHydrated = (): Promise<void> => {
-  bootHydration();
+  _bootHydration();
   const s = state();
   if (s.open) return s.closed;
-  return isIslandPending()
+  return _isIslandPending()
     ? new Promise((resolve) =>
         document.addEventListener(
           "DOMContentLoaded",
@@ -315,8 +336,11 @@ export const whenHydrated = (): Promise<void> => {
     : Promise.resolve();
 };
 
-/** Test utility: forget all hydration state (`whenHydrated` waiters resolve). */
-export const resetHydration = (): void => {
+/**
+ * Test utility: forget all hydration state (`whenHydrated` waiters resolve).
+ * @internal
+ */
+export const _resetHydration = (): void => {
   const s = g[KEY];
   if (s) closeWindow(s);
   g[KEY] = fresh();
@@ -327,8 +351,8 @@ const shareableRequest = (input: RequestInfo | URL, init: RequestInit = {}) => {
   // a `Request` carries its own method and headers: always the network
   if (typeof input !== "string" && !(input instanceof URL)) return null;
   const method = (init.method ?? "GET").toUpperCase();
-  const target: URL | undefined = tc(() => new URL(input, location.href));
-  const headers: Headers | undefined = tc(() => new Headers(init.headers));
+  const target: URL | undefined = _tc(() => new URL(input, location.href));
+  const headers: Headers | undefined = _tc(() => new Headers(init.headers));
   const shareable =
     !!target &&
     !!headers &&
@@ -350,7 +374,7 @@ const isPrivateResponse = (headers: Headers) =>
 
 /** Same-origin URLs as path + query: a preview origin still matches. */
 const originRelative = (url: string) => {
-  const parsed: URL | undefined = tc(() => new URL(url));
+  const parsed: URL | undefined = _tc(() => new URL(url));
   return parsed?.origin === location.origin
     ? parsed.pathname + parsed.search
     : url;
@@ -451,23 +475,30 @@ export const fetchRecord = async (
 
 /** Source identity of an html string paint. */
 export const htmlIdentity = (html: string): string =>
-  `html#${hashString(html)}`;
+  `html#${_hashString(html)}`;
 
 /**
  * `host` still holds what the server rendered into it: the hydration window
  * is open, `host` has `n-tpl` and content besides `<template>`s.
+ * @internal
  */
-export const hasServerContent = (host: ParentNode): boolean =>
-  isHydrating() &&
-  !!(host as Element).hasAttribute?.(STAMP_ATTR) &&
+export const _hasServerContent = (host: ParentNode): boolean =>
+  _isHydrating() &&
+  !!(host as Element).hasAttribute?.(_STAMP_ATTR) &&
   Array.from(host.childNodes).some((node) =>
     node.nodeType === Node.ELEMENT_NODE
       ? (node as Element).localName !== "template"
       : !!node.textContent?.trim()
   );
 
-/** `host` still holds what the server rendered from `identity`: a render of that source can keep it. */
-export const canAdopt = (host: ParentNode, identity?: string | null): boolean =>
+/**
+ * `host` still holds what the server rendered from `identity`: a render of that source can keep it.
+ * @internal
+ */
+export const _canAdopt = (
+  host: ParentNode,
+  identity?: string | null
+): boolean =>
   !!identity &&
-  hasServerContent(host) &&
-  (host as Element).getAttribute(STAMP_ATTR) === identity;
+  _hasServerContent(host) &&
+  (host as Element).getAttribute(_STAMP_ATTR) === identity;

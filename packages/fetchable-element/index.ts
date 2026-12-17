@@ -1,12 +1,14 @@
 import { AbortableElement } from "@excom/abortable-element";
 import { KitLogger } from "@excom/kit-logger";
 import {
-  deepMerge,
-  deleteUndefined,
+  _deepMerge,
+  _deleteUndefined,
+  _isPojo,
+  _jsonToSearchParams,
+  _mergeSearchParamsIntoUrl,
+  _tc,
   fetchRecord,
   formToJson,
-  jsonToSearchParams,
-  mergeSearchParamsIntoUrl,
   selectOne,
 } from "@excom/kit-utils";
 import { LoadableElement } from "@excom/loadable-element";
@@ -29,6 +31,39 @@ type FetchInit = {
   payload: unknown;
   requestInit: RequestInit;
 };
+
+/**
+ * The form layer of `getFetchArgs`, when the caller already knows it (a
+ * provider's trigger). `form: null`: no form layer.
+ */
+export type FetchFrom = {
+  form: HTMLFormElement | null;
+  /** Submit button / command invoker: its `form*` attributes override the form's. */
+  submitter?: HTMLElement | null;
+  /**
+   * Precomputed `formToJson(form, submitter)`: the JSON body / query params.
+   * A `multipart/form-data` / URL-encoded form body is read from the form.
+   */
+  payload?: Record<string, unknown> | null;
+};
+
+/**
+ * Form encodings sent as the browser encodes them (key: effective
+ * `enctype`). Any other form is sent as JSON.
+ */
+const FORM_BODIES = new Map<string, (data: FormData) => BodyInit>([
+  ["multipart/form-data", (data) => data],
+  // files dropped: only string fields
+  [
+    "application/x-www-form-urlencoded",
+    (data) =>
+      new URLSearchParams(
+        [...data].filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string"
+        )
+      ),
+  ],
+]);
 
 export type FetchError = FetchResponse | { message: string; stack?: string };
 
@@ -55,15 +90,15 @@ export type FetchableErrorEvent = TEvent & {
  * `AbortableElement`) when superseded or disconnected. Not a registered element on its own (tag is intentionally
  * `noop-tag`) — compose it via `Neutron.compose([FetchableElement, ...])`
  * and the consumer element inherits every attribute, state, and event
- * declared below. Concrete consumers include `<provider-fetch>`
- * (fetch-on-attribute-change), `<super-form>` (fetch-on-submit), and
- * `<web-authn>` (WebAuthn ceremonies that still round-trip to a server).
+ * declared below. Concrete consumers include `<provider-fetch>` (fetch on
+ * connect / submit / any event) and `<web-authn>` (WebAuthn ceremonies that
+ * still round-trip to a server).
  *
  * Subclasses call `doFetch([url, requestInit])` — typically built via
- * `getFetchArgs(customFetchArgs?)`, which deep-merges (lowest → highest
- * priority) the element's own attributes, the `<form>` referenced by
- * `form-ref` (action/method/enctype/fields), and any custom args passed
- * in — to run the request and drive `is-loading` / `is-success` /
+ * `getFetchArgs(customFetchArgs?, from?)`, which deep-merges (lowest →
+ * highest priority) the element's own attributes, a `<form>`
+ * (action/method/enctype/fields; `from.form`, else the `form-ref` match),
+ * and any custom args passed in — to run the request and drive `is-loading` / `is-success` /
  * `is-error` / `provision` automatically. A prior in-flight request is
  * canceled before a new one starts.
  *
@@ -95,6 +130,14 @@ export const FetchableElement = Neutron.compose([
        * values (as the JSON payload) all take priority over the
        * matching attributes below. Omit to build the request entirely
        * from attributes / custom `doFetch()` args.
+       *
+       * File uploads: `enctype="multipart/form-data"` sends the form's
+       * `FormData`, files included (the browser sets `Content-Type`);
+       * `application/x-www-form-urlencoded` sends its text fields
+       * URL-encoded. A submit button's `formenctype` wins. A `GET` puts
+       * the fields in the query string, files not sent. A `body` in custom
+       * `doFetch()` args, or one a listener swaps in, beats the form's.
+       * No upload progress (`fetch` has none).
        * @values <CSS Selector>
        */
       formRef: String,
@@ -137,7 +180,7 @@ export const FetchableElement = Neutron.compose([
       /**
        * @option
        * `Content-Type` request header. Dropped entirely when the
-       * request has no body.
+       * request has no body, or its body is `FormData` (a multipart form).
        * @default application/json
        */
       headerContentType: {
@@ -166,13 +209,18 @@ export const FetchableElement = Neutron.compose([
       },
       /**
        * @option
-       * `RequestInit.credentials` mode.
-       * @default include
+       * `RequestInit.credentials` mode. The default is the native
+       * `fetch` one: a same-origin request still sends cookies, a
+       * cross-origin request sends none. A cross-origin API that needs
+       * cookies sets `include` (the server must then name the origin in
+       * `Access-Control-Allow-Origin`: `include` is blocked by a server
+       * answering `*`). `omit` never sends cookies, even same-origin.
+       * @default same-origin
        * @values omit | same-origin | include
        */
       fetchCredentials: {
         type: String,
-        defaultValue: () => "include",
+        defaultValue: () => "same-origin",
       },
 
       // public state
@@ -228,7 +276,10 @@ export const FetchableElement = Neutron.compose([
         fetchPromise: callFetch(url, {
           signal: abortController.signal,
           ...reqInit,
-          ...(reqInit.body ? { body: JSON.stringify(reqInit.body) } : {}),
+          // plain objects / arrays as JSON; a `BodyInit` (`FormData`, string, …) as is
+          ...(_isPojo(reqInit.body) || Array.isArray(reqInit.body)
+            ? { body: JSON.stringify(reqInit.body) }
+            : {}),
         }),
       },
       { _setLoading: [] },
@@ -274,10 +325,19 @@ export const FetchableElement = Neutron.compose([
         // @ts-expect-error
         getFormElement,
       },
-      customFetchArgs: [string, RequestInit]
+      customFetchArgs?: [url?: string, init?: RequestInit],
+      from?: FetchFrom
     ): [string, RequestInit] => {
-      const form = getFormElement();
-      const fetchInit: FetchInit = deepMerge(
+      const form: HTMLFormElement | null = from ? from.form : getFormElement();
+      const submitter = from?.submitter ?? null;
+      // Attrs, not properties: ignore the form's defaults (we have our own).
+      // A submitter's `formaction` / `formmethod` / `formenctype` win, as natively.
+      const formAttr = (name: string) =>
+        submitter?.getAttribute(`form${name}`) ||
+        form!.getAttribute(name) ||
+        undefined;
+      // layers are partial `FetchInit`s
+      const fetchInit = _deepMerge<Record<string, any>>(
         // Defaults (lowest priority): the element's own attributes
         {
           url: apiUrl,
@@ -295,16 +355,13 @@ export const FetchableElement = Neutron.compose([
         },
         // Form data (medium priority)
         form &&
-          deleteUndefined(
+          _deleteUndefined(
             {
-              // Attrs, not methods: ignore the form's defaults (we have our own)
-              url: form.getAttribute("action") || undefined,
-              payload: formToJson(form),
+              url: formAttr("action"),
+              payload: from?.payload ?? formToJson(form, submitter),
               requestInit: {
-                method: form.getAttribute("method") || undefined,
-                headers: {
-                  "Content-Type": form.getAttribute("enctype") || undefined,
-                },
+                method: formAttr("method"),
+                headers: { "Content-Type": formAttr("enctype") },
               },
             },
             { nested: true }
@@ -314,7 +371,7 @@ export const FetchableElement = Neutron.compose([
           ...(customFetchArgs?.[0] ? { url: customFetchArgs?.[0] } : {}),
           requestInit: customFetchArgs?.[1] || {},
         }
-      );
+      ) as FetchInit;
 
       // Uppercase the method
       fetchInit.requestInit.method =
@@ -326,14 +383,32 @@ export const FetchableElement = Neutron.compose([
         ["POST", "PUT", "PATCH"].includes(fetchInit.requestInit.method || "");
 
       // Merge search params into the URL
-      const url = mergeSearchParamsIntoUrl(
+      const url = _mergeSearchParamsIntoUrl(
         fetchInit.url,
-        _hasBody ? new URLSearchParams() : jsonToSearchParams(fetchInit.payload)
+        _hasBody
+          ? new URLSearchParams()
+          : _jsonToSearchParams(fetchInit.payload)
       );
 
-      // No body in args: build it from the payload
+      const headers = fetchInit.requestInit.headers as Record<string, string>;
+      const encode =
+        form &&
+        _hasBody &&
+        FORM_BODIES.get(String(headers?.["Content-Type"]).toLowerCase());
+
+      // No body in args: build it from the form (multipart / URL-encoded) or payload
       if (!fetchInit.requestInit.body) {
-        fetchInit.requestInit.body = fetchInit.payload as BodyInit;
+        fetchInit.requestInit.body = encode
+          ? // `FormData` throws for a submitter that is not a submit button of `form`
+            encode(
+              _tc(() => new FormData(form!, submitter)) ?? new FormData(form!)
+            )
+          : (fetchInit.payload as BodyInit);
+      }
+
+      // `FormData`: the browser sets `Content-Type`, with its boundary
+      if (fetchInit.requestInit.body instanceof FormData) {
+        delete headers?.["Content-Type"];
       }
 
       if (!_hasBody) {
@@ -345,7 +420,7 @@ export const FetchableElement = Neutron.compose([
         // @ts-ignore TODO need to type `returns`
         returns: [
           url,
-          deleteUndefined(fetchInit.requestInit, { nested: true }),
+          _deleteUndefined(fetchInit.requestInit, { nested: true }),
         ],
       };
     },

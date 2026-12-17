@@ -51,11 +51,11 @@ describe.each(Object.entries(SIZES))("%s", (_name, size) => {
       element.focus();
       return document.activeElement === element;
     };
-    expect(focus("#home spa-a[role=link][route-href='/shop']")).toBe(true);
+    expect(focus("#home spa-a > a[href='/shop']")).toBe(true);
     await act(() => press("Enter"));
     await until(() => where().url).toBe("/shop");
     await reload("/account/story");
-    expect(focus("#story spa-a[role=button][route-href='/account/delivery-returns']")).toBe(true);
+    expect(focus("#story spa-a > a[role=button][href='/account/delivery-returns']")).toBe(true);
     const pressed = { url: "/account/delivery-returns", keys: [{ key: " ", prevented: true }] };
     const keys = [press("Space")];
     await until(() => ({ url: where().url, keys })).toEqual(pressed);

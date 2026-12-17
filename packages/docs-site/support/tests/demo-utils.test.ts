@@ -1,4 +1,5 @@
 import "@excom/quark";
+import "@excom/provider-storage";
 import {
   afterEach,
   describe,
@@ -22,24 +23,41 @@ afterEach(() => {
 });
 
 describe("seedDemoStorage", () => {
-  it("writes a payload and re-sets key-name on the providers of that key", () => {
+  it("writes a payload and sends --get to the providers of that key", () => {
     document.body.innerHTML = `
       <provider-storage key-name="${DEMO_STORAGE_KEY}"></provider-storage>
       <provider-storage key-name="other"></provider-storage>`;
     const [demo, other] = document.querySelectorAll("provider-storage");
-    const writes: string[] = [];
+    const keyNames: string[] = [];
     Object.defineProperty(demo, "keyName", {
-      set: (v: string) => writes.push(v),
-      get: () => writes.at(-1) ?? "",
+      set: (v: string) => keyNames.push(v),
+      get: () => DEMO_STORAGE_KEY,
     });
-    Object.defineProperty(other, "keyName", {
-      set: () => writes.push("other"),
-    });
+    const commands: Record<string, string[]> = { demo: [], other: [] };
+    demo.addEventListener("command", (e) =>
+      commands.demo.push((e as Event & { command: string }).command)
+    );
+    other.addEventListener("command", (e) =>
+      commands.other.push((e as Event & { command: string }).command)
+    );
     seedDemoStorage();
-    expect(writes).toEqual(["", DEMO_STORAGE_KEY]);
+    expect(commands).toEqual({ demo: ["--get"], other: [] });
+    // the old approach re-set key-name instead
+    expect(keyNames).toEqual([]);
     expect(
       JSON.parse(localStorage.getItem(DEMO_STORAGE_KEY)!)
     ).toHaveProperty("seededAt");
+  });
+
+  it("makes a live provider re-read the written value", async () => {
+    document.body.innerHTML = `<provider-storage key-name="${DEMO_STORAGE_KEY}"></provider-storage>`;
+    const provider = document.querySelector("provider-storage") as Element & {
+      provision: unknown;
+    };
+    expect(provider.provision ?? null).toBeNull();
+    seedDemoStorage();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(provider.provision).toHaveProperty("seededAt");
   });
 });
 

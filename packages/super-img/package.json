@@ -1,7 +1,7 @@
 {
   "name": "@excom/super-img",
   "version": "0.1.5",
-  "description": "<super-img> custom element",
+  "description": "<super-img> custom element — loading, error and retry state for a native <img> / <picture>, with placeholder, fallback and upload preview",
   "license": "MIT",
   "engines": {
     "node": ">=24.13.0"
@@ -22,6 +22,9 @@
     "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
+    "@excom/kit-logger": "workspace:^",
+    "@excom/kit-utils": "workspace:^",
+    "@excom/loadable-element": "workspace:^",
     "@excom/neutron": "workspace:^"
   },
   "peerDependencies": {},
@@ -33,16 +36,20 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/super-img"
   },
-  "homepage": "https://nucleus.excom.dev/",
+  "homepage": "https://nucleus.excom.dev/packages/super-img",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "super-img",
+    "web-components",
+    "web-component",
+    "custom-elements",
+    "nucleus-stack",
     "neutron",
-    "custom-elements"
+    "image",
+    "lazy-loading",
+    "placeholder"
   ],
   "excom": {
-    "coverageThreshold": false,
-    "documented": false,
     "packageType": "kit-element"
   }
 }

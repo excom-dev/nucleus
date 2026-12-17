@@ -118,9 +118,9 @@ const mountNav = async () => {
 };
 
 const linksOf = (group: Element | null) =>
-  [...(group?.querySelectorAll("spa-a") ?? [])].map((a) => ({
+  [...(group?.querySelectorAll("spa-a > a") ?? [])].map((a) => ({
     text: a.textContent,
-    href: a.getAttribute("route-href"),
+    href: a.getAttribute("href"),
   }));
 
 const hrefs = (names: string[]) => names.map((n) => `/packages/${n}`);
@@ -216,8 +216,8 @@ describe("site nav packages", () => {
     expect(group.hasAttribute("open")).toBe(false);
 
     group
-      .querySelector('spa-a[route-href="/packages/nucleus-dom"]')!
-      .setAttribute("is-active", "");
+      .querySelector('a[href="/packages/nucleus-dom"]')!
+      .parentElement!.setAttribute("is-active", "");
     for (let i = 0; i < 3; i++) await flush();
 
     expect(group.hasAttribute("open")).toBe(true);

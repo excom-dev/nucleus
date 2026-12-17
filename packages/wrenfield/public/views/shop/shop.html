@@ -15,12 +15,12 @@
       </spa-a>
 
       <nav aria-label="Categories">
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop">All</spa-a>
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop/seating">Seating</spa-a>
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop/tables">Tables</spa-a>
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop/storage">Storage</spa-a>
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop/lighting">Lighting</spa-a>
-        <spa-a role="link" route-action="replace" transition-types="tab" shop-path="/shop/objects">Objects</spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop">All</a></spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop/seating">Seating</a></spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop/tables">Tables</a></spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop/storage">Storage</a></spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop/lighting">Lighting</a></spa-a>
+        <spa-a route-action="replace" transition-types="tab"><a shop-path="/shop/objects">Objects</a></spa-a>
       </nav>
 
       <h2 class="count"><output bind-count></output></h2>
@@ -30,12 +30,12 @@
       </button>
 
       <nav aria-label="Active filters">
-        <spa-a role="link" route-action="replace" set-query="q=" bind-active="q"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></spa-a>
-        <spa-a role="link" route-action="replace" set-query="era=" bind-active="era"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></spa-a>
-        <spa-a role="link" route-action="replace" set-query="material=" bind-active="material"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></spa-a>
-        <spa-a role="link" route-action="replace" set-query="priceMax=" bind-active="priceMax"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></spa-a>
-        <spa-a role="link" route-action="replace" set-query="sort=" bind-active="sort"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></spa-a>
-        <spa-a role="link" route-action="replace" set-query="era=&amp;material=&amp;priceMax=&amp;q=" bind-clear>Clear all</spa-a>
+        <spa-a route-action="replace"><a set-query="q=" bind-active="q"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></a></spa-a>
+        <spa-a route-action="replace"><a set-query="era=" bind-active="era"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></a></spa-a>
+        <spa-a route-action="replace"><a set-query="material=" bind-active="material"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></a></spa-a>
+        <spa-a route-action="replace"><a set-query="priceMax=" bind-active="priceMax"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></a></spa-a>
+        <spa-a route-action="replace"><a set-query="sort=" bind-active="sort"><span></span><svg aria-hidden="true"><use href="/img/icons.svg#x"/></svg></a></spa-a>
+        <spa-a route-action="replace"><a set-query="era=&amp;material=&amp;priceMax=&amp;q=" bind-clear>Clear all</a></spa-a>
       </nav>
     </search>
 
@@ -53,14 +53,14 @@
       <svg aria-hidden="true"><use href="/img/icons.svg#search"/></svg>
       <h2>Nothing matches</h2>
       <p>No piece fits every filter. Remove one, or clear them all to see the whole room.</p>
-      <spa-a role="button" route-action="replace" set-query="era=&amp;material=&amp;priceMax=&amp;q=">Clear filters</spa-a>
+      <spa-a route-action="replace"><a role="button" set-query="era=&amp;material=&amp;priceMax=&amp;q=">Clear filters</a></spa-a>
     </section>
 
     <section class="error">
       <svg aria-hidden="true"><use href="/img/icons.svg#circle-alert"/></svg>
       <h2>Collection not found</h2>
       <p bind-error></p>
-      <spa-a route-href="/shop" role="button" transition-types="tab">Browse all pieces</spa-a>
+      <spa-a transition-types="tab"><a href="/shop" role="button">Browse all pieces</a></spa-a>
     </section>
 
     <gesture-handler gesture-types="pan-y swipe" pointer-types="touch pen mouse" progress-axis="up" snap-points="0 1"
@@ -77,35 +77,35 @@
         <h3 class="eyebrow">Era</h3>
         <ul class="list" bind-eras>
           <template>
-            <li><spa-a role="link" route-action="replace" bind-facet><span bind-item="name"></span><small bind-item="count"></small><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
+            <li><spa-a route-action="replace"><a bind-facet><span bind-item="name"></span><small bind-item="count"></small><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
           </template>
         </ul>
 
         <h3 class="eyebrow">Material</h3>
         <ul class="list" bind-materials>
           <template>
-            <li><spa-a role="link" route-action="replace" bind-facet><span bind-item="name"></span><small bind-item="count"></small><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
+            <li><spa-a route-action="replace"><a bind-facet><span bind-item="name"></span><small bind-item="count"></small><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
           </template>
         </ul>
 
         <h3 class="eyebrow">Price</h3>
         <ul class="list">
-          <li><spa-a role="link" route-action="replace" set-query="priceMax=1000"><span>Under $1,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="priceMax=2500"><span>Under $2,500</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="priceMax=5000"><span>Under $5,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="priceMax=10000"><span>Under $10,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="priceMax=1000"><span>Under $1,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="priceMax=2500"><span>Under $2,500</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="priceMax=5000"><span>Under $5,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="priceMax=10000"><span>Under $10,000</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
         </ul>
 
         <h3 class="eyebrow">Sort by</h3>
         <ul class="list">
-          <li><spa-a role="link" route-action="replace" set-query="sort="><span>Featured</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="sort=newest"><span>Newest first</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="sort=price-asc"><span>Price, low to high</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
-          <li><spa-a role="link" route-action="replace" set-query="sort=price-desc"><span>Price, high to low</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="sort="><span>Featured</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="sort=newest"><span>Newest first</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="sort=price-asc"><span>Price, low to high</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
+          <li><spa-a route-action="replace"><a set-query="sort=price-desc"><span>Price, high to low</span><svg aria-hidden="true"><use href="/img/icons.svg#check"/></svg></a></spa-a></li>
         </ul>
 
         <footer>
-          <spa-a role="button" class="secondary" route-action="replace" set-query="era=&amp;material=&amp;priceMax=&amp;q=">Clear all</spa-a>
+          <spa-a route-action="replace"><a role="button" class="secondary" set-query="era=&amp;material=&amp;priceMax=&amp;q=">Clear all</a></spa-a>
           <button type="button" command="--close" commandfor="filters">Show <span bind-count></span></button>
         </footer>
       </content-drawer>

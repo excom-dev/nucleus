@@ -1,8 +1,8 @@
 <section id="checkout-details">
   <quark-sheet src-url="/views/checkout/details.quark"></quark-sheet>
   <h2>Your details</h2>
-  <spa-a route-href="/bag/checkout/delivery" listen-for="super-form-success">
-    <super-form>
+  <spa-a route-href="/bag/checkout/delivery" listen-for="provider-fetch-success">
+    <provider-fetch listen-for="submit">
       <form action="/api/checkout" method="patch" novalidate>
         <fieldset>
           <legend>Contact</legend>
@@ -23,6 +23,6 @@
           <button type="submit">Continue to delivery</button>
         </footer>
       </form>
-    </super-form>
+    </provider-fetch>
   </spa-a>
 </section>

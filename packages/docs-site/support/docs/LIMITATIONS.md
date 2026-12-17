@@ -52,7 +52,7 @@ If a Quark sheet registers after an Adapter has already fired its connect-time e
 
 The platform keeps a form control's *default* in markup (`value`, `checked`, `selected`, a textarea's text) and its *live* state in JS properties that stop following the markup once the user touches the control. Quark hides the write half: an attribute a rule writes on `<input>` / `<option>` / `<textarea>` is pushed into the live property too, so the attribute stays authoritative and serializable. The read half stays with the platform: typing never updates an attribute, and the Orchestrator does not observe it. Reflect what you need through events (an `@on input { … }` block, `super-input reflect-value`) and select on that. A serialized document therefore holds what rules wrote, not what the user has typed since.
 
-## Quark selector coverage & performance (in Beta)
+## Quark selector coverage & performance
 
 Quark selectors do not observe state the DOM does not reflect: interaction and validity pseudo-classes (`:hover`, `:focus`, `:checked`, `:invalid`).
 
@@ -88,9 +88,9 @@ Nothing stops you from writing two rules, two effects, or a rule and an element 
 
 Elements accept their imperatives as native `command` events (`<button command="--fetch" commandfor="…">`). That API is Baseline 2025 (Chrome 135, Firefox 144, Safari 26.2); older browsers ignore a `commandfor` button. `<event-handler command-name>`, `<dismiss-watcher command-name>` and script-built commands work everywhere, because the stack dispatches custom commands itself; only the built-in verbs (`show-modal`, `toggle-popover`) need the platform. Ship a Command API polyfill for older browsers, or use `<event-handler>` where it matters.
 
-## Beta maturity
+## Maturity
 
-Quark is in beta. One item above (reversion) may change. Element APIs are stable in shape — attributes & commands in, events out — but individual packages evolve. Pin versions.
+Quark is still maturing. One item above (reversion) may change. Element APIs are stable in shape — attributes & commands in, events out — but individual packages evolve. Pin versions.
 
 Some features will be broken for certain browsers whose versions are older than a year (mainly Firefox & Safari, mid-2025). This will be remedied in the first stable release.
 

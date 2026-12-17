@@ -23,12 +23,13 @@
   },
   "dependencies": {
     "@excom/fetchable-element": "workspace:^",
-    "@excom/neutron": "workspace:^"
+    "@excom/kit-logger": "workspace:^",
+    "@excom/neutron": "workspace:^",
+    "@excom/providable-element": "workspace:^"
   },
   "peerDependencies": {},
   "devDependencies": {
     "@excom/heft-rig": "workspace:^",
-    "@excom/kit-logger": "workspace:^",
     "@excom/nucleus-test": "workspace:^"
   },
   "repository": {

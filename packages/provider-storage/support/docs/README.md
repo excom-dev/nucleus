@@ -1,19 +1,16 @@
 # provider-storage
 
-Read a JSON value out of `localStorage` / `sessionStorage` into `provision`,
-declaratively — and keep it in sync across tabs. No app JS required to display
-cached client state.
+Save and restore drafts, preferences and carts in `localStorage` / `sessionStorage` with plain HTML forms.
+
+<include-content data-demo="draft"></include-content>
 
 ## Features
 
-- **Declarative read** Point `key-name` at a storage key and read the result
-- **Local or session** `store-name` picks `localStorage` (default) /
-  `sessionStorage`
-- **Live across tabs** A write from another tab re-reads and fires
-  `provider-storage-changed`
-- **Reactive to attributes** Changing `key-name` / `store-name` re-reads
-  immediately
-- **Tiny, read-only** Never writes
+- **Remember anything** Drafts, preferences, carts, recently viewed items, kept across reloads
+- **Reads on its own** The saved value is ready for Quark as soon as the page loads
+- **Forms save** Replace, merge, append to a list or remove, picked like a form `method`
+- **Autosave** Save on `change`, `input`, `submit`, or from any button
+- **Local / session** Keep it across visits, or for this tab only
 
 ## Installation
 
@@ -21,23 +18,44 @@ cached client state.
 
 ## Usage
 
+Name a storage key. The saved value is read right away, ready for Quark.
+
 ```html
 <provider-storage key-name="user-preferences"></provider-storage>
-<provider-storage key-name="checkout-draft" store-name="session"></provider-storage>
 ```
 
-**Read-only.** It reads on every `key-name` / `store-name` set/change and never
-writes. Removing `key-name` clears `provision` and both states.
+To save a form, put it inside and add `listen-for`: `submit` saves on submit, `change` autosaves.
 
-**Live across tabs, not within one.** Browsers fire `storage` only in *other*
-tabs, so:
+```html
+<provider-storage key-name="checkout-draft" store-name="session" listen-for="change">
+  <form>
+    <input name="email" type="email">
+    <input name="quantity" type="number" value="1">
+  </form>
+</provider-storage>
+```
 
-- A write from another tab (or a `clear()` there) re-reads and fires
-  `provider-storage-changed` — no app code needed. `sessionStorage` is
-  per-tab, so this only applies to `store-name="local"`.
-- A write by your own app code (`localStorage.setItem(...)`) in the same tab
-  won't appear until you re-trigger a read — re-set `key-name` (e.g. to `""`
-  and back) after writing.
+The form's `method` picks the kind of save: `put` replaces (the default), `patch` merges, `post` appends to a list, `delete` removes.
+
+To show what was saved, wrap the writer in a reader that reads again after each save, and fill the page from it with Quark:
+
+```html
+<provider-storage key-name="cart" listen-for="lifecycle:connected provider-storage-changed">
+  <provider-storage id="cart" key-name="cart" listen-for="submit">
+    <form method="post">
+      <input name="sku" value="kettle">
+      <button>Add to cart</button>
+    </form>
+    <button command="--delete" commandfor="cart">Empty cart</button>
+  </provider-storage>
+</provider-storage>
+```
+
+Hook the state with CSS:
+
+```css
+provider-storage[is-error]::before { content: "Could not save."; }
+```
 
 ### API Reference
 
@@ -47,9 +65,6 @@ tabs, so:
 
 #### Seed & re-read
 
-Since this element never writes, the demo below seeds a value from a button
-(re-setting `key-name` afterward to force the same-tab re-read) so you can see
-it work without opening devtools. Open this page in a second tab and click
-there too — this tab updates on its own.
+App code writes the value below; the button then sends `--get` to read it again.
 
 <include-content data-demo="simple"></include-content>

@@ -1,5 +1,5 @@
 :scope > provider-fetch {
-  @on super-form-success {
+  @on provider-fetch-success (target: "provider-fetch[listen-for='submit']") {
     @command --fetch;
   }
   &[did-load] {
@@ -8,20 +8,20 @@
   }
 }
 
-nav spa-a[is-active] {
+nav spa-a[is-active] > a {
   aria-current: "step";
 }
-nav spa-a:not([is-active]) {
+nav spa-a:not([is-active]) > a {
   aria-current: none;
 }
-:scope:has([route-href$="/review"][is-active]) details {
+:scope:has(spa-a[is-active] > a[href$="/review"]) details {
   open: "";
 }
-:scope:not(:has([route-href$="/review"][is-active])) details {
+:scope:not(:has(spa-a[is-active] > a[href$="/review"])) details {
   open: none;
 }
 
-spa-route super-form {
+spa-route provider-fetch[listen-for="submit"] {
   $reply: prop("provision").body;
   [name] {
     aria-invalid: if(attr("name") == $reply.field: "true"; else: none);

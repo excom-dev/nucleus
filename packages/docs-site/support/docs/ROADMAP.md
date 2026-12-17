@@ -4,7 +4,7 @@ What is being worked on, what is queued behind it, and what is only an idea. No 
 
 ## Where it stands today
 
-The Nucleus Stack is in **beta**. Breaking changes still land, and they land as removals rather than deprecations.
+The Nucleus Stack is still evolving. Breaking changes can land, and they land as removals rather than deprecations.
 
 What is already settled:
 
@@ -12,7 +12,7 @@ What is already settled:
 - **Element API shape.** Attributes in, events out, commands to invoke. Individual attributes come and go; the contract does not.
 - **The zero-build path.** Serving files as-is is the default way to use the stack, not a degraded mode.
 
-What "stable" will mean, when the beta ends: a **public API freeze** on the Quark language and on element attributes, events and commands, with semantic versioning honoured from that point on.
+What "stable" will mean: a **public API freeze** on the Quark language and on element attributes, events and commands, with semantic versioning honoured from that point on.
 
 Until then: **pin your versions**, and read the change notes before you upgrade.
 

@@ -52,9 +52,10 @@ const exportedFile = (value) =>
 
 /**
  * The installed kit as an unpkg build of the site at `root` sees it: `url(path)`
- * on unpkg of `@excom/nucleus-kit/<path>` (the file its `exports` name, none when
- * it exports no such path; without `exports`, as in a workspace, `dist/<path>.min.js`
- * or the stylesheet), whether a file is `owned` by the kit or a package it
+ * on unpkg of `@excom/nucleus-kit/<path>` (the file its `exports` name, its
+ * `<path>.min` twin first, `.js` dropped: the plain file can be a bundler build that keeps its
+ * `@excom/*` imports; none when it exports no such path; without `exports`, as
+ * in a workspace, `dist/<path>.min.js` or the stylesheet), whether a file is `owned` by the kit or a package it
  * bundles, whether a specifier `names` one of them.
  * @param {string} root
  */
@@ -67,7 +68,7 @@ export async function unpkgKitOf(root) {
   const fileOf = (path) =>
     exports === undefined
       ? `dist/${path.endsWith(".css") ? path : `${path}.min.js`}`
-      : exportedFile(exports[`./${path}`])?.replace(/^\.\//, "");
+      : exportedFile((!path.endsWith(".css") && exports[`./${path.replace(/\.js$/, "")}.min`]) || exports[`./${path}`])?.replace(/^\.\//, "");
   return {
     root,
     version: kit.version,

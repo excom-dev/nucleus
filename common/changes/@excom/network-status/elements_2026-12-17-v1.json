@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/network-status",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/network-status"
+}

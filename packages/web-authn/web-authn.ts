@@ -32,7 +32,7 @@ import {
  * package's docs for the full list.
  *
  * Chain a next step off `web-authn-success` — e.g. redirect, or trigger
- * a follow-up `<super-form>` — the same way you'd react to any
+ * a follow-up `<provider-fetch>` — the same way you'd react to any
  * `{tag}-success` event.
  *
  * @summary Passkey register / authenticate wired to a `<form>`.

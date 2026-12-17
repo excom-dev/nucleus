@@ -27,11 +27,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap">
   <link rel="stylesheet" href="./shell.css">
+  <meta name="nucleus-kit-idle" content="all">
   <script type="module">
     // The page shows as it is; the Nucleus Kit loads once the service worker controls it, so no element asks /api/
     // before the worker answers. A form does nothing until the element that takes it over is defined: submitted
     // natively, it would leave the app.
-    const inert = (event) => event.target.closest("super-form, spa-a, web-authn")?.matches(":not(:defined)");
+    const inert = (event) => event.target.closest("provider-fetch[listen-for], spa-a, web-authn")?.matches(":not(:defined)");
     document.addEventListener("submit", (event) => inert(event) && event.preventDefault(), true);
     const { serviceWorker } = navigator;
     const unsupported = () => serviceWorker?.controller || document.body.setAttribute("needs-service-worker", "");
@@ -49,7 +50,7 @@
   <!-- model-viewer by import() from a classic script, as an async script would load it: an async module script beside the kit's makes the build defer both -->
   <script>import("https://unpkg.com/@google/model-viewer@4.3.1/dist/model-viewer.min.js");</script>
 </head>
-<body nucleus-kit-idle>
+<body>
   <quark-sheet src-url="/shell.quark"></quark-sheet>
   <detect-media media-query="(width < 768px)"></detect-media>
   <detect-media media-query="(width >= 768px)"></detect-media>
@@ -57,14 +58,14 @@
   <provider-fetch id="me" api-url="/api/me" class="abstract">
     <spa-manager class="abstract" overscroll-behavior-x="navigate">
       <header>
-        <spa-a route-href="/" role="link" class="wordmark">Wrenfield</spa-a>
+        <spa-a><a href="/" class="wordmark">Wrenfield</a></spa-a>
         <nav aria-label="Collections">
-          <spa-a route-href="/shop/seating" role="link" match-nested>Seating</spa-a>
-          <spa-a route-href="/shop/tables" role="link" match-nested>Tables</spa-a>
-          <spa-a route-href="/shop/storage" role="link" match-nested>Storage</spa-a>
-          <spa-a route-href="/shop/lighting" role="link" match-nested>Lighting</spa-a>
-          <spa-a route-href="/shop/objects" role="link" match-nested>Objects</spa-a>
-          <spa-a route-href="/shop?era=antique" role="link" match-nested>Antiques</spa-a>
+          <spa-a match-nested><a href="/shop/seating">Seating</a></spa-a>
+          <spa-a match-nested><a href="/shop/tables">Tables</a></spa-a>
+          <spa-a match-nested><a href="/shop/storage">Storage</a></spa-a>
+          <spa-a match-nested><a href="/shop/lighting">Lighting</a></spa-a>
+          <spa-a match-nested><a href="/shop/objects">Objects</a></spa-a>
+          <spa-a match-nested><a href="/shop?era=antique">Antiques</a></spa-a>
         </nav>
         <spa-a route-href="/shop" listen-for="submit" prevent-default bind-search>
           <form role="search">
@@ -72,22 +73,32 @@
           </form>
         </spa-a>
         <nav id="tabs" aria-label="Main">
-          <spa-a route-href="/" data-tab="home" role="link" transition-types="tab">
-            <svg aria-hidden="true"><use href="/img/icons.svg#house"/></svg>Home
+          <spa-a transition-types="tab">
+            <a href="/" data-tab="home">
+              <svg aria-hidden="true"><use href="/img/icons.svg#house"/></svg>Home
+            </a>
           </spa-a>
-          <spa-a route-href="/shop" data-tab="shop" role="link" match-nested transition-types="tab">
-            <svg aria-hidden="true"><use href="/img/icons.svg#armchair"/></svg>Shop
+          <spa-a match-nested transition-types="tab">
+            <a href="/shop" data-tab="shop">
+              <svg aria-hidden="true"><use href="/img/icons.svg#armchair"/></svg>Shop
+            </a>
           </spa-a>
-          <spa-a route-href="/saved" data-tab="saved" role="link" match-nested transition-types="tab">
-            <svg aria-hidden="true"><use href="/img/icons.svg#heart"/></svg>Saved
-            <small class="badge" bind-saved-count></small>
+          <spa-a match-nested transition-types="tab">
+            <a href="/saved" data-tab="saved">
+              <svg aria-hidden="true"><use href="/img/icons.svg#heart"/></svg>Saved
+              <small class="badge" bind-saved-count></small>
+            </a>
           </spa-a>
-          <spa-a route-href="/bag" data-tab="bag" role="link" match-nested transition-types="tab">
-            <svg aria-hidden="true"><use href="/img/icons.svg#shopping-bag"/></svg>Bag
-            <small class="badge" bind-bag-count></small>
+          <spa-a match-nested transition-types="tab">
+            <a href="/bag" data-tab="bag">
+              <svg aria-hidden="true"><use href="/img/icons.svg#shopping-bag"/></svg>Bag
+              <small class="badge" bind-bag-count></small>
+            </a>
           </spa-a>
-          <spa-a route-href="/account" data-tab="account" role="link" match-nested transition-types="tab">
-            <svg aria-hidden="true"><use href="/img/icons.svg#user-round"/></svg>Account
+          <spa-a match-nested transition-types="tab">
+            <a href="/account" data-tab="account">
+              <svg aria-hidden="true"><use href="/img/icons.svg#user-round"/></svg>Account
+            </a>
           </spa-a>
         </nav>
         <a id="source-link" href="https://github.com/excom-dev/nucleus/tree/main/packages/wrenfield" target="_blank" rel="noopener">
@@ -114,9 +125,9 @@
       <footer>
         <p class="wordmark">Wrenfield</p>
         <nav aria-label="About">
-          <spa-a route-href="/account/story" role="link">Our story</spa-a>
-          <spa-a route-href="/account/delivery-returns" role="link">Delivery and returns</spa-a>
-          <spa-a route-href="/account" role="link">Trade programme</spa-a>
+          <spa-a><a href="/account/story">Our story</a></spa-a>
+          <spa-a><a href="/account/delivery-returns">Delivery and returns</a></spa-a>
+          <spa-a><a href="/account">Trade programme</a></spa-a>
         </nav>
         <small>Wrenfield is a fictional house and this is a demo. Any made-up details work, and nothing is charged or shipped.</small>
       </footer>
@@ -138,8 +149,8 @@
             <dt>Subtotal</dt>
             <dd bind-bag="subtotal"></dd>
           </dl>
-          <spa-a route-href="/bag" role="button" class="secondary" transition-types="tab">View bag</spa-a>
-          <spa-a route-href="/bag/checkout/details" role="button">Checkout</spa-a>
+          <spa-a transition-types="tab"><a href="/bag" role="button" class="secondary">View bag</a></spa-a>
+          <spa-a><a href="/bag/checkout/details" role="button">Checkout</a></spa-a>
         </footer>
       </content-drawer>
       <event-handler role="presentation" target-ref="content-drawer:has(+ :scope)" command-name="--close"></event-handler>
@@ -148,52 +159,56 @@
 
   <template id="product-card">
     <data-product role="listitem">
-      <spa-a role="link" bind-product-link>
-        <figure class="stage"><img alt="" loading="lazy" decoding="async" bind-product-image></figure>
-        <h3 bind-product="name"></h3>
-        <p bind-product="maker"></p>
-        <p><data bind-price></data> <data bind-trade-price></data></p>
+      <spa-a>
+        <a bind-product-link>
+          <figure class="stage"><img alt="" loading="lazy" decoding="async" bind-product-image></figure>
+          <h3 bind-product="name"></h3>
+          <p bind-product="maker"></p>
+          <p><data bind-price></data> <data bind-trade-price></data></p>
+        </a>
       </spa-a>
-      <super-form>
+      <provider-fetch listen-for="submit">
         <form bind-save>
           <button type="submit" class="icon"><svg aria-hidden="true"><use href="/img/icons.svg#heart"/></svg></button>
         </form>
-      </super-form>
+      </provider-fetch>
     </data-product>
   </template>
 
   <template id="bag-line">
     <data-line role="listitem">
-      <spa-a bind-line-link aria-hidden="true">
-        <figure class="stage"><img alt="" loading="lazy" decoding="async" bind-line-image></figure>
+      <spa-a>
+        <a bind-line-link aria-hidden="true" tabindex="-1">
+          <figure class="stage"><img alt="" loading="lazy" decoding="async" bind-line-image></figure>
+        </a>
       </spa-a>
       <hgroup>
-        <h3><spa-a role="link" bind-line-link bind-item="name"></spa-a></h3>
+        <h3><spa-a><a bind-line-link bind-item="name"></a></spa-a></h3>
         <p bind-line-finish></p>
         <p bind-line-lead></p>
         <p bind-line-hold></p>
       </hgroup>
       <data bind-line-total></data>
       <fieldset aria-label="Quantity">
-        <super-form>
+        <provider-fetch listen-for="submit">
           <form method="patch" bind-line-less>
             <input type="number" name="qty" hidden>
             <button type="submit" class="icon" aria-label="One fewer"><svg aria-hidden="true"><use href="/img/icons.svg#minus"/></svg></button>
           </form>
-        </super-form>
+        </provider-fetch>
         <output bind-item="qty"></output>
-        <super-form>
+        <provider-fetch listen-for="submit">
           <form method="patch" bind-line-more>
             <input type="number" name="qty" hidden>
             <button type="submit" class="icon" aria-label="One more"><svg aria-hidden="true"><use href="/img/icons.svg#plus"/></svg></button>
           </form>
-        </super-form>
+        </provider-fetch>
       </fieldset>
-      <super-form>
+      <provider-fetch listen-for="submit">
         <form method="delete">
           <button type="submit" class="plain">Remove</button>
         </form>
-      </super-form>
+      </provider-fetch>
     </data-line>
   </template>
 

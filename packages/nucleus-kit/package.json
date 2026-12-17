@@ -22,6 +22,7 @@
     "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {
+    "@excom/clipboard-copy": "workspace:^",
     "@excom/content-carousel": "workspace:^",
     "@excom/content-drawer": "workspace:^",
     "@excom/content-tabs": "workspace:^",
@@ -29,6 +30,8 @@
     "@excom/detect-browser": "workspace:^",
     "@excom/detect-features": "workspace:^",
     "@excom/detect-media": "workspace:^",
+    "@excom/detect-permission": "workspace:^",
+    "@excom/detect-visibility": "workspace:^",
     "@excom/dialog-anchor": "workspace:^",
     "@excom/dismiss-watcher": "workspace:^",
     "@excom/dom-observer": "workspace:^",
@@ -42,13 +45,16 @@
     "@excom/provider-fetch": "workspace:^",
     "@excom/provider-geolocation": "workspace:^",
     "@excom/provider-orientation": "workspace:^",
+    "@excom/provider-sse": "workspace:^",
     "@excom/provider-storage": "workspace:^",
+    "@excom/provider-websocket": "workspace:^",
     "@excom/quark": "workspace:^",
     "@excom/quark-sheet": "workspace:^",
     "@excom/scroll-into-view": "workspace:^",
     "@excom/service-worker": "workspace:^",
     "@excom/spa-route": "workspace:^",
     "@excom/super-form": "workspace:^",
+    "@excom/super-img": "workspace:^",
     "@excom/super-input": "workspace:^",
     "@excom/valence": "workspace:^",
     "@excom/web-authn": "workspace:^"

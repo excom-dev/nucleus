@@ -48,13 +48,13 @@ provider-fetch[did-load] {
     hidden: $listing.total > 0;
   }
   [bind-eras] {
-    content: iterate($listing.facets.eras, none, "slug");
+    content: iterate($listing.facets.eras, "slug");
     [bind-facet] {
       set-query: "era=#{item.slug}";
     }
   }
   [bind-materials] {
-    content: iterate($listing.facets.materials, none, "slug");
+    content: iterate($listing.facets.materials, "slug");
     [bind-facet] {
       set-query: "material=#{item.slug}";
     }
@@ -65,14 +65,16 @@ provider-fetch[did-load] {
 }
 
 [shop-path],
-[set-query],
+[set-query] {
+  href: "#{$next-path}#{if($next-query: "?#{$next-query}"; else: "")}";
+}
+/* the search is a redirect on submit, not a link */
 [bind-shop-search] {
   route-href: "#{$next-path}#{if($next-query: "?#{$next-query}"; else: "")}";
 }
 [shop-path] {
   $next-path: attr("shop-path");
   $next-query: $shop-query;
-  aria-current: if(attr("shop-path") == $shop-path: "page"; else: none);
 }
 [set-query] {
   $delta: url.params(attr("set-query"));
@@ -84,8 +86,8 @@ provider-fetch[did-load] {
     else: $with
   );
 }
-li > [set-query] {
-  aria-current: if($is-set: "true"; else: none);
+li [set-query] {
+  data-is-set: $is-set;
 }
 [bind-shop-search] {
   $next-path: $shop-path;

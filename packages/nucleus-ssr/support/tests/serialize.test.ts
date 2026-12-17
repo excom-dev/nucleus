@@ -7,22 +7,22 @@ import {
 } from "../../src/serialize";
 import { parse } from "./helpers";
 import {
-  HYDRATION_ISLAND_ID,
-  INERT_ATTR,
-  NO_SSR_ATTR,
-  SSR_ATTR,
-  STAMP_ATTR,
+  _HYDRATION_ISLAND_ID,
+  _INERT_ATTR,
+  _NO_SSR_ATTR,
+  _SSR_ATTR,
+  _STAMP_ATTR,
 } from "@excom/kit-utils";
 import { createDom } from "@excom/nucleus-dom";
 import { describe, expect, it } from "@excom/nucleus-test";
 
 const SEPARATORS = String.fromCharCode(0x2028, 0x2029);
 const NAMES = {
-  HYDRATION_ISLAND_ID,
-  SSR_ATTR,
-  INERT_ATTR,
-  STAMP_ATTR,
-  NO_SSR_ATTR,
+  _HYDRATION_ISLAND_ID,
+  _SSR_ATTR,
+  _INERT_ATTR,
+  _STAMP_ATTR,
+  _NO_SSR_ATTR,
 };
 
 describe("isPlainData", () => {
@@ -178,7 +178,7 @@ describe("serialize: island", () => {
         shell: { head: new Set(document.head.childNodes), parsed: document.implementation.createHTMLDocument() },
         doctype: "",
       });
-      const island = JSON.parse(parse(html).getElementById(HYDRATION_ISLAND_ID)!.textContent!);
+      const island = JSON.parse(parse(html).getElementById(_HYDRATION_ISLAND_ID)!.textContent!);
       expect(island.responses.map(({ method, url }: { method: string; url: string }) => `${method} ${url}`)).toEqual([
         "GET /B",
         "GET /a",

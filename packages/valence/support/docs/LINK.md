@@ -20,4 +20,4 @@ Hover, focus, active and `[aria-current]` (any value but `"false"`) switch to th
 
 ## Aliases
 
-`:--link` is `a`, `[role="link"]`, `.tag-link` — a `<spa-a role="link">` custom element is styled as a link without any CSS of its own.
+`:--link` is `a`, `[role="link"]`, `.tag-link` — a custom element given `role="link"` is styled as a link without any CSS of its own.

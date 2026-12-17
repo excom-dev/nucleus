@@ -1,7 +1,7 @@
-provider-fetch[is-success] {
+provider-fetch[api-url][is-success] {
   $todos: prop("provision").body;
   ul {
-    content: iterate($todos, none, "id");
+    content: iterate($todos, "id");
     form {
       action: "/api/todos/#{item.id}";
     }
@@ -12,14 +12,8 @@ provider-fetch[is-success] {
   input[name="title"] {
     value: item.title or "";
   }
-  super-form:has([name="completed"]) {
-    /* Submits form when inputs change. Uses native Command. */
-    @on change {
-      @command --submit;
-    }
-  }
-  /* Re-fetches todos after successful form submission. */
-  @on super-form-success {
+  /* Re-fetches todos after any form is saved. */
+  @on provider-fetch-success (target: "provider-fetch[listen-for]") {
     @command --fetch;
   }
 }

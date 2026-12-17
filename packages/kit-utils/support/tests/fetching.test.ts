@@ -1,10 +1,10 @@
 import {
-  clearFetchCaches,
-  fetchPlainText,
+  _clearFetchCaches,
+  _fetchPlainText,
   fetchTemplate,
-  resolveModuleReference,
+  _resolveModuleReference,
   resolveModuleUrl,
-  resolveTemplateContent,
+  _resolveTemplateContent,
 } from "../../fetching";
 import {
   afterEach,
@@ -59,11 +59,11 @@ describe("resolveTemplateContent: URL templates", () => {
   it("returns a promise on the first fetch and a clone synchronously after", async () => {
     const fetchSpy = spyFetch({ body: `<p class="one">one</p>` });
     const url = uniqueUrl();
-    const first = resolveTemplateContent(url);
+    const first = _resolveTemplateContent(url);
     expect(first).toBeInstanceOf(Promise);
     const firstEl = (await first) as Element;
     expect(firstEl.className).toBe("one");
-    const second = resolveTemplateContent(url) as Element;
+    const second = _resolveTemplateContent(url) as Element;
     expect(second).not.toBeInstanceOf(Promise);
     expect(second.className).toBe("one");
     expect(second).not.toBe(firstEl);
@@ -73,8 +73,8 @@ describe("resolveTemplateContent: URL templates", () => {
   it("shares one in-flight fetch between concurrent resolves", async () => {
     const fetchSpy = spyFetch({ body: `<p>shared</p>` }, 2);
     const url = uniqueUrl("./");
-    const a = resolveTemplateContent(url);
-    const b = resolveTemplateContent(url);
+    const a = _resolveTemplateContent(url);
+    const b = _resolveTemplateContent(url);
     expect(a).toBeInstanceOf(Promise);
     expect(b).toBeInstanceOf(Promise);
     const [elA, elB] = (await Promise.all([a, b])) as Element[];
@@ -88,14 +88,14 @@ describe("resolveTemplateContent: URL templates", () => {
     let body = `<p>first</p>`;
     const fetchSpy = spyFetch(() => ({ body }));
     const url = uniqueUrl("../");
-    await resolveTemplateContent(url);
-    expect((resolveTemplateContent(url) as Element).textContent).toBe("first");
+    await _resolveTemplateContent(url);
+    expect((_resolveTemplateContent(url) as Element).textContent).toBe("first");
     body = `<p>second</p>`;
-    const reload = resolveTemplateContent(url, { bypassCache: true });
+    const reload = _resolveTemplateContent(url, { bypassCache: true });
     expect(reload).toBeInstanceOf(Promise);
     expect(((await reload) as Element).textContent).toBe("second");
     // later reads see the refreshed entry, synchronously
-    const after = resolveTemplateContent(url) as Element;
+    const after = _resolveTemplateContent(url) as Element;
     expect(after).not.toBeInstanceOf(Promise);
     expect(after.textContent).toBe("second");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -105,36 +105,36 @@ describe("resolveTemplateContent: URL templates", () => {
     const fetchSpy = spyFetch({ body: `<p>abs</p>` });
     const url = `http://example.test${uniqueUrl()}`;
     const reqInit = { cache: "no-store" as const };
-    await resolveTemplateContent(url, { reqInit });
+    await _resolveTemplateContent(url, { reqInit });
     expect(fetchSpy).toHaveBeenCalledWith(url, { reqInit }.reqInit);
   });
 
   it("wraps multi-root templates and honours skipCloning", async () => {
     spyFetch({ body: `<p>a</p><p>b</p>` });
     const url = uniqueUrl();
-    const wrapped = (await resolveTemplateContent(url)) as Element;
+    const wrapped = (await _resolveTemplateContent(url)) as Element;
     expect(wrapped.tagName).toBe("DIV");
     expect(wrapped.children.length).toBe(2);
     const single = uniqueUrl();
     vi.restoreAllMocks();
     spyFetch({ body: `<p>only</p>` });
-    await resolveTemplateContent(single);
-    const own1 = resolveTemplateContent(single, { skipCloning: true });
-    const own2 = resolveTemplateContent(single, { skipCloning: true });
+    await _resolveTemplateContent(single);
+    const own1 = _resolveTemplateContent(single, { skipCloning: true });
+    const own2 = _resolveTemplateContent(single, { skipCloning: true });
     expect(own1).toBe(own2);
-    expect(resolveTemplateContent(single)).not.toBe(own1);
+    expect(_resolveTemplateContent(single)).not.toBe(own1);
   });
 
   it("evicts a failed fetch so the next resolve fetches again", async () => {
     let status = 404;
     const fetchSpy = spyFetch(() => ({ status, body: `<p>page</p>` }));
     const url = uniqueUrl();
-    const [a, b] = [resolveTemplateContent(url), resolveTemplateContent(url)];
+    const [a, b] = [_resolveTemplateContent(url), _resolveTemplateContent(url)];
     await expect(a).rejects.toThrow("404");
     await expect(b).rejects.toThrow("404");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     status = 200;
-    const retry = resolveTemplateContent(url);
+    const retry = _resolveTemplateContent(url);
     expect(retry).toBeInstanceOf(Promise);
     expect(((await retry) as Element).textContent).toBe("page");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -148,7 +148,7 @@ describe("resolveTemplateContent: selector templates", () => {
 
   it("clones a <template> found in the document", () => {
     fixture(`<template id="tpl-sel"><span class="sel">x</span></template>`);
-    const el = resolveTemplateContent("#tpl-sel") as Element;
+    const el = _resolveTemplateContent("#tpl-sel") as Element;
     expect(el).not.toBeInstanceOf(Promise);
     expect(el.className).toBe("sel");
     const tpl = document.querySelector("#tpl-sel") as HTMLTemplateElement;
@@ -161,11 +161,11 @@ describe("resolveTemplateContent: selector templates", () => {
       `<div><template class="inner-tpl"><i>scoped</i></template></div>`
     );
     fixture(`<template class="inner-tpl"><b>other</b></template>`);
-    const el = resolveTemplateContent(":scope > .inner-tpl", {
+    const el = _resolveTemplateContent(":scope > .inner-tpl", {
       scope: host,
     }) as Element;
     expect(el.tagName).toBe("I");
-    const own = resolveTemplateContent(":scope > .inner-tpl", {
+    const own = _resolveTemplateContent(":scope > .inner-tpl", {
       scope: host,
       skipCloning: true,
     }) as Element;
@@ -174,13 +174,13 @@ describe("resolveTemplateContent: selector templates", () => {
 
   it("throws when the scope cannot query or the template is missing", () => {
     expect(() =>
-      resolveTemplateContent("#anything", { scope: {} as Element })
+      _resolveTemplateContent("#anything", { scope: {} as Element })
     ).toThrow("resolveTemplateContent requires a scope with querySelector");
-    expect(() => resolveTemplateContent("#does-not-exist")).toThrow(
+    expect(() => _resolveTemplateContent("#does-not-exist")).toThrow(
       "Template not found: #does-not-exist"
     );
     fixture(`<div id="not-a-template"></div>`);
-    expect(() => resolveTemplateContent("#not-a-template")).toThrow(
+    expect(() => _resolveTemplateContent("#not-a-template")).toThrow(
       "Template not found: #not-a-template"
     );
   });
@@ -188,12 +188,12 @@ describe("resolveTemplateContent: selector templates", () => {
 
 describe("resolveModuleReference", () => {
   it("imports relative to the page origin (unsupported under node)", async () => {
-    await expect(resolveModuleReference("/mods/x.js")).rejects.toThrow();
+    await expect(_resolveModuleReference("/mods/x.js")).rejects.toThrow();
   });
 
   it("refuses a data: module before importing it", async () => {
     await expect(
-      resolveModuleReference("data:text/javascript,export const x = 1")
+      _resolveModuleReference("data:text/javascript,export const x = 1")
     ).rejects.toThrow('Refused module URL scheme "data:"');
   });
 });
@@ -270,12 +270,12 @@ describe("fetchPlainText", () => {
     const fetchSpy = spyFetch({ body: "plain body" });
     const url = uniqueUrl("/text/");
     const reqInit = { method: "GET" };
-    await expect(fetchPlainText(url, { reqInit })).resolves.toBe("plain body");
-    await expect(fetchPlainText(url)).resolves.toBe("plain body");
+    await expect(_fetchPlainText(url, { reqInit })).resolves.toBe("plain body");
+    await expect(_fetchPlainText(url)).resolves.toBe("plain body");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(fetchSpy).toHaveBeenCalledWith(url, reqInit);
     const other = uniqueUrl("/text/");
-    await expect(fetchPlainText(other)).resolves.toBe("plain body");
+    await expect(_fetchPlainText(other)).resolves.toBe("plain body");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(fetchSpy).toHaveBeenLastCalledWith(other, {});
   });
@@ -284,10 +284,10 @@ describe("fetchPlainText", () => {
     let status = 404;
     const fetchSpy = spyFetch(() => ({ status, body: "sheet" }));
     const url = uniqueUrl("/text/");
-    await expect(fetchPlainText(url)).rejects.toThrow(`HTTP 404: ${url}`);
+    await expect(_fetchPlainText(url)).rejects.toThrow(`HTTP 404: ${url}`);
     status = 200;
-    await expect(fetchPlainText(url)).resolves.toBe("sheet");
-    await expect(fetchPlainText(url)).resolves.toBe("sheet");
+    await expect(_fetchPlainText(url)).resolves.toBe("sheet");
+    await expect(_fetchPlainText(url)).resolves.toBe("sheet");
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 });
@@ -300,9 +300,9 @@ describe("clearFetchCaches", () => {
   it("forgets one URL so the next resolve fetches again", async () => {
     const fetchSpy = spyFetch({ body: `<p>v1</p>` }, 2);
     const url = uniqueUrl();
-    await resolveTemplateContent(url);
-    expect(clearFetchCaches(url)).toBe(1);
-    const again = resolveTemplateContent(url);
+    await _resolveTemplateContent(url);
+    expect(_clearFetchCaches(url)).toBe(1);
+    const again = _resolveTemplateContent(url);
     expect(again).toBeInstanceOf(Promise);
     await again;
     expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -312,21 +312,21 @@ describe("clearFetchCaches", () => {
     spyFetch({ body: "text" }, 4);
     const tpl = uniqueUrl();
     const txt = uniqueUrl("/text-");
-    await resolveTemplateContent(tpl);
-    await fetchPlainText(txt);
-    expect(clearFetchCaches()).toBeGreaterThanOrEqual(2);
-    expect(clearFetchCaches(tpl)).toBe(0);
-    await fetchPlainText(txt);
+    await _resolveTemplateContent(tpl);
+    await _fetchPlainText(txt);
+    expect(_clearFetchCaches()).toBeGreaterThanOrEqual(2);
+    expect(_clearFetchCaches(tpl)).toBe(0);
+    await _fetchPlainText(txt);
     expect(globalThis.fetch).toHaveBeenCalledTimes(3);
   });
 
   it("does not resurrect a purged entry when the in-flight fetch settles", async () => {
     const fetchSpy = spyFetch({ body: `<p>late</p>` }, 2);
     const url = uniqueUrl();
-    const pending = resolveTemplateContent(url);
-    expect(clearFetchCaches(url)).toBe(1);
+    const pending = _resolveTemplateContent(url);
+    expect(_clearFetchCaches(url)).toBe(1);
     await pending;
-    const next = resolveTemplateContent(url);
+    const next = _resolveTemplateContent(url);
     expect(next).toBeInstanceOf(Promise);
     await next;
     expect(fetchSpy).toHaveBeenCalledTimes(2);
@@ -357,13 +357,13 @@ describe.each([
   [
     "resolveTemplateContent",
     async (url: string, signal?: AbortSignal) =>
-      ((await resolveTemplateContent(url, { reqInit: { signal } })) as Element)
+      ((await _resolveTemplateContent(url, { reqInit: { signal } })) as Element)
         .outerHTML,
   ],
   [
     "fetchPlainText",
     (url: string, signal?: AbortSignal) =>
-      fetchPlainText(url, { reqInit: { signal } }),
+      _fetchPlainText(url, { reqInit: { signal } }),
   ],
 ])("%s: a caller's abort signal", (_, load) => {
   const unhandled = vi.fn();

@@ -32,12 +32,12 @@ Listen (default `click`), then either `fire-event` or `command-name`.
 
 Or, for example: a successful form submit re-fetches the related data by invoking the provider's `--fetch` command.
 ```html
-<event-handler listen-for="super-form-success" target-ref="#fetch-todos" command-name="--fetch">
-  <super-form>
-    <form>
+<event-handler listen-for="provider-fetch-success" target-ref="#fetch-todos" command-name="--fetch">
+  <provider-fetch listen-for="submit">
+    <form action="/api/todos" method="post">
       <!-- form to create a new todo -->
     </form>
-  </super-form>
+  </provider-fetch>
 </event-handler>
 ```
 

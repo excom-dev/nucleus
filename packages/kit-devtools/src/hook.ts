@@ -1,4 +1,4 @@
-import { toJsonSafe } from "@excom/kit-utils";
+import { _toJsonSafe } from "@excom/kit-utils";
 
 /**
  * Shared DevTools hook (Neutron lifecycles, Quark orchestration, …).
@@ -102,9 +102,12 @@ export const DEVTOOLS_SERIALIZERS: Record<string, (value: any) => unknown> = {
   Failed: () => ({ $unserializable: true }),
 };
 
-/** JSON-safe clone using the DevTools serializers. */
-export const toDevtoolsJson = (value: unknown): unknown =>
-  toJsonSafe(value, DEVTOOLS_SERIALIZERS);
+/**
+ * JSON-safe clone using the DevTools serializers.
+ * @internal
+ */
+export const _toDevtoolsJson = (value: unknown): unknown =>
+  _toJsonSafe(value, DEVTOOLS_SERIALIZERS);
 
 const renderers = new Map<DevtoolsRendererKind, DevtoolsRenderer>();
 /** Renderer kinds already injected into a given hook object. */
@@ -113,20 +116,24 @@ const injected = new WeakMap<DevtoolsHook, Set<DevtoolsRendererKind>>();
 /**
  * Register (or replace) a producer's renderer. Injected into the current
  * hook immediately when one is installed, and into any hook attached later.
+ * @internal
  */
-export const registerRenderer = (renderer: DevtoolsRenderer): void => {
+export const _registerRenderer = (renderer: DevtoolsRenderer): void => {
   renderers.set(renderer.kind, renderer);
   const hook = getDevtoolsHook();
   if (hook) injected.get(hook)?.delete(renderer.kind);
-  injectRenderersIfNeeded();
+  _injectRenderersIfNeeded();
 };
 
 export const getRenderer = (
   kind: DevtoolsRendererKind
 ): DevtoolsRenderer | undefined => renderers.get(kind);
 
-/** Hand every registered renderer to the hook, once per hook object. */
-export const injectRenderersIfNeeded = (): void => {
+/**
+ * Hand every registered renderer to the hook, once per hook object.
+ * @internal
+ */
+export const _injectRenderersIfNeeded = (): void => {
   const hook = getDevtoolsHook();
   if (!hook?.inject) return;
   let done = injected.get(hook);
@@ -155,7 +162,7 @@ export const injectRenderersIfNeeded = (): void => {
 export const attachDevtools = (hook: DevtoolsHook): void => {
   (globalThis as Record<string, unknown>)[NUCLEUS_DEVTOOLS_HOOK_KEY] = hook;
   injected.delete(hook);
-  injectRenderersIfNeeded();
+  _injectRenderersIfNeeded();
 };
 
 /**
@@ -167,7 +174,7 @@ export const NUCLEUS_DEVTOOLS_ATTACH_EVENT = "nucleus-devtools-attach";
 
 if (typeof globalThis.addEventListener === "function") {
   globalThis.addEventListener(NUCLEUS_DEVTOOLS_ATTACH_EVENT, () =>
-    injectRenderersIfNeeded()
+    _injectRenderersIfNeeded()
   );
 }
 
@@ -187,7 +194,7 @@ export const publicize = (
   if (!hook?.publicize) return;
   const { weakElement, ...rest } = meta;
   hook.publicize(path, {
-    ...(toDevtoolsJson(rest) as PublicizeMeta),
+    ...(_toDevtoolsJson(rest) as PublicizeMeta),
     ...(weakElement ? { weakElement } : {}),
   });
 };

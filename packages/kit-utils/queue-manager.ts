@@ -1,4 +1,4 @@
-import { toArray } from "./common";
+import { _toArray } from "./common";
 
 type QueueName = string;
 type QueueStatus =
@@ -15,7 +15,7 @@ type Config = {
 type QueueCallback = (state: State, config: Config) => any;
 type OneOrManyCbs = QueueCallback | QueueCallback[];
 
-export class Queue {
+export class _Queue {
   config: Config;
   state: State;
   callbacks: {
@@ -129,7 +129,7 @@ export class Queue {
     }
   }
   private _on(status: QueueStatus, _cbs: OneOrManyCbs) {
-    const callbacks = toArray(_cbs);
+    const callbacks = _toArray(_cbs);
     callbacks.forEach((cb) => {
       if (!this.callbacks[status].includes(cb)) {
         this.callbacks[status].push(cb);
@@ -141,14 +141,14 @@ export class Queue {
     return this;
   }
   private _off(status: QueueStatus, _cbs: OneOrManyCbs) {
-    const callbacks = toArray(_cbs);
+    const callbacks = _toArray(_cbs);
     this.callbacks[status] = this.callbacks[status].filter(
       (cb) => !callbacks.includes(cb)
     );
     return this;
   }
   private _once(status: QueueStatus, _cbs: OneOrManyCbs) {
-    const callbacks = toArray(_cbs);
+    const callbacks = _toArray(_cbs);
     const onceCb = () => {
       callbacks.forEach((cb) => cb(this.state, this.config));
       this._off(status, onceCb);
@@ -190,13 +190,13 @@ export class Queue {
  * resolved, or in the same turn it resolves. No microtask hop (unlike
  * Promise). Also supports cancel.
  */
-export class QueueManager {
-  queues: Record<QueueName, Queue> = {};
+export class _QueueManager {
+  queues: Record<QueueName, _Queue> = {};
   createQueue(queueName: QueueName, initialConf: Config = {}) {
     if (this.queues[queueName]) {
       this.queues[queueName].cancel();
     }
-    this.queues[queueName] = new Queue({ name: queueName, ...initialConf });
+    this.queues[queueName] = new _Queue({ name: queueName, ...initialConf });
     return this.queues[queueName];
   }
   deleteQueue(queueName: QueueName) {

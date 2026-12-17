@@ -1,35 +1,35 @@
-import { hashString } from "../../common";
+import { _hashString } from "../../common";
 import { replaceNonTemplateChildren } from "../../dom";
 import {
-  clearFetchCaches,
-  fetchPlainText,
-  resolveTemplateContent,
+  _clearFetchCaches,
+  _fetchPlainText,
+  _resolveTemplateContent,
   templateIdentity,
 } from "../../fetching";
 import {
-  bootHydration,
-  canAdopt,
-  claimProvision,
+  _bootHydration,
+  _canAdopt,
+  _claimProvision,
   type FetchRecord,
   fetchRecord,
-  hasServerContent,
+  _hasServerContent,
   holdHydration,
   htmlIdentity,
-  HYDRATION_ISLAND_ID,
+  _HYDRATION_ISLAND_ID,
   type HydrationIsland,
-  INERT_ATTR,
-  isHydrating,
-  isIslandPending,
+  _INERT_ATTR,
+  _isHydrating,
+  _isIslandPending,
   isServerRender,
-  resetHydration,
-  type ServerRender,
-  SSR_ATTR,
-  STAMP_ATTR,
-  TEMPLATE_ID_ATTR,
+  _resetHydration,
+  type _ServerRender,
+  _SSR_ATTR,
+  _STAMP_ATTR,
+  _TEMPLATE_ID_ATTR,
   whenHydrated,
 } from "../../hydration";
 import { LoopGuard } from "../../loop-guard";
-import { observeProperty } from "../../property";
+import { _observeProperty } from "../../property";
 import {
   afterEach,
   beforeEach,
@@ -60,25 +60,25 @@ const islandJson = (data: Partial<HydrationIsland> = {}) =>
 
 const script = (text: string, type = "application/json") =>
   fixture<HTMLScriptElement>(
-    `<script type="${type}" id="${HYDRATION_ISLAND_ID}">${text}</script>`
+    `<script type="${type}" id="${_HYDRATION_ISLAND_ID}">${text}</script>`
   );
 
 /** A prerendered page: `<html n-ssr>`, its island at the end of the body. */
 const island = (data: Partial<HydrationIsland> = {}) => {
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   return script(islandJson(data));
 };
 
 const boot = (data: Partial<HydrationIsland> = {}) => {
   island(data);
-  bootHydration();
+  _bootHydration();
 };
 
 /** Runs every timer due at the next instant: one macrotask of the window. */
 const nextTask = () => vi.advanceTimersToNextTimerAsync();
 
-const ssr = (server: ServerRender | undefined) => {
-  (globalThis as { __NUCLEUS_SSR__?: ServerRender }).__NUCLEUS_SSR__ = server;
+const ssr = (server: _ServerRender | undefined) => {
+  (globalThis as { __NUCLEUS_SSR__?: _ServerRender }).__NUCLEUS_SSR__ = server;
 };
 
 const loading = () =>
@@ -117,26 +117,26 @@ const deferredFetch = () => {
 };
 
 afterEach(() => {
-  resetHydration();
+  _resetHydration();
   ssr(undefined);
   vi.useRealTimers();
   vi.restoreAllMocks();
   document.body.innerHTML = "";
-  document.documentElement.removeAttribute(SSR_ATTR);
+  document.documentElement.removeAttribute(_SSR_ATTR);
 });
 
 describe("hydration: no island", () => {
   it("is inert", async () => {
-    bootHydration();
+    _bootHydration();
     expect(isServerRender()).toBe(false);
-    expect(isHydrating()).toBe(false);
-    expect(isIslandPending()).toBe(false);
+    expect(_isHydrating()).toBe(false);
+    expect(_isIslandPending()).toBe(false);
     await expect(whenHydrated()).resolves.toBeUndefined();
     const work = Promise.resolve(1);
     expect(holdHydration(work)).toBe(work);
-    const host = fixture(`<div ${STAMP_ATTR}="#t"><p>server</p></div>`);
-    expect(hasServerContent(host)).toBe(false);
-    expect(canAdopt(host, "#t")).toBe(false);
+    const host = fixture(`<div ${_STAMP_ATTR}="#t"><p>server</p></div>`);
+    expect(_hasServerContent(host)).toBe(false);
+    expect(_canAdopt(host, "#t")).toBe(false);
   });
 
   it("fetchRecord passes the call to fetch and keeps a non-ok answer", async () => {
@@ -171,7 +171,7 @@ describe("hydration: no island", () => {
         headers: entries,
         body: "stub",
       });
-      await expect(fetchPlainText(`/text/${entries.length}.txt`)).resolves.toBe(
+      await expect(_fetchPlainText(`/text/${entries.length}.txt`)).resolves.toBe(
         "stub"
       );
     }
@@ -196,11 +196,11 @@ describe("hydration: the island", () => {
 
   it("is read only on a prerendered page (`<html n-ssr>`)", () => {
     script(islandJson());
-    bootHydration();
-    expect(isHydrating()).toBe(false);
-    document.documentElement.setAttribute(SSR_ATTR, "");
-    bootHydration();
-    expect(isHydrating()).toBe(true);
+    _bootHydration();
+    expect(_isHydrating()).toBe(false);
+    document.documentElement.setAttribute(_SSR_ATTR, "");
+    _bootHydration();
+    expect(_isHydrating()).toBe(true);
   });
 
   it("is the last JSON script with its id: earlier content cannot stand in", async () => {
@@ -214,15 +214,15 @@ describe("hydration: the island", () => {
         },
       ],
     });
-    fixture(`<div id="${HYDRATION_ISLAND_ID}">${forged}</div>`);
+    fixture(`<div id="${_HYDRATION_ISLAND_ID}">${forged}</div>`);
     script(forged);
     script(islandJson({ provisions: { p: "plain" } }), "text/plain");
     island({ provisions: { p: "real" } });
-    const el = fixture(`<island-el ${SSR_ATTR}="p"></island-el>`);
-    bootHydration();
-    expect(claimProvision(el)).toEqual({ value: "real" });
+    const el = fixture(`<island-el ${_SSR_ATTR}="p"></island-el>`);
+    _bootHydration();
+    expect(_claimProvision(el)).toEqual({ value: "real" });
     const fetchSpy = spyFetch({ body: "<p>network</p>" });
-    const content = (await resolveTemplateContent(
+    const content = (await _resolveTemplateContent(
       "/tpl/forged.html"
     )) as Element;
     expect(content.textContent).toBe("network");
@@ -280,21 +280,21 @@ describe("hydration: the island", () => {
       }),
     ]),
   ])("is dropped whole when it has %s: one warning, no throw", (_, text) => {
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     script(text);
-    expect(() => bootHydration()).not.toThrow();
-    bootHydration();
-    expect(isHydrating()).toBe(false);
+    expect(() => _bootHydration()).not.toThrow();
+    _bootHydration();
+    expect(_isHydrating()).toBe(false);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("not there yet: nothing happens, silently, and a later call boots", () => {
-    document.documentElement.setAttribute(SSR_ATTR, "");
-    bootHydration();
-    expect(isHydrating()).toBe(false);
+    document.documentElement.setAttribute(_SSR_ATTR, "");
+    _bootHydration();
+    expect(_isHydrating()).toBe(false);
     island();
-    bootHydration();
-    expect(isHydrating()).toBe(true);
+    _bootHydration();
+    expect(_isHydrating()).toBe(true);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -307,32 +307,32 @@ describe("hydration: the island", () => {
         }
       }
     );
-    const sealed = fixture(`<other-pending ${SSR_ATTR}="b"></other-pending>`);
+    const sealed = fixture(`<other-pending ${_SSR_ATTR}="b"></other-pending>`);
     Object.defineProperty(sealed, "provision", { get: () => null });
     const open = fixture<HTMLElement & { provision?: unknown }>(
-      `<plain-pending ${SSR_ATTR}="c"></plain-pending>`
+      `<plain-pending ${_SSR_ATTR}="c"></plain-pending>`
     );
-    fixture(`<getter-only-provision ${SSR_ATTR}="a"></getter-only-provision>`);
+    fixture(`<getter-only-provision ${_SSR_ATTR}="a"></getter-only-provision>`);
     island({ provisions: { a: 1, b: 2, c: 3 } });
-    expect(() => bootHydration()).not.toThrow();
-    expect(isHydrating()).toBe(true);
+    expect(() => _bootHydration()).not.toThrow();
+    expect(_isHydrating()).toBe(true);
     expect(open.provision).toBe(3);
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it("is read from the parsed page: a partial one or an earlier copy while loading is not", () => {
     const readyState = loading();
-    fixture(`<pending-el ${SSR_ATTR}="p"></pending-el>`);
+    fixture(`<pending-el ${_SSR_ATTR}="p"></pending-el>`);
     script(islandJson({ provisions: { p: "forged" } }));
     const real = island({ provisions: { p: "real" } });
     real.textContent = `{"v":1,"provisions":{"p":`;
-    bootHydration();
-    expect(isHydrating()).toBe(false);
-    expect(isIslandPending()).toBe(true);
+    _bootHydration();
+    expect(_isHydrating()).toBe(false);
+    expect(_isIslandPending()).toBe(true);
     real.textContent = islandJson({ provisions: { p: "real" } });
     parsed(readyState);
-    expect(isHydrating()).toBe(true);
-    expect(isIslandPending()).toBe(false);
+    expect(_isHydrating()).toBe(true);
+    expect(_isIslandPending()).toBe(false);
     expect(
       (
         document.querySelector("pending-el") as Element & {
@@ -347,29 +347,29 @@ describe("hydration: the island", () => {
 describe("hydration: boot", () => {
   it("opens the window once and ignores a later island", () => {
     boot({ provisions: { a: 1 } });
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     const el = fixture<HTMLElement & { provision?: unknown }>(
-      `<late-el ${SSR_ATTR}="a"></late-el>`
+      `<late-el ${_SSR_ATTR}="a"></late-el>`
     );
     island({ provisions: { a: 2 } });
-    bootHydration();
+    _bootHydration();
     expect(el.provision).toBeUndefined();
   });
 
   it("gives a not-yet-upgraded element an own provision and keeps its attribute", () => {
     const el = fixture<HTMLElement & { provision?: unknown }>(
-      `<pending-el ${SSR_ATTR}="p1"></pending-el>`
+      `<pending-el ${_SSR_ATTR}="p1"></pending-el>`
     );
     const seen = vi.fn();
     // a sheet subscribed before boot
-    observeProperty(el, "provision", seen);
+    _observeProperty(el, "provision", seen);
     boot({ provisions: { p1: { title: "Hi" } } });
     expect(el.provision).toEqual({ title: "Hi" });
     expect(seen).toHaveBeenCalledWith({ title: "Hi" }, undefined);
-    expect(el.getAttribute(SSR_ATTR)).toBe("p1");
+    expect(el.getAttribute(_SSR_ATTR)).toBe("p1");
     // the upgraded element claims the same value by the attribute
-    expect(claimProvision(el)).toEqual({ value: { title: "Hi" } });
-    expect(el.hasAttribute(SSR_ATTR)).toBe(false);
+    expect(_claimProvision(el)).toEqual({ value: { title: "Hi" } });
+    expect(el.hasAttribute(_SSR_ATTR)).toBe(false);
   });
 
   it("sets an upgraded element's provision through its setter", () => {
@@ -381,46 +381,46 @@ describe("hydration: boot", () => {
     }
     customElements.define("provision-probe", ProvisionProbe);
     const el = fixture<ProvisionProbe>(
-      `<provision-probe ${SSR_ATTR}="p2"></provision-probe>`
+      `<provision-probe ${_SSR_ATTR}="p2"></provision-probe>`
     );
     const unknown = fixture(
-      `<provision-probe ${SSR_ATTR}="nope"></provision-probe>`
+      `<provision-probe ${_SSR_ATTR}="nope"></provision-probe>`
     );
     boot({ provisions: { p2: [1, 2] } });
     expect(el.received).toEqual([[1, 2]]);
-    expect(el.hasAttribute(SSR_ATTR)).toBe(false);
-    expect(unknown.hasAttribute(SSR_ATTR)).toBe(false);
-    expect(document.documentElement.getAttribute(SSR_ATTR)).toBe("");
+    expect(el.hasAttribute(_SSR_ATTR)).toBe(false);
+    expect(unknown.hasAttribute(_SSR_ATTR)).toBe(false);
+    expect(document.documentElement.getAttribute(_SSR_ATTR)).toBe("");
   });
 
   it("stays inert during a server render", () => {
     ssr({ responses: [] });
     boot({ provisions: { a: 1 } });
     expect(isServerRender()).toBe(true);
-    expect(isHydrating()).toBe(false);
-    expect(isIslandPending()).toBe(false);
+    expect(_isHydrating()).toBe(false);
+    expect(_isIslandPending()).toBe(false);
   });
 });
 
 describe("hydration: claimProvision", () => {
   it("boots when the island is there, claims once and drops the attribute", () => {
-    const el = fixture(`<late-claim ${SSR_ATTR}="c"></late-claim>`);
-    expect(claimProvision(fixture(`<p></p>`))).toBeUndefined();
+    const el = fixture(`<late-claim ${_SSR_ATTR}="c"></late-claim>`);
+    expect(_claimProvision(fixture(`<p></p>`))).toBeUndefined();
     island({ provisions: { c: "data" } });
-    expect(claimProvision(el)).toEqual({ value: "data" });
-    expect(el.hasAttribute(SSR_ATTR)).toBe(false);
-    expect(claimProvision(el)).toBeUndefined();
-    el.setAttribute(SSR_ATTR, "c");
-    expect(claimProvision(el)).toBeUndefined();
+    expect(_claimProvision(el)).toEqual({ value: "data" });
+    expect(el.hasAttribute(_SSR_ATTR)).toBe(false);
+    expect(_claimProvision(el)).toBeUndefined();
+    el.setAttribute(_SSR_ATTR, "c");
+    expect(_claimProvision(el)).toBeUndefined();
   });
 
   it("returns nothing for an upgraded element that boot just served", () => {
     customElements.define("claim-probe", class extends HTMLElement {});
     const el = fixture<HTMLElement & { provision?: unknown }>(
-      `<claim-probe ${SSR_ATTR}="d"></claim-probe>`
+      `<claim-probe ${_SSR_ATTR}="d"></claim-probe>`
     );
     island({ provisions: { d: "boot" } });
-    expect(claimProvision(el)).toBeUndefined();
+    expect(_claimProvision(el)).toBeUndefined();
     expect(el.provision).toBe("boot");
   });
 });
@@ -438,12 +438,12 @@ describe("hydration: the window", () => {
     const closed = vi.fn();
     whenHydrated().then(closed);
     await nextTask();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     expect(closed).toHaveBeenCalled();
-    const el = fixture(`<x-late ${SSR_ATTR}="p"></x-late>`);
-    expect(claimProvision(el)).toBeUndefined();
+    const el = fixture(`<x-late ${_SSR_ATTR}="p"></x-late>`);
+    expect(_claimProvision(el)).toBeUndefined();
     const fetchSpy = spyFetch({ body: "net" });
     const pending = fetchRecord("/api/a");
     await vi.runAllTimersAsync();
@@ -458,13 +458,13 @@ describe("hydration: the window", () => {
     const work = new Promise<void>((resolve) => (release = resolve));
     expect(holdHydration(work)).toBe(work);
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     release();
     await work;
     await nextTask();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -474,9 +474,9 @@ describe("hydration: the window", () => {
     await fetchRecord("/api/a");
     await nextTask();
     await nextTask();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
   });
 
   it("stays open for a kit fetch it does not serve, until it settles", async () => {
@@ -484,13 +484,13 @@ describe("hydration: the window", () => {
     const { respond } = deferredFetch();
     const pending = fetchRecord("/api/live");
     await vi.advanceTimersByTimeAsync(1_000);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     respond("late");
     await expect(pending).resolves.toMatchObject({ body: "late" });
     await nextTask();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
   });
 
   it("closes at the deadline with one warning", async () => {
@@ -498,9 +498,9 @@ describe("hydration: the window", () => {
     boot();
     holdHydration(new Promise(() => {}));
     await vi.advanceTimersByTimeAsync(9_999);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await vi.advanceTimersByTimeAsync(1);
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0][0]).toContain("deadline");
   });
@@ -508,9 +508,9 @@ describe("hydration: the window", () => {
   it("resetHydration resolves waiters and forgets the window", async () => {
     boot();
     const waiting = whenHydrated();
-    resetHydration();
+    _resetHydration();
     await expect(waiting).resolves.toBeUndefined();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
   });
 });
 
@@ -523,7 +523,7 @@ describe("hydration: whenHydrated", () => {
     island();
     const done = vi.fn();
     whenHydrated().then(done);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
     expect(done).not.toHaveBeenCalled();
     await nextTask();
@@ -532,14 +532,14 @@ describe("hydration: whenHydrated", () => {
 
   it("on a page still being parsed, waits for the window the parsed page opens", async () => {
     const readyState = loading();
-    document.documentElement.setAttribute(SSR_ATTR, "");
+    document.documentElement.setAttribute(_SSR_ATTR, "");
     const done = vi.fn();
     whenHydrated().then(done);
     script(islandJson());
     await vi.advanceTimersByTimeAsync(1_000);
     expect(done).not.toHaveBeenCalled();
     parsed(readyState);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     await nextTask();
     expect(done).not.toHaveBeenCalled();
     await nextTask();
@@ -582,7 +582,7 @@ describe("hydration: fetchRecord serving", () => {
   });
 
   it("answers as many identical requests as the server made, then the network", async () => {
-    resetHydration();
+    _resetHydration();
     bootHeld({
       responses: [
         { method: "GET", url: "/api/twice", record: served, count: 2 },
@@ -637,7 +637,7 @@ describe("hydration: fetchRecord serving", () => {
     expect((await fetchRecord("/api/a?x=1")).body).toBe("network");
     const late = new AbortController();
     const call = fetchRecord("/api/u?k=1", { signal: late.signal });
-    resetHydration();
+    _resetHydration();
     late.abort();
     await expect(call).rejects.toBe(late.signal.reason);
     expect((await fetchRecord("/api/u?k=1")).body).toBe("network");
@@ -680,7 +680,7 @@ describe("hydration: fetchRecord serving", () => {
   });
 
   it("feeds the template cache and its identity", async () => {
-    resetHydration();
+    _resetHydration();
     document.body.innerHTML = "";
     const text = `<p class="served">hi</p>`;
     bootHeld({
@@ -699,18 +699,18 @@ describe("hydration: fetchRecord serving", () => {
     });
     const fetchSpy = spyFetch({ body: "network" });
     expect(templateIdentity("/tpl/served.html")).toBeNull();
-    const el = (await resolveTemplateContent("/tpl/served.html")) as Element;
+    const el = (await _resolveTemplateContent("/tpl/served.html")) as Element;
     expect(el.className).toBe("served");
     expect(templateIdentity("/tpl/served.html")).toBe(
-      `/tpl/served.html#${hashString(text)}`
+      `/tpl/served.html#${_hashString(text)}`
     );
-    await expect(fetchPlainText("/text/served.txt")).resolves.toBe("t");
+    await expect(_fetchPlainText("/text/served.txt")).resolves.toBe("t");
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
 
 describe("hydration: server recording", () => {
-  let server: ServerRender;
+  let server: _ServerRender;
 
   beforeEach(() => {
     server = { responses: [] };
@@ -810,23 +810,23 @@ describe("hydration: server recording", () => {
 
   it("starts each server render with empty fetch caches", async () => {
     const fetchSpy = spyFetch({ body: "<p>page</p>" });
-    await resolveTemplateContent("/tpl/per-render.html");
-    await fetchPlainText("/text/per-render.txt");
+    await _resolveTemplateContent("/tpl/per-render.html");
+    await _fetchPlainText("/text/per-render.txt");
     expect(server.responses.map(({ url }) => url)).toEqual([
       "/tpl/per-render.html",
       "/text/per-render.txt",
     ]);
-    const next: ServerRender = { responses: [] };
+    const next: _ServerRender = { responses: [] };
     ssr(next);
     expect(templateIdentity("/tpl/per-render.html")).toBeNull();
-    await resolveTemplateContent("/tpl/per-render.html");
-    await fetchPlainText("/text/per-render.txt");
+    await _resolveTemplateContent("/tpl/per-render.html");
+    await _fetchPlainText("/text/per-render.txt");
     expect(next.responses).toHaveLength(2);
     expect(fetchSpy).toHaveBeenCalledTimes(4);
     // outside a server render the page keeps its caches
     ssr(undefined);
-    await resolveTemplateContent("/tpl/per-render.html");
-    await fetchPlainText("/text/per-render.txt");
+    await _resolveTemplateContent("/tpl/per-render.html");
+    await _fetchPlainText("/text/per-render.txt");
     expect(fetchSpy).toHaveBeenCalledTimes(4);
   });
 });
@@ -834,7 +834,7 @@ describe("hydration: server recording", () => {
 describe("hydration: stamped replacement", () => {
   const host = () =>
     fixture<HTMLElement>(
-      `<div ${STAMP_ATTR}="#t1"><template ${TEMPLATE_ID_ATTR}="t1"><p>x</p></template><p id="server">x</p></div>`
+      `<div ${_STAMP_ATTR}="#t1"><template ${_TEMPLATE_ID_ATTR}="t1"><p>x</p></template><p id="server">x</p></div>`
     );
   const fresh = () => document.createElement("p");
 
@@ -842,7 +842,7 @@ describe("hydration: stamped replacement", () => {
     boot();
     const el = host();
     const server = el.querySelector("#server");
-    expect(hasServerContent(el)).toBe(true);
+    expect(_hasServerContent(el)).toBe(true);
     expect(replaceNonTemplateChildren(el, [fresh()], { identity: "#t1" })).toBe(
       "adopted"
     );
@@ -850,7 +850,7 @@ describe("hydration: stamped replacement", () => {
       "adopted"
     );
     expect(el.querySelector("#server")).toBe(server);
-    expect(el.getAttribute(STAMP_ATTR)).toBe("#t1");
+    expect(el.getAttribute(_STAMP_ATTR)).toBe("#t1");
     // not a write: nothing for the loop guard to count
     expect(LoopGuard.depthOf(el, "content")).toBe(0);
   });
@@ -861,16 +861,16 @@ describe("hydration: stamped replacement", () => {
     expect(
       replaceNonTemplateChildren(other, [fresh()], { identity: "#t2" })
     ).toBe(true);
-    expect(other.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(other.hasAttribute(_STAMP_ATTR)).toBe(false);
     expect(other.querySelector("#server")).toBeNull();
     const plain = host();
     expect(replaceNonTemplateChildren(plain, [fresh()])).toBe(true);
-    expect(plain.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(plain.hasAttribute(_STAMP_ATTR)).toBe(false);
     const cleared = host();
     expect(replaceNonTemplateChildren(cleared, [], { identity: "#t1" })).toBe(
       true
     );
-    expect(cleared.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(cleared.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 
   it("replaces once the window is closed", () => {
@@ -878,20 +878,20 @@ describe("hydration: stamped replacement", () => {
     expect(replaceNonTemplateChildren(el, [fresh()], { identity: "#t1" })).toBe(
       true
     );
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 
   it("needs content besides templates and whitespace; text counts", () => {
     boot();
     const empty = fixture(
-      `<div ${STAMP_ATTR}="#t1"><template></template>  </div>`
+      `<div ${_STAMP_ATTR}="#t1"><template></template>  </div>`
     );
-    expect(hasServerContent(empty)).toBe(false);
-    expect(canAdopt(empty, "#t1")).toBe(false);
-    const text = fixture(`<div ${STAMP_ATTR}="html#a">Hello</div>`);
-    expect(canAdopt(text, "html#a")).toBe(true);
-    expect(canAdopt(text, null)).toBe(false);
-    expect(canAdopt(text, undefined)).toBe(false);
+    expect(_hasServerContent(empty)).toBe(false);
+    expect(_canAdopt(empty, "#t1")).toBe(false);
+    const text = fixture(`<div ${_STAMP_ATTR}="html#a">Hello</div>`);
+    expect(_canAdopt(text, "html#a")).toBe(true);
+    expect(_canAdopt(text, null)).toBe(false);
+    expect(_canAdopt(text, undefined)).toBe(false);
   });
 
   it("renders a ShadowRoot host cold", () => {
@@ -911,12 +911,12 @@ describe("hydration: stamped replacement", () => {
     ssr({ responses: [] });
     const el = fixture(`<div><template></template></div>`);
     replaceNonTemplateChildren(el, [fresh()], { identity: "/a.html#h" });
-    expect(el.getAttribute(STAMP_ATTR)).toBe("/a.html#h");
+    expect(el.getAttribute(_STAMP_ATTR)).toBe("/a.html#h");
     replaceNonTemplateChildren(el, [fresh()]);
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
     replaceNonTemplateChildren(el, [fresh()], { identity: "/a.html#h" });
     replaceNonTemplateChildren(el, [], { identity: "/a.html#h" });
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 
   it("leaves n-tpl alone when the loop guard drops the write", () => {
@@ -932,16 +932,16 @@ describe("hydration: stamped replacement", () => {
     } finally {
       LoopGuard.reset();
     }
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 });
 
 describe("hydration: identities", () => {
   it("hashString is deterministic and spreads", () => {
-    expect(hashString("")).toBe(hashString(""));
-    expect(hashString("<p>a</p>")).not.toBe(hashString("<p>b</p>"));
-    expect(hashString("é😀")).toMatch(/^[0-9a-z]+$/);
-    expect(htmlIdentity("<b>x</b>")).toBe(`html#${hashString("<b>x</b>")}`);
+    expect(_hashString("")).toBe(_hashString(""));
+    expect(_hashString("<p>a</p>")).not.toBe(_hashString("<p>b</p>"));
+    expect(_hashString("é😀")).toMatch(/^[0-9a-z]+$/);
+    expect(htmlIdentity("<b>x</b>")).toBe(`html#${_hashString("<b>x</b>")}`);
   });
 
   it("names a URL template by its fetched text until its cache is cleared", async () => {
@@ -950,37 +950,37 @@ describe("hydration: identities", () => {
     spyFetch(() => ({ body }));
     const url = "/tpl/identity.html";
     expect(templateIdentity(url)).toBeNull();
-    await resolveTemplateContent(url);
-    expect(templateIdentity(url)).toBe(`${url}#${hashString(body)}`);
+    await _resolveTemplateContent(url);
+    expect(templateIdentity(url)).toBe(`${url}#${_hashString(body)}`);
     body = `<p>v2</p>`;
-    await resolveTemplateContent(url, { bypassCache: true });
-    expect(templateIdentity(url)).toBe(`${url}#${hashString(body)}`);
-    clearFetchCaches(url);
+    await _resolveTemplateContent(url, { bypassCache: true });
+    expect(templateIdentity(url)).toBe(`${url}#${_hashString(body)}`);
+    _clearFetchCaches(url);
     expect(templateIdentity(url)).toBeNull();
-    await resolveTemplateContent(url);
-    clearFetchCaches();
+    await _resolveTemplateContent(url);
+    _clearFetchCaches();
     expect(templateIdentity(url)).toBeNull();
   });
 
   it("hashes a fetched template only for a server render or the window", async () => {
     spyFetch({ body: `<p>x</p>` });
-    await resolveTemplateContent("/tpl/cold.html");
+    await _resolveTemplateContent("/tpl/cold.html");
     expect(templateIdentity("/tpl/cold.html")).toBeNull();
     boot();
     holdHydration(new Promise(() => {}));
-    await resolveTemplateContent("/tpl/warm.html");
+    await _resolveTemplateContent("/tpl/warm.html");
     expect(templateIdentity("/tpl/warm.html")).toBe(
-      `/tpl/warm.html#${hashString("<p>x</p>")}`
+      `/tpl/warm.html#${_hashString("<p>x</p>")}`
     );
   });
 
   it("reads an in-document template's id on the client", () => {
     const scope = fixture(
-      `<section><template ${TEMPLATE_ID_ATTR}="abc"><p>x</p></template><template class="bare"></template><div class="div"></div></section>`
+      `<section><template ${_TEMPLATE_ID_ATTR}="abc"><p>x</p></template><template class="bare"></template><div class="div"></div></section>`
     );
     expect(templateIdentity(":scope > template", { scope })).toBe("#abc");
     expect(templateIdentity(".bare")).toBeNull();
-    expect(scope.querySelector(".bare")!.hasAttribute(TEMPLATE_ID_ATTR)).toBe(
+    expect(scope.querySelector(".bare")!.hasAttribute(_TEMPLATE_ID_ATTR)).toBe(
       false
     );
     expect(templateIdentity(".div")).toBeNull();
@@ -991,14 +991,14 @@ describe("hydration: identities", () => {
   it("assigns a missing template id on the server, from its source", () => {
     ssr({ responses: [] });
     const scope = fixture(
-      `<section><template><p>x</p></template><template id="kept" ${TEMPLATE_ID_ATTR}="own"></template></section>`
+      `<section><template><p>x</p></template><template id="kept" ${_TEMPLATE_ID_ATTR}="own"></template></section>`
     );
     const template = scope.querySelector("template")!;
     expect(templateIdentity(":scope > template", { scope })).toBe(
-      `#${hashString(template.innerHTML)}`
+      `#${_hashString(template.innerHTML)}`
     );
-    expect(template.getAttribute(TEMPLATE_ID_ATTR)).toBe(
-      hashString(template.innerHTML)
+    expect(template.getAttribute(_TEMPLATE_ID_ATTR)).toBe(
+      _hashString(template.innerHTML)
     );
     expect(templateIdentity("#kept")).toBe("#own");
   });
@@ -1014,12 +1014,12 @@ describe("hydration: scripts in fetched views", () => {
     ),
   ];
   const marked = (root: ParentNode) =>
-    scripts(root).map((script) => script.hasAttribute(INERT_ATTR));
+    scripts(root).map((script) => script.hasAttribute(_INERT_ATTR));
 
   it("a server render marks every script of a fetched view, in its clones too", async () => {
     ssr({ responses: [] });
     spyFetch({ body: VIEW });
-    const view = (await resolveTemplateContent("/tpl/scripts.html")) as Element;
+    const view = (await _resolveTemplateContent("/tpl/scripts.html")) as Element;
     expect(marked(view)).toEqual([true, true, true]);
     expect(marked(view.cloneNode(true) as Element)).toEqual([true, true, true]);
     expect(marked(document.importNode(view, true))).toEqual([true, true, true]);
@@ -1027,7 +1027,7 @@ describe("hydration: scripts in fetched views", () => {
 
   it("marks nothing outside a server render", async () => {
     spyFetch({ body: VIEW });
-    const view = (await resolveTemplateContent(
+    const view = (await _resolveTemplateContent(
       "/tpl/scripts-cold.html"
     )) as Element;
     expect(marked(view)).toEqual([false, false, false]);
@@ -1038,7 +1038,7 @@ describe("hydration: scripts in fetched views", () => {
     const template = fixture<HTMLTemplateElement>(
       `<template id="doc-view">${VIEW}</template>`
     );
-    const view = resolveTemplateContent("#doc-view") as Element;
+    const view = _resolveTemplateContent("#doc-view") as Element;
     expect(marked(view)).toEqual([false, false, false]);
     expect(marked(template.content)).toEqual([false, false, false]);
   });
@@ -1048,20 +1048,20 @@ describe("hydration: bundle copies", () => {
   it("two copies of the module share one window", async () => {
     vi.resetModules();
     const copy = await import("../../hydration");
-    expect(copy.bootHydration).not.toBe(bootHydration);
+    expect(copy._bootHydration).not.toBe(_bootHydration);
     island({
       provisions: { p: "shared" },
       responses: [{ method: "GET", url: "/api/once", record: record() }],
     });
-    copy.bootHydration();
-    expect(isHydrating()).toBe(true);
-    const el = fixture(`<copy-el ${SSR_ATTR}="p"></copy-el>`);
-    expect(claimProvision(el)).toEqual({ value: "shared" });
+    copy._bootHydration();
+    expect(_isHydrating()).toBe(true);
+    const el = fixture(`<copy-el ${_SSR_ATTR}="p"></copy-el>`);
+    expect(_claimProvision(el)).toEqual({ value: "shared" });
     const fetchSpy = spyFetch({ body: "network" });
     expect((await copy.fetchRecord("/api/once")).body).toBe(record().body);
     expect((await fetchRecord("/api/once")).body).toBe("network");
     expect(fetchSpy).toHaveBeenCalledTimes(1);
-    resetHydration();
-    expect(copy.isHydrating()).toBe(false);
+    _resetHydration();
+    expect(copy._isHydrating()).toBe(false);
   });
 });

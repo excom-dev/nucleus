@@ -3,34 +3,25 @@
    `#site-header` is an invalid selector there — and one invalid selector
    drops the whole rule. Always match the ident set by `view-transition-name`. */
 
-/* SITE HEADER, RELEASE NOTICE — lifted out of the root snapshot and held
+/* SITE HEADER — lifted out of the root snapshot and held
    still at every width, so only the page content animates. */
 html:active-view-transition {
   #site-header {
     view-transition-name: site-header;
   }
-  #release-notice {
-    view-transition-name: release-notice;
-  }
 }
 ::view-transition-group(site-header),
 ::view-transition-image-pair(site-header),
 ::view-transition-old(site-header),
-::view-transition-new(site-header),
-::view-transition-group(release-notice),
-::view-transition-image-pair(release-notice),
-::view-transition-old(release-notice),
-::view-transition-new(release-notice) {
+::view-transition-new(site-header) {
   /* preserve without animation */
   animation: none;
 }
-::view-transition-old(site-header),
-::view-transition-old(release-notice) {
+::view-transition-old(site-header) {
   /* the new snapshot already paints them */
   display: none;
 }
-::view-transition-new(site-header),
-::view-transition-new(release-notice) {
+::view-transition-new(site-header) {
   mix-blend-mode: normal;
 }
 

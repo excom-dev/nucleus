@@ -22,7 +22,7 @@ Drop this `<article>` into the `<main>`, and save the sheet and the stylesheet o
 ```html include="../../../create-nucleus/templates/cdn/index.html#article"
 ```
 
-[`provider-fetch`](/packages/provider-fetch) does the reading and publishes the response for the sheet to pick up. [`super-form`](/packages/super-form) wraps a `<form>` you write yourself and submits it over `fetch`, so `method="patch"` and `method="delete"` work where the browser only offers GET and POST.
+[`provider-fetch`](/packages/provider-fetch) does the reading: give it a URL and it fetches right away, publishing the response for the sheet to pick up. It does the writing too: add `listen-for="submit"` and the form inside it is sent over `fetch`, so `method="patch"` and `method="delete"` work where the browser only offers GET and POST. Each row's patch form also saves on `change`, so a ticked box or an edited title goes out at once; a form that is not valid (an empty title) is not sent.
 
 `/api/todos` answers `{ userId, id, title, completed }`, the fields the rules bind: the routes and shape of the public [JSONPlaceholder](https://jsonplaceholder.typicode.com) API, which would answer too but forgets every write. `is-paused` holds the first read until the stand-in API of step 5 is ready; with a server of your own, drop it.
 
@@ -33,7 +33,7 @@ A `<quark-sheet>` observes its parent and applies rules to everything inside it.
 ```quark include="../../../create-nucleus/templates/cdn/todo-app.quark"
 ```
 
-Nine declarations carry the entire app. `iterate()` is keyed on `"id"`, so a re-read reuses the rows it already has. Every row's `action` is written from its own item, which is why one `<template>` serves every todo. The two `@on` blocks close the loop: a changed field submits its form, and any form that succeeds tells the provider to read the list again.
+A handful of declarations carry the entire app. `iterate()` is keyed on `"id"`, so a re-read reuses the rows it already has. Every row's `action` is written from its own item, which is why one `<template>` serves every todo. The `@on` block closes the loop: any form that saves tells the provider to read the list again.
 
 ### Calling a module
 

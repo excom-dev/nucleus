@@ -7,13 +7,13 @@ import { NeutronError } from "../neutron-error";
 import type { AnyFunction, EffectorOptions, Obj, PropConfig } from "../types";
 import { KitLogger } from "@excom/kit-logger";
 import {
-  execWhenReady,
+  _execWhenReady,
+  _isPojo,
+  _tc,
+  _toArray,
+  _wait,
   holdHydration,
-  isPojo,
   LoopGuard,
-  tc,
-  toArray,
-  wait,
 } from "@excom/kit-utils";
 
 // END DEV UTILS
@@ -57,11 +57,11 @@ export function effector<
      * release and the body share one microtask checkpoint). */
     const depth = LoopGuard.current();
     const delay = delayNextTask
-      ? holdHydration(wait(0))
+      ? holdHydration(_wait(0))
       : delayMicrotask
         ? Promise.resolve()
         : undefined;
-    return execWhenReady(delay, () =>
+    return _execWhenReady(delay, () =>
       LoopGuard.run(depth, () => {
         let r;
         const exec = () => {
@@ -71,7 +71,7 @@ export function effector<
             : validateInput.call(el, fullArgs);
           if (Array.isArray(args)) {
             // `validateInput` accepted these args (array = pass)
-            const returnedValues = toArray(functionToWrap.apply(el, args))
+            const returnedValues = _toArray(functionToWrap.apply(el, args))
               .map((effectorResult) => {
                 if (
                   effectorResult &&
@@ -155,7 +155,7 @@ const throwCallError = (element, fnName, value) => {
 export const isChildEffect = (val: unknown, propConfig: PropConfig) =>
   (propConfig.type === Element ||
     propConfig.type?.prototype instanceof Element) &&
-  isPojo(val);
+  _isPojo(val);
 
 const effectLockDepth = new WeakMap<object, number>();
 
@@ -168,7 +168,7 @@ export const processEffectorResult = (
   opts?: any
 ): void | unknown => {
   let returnValue;
-  if (isPojo(_effectorResult)) {
+  if (_isPojo(_effectorResult)) {
     const effect = _effectorResult as Obj;
     const nInternalInstance = element?._n_?.ctr ? element._n_ : undefined;
 
@@ -219,7 +219,7 @@ export const processEffectorResult = (
             `Cannot set property \`${key}\` on ${element.localName} - property does not exist.`
           );
         }
-        const propType = tc(
+        const propType = _tc(
           () =>
             nInternalInstance?.ctr?.CustomElement?.getPropConfig?.({
               prop: key,
@@ -247,7 +247,7 @@ export const processEffectorResult = (
           } catch (e) {
             throw new NeutronError(
               `Cannot set property \`${key}\` on ${element.localName} ${
-                isPojo(value) ? "" : "- value must be an object."
+                _isPojo(value) ? "" : "- value must be an object."
               }`
             );
             // deep-merge (`Object.assign`) failed
@@ -263,7 +263,7 @@ export const processEffectorResult = (
             tasks.props.elements.push(() => (element[key] = value));
           } else if (value === null) {
             tasks.props.elements.push(() => (element[key] = null));
-          } else if (isPojo(value)) {
+          } else if (_isPojo(value)) {
             // POJO: apply as a child effect on the current element
             tasks.childEffects.push(() => {
               if (!(elementProp instanceof Element)) {

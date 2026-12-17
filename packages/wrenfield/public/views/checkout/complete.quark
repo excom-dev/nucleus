@@ -15,9 +15,9 @@ provider-fetch[did-load] {
     content: "Your order is in. A confirmation is on its way to #{$order.contact.email}.";
   }
   [bind-next] {
-    content: iterate(list.filter($order.timeline, "isDone", false), none, "id");
+    content: iterate(list.filter($order.timeline, "isDone", false), "id");
   }
   [bind-order-link] {
-    route-href: "/account/orders/#{$order.id}";
+    href: "/account/orders/#{$order.id}";
   }
 }

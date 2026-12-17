@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/clipboard-copy",
+      "comment": "Add the `<clipboard-copy>` element: copy its own text, or a `target-ref` element's, with `--copy`; `did-copy` / `is-error` state",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/clipboard-copy"
+}

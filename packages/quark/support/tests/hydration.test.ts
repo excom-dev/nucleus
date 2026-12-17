@@ -8,17 +8,17 @@
 import { Quark } from "../../index";
 import { hashObject } from "@excom/hash-object";
 import {
-  bootHydration,
+  _bootHydration,
   holdHydration,
   htmlIdentity,
-  HYDRATION_ISLAND_ID,
-  INERT_ATTR,
-  isHydrating,
-  resetHydration,
-  type ServerRender,
-  SSR_ATTR,
-  STAMP_ATTR,
-  TEMPLATE_ID_ATTR,
+  _HYDRATION_ISLAND_ID,
+  _INERT_ATTR,
+  _isHydrating,
+  _resetHydration,
+  type _ServerRender,
+  _SSR_ATTR,
+  _STAMP_ATTR,
+  _TEMPLATE_ID_ATTR,
 } from "@excom/kit-utils";
 import {
   afterEach,
@@ -39,16 +39,16 @@ import {
   unregisterAll,
 } from "./helpers";
 
-const g = globalThis as { __NUCLEUS_SSR__?: ServerRender };
+const g = globalThis as { __NUCLEUS_SSR__?: _ServerRender };
 const originalLoader = Quark.moduleLoader;
 
 /** Open the window as a prerendered page does: `<html n-ssr>`, its island in the document. */
 const bootIsland = () => {
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   fixture(
-    `<script type="application/json" id="${HYDRATION_ISLAND_ID}">{"v":1,"provisions":{},"responses":[]}</script>`
+    `<script type="application/json" id="${_HYDRATION_ISLAND_ID}">{"v":1,"provisions":{},"responses":[]}</script>`
   );
-  bootHydration();
+  _bootHydration();
 };
 
 /** An open window that outlasts the test (cases that are not about its timing). */
@@ -135,23 +135,23 @@ const texts = (root: ParentNode, selector: string) =>
 /** Window and engine state at each macrotask, until the window closes. */
 const sampleTicks = async (limit = 50) => {
   const ticks: { busy: boolean; open: boolean }[] = [];
-  while (isHydrating() && ticks.length < limit) {
+  while (_isHydrating() && ticks.length < limit) {
     await wait(0);
-    ticks.push({ busy: isQuarkBusy(), open: isHydrating() });
+    ticks.push({ busy: isQuarkBusy(), open: _isHydrating() });
   }
   return ticks;
 };
 
 beforeEach(() => {
-  resetHydration();
+  _resetHydration();
 });
 
 afterEach(() => {
   unregisterAll();
-  resetHydration();
+  _resetHydration();
   delete g.__NUCLEUS_SSR__;
   Quark.moduleLoader = originalLoader;
-  document.documentElement.removeAttribute(SSR_ATTR);
+  document.documentElement.removeAttribute(_SSR_ATTR);
   document.body.innerHTML = "";
   vi.restoreAllMocks();
 });
@@ -163,7 +163,7 @@ describe("iterate() rows", () => {
     [bind-name] { content: item.name; data-index: index; }
     [bind-tag] { content: item; }
     [bind-tags] { content: iterate(item.tags); }
-    [bind-list] { content: iterate(prop("rows"), ":scope > template", "id"); }
+    [bind-list] { content: iterate(prop("rows"), "id", ":scope > template"); }
     [bind-word] { content: "#{index}: #{item}"; }
     [bind-words] { content: iterate(prop("words")); }
   `;
@@ -267,7 +267,7 @@ describe("iterate() rows", () => {
   it("hydrating, a sheet inside an adopted row reads its item at once", async () => {
     // the iterating sheet waits on @use: the rows' own sheets run first
     const LIST = `@use "/rows" as *;
-      [bind-list] { content: iterate(rows(), ":scope > template", "id"); }`;
+      [bind-list] { content: iterate(rows(), "id", ":scope > template"); }`;
     const ROW = `[bind-name] { content: item.name; }`;
     const BODY = `<ul bind-list><template><li><div data-sheet></div><b bind-name></b></li></template></ul>`;
     const registerRows = (root: Element) =>
@@ -304,13 +304,13 @@ describe("iterate() rows", () => {
     expect(texts(root, "[bind-name]")).toEqual(["One", "Two"]);
     answer({ rows: () => [{ id: 1, name: "Uno" }] });
     await flush();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect(texts(root, "[bind-name]")).toEqual(["Uno"]);
   });
 
   it("hydrating, another sheet over the list reads adopted rows' items at once", async () => {
     const LIST = `@use "/rows" as *;
-      [bind-list] { content: iterate(rows(), ":scope > template", "id"); }`;
+      [bind-list] { content: iterate(rows(), "id", ":scope > template"); }`;
     const READER = `[bind-name] { content: item.name; }`;
     const BODY = `<div data-reader></div><ul bind-list><template><li><b bind-name></b></li></template></ul>`;
     const registerReader = (root: Element) =>
@@ -335,7 +335,7 @@ describe("iterate() rows", () => {
     await flush();
     answer({ rows: () => [{ id: 1, name: "Uno" }] });
     await flush();
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect(texts(root, "[bind-name]")).toEqual(["Uno"]);
   });
 
@@ -360,12 +360,12 @@ describe("template() and dangerous-html() paints", () => {
   it("a server render stamps both sources and marks inserted scripts inert", async () => {
     const root = fixture(await prerender(BODY, SHEET));
     const card = root.querySelector("[bind-card]")!;
-    const id = card.querySelector("template")!.getAttribute(TEMPLATE_ID_ATTR);
+    const id = card.querySelector("template")!.getAttribute(_TEMPLATE_ID_ATTR);
     expect(id).toBeTruthy();
-    expect(card.getAttribute(STAMP_ATTR)).toBe(`#${id}`);
+    expect(card.getAttribute(_STAMP_ATTR)).toBe(`#${id}`);
     const html = root.querySelector("[bind-html]")!;
-    expect(html.getAttribute(STAMP_ATTR)).toBe(htmlIdentity(HTML));
-    expect(html.querySelector("script")!.hasAttribute(INERT_ATTR)).toBe(true);
+    expect(html.getAttribute(_STAMP_ATTR)).toBe(htmlIdentity(HTML));
+    expect(html.querySelector("script")!.hasAttribute(_INERT_ATTR)).toBe(true);
   });
 
   it("a client-only render stamps and marks nothing", async () => {
@@ -374,7 +374,7 @@ describe("template() and dangerous-html() paints", () => {
     await flush();
     expect(root.querySelector("p")?.textContent).toBe("card");
     expect(root.querySelector("script")).not.toBeNull();
-    const marks = [STAMP_ATTR, TEMPLATE_ID_ATTR, INERT_ATTR];
+    const marks = [_STAMP_ATTR, _TEMPLATE_ID_ATTR, _INERT_ATTR];
     expect(root.querySelector(marks.map((m) => `[${m}]`).join())).toBeNull();
   });
 
@@ -390,7 +390,7 @@ describe("template() and dangerous-html() paints", () => {
     expect(
       isSame([...root.querySelectorAll("[bind-card] > p, [bind-html] *")], nodes)
     ).toBe(true);
-    expect(root.querySelectorAll(`[${STAMP_ATTR}]`)).toHaveLength(2);
+    expect(root.querySelectorAll(`[${_STAMP_ATTR}]`)).toHaveLength(2);
   });
 
   it("replaces a host stamped with another source, and drops the stamp", async () => {
@@ -406,7 +406,7 @@ describe("template() and dangerous-html() paints", () => {
     await flush();
     expect(root.querySelector("[bind-card] > p")).not.toBe(p);
     expect(root.querySelector("[bind-html] > b")).not.toBe(b);
-    expect(root.querySelector(`[${STAMP_ATTR}]`)).toBeNull();
+    expect(root.querySelector(`[${_STAMP_ATTR}]`)).toBeNull();
     expect(texts(root, "[bind-card] > p, [bind-html] > b")).toEqual([
       "card",
       "bold",
@@ -422,7 +422,7 @@ describe("template() and dangerous-html() paints", () => {
     await flush();
     expect(root.querySelector("[bind-card] > p")).not.toBe(p);
     expect(root.querySelector("[bind-html] > b")).not.toBe(b);
-    expect(root.querySelector(`[${STAMP_ATTR}]`)).toBeNull();
+    expect(root.querySelector(`[${_STAMP_ATTR}]`)).toBeNull();
   });
 
   it("a server text paint or wipe over a stamped host drops the stamp", async () => {
@@ -436,14 +436,14 @@ describe("template() and dangerous-html() paints", () => {
     register();
     await flush();
     const [x, y] = root.querySelectorAll("[bind-x], [bind-y]");
-    expect(x.getAttribute(STAMP_ATTR)).toBe(htmlIdentity("<b>x</b>"));
-    expect(y.getAttribute(STAMP_ATTR)).toBe(htmlIdentity("<b>x</b>"));
+    expect(x.getAttribute(_STAMP_ATTR)).toBe(htmlIdentity("<b>x</b>"));
+    expect(y.getAttribute(_STAMP_ATTR)).toBe(htmlIdentity("<b>x</b>"));
     x.setAttribute("data-text", "");
     y.setAttribute("data-none", "");
     await flush();
     expect([x.textContent, y.textContent]).toEqual(["plain", ""]);
     // a later hydration must not take this content for the html's
-    expect(root.querySelector(`[${STAMP_ATTR}]`)).toBeNull();
+    expect(root.querySelector(`[${_STAMP_ATTR}]`)).toBeNull();
   });
 
   it("hydrating, an html paint of a number or a boolean has its own identity", async () => {
@@ -458,7 +458,7 @@ describe("template() and dangerous-html() paints", () => {
       SHEET,
       provide(5, true)
     );
-    expect(markup).toContain(`${STAMP_ATTR}="${htmlIdentity("5")}"`);
+    expect(markup).toContain(`${_STAMP_ATTR}="${htmlIdentity("5")}"`);
     hydrating();
     const { root, register } = fromMarkup(markup, SHEET, provide(5, false));
     const five = root.querySelector("[bind-n]")!.firstChild;
@@ -486,7 +486,7 @@ describe("template() and dangerous-html() paints", () => {
     const [x2, ab2] = root.querySelectorAll("b");
     expect(x2).not.toBe(x);
     expect(ab2).not.toBe(ab);
-    expect(root.querySelector(`[${STAMP_ATTR}]`)).toBeNull();
+    expect(root.querySelector(`[${_STAMP_ATTR}]`)).toBeNull();
   });
 
   it("a server render marks scripts in the html's templates and in a template host", async () => {
@@ -503,10 +503,10 @@ describe("template() and dangerous-html() paints", () => {
         .content.querySelector("script")!;
     // cloned later, these run once the page is parsed: the serializer
     // neutralizes them as it does inserted scripts
-    expect(scriptIn("[bind-h] template").hasAttribute(INERT_ATTR)).toBe(true);
-    expect(scriptIn("template[bind-t]").hasAttribute(INERT_ATTR)).toBe(true);
+    expect(scriptIn("[bind-h] template").hasAttribute(_INERT_ATTR)).toBe(true);
+    expect(scriptIn("template[bind-t]").hasAttribute(_INERT_ATTR)).toBe(true);
     // a template host is never adopted: no stamp
-    expect(root.querySelector("template[bind-t]")!.hasAttribute(STAMP_ATTR)).toBe(
+    expect(root.querySelector("template[bind-t]")!.hasAttribute(_STAMP_ATTR)).toBe(
       false
     );
   });
@@ -515,7 +515,7 @@ describe("template() and dangerous-html() paints", () => {
 describe("the window and Quark's own follow-up work", () => {
   // nested paints run in the pass requeued after iterate() adopts the rows
   const SHEET = `
-    [bind-list] { content: iterate(prop("rows"), ":scope > template", "id"); }
+    [bind-list] { content: iterate(prop("rows"), "id", ":scope > template"); }
     [bind-body] { content: dangerous-html(item.html); }
     [bind-card] { content: template(); }
   `;
@@ -539,7 +539,7 @@ describe("the window and Quark's own follow-up work", () => {
     await flush();
     expect(records()).toEqual([]);
     expect(isSame([...root.querySelectorAll("ul *")], nodes)).toBe(true);
-    expect(root.querySelectorAll(`[${STAMP_ATTR}]`)).toHaveLength(4);
+    expect(root.querySelectorAll(`[${_STAMP_ATTR}]`)).toHaveLength(4);
   });
 
   it("closes two quiet ticks after Quark is idle, a pending @delay aside", async () => {
@@ -582,14 +582,14 @@ describe("the window and Quark's own follow-up work", () => {
         throw new Error("commit");
       });
       const errors: string[] = [];
-      while (isHydrating() && Date.now() - start < 1000) {
+      while (_isHydrating() && Date.now() - start < 1000) {
         await vi
           .advanceTimersToNextTimerAsync()
           .catch((error) => errors.push(String(error)));
       }
       expect(errors.sort()).toEqual(["Error: commit", "Error: pass"]);
       // closed by its probes, not by the 10 s deadline
-      expect(isHydrating()).toBe(false);
+      expect(_isHydrating()).toBe(false);
       expect(Date.now() - start).toBeLessThan(1000);
     } finally {
       vi.useRealTimers();
@@ -615,13 +615,13 @@ describe("the window and Quark's own follow-up work", () => {
       await vi.advanceTimersByTimeAsync(999);
       expect(stub.calls).toHaveLength(1);
       expect(root.querySelector("h1")!.textContent).toBe("Old");
-      expect(isHydrating()).toBe(true);
+      expect(_isHydrating()).toBe(true);
       await vi.advanceTimersByTimeAsync(1);
       expect(root.querySelector("h1")!.textContent).toBe("New");
       // committed inside the window: the card was adopted
       expect(root.querySelector("[bind-card] > p")).toBe(p);
       await vi.advanceTimersByTimeAsync(10);
-      expect(isHydrating()).toBe(false);
+      expect(_isHydrating()).toBe(false);
     } finally {
       vi.useRealTimers();
       stub.calls.forEach((call) => call.skipTransition());
@@ -647,13 +647,13 @@ describe("the window and Quark's own follow-up work", () => {
       // the title starts a transition; the card waits in its cut
       await wait(30);
       expect(stub.calls).toHaveLength(1);
-      expect(isHydrating()).toBe(true);
+      expect(_isHydrating()).toBe(true);
       await stub.calls[0].runUpdate();
       await flush();
       expect(root.querySelector("h1")!.textContent).toBe("New");
       expect(root.querySelector("[bind-card] > p")).toBe(p);
       await sampleTicks();
-      expect(isHydrating()).toBe(false);
+      expect(_isHydrating()).toBe(false);
     } finally {
       // a cut left pending would hold later tests' paints
       await Promise.all(stub.calls.map((call) => call.runUpdate()));
@@ -668,11 +668,11 @@ describe("the window and Quark's own follow-up work", () => {
     const { root, register } = createSheet(
       `<p bind-x></p>`,
       `[bind-x][data-on] { data-seen: seen(); }`,
-      { seen: () => (isHydrating() ? "open" : "closed") }
+      { seen: () => (_isHydrating() ? "open" : "closed") }
     );
     register();
     await wait(0);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     const p = root.querySelector("p")!;
     p.setAttribute("data-on", "");
     await flush();
@@ -690,7 +690,7 @@ describe("the window and Quark's own follow-up work", () => {
     const p = root.querySelector("[bind-card] > p");
     register();
     await wait(0);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     // re-runs the reader at once: its paint commits a tick later
     root.quark.setProperty("show", true);
     await flush();
@@ -709,7 +709,7 @@ describe("what a hydrating run kept, once the window closes", () => {
     const { root, register } = fromMarkup(markup, SHEET);
     register();
     await sampleTicks();
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     await flush();
     // a later re-run reads the def the close re-ran, not an unbound name
     const p = root.querySelector("p")!;
@@ -875,13 +875,13 @@ describe("bindings a slow @use sheet writes", () => {
     register(root);
     // past the window's two quiet macrotasks: the module load holds it
     await wait(30);
-    expect(isHydrating()).toBe(true);
+    expect(_isHydrating()).toBe(true);
     expect(records()).toEqual([]);
     let openAtFirstRun = false;
     answer({
       ...MODULE,
       name: () => {
-        openAtFirstRun = isHydrating();
+        openAtFirstRun = _isHydrating();
         return "Joe";
       },
     });
@@ -919,7 +919,7 @@ describe("bindings a slow @use sheet writes", () => {
     const [x] = root.querySelectorAll("[bind-item]");
     register(root);
     await wait(30);
-    expect(isHydrating()).toBe(false);
+    expect(_isHydrating()).toBe(false);
     expect(snapshot(root)).toEqual({ title: "Hi ", texts: ["Hi ", ""] });
     answer(MODULE);
     await flush();

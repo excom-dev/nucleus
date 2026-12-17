@@ -13,7 +13,7 @@ dialog:not([open]) input {
 }
 ```
 
-A string or number is written as text, a boolean writes `""` (present) or removes the attribute, and a wipe value (`none`, `null`, `undefined`) removes it. Custom attributes always contain a dash (`data-is-empty`, `is-open`) so they can never collide with a native one.
+A string or number is written as text, a boolean writes `""` (present) or removes the attribute, and a wipe value (`none`, `null`, `undefined`) removes it. Custom attributes always contain a dash (`data-is-empty`, `is-open`) so they can never collide with a native one. Script from data is blocked: URL attributes (`href`, `src`, …) drop a `javascript:` value and event-handler attributes (`onclick`, `onerror`, …) are never written, each with a warning.
 
 ## Reading attributes
 

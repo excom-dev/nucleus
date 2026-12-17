@@ -1,4 +1,4 @@
-import { BatchManager, ExecHandlerFn } from "../../batch-manager";
+import { _BatchManager, _ExecHandlerFn } from "../../batch-manager";
 import { LoopGuard, type LoopGuardTrip } from "../../loop-guard";
 import {
   afterEach,
@@ -9,10 +9,10 @@ import {
   vi,
 } from "@excom/heft-rig/node_modules/vitest";
 
-const execHandler: ExecHandlerFn = ([deps, fn], notifs) =>
+const execHandler: _ExecHandlerFn = ([deps, fn], notifs) =>
   fn(deps.map((dep) => notifs[dep]));
 
-const doBatch = (batchManager: BatchManager, cb: () => void) => {
+const doBatch = (batchManager: _BatchManager, cb: () => void) => {
   const doLock = !batchManager.isLocked;
   if (doLock) batchManager.lock();
   cb();
@@ -21,26 +21,26 @@ const doBatch = (batchManager: BatchManager, cb: () => void) => {
 
 describe("BatchManager", () => {
   it("should create a batchManager", () => {
-    const batchManager = new BatchManager({ handlers: [] });
-    expect(batchManager).toBeInstanceOf(BatchManager);
+    const batchManager = new _BatchManager({ handlers: [] });
+    expect(batchManager).toBeInstanceOf(_BatchManager);
   });
 
   it("should add an handler", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     expect(batchManager.handlers).toEqual(handlers);
   });
 
   it("should call handlers if not locked", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     batchManager.notify("foo-0", "notified value");
     expect(handlers[0][1]).toHaveBeenCalledWith(["notified value"]);
   });
 
   it("should flush handlers when unlocked", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "notified value");
       expect(handlers[0][1]).not.toHaveBeenCalled();
@@ -61,7 +61,7 @@ describe("BatchManager", () => {
       ],
       [["baz-2"], vi.fn()],
     ] as const;
-    batchManager = new BatchManager({ handlers, execHandler });
+    batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "notified value");
       batchManager.notify("bar-1", "second value");
@@ -76,7 +76,7 @@ describe("BatchManager", () => {
 
   it("should call handlers with latest value", () => {
     const handlers = [[["foo-0"], vi.fn()]] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "notified value");
       batchManager.notify("foo-0", "another notified value");
@@ -116,7 +116,7 @@ describe("BatchManager", () => {
       ],
       [["emit"], vi.fn()],
     ] as const;
-    batchManager = new BatchManager({ handlers });
+    batchManager = new _BatchManager({ handlers });
     doBatch(batchManager, () => {
       batchManager.notify("apiUrl", "a value");
     });
@@ -151,7 +151,7 @@ describe("BatchManager", () => {
       [["bar-1", "baz-2"], vi.fn()],
       [["baz-2"], vi.fn()],
     ] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "a value");
       batchManager.notify("bar-1", "another value");
@@ -189,7 +189,7 @@ describe("BatchManager", () => {
       [["baz-2"], vi.fn()],
       [["foobar-3"], vi.fn()],
     ] as const;
-    batchManager = new BatchManager({ handlers, execHandler });
+    batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "a value");
       batchManager.notify("bar-1", "another value");
@@ -222,7 +222,7 @@ describe("BatchManager", () => {
       ],
       [["bar-1", "baz-2", "foo-0"], vi.fn()],
     ] as const;
-    const batchManager = new BatchManager({ handlers, execHandler });
+    const batchManager = new _BatchManager({ handlers, execHandler });
     doBatch(batchManager, () => {
       batchManager.notify("foo-0", "a value");
       batchManager.notify("baz-2", "real value");
@@ -243,7 +243,7 @@ describe("BatchManager", () => {
   });
 
   it("a handler that locks mid-flush defers the rest until unlock", () => {
-    let batchManager: BatchManager;
+    let batchManager: _BatchManager;
     const handlers = [
       [
         ["foo-0"],
@@ -253,7 +253,7 @@ describe("BatchManager", () => {
       ],
       [["foo-0"], vi.fn()],
     ] as const;
-    batchManager = new BatchManager({ handlers, execHandler });
+    batchManager = new _BatchManager({ handlers, execHandler });
     batchManager.notify("foo-0", "value");
     expect(handlers[0][1]).toHaveBeenCalledTimes(1);
     expect(handlers[1][1]).not.toHaveBeenCalled();
@@ -274,7 +274,7 @@ describe("BatchManager", () => {
     ] as const;
     const clearNotifs = vi.fn((notifs) => ({ ...notifs, cleared: true }));
     const ctx = { name: "ctx" };
-    const batchManager = new BatchManager({
+    const batchManager = new _BatchManager({
       handlers,
       execHandlerCtx: ctx,
       clearNotifs,
@@ -309,7 +309,7 @@ describe("BatchManager: loop guard", () => {
 
   it("cuts a handler that keeps re-queuing itself inside one flush", () => {
     LoopGuard.configure({ limit: 5 });
-    let batchManager: BatchManager;
+    let batchManager: _BatchManager;
     const runs: number[] = [];
     const handler = vi.fn((notifs: Record<string, number>) => {
       runs.push(notifs.n);
@@ -318,7 +318,7 @@ describe("BatchManager: loop guard", () => {
       batchManager.notify("n", notifs.n + 1);
     });
     const ctx = { name: "ctx" };
-    batchManager = new BatchManager({
+    batchManager = new _BatchManager({
       handlers: [[["n"], handler]],
       execHandlerCtx: ctx,
     });
@@ -339,10 +339,10 @@ describe("BatchManager: loop guard", () => {
 
   it("cuts two handlers feeding each other through a locked batch", () => {
     LoopGuard.configure({ limit: 4 });
-    let batchManager: BatchManager;
+    let batchManager: _BatchManager;
     const a = vi.fn(() => doBatch(batchManager, () => batchManager.notify("b", 1)));
     const b = vi.fn(() => doBatch(batchManager, () => batchManager.notify("a", 1)));
-    batchManager = new BatchManager({
+    batchManager = new _BatchManager({
       handlers: [
         [["a"], a],
         [["b"], b],
@@ -360,7 +360,7 @@ describe("BatchManager: loop guard", () => {
   it("counts runs per flush, so repeated separate notifications never trip", () => {
     LoopGuard.configure({ limit: 3 });
     const handler = vi.fn();
-    const batchManager = new BatchManager({ handlers: [[["n"], handler]] });
+    const batchManager = new _BatchManager({ handlers: [[["n"], handler]] });
     for (let i = 0; i < 20; i++) batchManager.notify("n", i);
     expect(handler).toHaveBeenCalledTimes(20);
     expect(trips).toEqual([]);
@@ -368,12 +368,12 @@ describe("BatchManager: loop guard", () => {
 
   it("does not trip a handler legitimately re-run once per dependency", () => {
     LoopGuard.configure({ limit: 3 });
-    let batchManager: BatchManager;
+    let batchManager: _BatchManager;
     const handler = vi.fn((notifs: Record<string, unknown>) => {
       // reacting to `a` writes `b` once; reacting to `b` writes nothing
       if ("a" in notifs && !("b" in notifs)) batchManager.notify("b", 1);
     });
-    batchManager = new BatchManager({ handlers: [[["a", "b"], handler]] });
+    batchManager = new _BatchManager({ handlers: [[["a", "b"], handler]] });
     doBatch(batchManager, () => batchManager.notify("a", 1));
     expect(handler).toHaveBeenCalledTimes(2);
     expect(trips).toEqual([]);

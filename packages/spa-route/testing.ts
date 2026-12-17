@@ -2,7 +2,7 @@
  * `@excom/spa-route/testing`: helpers for testing apps built on spa-route
  * in Node (Vitest on happy-dom). Not for the browser.
  */
-import { wait } from "@excom/kit-utils";
+import { _wait } from "@excom/kit-utils";
 
 export { resetRouter } from "./src/reset-router";
 
@@ -96,7 +96,7 @@ export const installViewTransition = () => {
       },
     } as StandInTransition;
     const updateCallbackDone = (async () => {
-      await Promise.race([wait(0), skipped]);
+      await Promise.race([_wait(0), skipped]);
       transition.phase = "updating";
       await update?.();
       transition.phase = "updated";
@@ -113,7 +113,7 @@ export const installViewTransition = () => {
     const finished = (async () => {
       try {
         await updateCallbackDone;
-        await Promise.race([skipped, wait(0)]);
+        await Promise.race([skipped, _wait(0)]);
       } finally {
         if (active === transition) active = undefined;
       }

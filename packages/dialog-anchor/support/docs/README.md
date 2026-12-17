@@ -52,7 +52,7 @@ in the surrounding content (as opposed to fixed).
 #### Close on a custom event
 
 `listen-for` swaps the default `click` for any event. Pair it with a real
-`<super-form>`'s `super-form-success` event to auto-close a dialog
+`<provider-fetch>`'s `provider-fetch-success` event to auto-close a dialog
 once a form inside it succeeds — simulated here with `<event-handler>`.
 
 <include-content data-demo="auto-close"></include-content>

@@ -42,7 +42,7 @@ import type {
   TransitionSpec,
 } from "./types";
 import { isInfoLogging, QuarkLogger } from "./utils";
-import { selectAll, tc } from "@excom/kit-utils";
+import { _tc, selectAll } from "@excom/kit-utils";
 
 let quarkRuleIdCounter = 0;
 
@@ -475,7 +475,7 @@ export class Rule {
        * element's siblings, not its descendants
        */
       if (/^[+~]/.test(child.ownSelector)) {
-        const siblings = tc(() =>
+        const siblings = _tc(() =>
           selectAll(`:scope ${child.ownSelector}`, { scope: element })
         );
         siblings?.forEach((el) => {
@@ -793,7 +793,7 @@ export class Rule {
     // other prefixes stay bare, the fan-out root is clamped to the host
     const selector =
       c.prefixNeedsScope && this.isScoped ? this.scoped(c.prefix) : c.prefix;
-    return tc(() => el.matches(selector)) === true;
+    return _tc(() => el.matches(selector)) === true;
   }
   /** Whether `el` is a subject of this rule under `host` (scope-aware). */
   matchesElement(el: Element, host: HTMLElement): boolean {

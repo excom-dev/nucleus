@@ -25,28 +25,28 @@
           <ul>
             <template>
               <li>
-                <super-form>
+                <provider-fetch listen-for="change submit">
                   <form method="patch">
                     <input type="checkbox" name="completed" aria-label="Done">
                     <input name="title" required autocomplete="off" aria-label="Title">
                   </form>
-                </super-form>
-                <super-form>
+                </provider-fetch>
+                <provider-fetch listen-for="submit">
                   <form method="delete">
                     <button type="submit" class="outline secondary">Delete</button>
                   </form>
-                </super-form>
+                </provider-fetch>
               </li>
             </template>
           </ul>
-          <super-form>
+          <provider-fetch listen-for="submit">
             <form action="/api/todos" method="post">
               <fieldset role="group">
                 <input name="title" required autocomplete="off" placeholder="New Reminder" aria-label="New reminder">
                 <button type="submit">Add</button>
               </fieldset>
             </form>
-          </super-form>
+          </provider-fetch>
         </provider-fetch>
       </article>
       <!-- #endregion article -->

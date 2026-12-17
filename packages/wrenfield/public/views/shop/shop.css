@@ -53,7 +53,7 @@
     align-items: center;
     gap: 0.5rem;
 
-    > spa-a {
+    > spa-a > a {
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
@@ -73,17 +73,17 @@
       height: 1.1em;
       color: var(--v-muted-color);
     }
-    > [aria-current] {
+    > spa-a > [aria-current] {
       border-color: var(--wf-ink);
       background: var(--wf-ink);
       color: var(--wf-paper);
     }
-    > [bind-active] {
+    > spa-a > [bind-active] {
       padding-inline-end: 0.7rem;
       border-color: transparent;
       background: var(--v-secondary-background);
     }
-    > [bind-clear] {
+    > spa-a > [bind-clear] {
       padding-inline: 0.5rem;
       border-color: transparent;
       color: var(--v-muted-color);
@@ -111,7 +111,7 @@
     .list {
       margin-bottom: 0;
     }
-    .list spa-a {
+    .list spa-a > a {
       cursor: pointer;
 
       &::after {
@@ -127,7 +127,7 @@
       svg {
         visibility: hidden;
       }
-      &[aria-current] svg {
+      &[data-is-set] svg {
         visibility: visible;
       }
       &[is-empty] {

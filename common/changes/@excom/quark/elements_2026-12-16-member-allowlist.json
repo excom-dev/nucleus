@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark",
+      "comment": "Fix expressions reaching methods outside the allowlist: methods and `__proto__` read as `undefined` (dot, bracket, `prop()`, `iterate()` keys, `quark:` dot paths), and only own functions of plain objects / module namespaces are callable besides the allowed methods, never those of `window`, elements, events or class instances. `group-by()` and `params()` keep keys like `constructor` / `__proto__` as plain keys",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/quark"
+}

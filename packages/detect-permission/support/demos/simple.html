@@ -1,0 +1,12 @@
+<div>
+  <detect-permission permission-name="notifications">
+    <p>Notifications: <output></output></p>
+  </detect-permission>
+  <small role="note">Live — change the permission from the address bar's site settings and it updates without a reload.</small>
+  <quark-sheet>
+    detect-permission {
+      $notifications: prop("provision");
+      output { content: $notifications.state or "unknown"; }
+    }
+  </quark-sheet>
+</div>

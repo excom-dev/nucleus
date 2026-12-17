@@ -8,8 +8,10 @@ export const DEMO_STORAGE_KEY = "demo-provider-storage";
 
 /**
  * Stands in for app code writing storage (`provider-storage` demo): stores
- * the time, then re-sets `key-name` on every provider of that key. A
- * same-tab write fires no `storage` event, so the re-set forces the read.
+ * the time, then sends `--get` to every provider of that key. Like a fetch,
+ * a provider re-reads only when told, so the command forces the re-read. The
+ * event is built here, not with Neutron's `invokeCommand`: a demo module
+ * has no bare-specifier imports.
  */
 export const seedDemoStorage = () => {
   localStorage.setItem(
@@ -17,12 +19,21 @@ export const seedDemoStorage = () => {
     JSON.stringify({ seededAt: new Date().toLocaleTimeString() })
   );
   document
-    .querySelectorAll<Element & { keyName: string }>(
-      `provider-storage[key-name="${DEMO_STORAGE_KEY}"]`
-    )
+    .querySelectorAll(`provider-storage[key-name="${DEMO_STORAGE_KEY}"]`)
     .forEach((provider) => {
-      provider.keyName = "";
-      provider.keyName = DEMO_STORAGE_KEY;
+      const init = { cancelable: true, composed: true };
+      const Ctor = (globalThis as { CommandEvent?: typeof Event }).CommandEvent;
+      const event = Ctor
+        ? new (Ctor as new (t: string, i: object) => Event)("command", {
+            ...init,
+            command: "--get",
+            source: null,
+          })
+        : Object.assign(new Event("command", init), {
+            command: "--get",
+            source: null,
+          });
+      provider.dispatchEvent(event);
     });
 };
 

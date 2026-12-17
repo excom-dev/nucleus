@@ -10,21 +10,16 @@
  * Docs live in `language.ts` (`BUILTIN_MODULES`); a test keeps the
  * export lists in step.
  */
+import { readMember } from "./language-tables";
 import type { Vars } from "./types";
 
 type Path = string | null | undefined;
 
-/** Dot-path read (`"user.name"`); `undefined` for a missing segment. */
+/** Dot-path read (`"user.name"`), each segment like `.field`. */
 const pathval = (obj: unknown, path: Path): unknown =>
   path == null || path === ""
     ? obj
-    : String(path)
-        .split(".")
-        .reduce<unknown>(
-          (acc, key) =>
-            acc == null ? undefined : (acc as Record<string, unknown>)[key],
-          obj
-        );
+    : String(path).split(".").reduce<unknown>(readMember, obj);
 
 /** Arrays as-is, objects as their values, everything else empty. */
 const toList = (value: unknown): unknown[] =>
@@ -148,12 +143,15 @@ const list: Vars = {
   },
   // group-by(list, "status") → { open: [...], done: [...] }
   "group-by": (items: unknown, path: Path) => {
-    const groups: Record<string, unknown[]> = {};
+    // a Map, so keys like `constructor` / `__proto__` stay plain keys
+    const groups = new Map<string, unknown[]>();
     toList(items).forEach((item) => {
       const key = String(pathval(item, path) ?? "");
-      (groups[key] ??= []).push(item);
+      const group = groups.get(key);
+      if (group) group.push(item);
+      else groups.set(key, [item]);
     });
-    return groups;
+    return Object.fromEntries(groups);
   },
   first: (items: unknown) => toList(items)[0],
   last: (items: unknown) => toList(items).at(-1),
@@ -249,6 +247,10 @@ const UNIT_MS: Record<string, number> = {
   weeks: 604_800_000,
 };
 
+/** Milliseconds per unit; days for an unknown one (`constructor` too). */
+const unitMs = (name: string): number =>
+  (readMember(UNIT_MS, name) as number | undefined) ?? UNIT_MS.days;
+
 const toDate = (value: unknown): Date | null => {
   if (value instanceof Date)
     return Number.isNaN(value.getTime()) ? null : value;
@@ -279,7 +281,7 @@ const date: Vars = {
     const next = new Date(parsed.getTime());
     if (name.startsWith("month")) next.setMonth(next.getMonth() + n);
     else if (name.startsWith("year")) next.setFullYear(next.getFullYear() + n);
-    else next.setTime(next.getTime() + n * (UNIT_MS[name] ?? UNIT_MS.days));
+    else next.setTime(next.getTime() + n * unitMs(name));
     return next;
   },
   // diff(later, earlier, "days") → whole units between two dates
@@ -294,9 +296,7 @@ const date: Vars = {
         (x.getMonth() - y.getMonth());
       return name.startsWith("year") ? Math.trunc(months / 12) : months;
     }
-    return Math.trunc(
-      (x.getTime() - y.getTime()) / (UNIT_MS[name] ?? UNIT_MS.days)
-    );
+    return Math.trunc((x.getTime() - y.getTime()) / unitMs(name));
   },
 };
 
@@ -323,17 +323,20 @@ const url: Vars = {
     const search = new URLSearchParams(
       index >= 0 ? text.slice(index + 1) : text.replace(/^#/, "")
     );
-    const out: Record<string, string | string[]> = {};
+    // a Map, so keys like `toString` / `__proto__` stay plain keys
+    const out = new Map<string, string | string[]>();
     search.forEach((value, key) => {
-      const existing = out[key];
-      out[key] =
+      const existing = out.get(key);
+      out.set(
+        key,
         existing === undefined
           ? value
           : Array.isArray(existing)
             ? [...existing, value]
-            : [existing, value];
+            : [existing, value]
+      );
     });
-    return out;
+    return Object.fromEntries(out);
   },
   encode: (value: unknown) =>
     value == null ? "" : encodeURIComponent(String(value)),

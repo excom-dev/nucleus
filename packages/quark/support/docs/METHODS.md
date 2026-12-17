@@ -1,6 +1,6 @@
 # Allowed methods
 
-Prototype methods an expression may call on a value through the dot accessor. Everything else is an error; wrap other logic in a `@use` module function.
+Prototype methods an expression may call on a value through the dot accessor. Everything else is an error; wrap other logic in a `@use` module function. Without the call (`$name.trim`), a method reads as `undefined`.
 
 ## Reference
 
@@ -40,4 +40,4 @@ Prototype methods an expression may call on a value through the dot accessor. Ev
 | `.closest("selector")` | element | Nearest ancestor-or-self matching the selector, or `null`. |
 <!-- /generated -->
 
-Own-property functions on a value (a `@use` namespace, a provided object) are always callable; see [Expressions](./EXPRESSIONS.md).
+Own functions of a plain object or module namespace (a `@use` namespace, a function in a provision's map) are always callable; those of `window`, elements, events and class instances never are. See [Expressions](./EXPRESSIONS.md).

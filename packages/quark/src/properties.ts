@@ -20,7 +20,7 @@ import { reportDiagnostic, resolveExpression, resolveField } from "./resolvers";
 import type { Rule } from "./rule";
 import type { QuarkOptions, TransitionSpec } from "./types";
 import { deref, QuarkLogger } from "./utils";
-import { LoopGuard, matchesKey, tc } from "@excom/kit-utils";
+import { _matchesKey, _tc, LoopGuard } from "@excom/kit-utils";
 import type { Expression } from "@excom/quark-parser";
 
 /** How `QuarkInternal.propertyHasBeenSet` tells a property's kind apart. */
@@ -454,7 +454,7 @@ const stillMatches = (
   element: HTMLElement,
   host: HTMLElement
 ): boolean =>
-  tc(
+  _tc(
     () =>
       (!rule.hostCompound || host.matches(rule.hostCompound)) &&
       rule.matchesElement(element, host)
@@ -732,7 +732,7 @@ export class Listener extends Property {
         const origin = e.target as Element | null;
         const found =
           origin && typeof origin.closest === "function"
-            ? tc(() => origin.closest(selector))
+            ? _tc(() => origin.closest(selector))
             : null;
         if (!found) return;
         if (!onHost && !element.contains(found)) return;
@@ -759,7 +759,7 @@ export class Listener extends Property {
           );
           return;
         }
-        if (!matchesKey(filter, e)) return;
+        if (!_matchesKey(filter, e)) return;
       }
       if (opts.once) internal.removeAllListeners(hash, ruleId, slot);
       // event flags act now, before any timing, so cancelation is synchronous

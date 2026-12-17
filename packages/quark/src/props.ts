@@ -12,7 +12,7 @@
  * Subscriptions are refcounted per (element, name) across sheets; each
  * sheet releases the ones it took on `unregister()`.
  */
-import { observeProperty } from "@excom/kit-utils";
+import { _observeProperty } from "@excom/kit-utils";
 
 export const PROP_CHANGE_EVENT = "quark-prop-change";
 
@@ -66,14 +66,19 @@ export const subscribeProp = (element: Element, name: string): (() => void) => {
   let subscription = byName.get(name);
   if (!subscription) {
     const observer = () => queuePropChange(element, name);
-    let unsubscribe = observeProperty(element, name, observer);
+    let unsubscribe = _observeProperty(element, name, observer);
     const tag = element.localName;
     if (tag.includes("-") && !customElements.get(tag)) {
       customElements.whenDefined(tag).then(() => {
-        // still wanted? re-observe: a no-op when the wrapper survived
+        // still wanted? re-observe: a no-op when the wrapper survived.
+        // Upgrade made it a method: drop the wrapper, which would shadow it
         if (byName?.get(name) === subscription) {
           unsubscribe();
-          unsubscribe = observeProperty(element, name, observer);
+          unsubscribe =
+            typeof (element as unknown as Record<string, unknown>)[name] ===
+            "function"
+              ? () => {}
+              : _observeProperty(element, name, observer);
         }
       });
     }

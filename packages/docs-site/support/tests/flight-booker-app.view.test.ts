@@ -1,7 +1,7 @@
 import "@excom/dialog-anchor";
 import "@excom/event-handler";
 import "@excom/quark-sheet";
-import "@excom/super-form";
+import "@excom/provider-fetch";
 import {
   afterEach,
   describe,
@@ -46,14 +46,16 @@ const mountApp = async () => {
     outbound: root.querySelector<HTMLInputElement>('input[name="data-outbound"]')!,
     inbound: root.querySelector<HTMLInputElement>('input[name="data-inbound"]')!,
     book: root.querySelector<HTMLButtonElement>('button[type="submit"]')!,
-    superForm: root.querySelector<HTMLSuperFormElement>("super-form")!,
+    sender: root.querySelector<HTMLElement>('provider-fetch[listen-for="submit"]')!,
     confirmation: root.querySelector("[bind-confirmation]")!,
   };
 };
 
-const submit = async (superForm: HTMLSuperFormElement) => {
-  await waitForEvent(superForm, "super-form-success", () => {
-    superForm.getFormElement()!.dispatchEvent(new Event("submit", { bubbles: true }));
+const submit = async (sender: HTMLElement) => {
+  await waitForEvent(sender, "provider-fetch-success", () => {
+    sender
+      .querySelector("form")!
+      .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
   });
   await flush();
 };
@@ -167,7 +169,7 @@ describe("flight-booker-app view (7GUIs task 3)", () => {
         json: { "data-trip": "return", "data-outbound": "2027-04-10", "data-inbound": "2027-04-20" },
       }),
     });
-    const { root, quark, edit, trip, outbound, inbound, book, superForm, confirmation } =
+    const { root, quark, edit, trip, outbound, inbound, book, sender, confirmation } =
       await mountApp();
     const dialog = root.querySelector("dialog")!;
 
@@ -177,7 +179,7 @@ describe("flight-booker-app view (7GUIs task 3)", () => {
     expect(book.disabled).toBe(false);
 
     const meter = measureComplexity(quark!);
-    await submit(superForm);
+    await submit(sender);
     const budget = meter.take();
     meter.stop();
 
@@ -195,10 +197,10 @@ describe("flight-booker-app view (7GUIs task 3)", () => {
       status: 200,
       body: JSON.stringify({ json: { "data-trip": "one-way", "data-outbound": DATE } }),
     });
-    const { book, superForm, confirmation } = await mountApp();
+    const { book, sender, confirmation } = await mountApp();
     expect(book.disabled).toBe(false);
 
-    await submit(superForm);
+    await submit(sender);
     expect(confirmation.textContent).toBe(`You have booked a one-way flight on ${DATE}.`);
   });
 });

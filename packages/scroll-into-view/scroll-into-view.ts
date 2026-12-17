@@ -1,6 +1,6 @@
 import { scrollElementIntoView } from "@excom/kit-scroller";
 import { selectOne } from "@excom/kit-utils";
-import { isNumber } from "@excom/kit-utils";
+import { _isNumber } from "@excom/kit-utils";
 import { ListenableElement } from "@excom/listenable-element";
 import { Neutron, TokenList } from "@excom/neutron";
 
@@ -93,8 +93,8 @@ export const ScrollIntoView = Neutron.compose([
               scrollInline && scrollInline !== "none"
                 ? (scrollInline as ScrollLogicalPosition)
                 : undefined,
-            offsetInline: isNumber(offsetX) ? offsetX : undefined,
-            offsetBlock: isNumber(offsetY) ? offsetY : undefined,
+            offsetInline: _isNumber(offsetX) ? offsetX : undefined,
+            offsetBlock: _isNumber(offsetY) ? offsetY : undefined,
             behavior: element.scrollBehavior as ScrollBehavior,
             onlyIfNeeded: element.ifNeeded,
           });
@@ -103,10 +103,9 @@ export const ScrollIntoView = Neutron.compose([
     },
   })
   .onConnected(
-    ({ listenFor, listenForLifecycle, isMoving }) =>
+    ({ listenFor, isMoving }) =>
       !isMoving &&
-      !listenFor?.length &&
-      !listenForLifecycle?.length && {
+      !listenFor?.length && {
         handleEvent: ["connected"],
       }
   );

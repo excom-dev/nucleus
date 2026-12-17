@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the site's idle loading to `<meta name=\"nucleus-kit-idle\">`, and the troubleshooting note on where a progressive app imports `KitLogger`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

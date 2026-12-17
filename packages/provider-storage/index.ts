@@ -3,7 +3,10 @@ import { ProviderStorage } from "./provider-storage";
 ProviderStorage.define();
 
 export { ProviderStorage };
-export type { ProviderStorageChangedEvent } from "./provider-storage";
+export type {
+  ProviderStorageChangedEvent,
+  ProviderStorageErrorEvent,
+} from "./provider-storage";
 
 type T_HTMLProviderStorageElement = typeof ProviderStorage.CustomElement;
 declare global {

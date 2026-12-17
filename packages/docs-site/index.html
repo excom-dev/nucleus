@@ -80,6 +80,7 @@
     import "@excom/nucleus-kit/nucleus-kit.progressive";
     // deprecated, no longer in Nucleus Kit; its docs page still demos it
   </script>
+  <meta name="nucleus-kit-idle" content="all">
   <link rel="stylesheet" href="./shell.css">
   <link rel="preload" as="style" href="/views/site-header/site-header.css">
   <link rel="manifest" href="/manifest.json">
@@ -91,7 +92,7 @@
   </script>
 </head>
 
-<body nucleus-kit-idle>
+<body>
   <!-- Observes the worker registered above; views branch on [is-mounted] / [is-ready] -->
   <service-worker></service-worker>
   <detect-browser></detect-browser>
@@ -99,16 +100,19 @@
     @use "/shell" as *;
     @use "quark:list" as list;
 
-    #release-notice {
-      /* opens once: sheet re-runs restart a delay, so gate it on the fact it writes */
-      &:not([data-did-open]) {
-        @delay 7000 {
-          is-open: "";
-          data-did-open: "";
+    /* empty `api-url` never fetches: the closed group stays idle until opened, `did-load` stops a refetch */
+    [bind-blog]:is([open], :has(> provider-fetch[did-load])) > provider-fetch {
+      api-url: "https://scripture.excom.dev/api/posts?limit=5";
+    }
+    [bind-blog] > provider-fetch[did-load] {
+      $posts: prop("provision").body.posts;
+      ul {
+        content: iterate($posts, "slug");
+        a {
+          href: "https://scripture.excom.dev/posts/#{item.slug}";
+          content: item.title;
         }
       }
-      /* prevent clicks from bubbling to the sheet */
-      @on mouseup, click (stop-propagation);
     }
 
     provider-fetch[api-url*="package-metas/index.json"][is-success] {
@@ -134,15 +138,15 @@
         }
         ul:not(ul ul) > li {
           $pkg: item.shortName;
-          > spa-a {
-            route-href: "/packages/#{item.shortName}";
+          > spa-a > a {
+            href: "/packages/#{item.shortName}";
           }
         }
         /* one `content` rule per link: a second one would rewrite the first's text on every pass */
-        ul:not(ul ul, [bind-libraries] ul) > li > spa-a {
+        ul:not(ul ul, [bind-libraries] ul) > li > spa-a > a {
           content: item.shortName;
         }
-        [bind-libraries] ul:not(ul ul) > li > spa-a {
+        [bind-libraries] ul:not(ul ul) > li > spa-a > a {
           content: displayName(item.shortName);
         }
         /* packages whose docs span several pages: one collapsible group per section */
@@ -153,8 +157,8 @@
           }
           details > ul {
             content: iterate(item.docs);
-            spa-a {
-              route-href: "/packages/#{$pkg}/#{item.name}";
+            spa-a > a {
+              href: "/packages/#{$pkg}/#{item.name}";
               content: item.title;
             }
           }
@@ -210,12 +214,6 @@
       details:has(spa-a[is-active]) {
         /* not kosher */
         open: "";
-      }
-      spa-a[is-active] {
-        aria-current: "";
-      }
-      spa-a:not([is-active]) {
-        aria-current: none;
       }
     }
     /* mobile sheet: Escape / back gesture while open; a tapped link closes it */
@@ -281,13 +279,13 @@
               <summary title="Getting Started">Getting Started</summary>
               <ul role="tree">
                 <li>
-                  <spa-a route-href="/" role="link" class="secondary">Introduction</spa-a>
+                  <spa-a><a href="/" class="secondary">Introduction</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/quick_start" role="link" class="secondary">Quick Start</spa-a>
+                  <spa-a><a href="/docs/quick_start" class="secondary">Quick Start</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/core_concepts" role="link" class="secondary">Core Concepts</spa-a>
+                  <spa-a><a href="/docs/core_concepts" class="secondary">Core Concepts</a></spa-a>
                 </li>
               </ul>
             </details>
@@ -295,38 +293,38 @@
               <summary title="Examples">Examples</summary>
               <ul role="tree">
                 <li>
-                  <spa-a route-href="/examples/todos" role="link" class="secondary">Todo App</spa-a>
+                  <spa-a><a href="/examples/todos" class="secondary">Todo App</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/counter" role="link" class="secondary">Counter</spa-a>
+                  <spa-a><a href="/examples/counter" class="secondary">Counter</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/temperature" role="link" class="secondary">Temperature
-                    Converter</spa-a>
+                  <spa-a><a href="/examples/temperature" class="secondary">Temperature
+                    Converter</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/flight-booker" role="link" class="secondary">Flight
-                    Booker</spa-a>
+                  <spa-a><a href="/examples/flight-booker" class="secondary">Flight
+                    Booker</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/timer" role="link" class="secondary">Timer</spa-a>
+                  <spa-a><a href="/examples/timer" class="secondary">Timer</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/crud" role="link" class="secondary">CRUD</spa-a>
+                  <spa-a><a href="/examples/crud" class="secondary">CRUD</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/circle-drawer" role="link" class="secondary">Circle
-                    Drawer</spa-a>
+                  <spa-a><a href="/examples/circle-drawer" class="secondary">Circle
+                    Drawer</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/cells" role="link" class="secondary">Cells</spa-a>
+                  <spa-a><a href="/examples/cells" class="secondary">Cells</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/returns" role="link" class="secondary">Furniture Returns</spa-a>
+                  <spa-a><a href="/examples/returns" class="secondary">Furniture Returns</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/examples/view-transitions" role="link" class="secondary">View
-                    Transitions</spa-a>
+                  <spa-a><a href="/examples/view-transitions" class="secondary">View
+                    Transitions</a></spa-a>
                 </li>
                 <li>
                   <a href="https://wrenfield.excom.dev" target="_blank" rel="noopener" class="secondary">Wrenfield</a>
@@ -337,40 +335,39 @@
               <summary title="Guides">Guides</summary>
               <ul role="tree">
                 <li>
-                  <spa-a route-href="/docs/using_elements" role="link" class="secondary">Using Elements</spa-a>
+                  <spa-a><a href="/docs/using_elements" class="secondary">Using Elements</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/orchestrating" role="link" class="secondary">Orchestrating</spa-a>
+                  <spa-a><a href="/docs/orchestrating" class="secondary">Orchestrating</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/styling" role="link" class="secondary">Styling</spa-a>
+                  <spa-a><a href="/docs/styling" class="secondary">Styling</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/building_views" role="link" class="secondary">Building Views</spa-a>
+                  <spa-a><a href="/docs/building_views" class="secondary">Building Views</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/business_logic" role="link" class="secondary">Business Logic</spa-a>
+                  <spa-a><a href="/docs/business_logic" class="secondary">Business Logic</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/creating_elements" role="link" class="secondary">Creating
-                    Elements</spa-a>
+                  <spa-a><a href="/docs/creating_elements" class="secondary">Creating
+                    Elements</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/prerendering" role="link" class="secondary">Prerendering</spa-a>
+                  <spa-a><a href="/docs/prerendering" class="secondary">Prerendering</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/best_practices" role="link" class="secondary">Best Practices</spa-a>
+                  <spa-a><a href="/docs/best_practices" class="secondary">Best Practices</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/troubleshooting" role="link"
-                    class="secondary">Troubleshooting</spa-a>
+                  <spa-a><a href="/docs/troubleshooting" class="secondary">Troubleshooting</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/debugging_with_agents" role="link" class="secondary">Debugging with
-                    Agents</spa-a>
+                  <spa-a><a href="/docs/debugging_with_agents" class="secondary">Debugging with
+                    Agents</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/glossary" role="link" class="secondary">Glossary</spa-a>
+                  <spa-a><a href="/docs/glossary" class="secondary">Glossary</a></spa-a>
                 </li>
               </ul>
             </details>
@@ -378,28 +375,40 @@
               <summary title="Advanced">Advanced</summary>
               <ul role="tree">
                 <li>
-                  <spa-a route-href="/docs/diving_deeper" role="link" class="secondary">Diving Deeper</spa-a>
+                  <spa-a><a href="/docs/diving_deeper" class="secondary">Diving Deeper</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/origin_story" role="link" class="secondary">Origin Story</spa-a>
+                  <spa-a><a href="/docs/origin_story" class="secondary">Origin Story</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/adapter_state_orchestrator" role="link" class="secondary">Adapter,
-                    State, Orchestrator</spa-a>
+                  <spa-a><a href="/docs/adapter_state_orchestrator" class="secondary">Adapter,
+                    State, Orchestrator</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/prior_art" role="link" class="secondary">Prior Art</spa-a>
+                  <spa-a><a href="/docs/prior_art" class="secondary">Prior Art</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/limitations" role="link" class="secondary">Limitations</spa-a>
+                  <spa-a><a href="/docs/limitations" class="secondary">Limitations</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/roadmap" role="link" class="secondary">Roadmap</spa-a>
+                  <spa-a><a href="/docs/roadmap" class="secondary">Roadmap</a></spa-a>
                 </li>
                 <li>
-                  <spa-a route-href="/docs/contributing" role="link" class="secondary">Contributing</spa-a>
+                  <spa-a><a href="/docs/contributing" class="secondary">Contributing</a></spa-a>
                 </li>
               </ul>
+            </details>
+            <!-- posts load on first open (quark-sheet below); no-ssr: the fetch is cross-origin -->
+            <details bind-blog no-ssr>
+              <summary title="Blog">Blog</summary>
+              <provider-fetch>
+                <ul role="tree">
+                  <template>
+                    <li><a class="secondary"></a></li>
+                  </template>
+                </ul>
+              </provider-fetch>
+              <a href="https://scripture.excom.dev" class="secondary">All posts</a>
             </details>
           </div>
           <div class="package-links" aria-label="Packages">
@@ -432,7 +441,7 @@
             <small class="desktop-only">
               <a href="https://github.com/excom-dev/nucleus" target="_blank" rel="noopener">Source</a>
               <a href="https://github.com/excom-dev/nucleus/issues" target="_blank" rel="noopener">Issues</a>
-              <spa-a route-href="/docs/contributing" role="link">Contribute</spa-a>
+              <spa-a><a href="/docs/contributing">Contribute</a></spa-a>
             </small>
             <small class="desktop-only">© excom · MIT</small>
             <!-- ≤768px only. This template is stamped twice, so no ids here.
@@ -440,8 +449,10 @@
                    `<template>` would have to live outside this block. -->
             <ul class="mobile-only">
               <li>
-                <spa-a route-href="/" role="link" aria-label="Nucleus Stack home">
-                  <img src="/img/nucleus.svg" alt="Nucleus Stack" />
+                <spa-a>
+                  <a href="/" aria-label="Nucleus Stack home">
+                    <img src="/img/nucleus.svg" alt="Nucleus Stack" />
+                  </a>
                 </spa-a>
               </li>
               <!-- the company's own site: another origin, so a plain link -->
@@ -478,7 +489,7 @@
         <ul role="tree">
           <template>
             <li>
-              <spa-a role="link" class="secondary"></spa-a>
+              <spa-a><a class="secondary"></a></spa-a>
               <ul role="tree" bind-anchors>
                 <li><a href="#md-installation" class="secondary">Installation</a></li>
                 <li>
@@ -497,7 +508,7 @@
                       <summary></summary>
                       <ul role="tree">
                         <template>
-                          <li><spa-a role="link" class="secondary"></spa-a></li>
+                          <li><spa-a><a class="secondary"></a></spa-a></li>
                         </template>
                       </ul>
                     </details>
@@ -579,9 +590,6 @@
       </dialog>
     </provider-fetch>
   </main>
-
-  <include-content is-active class="abstract"
-    template-ref="/views/release-notice/release-notice.html"></include-content>
 </body>
 
 </html>

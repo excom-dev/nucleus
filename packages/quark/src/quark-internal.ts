@@ -10,7 +10,14 @@ export interface ListenerMeta {
 }
 import { deref, QuarkLogger } from "./utils";
 import { hashObject } from "@excom/hash-object";
-import { isHydrating, LoopGuard } from "@excom/kit-utils";
+import {
+  _isHydrating,
+  _safeUrl,
+  _URL_ATTRS,
+  LoopGuard,
+} from "@excom/kit-utils";
+/** `onclick`, `onerror`, ...: letters only, so `on-x` / `one-way` pass. */
+const _EVENT_HANDLER_ATTR = /^on[a-z]+$/i;
 export interface TQuarkElement extends HTMLElement {
   _q_: QuarkInternal;
 }
@@ -223,6 +230,16 @@ export class QuarkInternal {
     const instance = this.getInstance(quarkHash);
     return instance.attributes;
   }
+  /**
+   * Write one attribute. A script URL (`javascript:`, `vbscript:`,
+   * `data:text/html`) bound to `href` / `src` / `action` / `formaction` /
+   * `srcset` / `poster` / `data` / `xlink:href` is dropped with a warning:
+   * data must not run script through a link / form / frame.
+   * An event-handler attribute (`/^on[a-z]+$/i`: `onclick`, `OnError`,
+   * `onload`) is never written, removed included: the write is dropped with a
+   * warning and the attribute keeps its value. Dashed names (`on-click`,
+   * `one-way`) are not handlers and write as given.
+   */
   setAttr(
     quarkHash: string,
     name: string,
@@ -233,10 +250,31 @@ export class QuarkInternal {
     // `undefined` = no-op (leave the attribute alone). `null` / false = wipe.
     if (value === undefined) return;
     const instance = this.getInstance(quarkHash);
+    // data must never install a handler (author-written HTML is untouched)
+    if (_EVENT_HANDLER_ATTR.test(name)) {
+      QuarkLogger.warn({
+        method: "setAttr",
+        message: `Quark: blocked an event-handler attribute "${name}"`,
+        element: this.element,
+      });
+      return;
+    }
     const _val = typeof value === "boolean" ? (value ? "" : null) : value;
     const shouldRemove = _val === null;
     // compared as written: `0` and "0" are one value, never rewritten
     const next = shouldRemove ? null : String(_val);
+    if (
+      next !== null &&
+      _URL_ATTRS.has(name.toLowerCase()) &&
+      _safeUrl(next) === null
+    ) {
+      QuarkLogger.warn({
+        method: "setAttr",
+        message: `Quark: blocked a script URL in "${name}"`,
+        element: this.element,
+      });
+      return;
+    }
     const oldVal = this.element.getAttribute(name);
     const ledger = this.cascade?.get(name);
     // what this commit's replaced paints of the key would have left
@@ -266,7 +304,7 @@ export class QuarkInternal {
     }
     if (_val !== shownVal) {
       instance.attributes[name] = true;
-    } else if (!shouldRemove && isHydrating()) {
+    } else if (!shouldRemove && _isHydrating()) {
       // the server painted it: this sheet owns it, as after a cold write
       // (a `dataset` key it drops later is removed)
       instance.attributes[name] = true;

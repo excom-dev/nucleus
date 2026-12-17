@@ -170,6 +170,8 @@ describe("a kit shaped as published", () => {
       "dist/index.js": "document.body.dataset.kit = 'published-index-marker';\n",
       "dist/index.d.ts": "",
       "dist/nucleus-kit.progressive.min.js": "document.body.dataset.kit = 'published-code-marker';\n",
+      // the bundler build: keeps its `@excom/*` imports, never for a page as is
+      "dist/nucleus-kit.progressive.js": "document.body.dataset.kit = 'published-bundler-marker';\n",
       "dist/nucleus-kit.progressive.d.ts": "",
       "dist/basic.css": ".published-marker { color: blue; }\n",
     });
@@ -184,8 +186,17 @@ describe("a kit shaped as published", () => {
     const [workspace, kit] = await Promise.all([unpkgKitOf(tmp), unpkgKitOf(published)]);
     expect(["nucleus-kit.progressive", "basic.css"].map((path) => workspace.url(path))).toEqual([MIN, CSS]);
     expect(
-      ["nucleus-kit.progressive", "nucleus-kit.progressive.min", "basic.css", "nucleus-kit.progressive.min.min"].map((path) => kit.url(path))
-    ).toEqual([MIN, MIN, CSS, undefined]);
+      [
+        "nucleus-kit.progressive",
+        "nucleus-kit.progressive.js",
+        "dist/nucleus-kit.progressive",
+        "dist/nucleus-kit.progressive.js",
+        "nucleus-kit.progressive.min",
+        "nucleus-kit.progressive.min.js",
+        "basic.css",
+        "nucleus-kit.progressive.min.min",
+      ].map((path) => kit.url(path))
+    ).toEqual([MIN, MIN, MIN, MIN, MIN, MIN, CSS, undefined]);
     const shapes = path.join(tmp, "shapes");
     writeFiles(shapes, {
       "node_modules/@excom/nucleus-kit/package.json": JSON.stringify({
@@ -205,15 +216,16 @@ describe("a kit shaped as published", () => {
     ]);
   });
 
-  it("bundles the entry by either spelling", async () => {
-    for (const spelling of ["nucleus-kit.progressive", "nucleus-kit.progressive.min"])
-      expect(await built(`bundled-${spelling}`, { "index.html": entry(`@excom/nucleus-kit/${spelling}`) }, "bundled", published)).toContain(
-        "published-code-marker"
-      );
+  it("bundles the bundler build by the bare spelling, the prebuilt one by .min", async () => {
+    for (const [spelling, marker] of [
+      ["nucleus-kit.progressive", "published-bundler-marker"],
+      ["nucleus-kit.progressive.min", "published-code-marker"],
+    ])
+      expect(await built(`bundled-${spelling}`, { "index.html": entry(`@excom/nucleus-kit/${spelling}`) }, "bundled", published)).toContain(marker);
   });
 
-  it("loads the file the kit exports from unpkg, by either spelling, and ships none of the kit", async () => {
-    for (const spelling of ["nucleus-kit.progressive", "nucleus-kit.progressive.min"]) {
+  it("loads the file the kit exports from unpkg, by any spelling, and ships none of the kit", async () => {
+    for (const spelling of ["nucleus-kit.progressive", "nucleus-kit.progressive.js", "dist/nucleus-kit.progressive.js", "nucleus-kit.progressive.min"]) {
       const output = await built(
         `unpkg-${spelling}`,
         {
@@ -225,7 +237,7 @@ describe("a kit shaped as published", () => {
       );
       expect(output).toContain(`<script type="module" crossorigin src="${MIN}"></script>`);
       expect(output).toContain(`@import "${CSS}"`);
-      expect(output).not.toMatch(/published-(index-|code-)?marker/);
+      expect(output).not.toMatch(/published-(index-|code-|bundler-)?marker/);
     }
   });
 

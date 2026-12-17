@@ -27,12 +27,7 @@ track loading / success / error state automatically.
 
 ## Usage
 
-Compose `FetchableElement`, then call `doFetch([url, requestInit])` —
-usually built via `getFetchArgs(customFetchArgs?)` — whenever the
-subclass decides a request should run. Concrete consumers include
-`<provider-fetch>` (fetch on attribute change), `<super-form>` (fetch on
-submit), and `<web-authn>` (WebAuthn ceremonies that still round-trip to
-a server).
+Compose `FetchableElement`, then call `doFetch([url, requestInit])` — usually built via `getFetchArgs()` — whenever your element decides a request should run. `<provider-fetch>` and `<web-authn>` are built on it.
 
 ```ts
 import { Neutron } from "@excom/neutron";

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Fix the demo reset control writing the demo source into a textarea inside the demo instead of the code editor",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

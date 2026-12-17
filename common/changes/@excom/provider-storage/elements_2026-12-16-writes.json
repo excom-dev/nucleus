@@ -1,0 +1,15 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Add writes: `store-method` and the `--get` / `--put` / `--patch` / `--post` / `--delete` commands store a form as JSON (`put` replaces, `patch` merges per JSON Merge Patch, `post` appends to an array, `delete` removes). Connecting always reads",
+      "type": "minor"
+    },
+    {
+      "packageName": "@excom/provider-storage",
+      "comment": "Add `listen-for` / `form-ref`; every `provider-storage` on the same store and key re-reads after a write on this page",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-storage"
+}

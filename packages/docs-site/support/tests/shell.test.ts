@@ -429,14 +429,21 @@ describe("editor helpers", () => {
     expect(template.innerHTML).toBe("<b>x</b>");
   });
 
-  it("resetDemo restores the textarea and fires input", () => {
+  it("resetDemo restores the editor textarea, not the demo's, and fires input", () => {
     document.body.innerHTML = `
-      <div class="live-demo"><textarea>edited</textarea></div>`;
-    const textarea = document.querySelector("textarea")!;
+      <article class="live-demo">
+        <section aria-label="preview"><textarea name="note">draft</textarea></section>
+        <footer><div class="edit-code"><textarea>edited</textarea></div>
+          <button aria-label="reset"></button></footer>
+      </article>`;
+    const [demoField, editor] = document.querySelectorAll("textarea");
     const onInput = vi.fn();
-    textarea.addEventListener("input", onInput);
-    resetDemo("<p>orig</p>")({ target: textarea });
-    expect(textarea.value).toBe("<p>orig</p>");
+    editor.addEventListener("input", onInput);
+    resetDemo("<p>orig</p>")({
+      target: document.querySelector("[aria-label='reset']"),
+    });
+    expect(editor.value).toBe("<p>orig</p>");
+    expect(demoField.value).toBe("draft");
     expect(onInput).toHaveBeenCalledTimes(1);
   });
 
@@ -503,7 +510,7 @@ describe("didCompleteLink", () => {
       router?: { previousStates: Array<{ url: string }> };
     };
     if (past) manager.router = { previousStates: past };
-    manager.innerHTML = `<ul><li><spa-a route-href="${href}"></spa-a></li></ul>`;
+    manager.innerHTML = `<ul><li><spa-a><a href="${href}"></a></spa-a></li></ul>`;
     document.body.append(manager);
     return manager.querySelector("spa-a")!;
   };
@@ -522,7 +529,7 @@ describe("didCompleteLink", () => {
   });
 
   it("is false outside a spa-manager or before it has a router", () => {
-    document.body.innerHTML = `<spa-a route-href="/"></spa-a>`;
+    document.body.innerHTML = `<spa-a><a href="/"></a></spa-a>`;
     expect(didCompleteLink(document.querySelector("spa-a")!)).toBe(false);
     expect(didCompleteLink(linkIn("/"))).toBe(false);
   });
@@ -815,11 +822,11 @@ describe("examples", () => {
       [
         ...doc
           .querySelector<HTMLTemplateElement>("#template-site-nav")!
-          .content.querySelectorAll("spa-a"),
+          .content.querySelectorAll("spa-a > a"),
       ]
-        .filter(isExample)
+        .filter((link) => link.getAttribute("href")?.startsWith("/examples/"))
         .map((link) => [
-          link.getAttribute("route-href"),
+          link.getAttribute("href"),
           link.textContent!.replace(/\s+/g, " ").trim(),
         ])
     ).toEqual(
@@ -938,7 +945,7 @@ describe("site guides", () => {
     for (const { file, list } of lists) {
       expect(list?.tagName, file).toBe("UL");
       expect(
-        list!.querySelectorAll("spa-a[route-href]").length,
+        list!.querySelectorAll("spa-a > a[href]").length,
         file
       ).toBeGreaterThan(0);
     }
@@ -989,5 +996,36 @@ describe("inline sheets", () => {
     });
     expect(pages.length).toBeGreaterThan(2);
     expect(hazards).toEqual([]);
+  });
+});
+
+describe("package demos", () => {
+  const packagesDir = resolve(
+    dirname(fileURLToPath(import.meta.url)),
+    "../../.."
+  );
+  const demos = readdirSync(packagesDir).flatMap((pkg) => {
+    const dir = resolve(packagesDir, pkg, "support/demos");
+    try {
+      return readdirSync(dir)
+        .filter((f) => f.endsWith(".html"))
+        .map((file) => ({
+          pkg,
+          name: file.slice(0, -5),
+          html: readFileSync(resolve(dir, file), "utf8"),
+        }));
+    } catch {
+      return [];
+    }
+  });
+
+  it("never reuse the id of their docs-site wrapper (commandfor/for/anchors would hit the wrapper)", () => {
+    expect(demos.length).toBeGreaterThan(0);
+    const clashes = demos
+      .filter(({ pkg, name, html }) =>
+        html.includes(`id="${getDemoId(pkg, name)}"`)
+      )
+      .map(({ pkg, name }) => `${pkg}/${name}`);
+    expect(clashes).toEqual([]);
   });
 });

@@ -6,7 +6,7 @@ Fire an event whenever a configured element mutates.
 
 ## Features
 
-- **Mutation events** Fires `dom-observer-change` on target changes
+- **Mutation events** Fires `dom-observer-changed` on target changes
 - **Selector-based** `target-ref` resolves any element, anywhere
 - **Waits for its target** No matching element yet? It watches for one
 - **Fires once immediately** An empty-`mutations` fire on resolve lets
@@ -19,11 +19,11 @@ Fire an event whenever a configured element mutates.
 
 ## Usage
 
-Point `target-ref` at any selector, then react to `dom-observer-change`
+Point `target-ref` at any selector, then react to `dom-observer-changed`
 with `<event-handler>` (or Quark).
 
 ```html
-<event-handler listen-for="dom-observer-change" fire-event="watched-changed">
+<event-handler listen-for="dom-observer-changed" fire-event="watched-changed">
   <dom-observer target-ref="#watched"></dom-observer>
 </event-handler>
 ```

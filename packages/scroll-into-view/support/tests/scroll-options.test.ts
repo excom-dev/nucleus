@@ -159,9 +159,9 @@ describe("scroll-into-view (triggers)", () => {
     expect(scrollMock).toHaveBeenCalledWith(el, expect.any(Object));
   });
 
-  it("does not scroll on connect when listen-for-lifecycle is set", async () => {
+  it("does not scroll on connect when only another lifecycle is listened for", async () => {
     fixture<HTMLScrollIntoViewElement>(
-      `<scroll-into-view listen-for-lifecycle="disconnected"></scroll-into-view>`,
+      `<scroll-into-view listen-for="lifecycle:disconnected"></scroll-into-view>`,
     );
     await settle();
     expect(scrollMock).not.toHaveBeenCalled();

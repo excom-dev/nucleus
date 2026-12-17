@@ -60,5 +60,5 @@ Enforced at definition time or by convention:
 - Events are tag-prefixed (`press-tracker-press`), never bare (`change`).
 - Attribute names may not start with `q-`, `n-`, `on-`, or `off-` (reserved by Quark and Neutron).
 - Prop names may not shadow Neutron internals or effect keywords (`returns`, `content`, lifecycle names, `_n_`, `_q_`).
-- Private state and methods take a leading underscore.
+- Private state and methods take a leading underscore. A prop named `_like-this` is never an attribute (set `attr` on it to opt back in).
 - Loosely couple: element-typed props use `store: "weak"`, and anything else that holds a node is cleared in `onDisconnected`.

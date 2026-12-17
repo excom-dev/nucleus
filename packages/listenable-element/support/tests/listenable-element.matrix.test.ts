@@ -260,7 +260,7 @@ describe("ListenableElement lifecycles", () => {
 
   it("handles connected on mount, ignores synchronous moves, re-handles on reconnect", async () => {
     const el = fixture<any>(
-      `<${COMPOSED_TAG} listen-for-lifecycle="connected"></${COMPOSED_TAG}>`,
+      `<${COMPOSED_TAG} listen-for="lifecycle:connected"></${COMPOSED_TAG}>`,
     );
     expect(composedSpy).toHaveBeenCalledTimes(1);
     expect(composedSpy).toHaveBeenCalledWith("connected");
@@ -283,7 +283,7 @@ describe("ListenableElement lifecycles", () => {
 
   it("handles connected only once with listen-once", async () => {
     const el = fixture<any>(
-      `<${COMPOSED_TAG} listen-for-lifecycle="connected" listen-once></${COMPOSED_TAG}>`,
+      `<${COMPOSED_TAG} listen-for="lifecycle:connected" listen-once></${COMPOSED_TAG}>`,
     );
     expect(composedSpy).toHaveBeenCalledTimes(1);
     el.remove();
@@ -295,7 +295,7 @@ describe("ListenableElement lifecycles", () => {
 
   it("handles the adopted lifecycle", async () => {
     const el = fixture<any>(
-      `<${COMPOSED_TAG} listen-for-lifecycle="adopted"></${COMPOSED_TAG}>`,
+      `<${COMPOSED_TAG} listen-for="lifecycle:adopted"></${COMPOSED_TAG}>`,
     );
     expect(composedSpy).not.toHaveBeenCalled();
 
@@ -319,7 +319,7 @@ describe("ListenableElement lifecycles", () => {
 
   it("ignores lifecycles that are not listed", async () => {
     const el = fixture<any>(
-      `<${COMPOSED_TAG} listen-for-lifecycle="disconnected"></${COMPOSED_TAG}>`,
+      `<${COMPOSED_TAG} listen-for="lifecycle:disconnected"></${COMPOSED_TAG}>`,
     );
     expect(composedSpy).not.toHaveBeenCalled();
     el.adoptedCallback();

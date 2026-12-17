@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the todo app and Quick Start: rows save on `change` without `<super-form>`, and the row layout styles match the markup",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

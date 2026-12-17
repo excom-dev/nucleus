@@ -2,7 +2,7 @@
   content: "Delivering to #{$checkout.address.city}, #{$checkout.address.postcode}: fees for the #{$checkout.zone} zone.";
 }
 [bind-options] {
-  content: iterate($checkout.deliveryOptions, none, "id");
+  content: iterate($checkout.deliveryOptions, "id");
   input {
     value: item.id;
     checked: item.id == $checkout.delivery;

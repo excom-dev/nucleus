@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Fix the demo helper re-reading storage through a `--get` command instead of re-setting `key-name`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

@@ -1,46 +1,32 @@
 <section>
-  <super-form id="demo-super-form-external" class="tag-article grid">
-    <form action="/api/echo" method="post">
-      <label>
-        Nickname
-        <input type="text" name="nickname" placeholder="John" required>
-      </label>
-    </form>
-    <ul></ul>
-    <ul></ul>
-    <template id="demo-super-form-item">
-      <li class="tag-code"></li>
-    </template>
-  </super-form>
-  <button type="button" command="--submit" commandfor="demo-super-form-external">
-    Save (outside the form)
-  </button>
+  <provider-fetch listen-for="submit" form-ref="#demo-signup-form">
+    <super-form id="demo-signup">
+      <form id="demo-signup-form" action="/api/echo" method="post">
+        <label>Email <input type="email" name="email" required></label>
+        <small bind-error="email"></small>
+        <label>Age <input type="number" name="age" min="18" required></label>
+        <small bind-error="age"></small>
+      </form>
+    </super-form>
+    <p></p>
+  </provider-fetch>
+  <menu>
+    <li><button type="button" command="--validate" commandfor="demo-signup">Check</button></li>
+    <li><button type="button" command="--reset" commandfor="demo-signup">Reset</button></li>
+    <li><button type="button" command="--submit" commandfor="demo-signup">Sign up</button></li>
+  </menu>
   <quark-sheet>
-    @use "quark:util" as *;
-
-    super-form[is-success] {
-      $res: prop("provision");
-      li { content: "#{index}: #{to-json(item)}"; }
-      ul:first-of-type { content: iterate($res.body.json, "#demo-super-form-item"); }
-      ul:last-of-type { content: iterate($res, "#demo-super-form-item"); }
+    super-form[was-submitted] {
+      $errors: prop("provision").errors;
+      [bind-error] { content: $errors[attr("bind-error")]; }
+    }
+    super-form:not([was-submitted]) [bind-error] { content: ""; }
+    provider-fetch[is-success] {
+      $user: prop("provision").body.json;
+      p { content: "Signed up #{$user.email}"; }
     }
   </quark-sheet>
   <style>
-    #demo-super-form-external-trigger { max-width: none; }
-    #demo-super-form-external-trigger super-form {
-      width: 100%;
-      &[is-loading] {
-        opacity: 0.5;
-        border: 1px dashed yellow;
-      }
-      &[is-success] { border: 1px solid green; }
-      &[is-error] {
-        border: 1px solid red;
-        &::before { content: "An error occurred."; }
-      }
-      ul:first-of-type::before { content: "Submitted JSON:"; }
-      ul:last-of-type::before { content: "Response data:"; }
-      li { display: block; }
-    }
+    #demo-super-form-external-trigger super-form[was-submitted] :invalid { outline: 1px solid red; }
   </style>
 </section>

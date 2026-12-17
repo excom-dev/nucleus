@@ -71,7 +71,7 @@ Short rules with rationale. They exist because the document *is* the state — k
 | Smell | Fix |
 | --- | --- |
 | Toggling `.active` classes from a handler | Set an attribute; let CSS and Quark select on it |
-| A Quark sheet variable that's never read | Move the effect to the event that causes it: an `@on` block with `handle:` or `@dispatch`. Consider `<event-handler listen-for-lifecycle="connected">` for a connect-time effect. |
+| A Quark sheet variable that's never read | Move the effect to the event that causes it: an `@on` block with `handle:` or `@dispatch`. Consider `<event-handler listen-for="lifecycle:connected">` for a connect-time effect. |
 | Two attributes flipped one after another to mean one thing | Prefer single attribute with a meaningful value |
 | A custom element that reaches into a sibling or parent | Fire an event; let a rule coordinate |
 | A bubbling `my-element-trigger` event that means "do this" | Accept a `--verb` command (`onCommand`); invoke it with `<button command commandfor>` |

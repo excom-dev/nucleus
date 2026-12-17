@@ -16,7 +16,7 @@ Every NucleusKit element obeys the same contract: it is an [Adapter](/docs/adapt
 provider-fetch[is-loading] { opacity: 0.5; }
 ```
 
-**Events out.** Custom events carry the tag name as a prefix (`super-form-success`, `spa-route-render`) so they never shadow native ones. Most bubble, which means a single listener higher in the tree can hear an entire subtree.
+**Events out.** Custom events carry the tag name as a prefix (`provider-fetch-success`, `spa-route-render`) so they never shadow native ones. Most bubble, which means a single listener higher in the tree can hear an entire subtree.
 
 **Data out.** Providers — and a few others — publish a rich payload as a *provision*: the parsed response, route params, a geolocation reading. Quark reads it with `prop("provision")`:
 
@@ -58,13 +58,13 @@ NucleusKit elements follow the recommended naming conventions.
 
 **Layout** — `content-carousel`, `content-drawer`, `content-tabs`, `dialog-anchor`, `dismiss-watcher`, `data-table`
 
-**Content / routing** — `include-content`, `spa-route` (with `spa-manager`, `spa-a`), `scroll-into-view`
+**Content / routing** — `include-content`, `super-img`, `spa-route` (with `spa-manager`, `spa-a`), `scroll-into-view`
 
 **Forms / auth** — `super-form`, `super-input`, `web-authn`
 
-**Providers** — `provider-fetch`, `provider-geolocation`, `provider-orientation`, `provider-storage`
+**Providers** — `provider-fetch`, `provider-geolocation`, `provider-orientation`, `provider-sse`, `provider-storage`, `provider-websocket`
 
-**Platform** — `detect-browser`, `detect-features`, `detect-media`, `dom-observer`, `event-handler`, `network-status`, `service-worker`
+**Platform** — `clipboard-copy`, `detect-browser`, `detect-features`, `detect-media`, `detect-permission`, `detect-visibility`, `dom-observer`, `event-handler`, `network-status`, `service-worker`
 
 **Orchestration** — `quark-sheet`
 
@@ -86,7 +86,7 @@ The sidebar lists every package with its current API. `nucleus-kit` installs the
 <event-handler class="tag-backdrop" role="presentation" target-ref="content-drawer:has(+ :scope)" command-name="--close"></event-handler>
 ```
 
-Every command an element accepts (`--fetch`, `--submit`, `--reload`, `--open`) is listed on its package page under *Commands*. A `<button>` reaches its target by id; `<event-handler command-name>` reaches it by selector and can relay any event (`listen-for="super-form-success"`).
+Every command an element accepts (`--fetch`, `--submit`, `--reload`, `--open`) is listed on its package page under *Commands*. A `<button>` reaches its target by id; `<event-handler command-name>` reaches it by selector and can relay any event (`listen-for="provider-fetch-success"`).
 
 ## Native elements are Adapters too
 

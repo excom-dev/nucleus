@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Fix data-table export demos by making demo ids differ from the docs wrapper id; add a test that fails on a clash",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

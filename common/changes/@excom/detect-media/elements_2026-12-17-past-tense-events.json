@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-media",
+      "comment": "Update the event to past tense: `detect-media-change` is now `detect-media-changed` (and `DetectMediaChangedEvent`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/detect-media"
+}

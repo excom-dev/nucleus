@@ -230,17 +230,17 @@ describe("package view", () => {
     expect(page.querySelector(".md-content h1")?.textContent).toBe("Props");
 
     const crumb = page.querySelector("[bind-package-link]")!;
-    expect(crumb.getAttribute("route-href")).toBe("/packages/neutron");
+    expect(crumb.getAttribute("href")).toBe("/packages/neutron");
     expect(crumb.textContent).toBe("neutron");
 
     expect(page.hasAttribute("data-has-prev")).toBe(true);
     expect(page.hasAttribute("data-has-next")).toBe(true);
     expect(
-      page.querySelector("[bind-prev-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-prev-page]")?.getAttribute("href"),
     ).toBe("/packages/neutron");
     expect(page.querySelector("[bind-prev-page]")?.textContent).toBe("neutron");
     expect(
-      page.querySelector("[bind-next-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-next-page]")?.getAttribute("href"),
     ).toBe("/packages/neutron/effects");
     expect(page.querySelector("[bind-next-page]")?.textContent).toBe("Effects");
   });
@@ -255,7 +255,7 @@ describe("package view", () => {
     expect(page.hasAttribute("data-has-prev")).toBe(false);
     expect(page.hasAttribute("data-has-next")).toBe(true);
     expect(
-      page.querySelector("[bind-next-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-next-page]")?.getAttribute("href"),
     ).toBe("/packages/neutron/props");
   });
 
@@ -267,7 +267,7 @@ describe("package view", () => {
 
     expect(page.hasAttribute("data-has-next")).toBe(false);
     expect(
-      page.querySelector("[bind-prev-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-prev-page]")?.getAttribute("href"),
     ).toBe("/packages/neutron/props");
   });
 
@@ -287,7 +287,7 @@ describe("package view", () => {
     expect(page.hasAttribute("data-has-prev")).toBe(false);
     expect(page.hasAttribute("data-has-next")).toBe(true);
     expect(
-      page.querySelector("[bind-next-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-next-page]")?.getAttribute("href"),
     ).toBe("/docs/core_concepts");
     expect(page.querySelector("[bind-next-page]")?.textContent).toBe(
       "Core Concepts",
@@ -308,7 +308,7 @@ describe("package view", () => {
     const { page } = await mountPage({ name: "core_concepts" });
 
     expect(
-      page.querySelector("[bind-prev-page]")?.getAttribute("route-href"),
+      page.querySelector("[bind-prev-page]")?.getAttribute("href"),
     ).toBe("/");
     expect(page.hasAttribute("data-has-next")).toBe(false);
   });
@@ -379,7 +379,7 @@ describe("package view", () => {
     for (const list of ["#md-start-here + ul", "#md-next-steps + ul"]) {
       const completed = [
         ...page.querySelectorAll(`${list} spa-a[data-completed]`),
-      ].map((a) => a.getAttribute("route-href"));
+      ].map((link) => link.querySelector("a")?.getAttribute("href"));
       expect(completed).toEqual([quickStart, styling]);
       // every other guide link, including the "Other Guides" row, stays open
       expect(page.querySelectorAll(`${list} spa-a`).length).toBeGreaterThan(8);

@@ -30,7 +30,7 @@ describe("detect-media", () => {
   it("reflects the initial match and publishes a provision without firing change", () => {
     stubMatchMedia({ [COARSE]: true });
     const change = vi.fn();
-    document.body.addEventListener("detect-media-change", change);
+    document.body.addEventListener("detect-media-changed", change);
 
     const el = mount(COARSE);
 
@@ -71,13 +71,13 @@ describe("detect-media", () => {
     expect(spy.mock.calls[0][0].target).toBe(el);
   });
 
-  it("follows change: attribute, a new provision object, and detect-media-change", () => {
+  it("follows change: attribute, a new provision object, and detect-media-changed", () => {
     stubMatchMedia({ [COARSE]: false });
     const el = mount(COARSE);
     const fake = lastFake();
     const change = vi.fn();
     // bubbles, listen on the parent
-    el.parentElement!.addEventListener("detect-media-change", change);
+    el.parentElement!.addEventListener("detect-media-changed", change);
     const before = el.provision;
 
     fake.flip(true);
@@ -192,7 +192,7 @@ describe("detect-media", () => {
     const el = mount(COARSE);
     const first = lastFake();
     const change = vi.fn();
-    document.body.addEventListener("detect-media-change", change);
+    document.body.addEventListener("detect-media-changed", change);
 
     el.remove();
     await wait(0);

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-fetch",
+      "comment": "Add file uploads: a `form-ref` / child form with `enctype=\"multipart/form-data\"` (or a submit button's `formenctype`) now sends its `FormData`, files included, and lets the browser set `Content-Type`; `application/x-www-form-urlencoded` sends its text fields URL-encoded. Fix a `FormData` / `URLSearchParams` / string body being JSON-stringified: only plain objects and arrays are sent as JSON",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-fetch"
+}

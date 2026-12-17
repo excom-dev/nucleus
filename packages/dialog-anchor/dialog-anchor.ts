@@ -11,7 +11,7 @@ import { Neutron } from "@excom/neutron";
  *
  * By default it listens for `click`; set `listen-for` (from
  * `ListenableElement`) to toggle on another event instead — e.g. auto-close
- * a dialog when a nested `<super-form>` succeeds.
+ * a dialog when a nested `<provider-fetch>` succeeds.
  *
  * @summary Open/close a `<dialog>` — by selector or nearest ancestor.
  *
@@ -64,10 +64,9 @@ export const DialogAnchor = Neutron.compose([
     },
   })
   .onConnected(
-    ({ listenFor, listenForLifecycle, handleEvent, isMoving }) =>
+    ({ listenFor, handleEvent, isMoving }) =>
       !isMoving &&
-      !listenFor?.length &&
-      !listenForLifecycle?.length && {
+      !listenFor?.length && {
         addListener: ["click", handleEvent],
       }
   );

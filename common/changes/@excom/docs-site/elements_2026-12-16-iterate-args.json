@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update views and guides to the new `iterate()` argument order",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

@@ -7,7 +7,7 @@ import type {
   TMapTouchEvent,
 } from "./src/types";
 import { EASINGS, parseCoordsFromTokens, queueTask } from "./src/utils";
-import { createElement, deleteUndefined, isPojo } from "@excom/kit-utils";
+import { _createElement, _deleteUndefined, _isPojo } from "@excom/kit-utils";
 import { loadDependency } from "@excom/kit-utils/load-dependency";
 import { ConstructorType, Neutron, TokenList } from "@excom/neutron";
 
@@ -24,7 +24,7 @@ const centerCameraOpts = (el: any): TCameraOptions => {
       ];
     }
   }
-  return deleteUndefined({
+  return _deleteUndefined({
     center: coords, // [lng, lat]; lat must be -90..90
     zoom: el.centerZoom || 1, // starting zoom
     pitch: el.centerPitch || 0, // degrees
@@ -37,7 +37,7 @@ const centerCameraOpts = (el: any): TCameraOptions => {
 const activeCameraOpts = (el: any): TCameraOptions => {
   const coords = parseCoordsFromTokens(el.activeCoords, el.camOffset) ||
     parseCoordsFromTokens(el.centerCoords, el.camOffset) || [0, 0];
-  return deleteUndefined({
+  return _deleteUndefined({
     center: coords,
     zoom: el.activeZoom ?? undefined,
     pitch: el.activePitch ?? undefined,
@@ -53,7 +53,7 @@ const shouldAnimate = (el: any): boolean => {
   );
 };
 const animateCameraOpts = (el: any): TAnimationOptions => {
-  return deleteUndefined({
+  return _deleteUndefined({
     // Even `cam-animate=""` still animates with the default easing
     animate: shouldAnimate(el),
     easing:
@@ -213,8 +213,8 @@ export const MapboxView = Neutron({
         queueTask(element.mapInstance, (m) => {
           const cbResult = cb?.();
           if (!cb || cbResult) {
-            const updateObject = isPojo(cbResult) ? cbResult : {};
-            const cameraOpts = deleteUndefined({
+            const updateObject = _isPojo(cbResult) ? cbResult : {};
+            const cameraOpts = _deleteUndefined({
               ...(destination === "center"
                 ? centerCameraOpts(element)
                 : activeCameraOpts(element)),
@@ -225,7 +225,7 @@ export const MapboxView = Neutron({
                   undefined,
                 ])
               ),
-              ...deleteUndefined(updateObject),
+              ..._deleteUndefined(updateObject),
             });
             if (destination === "center" && element.isAnimated) {
               // Continuous tracking: `easeTo` for short incremental updates
@@ -258,11 +258,11 @@ export const MapboxView = Neutron({
   })
   .onConnected((el) => {
     if (el.isMoving) return;
-    const cssLink = createElement("link", {
+    const cssLink = _createElement("link", {
       rel: "stylesheet",
       href: "https://api.mapbox.com/mapbox-gl-js/v3.9.2/mapbox-gl.css",
     });
-    const div = createElement("div", {
+    const div = _createElement("div", {
       style: "height: 100%; width: 100%;",
       id: `mapbox-container-${Math.random().toString(36).substr(2, 9)}`,
     });

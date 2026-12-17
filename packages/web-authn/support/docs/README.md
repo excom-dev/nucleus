@@ -57,7 +57,7 @@ web-authn[is-success] {
 }
 ```
 
-Chain a next step off success the same way you would for any `<super-form>` or `<provider-fetch>`:
+Chain a next step off success the same way you would for any `<provider-fetch>`:
 
 ```html
 <event-handler listen-for="web-authn-success" fire-event="onboarding-step-complete">

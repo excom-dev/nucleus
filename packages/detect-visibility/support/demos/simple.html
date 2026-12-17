@@ -1,0 +1,27 @@
+<div>
+  <p>Scroll the box: the card fades in once it is on screen.</p>
+  <section aria-label="scroll box">
+    <detect-visibility observe-once>
+      <article>
+        <h4>Hello there</h4>
+        <p>Revealed by <code>is-visible</code>.</p>
+      </article>
+    </detect-visibility>
+  </section>
+  <style>
+    #demo-detect-visibility-simple {
+      & section {
+        height: 12rem;
+        overflow-y: auto;
+      }
+      & article {
+        margin-block: 16rem 2rem;
+        opacity: 0;
+        transition: opacity 0.6s;
+      }
+      & detect-visibility[is-visible] article {
+        opacity: 1;
+      }
+    }
+  </style>
+</div>

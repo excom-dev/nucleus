@@ -175,6 +175,53 @@ describe("Prop reflection", () => {
     expect(el.secretText).toBe("abc");
   });
 
+  it("keeps a `_`-prefixed prop off the attributes unless it states `attr`", async () => {
+    const changed = vi.fn();
+    const PrivateHost = Neutron({
+      tag: "private-props",
+      props: {
+        _draftText: String,
+        _isBusy: Boolean,
+        _retryCount: Number,
+        _tagNames: TokenList,
+        _shownText: { type: String, attr: "shown-text" },
+      },
+    }).onPropChanged("_draftText", changed);
+    PrivateHost.define();
+    const getPropConfig = (by: { prop?: string; attr?: string }) =>
+      PrivateHost.CustomElement.getPropConfig(by);
+    expect(getPropConfig({ prop: "_draftText" })!.attr).toBe(false);
+    expect(getPropConfig({ prop: "_shownText" })!.attr).toBe("shown-text");
+    expect(getPropConfig({ attr: "_draft-text" })).toBeUndefined();
+
+    // an attribute of that name is not the prop
+    const el = fixture<any>(
+      `<private-props _draft-text="from markup"></private-props>`
+    );
+    await wait(0);
+    expect(el._draftText).toBe(null);
+    changed.mockClear();
+
+    el._draftText = "a";
+    el._isBusy = true;
+    el._retryCount = 2;
+    el._tagNames = ["x"];
+    await wait(0);
+    expect(el.getAttributeNames()).toEqual(["_draft-text"]);
+    expect(el.getAttribute("_draft-text")).toBe("from markup");
+    expect([el._draftText, el._isBusy, el._retryCount, el._tagNames]).toEqual([
+      "a",
+      true,
+      2,
+      ["x"],
+    ]);
+    // reactions still run
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    el._shownText = "b";
+    expect(el.getAttribute("shown-text")).toBe("b");
+  });
+
   it("stores rich props on the instance, weakly when configured", () => {
     const el = document.createElement("reflect-props") as any;
     el.payload = { a: 1 };

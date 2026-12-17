@@ -1,6 +1,6 @@
 import type { DataTh } from "./data-th";
 import type { DataThSortEvent } from "./data-th";
-import { getChildren } from "@excom/kit-utils";
+import { _getChildren } from "@excom/kit-utils";
 import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 
 export type { DataThSortEvent };
@@ -78,6 +78,23 @@ const isSameProvision = (
   a.sortDirection === b.sortDirection &&
   a.filterValue === b.filterValue;
 
+// first characters a spreadsheet runs as a formula (OWASP CSV injection)
+const FORMULA_START = /^[=+\-@\t\r]/;
+// `-12.5`, `+3`, `-1,234.56`, `-.5`: stays a number, never prefixed
+const PLAIN_NUMBER = /^[-+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)$/;
+
+/**
+ * One quoted CSV cell. Newlines / doubled spaces are flattened, `"` doubled.
+ * A cell starting with `=` `+` `-` `@`, tab or CR that is not a plain number
+ * gets a leading `'`, so Excel / Sheets show it as text instead of running it.
+ */
+const csvCell = (text: string) => {
+  const data = text.replace(/(\r\n|\n|\r)/gm, "").replace(/(\s\s)/gm, " ");
+  const safe =
+    FORMULA_START.test(data) && !PLAIN_NUMBER.test(data) ? `'${data}` : data;
+  return `"${safe.replace(/"/g, '""')}"`;
+};
+
 const ROW_CONVERSION_MAP = {
   csv: (rows: HTMLElement[]): string => {
     const csv: string[] = [];
@@ -88,14 +105,7 @@ const ROW_CONVERSION_MAP = {
       ) as NodeListOf<HTMLElement> | null;
       if (cols) {
         for (let j = 0; j < cols.length; j++) {
-          // Strip newlines / doubled spaces so CSV cells stay one line
-          let data = cols[j].innerText
-            .replace(/(\r\n|\n|\r)/gm, "")
-            .replace(/(\s\s)/gm, " ");
-          // CSV: escape `"` as `""`
-          data = data.replace(/"/g, '""');
-          // Quoted cell
-          row.push('"' + data + '"');
+          row.push(csvCell(cols[j].innerText));
         }
         csv.push(row.join(","));
       }
@@ -159,8 +169,10 @@ const ROW_CONVERSION_MAP = {
  *   invoker: `data-file-type` (`csv`, the default, or `json`),
  *   `data-file-name` (default `export_table_<locale-date>`), and `data-full`
  *   to download every row in DOM order instead of only the visible rows in
- *   visual sort order. Filtering needs no command: write `filter-value` /
- *   `filter-casing`.
+ *   visual sort order. CSV cells starting with `=` `+` `-` `@`, tab or CR
+ *   get a leading `'` so spreadsheets don't run them as formulas (CSV
+ *   injection); plain numbers such as `-12.5` stay numbers. Filtering needs
+ *   no command: write `filter-value` / `filter-casing`.
  *
  * @fires data-table-sort - Cancelable. Dispatched when the active sort
  *   column / direction changes: on connect (if a `data-th` already has
@@ -240,7 +252,7 @@ export const DataTable = Neutron({
     },
     fireSortEvent: ({ activeDataTh, dataTbody }) => {
       if (!activeDataTh || !dataTbody) return {};
-      const rows = getChildren(dataTbody).otherChildren;
+      const rows = _getChildren(dataTbody).otherChildren;
       if (!rows?.length || rows.length < 2) return {};
       const sortDirection = (activeDataTh.getAttribute("sort-direction") ||
         "desc") as Directions;

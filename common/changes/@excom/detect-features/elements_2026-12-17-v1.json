@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-features",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/detect-features"
+}

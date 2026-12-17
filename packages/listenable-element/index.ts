@@ -1,5 +1,6 @@
 import { selectOne } from "../kit-utils/dom";
-import { matchesKey } from "../kit-utils/key-filter";
+import { _matchesKey } from "../kit-utils/key-filter";
+import { _parseListenFor } from "../kit-utils/listen-for";
 import { KitLogger } from "@excom/kit-logger";
 import { Neutron, TokenList } from "@excom/neutron";
 import { debounce } from "throttle-debounce";
@@ -16,7 +17,7 @@ export const ListenableElement = Neutron({
      * @option
      * Listen on another element / `window` / `document` — e.g. Escape to
      * dismiss a dialog from a global `keydown`. Defaults to `:scope`. Used
-     * with `listen-for`. Not compatible with `listen-for-lifecycle`. The
+     * with `listen-for` events. Not compatible with `lifecycle:` tokens. The
      * selector MUST resolve when `host-ref` is set — it will not wait for a
      * match to appear.
      * @values <CSS Selector> | window | document | html | body | head
@@ -24,16 +25,12 @@ export const ListenableElement = Neutron({
     hostRef: String,
     /**
      * @option
-     * Space-separated event names to listen for. Defaults to `click` when unset (and no lifecycle list is set).
-     * @values <EventName>…
+     * Space-separated event names and element lifecycles to handle. A
+     * `lifecycle:` prefix names a lifecycle: `submit lifecycle:connected`.
+     * Defaults to `click` when empty; a list of only lifecycles adds no `click`.
+     * @values <EventName>… | lifecycle:connected | lifecycle:disconnected | lifecycle:adopted
      */
     listenFor: TokenList,
-    /**
-     * @option
-     * Space-separated element lifecycles to handle.
-     * @values connected | disconnected | adopted
-     */
-    listenForLifecycle: TokenList,
     /**
      * @option
      * Handle each distinct event name / lifecycle at most once.
@@ -151,11 +148,11 @@ export const ListenableElement = Neutron({
       }
     },
     shouldLifecycleOnce: (
-      { listenForLifecycle, listenOnce, _lifecycleTracker },
+      { listenFor, listenOnce, _lifecycleTracker },
       lc: "connected" | "adopted" | "disconnected"
     ) => {
       const willRun =
-        listenForLifecycle?.includes(lc) &&
+        _parseListenFor(listenFor).lifecycles.includes(lc) &&
         (!listenOnce || !_lifecycleTracker.includes(lc));
       return [
         willRun && {
@@ -193,39 +190,33 @@ export const ListenableElement = Neutron({
       throw new Error(`Host element not found for ${element.hostRef}`);
     return { _hostElement: hostElement };
   })
-  .onPropChanged(
-    ["_hostElement", "listenFor"],
-    ({ _hostElement, listenFor, handleEvent, listenOnce }, previous) => {
-      // `previous` only has changed props; fall back to current values.
-      const removeHost =
-        previous && "_hostElement" in previous
-          ? previous._hostElement
-          : _hostElement;
-      const removeArgs = removeHost ? { target: removeHost } : {};
-      const addArgs = _hostElement ? { target: _hostElement } : {};
-      const prevEvents =
-        previous && "listenFor" in previous
-          ? previous.listenFor?.length
-            ? previous.listenFor
-            : ["click"]
-          : listenFor?.length
-            ? listenFor
-            : ["click"];
-      const nextEvents = listenFor?.length ? listenFor : ["click"];
-      return [
-        {
-          removeListeners: prevEvents.map((k) => [k, handleEvent, removeArgs]),
-        },
-        {
-          addListeners: nextEvents.map((k) => [
-            k,
-            handleEvent,
-            listenOnce ? { once: true, ...addArgs } : addArgs,
-          ]),
-        },
-      ];
-    }
-  )
+  .onPropChanged(["_hostElement", "listenFor"], (element, previous) => {
+    const { _hostElement, listenFor, handleEvent, listenOnce } = element;
+    warnUnknown(element, listenFor);
+    // `previous` only has changed props; fall back to current values.
+    const removeHost =
+      previous && "_hostElement" in previous
+        ? previous._hostElement
+        : _hostElement;
+    const removeArgs = removeHost ? { target: removeHost } : {};
+    const addArgs = _hostElement ? { target: _hostElement } : {};
+    const prevEvents = eventsOf(
+      previous && "listenFor" in previous ? previous.listenFor : listenFor
+    );
+    const nextEvents = eventsOf(listenFor);
+    return [
+      {
+        removeListeners: prevEvents.map((k) => [k, handleEvent, removeArgs]),
+      },
+      {
+        addListeners: nextEvents.map((k) => [
+          k,
+          handleEvent,
+          listenOnce ? { once: true, ...addArgs } : addArgs,
+        ]),
+      },
+    ];
+  })
   .onPropChanged("isDebounced", ({ isDebounced, delayMs, actionHandler }) => {
     return {
       debouncedActionHandler: isDebounced
@@ -234,11 +225,27 @@ export const ListenableElement = Neutron({
     };
   });
 
+const warnedUnknownLifecycle = new WeakSet<Element>();
+
+function warnUnknown(element: any, listenFor: string[] | null | undefined) {
+  const { unknown } = _parseListenFor(listenFor);
+  if (!unknown.length || warnedUnknownLifecycle.has(element)) return;
+  warnedUnknownLifecycle.add(element);
+  KitLogger.warn(
+    `<${element.localName}> listen-for names no such lifecycle: ${unknown.join(" ")} (use lifecycle:connected | lifecycle:disconnected | lifecycle:adopted)`
+  );
+}
+
+/** Event names to bind: `click` when the list is empty, none for lifecycles only. */
+function eventsOf(listenFor: string[] | null | undefined) {
+  return listenFor?.length ? _parseListenFor(listenFor).events : ["click"];
+}
+
 const warnedBlankKeycode = new WeakSet<Element>();
 
 function matchesKeycode(element: any, e: Event) {
   if (element.keycodeFilter?.length) {
-    return matchesKey(element.keycodeFilter, e);
+    return _matchesKey(element.keycodeFilter, e);
   }
   // `keycode-filter=" "` meant the space bar, not "no filter"
   const raw = element.getAttribute("keycode-filter");

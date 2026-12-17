@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/event-handler",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/event-handler"
+}

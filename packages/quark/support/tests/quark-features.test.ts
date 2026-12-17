@@ -4,7 +4,7 @@
  * hacks) so regressions stay visible.
  */
 import { Quark } from "../../index";
-import { isObservedProperty, LoopGuard } from "@excom/kit-utils";
+import { _isObservedProperty, LoopGuard } from "@excom/kit-utils";
 import { QuarkLogger } from "../../src/utils";
 import {
   afterEach,
@@ -749,7 +749,7 @@ describe("Quark features", () => {
       expect(input.getAttribute("value")).toBe("typed");
       quark.unregister();
       // subscriptions are released with the sheet
-      expect(isObservedProperty(input, "value")).toBe(false);
+      expect(_isObservedProperty(input, "value")).toBe(false);
     });
 
     it("coalesces several assignments in one tick into one re-run", async () => {
@@ -826,7 +826,7 @@ describe("Quark features", () => {
       await flush();
       const input = root.querySelector("input") as HTMLInputElement;
       expect(input.getAttribute("data-x")).toBe("v");
-      expect(isObservedProperty(input, "value")).toBe(false);
+      expect(_isObservedProperty(input, "value")).toBe(false);
       warn.mockRestore();
       quark.unregister();
     });
@@ -1002,7 +1002,7 @@ describe("Quark features", () => {
         options: { isScoped: true },
         src: `data-provider[is-success] {
           $items: prop("provision");
-          ul { content: iterate($items, ":scope > template", "id"); }
+          ul { content: iterate($items, "id", ":scope > template"); }
           [bind-label] { content: item.label; }
         }`,
       });
@@ -2578,13 +2578,13 @@ describe("Quark features", () => {
       ]
     > = {
       ":empty, rows": [
-        `[bind-x]:empty { content: iterate($items, "#row"); }`,
+        `[bind-x]:empty { content: iterate($items, none, "#row"); }`,
         () => {},
         (el) => el.replaceChildren(),
         (el) => el.children.length === 2,
       ],
       ":has(), rows": [
-        `[bind-x]:has(li) { content: iterate($items, "#row"); }`,
+        `[bind-x]:has(li) { content: iterate($items, none, "#row"); }`,
         () => {},
         (el) => el.lastElementChild!.remove(),
         (el) => el.children.length === 2,

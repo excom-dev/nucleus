@@ -38,10 +38,8 @@
     border-radius: var(--todo-radius-page);
   }
 
-  event-handler:not(:has(> super-form)),
   provider-fetch,
-  ul super-form,
-  ul super-form form {
+  ul form[method="delete"] {
     display: contents;
   }
 
@@ -75,7 +73,7 @@
     }
   }
 
-  event-handler:has(> super-form > form[method="patch"]) {
+  ul form[method="patch"] {
     display: flex;
     align-items: center;
     gap: var(--todo-gap);
@@ -198,7 +196,7 @@
     }
   }
 
-  super-form:has(form[method="post"]) {
+  provider-fetch:has(> form[method="post"]) {
     display: block;
     margin-top: var(--todo-gap);
     padding: var(--todo-row-pad-y) var(--todo-row-pad-x);

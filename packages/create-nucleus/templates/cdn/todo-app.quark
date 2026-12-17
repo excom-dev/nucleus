@@ -1,9 +1,9 @@
 @use "quark:list" as list;
 
-provider-fetch[is-success] {
+provider-fetch[api-url][is-success] {
   $todos: prop("provision").body;
   ul {
-    content: iterate(list.sort-by($todos, "title"), none, "id");
+    content: iterate(list.sort-by($todos, "title"), "id");
     form {
       action: "/api/todos/#{item.id}";
     }
@@ -14,14 +14,8 @@ provider-fetch[is-success] {
   input[name="title"] {
     value: item.title or "";
   }
-  super-form:has([name="completed"]) {
-    /* Submits form when inputs change. Uses native Command. */
-    @on change {
-      @command --submit;
-    }
-  }
-  /* Re-fetches todos after successful form submission. */
-  @on super-form-success {
+  /* Re-fetches todos after any form is saved. */
+  @on provider-fetch-success (target: "provider-fetch[listen-for]") {
     @command --fetch;
   }
 }

@@ -79,7 +79,7 @@ export function analyzeSource(src, { modulePath, resolveImport, packageRoot }) {
     .filter(Boolean);
   if (mixins.length) declaration.mixins = mixins;
 
-  const jsdocTags = collectJsDocTags(typeCtx);
+  const jsdocTags = collectJsDocTags(typeCtx, def.docBody);
 
   if (jsdocTags.summary) declaration.summary = jsdocTags.summary;
   if (jsdocTags.description) declaration.description = jsdocTags.description;
@@ -88,6 +88,21 @@ export function analyzeSource(src, { modulePath, resolveImport, packageRoot }) {
     def.propsBody,
     typeCtx,
   );
+  for (const name of def.reflectedDefaults) {
+    const description = REFLECTED_DEFAULT_DOCS[name];
+    if (!description || attributes.some((a) => a.fieldName === name)) continue;
+    const type = { text: "boolean" };
+    attributes.push({ name: camelToKebab(name), type, description, fieldName: name });
+    members.push({
+      kind: "field",
+      name,
+      type,
+      privacy: "public",
+      readonly: true,
+      description,
+      _neutron: { surface: "state" },
+    });
+  }
   if (attributes.length) declaration.attributes = attributes;
   if (members.length) declaration.members = members;
 
@@ -162,7 +177,37 @@ function findElementDefinition(src) {
     propsBody: propsBody ?? "",
     exportName,
     composedBases,
+    reflectedDefaults: findReflectedDefaults(innerCall.objectSource),
+    docBody: findLeadingJsDocBody(src, innerCall.exportStatementStart),
   };
+}
+
+/*
+ * The JSDoc block attached to the statement starting at `statementStart`:
+ * the block that ends right before it, with only whitespace between. Other
+ * blocks in the file (a helper type's, a prop's) are not the element's.
+ */
+function findLeadingJsDocBody(src, statementStart) {
+  const m = /\/\*\*([\s\S]*?)\*\/\s*$/.exec(src.slice(0, statementStart));
+  if (!m) return undefined;
+  // `[\s\S]*?` may start at an earlier `/**`; the block opens at the last one.
+  const opener = m[1].lastIndexOf("/**");
+  const inner = opener < 0 ? m[1] : m[1].slice(opener + 3);
+  return jsDocBodyText(inner);
+}
+
+/*
+ * Neutron's built-in instance props an element reflects
+ * (`reflectDefaultProps: ["isMounted"]`): documented as state attributes.
+ */
+const REFLECTED_DEFAULT_DOCS = {
+  isMounted: "The element is connected to the document; off when it is not.",
+};
+
+function findReflectedDefaults(objectSource) {
+  const m = /\breflectDefaultProps\s*:\s*\[([^\]]*)\]/.exec(objectSource);
+  if (!m) return [];
+  return [...m[1].matchAll(/["'`](\w+)["'`]/g)].map((x) => x[1]);
 }
 
 // Inner `Neutron({ tag: ..., props: ... })` in a composition: object-literal
@@ -185,8 +230,9 @@ function findInnerNeutronCall(src) {
 
 function findExportStatementStart(src, neutronIdx) {
   const head = src.slice(0, neutronIdx);
-  const m = /export\s+const\s+\w+\s*=\s*(?:[\s\S]*?)$/.exec(head);
-  return m ? m.index : neutronIdx;
+  // the nearest one: an earlier `export const` is not this element's statement
+  const all = [...head.matchAll(/export\s+const\s+\w+\s*=/g)];
+  return all.length ? all.at(-1).index : neutronIdx;
 }
 
 function findExportNameBefore(src, statementStart) {
@@ -330,6 +376,18 @@ function parsePropsEntries(body) {
         // swallow later props.
         if (ch === "=" && body[i + 1] === ">") {
           i += 2;
+          continue;
+        }
+        // Skip comments — an apostrophe in `// won't` would open a string
+        // and swallow later props.
+        if (ch === "/" && body[i + 1] === "/") {
+          const end = body.indexOf("\n", i);
+          i = end < 0 ? body.length : end + 1;
+          continue;
+        }
+        if (ch === "/" && body[i + 1] === "*") {
+          const end = body.indexOf("*/", i + 2);
+          i = end < 0 ? body.length : end + 2;
           continue;
         }
         // Skip strings at any depth — a `>` in `":scope > template"` would
@@ -583,10 +641,11 @@ function stripKindTags(comment) {
  * --- JSDoc tag collection -----------------------------------------------
  *
  * Every JSDoc block in the file; recognized @-tags contribute.
- * `@summary` from the first block that has one. Unknown tags ignored.
+ * `@summary` from the first block that has one; the description from the
+ * element declaration's own block only. Unknown tags ignored.
  */
 
-function collectJsDocTags(ctx) {
+function collectJsDocTags(ctx, elementDocBody) {
   const result = {
     summary: undefined,
     description: undefined,
@@ -607,15 +666,13 @@ function collectJsDocTags(ctx) {
       const s = /@summary\s+([^\n]+)/.exec(body);
       if (s) result.summary = s[1].trim();
     }
-    if (!result.description) {
-      const maybe = extractLeadingDescription(body);
-      if (maybe) result.description = maybe;
-    }
     for (const block of splitByAt(body)) {
       consumeTagBlock(block, result, ctx);
     }
   }
   delete result._lastTyped;
+  // the description is the element declaration's own block, not the first one in the file
+  if (elementDocBody) result.description = extractLeadingDescription(elementDocBody);
   return result;
 }
 
@@ -697,14 +754,16 @@ function findAllJsDocBodies(src) {
   const re = /\/\*\*([\s\S]*?)\*\//g;
   let m;
   while ((m = re.exec(src)) !== null) {
-    bodies.push(
-      m[1]
-        .split("\n")
-        .map((l) => l.replace(/^\s*\*\s?/, ""))
-        .join("\n"),
-    );
+    bodies.push(jsDocBodyText(m[1]));
   }
   return bodies;
+}
+
+function jsDocBodyText(inner) {
+  return inner
+    .split("\n")
+    .map((l) => l.replace(/^\s*\*\s?/, ""))
+    .join("\n");
 }
 
 function splitByAt(body) {

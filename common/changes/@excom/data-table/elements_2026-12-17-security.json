@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/data-table",
+      "comment": "Fix CSV formula injection in `--export`: cells starting with `=` `+` `-` `@`, tab or CR get a leading `'` so spreadsheets show them as text; plain numbers such as `-12.5` stay numbers",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/data-table"
+}

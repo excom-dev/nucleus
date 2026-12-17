@@ -44,10 +44,6 @@ const KNOWN = [/live-state/];
 const SEO =
   /^html > head: server <(link rel="canonical"|meta property="og:url"|link rel="alternate" type="text\/markdown")/;
 
-// ...and the release notice, which opens on a timer for a person who has not seen it: on a slow page, before
-// the comparison.
-const NOTICE = / > content-drawer#release-notice: server nothing, browser \[(is-open|data-did-open)\]$/;
-
 // One per route kind. `allow`: changes the page makes by design, matched against each reported line;
 // `cold`: the same for its cold render.
 const PAGES = [
@@ -190,7 +186,7 @@ if (import.meta.main) {
           cold,
           loading: COLD_LOADING,
           clientOnly,
-          allow: [SEO, NOTICE, ...(coldAllow ? [coldAllow] : [])],
+          allow: [SEO, ...(coldAllow ? [coldAllow] : [])],
         });
         lazy = report.lazyViews;
         const issues = issuesOf();
@@ -219,7 +215,7 @@ if (import.meta.main) {
       await checkHydration(page, "/packages/quark", { loading: LOADING });
       await page.do(() => {
         window.sameDocument = true;
-        document.querySelector('spa-a[route-href="/packages/neutron"]').click();
+        document.querySelector('spa-a > a[href="/packages/neutron"]').click();
       });
       const shown = () =>
         page.run(() => ({

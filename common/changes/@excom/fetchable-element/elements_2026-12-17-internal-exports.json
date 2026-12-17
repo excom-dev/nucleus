@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/fetchable-element",
+      "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/fetchable-element"
+}

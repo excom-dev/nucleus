@@ -8,8 +8,8 @@ todo-item {
     @dispatch todo-remove (detail: (id: attr("data-id")));
   }
 }
-provider-fetch {
-  @on super-form-success { @command --fetch; }
+provider-fetch[api-url] {
+  @on provider-fetch-success (target: "provider-fetch[listen-for='submit']") { @command --fetch; }
 }
 button[data-help] {
   @on click { @command toggle-popover (target: element.nextElementSibling); }

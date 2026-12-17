@@ -1,5 +1,5 @@
 import { KitLogManager } from "@excom/kit-logger";
-import { isNumber } from "@excom/kit-utils";
+import { _isNumber } from "@excom/kit-utils";
 
 export const stringToHash = (str: string, seed: number = 0): string => {
   let h1 = 0xdeadbeef ^ seed,
@@ -55,8 +55,8 @@ export const QuarkLogger = new KitLogManager({
     method !== "run" ? "    " : "",
     `${(runId || " ").padEnd(8)}  | `,
     `${(method || "").padEnd(15)}  | `,
-    isNumber(sheetId) ? `sheet: ${sheetId}  | ` : "",
-    isNumber(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
+    _isNumber(sheetId) ? `sheet: ${sheetId}  | ` : "",
+    _isNumber(ruleId) ? `rule: ${ruleId?.toString().padEnd(3)}  | ` : "",
     "options: ",
     [options],
     ...Object.entries(other || {})

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Document a reflected `isMounted` (`reflectDefaultProps`) as the `is-mounted` state attribute",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

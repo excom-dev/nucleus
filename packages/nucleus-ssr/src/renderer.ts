@@ -12,7 +12,7 @@ import {
 import { inertDom } from "./inert";
 import { builtin, cwd, EXPIRED, pathOf, sha256, within } from "./node";
 import { type IslandNames, serialize } from "./serialize";
-import type { ServerRender } from "@excom/kit-utils";
+import type { _ServerRender } from "@excom/kit-utils";
 import {
   type ApiHandler,
   createDom,
@@ -252,7 +252,7 @@ class ShellError extends Error {}
  * island are stale, and under the `"shell"` policy it would be written back
  * as every page.
  */
-const staleShell = ({ SSR_ATTR }: IslandNames) =>
+const staleShell = ({ _SSR_ATTR: SSR_ATTR }: IslandNames) =>
   new ShellError(
     `nucleus-ssr: the shell was written by an earlier prerender (<html ${SSR_ATTR}>): rebuild the site, then prerender from its built shell`
   );
@@ -407,7 +407,7 @@ export async function openRenderer({
     .filter((path) => /[\\/][^\\/]+[\\/]/.test(path))
     .flatMap((path) => [path, path.replaceAll("\\", "/")]);
   const global = globalThis as typeof globalThis & {
-    __NUCLEUS_SSR__?: ServerRender;
+    __NUCLEUS_SSR__?: _ServerRender;
     [OPEN]?: true;
   };
   // the globals point at one window: a second renderer would take them over
@@ -429,7 +429,7 @@ export async function openRenderer({
   const sound = new Set<string>();
   /** Throws when a browser parses `html`, the shell `source` names, into other elements than the renderer. */
   const checkShell = (html: string, source?: string) => {
-    const digest = kit.hashString(html);
+    const digest = kit._hashString(html);
     if (sound.has(digest)) return;
     const difference = findParseDifference(parser.window, html);
     if (difference) throw misparsedShell(difference, source);
@@ -439,7 +439,7 @@ export async function openRenderer({
   const assertShell = (html: string, source?: string) => {
     if (
       parsedIn(parser.window, html, ({ documentElement }) =>
-        documentElement.hasAttribute(kit.SSR_ATTR)
+        documentElement.hasAttribute(kit._SSR_ATTR)
       )
     )
       throw staleShell(kit);
@@ -648,7 +648,7 @@ export async function openRenderer({
     const { target, path } = targetOf(url);
     const state = idlePage();
     const { diagnostics } = state;
-    const server: ServerRender = { responses: [], exclude };
+    const server: _ServerRender = { responses: [], exclude };
     // set right before the parse: serializing needs a parsed page
     let shellHead!: () => ReadonlySet<Node>;
     let html: string | undefined;
@@ -672,13 +672,13 @@ export async function openRenderer({
         },
       });
       // e.g. `index.html` from an earlier prerender: stale content, ids, island
-      if (document.documentElement.hasAttribute(kit.SSR_ATTR))
+      if (document.documentElement.hasAttribute(kit._SSR_ATTR))
         throw staleShell(kit);
       checkShell(html, `route ${path}`);
       diagnostics.heldTimers = (await settle()).held;
       await hooks.afterRender?.({ url: path, window, notFound, document });
       // e.g. a `ready-on` event that never came: the page would be written half-rendered
-      const waiting = notReady(document, kit.NO_SSR_ATTR);
+      const waiting = notReady(document, kit._NO_SSR_ATTR);
       if (waiting.length)
         diagnostics.errors.push(
           `Not ready once settled: ${waiting.join(", ")}`

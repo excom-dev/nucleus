@@ -6,7 +6,7 @@
  * path: no arbitrary JS, CSP-safe, methods limited to an allowlist of
  * pure / read-only calls.
  */
-import { METHOD_ALLOWLIST } from "./language-tables";
+import { isPlainObject, METHOD_ALLOWLIST, readMember } from "./language-tables";
 import type { Argument, Expression, Interpolation } from "@excom/quark-parser";
 import { parseExpression } from "@excom/quark-parser";
 
@@ -166,17 +166,18 @@ const evaluate = (node: Expression, ctx: EvalContext): any => {
             : interpolationToString(evaluate(part.expression, ctx))
         )
         .join("");
-    case "member": {
-      // Null propagation is built in: accessing a field of null/undefined
-      // resolves to undefined instead of erroring.
-      const object = evaluate(node.object, ctx);
-      if (object == null) return undefined;
-      return object[node.variable ? "$" + node.property : node.property];
-    }
+    // Null-propagating; own data only (`readMember`), so a prototype
+    // method is never a value (`$s.at` is undefined).
+    case "member":
+      return readMember(
+        evaluate(node.object, ctx),
+        node.variable ? "$" + node.property : node.property
+      );
     case "index": {
       const object = evaluate(node.object, ctx);
-      if (object == null) return undefined;
-      return object[evaluate(node.index, ctx)];
+      return object == null
+        ? undefined
+        : readMember(object, evaluate(node.index, ctx));
     }
     case "function":
       return evaluateCall(node.callee, node.args, ctx);
@@ -280,11 +281,12 @@ const evaluateCall = (
     // Null propagation: calling a method on null/undefined is a no-op.
     if (object == null) return undefined;
     const own =
-      typeof object === "object" &&
+      isPlainObject(object) &&
       Object.prototype.hasOwnProperty.call(object, method);
     if (own && typeof object[method] === "function") {
-      // Own-property functions are user-provided (e.g. @use module
-      // namespaces like `api.version()`), not built-in prototype methods.
+      // Own functions of plain objects / module namespaces are
+      // user-provided (`api.version()`); host objects (window, elements,
+      // events) never count, whatever they own.
       return object[method](...argValues);
     }
     // Prototype methods (string/array/number/DOM) are allowlisted only

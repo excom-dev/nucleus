@@ -10,7 +10,7 @@ The block decides *how* its declarations and its nested rules' writes land, neve
 provider-fetch[is-success] {
   $todos: prop("provision").body;
   @view-transition (types: "todo-change") {
-    ul { content: iterate($todos, none, "id"); }
+    ul { content: iterate($todos, "id"); }
     [bind-count] { content: $todos.length; }
   }
 }

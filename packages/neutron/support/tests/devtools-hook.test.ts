@@ -11,11 +11,11 @@ import {
   NUCLEUS_DEVTOOLS_HOOK_KEY,
   pathMatches,
   type DevtoolsHook,
-  type NeutronRenderer,
+  Neutron,
   type PublicizeMeta,
   type PublicizePath,
 } from "../../index";
-import { Neutron } from "../../index";
+import type { NeutronRenderer } from "../../src/devtools-hook";
 
 const TestProbeEl = Neutron({
   tag: "test-probe-el",

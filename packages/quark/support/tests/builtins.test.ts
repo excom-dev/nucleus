@@ -3,6 +3,7 @@
  * built-in, `iterate()` row reuse when a keyed row changes in place, and
  * module-scope resolution without a rule / host.
  */
+import { getQuarkInternal } from "../../src/quark-internal";
 import { createScope } from "../../src/variables";
 import { Quark } from "../../index";
 import {
@@ -87,6 +88,50 @@ describe("built-ins", () => {
       expect(p.getAttribute("data-html")).toBe("<b>in</b>");
       warn.mockRestore();
     });
+
+    it("reads element fields but not inherited methods", async () => {
+      const { root } = mount(
+        `<p bind-x></p>`,
+        `[bind-x] {
+           data-tag: prop("localName");
+           data-ctor: prop("constructor") or "none";
+           data-focus: prop("focus") or "none";
+         }`
+      );
+      await flush();
+      const p = root.querySelector("[bind-x]")!;
+      expect(p.getAttribute("data-tag")).toBe("p");
+      expect(p.getAttribute("data-ctor")).toBe("none");
+      expect(p.getAttribute("data-focus")).toBe("none");
+    });
+
+    it("drops the subscription when an upgrade turns the name into a method", async () => {
+      // happy-dom replaces nodes on define: drive an in-place upgrade
+      let define = () => {};
+      vi.spyOn(customElements, "get").mockReturnValue(undefined);
+      vi.spyOn(customElements, "whenDefined").mockReturnValue(
+        new Promise((resolve) => (define = () => resolve(HTMLElement)))
+      );
+      const { root } = mount(
+        `<late-refresh></late-refresh>`,
+        `late-refresh { data-r: prop("refresh") or "none"; }`
+      );
+      await flush();
+      const el = root.querySelector("late-refresh") as HTMLElement & {
+        refresh(): string;
+      };
+      class Late extends HTMLElement {
+        refresh() {
+          return "fresh";
+        }
+      }
+      Object.setPrototypeOf(el, Late.prototype);
+      define();
+      await flush();
+      expect(Object.prototype.hasOwnProperty.call(el, "refresh")).toBe(false);
+      expect(el.refresh()).toBe("fresh");
+      expect(el.getAttribute("data-r")).toBe("none");
+    });
   });
 
   describe("template() / iterate()", () => {
@@ -112,6 +157,17 @@ describe("built-ins", () => {
       expect(root.querySelectorAll("template")).toHaveLength(2);
     });
 
+    it("reads the key property like a field", async () => {
+      const { root } = mount(
+        `<ul><template><li></li></template></ul>`,
+        `ul { content: iterate(rows, "constructor"); }`,
+        { rows: [{ a: 1 }, { a: 2 }] }
+      );
+      await flush();
+      const li = root.querySelector("li") as HTMLElement;
+      expect(getQuarkInternal(li).getLoopKey()).toBeUndefined();
+    });
+
     it("re-runs only the keyed row whose data changed in place", async () => {
       const root = fixture<HTMLElement>(`<section>
         <div id="sheet"></div>
@@ -130,7 +186,7 @@ describe("built-ins", () => {
         options: { isScoped: true },
         src: `data-provider[is-success] {
           $items: prop("provision");
-          ul { content: iterate($items, ":scope > template", "id"); }
+          ul { content: iterate($items, "id", ":scope > template"); }
           [bind-label] { content: item.label; }
         }`,
       });
@@ -150,6 +206,55 @@ describe("built-ins", () => {
       expect(after[0]).toBe(rows[0]);
       expect(after[1]).toBe(rows[1]);
       expect(after.map((r) => r.textContent)).toEqual(["one", "two!"]);
+      quark.unregister();
+    });
+
+    it("takes the key property 2nd and the template reference 3rd (2026-12-16)", async () => {
+      const root = fixture<HTMLElement>(`<section>
+        <div id="sheet"></div>
+        <template id="row"><li bind-label></li></template>
+        <data-provider is-success>
+          <ul bind-keyed><template><li bind-label></li></template></ul>
+          <ul bind-picked><template><li>own</li></template></ul>
+        </data-provider>
+      </section>`);
+      const provider = root.querySelector("data-provider") as HTMLElement & {
+        provision?: { id: string; label: string }[];
+      };
+      provider.provision = [
+        { id: "1", label: "one" },
+        { id: "2", label: "two" },
+      ];
+      const quark = new Quark({
+        options: { isScoped: true },
+        src: `data-provider[is-success] {
+          $items: prop("provision");
+          [bind-keyed] { content: iterate($items, "id"); }
+          [bind-picked] { content: iterate($items, none, "#row"); }
+          [bind-label] { content: item.label; }
+        }`,
+      });
+      quark.register({
+        sheetElement: root.querySelector("#sheet") as HTMLElement,
+      });
+      await flush();
+      const labels = (sel: string) =>
+        [...root.querySelectorAll(`${sel} > li`)].map((r) => r.textContent);
+      // 3rd argument picks the template, not the element's own
+      expect(labels("[bind-picked]")).toEqual(["one", "two"]);
+      const rows = [...root.querySelectorAll("[bind-keyed] > li")];
+      expect(labels("[bind-keyed]")).toEqual(["one", "two"]);
+
+      // 2nd argument keys rows: changed labels keep both nodes, in new order
+      provider.provision = [
+        { id: "2", label: "two!" },
+        { id: "1", label: "one!" },
+      ];
+      await flush();
+      const after = [...root.querySelectorAll("[bind-keyed] > li")];
+      expect(after.map((r) => r.textContent)).toEqual(["two!", "one!"]);
+      expect(after[0]).toBe(rows[1]);
+      expect(after[1]).toBe(rows[0]);
       quark.unregister();
     });
 

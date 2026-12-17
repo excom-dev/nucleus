@@ -4,13 +4,13 @@
     <details id="do-watched">
       <summary>Toggle me — mutates the "open" attribute</summary>
       <p>Toggling this
-        fired <code>dom-observer-change</code>.</p>
+        fired <code>dom-observer-changed</code>.</p>
     </details>
     <output></output>
   </section>
   <quark-sheet>
     section {
-      @on dom-observer-change {
+      @on dom-observer-changed {
         output { content: "#{event.detail.mutations.length} mutation(s), open: #{event.detail.target.open}"; }
       }
     }

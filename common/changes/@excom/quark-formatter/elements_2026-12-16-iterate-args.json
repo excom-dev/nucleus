@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark-formatter",
+      "comment": "Update tests to the new `iterate()` argument order",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/quark-formatter"
+}

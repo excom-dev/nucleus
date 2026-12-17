@@ -2,8 +2,8 @@
   <quark-sheet src-url="/views/checkout/delivery.quark"></quark-sheet>
   <h2 id="delivery-title">Delivery</h2>
   <p bind-zone></p>
-  <spa-a route-href="/bag/checkout/payment" listen-for="super-form-success">
-    <super-form>
+  <spa-a route-href="/bag/checkout/payment" listen-for="provider-fetch-success">
+    <provider-fetch listen-for="submit">
       <form action="/api/checkout" method="patch">
         <fieldset class="choices" aria-labelledby="delivery-title" bind-options>
           <template>
@@ -22,6 +22,6 @@
           <button type="submit">Continue to payment</button>
         </footer>
       </form>
-    </super-form>
+    </provider-fetch>
   </spa-a>
 </section>

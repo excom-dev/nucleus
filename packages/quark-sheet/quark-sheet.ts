@@ -1,8 +1,15 @@
 import { KitLogger } from "@excom/kit-logger";
-import { clearFetchCaches, fetchPlainText } from "@excom/kit-utils";
+import { _clearFetchCaches, _fetchPlainText } from "@excom/kit-utils";
 import { LoadableElement } from "@excom/loadable-element";
 import { ConstructorType, Neutron, TEvent } from "@excom/neutron";
 import { Quark } from "@excom/quark";
+
+const PARSED_EVENT = "DOMContentLoaded";
+
+/** Methods as the element exposes them; typed up front so `_handleParsed` can remove itself. */
+interface Methods {
+  _handleParsed: () => void;
+}
 
 export type QuarkSheetLoadingEvent = TEvent & {
   type: "quark-sheet-loading";
@@ -22,7 +29,9 @@ export type QuarkSheetErrorEvent = TEvent & {
 /**
  * Hosts a Quark orchestration sheet for its parent. Put markup and
  * `<quark-sheet>` as siblings under the same parent — Quark scopes to that
- * host. Inline sheet text, or load remote Quark via `src-url`.
+ * host. Inline sheet text, or load remote Quark via `src-url`. Inline text
+ * works wherever the script loads, a blocking `<script src>` in `<head>`
+ * included.
  *
  * @summary Load / own a Quark sheet for sibling markup.
  *
@@ -108,11 +117,29 @@ export const QuarkSheet = Neutron.compose([
     },
   }),
 ])
-  /* No `src-url`: take the inline sheet text. */
-  .onConnected(
-    ({ srcUrl, textContent }) =>
-      !srcUrl && textContent?.trim() && { srcText: textContent }
-  )
+  .withTypes<Methods>()
+  .defineMethods({
+    /* A blocking `<script src>` in `<head>` defines the element before its
+       text is parsed: read the text once the document is parsed. */
+    _handleParsed: (element) => {
+      const { _handleParsed, textContent } = element;
+      return [
+        { removeListener: [PARSED_EVENT, _handleParsed, { target: document }] },
+        !element.srcUrl && textContent?.trim() && { srcText: textContent },
+      ].filter(Boolean);
+    },
+  })
+  /* No `src-url`: take the inline sheet text; if the parser has not reached
+     it yet, wait for `DOMContentLoaded`. */
+  .onConnected(({ srcUrl, textContent, _handleParsed }) => {
+    if (srcUrl) return;
+    if (textContent?.trim()) return { srcText: textContent };
+    return (
+      document.readyState === "loading" && {
+        addListeners: [[PARSED_EVENT, _handleParsed, { target: document }]],
+      }
+    );
+  })
   .onConnected((element) => {
     /* Reconnect: re-register the live instance on the (maybe new) parent. */
     if (element.quarkInstance) {
@@ -123,14 +150,14 @@ export const QuarkSheet = Neutron.compose([
   })
   /* `src-url` set: fetch the remote sheet. */
   .onPropSet("srcUrl", ({ srcUrl }) => ({
-    srcPromise: fetchPlainText(srcUrl),
+    srcPromise: _fetchPlainText(srcUrl),
   }))
   /* Reload: drop the shared cache entry and fetch again. */
   .onCommand("--reload", ({ srcUrl }) => {
     if (!srcUrl) return;
-    clearFetchCaches(srcUrl);
+    _clearFetchCaches(srcUrl);
     // clear `srcText` too: identical remote text must still re-register
-    return { srcText: null, srcPromise: fetchPlainText(srcUrl) };
+    return { srcText: null, srcPromise: _fetchPlainText(srcUrl) };
   })
   /* Fetch settled: drop `srcPromise`, write `srcText`. */
   .onPromiseResolved("srcPromise", (_, result) => ({

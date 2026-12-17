@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-sse",
+      "comment": "Add the `<provider-sse>` element: stream Server-Sent Events into `provision`, with connection state and `--connect` / `--close`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-sse"
+}

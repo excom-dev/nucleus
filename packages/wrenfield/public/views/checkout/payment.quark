@@ -1,5 +1,5 @@
 [bind-options] {
-  content: iterate($checkout.paymentOptions, none, "id");
+  content: iterate($checkout.paymentOptions, "id");
   input {
     value: item.id;
     checked: item.id == $checkout.payment;

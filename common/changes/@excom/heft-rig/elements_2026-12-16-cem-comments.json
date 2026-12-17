@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Fix the element API analyzer dropping props: a quote or bracket inside a comment in a prop's value no longer swallows the props after it",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

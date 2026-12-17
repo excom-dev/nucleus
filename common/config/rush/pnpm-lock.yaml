@@ -26,6 +26,25 @@ importers:
         specifier: workspace:^
         version: link:../nucleus-test
 
+  ../../packages/clipboard-copy:
+    dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
   ../../packages/content-carousel:
     dependencies:
       '@excom/kit-utils':
@@ -165,6 +184,44 @@ importers:
         specifier: workspace:^
         version: link:../quark-sheet
 
+  ../../packages/detect-permission:
+    dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
+  ../../packages/detect-visibility:
+    dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
   ../../packages/dialog-anchor:
     dependencies:
       '@excom/kit-utils':
@@ -239,6 +296,9 @@ importers:
       '@excom/abortable-element':
         specifier: workspace:^
         version: link:../abortable-element
+      '@excom/clipboard-copy':
+        specifier: workspace:^
+        version: link:../clipboard-copy
       '@excom/content-carousel':
         specifier: workspace:^
         version: link:../content-carousel
@@ -263,6 +323,12 @@ importers:
       '@excom/detect-media':
         specifier: workspace:^
         version: link:../detect-media
+      '@excom/detect-permission':
+        specifier: workspace:^
+        version: link:../detect-permission
+      '@excom/detect-visibility':
+        specifier: workspace:^
+        version: link:../detect-visibility
       '@excom/dialog-anchor':
         specifier: workspace:^
         version: link:../dialog-anchor
@@ -317,6 +383,9 @@ importers:
       '@excom/nucleus-test':
         specifier: workspace:^
         version: link:../nucleus-test
+      '@excom/providable-element':
+        specifier: workspace:^
+        version: link:../providable-element
       '@excom/provider-fetch':
         specifier: workspace:^
         version: link:../provider-fetch
@@ -326,9 +395,15 @@ importers:
       '@excom/provider-orientation':
         specifier: workspace:^
         version: link:../provider-orientation
+      '@excom/provider-sse':
+        specifier: workspace:^
+        version: link:../provider-sse
       '@excom/provider-storage':
         specifier: workspace:^
         version: link:../provider-storage
+      '@excom/provider-websocket':
+        specifier: workspace:^
+        version: link:../provider-websocket
       '@excom/quark':
         specifier: workspace:^
         version: link:../quark
@@ -356,6 +431,9 @@ importers:
       '@excom/super-form':
         specifier: workspace:^
         version: link:../super-form
+      '@excom/super-img':
+        specifier: workspace:^
+        version: link:../super-img
       '@excom/super-input':
         specifier: workspace:^
         version: link:../super-input
@@ -755,6 +833,9 @@ importers:
 
   ../../packages/nucleus-kit:
     dependencies:
+      '@excom/clipboard-copy':
+        specifier: workspace:^
+        version: link:../clipboard-copy
       '@excom/content-carousel':
         specifier: workspace:^
         version: link:../content-carousel
@@ -776,6 +857,12 @@ importers:
       '@excom/detect-media':
         specifier: workspace:^
         version: link:../detect-media
+      '@excom/detect-permission':
+        specifier: workspace:^
+        version: link:../detect-permission
+      '@excom/detect-visibility':
+        specifier: workspace:^
+        version: link:../detect-visibility
       '@excom/dialog-anchor':
         specifier: workspace:^
         version: link:../dialog-anchor
@@ -815,9 +902,15 @@ importers:
       '@excom/provider-orientation':
         specifier: workspace:^
         version: link:../provider-orientation
+      '@excom/provider-sse':
+        specifier: workspace:^
+        version: link:../provider-sse
       '@excom/provider-storage':
         specifier: workspace:^
         version: link:../provider-storage
+      '@excom/provider-websocket':
+        specifier: workspace:^
+        version: link:../provider-websocket
       '@excom/quark':
         specifier: workspace:^
         version: link:../quark
@@ -836,6 +929,9 @@ importers:
       '@excom/super-form':
         specifier: workspace:^
         version: link:../super-form
+      '@excom/super-img':
+        specifier: workspace:^
+        version: link:../super-img
       '@excom/super-input':
         specifier: workspace:^
         version: link:../super-input
@@ -903,11 +999,14 @@ importers:
         specifier: ^4.1.11
         version: 4.1.11(@types/node@20.19.27)(@vitest/coverage-v8@4.1.11)(happy-dom@20.8.3)(vite@8.3.0(@types/node@20.19.27)(esbuild@0.28.2)(jiti@2.7.0)(sugarss@5.0.2(postcss@8.5.28)))
 
-  ../../packages/provider-fetch:
+  ../../packages/providable-element:
     dependencies:
-      '@excom/fetchable-element':
+      '@excom/kit-logger':
         specifier: workspace:^
-        version: link:../fetchable-element
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
       '@excom/neutron':
         specifier: workspace:^
         version: link:../neutron
@@ -915,9 +1014,28 @@ importers:
       '@excom/heft-rig':
         specifier: workspace:^
         version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
+  ../../packages/provider-fetch:
+    dependencies:
+      '@excom/fetchable-element':
+        specifier: workspace:^
+        version: link:../fetchable-element
       '@excom/kit-logger':
         specifier: workspace:^
         version: link:../kit-logger
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+      '@excom/providable-element':
+        specifier: workspace:^
+        version: link:../providable-element
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
       '@excom/nucleus-test':
         specifier: workspace:^
         version: link:../nucleus-test
@@ -948,14 +1066,64 @@ importers:
         specifier: workspace:^
         version: link:../nucleus-test
 
+  ../../packages/provider-sse:
+    dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+      '@excom/providable-element':
+        specifier: workspace:^
+        version: link:../providable-element
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
   ../../packages/provider-storage:
     dependencies:
       '@excom/kit-logger':
         specifier: workspace:^
         version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
       '@excom/neutron':
         specifier: workspace:^
         version: link:../neutron
+      '@excom/providable-element':
+        specifier: workspace:^
+        version: link:../providable-element
+    devDependencies:
+      '@excom/heft-rig':
+        specifier: workspace:^
+        version: link:../heft-rig
+      '@excom/nucleus-test':
+        specifier: workspace:^
+        version: link:../nucleus-test
+
+  ../../packages/provider-websocket:
+    dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/neutron':
+        specifier: workspace:^
+        version: link:../neutron
+      '@excom/providable-element':
+        specifier: workspace:^
+        version: link:../providable-element
     devDependencies:
       '@excom/heft-rig':
         specifier: workspace:^
@@ -1153,9 +1321,12 @@ importers:
 
   ../../packages/super-form:
     dependencies:
-      '@excom/fetchable-element':
+      '@excom/kit-logger':
         specifier: workspace:^
-        version: link:../fetchable-element
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
       '@excom/neutron':
         specifier: workspace:^
         version: link:../neutron
@@ -1163,12 +1334,12 @@ importers:
       '@excom/heft-rig':
         specifier: workspace:^
         version: link:../heft-rig
-      '@excom/kit-logger':
-        specifier: workspace:^
-        version: link:../kit-logger
       '@excom/nucleus-test':
         specifier: workspace:^
         version: link:../nucleus-test
+      '@excom/provider-fetch':
+        specifier: workspace:^
+        version: link:../provider-fetch
       '@excom/quark':
         specifier: workspace:^
         version: link:../quark
@@ -1178,6 +1349,15 @@ importers:
 
   ../../packages/super-img:
     dependencies:
+      '@excom/kit-logger':
+        specifier: workspace:^
+        version: link:../kit-logger
+      '@excom/kit-utils':
+        specifier: workspace:^
+        version: link:../kit-utils
+      '@excom/loadable-element':
+        specifier: workspace:^
+        version: link:../loadable-element
       '@excom/neutron':
         specifier: workspace:^
         version: link:../neutron

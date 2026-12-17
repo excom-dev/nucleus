@@ -23,7 +23,7 @@
  *     (same as the site sidebar)
  *   - `<repo>/packages/docs-site/index.html` — the example apps: every
  *     `<spa-route route-href="/examples/<slug>" data-app="<app>">`,
- *     named by the sidebar `<spa-a>` linking the same route; sources from
+ *     named by the sidebar `<spa-a><a>` linking the same route; sources from
  *     `packages/docs-site/public/views/<app>/`
  *   - `<repo>/packages/docs-site/dist/package-metas/index.json` and
  *     `<package>.json` — the documented packages, their `docSections` and
@@ -371,7 +371,7 @@ const EXAMPLE_SOURCES = [
  * The example apps the site routes under `SITE_BASE/examples/`, from the
  * docs-site `index.html`: each `<spa-route>` whose `route-href` is an
  * example route and that names its app in `data-app`. The human name is the
- * text of the sidebar `<spa-a>` linking the same route. Apps without a
+ * text of the sidebar `<spa-a><a>` linking the same route. Apps without a
  * `public/views/<app>/<app>.html` are dropped, so the playground chrome
  * (`live-app`, `live-demo`) never counts — it is a `template-ref`, not a
  * `data-app`.
@@ -386,8 +386,10 @@ export async function readExampleApps(repoRoot) {
   const html = source.replace(/<!--[\s\S]*?-->/g, "");
 
   const linkText = new Map();
-  for (const [, attrs, text] of html.matchAll(/<spa-a\b([^>]*)>([^<]*)<\/spa-a>/gi)) {
-    const href = getAttr(attrs, "route-href");
+  for (const [, attrs, text] of html.matchAll(
+    /<spa-a\b[^>]*>\s*<a\b([^>]*)>([^<]*)<\/a>\s*<\/spa-a>/gi,
+  )) {
+    const href = getAttr(attrs, "href");
     // the sidebar wraps a long name over two lines
     const name = text.replace(/\s+/g, " ").trim();
     if (href && name && !linkText.has(href)) linkText.set(href, name);

@@ -3,8 +3,10 @@
   <quark-sheet src-url="/views/product/product.quark"></quark-sheet>
   <provider-fetch class="abstract">
     <header class="bar">
-      <spa-a route-action="back" route-href="/shop" role="link" bind-back>
-        <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg><span>Shop</span>
+      <spa-a route-action="back">
+        <a href="/shop" bind-back>
+          <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg><span>Shop</span>
+        </a>
       </spa-a>
       <strong aria-hidden="true" bind-name></strong>
     </header>
@@ -57,11 +59,11 @@
           <h1 bind-product="name"></h1>
           <p><strong bind-product="maker"></strong> <span bind-product="origin"></span></p>
         </hgroup>
-        <super-form>
+        <provider-fetch listen-for="submit">
           <form bind-save>
             <button type="submit" class="icon"><svg aria-hidden="true"><use href="/img/icons.svg#heart"/></svg></button>
           </form>
-        </super-form>
+        </provider-fetch>
       </header>
 
       <p class="price"><data bind-price></data> <data bind-trade-price></data></p>
@@ -74,7 +76,7 @@
       </p>
       <p bind-product="blurb"></p>
 
-      <super-form>
+      <provider-fetch listen-for="submit">
         <form action="/api/bag" method="post">
           <input type="hidden" name="sku" bind-sku>
           <fieldset>
@@ -90,7 +92,7 @@
             <button type="submit" bind-add disabled>Add to bag</button>
           </footer>
         </form>
-      </super-form>
+      </provider-fetch>
 
       <ul class="notes">
         <li data-note="lead"><svg aria-hidden="true"><use href="/img/icons.svg#clock"/></svg><span bind-lead></span></li>
@@ -134,7 +136,7 @@
       <svg aria-hidden="true"><use href="/img/icons.svg#circle-alert"/></svg>
       <h2>Piece not found</h2>
       <p bind-error></p>
-      <spa-a route-href="/shop" role="button" transition-types="tab">Browse the collection</spa-a>
+      <spa-a transition-types="tab"><a href="/shop" role="button">Browse the collection</a></spa-a>
     </section>
   </provider-fetch>
 </article>

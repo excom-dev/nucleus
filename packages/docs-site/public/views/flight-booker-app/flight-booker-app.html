@@ -1,8 +1,8 @@
 <article id="flight-booker-app" data-trip="one-way" data-outbound="2027-04-04" data-inbound="2027-04-04">
   <link rel="stylesheet" href="/views/flight-booker-app/flight-booker-app.css">
   <quark-sheet src-url="/views/flight-booker-app/flight-booker-app.quark"></quark-sheet>
-  <event-handler listen-for="super-form-success" target-ref="#flight-booker-app dialog" command-name="show-modal">
-    <super-form>
+  <event-handler listen-for="provider-fetch-success" target-ref="#flight-booker-app dialog" command-name="show-modal">
+    <provider-fetch listen-for="submit">
       <form action="/api/echo" method="post">
         <label>
           Trip
@@ -29,6 +29,6 @@
           </footer>
         </article>
       </dialog>
-    </super-form>
+    </provider-fetch>
   </event-handler>
 </article>

@@ -1,14 +1,14 @@
 import { RenderableElement } from "../../index";
 import { KitLogger } from "@excom/kit-logger";
 import {
-  clearFetchCaches,
+  _clearFetchCaches,
   holdHydration,
-  HYDRATION_ISLAND_ID,
+  _HYDRATION_ISLAND_ID,
   type HydrationIsland,
-  resetHydration,
-  type ServerRender,
-  SSR_ATTR,
-  STAMP_ATTR,
+  _resetHydration,
+  type _ServerRender,
+  _SSR_ATTR,
+  _STAMP_ATTR,
 } from "@excom/kit-utils";
 import {
   afterEach,
@@ -29,7 +29,7 @@ if (!customElements.get(TAG)) {
 // Lifecycle events use the base's config tag (`noop-tag`)
 const EVT = (name: string) => `noop-tag-${name}`;
 
-const ssr = globalThis as { __NUCLEUS_SSR__?: ServerRender };
+const ssr = globalThis as { __NUCLEUS_SSR__?: _ServerRender };
 
 /** `fetch` answering each URL with its view's text. */
 const serveViews = (views: Record<string, string>) =>
@@ -57,7 +57,7 @@ const prerender = async (
     settle?: (root: HTMLElement) => unknown;
   } = {}
 ) => {
-  const server: ServerRender = { responses: [] };
+  const server: _ServerRender = { responses: [] };
   ssr.__NUCLEUS_SSR__ = server;
   const fetchSpy = serveViews(views);
   try {
@@ -73,7 +73,7 @@ const prerender = async (
   } finally {
     document.body.innerHTML = "";
     delete ssr.__NUCLEUS_SSR__;
-    clearFetchCaches();
+    _clearFetchCaches();
     fetchSpy.mockRestore();
   }
 };
@@ -92,8 +92,8 @@ const readyOnRender = async (root: HTMLElement) => {
  * Records every mutation from the first mount on.
  */
 const hydrate = (markup: string, responses: HydrationIsland["responses"]) => {
-  resetHydration();
-  document.documentElement.setAttribute(SSR_ATTR, "");
+  _resetHydration();
+  document.documentElement.setAttribute(_SSR_ATTR, "");
   const readyState = vi
     .spyOn(document, "readyState", "get")
     .mockReturnValue("loading");
@@ -103,7 +103,7 @@ const hydrate = (markup: string, responses: HydrationIsland["responses"]) => {
     /</g,
     "\\u003c"
   );
-  root.innerHTML = `${markup}<script type="application/json" id="${HYDRATION_ISLAND_ID}">${island}</script>`;
+  root.innerHTML = `${markup}<script type="application/json" id="${_HYDRATION_ISLAND_ID}">${island}</script>`;
   const records: MutationRecord[] = [];
   new MutationObserver((list) => records.push(...list)).observe(root, {
     subtree: true,
@@ -136,11 +136,11 @@ const settled = async () => {
 
 describe("RenderableElement hydration", () => {
   afterEach(() => {
-    resetHydration();
-    document.documentElement.removeAttribute(SSR_ATTR);
+    _resetHydration();
+    document.documentElement.removeAttribute(_SSR_ATTR);
     document.body.innerHTML = "";
     delete ssr.__NUCLEUS_SSR__;
-    clearFetchCaches();
+    _clearFetchCaches();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     KitLogger.unsuppress();
@@ -150,7 +150,7 @@ describe("RenderableElement hydration", () => {
     const { markup, responses } = await prerender(
       `<${TAG} is-active><template><p class="inline">inline</p></template></${TAG}>`
     );
-    expect(markup).toContain(`${STAMP_ATTR}="#`);
+    expect(markup).toContain(`${_STAMP_ATTR}="#`);
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const { root, records } = hydrate(markup, responses);
     const el = root.querySelector(TAG) as any;
@@ -224,7 +224,7 @@ describe("RenderableElement hydration", () => {
 
     expect(el.querySelector(".old")).toBeNull();
     expect(el.querySelector(".new")).not.toBeNull();
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
     expect(childMutations(records, el)).not.toEqual([]);
     expect(el.delayingReady).toBe(true);
     const ready = el.readyPromiseObject.promise;
@@ -351,7 +351,7 @@ describe("RenderableElement hydration", () => {
     });
     expect(aborted).toHaveLength(1);
     expect(el.querySelector(".leaving")).toBeNull();
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 
   it("toggles persist-content off and on with the prerendered nodes", async () => {
@@ -386,7 +386,7 @@ describe("RenderableElement hydration", () => {
     await settled();
 
     expect(el.querySelector(".cold")).not.toBe(server);
-    expect(el.hasAttribute(STAMP_ATTR)).toBe(false);
+    expect(el.hasAttribute(_STAMP_ATTR)).toBe(false);
   });
 
   it("skips the idle pre-fetch during a server render", async () => {

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-visibility",
+      "comment": "First stable release",
+      "type": "major"
+    }
+  ],
+  "packageName": "@excom/detect-visibility"
+}

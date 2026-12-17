@@ -1,0 +1,15 @@
+<div>
+  <clipboard-copy id="demo-copy"><pre><code>npm install @excom/nucleus-kit</code></pre></clipboard-copy>
+  <button type="button" command="--copy" commandfor="demo-copy">Copy</button>
+  <quark-sheet>
+    /* Quark not necessary. Only for demo to change button text. */
+    clipboard-copy {
+      @on clipboard-copy-success {
+        + button {
+          content: "Copied!";
+          @delay 2000 { content: "Copy"; }
+        }
+      }
+    }
+  </quark-sheet>
+</div>

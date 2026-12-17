@@ -1,5 +1,5 @@
 import { KitRoute, KitRouteData } from "@excom/kit-router";
-import { deepCompare } from "@excom/kit-utils";
+import { _deepCompare } from "@excom/kit-utils";
 import { ConstructorType, Neutron, TEvent, TokenList } from "@excom/neutron";
 import { RenderableElement } from "@excom/renderable-element";
 import { RoutableElement } from "@excom/routable-element";
@@ -235,7 +235,7 @@ export const SpaRoute = Neutron.compose([
               route.routeInstance?.match(path!).match
           )
         );
-      const queryChanged = !deepCompare(
+      const queryChanged = !_deepCompare(
         _requested?.query ?? {},
         routeData.query ?? {}
       );
@@ -288,7 +288,7 @@ export const SpaRoute = Neutron.compose([
         !!_requested &&
         (queryChanged ||
           _requested.match?.[0] !== routeData.match?.[0] ||
-          !deepCompare(_requested.params || {}, routeData.params || {}));
+          !_deepCompare(_requested.params || {}, routeData.params || {}));
       const willReuse = willStayActive && !shouldRefresh;
       return [
         shouldRefresh && {

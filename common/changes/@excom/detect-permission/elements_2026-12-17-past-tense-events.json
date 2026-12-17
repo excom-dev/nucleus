@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-permission",
+      "comment": "Update the event to past tense: `detect-permission-change` is now `detect-permission-changed` (and `DetectPermissionChangedEvent`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/detect-permission"
+}

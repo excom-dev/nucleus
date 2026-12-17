@@ -13,30 +13,34 @@
       <div style="width: 60%"></div>
     </div>
     <data-product bind-hero hidden>
-      <spa-a bind-product-link aria-hidden="true">
-        <figure class="stage"><img alt="" bind-product-image></figure>
+      <spa-a>
+        <a bind-product-link aria-hidden="true" tabindex="-1">
+          <figure class="stage"><img alt="" bind-product-image></figure>
+        </a>
       </spa-a>
       <hgroup>
         <p class="eyebrow" bind-product="origin"></p>
         <h1 bind-product="name"></h1>
         <p bind-product="blurb"></p>
       </hgroup>
-      <spa-a role="button" bind-product-link>View the piece</spa-a>
+      <spa-a><a role="button" bind-product-link>View the piece</a></spa-a>
     </data-product>
 
     <section>
       <header>
         <p class="eyebrow">The collection</p>
         <h2>Everything in the house</h2>
-        <spa-a route-href="/shop" role="link" transition-types="tab">Shop all</spa-a>
+        <spa-a transition-types="tab"><a href="/shop">Shop all</a></spa-a>
       </header>
       <ul bind-collections class="rail">
         <template>
           <li>
-            <spa-a role="link">
-              <figure class="stage"><img alt="" loading="lazy"></figure>
-              <h3 bind-item="name"></h3>
-              <p bind-count></p>
+            <spa-a>
+              <a>
+                <figure class="stage"><img alt="" loading="lazy"></figure>
+                <h3 bind-item="name"></h3>
+                <p bind-count></p>
+              </a>
             </spa-a>
           </li>
         </template>
@@ -53,7 +57,7 @@
       <header>
         <p class="eyebrow">This season</p>
         <h2>Featured pieces</h2>
-        <spa-a route-href="/shop" role="link" transition-types="tab">See all</spa-a>
+        <spa-a transition-types="tab"><a href="/shop">See all</a></spa-a>
       </header>
       <div bind-products role="list" class="rail" hidden></div>
       <div bind-skeleton role="list" class="rail" aria-hidden="true">
@@ -68,7 +72,7 @@
       <header>
         <p class="eyebrow">The antiques room</p>
         <h2>Restored by hand, one of each</h2>
-        <spa-a route-href="/shop?era=antique" role="link" transition-types="tab">Enter the room</spa-a>
+        <spa-a transition-types="tab"><a href="/shop?era=antique">Enter the room</a></spa-a>
       </header>
       <div bind-products role="list" class="rail" hidden></div>
       <div bind-skeleton role="list" class="rail" aria-hidden="true">
@@ -83,7 +87,7 @@
       <header>
         <p class="eyebrow">Just in</p>
         <h2>New arrivals</h2>
-        <spa-a route-href="/shop?sort=newest" role="link" transition-types="tab">See all</spa-a>
+        <spa-a transition-types="tab"><a href="/shop?sort=newest">See all</a></spa-a>
       </header>
       <div bind-products role="list" class="rail" hidden></div>
       <div bind-skeleton role="list" class="rail" aria-hidden="true">
@@ -112,7 +116,7 @@
       <p class="eyebrow">For designers and architects</p>
       <h2>The trade programme</h2>
       <p>Fifteen per cent off every piece, invoices on request and one person to call for the whole project.</p>
-      <spa-a route-href="/account" role="button" class="outline" transition-types="tab">Switch on trade pricing</spa-a>
+      <spa-a transition-types="tab"><a href="/account" role="button" class="outline">Switch on trade pricing</a></spa-a>
       <strong>Trade pricing is on.</strong>
     </aside>
 

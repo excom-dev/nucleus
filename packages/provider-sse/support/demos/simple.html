@@ -1,0 +1,18 @@
+<section>
+  <provider-sse id="demo-ticker" source-url="/api/sse/prices">
+    <h4 bind-quote>Waiting…</h4>
+    <p bind-state></p>
+    <button type="button" command="--close" commandfor="demo-ticker">Pause</button>
+    <button type="button" command="--connect" commandfor="demo-ticker">Resume</button>
+  </provider-sse>
+  <quark-sheet>
+    provider-sse {
+      $quote: prop("provision").data;
+      [bind-quote] { content: $quote and "#{$quote.symbol} #{$quote.price} (#{$quote.change})" or "Waiting…"; }
+    }
+    provider-sse[is-connecting] [bind-state] { content: "Connecting…"; }
+    provider-sse[is-open] [bind-state] { content: "Live"; }
+    provider-sse[is-connecting][is-error] [bind-state] { content: "Stream ended, reconnecting…"; }
+    provider-sse[is-mounted]:not([is-connecting], [is-open]) [bind-state] { content: "Paused"; }
+  </quark-sheet>
+</section>

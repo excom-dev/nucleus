@@ -1,63 +1,57 @@
 import "@excom/quark-sheet";
 import "../../index";
+import { afterEach, describe, expect, it, readDemo } from "@excom/nucleus-test";
 import {
   expectComplexity,
   flush,
   measureComplexity,
-} from "@excom/quark/support/tests/helpers";
-import {
-  afterEach,
-  describe,
-  expect,
-  fixture,
-  it,
-  spyFetch,
-  waitForEvent,
-} from "@excom/nucleus-test";
-import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+  mountView,
+} from "@excom/quark/support/tests/view-helpers";
 
-const demoHtml = readFileSync(
-  resolve(dirname(fileURLToPath(import.meta.url)), "../demos/simple.html"),
-  "utf8",
-);
-
+// The save itself is `provider-fetch`'s: these assert super-form's facts only
 describe("simple view", () => {
   afterEach(() => {
     document.body.innerHTML = "";
   });
 
-  it("echoes the submitted name and stays within the complexity budget", async () => {
-    spyFetch({
-      status: 200,
-      body: JSON.stringify({ json: { name: "Ada" } }),
-    });
-    const root = fixture<HTMLElement>(demoHtml);
-    const sheet = root.querySelector<HTMLQuarkSheetElement>("quark-sheet")!;
-    const superForm = root.querySelector<HTMLSuperFormElement>("super-form")!;
-    await flush();
-    expect(sheet.quarkInstance).toBeDefined();
+  it("enables Save once the name changes and disables it when changed back", async () => {
+    const { root, quark } = await mountView(
+      readDemo(import.meta.url, "simple"),
+    );
+    const superForm = root.querySelector("super-form")!;
+    const input = root.querySelector<HTMLInputElement>('input[name="name"]')!;
+    const save = root.querySelector("button")!;
+    expect(save.disabled).toBe(true);
 
-    const nameInput = root.querySelector<HTMLInputElement>(
-      'input[name="name"]',
-    )!;
-    nameInput.value = "Ada";
-
-    const meter = measureComplexity(sheet.quarkInstance!);
-    await waitForEvent(superForm, "super-form-success", () => {
-      superForm
-        .getFormElement()!
-        .dispatchEvent(new Event("submit", { bubbles: true }));
-    });
+    const meter = measureComplexity(quark!);
+    input.value = "Grace";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
     await flush();
     const budget = meter.take();
     meter.stop();
-
-    expect(root.querySelector("h4")?.textContent).toBe("Echoed name: Ada");
-    expect(root.querySelector("span")?.textContent).toBe(
-      "HTTP status code: 200",
-    );
+    expect(superForm.hasAttribute("is-dirty")).toBe(true);
+    expect(save.disabled).toBe(false);
     expectComplexity(budget);
+
+    input.value = "Ada";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await flush();
+    expect(superForm.hasAttribute("is-dirty")).toBe(false);
+    expect(save.disabled).toBe(true);
+  });
+
+  it("goes clean when the saved value becomes the default", async () => {
+    const { root } = await mountView(readDemo(import.meta.url, "simple"));
+    const input = root.querySelector<HTMLInputElement>('input[name="name"]')!;
+    input.value = "Grace";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await flush();
+    // what the `provider-fetch[is-success]` rule writes
+    input.setAttribute("value", "Grace");
+    await flush();
+    expect(root.querySelector("super-form")!.hasAttribute("is-dirty")).toBe(
+      false,
+    );
+    expect(root.querySelector("button")!.disabled).toBe(true);
   });
 });

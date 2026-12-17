@@ -9,7 +9,7 @@ Live media-query facts as attributes — what CSS knows, Quark can now select on
 - **Live `is-matched`** Follows `MediaQueryList.matches` and its `change` event
 - **Any media query** Color scheme, pointer type, motion, width — whatever `matchMedia` accepts
 - **CSS / Quark selectable** Gate content on `detect-media[is-matched]`, no listeners
-- **Provision + event** `.provision` is `{ mediaQuery, isMatched }`; `detect-media-change` fires on every flip
+- **Provision + event** `.provision` is `{ mediaQuery, isMatched }`; `detect-media-changed` fires on every flip
 
 ## Installation
 
@@ -45,7 +45,7 @@ detect-media[media-query="(prefers-color-scheme: dark)"] {
 }
 ```
 
-Missing / empty `media-query` leaves `is-matched` unset and `provision` `null`; changing it re-subscribes. `detect-media-change` fires on every flip after mount, never on mount — react to the attribute for the initial state.
+Missing / empty `media-query` leaves `is-matched` unset and `provision` `null`; changing it re-subscribes. `detect-media-changed` fires on every flip after mount, never on mount — react to the attribute for the initial state.
 
 ### API Reference
 

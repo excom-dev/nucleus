@@ -1,6 +1,5 @@
 import "@excom/provider-fetch";
 import "@excom/quark-sheet";
-import "@excom/super-form";
 import {
   afterEach,
   describe,
@@ -8,6 +7,7 @@ import {
   it,
   readFileRelative,
   spyFetch,
+  vi,
   waitForEvent,
 } from "@excom/nucleus-test";
 import {
@@ -27,7 +27,7 @@ const todos = [
 
 /** Mount the view and wait for the todo list to load. */
 const mountTodos = async () => {
-  spyFetch({ status: 200, body: JSON.stringify(todos) });
+  const fetchSpy = spyFetch({ status: 200, body: JSON.stringify(todos) });
   const { root, quark } = await mountView(html, quarkSrc);
   const list = root.querySelector<HTMLElement>("provider-fetch[api-url]")!;
   if (!list.hasAttribute("is-success")) {
@@ -35,16 +35,24 @@ const mountTodos = async () => {
     await flush();
   }
   await flush();
-  return { root, quark: quark!, list };
+  return { root, quark: quark!, list, fetchSpy };
 };
 
 const rows = (root: HTMLElement) => [...root.querySelectorAll<HTMLLIElement>("li")];
-const submit = (form: HTMLSuperFormElement) =>
-  form.getFormElement()!.dispatchEvent(new Event("submit", { bubbles: true }));
+const submit = (provider: HTMLElement) =>
+  provider.querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+
+/** PATCH bodies sent so far. */
+const patches = (fetchSpy: { mock: { calls: unknown[][] } }) =>
+  fetchSpy.mock.calls
+    .map((args) => args[1] as RequestInit | undefined)
+    .filter((init) => init?.method === "PATCH")
+    .map((init) => JSON.parse(init!.body as string));
 
 describe("todo-app view", () => {
   afterEach(() => {
     document.body.innerHTML = "";
+    vi.restoreAllMocks();
   });
 
   it("lists todos, posts a new one, and stays within the complexity budget", async () => {
@@ -62,14 +70,14 @@ describe("todo-app view", () => {
       rows(root).map((li) => li.querySelector("form")!.getAttribute("action")),
     ).toEqual(["/api/todos/1", "/api/todos/2"]);
 
-    const creator = root.querySelector<HTMLSuperFormElement>(
-      'super-form:has(form[method="post"])',
+    const creator = root.querySelector<HTMLElement>(
+      'provider-fetch:has(> form[method="post"])',
     )!;
     const title = creator.querySelector<HTMLInputElement>('input[name="title"]')!;
     title.value = "Write tests";
 
     const meter = measureComplexity(quark);
-    await waitForEvent(creator, "super-form-success", () => submit(creator));
+    await waitForEvent(creator, "provider-fetch-success", () => submit(creator));
     await flush();
     const budget = meter.take();
     meter.stop();
@@ -84,22 +92,40 @@ describe("todo-app view", () => {
 
     // toggling the checkbox triggers the row's patch form
     const checkbox = first.querySelector<HTMLInputElement>('input[name="completed"]')!;
-    const patcher = checkbox.closest<HTMLSuperFormElement>("super-form")!;
-    expect(patcher.getFormElement()!.getAttribute("method")).toBe("patch");
+    const patcher = checkbox.closest<HTMLElement>("provider-fetch")!;
+    expect(patcher.querySelector("form")!.getAttribute("method")).toBe("patch");
     checkbox.checked = true;
-    await waitForEvent(patcher, "super-form-success", () => {
+    await waitForEvent(patcher, "provider-fetch-success", () => {
       checkbox.dispatchEvent(new Event("change", { bubbles: true }));
     });
     await flush();
     expect(patcher.hasAttribute("is-success")).toBe(true);
 
     // the delete form submits to the same resource
-    const deleter = first.querySelector<HTMLSuperFormElement>(
-      'super-form:has(form[method="delete"])',
+    const deleter = first.querySelector<HTMLElement>(
+      'provider-fetch:has(> form[method="delete"])',
     )!;
-    expect(deleter.getFormElement()!.getAttribute("action")).toBe("/api/todos/1");
-    await waitForEvent(deleter, "super-form-success", () => submit(deleter));
+    expect(deleter.querySelector("form")!.getAttribute("action")).toBe("/api/todos/1");
+    await waitForEvent(deleter, "provider-fetch-success", () => submit(deleter));
     await flush();
     expect(deleter.hasAttribute("is-success")).toBe(true);
+  });
+
+  it("an edited title saves on change; a cleared title is not saved", async () => {
+    const { root, fetchSpy } = await mountTodos();
+    const [first] = rows(root);
+    const title = first.querySelector<HTMLInputElement>('input[name="title"]')!;
+    const form = title.form!;
+    const report = vi.spyOn(form, "reportValidity");
+
+    title.value = "";
+    title.dispatchEvent(new Event("change", { bubbles: true }));
+    expect(report).toHaveBeenCalledOnce();
+
+    // the next save is the first PATCH: the empty title never went out
+    title.value = "Buy oat milk";
+    title.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(patches(fetchSpy)).toHaveLength(1));
+    expect(patches(fetchSpy)[0]).toEqual({ completed: false, title: "Buy oat milk" });
   });
 });

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/listenable-element",
+      "comment": "Update the `spa-a` example to the event-redirect shape",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/listenable-element"
+}

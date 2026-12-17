@@ -2,8 +2,8 @@
   <quark-sheet src-url="/views/checkout/payment.quark"></quark-sheet>
   <h2 id="payment-title">Payment</h2>
   <p>Nothing to enter here: we never ask for a card.</p>
-  <spa-a route-href="/bag/checkout/review" listen-for="super-form-success">
-    <super-form>
+  <spa-a route-href="/bag/checkout/review" listen-for="provider-fetch-success">
+    <provider-fetch listen-for="submit">
       <form action="/api/checkout" method="patch">
         <fieldset class="choices" aria-labelledby="payment-title" bind-options>
           <template>
@@ -19,6 +19,6 @@
           <button type="submit">Review order</button>
         </footer>
       </form>
-    </super-form>
+    </provider-fetch>
   </spa-a>
 </section>

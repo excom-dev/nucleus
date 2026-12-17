@@ -3,8 +3,10 @@
   <quark-sheet src-url="/views/order/order.quark"></quark-sheet>
   <provider-fetch id="order-record" class="abstract">
     <header class="bar">
-      <spa-a route-action="back" route-href="/account" role="link">
-        <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg>Account
+      <spa-a route-action="back">
+        <a href="/account">
+          <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg>Account
+        </a>
       </spa-a>
       <strong aria-hidden="true" bind-order="id"></strong>
     </header>
@@ -82,7 +84,7 @@
       <svg aria-hidden="true"><use href="/img/icons.svg#receipt"/></svg>
       <h2>Order not found</h2>
       <p bind-error></p>
-      <spa-a route-href="/account" role="button" transition-types="tab">Back to your account</spa-a>
+      <spa-a transition-types="tab"><a href="/account" role="button">Back to your account</a></spa-a>
     </section>
   </provider-fetch>
 </section>

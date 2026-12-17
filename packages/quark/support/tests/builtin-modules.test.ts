@@ -235,6 +235,35 @@ describe("built-in modules", () => {
       expect(map.omit(source, "b")).toEqual({ a: 1, d: null });
       expect(source).toEqual({ a: 1, b: { c: 2 }, d: null });
     });
+
+    it("reads own data along paths, never prototype members", () => {
+      expect(map.get("abc", "length")).toBe(3);
+      expect(map.get({ l: [1, 2] }, "l.1")).toBe(2);
+      expect(map.get(source, "constructor", "fallback")).toBe("fallback");
+      expect(map.get(source, "b.__proto__", "fallback")).toBe("fallback");
+      expect(map["has-key"](source, "toString")).toBe(false);
+      expect(list.pluck(["ab"], "at")).toEqual([undefined]);
+    });
+
+    it("keeps prototype names as plain keys / unknown units", () => {
+      const groups = list["group-by"](
+        [{ k: "constructor" }, { k: "__proto__" }, { k: "toString" }],
+        "k"
+      );
+      expect(Object.keys(groups)).toEqual([
+        "constructor",
+        "__proto__",
+        "toString",
+      ]);
+      expect(Object.getPrototypeOf(groups)).toBe(Object.prototype);
+      const params = url.params("?__proto__=x&toString=1");
+      expect(params.toString).toBe("1");
+      expect(Object.keys(params)).toEqual(["__proto__", "toString"]);
+      expect(Object.getPrototypeOf(params)).toBe(Object.prototype);
+      expect(date.add(new Date(0), 1, "constructor")).toEqual(
+        date.add(new Date(0), 1, "days")
+      );
+    });
   });
 
   describe("quark:string", () => {

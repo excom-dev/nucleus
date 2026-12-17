@@ -200,14 +200,14 @@
   }
 
   /* request lifecycle */
-  super-form[is-error] .confirmation {
+  provider-fetch[listen-for="submit"][is-error] .confirmation {
     display: block;
     background: color-mix(in oklab, var(--returns-warn) 14%, transparent);
     &::before {
       content: "The request was refused. Pick at least one eligible line and a weekday.";
     }
   }
-  super-form[is-loading] .summary button {
+  provider-fetch[listen-for="submit"][is-loading] .summary button {
     opacity: 0.5;
   }
   #order[is-error] .items::before {
@@ -340,7 +340,6 @@
     }
   }
 
-  super-form,
   provider-fetch {
     display: contents;
   }

@@ -1,9 +1,9 @@
 <div>
   <dialog-anchor role="button" target-ref="#da-auto" is-modal>Open form</dialog-anchor>
   <dialog id="da-auto">
-    <dialog-anchor listen-for="super-form-success">
+    <dialog-anchor listen-for="provider-fetch-success">
       <p>Simulating a form submit…</p>
-      <event-handler role="button" fire-event="super-form-success">
+      <event-handler role="button" fire-event="provider-fetch-success">
         Submit
       </event-handler>
     </dialog-anchor>

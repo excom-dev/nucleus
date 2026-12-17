@@ -168,7 +168,7 @@ export const AT_RULES: readonly AtRuleDoc[] = [
     syntax: "@on <event>[, <event>] [(options)] { … }",
     description:
       "Inside a rule: listens for the events (bare names such as `click` " +
-      "or `super-form-success`, or strings; a comma list shares one " +
+      "or `provider-fetch-success`, or strings; a comma list shares one " +
       "listener) on the matched element and applies the block once per " +
       "event — a one-shot transaction. The block is an ordinary rule body: " +
       "declarations write the matched element (attributes, `$variables`, " +
@@ -329,7 +329,8 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinDoc[] = [
       "Neutron provision). A literal name is observed: the rule re-runs " +
       "when JS assigns `element.name` (coalesced per microtask). In-place " +
       "mutation and browser-driven native state are not observed. " +
-      "`prop($name)` reads but does not subscribe.",
+      "`prop($name)` reads but does not subscribe. A method name reads " +
+      "`undefined`.",
     group: "element",
   },
   {
@@ -372,13 +373,14 @@ export const BUILTIN_FUNCTIONS: readonly BuiltinDoc[] = [
   },
   {
     name: "iterate",
-    signature: 'iterate(collection, "template-ref"?, "key-property"?)',
+    signature: 'iterate(collection, "key-property"?, "template-ref"?)',
     description:
       "For `content`: renders one clone of the element's `<template>` " +
       "child (or the template at `template-ref`, a selector / URL) per " +
       "array item or object entry, keyed by `key-property` (else a content " +
-      "hash) so existing rows are reused. `null` / `undefined` wipes the " +
-      "rows; an empty collection or a non-collection clears them.",
+      "hash) so existing rows are reused; `none` skips an argument. " +
+      "`null` / `undefined` wipes the rows; an empty collection or a " +
+      "non-collection clears them.",
     group: "render",
   },
   {
@@ -539,7 +541,7 @@ export const BUILTIN_MODULES: readonly ModuleDoc[] = [
   {
     name: "list",
     description:
-      'Arrays (an object counts as the list of its values). `"path"` arguments are dot paths into each item; comparisons are loose (`==`), like `find()`.',
+      'Arrays (an object counts as the list of its values). `"path"` arguments are dot paths into each item, read like `.field`; comparisons are loose (`==`), like `find()`.',
     functions: [
       {
         name: "count",
@@ -815,10 +817,10 @@ export interface MethodDoc {
 
 /**
  * Prototype methods an expression may call via the dot accessor
- * (`item.name.toLowerCase()`). Anything else throws. Own-property
- * functions (`@use` namespaces, provided objects) are callable without
- * being listed. Names must match `ALLOWED_METHOD_NAMES` in
- * `language-tables.ts` (tested).
+ * (`item.name.toLowerCase()`). Anything else throws; read without the
+ * call, a method is `undefined`. Own functions of plain objects / module
+ * namespaces (`@use`, a provision's map) are callable unlisted. Names
+ * must match `ALLOWED_METHOD_NAMES` in `language-tables.ts` (tested).
  */
 export const ALLOWED_METHODS: readonly MethodDoc[] = [
   // string

@@ -141,8 +141,10 @@ export function umdExternals(packageName) {
  * share the engine chunks and every chunk has a stable, cacheable name.
  * A third-party module joins the chunk of the nearest workspace package that
  * imports it (walking `importers` through the module graph), so
- * `node_modules` code never becomes a chunk of its own; anything else (the
- * entry's own modules, the bundler runtime) falls to Rolldown's default.
+ * `node_modules` code never becomes a chunk of its own. Vite's preload helper
+ * is a chunk of its own too: in the entry, the chunks that use it would import
+ * the entry back. Anything else (the entry's own modules, the bundler runtime)
+ * falls to Rolldown's default.
  * @param {string} ownPackageDir the building package's folder name
  * @returns {(id: string, ctx?: { getModuleInfo(id: string): { importers: string[] } | null }) => string | undefined}
  */
@@ -152,6 +154,7 @@ export function progressiveChunks(ownPackageDir) {
     return match && match[1] !== ownPackageDir ? match[1] : undefined;
   };
   return (id, ctx) => {
+    if (id.includes("vite/preload-helper")) return "preload-helper";
     const own = packageOf(id);
     if (own || !ctx || !slash(id).includes("/node_modules/")) return own;
     const seen = new Set([id]);
@@ -456,6 +459,8 @@ async function getConfig(
     // ESM pair: `<name>.js` (readable, no sourcemap) and `<name>.min.js`
     // (fully minified + sourcemap) from one Rolldown bundle. Minification is a
     // per-output Rolldown option, so the bundle is parsed and tree-shaken once.
+    // A `<name>.progressive` entry gets `<name>.js` only: its `.min.js` is the
+    // prebuilt one (`build-js-progressive`).
     "build-js": async () => ({
       plugins: (await shouldGenerateDeclarations(entry.path, packageRoot))
         ? [
@@ -483,13 +488,17 @@ async function getConfig(
               chunkFileNames: "[name].js",
               sourcemap: false,
             },
-            {
-              format: "es",
-              exports: "named",
-              entryFileNames: `${entry.name}.min.js`,
-              chunkFileNames: "[name].min.js",
-              ...MIN_OUTPUT,
-            },
+            ...(entry.name.endsWith(".progressive")
+              ? []
+              : [
+                  {
+                    format: "es",
+                    exports: "named",
+                    entryFileNames: `${entry.name}.min.js`,
+                    chunkFileNames: "[name].min.js",
+                    ...MIN_OUTPUT,
+                  },
+                ]),
           ],
         },
       },
@@ -521,13 +530,19 @@ async function getConfig(
     }),
     // `<name>.progressive.ts` only: minified ESM + one chunk per workspace
     // package under `dist/progressive/`. No externals — lazy-load on demand.
+    // Not lib mode: Vite preloads dynamic imports in app builds only, so each
+    // chunk's static imports are fetched in parallel with it (no waterfall).
+    // Base `./` resolves those URLs against the importing file.
     "build-js-progressive": () => ({
+      base: "./",
       build: {
         ...baseBuildConfig,
         ...LIB_BUILD_BASE,
-        lib: { entry: entry.path },
+        copyPublicDir: false,
+        modulePreload: { polyfill: false },
         rolldownOptions: {
           checks: ROLLDOWN_CHECKS,
+          input: entry.path,
           external: [],
           // Rolldown rejects `exports-only` together with
           // `includeDependenciesRecursively: false`; `allow-extension` still

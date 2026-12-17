@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/dom-observer",
+      "comment": "Update the event to past tense: `dom-observer-change` is now `dom-observer-changed` (and `DomObserverChangedEvent`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/dom-observer"
+}

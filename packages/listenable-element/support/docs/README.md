@@ -5,8 +5,7 @@ filter, debounce, vibrate, and hand off to your `actionHandler`.
 
 ## Features
 
-- **Event / lifecycle hooks** Listen for DOM events or `connected` /
-  `disconnected` / `adopted`
+- **Event / lifecycle hooks** Listen for DOM events, or for the element connecting / disconnecting (`listen-for="submit lifecycle:connected"`)
 - **Host retarget** `host-ref="window"` / `document` / any selector —
   Escape to dismiss, shortcuts outside the bubble path
 - **Target filters** Selector, keycode (`shift+k` chords), and pathname gates
@@ -56,13 +55,14 @@ global keydown. See `<event-handler>` for Escape-to-dismiss examples.
 
 ### Examples
 
-#### Default click → navigate
+#### Event → navigate
 
-`<spa-a>` inherits this base and defaults to click when `listen-for`
-is unset:
+`<spa-a>` is built on this base: here a saved form navigates to `route-href`.
 
 ```html
-<spa-a route-href="/pricing">Pricing</spa-a>
+<spa-a route-href="/thanks" listen-for="provider-fetch-success">
+  <provider-fetch listen-for="submit"><form>…</form></provider-fetch>
+</spa-a>
 ```
 
 #### Filter & debounce

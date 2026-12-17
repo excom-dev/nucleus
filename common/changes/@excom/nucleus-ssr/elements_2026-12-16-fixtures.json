@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-ssr",
+      "comment": "Update test fixtures to the `<spa-a><a href>` shape and the new `iterate()` argument order",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/nucleus-ssr"
+}

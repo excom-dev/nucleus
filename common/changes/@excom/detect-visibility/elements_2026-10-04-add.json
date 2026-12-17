@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-visibility",
+      "comment": "Add the `<detect-visibility>` element: `is-visible` / `was-visible` for reveal-on-scroll, scroll-spy and lazy start",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/detect-visibility"
+}

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the site's links to the `<spa-a><a href>` shape",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

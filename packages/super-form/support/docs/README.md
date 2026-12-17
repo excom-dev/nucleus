@@ -1,16 +1,18 @@
 # super-form
 
-Submit AJAX requests with HTML forms. Pair it with Quark to render the response.
+Know what changed, what's invalid and whether a submit was tried, on any HTML form.
 
 <include-content data-demo="simple"></include-content>
 
 ## Features
 
-- **Makes AJAX requests** JSON payload is built from each input's `name` and `type` attributes
-- **Progressively enhanced** Doesn't replace the native `form`; it enhances it. Everything you know about `form` and `input` still applies.
-- **Provides data** Use Quark to render the response
-- **Submit command** `--submit` submits programmatically (`<button command="--submit" commandfor="…">`)
-- **Highly configurable** Headers, credentials, redirect, etc
+- **Dirty tracking** Disable Save until something changed, warn about unsaved changes
+- **Validation state** Render inline errors with Quark, field by field
+- **Submit attempts** Show errors only after the first try
+- **Your own error messages** Swap the browser's bubbles for yours; an invalid form still isn't sent
+- **Progressively enhanced** Wraps a native `form`; native validation, submit and reset keep working
+- **Outside buttons** Submit, reset or validate from any button, inside the form or not
+- **Any transport** Pair it with `provider-fetch`, `provider-storage` or `provider-websocket` to send the form (providers already refuse an invalid one)
 
 ## Installation
 
@@ -18,36 +20,45 @@ Submit AJAX requests with HTML forms. Pair it with Quark to render the response.
 
 ## Usage
 
-Just wrap a regular form. Form fields become a JSON payload via their `name`: dot-separated names nest, and a trailing `[]` collects same-named fields into an array. `input[type]` determines the type conversion.
+Wrap a regular form.
 
 ```html
 <super-form>
-  <form action="/api/signup" method="post">
-    <input name="isAvailable" type="checkbox"> <!-- -> { isAvailable: true } -->
-    <input name="address.city" value="Anytown"> <!-- -> { address: { city: "Anytown" } } -->
-    <input name="tags[]" value="smart">
-    <input name="tags[]" value="kind"> <!-- -> { tags: ["smart", "kind"] } -->
-    <button type="submit">Sign up</button>
+  <form>
+    <input name="email" type="email" value="ada@example.com" required>
+    <button>Save</button>
   </form>
 </super-form>
 ```
 
-Hook the lifecycle state with CSS:
+Hook the state with CSS:
 
 ```css
-super-form[is-loading] { /* form currently submitting, show loading spinner */ }
-super-form[is-error]::before { content: "An error occurred." }
+super-form:not([is-dirty]) button { opacity: 0.5; }
+super-form[was-submitted] :invalid { outline: 1px solid red; }
 ```
-
-`did-load` is set on the first success, kept through a resubmit (where `is-loading` replaces `is-success`) and cleared on an error: gate content on `[did-load]` to keep it on screen during a resubmit.
 
 Or Quark:
 
 ```quark
-super-form[is-success] {
-  $res: prop("provision").body;
-  span { content: $res.json.email; }
+super-form[was-submitted] {
+  $errors: prop("provision").errors;
+  [bind-error] { content: $errors[attr("bind-error")]; }
 }
+super-form:not([was-submitted]) [bind-error] { content: ""; }
+```
+
+To send the form, add a provider around it and point `form-ref` at the form:
+
+```html
+<provider-fetch listen-for="submit" form-ref="#profile">
+  <super-form>
+    <form id="profile" action="/api/profile" method="put">
+      <input name="email" type="email" value="ada@example.com" required>
+      <button>Save</button>
+    </form>
+  </super-form>
+</provider-fetch>
 ```
 
 ### API Reference
@@ -56,8 +67,8 @@ super-form[is-success] {
 
 ### Examples
 
-#### Comprehensive
+#### Inline errors and outside buttons
 
-This example shows loading state, error state, rendering, and triggering from outside the form.
+Errors show under each field after the first submit attempt. The buttons sit outside the form: check validity, reset, sign up.
 
 <include-content data-demo="external-trigger"></include-content>

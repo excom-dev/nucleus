@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-websocket",
+      "comment": "Add the `<provider-websocket>` element: a WebSocket whose messages land in `provision`, with `--send`, connection state and an optional fixed-delay reconnect",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/provider-websocket"
+}

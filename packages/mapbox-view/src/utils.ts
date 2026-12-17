@@ -1,6 +1,6 @@
 import type { MapInstance } from "./types";
 import type { TMapboxgl } from "./types";
-import { isNumber } from "@excom/kit-utils";
+import { _isNumber } from "@excom/kit-utils";
 
 export const EASINGS = {
   // Slow start, then speed up
@@ -40,7 +40,7 @@ export const parseCoordsFromTokens = (
   if (tokens?.length === 2) {
     const long = Number(tokens[0]);
     const lat = Number(tokens[1]);
-    if (isNumber(long) && isNumber(lat)) {
+    if (_isNumber(long) && _isNumber(lat)) {
       const offset = parseCoordsFromTokens(offsetTokens);
       if (offset) {
         return [long + offset[0], lat + offset[1]];
@@ -56,7 +56,7 @@ export const parseNumsFromTokens = (
   tokens: string[] | null = []
 ): number[] | undefined => {
   const parsed = tokens?.map((t) => Number(t));
-  if (parsed?.every(isNumber)) {
+  if (parsed?.every(_isNumber)) {
     return parsed as number[];
   }
   return undefined;

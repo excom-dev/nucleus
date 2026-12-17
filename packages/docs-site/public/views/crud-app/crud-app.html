@@ -2,7 +2,7 @@
   <link rel="stylesheet" href="/views/crud-app/crud-app.css">
   <quark-sheet src-url="/views/crud-app/crud-app.quark"></quark-sheet>
   <provider-fetch api-url="/api/names">
-    <super-form id="crud-create" api-url="/api/names" api-method="post">
+    <provider-fetch id="crud-create" listen-for="" api-url="/api/names" api-method="post">
       <form id="crud-fields" autocomplete="off">
         <label>
           Filter prefix:
@@ -25,13 +25,13 @@
           <input name="surname">
         </label>
         <footer>
-          <button type="button" name="create" command="--submit" commandfor="crud-create">Create</button>
-          <button type="button" name="update" command="--submit" commandfor="crud-update" disabled>Update</button>
-          <button type="button" name="delete" command="--submit" commandfor="crud-delete" disabled>Delete</button>
+          <button type="button" name="create" command="--fetch" commandfor="crud-create">Create</button>
+          <button type="button" name="update" command="--fetch" commandfor="crud-update" disabled>Update</button>
+          <button type="button" name="delete" command="--fetch" commandfor="crud-delete" disabled>Delete</button>
         </footer>
       </form>
-    </super-form>
-    <super-form id="crud-update" form-ref="#crud-fields" api-method="patch"></super-form>
-    <super-form id="crud-delete" api-method="delete"></super-form>
+    </provider-fetch>
+    <provider-fetch id="crud-update" listen-for="" form-ref="#crud-fields" api-method="patch"></provider-fetch>
+    <provider-fetch id="crud-delete" listen-for="" api-method="delete"></provider-fetch>
   </provider-fetch>
 </article>

@@ -6,19 +6,20 @@ import {
   VALUE_MAP,
 } from "./constants";
 import { QuarkEvalError } from "./evaluator";
+import { readMember } from "./language-tables";
 import { getQuarkInternal } from "./quark-internal";
 import type { ExpressionResult, QuarkOptions } from "./types";
 import { QuarkLogger } from "./utils";
 import { hashObject } from "@excom/hash-object";
 import {
-  di,
-  execWhenReady,
-  getChildren,
-  isHydrating,
-  isPojo,
-  isPrimitive,
+  _di,
+  _execWhenReady,
+  _getChildren,
+  _isHydrating,
+  _isPojo,
+  _isPrimitive,
+  _resolveTemplateContent,
   isServerRender,
-  resolveTemplateContent,
   templateIdentity,
 } from "@excom/kit-utils";
 
@@ -31,7 +32,7 @@ const KEY_ATTR = "q-key";
  * is an ordinary child, re-rendered like a cold page's.
  */
 const isServerRow = (row: Element) =>
-  isHydrating() &&
+  _isHydrating() &&
   getQuarkInternal(row).getLoopIndex() === undefined &&
   row.hasAttribute(KEY_ATTR);
 
@@ -89,11 +90,11 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
    * Reads through it are not observed.
    */
   element: ({ elRef }: BuiltinContext): HTMLElement | undefined =>
-    di.apply([elRef], (el) => el),
+    _di.apply([elRef], (el) => el),
   item: ({ elRef }: BuiltinContext): unknown | undefined | null =>
-    di.apply([elRef], (el) => loopOf(el)?.getLoopItem()),
+    _di.apply([elRef], (el) => loopOf(el)?.getLoopItem()),
   index: ({ elRef }: BuiltinContext): number | undefined =>
-    di.apply([elRef], (el) => loopOf(el)?.getLoopIndex()),
+    _di.apply([elRef], (el) => loopOf(el)?.getLoopIndex()),
   // `@on … { }` blocks: the event being handled (see Rule.runEvent)
   event: ({ options }: BuiltinContext): Event | undefined => options.event,
   // `@on (target: "…") { }` blocks: the delegate element; else event.target
@@ -115,18 +116,24 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
   prop:
     ({ elRef, options }: BuiltinContext) =>
     (name: string): unknown =>
-      di.apply([elRef], (el) => {
-        if (typeof name !== "string") return undefined;
+      _di.apply([elRef], (el) => {
+        // a method is not a prop: no subscription, reads `undefined`
+        if (
+          typeof name !== "string" ||
+          typeof (el as unknown as Record<string, unknown>)[name] === "function"
+        ) {
+          return undefined;
+        }
         const property = options.property;
         if (property?.referencedPropNames.includes(name)) {
           options.rule?.quarkInstance.subscribeProp(el, name);
         }
-        return (el as unknown as Record<string, unknown>)[name];
+        return readMember(el, name);
       }),
   attr:
     ({ elRef }: BuiltinContext) =>
     (attrName: string): string | null | undefined =>
-      di.apply([elRef], (el) => {
+      _di.apply([elRef], (el) => {
         if (attrName === "content") {
           return el?.innerHTML;
         } else {
@@ -136,7 +143,7 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
   closest:
     ({ elRef }: BuiltinContext) =>
     (selector: string): unknown | undefined | null =>
-      di.apply([elRef], (el) => el.closest(selector)),
+      _di.apply([elRef], (el) => el.closest(selector)),
   ternary:
     () =>
     (condition: boolean, trueValue: any, falseValue?: any): any =>
@@ -161,8 +168,8 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
       // an outside promise passes through for `content:` to refuse
       isThenable(result)
         ? result
-        : di.apply([elRef], () => {
-            if (isPrimitive(typeof result)) {
+        : _di.apply([elRef], () => {
+            if (_isPrimitive(typeof result)) {
               return {
                 type: "html",
                 value: result as string,
@@ -173,9 +180,9 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
     ({ elRef }: BuiltinContext) =>
     (templateRef: string): Promise<ExpressionResult> | undefined => {
       const ref = templateRef || ":scope > template";
-      const nodes = di.apply([elRef], (el) => {
-        return execWhenReady(
-          resolveTemplateContent(
+      const nodes = _di.apply([elRef], (el) => {
+        return _execWhenReady(
+          _resolveTemplateContent(
             ref,
             {
               scope: el,
@@ -190,7 +197,7 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
               // only a server render (stamps it) and hydration (adopts by
               // it) need the source
               identity:
-                isServerRender() || isHydrating()
+                isServerRender() || _isHydrating()
                   ? templateIdentity(ref, { scope: el })
                   : null,
             };
@@ -203,8 +210,8 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
     ({ elRef, options }: BuiltinContext) =>
     (
       result,
-      templateRef,
-      keyProperty
+      keyProperty,
+      templateRef
     ):
       | Promise<ExpressionResult | null>
       | PromiseLike<unknown>
@@ -214,12 +221,12 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
       if (result == null) return null;
       // an outside promise passes through for `content:` to refuse
       if (isThenable(result)) return result;
-      const rows = di.apply([elRef], async (el) => {
+      const rows = _di.apply([elRef], async (el) => {
         const isArray = Array.isArray(result);
-        const isObject = !isArray && isPojo(result);
+        const isObject = !isArray && _isPojo(result);
         if (!isArray && !isObject) return undefined;
-        return execWhenReady(
-          resolveTemplateContent(
+        return _execWhenReady(
+          _resolveTemplateContent(
             templateRef || ":scope > template",
             {
               scope: el,
@@ -228,10 +235,10 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
           ),
           (templateHtml) => {
             // hydrating: a server list keeps its marker, nothing to rewrite
-            if (!isHydrating() || !el.hasAttribute("q-loop")) {
+            if (!_isHydrating() || !el.hasAttribute("q-loop")) {
               el.setAttribute("q-loop", "");
             }
-            const existingChildren = getChildren(el).otherChildren;
+            const existingChildren = _getChildren(el).otherChildren;
             const entriesResult = isArray
               ? result.map((item, index) => [index, item])
               : Object.entries(result);
@@ -254,7 +261,7 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
             const returnChildren = entriesResult.map(
               ([resultIndex, resultItem]) => {
                 const resultKey = keyProperty
-                  ? resultItem[keyProperty]
+                  ? (readMember(resultItem, keyProperty) as string | undefined)
                   : hashObject(resultItem);
                 // use hash for key if key property is not provided
                 const hash = !keyProperty ? resultKey : hashObject(resultItem);
@@ -307,7 +314,7 @@ const BUILTINS: Record<string, (ctx: BuiltinContext) => unknown> = {
             return {
               type: "nodes" as const,
               value: returnChildren as Node[],
-              after: di.bind([elRef], (el) => {
+              after: _di.bind([elRef], (el) => {
                 /*
                  * Inserted / moved rows reach rules through the childList
                  * observer. A keyed row whose data changed in place
@@ -412,7 +419,7 @@ export const createScope = ({
         // `@use`) keeps the server's paint; readers re-run once it is bound
         if (
           value === undefined &&
-          isHydrating() &&
+          _isHydrating() &&
           !findBindingOwner(element, name)
         ) {
           throw PENDING_READ;

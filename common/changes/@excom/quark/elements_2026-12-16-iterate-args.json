@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark",
+      "comment": "Update `iterate()` to take the key property before the template: `iterate(collection, \"key-property\"?, \"template-ref\"?)`. Swap the 2nd and 3rd arguments of existing calls (`iterate($todos, none, \"id\")` becomes `iterate($todos, \"id\")`)",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/quark"
+}

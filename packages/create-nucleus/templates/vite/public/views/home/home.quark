@@ -2,7 +2,7 @@
 provider-fetch[is-success] {
   $links: prop("provision").body;
   ul {
-    content: iterate($links, none, "href");
+    content: iterate($links, "href");
   }
   a {
     href: item.href;

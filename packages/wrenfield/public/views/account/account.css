@@ -6,12 +6,14 @@
     margin: 0 0 0.5rem 1rem;
   }
   .list ~ :is(p, [role="note"]),
-  super-form + p {
+  provider-fetch[listen-for="submit"] + p,
+  [bind-trade] + p {
     margin: -1.25rem 1rem 0;
     color: var(--v-muted-color);
     font-size: 0.8125rem;
   }
-  super-form {
+  provider-fetch[listen-for="submit"],
+  [bind-trade] {
     display: block;
   }
 
@@ -44,7 +46,7 @@
     &:not(:has(> li)) {
       display: none;
     }
-    > li > spa-a {
+    > li > spa-a > a {
       display: grid;
       grid-template-columns: 1fr auto auto;
       gap: 0.2rem 1rem;
@@ -102,7 +104,7 @@
     p {
       color: var(--v-muted-color);
     }
-    super-form button {
+    provider-fetch button {
       width: 100%;
       border-color: var(--v-del-color);
       background-color: var(--v-del-color);

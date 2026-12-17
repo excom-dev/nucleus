@@ -6,25 +6,25 @@ export type DependencyValue = any;
 export type BatchHandler = readonly [
   readonly DependencyName[],
   Fn,
-  ExecHandlerFn?,
+  _ExecHandlerFn?,
 ];
-export type BatchHandlers = BatchHandler[];
+export type _BatchHandlers = BatchHandler[];
 export type BatchHandlersInput = ReadonlyArray<BatchHandler>;
 export type Notifs = Record<DependencyName, DependencyValue>;
-export type ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
+export type _ExecHandlerFn = (handler: BatchHandler, notifs: Notifs) => any;
 export type ClearNotifsFn = (notifs: Notifs) => Notifs;
 
 function defaultExecHandler([_, fn], notifs) {
   fn.call(this, notifs);
 }
 
-export class BatchManager {
+export class _BatchManager {
   isLocked: boolean = false;
-  handlers: BatchHandlers = [];
-  queuedHandlers: BatchHandlers = [];
+  handlers: _BatchHandlers = [];
+  queuedHandlers: _BatchHandlers = [];
   notifs: Notifs = {};
   execHandlerCtx?: any;
-  execHandler: ExecHandlerFn;
+  execHandler: _ExecHandlerFn;
   clearNotifs: ClearNotifsFn;
 
   constructor({
@@ -35,7 +35,7 @@ export class BatchManager {
   }: {
     handlers: BatchHandlersInput;
     execHandlerCtx?: any;
-    execHandler?: ExecHandlerFn;
+    execHandler?: _ExecHandlerFn;
     clearNotifs?: ClearNotifsFn;
   }) {
     this.handlers = [...handlers];

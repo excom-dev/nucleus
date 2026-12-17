@@ -45,7 +45,7 @@ export const terms = (selector: string) =>
 export const where = () => ({
   url: location.pathname + location.search,
   title: document.title,
-  tab: $("#tabs > [aria-current]")?.dataset.tab ?? null,
+  tab: $("#tabs > spa-a > [aria-current]")?.dataset.tab ?? null,
 });
 
 // Polls report their own diff before the test times out.
@@ -119,6 +119,8 @@ export const press = (name: keyof typeof KEYS) => {
   const target = document.activeElement ?? document.body;
   const down = new KeyboardEvent("keydown", { ...KEYS[name], bubbles: true, cancelable: true });
   target.dispatchEvent(down);
+  // happy-dom has no keyboard activation: Enter on a link clicks it, as a browser does
+  if (name === "Enter" && !down.defaultPrevented && target instanceof HTMLAnchorElement && target.href) target.click();
   target.dispatchEvent(new KeyboardEvent("keyup", { ...KEYS[name], bubbles: true, cancelable: true }));
   return { key: down.key, prevented: down.defaultPrevented };
 };
@@ -126,9 +128,9 @@ export const press = (name: keyof typeof KEYS) => {
 /** Navigates in the app, as a link would. */
 export const push = (href: string) => {
   const link = Object.assign(document.createElement("spa-a"), { hidden: true });
-  link.setAttribute("route-href", href);
+  link.innerHTML = `<a href="${href}"></a>`;
   document.body.append(link);
-  link.click();
+  link.querySelector("a")!.click();
   link.remove();
 };
 

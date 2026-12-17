@@ -1,6 +1,6 @@
 import { Neutron } from "../../src/neutron";
 import { NeutronError } from "../../src/neutron-error";
-import type { ServerRender } from "@excom/kit-utils";
+import type { _ServerRender } from "@excom/kit-utils";
 import {
   afterEach,
   beforeEach,
@@ -12,7 +12,7 @@ import {
   wait,
 } from "@excom/nucleus-test";
 
-const ssr = globalThis as { __NUCLEUS_SSR__?: ServerRender };
+const ssr = globalThis as { __NUCLEUS_SSR__?: _ServerRender };
 
 let count = 0;
 const uniqueTag = () => `no-ssr-el-${++count}`;

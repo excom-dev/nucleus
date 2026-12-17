@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/detect-permission",
+      "comment": "Add the `<detect-permission>` element: a Permissions API status as `permission-state` / `is-granted`",
+      "type": "minor"
+    }
+  ],
+  "packageName": "@excom/detect-permission"
+}

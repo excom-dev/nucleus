@@ -3,18 +3,20 @@
   <quark-sheet src-url="/views/checkout/checkout.quark"></quark-sheet>
   <provider-fetch api-url="/api/checkout" class="abstract">
     <header class="bar">
-      <spa-a route-action="back" route-href="/bag" role="link">
-        <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg>Back
+      <spa-a route-action="back">
+        <a href="/bag">
+          <svg aria-hidden="true"><use href="/img/icons.svg#chevron-left"/></svg>Back
+        </a>
       </spa-a>
       <strong aria-hidden="true">Checkout</strong>
     </header>
     <h1>Checkout</h1>
     <nav aria-label="Checkout steps">
       <ol>
-        <li><spa-a route-href="/bag/checkout/details" role="link" class="eyebrow">Details</spa-a></li>
-        <li><spa-a route-href="/bag/checkout/delivery" role="link" class="eyebrow">Delivery</spa-a></li>
-        <li><spa-a route-href="/bag/checkout/payment" role="link" class="eyebrow">Payment</spa-a></li>
-        <li><spa-a route-href="/bag/checkout/review" role="link" class="eyebrow">Review</spa-a></li>
+        <li><spa-a><a href="/bag/checkout/details" class="eyebrow">Details</a></spa-a></li>
+        <li><spa-a><a href="/bag/checkout/delivery" class="eyebrow">Delivery</a></spa-a></li>
+        <li><spa-a><a href="/bag/checkout/payment" class="eyebrow">Payment</a></spa-a></li>
+        <li><spa-a><a href="/bag/checkout/review" class="eyebrow">Review</a></spa-a></li>
       </ol>
     </nav>
     <p role="note">
@@ -46,7 +48,7 @@
       <svg aria-hidden="true"><use href="/img/icons.svg#circle-alert"/></svg>
       <h2>We could not open checkout</h2>
       <p bind-error></p>
-      <spa-a route-href="/bag" role="button" transition-types="tab">Back to your bag</spa-a>
+      <spa-a transition-types="tab"><a href="/bag" role="button">Back to your bag</a></spa-a>
     </section>
   </provider-fetch>
 </section>
