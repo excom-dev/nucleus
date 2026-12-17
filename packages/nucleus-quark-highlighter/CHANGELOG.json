@@ -2,6 +2,18 @@
   "name": "@excom/nucleus-quark-highlighter",
   "entries": [
     {
+      "version": "1.0.1",
+      "tag": "@excom/nucleus-quark-highlighter_v1.0.1",
+      "date": "Thu, 17 Dec 2026 14:48:33 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/quark-formatter\" to `^1.0.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.0",
       "tag": "@excom/nucleus-quark-highlighter_v1.0.0",
       "date": "Thu, 17 Dec 2026 09:54:21 GMT",

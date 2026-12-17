@@ -1,6 +1,6 @@
 {
   "name": "@excom/quark-sheet",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "<quark-sheet> — host a Quark orchestration sheet for sibling markup",
   "license": "MIT",
   "engines": {

@@ -2,6 +2,21 @@
   "name": "@excom/gesture-handler",
   "entries": [
     {
+      "version": "1.0.1",
+      "tag": "@excom/gesture-handler_v1.0.1",
+      "date": "Thu, 17 Dec 2026 14:48:33 GMT",
+      "comments": {
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.0",
       "tag": "@excom/gesture-handler_v1.0.0",
       "date": "Thu, 17 Dec 2026 09:54:21 GMT",

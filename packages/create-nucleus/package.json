@@ -1,6 +1,6 @@
 {
   "name": "@excom/create-nucleus",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Start a Nucleus Stack project: npm create @excom/nucleus",
   "license": "MIT",
   "engines": {

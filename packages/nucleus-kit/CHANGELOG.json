@@ -2,6 +2,38 @@
   "name": "@excom/nucleus-kit",
   "entries": [
     {
+      "version": "1.0.1",
+      "tag": "@excom/nucleus-kit_v1.0.1",
+      "date": "Thu, 17 Dec 2026 14:48:33 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Add a title to the Breaking Changes page"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/detect-media\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/dismiss-watcher\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/gesture-handler\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/super-form\" to `^1.0.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.0",
       "tag": "@excom/nucleus-kit_v1.0.0",
       "date": "Thu, 17 Dec 2026 09:54:21 GMT",

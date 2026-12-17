@@ -1,6 +1,6 @@
 {
   "name": "@excom/nucleus-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The whole Nucleus Stack in one package — elements, Quark, Valence.css",
   "license": "MIT",
   "engines": {

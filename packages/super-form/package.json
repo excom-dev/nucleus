@@ -1,6 +1,6 @@
 {
   "name": "@excom/super-form",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "<super-form> custom element — form state as attributes (dirty, invalid, submitted) and submit / reset / validate commands for a native form",
   "license": "MIT",
   "engines": {

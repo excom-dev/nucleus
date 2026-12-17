@@ -2,6 +2,26 @@
   "name": "@excom/create-nucleus",
   "entries": [
     {
+      "version": "1.0.1",
+      "tag": "@excom/create-nucleus_v1.0.1",
+      "date": "Thu, 17 Dec 2026 14:48:33 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Fix the `cdn` template staying empty after a hard reload: its service worker now takes control of the page again"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-kit\" to `^1.0.1`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-ssr\" to `^1.0.1`"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.0.0",
       "tag": "@excom/create-nucleus_v1.0.0",
       "date": "Thu, 17 Dec 2026 09:54:21 GMT",
