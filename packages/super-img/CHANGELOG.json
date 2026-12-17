@@ -2,6 +2,54 @@
   "name": "@excom/super-img",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/super-img_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update `super-img` to enhance an author-written `<img>` / `<picture>` instead of setting its `src`: `is-loading` / `is-success` / `is-error` / `did-load` with `super-img-loading` / `-success` / `-error` events, decode before show, `retry-count` / `retry-delay-ms`, `--reload` and `--super-img-ratio`. Move `img-src` to the image's own `src`; `fallback-src` and `imgElement` are removed"
+          },
+          {
+            "comment": "Add `slot=\"placeholder\"` and `slot=\"fallback\"` children: any element, shown until the image first loads and while it has failed"
+          },
+          {
+            "comment": "Add upload previews: `file-ref` shows the image picked in a file input in an `<img slot=\"preview\">` child (`is-previewing`)"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Fix `super-img` hiding its image until decoded even without a placeholder, which delayed LCP and flickered: the image is now hidden before load only when a `slot=\"placeholder\"` is present"
+          },
+          {
+            "comment": "Fix `super-img` treating any first unslotted child as the image: it is now the first `<img>` / `<picture>` child without `slot`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/loadable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/super-img_v0.1.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

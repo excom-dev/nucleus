@@ -2,6 +2,34 @@
   "name": "@excom/kit-devtools",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/kit-devtools_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Remove the internal helpers from the public API: `registerRenderer`, `injectRenderersIfNeeded` and `toDevtoolsJson` are renamed with a leading `_` and left out of the published types; `DEVTOOLS_SERIALIZERS` and `getRenderer` are no longer exported"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/kit-devtools_v0.1.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

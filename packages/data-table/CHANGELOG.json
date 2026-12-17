@@ -2,6 +2,47 @@
   "name": "@excom/data-table",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/data-table_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Fix the filter demo's table id so the export buttons target the table on the docs site"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Fix CSV formula injection in `--export`: cells starting with `=` `+` `-` `@`, tab or CR get a leading `'` so spreadsheets show them as text; plain numbers such as `-12.5` stay numbers"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/valence\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.6",
       "tag": "@excom/data-table_v0.1.6",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

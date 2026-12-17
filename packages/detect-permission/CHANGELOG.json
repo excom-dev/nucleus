@@ -1,0 +1,39 @@
+{
+  "name": "@excom/detect-permission",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom/detect-permission_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add the `<detect-permission>` element: a Permissions API status as `permission-state` / `is-granted`"
+          },
+          {
+            "comment": "Update the event to past tense: `detect-permission-change` is now `detect-permission-changed` (and `DetectPermissionChangedEvent`)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

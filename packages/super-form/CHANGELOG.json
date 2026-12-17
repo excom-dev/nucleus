@@ -2,6 +2,58 @@
   "name": "@excom/super-form",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/super-form_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update form lookup: its form is its direct-child `<form>` or the one `form-ref` names (no `:scope form` default)"
+          },
+          {
+            "comment": "Add a validation veto: a submit while the form is invalid (`novalidate`) is prevented before any provider hears it, unless the submit button has `formnovalidate`"
+          },
+          {
+            "comment": "Remove fetching from `super-form`: it now tracks form state (`is-dirty`, `is-invalid`, `was-submitted`, `provision` `{ dirty, errors }`) and adds the `--reset` / `--validate` commands. To send a form, wrap it in `<provider-fetch listen-for=\"submit\">`; the `api-*` attributes, the `super-form-submit|loading|success|error` events and the blocking of the native submit are gone"
+          },
+          {
+            "comment": "Update the docs: providers already refuse an invalid form, so `<super-form>` is for form state, not needed to validate"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-fetch\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.9",
       "tag": "@excom/super-form_v0.1.9",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

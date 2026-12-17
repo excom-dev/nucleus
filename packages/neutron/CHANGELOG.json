@@ -2,6 +2,47 @@
   "name": "@excom/neutron",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/neutron_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Fix private props (names starting with `_`) showing up as attributes: a `_draftText: String` now stays on the instance and an attribute of that name is not read; set `attr` on the prop to reflect it"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Remove the internal helpers from the package entry (`NeutronInternal`, `effector`, `processEffectorResult`, the config builders, `compose`, …): it exports `Neutron`, `NeutronElement`, `TokenList`, the command helpers, the DevTools hook and the public types; use `Neutron.compose`"
+          }
+        ],
+        "none": [
+          {
+            "comment": "Update the docs to drop beta wording"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-devtools\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.1",
       "tag": "@excom/neutron_v0.2.1",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

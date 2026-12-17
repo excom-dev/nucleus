@@ -1,0 +1,57 @@
+{
+  "name": "@excom/provider-sse",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom/provider-sse_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add the `<provider-sse>` element: stream Server-Sent Events into `provision`, with connection state and `--connect` / `--close`"
+          },
+          {
+            "comment": "Update form pickup: connecting never sends a form, so the first `listen-for=\"change lifecycle:connected\"` stream has no form fields; an event or `--connect` reopens with its direct-child `<form>` (or the `form-ref` form) as query params; `form-ref` matching no form opens nothing and sets `is-error`"
+          },
+          {
+            "comment": "Add `listen-for` / `form-ref`: a form reopens the stream with its fields as query params, and its `action` takes over from `source-url`; `--connect` inside a form sends that form"
+          },
+          {
+            "comment": "Remove `is-closed` and reflect `is-mounted`: closed is `is-mounted` without `is-connecting` / `is-open`"
+          },
+          {
+            "comment": "Remove `parse-json`: messages are parsed as JSON by default, and text that is not JSON stays a string (no longer an error)"
+          },
+          {
+            "comment": "Skip sending an invalid form: on a `change` / `input` / other event or a command, a provider checks its form first, sends nothing while it is invalid and shows the browser's messages (silently while typing). A `novalidate` form or a `formnovalidate` button sends unchecked; a native `submit` is unchanged"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/providable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

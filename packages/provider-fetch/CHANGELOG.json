@@ -2,6 +2,66 @@
   "name": "@excom/provider-fetch",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/provider-fetch_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update form pickup: connecting never sends a form (use `listen-for=\"submit\"`); an event or command sends only its direct-child `<form>` or the `form-ref` form; a form wrapped in another element needs `form-ref`; a `form-ref` that matches no form fails the request (`is-error`, `provider-fetch-error`)"
+          },
+          {
+            "comment": "Add `listen-for` (default `lifecycle:connected`): `listen-for=\"submit\"` sends a submitted form as JSON to its `action`, as `super-form` used to"
+          },
+          {
+            "comment": "Add `--get` / `--post` / `--put` / `--patch` / `--delete` commands and a multi-form `form-ref`"
+          },
+          {
+            "comment": "Update `provider-fetch` to fetch again when re-inserted (not when moved), to send the invoker's form with `--fetch`, and to request nothing without a URL"
+          },
+          {
+            "comment": "Update `fetch-credentials` to default to `same-origin`, like native `fetch` (was `include`): same-origin requests still send cookies; a cross-origin API that needs cookies sets `fetch-credentials=\"include\"`"
+          },
+          {
+            "comment": "Add file uploads: a `form-ref` / child form with `enctype=\"multipart/form-data\"` (or a submit button's `formenctype`) now sends its `FormData`, files included, and lets the browser set `Content-Type`; `application/x-www-form-urlencoded` sends its text fields URL-encoded. Fix a `FormData` / `URLSearchParams` / string body being JSON-stringified: only plain objects and arrays are sent as JSON"
+          },
+          {
+            "comment": "Skip sending an invalid form: on a `change` / `input` / other event or a command, a provider checks its form first, sends nothing while it is invalid and shows the browser's messages (silently while typing). A `novalidate` form or a `formnovalidate` button sends unchecked; a native `submit` is unchanged"
+          },
+          {
+            "comment": "Fix the cancelable `provider-fetch-submit` event's `detail` being `[[url, requestInit]]`: it is now the `[url, requestInit]` tuple its type documents, so a listener edits `detail[1].body` (was `detail[0][1].body`)"
+          }
+        ],
+        "none": [
+          {
+            "comment": "Update demos to the new `iterate()` argument order"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/fetchable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/providable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.6",
       "tag": "@excom/provider-fetch_v0.1.6",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

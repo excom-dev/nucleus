@@ -2,6 +2,68 @@
   "name": "@excom/quark",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/quark_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update `iterate()` to take the key property before the template: `iterate(collection, \"key-property\"?, \"template-ref\"?)`. Swap the 2nd and 3rd arguments of existing calls (`iterate($todos, none, \"id\")` becomes `iterate($todos, \"id\")`)"
+          },
+          {
+            "comment": "Fix expressions reaching methods outside the allowlist: methods and `__proto__` read as `undefined` (dot, bracket, `prop()`, `iterate()` keys, `quark:` dot paths), and only own functions of plain objects / module namespaces are callable besides the allowed methods, never those of `window`, elements, events or class instances. `group-by()` and `params()` keep keys like `constructor` / `__proto__` as plain keys"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils` and `@excom/kit-devtools`"
+          }
+        ],
+        "none": [
+          {
+            "comment": "Update docs and examples to send forms with `provider-fetch listen-for=\"submit\"`"
+          },
+          {
+            "comment": "Update the docs to drop beta wording"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Fix script URLs from data: a `javascript:`, `vbscript:` or `data:text/html` value bound to `href`, `src`, `action`, `formaction`, `srcset`, `poster`, `data` or `xlink:href` is dropped with a warning, and a rule never writes an event-handler attribute (`onclick`, `onerror`, ...)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/hash-object\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-devtools\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-parser\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-fetch\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-storage\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.4.2",
       "tag": "@excom/quark_v0.4.2",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

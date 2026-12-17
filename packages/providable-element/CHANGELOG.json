@@ -1,0 +1,48 @@
+{
+  "name": "@excom/providable-element",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom/providable-element_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add `ProvidableElement`, the shared base for providers: `listen-for` triggers (events and `lifecycle:connected`) and `<form>` pickup as the JSON payload"
+          },
+          {
+            "comment": "Update the form rule: connecting never sends a form (configure the event to send one: `listen-for=\"submit\"`); an event or command sends the provider's direct-child `<form>` or the one `form-ref` names; default `listen-for` is `lifecycle:connected`; every listening provider acts; a native submit is prevented only for the form sent; a `form-ref` that matches no form when an event or command fires sends nothing and sets `is-error` / fires `<tag>-error`"
+          },
+          {
+            "comment": "Add `parseMessage`: JSON text becomes data, other text stays a string, binary is kept as it is"
+          },
+          {
+            "comment": "Add the trigger `event` to `ProvidableAction` and re-export `_formSendable`, so every provider checks its form the same way before sending it"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

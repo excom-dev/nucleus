@@ -2,6 +2,42 @@
   "name": "@excom/web-authn",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/web-authn_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Update docs and examples to send forms with `provider-fetch listen-for=\"submit\"`"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Update `fetch-credentials` to default to `same-origin`, like native `fetch` (was `include`): same-origin requests still send cookies; a cross-origin API that needs cookies sets `fetch-credentials=\"include\"`"
+          },
+          {
+            "comment": "Add file uploads: a `form-ref` / child form with `enctype=\"multipart/form-data\"` (or a submit button's `formenctype`) now sends its `FormData`, files included, and lets the browser set `Content-Type`; `application/x-www-form-urlencoded` sends its text fields URL-encoded. Fix a `FormData` / `URLSearchParams` / string body being JSON-stringified: only plain objects and arrays are sent as JSON"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/fetchable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.6",
       "tag": "@excom/web-authn_v0.1.6",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

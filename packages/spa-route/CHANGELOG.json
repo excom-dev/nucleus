@@ -2,6 +2,66 @@
   "name": "@excom/spa-route",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/spa-route_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update `spa-a` to wrap an author-written `<a href>`: plain clicks navigate in place while ctrl / cmd / shift / middle-click, `target=\"_blank\"`, `download` and other-origin links stay the browser's, and the link keeps focus, keyboard and screen-reader semantics. Move `route-href=\"/x\"` to `<a href=\"/x\">` inside the element; `route-href` is now an optional match pattern for `is-active`"
+          },
+          {
+            "comment": "Add `aria-current=\"page\"` on the active `spa-a` link; style it with `spa-a[is-active] > a`"
+          },
+          {
+            "comment": "Update `spa-a` without an `<a>` child to a redirect on an event: a `listen-for` / `listen-for-lifecycle` trigger navigates to `route-href`, and clicks do nothing"
+          },
+          {
+            "comment": "Update `spa-a` to `lifecycle:` tokens in `listen-for`; `listen-for-lifecycle` is removed"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "`<spa-manager>`'s internal `executingTransition` property is now private (`_executingTransition`)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-router\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/listenable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/renderable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/routable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.5.1",
       "tag": "@excom/spa-route_v0.5.1",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

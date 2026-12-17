@@ -2,6 +2,60 @@
   "name": "@excom/provider-storage",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/provider-storage_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update to work like a fetch: connecting always reads, whatever `store-method` says; an event or command writes its form (the command, else the form's `method`, else `store-method`, else `put`); after a write `provision` is the stored value and `provider-storage-changed` bubbles from the writer"
+          },
+          {
+            "comment": "Remove the automatic re-read of other `provider-storage` elements after a write, on this page and in other tabs: re-read with `listen-for` / `--get`"
+          },
+          {
+            "comment": "Add `provider-storage-error`"
+          },
+          {
+            "comment": "Add writes: `store-method` and the `--get` / `--put` / `--patch` / `--post` / `--delete` commands store a form as JSON (`put` replaces, `patch` merges per JSON Merge Patch, `post` appends to an array, `delete` removes). Connecting always reads"
+          },
+          {
+            "comment": "Add `listen-for` / `form-ref`; every `provider-storage` on the same store and key re-reads after a write on this page"
+          },
+          {
+            "comment": "Skip sending an invalid form: on a `change` / `input` / other event or a command, a write checks its form first, sends nothing while it is invalid and shows the browser's messages (silently while typing). A `novalidate` form or a `formnovalidate` button sends unchecked; a native `submit` is unchanged"
+          }
+        ],
+        "none": [
+          {
+            "comment": "Update the storage demo note: the demo button re-reads with `--get`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/providable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/provider-storage_v0.1.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

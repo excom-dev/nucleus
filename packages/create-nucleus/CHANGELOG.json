@@ -2,6 +2,42 @@
   "name": "@excom/create-nucleus",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/create-nucleus_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Update the templates for this release of NucleusKit: links are `<spa-a><a href>`, forms are sent by `provider-fetch listen-for=\"submit\"`, and `iterate()` takes the key property before the template"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Update the cdn template: each todo row saves on `change` through its provider, without `<super-form>`; a cleared title is not saved"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-kit\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-ssr\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/vite-plugin-nucleus\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.1",
       "tag": "@excom/create-nucleus_v0.1.1",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

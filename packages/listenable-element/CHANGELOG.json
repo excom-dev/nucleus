@@ -2,6 +2,42 @@
   "name": "@excom/listenable-element",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/listenable-element_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Update the `spa-a` example to the event-redirect shape"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Remove `listen-for-lifecycle`: list lifecycles in `listen-for` with a `lifecycle:` prefix, e.g. `listen-for=\"submit lifecycle:connected\"`. A list of lifecycles only no longer adds a `click` listener; an unknown `lifecycle:` name logs a warning"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.3",
       "tag": "@excom/listenable-element_v0.2.3",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

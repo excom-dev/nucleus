@@ -1,6 +1,6 @@
 {
   "name": "@excom/detect-permission",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "<detect-permission> custom element — a Permissions API status as attributes that CSS and Quark can select on",
   "license": "MIT",
   "engines": {

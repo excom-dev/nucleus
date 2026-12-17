@@ -2,6 +2,31 @@
   "name": "@excom/network-status",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/network-status_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update the connection-details event to past tense: `network-status-change` is now `network-status-changed` (and `NetworkStatusChangedEvent`)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/network-status_v0.1.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

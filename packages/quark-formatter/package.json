@@ -1,6 +1,6 @@
 {
   "name": "@excom/quark-formatter",
-  "version": "0.1.5",
+  "version": "1.0.0",
   "description": "Opinionated CSS-style formatter for the Quark language, built on the quark-parser AST",
   "license": "MIT",
   "engines": {

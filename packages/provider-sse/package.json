@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-sse",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "<provider-sse> custom element — stream Server-Sent Events into a provision, with connection state as attributes",
   "license": "MIT",
   "engines": {

@@ -2,6 +2,44 @@
   "name": "@excom/gesture-handler",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/gesture-handler_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-carousel\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-drawer\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/event-handler\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.5",
       "tag": "@excom/gesture-handler_v0.2.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

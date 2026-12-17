@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-storage",
-  "version": "0.1.5",
+  "version": "1.0.0",
   "description": "<provider-storage> custom element — read and write a JSON value in localStorage / sessionStorage from attributes and forms",
   "license": "MIT",
   "engines": {

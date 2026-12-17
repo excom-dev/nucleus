@@ -1,6 +1,6 @@
 {
   "name": "@excom/detect-visibility",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "<detect-visibility> custom element — viewport visibility as attributes for reveal-on-scroll, scroll-spy and lazy start",
   "license": "MIT",
   "engines": {

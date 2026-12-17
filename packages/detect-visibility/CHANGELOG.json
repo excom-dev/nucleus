@@ -1,0 +1,39 @@
+{
+  "name": "@excom/detect-visibility",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom/detect-visibility_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add the `<detect-visibility>` element: `is-visible` / `was-visible` for reveal-on-scroll, scroll-spy and lazy start"
+          },
+          {
+            "comment": "Update the event to past tense: `detect-visibility-change` is now `detect-visibility-changed` (and `DetectVisibilityChangedEvent`)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

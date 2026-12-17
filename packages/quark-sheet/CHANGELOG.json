@@ -2,6 +2,48 @@
   "name": "@excom/quark-sheet",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/quark-sheet_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "patch": [
+          {
+            "comment": "Fix inline `<quark-sheet>` doing nothing when its scripts are blocking `<script src>` tags in `<head>`: empty text read during parsing is now read again at `DOMContentLoaded`"
+          }
+        ],
+        "minor": [
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/loadable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.2",
       "tag": "@excom/quark-sheet_v0.2.2",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

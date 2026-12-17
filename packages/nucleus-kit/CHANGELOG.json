@@ -2,6 +2,197 @@
   "name": "@excom/nucleus-kit",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/nucleus-kit_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add `provider-sse`, `provider-websocket`, `detect-visibility`, `detect-permission` and `clipboard-copy` to NucleusKit (the full entry and the progressive loader)"
+          },
+          {
+            "comment": "Add `super-img` to NucleusKit (the full entry, the progressive loader and `custom-elements.css`)"
+          },
+          {
+            "comment": "Add `providable-element` notes to the breaking changes: `super-form` no longer sends forms (use `provider-fetch listen-for=\"submit\"`), `listen-for-lifecycle` is now a `lifecycle:` token in `listen-for`, and `provider-websocket` sends forms instead of `send-ref` / `data-message`"
+          },
+          {
+            "comment": "Update `fetch-credentials` to default to `same-origin`, like native `fetch` (was `include`): same-origin requests still send cookies; a cross-origin API that needs cookies sets `fetch-credentials=\"include\"`"
+          },
+          {
+            "comment": "Add file uploads: a `form-ref` / child form with `enctype=\"multipart/form-data\"` (or a submit button's `formenctype`) now sends its `FormData`, files included, and lets the browser set `Content-Type`; `application/x-www-form-urlencoded` sends its text fields URL-encoded. Fix a `FormData` / `URLSearchParams` / string body being JSON-stringified: only plain objects and arrays are sent as JSON"
+          },
+          {
+            "comment": "Skip sending an invalid form: on a `change` / `input` / other event or a command, a provider checks its form first, sends nothing while it is invalid and shows the browser's messages (silently while typing). A `novalidate` form or a `formnovalidate` button sends unchecked; a native `submit` is unchanged"
+          },
+          {
+            "comment": "Remove the Neutron internals from the package entry (`NeutronInternal`, `effector`, the config builders, `compose`, …); use `Neutron.compose`"
+          },
+          {
+            "comment": "Update progressive idle loading to `<meta name=\"nucleus-kit-idle\" content=\"all\">` (or a tag list) in `<head>`; `<body nucleus-kit-idle>` and `<script data-idle>` are removed"
+          },
+          {
+            "comment": "Add retries to the progressive entry: a package that fails to load is tried again after 1 s and 3 s (the prebuilt entry asks for the chunk under a new URL), then reported by a bubbling `nucleus-kit-error` event and `<html nucleus-kit-error>`; a package that resolves without defining its elements counts as failed, and a failed idle prefetch is only logged"
+          },
+          {
+            "comment": "Add `elementsReady` to the progressive entry: it resolves once the elements on the page at startup have loaded"
+          },
+          {
+            "comment": "Fix duplicate packages in bundled apps: `@excom/nucleus-kit/nucleus-kit.progressive` (and its `.js` / `dist/` spellings) now imports the `@excom/*` packages, so an app's own import of the same version shares them; the prebuilt file is `nucleus-kit.progressive.min`"
+          },
+          {
+            "comment": "Remove the `PROGRESSIVE_LOADERS` export of the progressive entry (use `loadElement(tag)`); `PROGRESSIVE_TAGS` is frozen, and the progressive bundle is no longer experimental"
+          },
+          {
+            "comment": "Add a `custom-elements.css` rule that hides a closed `content-drawer` sheet until it upgrades"
+          },
+          {
+            "comment": "Remove `mutate-target` from `<event-handler>`; use a Quark `@on <event> { … }` block (see BREAKING_CHANGES)"
+          },
+          {
+            "comment": "Fix the cancelable `provider-fetch-submit` event's `detail` being `[[url, requestInit]]`: it is now the `[url, requestInit]` tuple its type documents, so a listener edits `detail[1].body` (was `detail[0][1].body`)"
+          }
+        ],
+        "none": [
+          {
+            "comment": "Update the breaking-changes notes for the providers' shared form rule and `super-form`'s form lookup"
+          },
+          {
+            "comment": "Update the breaking-changes list with the new `iterate()` argument order"
+          },
+          {
+            "comment": "Update the five change events to past tense (see BREAKING_CHANGES)"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Improve the progressive bundle's load time: each package's chunk and its imports are fetched in parallel"
+          },
+          {
+            "comment": "Fix CSV formula injection in `<data-table>` exports and script URLs (`javascript:` and the like) and event-handler attributes (`onclick` and the like) written by Quark rules from data"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/clipboard-copy\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-carousel\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-drawer\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/content-tabs\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/data-table\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/detect-browser\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/detect-features\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/detect-media\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/detect-permission\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/detect-visibility\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/dialog-anchor\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/dismiss-watcher\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/dom-observer\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/event-handler\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/gesture-handler\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/include-content\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/network-status\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-fetch\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-geolocation\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-orientation\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-sse\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-storage\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/provider-websocket\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/scroll-into-view\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/service-worker\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/spa-route\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/super-form\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/super-img\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/super-input\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/valence\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/web-authn\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.5.2",
       "tag": "@excom/nucleus-kit_v0.5.2",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

@@ -1,6 +1,6 @@
 {
   "name": "@excom/providable-element",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Base for Neutron provider elements — `listen-for` triggers and a `<form>` as the payload",
   "license": "MIT",
   "engines": {

@@ -1,6 +1,6 @@
 {
   "name": "@excom/data-table",
-  "version": "0.1.6",
+  "version": "1.0.0",
   "description": "<data-table> custom elements — sortable, filterable tables from plain tags, styled in CSS",
   "license": "MIT",
   "engines": {

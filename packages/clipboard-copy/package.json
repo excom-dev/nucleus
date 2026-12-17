@@ -1,6 +1,6 @@
 {
   "name": "@excom/clipboard-copy",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "<clipboard-copy> custom element — copy its own text, or another element's, to the clipboard from a plain button",
   "license": "MIT",
   "engines": {

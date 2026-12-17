@@ -2,6 +2,52 @@
   "name": "@excom/fetchable-element",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/fetchable-element_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add a `from` argument to `getFetchArgs` to build the request from a given form; a submit button's `formaction` / `formmethod` / `formenctype` override the form's"
+          },
+          {
+            "comment": "Update `fetch-credentials` to default to `same-origin`, like native `fetch` (was `include`): same-origin requests still send cookies; a cross-origin API that needs cookies sets `fetch-credentials=\"include\"`"
+          },
+          {
+            "comment": "Add file uploads: a `form-ref` / child form with `enctype=\"multipart/form-data\"` (or a submit button's `formenctype`) now sends its `FormData`, files included, and lets the browser set `Content-Type`; `application/x-www-form-urlencoded` sends its text fields URL-encoded. Fix a `FormData` / `URLSearchParams` / string body being JSON-stringified: only plain objects and arrays are sent as JSON"
+          },
+          {
+            "comment": "Update to the `_`-prefixed internal helpers of `@excom/kit-utils`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/abortable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/loadable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.3.1",
       "tag": "@excom/fetchable-element_v0.3.1",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

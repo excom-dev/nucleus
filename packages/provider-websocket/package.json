@@ -1,6 +1,6 @@
 {
   "name": "@excom/provider-websocket",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "<provider-websocket> custom element — a WebSocket whose messages land in a provision, with connection state and form sends",
   "license": "MIT",
   "engines": {

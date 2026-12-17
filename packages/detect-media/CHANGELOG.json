@@ -2,6 +2,40 @@
   "name": "@excom/detect-media",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/detect-media_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Update the event to past tense: `detect-media-change` is now `detect-media-changed` (and `DetectMediaChangedEvent`)"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/include-content\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/quark-sheet\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.9",
       "tag": "@excom/detect-media_v0.1.9",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

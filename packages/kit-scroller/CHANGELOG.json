@@ -2,6 +2,23 @@
   "name": "@excom/kit-scroller",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/kit-scroller_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.4",
       "tag": "@excom/kit-scroller_v0.1.4",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

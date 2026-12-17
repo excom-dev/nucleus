@@ -1,6 +1,6 @@
 {
   "name": "@excom/super-img",
-  "version": "0.1.5",
+  "version": "1.0.0",
   "description": "<super-img> custom element — loading, error and retry state for a native <img> / <picture>, with placeholder, fallback and upload preview",
   "license": "MIT",
   "engines": {

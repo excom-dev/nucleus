@@ -1,0 +1,57 @@
+{
+  "name": "@excom/provider-websocket",
+  "entries": [
+    {
+      "version": "1.0.0",
+      "tag": "@excom/provider-websocket_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add the `<provider-websocket>` element: a WebSocket whose messages land in `provision`, with `--send`, connection state and an optional fixed-delay reconnect"
+          },
+          {
+            "comment": "Update the default `listen-for` to `lifecycle:connected`, which sends nothing (the socket still joins on connect); connecting never sends a form; an event or `--send` sends its direct-child `<form>` or the `form-ref` form"
+          },
+          {
+            "comment": "Update sending: with `listen-for` (unset by default) or `--send`, a form goes out as JSON; a send while the socket is not open sets `is-error` and fires `provider-websocket-error`. `send-ref` and the invoker's `data-message` are removed"
+          },
+          {
+            "comment": "Add `ignore-messages`, and share one socket between instances with the same URL and protocols; `--close` leaves for this instance only"
+          },
+          {
+            "comment": "Remove `is-closed` and reflect `is-mounted`: closed is `is-mounted` without `is-connecting` / `is-open`"
+          },
+          {
+            "comment": "Remove `parse-json`: text messages are parsed as JSON by default, and text that is not JSON stays a string (no longer an error)"
+          },
+          {
+            "comment": "Skip sending an invalid form: on a `change` / `input` / other event or a command, a provider checks its form first, sends nothing while it is invalid and shows the browser's messages (silently while typing). A `novalidate` form or a `formnovalidate` button sends unchecked; a native `submit` is unchanged"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-logger\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/kit-utils\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/providable-element\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    }
+  ]
+}

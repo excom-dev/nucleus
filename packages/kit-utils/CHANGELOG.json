@@ -2,6 +2,45 @@
   "name": "@excom/kit-utils",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/kit-utils_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "minor": [
+          {
+            "comment": "Add `ownForms(element, formRef)`: the direct-child `<form>`s, or the forms a selector names"
+          },
+          {
+            "comment": "Add an optional `submitter` to `formToJson`: a named submit button's name / value is included, as in a native submit"
+          },
+          {
+            "comment": "Add `parseListenFor`, which splits a `listen-for` list into event names and `lifecycle:` tokens"
+          },
+          {
+            "comment": "Add the internal `_formSendable` helper: the rule providers share for sending a form only when it is valid"
+          },
+          {
+            "comment": "Remove the internal helpers from the public API: the helpers Nucleus Stack packages share are renamed with a leading `_` and left out of the published types; `LoopGuard`, `TokenList`, `selectOne` / `selectAll`, `formToJson` and the prerendering helpers (`fetchRecord`, `replaceNonTemplateChildren`, `templateIdentity`, `htmlIdentity`, `holdHydration`, `whenHydrated`, `isServerRender`) keep their names"
+          }
+        ],
+        "patch": [
+          {
+            "comment": "Add the internal `_safeUrl` / `_URL_ATTRS` helpers: the script-URL check Quark runs before writing a URL attribute"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.3.1",
       "tag": "@excom/kit-utils_v0.3.1",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

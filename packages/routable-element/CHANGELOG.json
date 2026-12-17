@@ -2,6 +2,29 @@
   "name": "@excom/routable-element",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/routable-element_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/kit-router\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/neutron\" to `^1.0.0`"
+          },
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.2.3",
       "tag": "@excom/routable-element_v0.2.3",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

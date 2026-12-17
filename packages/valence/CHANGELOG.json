@@ -2,6 +2,23 @@
   "name": "@excom/valence",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/valence_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Update the link aliases note for the new `spa-a` shape"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.4",
       "tag": "@excom/valence_v0.1.4",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",

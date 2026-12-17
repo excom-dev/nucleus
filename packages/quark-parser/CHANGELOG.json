@@ -2,6 +2,31 @@
   "name": "@excom/quark-parser",
   "entries": [
     {
+      "version": "1.0.0",
+      "tag": "@excom/quark-parser_v1.0.0",
+      "date": "Thu, 17 Dec 2026 09:54:21 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "Update docs and tests to the new `iterate(collection, \"key-property\"?, \"template-ref\"?)` argument order"
+          },
+          {
+            "comment": "Update docs and examples to send forms with `provider-fetch listen-for=\"submit\"`"
+          }
+        ],
+        "major": [
+          {
+            "comment": "First stable release"
+          }
+        ],
+        "dependency": [
+          {
+            "comment": "Updating dependency \"@excom/nucleus-test\" to `^1.0.0`"
+          }
+        ]
+      }
+    },
+    {
       "version": "0.1.5",
       "tag": "@excom/quark-parser_v0.1.5",
       "date": "Wed, 09 Dec 2026 06:04:45 GMT",
