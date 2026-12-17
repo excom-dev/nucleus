@@ -243,8 +243,15 @@ describe("provider-fetch triggers and forms", () => {
     KitLogger.level = level;
   });
 
-  // the fetch is the default action of `provider-fetch-submit`: a task later
-  const settle = () => wait(5);
+  // the fetch is the default action of `provider-fetch-submit`: a task later.
+  // With a spy, wait until it has been called (slow CI machines need more than a
+  // fixed few ms); without one, give a fetch that must not happen time to show.
+  const settle = (spy?: { mock: { calls: unknown[] } }, calls = 1) =>
+    spy
+      ? vi.waitFor(() => {
+          if (spy.mock.calls.length < calls) throw new Error("fetch not called yet");
+        })
+      : wait(5);
   const ok = () => spyFetch({ status: 200, body: "{}" });
   const call = (spy: ReturnType<typeof ok>, i = 0) => {
     const [url, init] = spy.mock.calls[i] as [string, RequestInit];
@@ -269,7 +276,7 @@ describe("provider-fetch triggers and forms", () => {
     fixture(`<provider-fetch api-url="/api/list">
       <div><form action="/api/add" method="post"><input name="q" value="x"></form></div>
     </provider-fetch>`);
-    await settle();
+    await settle(fetchSpy);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/list",
@@ -283,7 +290,7 @@ describe("provider-fetch triggers and forms", () => {
     fixture(`<provider-fetch api-url="/api/list">
       <form action="/api/add" method="post"><input name="q" value="x"></form>
     </provider-fetch>`);
-    await settle();
+    await settle(fetchSpy);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/list",
@@ -332,7 +339,7 @@ describe("provider-fetch triggers and forms", () => {
       <super-form><form action="/api/todos" method="post"><input name="t" value="1"></form></super-form>
     </provider-fetch>`);
     const event = submit(el.querySelector("form")!);
-    await settle();
+    await settle(fetchSpy);
     expect(event.defaultPrevented).toBe(true);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/todos",
@@ -403,7 +410,7 @@ describe("provider-fetch triggers and forms", () => {
       <div><form action="/api/other" method="post"><input name="other" value="2"><button type="button" command="--fetch" commandfor="p"></button></form></div>
     </provider-fetch>`);
     invokeCommand(el, "--fetch", el.querySelector("button"));
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/own",
       method: "POST",
@@ -420,7 +427,7 @@ describe("provider-fetch triggers and forms", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
     const event = submit(el.querySelector("form")!);
     expect(event.defaultPrevented).toBe(true);
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/todos",
       method: "POST",
@@ -437,7 +444,7 @@ describe("provider-fetch triggers and forms", () => {
       </form>
     </provider-fetch>`);
     submit(el.querySelector("form")!, el.querySelector("button")!);
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/todos/7",
       method: "PUT",
@@ -454,7 +461,7 @@ describe("provider-fetch triggers and forms", () => {
       </form>
     </provider-fetch>`);
     invokeCommand(el, "--put", el.querySelector("button"));
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/todos/7",
       method: "PUT",
@@ -470,7 +477,7 @@ describe("provider-fetch triggers and forms", () => {
     const button = document.createElement("button");
     el.querySelector("form")!.append(button);
     invokeCommand(el, "--fetch", button);
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy).method).toBe("POST");
   });
 
@@ -480,7 +487,7 @@ describe("provider-fetch triggers and forms", () => {
       `<provider-fetch listen-for="" api-url="/api/todos/7"></provider-fetch>`,
     );
     invokeCommand(el, "--delete");
-    await settle();
+    await settle(fetchSpy);
     expect(call(fetchSpy)).toEqual({
       url: "http://localhost:3000/api/todos/7",
       method: "DELETE",
@@ -512,13 +519,13 @@ describe("provider-fetch triggers and forms", () => {
     await settle();
     expect(fetchSpy).not.toHaveBeenCalled();
     submit(el.querySelector("form")!);
-    await settle();
+    await settle(fetchSpy);
     expect(fetchSpy).toHaveBeenCalledTimes(1);
     invokeCommand(el, "--fetch");
-    await settle();
+    await settle(fetchSpy, 2);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     el.removeAttribute("is-paused");
-    await settle();
+    await settle(fetchSpy, 3);
     expect(fetchSpy).toHaveBeenCalledTimes(3);
     // an automatic fire never sends its form
     expect(call(fetchSpy, 2).url).toBe("http://localhost:3000/api/b");
@@ -545,7 +552,7 @@ describe("provider-fetch triggers and forms", () => {
     el.remove();
     await settle();
     host.append(el);
-    await settle();
+    await settle(fetchSpy, 2);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 

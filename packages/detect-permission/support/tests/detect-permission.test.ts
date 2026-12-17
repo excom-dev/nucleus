@@ -177,6 +177,21 @@ describe("detect-permission", () => {
     expect(el.provision).toEqual({ name: "camera", state: "granted" });
   });
 
+  it("sets is-error and logs when the query throws synchronously", () => {
+    stubPermissions({ camera: "granted" });
+    vi.spyOn(navigator.permissions, "query").mockImplementation(() => {
+      throw new TypeError("not a valid PermissionName");
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const el = mount("bogus");
+
+    expect(el.hasAttribute("is-error")).toBe(true);
+    expect(el.provision).toBe(null);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0].join(" ")).toContain("detect-permission");
+  });
+
   it("removes its listener on disconnect", async () => {
     stubPermissions({ camera: "prompt" });
     const el = mount("camera");
