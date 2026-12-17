@@ -9,7 +9,7 @@ The demo streams come from the docs site's service worker: each one ends after a
 ## Features
 
 - **Server-Sent Events** Point it at an event stream; every message is ready for Quark
-- **Auto-reconnect** The browser brings a dropped stream back on its own
+- **Auto-reconnect** The browser retries a dropped stream; `--connect` reopens one it gave up on
 - **JSON ready** Messages are parsed as JSON, so Quark gets objects, not strings
 - **Filtered feeds** A form picks what the stream carries: a symbol, a room, a search
 - **Named events** Receive only the event types you ask for
@@ -42,6 +42,28 @@ Show the connection state with CSS:
 ```css
 provider-sse[is-connecting]::before { content: "Connecting…"; }
 provider-sse[is-connecting][is-error]::before { content: "Connection lost, retrying…"; }
+provider-sse[is-error]:not([is-connecting])::before { content: "Disconnected"; }
+```
+
+The browser gives up on some failures, such as an HTTP error or a stopped service worker. Reopen the stream with `--connect`, which does nothing while the browser is still retrying:
+
+```quark
+provider-sse {
+  @on provider-sse-error {
+    @delay 1000 { @command --connect; }
+  }
+}
+```
+
+To connect later, leave `source-url` unset until the stream is wanted:
+
+```quark
+main[data-signed-in] provider-sse {
+  source-url: "/api/prices";
+}
+main:not([data-signed-in]) provider-sse {
+  source-url: none;
+}
 ```
 
 To filter a stream, put a form inside and add `listen-for`. The stream reopens with the form's fields as query params (`/api/prices?symbol=GLOBEX`); `source-url` carries the first choice.

@@ -55,7 +55,7 @@ Every write is followed by a re-read, so the app needs a server that keeps what 
 ```html include="../../../create-nucleus/templates/cdn/index.html#mock"
 ```
 
-`register.js` starts the worker. Its entry, `service-worker.js`, sits at the site's root, because a service worker controls only the pages under its own folder; `mock-api/worker.js` holds the routes (list, add, update, delete) and the todos a first visit starts from. Until the worker controls the page, a moment after a first visit loads, a request to `/api/todos` would reach the file server instead, so the stand-in's own sheet lifts the list's `is-paused` only then, from what [`service-worker`](/packages/service-worker) reports:
+`register.js` starts the worker, and asks it to take the page back after a hard reload, which loads without it. Its entry, `service-worker.js`, sits at the site's root, because a service worker controls only the pages under its own folder; `mock-api/worker.js` holds the routes (list, add, update, delete) and the todos a first visit starts from. Until the worker controls the page, a moment after a first visit or a hard reload, a request to `/api/todos` would reach the file server instead, so the stand-in's own sheet lifts the list's `is-paused` only then, from what [`service-worker`](/packages/service-worker) reports:
 
 ```quark include="../../../create-nucleus/templates/cdn/mock-api/mock-api.quark"
 ```

@@ -149,6 +149,10 @@
         [bind-libraries] ul:not(ul ul) > li > spa-a > a {
           content: displayName(item.shortName);
         }
+        /* only the README sections this package has */
+        [data-anchor] {
+          hidden: not item.anchors.includes(attr("data-anchor"));
+        }
         /* packages whose docs span several pages: one collapsible group per section */
         [bind-sections] {
           content: iterate(item.docSections);
@@ -491,12 +495,12 @@
             <li>
               <spa-a><a class="secondary"></a></spa-a>
               <ul role="tree" bind-anchors>
-                <li><a href="#md-installation" class="secondary">Installation</a></li>
-                <li>
+                <li data-anchor="md-installation"><a href="#md-installation" class="secondary">Installation</a></li>
+                <li data-anchor="md-usage">
                   <a href="#md-usage" class="secondary">Usage</a>
                   <ul role="tree">
-                    <li><a href="#md-api-reference" class="secondary">API Reference</a></li>
-                    <li><a href="#md-examples" class="secondary">Examples</a></li>
+                    <li data-anchor="md-api-reference"><a href="#md-api-reference" class="secondary">API Reference</a></li>
+                    <li data-anchor="md-examples"><a href="#md-examples" class="secondary">Examples</a></li>
                   </ul>
                 </li>
               </ul>

@@ -311,10 +311,10 @@ describe("provider-fetch triggers and forms", () => {
     const el = fixture<HTMLProviderFetchElement>(`<provider-fetch api-url="/api/search" listen-for="change lifecycle:connected">
       <form><input name="q" value="milk"></form>
     </provider-fetch>`);
-    await settle();
+    await settle(fetchSpy);
     el.querySelector("input")!.value = "eggs";
     el.querySelector("input")!.dispatchEvent(new Event("change", { bubbles: true }));
-    await settle();
+    await settle(fetchSpy, 2);
     expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
       "http://localhost:3000/api/search",
       "http://localhost:3000/api/search?q=eggs",
@@ -501,9 +501,10 @@ describe("provider-fetch triggers and forms", () => {
       <form id="filters"><input name="q" value="milk"></form>
       <provider-fetch api-url="/api/search" form-ref="#filters"></provider-fetch>
     </section>`).querySelector("provider-fetch")!;
-    await settle();
+    // wait for each request: a late one would land in the next test's spy
+    await settle(fetchSpy);
     invokeCommand(el, "--fetch");
-    await settle();
+    await settle(fetchSpy, 2);
     expect(fetchSpy.mock.calls.map(([url]) => url)).toEqual([
       "http://localhost:3000/api/search",
       "http://localhost:3000/api/search?q=milk",

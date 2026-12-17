@@ -112,7 +112,7 @@ Runtime
 - [Loop guard](./LOOP_GUARD.md) — runaway chains are cut
 - [Limitations](./LIMITATIONS.md) — current limits and pitfalls
 
-The grammar (EBNF, precedence, AST) is the `quark-parser` package's *Language reference*.
+The grammar (EBNF, precedence, AST) is the `quark-parser` package's [Language reference](/packages/quark-parser#md-language-reference).
 
 ### Examples
 

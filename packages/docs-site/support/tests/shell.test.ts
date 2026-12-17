@@ -356,6 +356,7 @@ describe("renderLang / renderPre", () => {
       "shiki"
     );
     expect(renderLang("p { color: red; }", "quark")).toContain("shiki");
+    expect(renderLang('ws = " " ;', "ebnf")).toContain("shiki");
   });
 
   it("normalizes CRLF and keeps empty lines with a ZWSP", () => {

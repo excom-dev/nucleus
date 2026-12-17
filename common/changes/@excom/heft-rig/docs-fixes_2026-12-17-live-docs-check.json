@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/heft-rig",
+      "comment": "Add `anchors` to the docs index: the README sections the sidebar can link",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/heft-rig"
+}

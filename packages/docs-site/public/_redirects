@@ -8,6 +8,9 @@
 # Example-app playground preview documents (see sandbox.html).
 /sandbox/*     /sandbox          200
 
+# One example's playground alone, for other sites to frame (see embed.html).
+/embed/*       /embed            200
+
 # No SPA fallback: every route is a prerendered page (`build:prerender`);
 # 404.html is the not-found page the host serves for any other path
 # (`not_found_handling: "404-page"` in wrangler.jsonc).

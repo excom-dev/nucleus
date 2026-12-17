@@ -89,6 +89,10 @@ const answer = todoApi(cacheStore());
 // Control the page at once, a first visit included, rather than from the next load.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+// register.js asks for it after a hard reload, which loads the page without its worker.
+self.addEventListener("message", (event) => {
+  if (event.data === "claim") event.waitUntil(self.clients.claim());
+});
 self.addEventListener("fetch", (event) => {
   const { origin, pathname } = new URL(event.request.url);
   if (origin === self.location.origin && pathname.startsWith("/api/")) event.respondWith(answer(event.request));

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/quark",
+      "comment": "Update the links to the Language reference",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/quark"
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nucleus · live example</title>
+  <!-- framed by other sites (public/_headers), not a page of its own -->
+  <meta name="robots" content="noindex" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" type="image/svg+xml" href="/img/nucleus.svg">
+  <script type="module">
+    import "@excom/nucleus-kit/nucleus-kit.progressive";
+  </script>
+  <!-- absolute: this document lives at /embed/<slug> -->
+  <link rel="stylesheet" href="/shell.css">
+  <script>
+    navigator.serviceWorker?.register("/service-worker/service-worker.js", {
+      scope: "/",
+      updateViaCache: "none",
+    });
+  </script>
+  <style>
+    /* One example's mini playground (live-app) filling the frame: no site
+       header, so the editor sheet sits on the frame's bottom edge. */
+    body.embed {
+      --site-header-height: 0px;
+      min-height: 0;
+      margin: 0;
+      [data-mini] > .live-app {
+        --pane-height: 100dvh;
+        margin: 0;
+      }
+    }
+    body:not(:has(> spa-route[data-is-unknown])) > [role="note"] {
+      display: none;
+    }
+    [role="note"] {
+      margin: var(--v-spacing);
+    }
+  </style>
+</head>
+
+<body class="embed">
+  <!-- Observes the worker registered above; the playground waits for it -->
+  <service-worker></service-worker>
+  <quark-sheet>
+    @use "/shell" as *;
+    @use "/example-routes.js" as *;
+
+    /* the slug's example (index.html routes), mounted as INTRODUCTION.md mounts it */
+    spa-route[is-active] {
+      $example: exampleOf(prop("provision").params.slug);
+      data-is-unknown: not $example;
+      > include-content {
+        data-app: $example.app;
+        data-files: $example.files;
+      }
+    }
+    spa-route > include-content[data-app] {
+      is-active: "";
+    }
+    :scope {
+      @on copy-source (handle: copySource);
+    }
+  </quark-sheet>
+  <!-- No spa-manager: a single route, as in sandbox.html -->
+  <!-- one root in the template: the route renders it as its child, unwrapped -->
+  <spa-route route-href="/embed/:slug">
+    <template>
+      <include-content template-ref="/views/live-app/live-app.html" data-mini></include-content>
+    </template>
+  </spa-route>
+  <p role="note">No such example.</p>
+</body>
+
+</html>

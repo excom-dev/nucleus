@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/service-worker",
+      "comment": "Update the `is-ready` docs: an active worker may not control the page, check `provision.hasController`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/service-worker"
+}

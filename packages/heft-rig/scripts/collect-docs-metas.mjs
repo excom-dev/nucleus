@@ -6,7 +6,9 @@
  *   public/package-metas/index.json         ({ packages, docs }; a package
  *                                            entry carries `docSections` when
  *                                            its docs span several pages and
- *                                            `navGroup` when it sets one)
+ *                                            `navGroup` when it sets one, and
+ *                                            `anchors`, the README sections
+ *                                            the sidebar can link)
  *   public/package-metas/<shortName>.json
  *   public/package-metas/search-docs.json   (minified slim corpus, see build-search-docs.mjs)
  *
@@ -29,6 +31,12 @@ import { listSitePackages } from "./site-packages.mjs";
 export { listSitePackages };
 
 const OUT_DIR_NAME = "package-metas";
+
+/**
+ * The README sections the sidebar links under a package (`[bind-anchors]` in
+ * the site's `index.html`), by heading id. A README has only some of them.
+ */
+const NAV_ANCHORS = ["md-installation", "md-usage", "md-api-reference", "md-examples"];
 
 /**
  * Site `dev` / `build` entry: emit every workspace package's CEM +
@@ -152,12 +160,14 @@ export async function collectDocsMetas(packageRoot = process.cwd()) {
     metas.push(meta);
     await cp(metaPath, path.join(outDir, `${shortName}.json`));
     const { packageType, navGroup } = meta.package?.excom ?? {};
+    const anchors = NAV_ANCHORS.filter((id) => meta.readme?.includes(` id="${id}"`));
     catalog.push({
       shortName,
       packageType,
       version: meta.package?.version,
       // Sidebar group that replaces the package's type list (`excom.navGroup`).
       ...(navGroup ? { navGroup } : {}),
+      ...(anchors.length ? { anchors } : {}),
       // Sidebar groups for packages whose docs span several pages.
       ...(meta.docSections?.length ? { docSections: meta.docSections } : {}),
     });

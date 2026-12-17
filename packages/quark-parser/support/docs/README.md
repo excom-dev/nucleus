@@ -37,7 +37,7 @@ const expr = parseExpression(`iterate($items, "id", ":scope > template")`);
 
 This section defines what **parses**. What the runtime does with a parsed sheet — declaration kinds, value keywords, built-in functions, allowed methods — is the `quark` package's documentation (one page per topic: declaration kinds, values, built-ins, allowed methods, selectors). Quark is a derivative of CSS, written in CSS syntax: rules, selectors, nesting, declarations and comments are CSS's own, and Quark's additions (variables, expressions and at-rules of its own) stay compatible with that syntax. A construct the engine does not run is a parse error rather than a statement the runtime skips (see *Rejected on purpose*).
 
-Notation is EBNF: `=` defines, `|` alternates, `{ x }` repeats zero or more times, `[ x ]` is optional, `"x"` is literal text, and `ws` is whitespace. Every `quark` code block on this page is parsed by the package's tests; blocks marked *invalid* must fail.
+Notation is EBNF: `=` defines, `|` alternates, `{ x }` repeats zero or more times, `[ x ]` is optional, `"x"` is literal text, and `ws` is whitespace. Every `quark` code block on this page parses, except those under [Rejected syntax](#md-rejected-syntax) and [Rejected on purpose](#md-rejected-on-purpose).
 
 ### Lexical structure
 

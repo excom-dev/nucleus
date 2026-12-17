@@ -147,6 +147,17 @@ describe("page titles", () => {
     );
   });
 
+  it("titles a doc page outside `docSections` by its name", async () => {
+    const href = "/packages/:packageName/:docName";
+    const { route } = await mountRoutes({
+      href,
+      params: { packageName: "nucleus-kit", docName: "breaking_changes" },
+    });
+    expect(route.getAttribute("document-title")).toBe(
+      "Breaking Changes · NucleusKit · Nucleus · docs"
+    );
+  });
+
   it("titles only the active route, and leaves the docs home to the page's own title", async () => {
     const { host } = await mountRoutes({ href: "/", params: {} });
     // the markup's own: the examples, the 404

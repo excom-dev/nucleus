@@ -70,6 +70,7 @@
     "@excom/provider-websocket": "workspace:^",
     "@excom/quark": "workspace:^",
     "@excom/quark-formatter": "workspace:^",
+    "@excom/quark-parser": "workspace:^",
     "@excom/quark-sheet": "workspace:^",
     "@excom/renderable-element": "workspace:^",
     "@excom/routable-element": "workspace:^",

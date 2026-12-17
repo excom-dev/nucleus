@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add the `quark-parser` page, hide sidebar links to sections a README does not have",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}

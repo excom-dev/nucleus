@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-sse",
+      "comment": "Update the docs: connect later by leaving `source-url` unset, reopen a stream the browser gave up on with `--connect`",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/provider-sse"
+}
