@@ -77,6 +77,8 @@ export type PackageIndexEntry = {
   navGroup?: string;
   shortName: string;
   version: string;
+  /** The README sections the sidebar links, by heading id. */
+  anchors?: string[];
   docSections?: DocSection[];
 };
 
@@ -186,15 +188,20 @@ export const docNeighbors = (
   return { prev: pages[index - 1] ?? null, next: pages[index + 1] ?? null };
 };
 
-/** Title of a package doc page in `docSections`; the doc name when unknown. */
+/** `breaking_changes` → `Breaking Changes`. */
+const titleCase = (docName: string): string =>
+  docName
+    .split("_")
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+
+/** Title of a package doc page in `docSections`; its name in title case when unlisted. */
 export const docTitle = (
   meta: PackageMeta | undefined,
   docName?: string
 ): string =>
   meta?.docSections?.flatMap((s) => s.docs).find((d) => d.name === docName)
-    ?.title ??
-  docName ??
-  "";
+    ?.title ?? titleCase(docName ?? "");
 
 export const getDemoSource = (
   packageMeta: PackageMeta,
@@ -260,6 +267,8 @@ const SHIKI_LANG: Record<string, string> = {
   bash: "bash",
   txt: "text",
   text: "text",
+  // the grammar blocks of the quark-parser README; Shiki ships no EBNF
+  ebnf: "text",
   quark: "quark",
   md: "md",
   json: "json",

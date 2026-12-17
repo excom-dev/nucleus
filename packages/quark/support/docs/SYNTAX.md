@@ -4,7 +4,7 @@ Quark is a derivative of CSS, written in CSS syntax. Selectors, nesting, declara
 
 ## Essentials
 
-The full grammar (EBNF, precedence, disambiguation rules) is the `quark-parser` package's *Language reference*; the essentials:
+The full grammar (EBNF, precedence, disambiguation rules) is the `quark-parser` package's [Language reference](/packages/quark-parser#md-language-reference); the essentials:
 
 - **Rules** `selector { … }` nest. A nested selector is a descendant of its parent unless it uses `&` (`&[open]`, `&-active`). Lists use `,`; combinators are whitespace, `>`, `+`, `~`.
 - **Declarations** `key: value;` — the `;` is optional before `}`, and a declaration takes no `!important`. Keys are attribute names, `$variables`, `--css-vars`, `content`, `class`, `dataset`, `ariaset`.

@@ -8,7 +8,7 @@ Observes `navigator.serviceWorker` and optionally relays its events — zero app
 
 - **Observation only** Reports on an existing Service Worker; never registers one
 - **Support detection** `is-supported` reflects API availability
-- **Ready state** `is-ready` reflects once an active worker controls the page
+- **Ready state** `is-ready` reflects once a worker is active; `provision.hasController` tells whether it controls the page
 - **Event relay** `relay-events` forwards `message` / `messageerror` / `controllerchange` as plain DOM events
 - **Bindable state** `.provision` is `{ isSupported, isReady, hasController, scope }` — kept current on connect, `ready`, and every `controllerchange`; read it from Quark with `prop("provision")`
 
@@ -24,6 +24,14 @@ This element only *observes* an already-registered Service Worker — it does no
 <event-handler listen-for="message" fire-event="sw-message-received">
   <service-worker relay-events="message"></service-worker>
 </event-handler>
+```
+
+After a first visit or a hard reload, an active worker does not control the page until it calls `clients.claim()`. When requests must go through the worker, read `hasController`:
+
+```quark
+service-worker {
+  data-controlled: prop("provision").hasController;
+}
 ```
 
 Relayed events (`message`, `messageerror`, `controllerchange`) are dispatched with their original names — they are **not** prefixed with `service-worker-`.

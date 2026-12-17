@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/vite-plugin-nucleus",
+      "comment": "Remove the docs' NucleusKit 0.3.0 workaround",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/vite-plugin-nucleus"
+}

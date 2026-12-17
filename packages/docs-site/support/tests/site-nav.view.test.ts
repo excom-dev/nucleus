@@ -71,9 +71,20 @@ const index = {
   packages: [
     entry("content-tabs", "kit-element"),
     entry("fetchable-element", "element-base"),
-    entry("neutron", "library"),
+    {
+      ...entry("neutron", "library"),
+      anchors: [
+        "md-installation",
+        "md-usage",
+        "md-api-reference",
+        "md-examples",
+      ],
+    },
     entry("nucleus-dom", "library", "libraries"),
-    entry("nucleus-kit", "library"),
+    {
+      ...entry("nucleus-kit", "library"),
+      anchors: ["md-installation", "md-usage"],
+    },
     entry("nucleus-quark-highlighter", "tool"),
     entry("nucleus-test", "library", "libraries"),
     entry("quark", "library"),
@@ -207,6 +218,31 @@ describe("site nav packages", () => {
           href: "/packages/fetchable-element",
         },
       ]);
+    }
+  });
+
+  it("links only the README sections a package has", async () => {
+    for (const nav of await mountNav()) {
+      const sections = (name: string) =>
+        [
+          ...nav
+            .querySelector(`a[href="/packages/${name}"]`)!
+            .closest("li")!
+            .querySelectorAll<HTMLElement>("[data-anchor]"),
+        ]
+          .filter((li) => !li.hidden)
+          .map((li) => li.querySelector("a")!.getAttribute("href"));
+      expect(sections("neutron")).toEqual([
+        "#md-installation",
+        "#md-usage",
+        "#md-api-reference",
+        "#md-examples",
+      ]);
+      expect(sections("nucleus-kit")).toEqual([
+        "#md-installation",
+        "#md-usage",
+      ]);
+      expect(sections("quark")).toEqual([]);
     }
   });
 

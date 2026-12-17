@@ -206,6 +206,28 @@ describe("collectDocsMetas", () => {
     expect("navGroup" in plain).toBe(false);
   });
 
+  it("lists the README sections the sidebar can link as the package's anchors", async () => {
+    vi.spyOn(console, "log").mockImplementation(() => {});
+    const root = path.join(tmp, "anchors-site");
+    const heading = (id: string) => `<h2 id="md-${id}">${id}</h2>`;
+    writeFiles(root, {
+      "node_modules/@excom/full/support/package-meta.json": meta("full", {
+        readme: ["features", "examples", "installation", "usage", "api-reference"].map(heading).join(""),
+      }),
+      "node_modules/@excom/partial/support/package-meta.json": meta("partial", {
+        readme: `${heading("installation")}<p>See <a href="#md-usage">usage</a>.</p>`,
+      }),
+      "node_modules/@excom/without/support/package-meta.json": meta("without", { readme: "<h1>without</h1>" }),
+    });
+    const outDir = await collectDocsMetas(root);
+    const { packages } = readJson(path.join(outDir, "index.json"));
+    expect(packages.map((p: any) => [p.shortName, p.anchors])).toEqual([
+      ["full", ["md-installation", "md-usage", "md-api-reference", "md-examples"]],
+      ["partial", ["md-installation"]],
+      ["without", undefined],
+    ]);
+  });
+
   it("keeps the site package out of `packages` while still writing its meta", async () => {
     vi.spyOn(console, "log").mockImplementation(() => {});
     const root = path.join(tmp, "site-hidden");

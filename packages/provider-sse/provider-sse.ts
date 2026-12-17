@@ -68,9 +68,10 @@ const received = ({ type, data, lastEventId }: MessageEvent) => {
  * Server-Sent Events (`EventSource`) as HTML: live feeds, notifications,
  * progress, dashboards and LLM token streams pushed from the server. Give
  * it `source-url` and it connects; each message lands in `provision` for
- * Quark, and the browser reconnects on its own after a dropped stream. To
- * filter a feed or stream per search, put a `<form>` inside and add
- * `listen-for` (`change`, `submit`): its fields go along as query params.
+ * Quark. The browser retries a dropped stream until it gives up; `--connect`
+ * reopens it. To filter a feed or stream per search, put a `<form>` inside
+ * and add `listen-for` (`change`, `submit`): its fields go along as query
+ * params.
  *
  * @summary Server-Sent Events stream; the last message is `provision`.
  *
@@ -104,7 +105,8 @@ export const ProviderSse = Neutron.compose([
        * @option
        * Stream URL (`text/event-stream`). Setting / changing it (re)opens
        * the stream (with `lifecycle:connected`), keeping the last
-       * `provision`; removing it closes the stream. The connect itself
+       * `provision`; removing it closes the stream. Leave it unset to
+       * connect later, e.g. after sign-in. The connect itself
        * carries no form fields: start it on the form's first choice
        * (`/api/prices?symbol=ACME`). A form's `action` beats it; a form's
        * `method` is ignored (a stream is a `GET`).
@@ -143,7 +145,8 @@ export const ProviderSse = Neutron.compose([
        * @state
        * The connection failed, or `form-ref` matched no form. Cleared when
        * the stream (re)opens. With `is-connecting` the browser is retrying;
-       * closed, it gave up: reopen with `--connect`.
+       * without it, it gave up (an HTTP error, a stopped service worker):
+       * reopen with `--connect`.
        */
       isError: Boolean,
       /**

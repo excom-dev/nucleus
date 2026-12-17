@@ -48,7 +48,7 @@ public/
 
 ### The kit
 
-A page loads the kit from a module script: `import "@excom/nucleus-kit/nucleus-kit.progressive";`. That path resolves from the first NucleusKit release after 0.3.0; with 0.3.0 write `…/nucleus-kit.progressive.min`, which works in both modes.
+A page loads the kit from a module script: `import "@excom/nucleus-kit/nucleus-kit.progressive";`.
 
 - `kit: "bundled"` (default) Vite bundles the kit like any dependency
 - `kit: "unpkg"` `vite build` loads it from unpkg at the installed version, so the kit must be installed in the app. Imports of `@excom/nucleus-kit/<entry>` in a script and of `@excom/nucleus-kit/<name>.css` in a stylesheet are rewritten; the bare `@excom/nucleus-kit` is not. The build stops when kit code would ship, or on a path the kit does not export

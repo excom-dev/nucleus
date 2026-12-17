@@ -410,6 +410,9 @@ importers:
       '@excom/quark-formatter':
         specifier: workspace:^
         version: link:../quark-formatter
+      '@excom/quark-parser':
+        specifier: workspace:^
+        version: link:../quark-parser
       '@excom/quark-sheet':
         specifier: workspace:^
         version: link:../quark-sheet

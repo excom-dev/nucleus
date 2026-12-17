@@ -16,7 +16,8 @@
     "format": "node node_modules/@excom/heft-rig/scripts/format.mjs",
     "test": "node node_modules/@excom/heft-rig/scripts/vitest.mjs",
     "coverage": "node node_modules/@excom/heft-rig/scripts/coverage.mjs",
-    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs"
+    "build:package-metas": "node node_modules/@excom/heft-rig/scripts/build-package-metas.mjs",
+    "build:docs": "node node_modules/@excom/heft-rig/scripts/build-docs.mjs"
   },
   "dependencies": {},
   "peerDependencies": {},
@@ -28,16 +29,18 @@
     "url": "excom-dev/nucleus",
     "directory": "packages/quark-parser"
   },
-  "homepage": "https://nucleus.excom.dev/",
+  "homepage": "https://nucleus.excom.dev/packages/quark-parser",
   "bugs": "https://github.com/excom-dev/nucleus/issues",
   "keywords": [
     "quark-parser",
+    "nucleus-stack",
     "quark",
     "parser",
     "css",
     "ast"
   ],
   "excom": {
+    "navGroup": "libraries",
     "packageType": "library"
   }
 }

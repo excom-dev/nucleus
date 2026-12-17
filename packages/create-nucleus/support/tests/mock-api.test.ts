@@ -87,6 +87,16 @@ describe("the stand-in API (mock-api/worker.js)", () => {
     expect(self.clients.claim).toHaveBeenCalled();
   });
 
+  it("takes the page back when register.js asks, and on no other message", async () => {
+    const { self, listeners } = loadWorker();
+    const waitUntil = vi.fn();
+    listeners.message({ data: "hello", waitUntil });
+    expect(self.clients.claim).not.toHaveBeenCalled();
+    listeners.message({ data: "claim", waitUntil });
+    expect(self.clients.claim).toHaveBeenCalledTimes(1);
+    expect(waitUntil).toHaveBeenCalledTimes(1);
+  });
+
   it("starts from the seed and keeps every write, across loads", async () => {
     const { request, storage } = loadWorker();
     const seed = (await request("GET", "/api/todos"))!.body;
@@ -162,6 +172,28 @@ describe("the stand-in API (mock-api/worker.js)", () => {
     expect((await request("OPTIONS", "/api/todos"))!.status).toBe(405);
     expect(await request("GET", "/todo-app.css")).toBeUndefined();
     expect(await request("GET", "https://unpkg.com/api/todos")).toBeUndefined();
+  });
+});
+
+describe("starting the stand-in API (mock-api/register.js)", () => {
+  const run = (navigator: object) =>
+    vm.runInNewContext(
+      readFileSync(path.join(CDN, "mock-api/register.js"), "utf8"),
+      { navigator }
+    );
+
+  it("registers the worker, then asks it for control", async () => {
+    const active = { postMessage: vi.fn() };
+    const register = vi.fn();
+    run({ serviceWorker: { register, ready: Promise.resolve({ active }) } });
+    expect(register).toHaveBeenCalledWith("/service-worker.js");
+    await vi.waitFor(() =>
+      expect(active.postMessage).toHaveBeenCalledWith("claim")
+    );
+  });
+
+  it("does nothing where the browser has no service workers", () => {
+    expect(() => run({})).not.toThrow();
   });
 });
 

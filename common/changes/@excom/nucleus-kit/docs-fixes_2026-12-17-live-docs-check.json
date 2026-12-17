@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/nucleus-kit",
+      "comment": "Add a title to the Breaking Changes page",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/nucleus-kit"
+}

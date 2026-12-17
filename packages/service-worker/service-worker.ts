@@ -75,8 +75,9 @@ export const ServiceWorker = Neutron({
     // state
     /**
      * @state
-     * `navigator.serviceWorker.ready` has resolved — an active worker is
-     * controlling the page.
+     * `navigator.serviceWorker.ready` has resolved: a worker is active. It
+     * may not control this page yet (first visit, hard reload); check
+     * `provision.hasController` before counting on it to answer requests.
      */
     isReady: Boolean,
     /**
