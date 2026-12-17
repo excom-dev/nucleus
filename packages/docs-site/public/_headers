@@ -6,6 +6,19 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(self), payment=()
 
+# Framable by the blog (https://scripture.excom.dev): an example's embed page
+# (`/embed/<slug>`) and the preview it frames (`/sandbox/<app>`): frame-ancestors
+# checks every ancestor. `!` drops the SAMEORIGIN set above; it must come after it.
+/embed/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors 'self' https://scripture.excom.dev
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sandbox/*
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors 'self' https://scripture.excom.dev
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
@@ -43,6 +56,9 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /demo-utils.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/example-routes.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /service-worker/*

@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/provider-fetch",
+      "comment": "",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/provider-fetch"
+}
