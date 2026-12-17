@@ -104,7 +104,7 @@ describe("the site's address", () => {
 
   it("orders the nav's libraries by routes under the base", () => {
     const ordered = [
-      ...read("shell.css").matchAll(/spa-a > a\[href="([^"]+)"\]/g),
+      ...read("public/shared/site-shell.css").matchAll(/spa-a > a\[href="([^"]+)"\]/g),
     ].map(([, href]) => href);
     expect(ordered).toEqual(
       ["quark", "valence", "neutron"].map(

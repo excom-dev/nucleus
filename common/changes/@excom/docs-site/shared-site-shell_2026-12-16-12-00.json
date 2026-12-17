@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Add a Blog group to the site nav that lists the newest posts from scripture.excom.dev once opened, and serve the plain shell rules unhashed at `/shared/site-shell.css` for sibling sites to link",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}
