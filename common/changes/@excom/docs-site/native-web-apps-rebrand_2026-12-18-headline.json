@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@excom/docs-site",
+      "comment": "Update the Introduction and page descriptions to lead with what you can build: Native Web Apps",
+      "type": "none"
+    }
+  ],
+  "packageName": "@excom/docs-site"
+}
