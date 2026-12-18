@@ -1,28 +1,39 @@
 # The Nucleus Stack
 
-Rich HTML apps - implementing the novel [ASO architectural pattern](/docs/adapter_state_orchestrator).
+**Native Web Apps**  —  zero app JS  ·  zero build  ·  AI optimized  ·  human readable
+
+Build rich, app-like experiences in plain HTML: routing, drawers, tabs, forms, live data, passkeys, touch gestures, view transitions. Drop in ready-made elements, describe behavior in a few CSS-like rules, and ship. Far less code to write, and far less to maintain.
 
 Live demo: fully RESTful Todo app - under 50 lines of code, zero app JS, no build process.
 
 <include-content is-active template-ref="/views/live-app/live-app.html" data-app="todo-app" data-files="html quark css" data-mini></include-content>
 
-Your HTML __*is*__ the app! Drop-in custom elements that each have a single responsibility, then author CSS-derived rules that observe the page and react accordingly. The source of truth - your HTML - is what the browser paints.
+## What you get
 
-<p class="red-u">No components, no virtual DOM, no second copy of application state tucked away in JS memory, and no build process.</p>
+- **Far less code** Ready-made elements cover the hard parts, a few rules cover the rest. Less to write, review, and maintain.
+- **Little to no JavaScript** The vast majority of UI needs none. For the complex cases, call out to your own plain functions.
+- **No build step** Load it from a CDN and you're running. No compiler, no bundler, no toolchain to keep alive.
+- **Native-feeling UX** Page transitions, touch gestures, drawers, lazy-loaded views. The polish people expect from an app, already built.
+- **Readable by people** Your page is your app. Open the inspector and every value, binding, and state is right there, live.
+- **Ready for AI** A declarative page is something an assistant can read, write, and check without guessing. The docs ship as Markdown and [llms.txt](https://nucleus.excom.dev/llms.txt).
+- **Fewer bugs** The page is the single source of truth, so the UI can never disagree with the data behind it.
+- **Search friendly** It's real HTML, and it prerenders to static pages that search engines and AI crawlers read as written.
+- **Lightweight** The whole stack is just over ~50kb compressed, smaller than some UI framework cores alone.
+- **Fits what you have** Add one element to an existing site, or build the whole app with it.
 
-## How it's different from existing UI solutions
+## See it in a real app
 
-- **Back to the future 🚗⚡️** Welcome back to building static HTML5 apps. A break from complex JavaScript apps that compile to HTML.
-- **Little to no JavaScript** You no longer need to write JS for the vast majority of UI cases. You may still call-out to your own pure functions for complex cases.
-- **Native++** It's real HTML. With a separate, synergistic guest: Quark.
-- **No magic** No special frameworks, build processes, rendering wizardry, or "HTML-in-my-JS" / "JS-in-my-HTML" DSLs.
-- **Progressively enhanced** Drop into existing static/server-side-rendered sites. Nucleus elements and Quark can also be used independently.
-- **Fully composable** Templates, templating, behavior, and custom logic are all decoupled & robust.
-- **Reactive State Machine** A simple, reliable, declarative syntax for your business logic - Quark.
-- **No reconciliation tax** No large memory copies of state/DOM to be rebuilt, diffed against the DOM, recompiled with every state change.
-- **Lightweight** All Nucleus elements + Quark + Neutron have a smaller footprint (just over ~50kb compressed) than some UI framework cores alone.
+[Wrenfield](https://wrenfield.excom.dev) is a fictional, full-featured ecommerce site: prerendered pages, single-page navigation, web AR / 3D models, passkeys, view transitions, touch gestures, and more. Try it on mobile to get a native-like experience. Wrenfield was built with no app JS and no UI build process.
 
-To see it running in a production-grade app, see [Wrenfield](https://wrenfield.excom.dev) - a fictional, full-featured ecommerce site with SSG, SPA, web AR/3d models, WebAuthn, View Transitions, touch gestures, and more. Try it on mobile to get a native-like experience. Wrenfield was built with no app JS and no UI build process.
+## Try it
+
+A new project is one command:
+
+```bash
+npm create @excom/nucleus
+```
+
+Or follow the [Quick Start](/docs/quick_start): a working page in five minutes, no install, no build.
 
 ## What's in the stack
 
@@ -33,15 +44,19 @@ To see it running in a production-grade app, see [Wrenfield](https://wrenfield.e
 
 Every piece stands alone. Use one element on an existing site, or compose the whole stack into a full single-page app. `nucleus-kit` bundles it all behind one import; if you find you only use a handful of elements, install those packages à la carte instead (`@excom/content-drawer`, `@excom/quark-sheet`, …) and skip the rest.
 
-## Why teams pick it
+## How it works
 
-- **Significantly less app code** This is possible for two primary reasons. First, because NucleusKit elements are fully composable, configurable, and controllable, they will likely be compatible with the desired experience of most applications that use them; there is a low likelihood you will need to build your own. Secondly, Quark enables the majority of customization without needing to invite JavaScript.
-- **No components** There is no "component" concept in this architecture. This allows application pieces to be maximally reusable and composable, as there is no home to entrap logic with a tightly coupled view.
-- **One source of truth** Live markup _is_ the primary application state, so an entire family of bugs ("the UI disagrees with the model") cannot exist.
-- **Fully inspectable** Open devtools and the entire application is in front of you: every value, every binding, and every transition. The state is the document/DOM, so all is plainly transparent to see, alter, and debug in your inspector.
+Your HTML __*is*__ the app! Drop in custom elements that each have a single responsibility, then author CSS-derived rules that observe the page and react accordingly. The source of truth - your HTML - is what the browser paints.
+
+<p class="red-u">No components, no virtual DOM, no second copy of application state tucked away in JS memory, and no build process.</p>
+
+- **Real HTML** No special frameworks, rendering wizardry, or "HTML-in-my-JS" / "JS-in-my-HTML" DSLs. Just HTML, with a separate, synergistic guest: Quark.
+- **Composable pieces** Templates, behavior, and custom logic are all decoupled, so every piece is reusable anywhere.
+- **Declarative business behavior** The vast majority of your proprietary behaviors exist as simple rules, rather than buried inside imperative spaghetti code.
 - **Accessible by default** Declarative & ARIA state is the state... not a mirror someone forgot to update.
-- **Human and machine friendly** Inspect this site to see its declarativeness. No more `<div>` soups bound to untraceable JavaScript. Custom elements make for a beautifully declarative document. A page that is legible, addressable, and serializable is an ideal target for code generation, AI-assisted editing, and confident human auditing. Tools reason about the screen's exact state instead of inferring a component tree. Likewise, writing and debugging UI code by hand has never felt simpler.
-- **Declarative business behavior** The vast majority of your proprietary behaviors exist as a simple configurations, rather than buried inside imperative spaghetti code.
+- **No reconciliation tax** No large in-memory copies of state / DOM to rebuild and diff with every change.
+
+The architecture behind it is [ASO (Adapter, State, Orchestrator)](/docs/adapter_state_orchestrator). [Core Concepts](/docs/core_concepts) covers the mental model in one sitting.
 
 ## Where it shines
 

@@ -43,7 +43,7 @@
   nav:has([bind-active]) {
     grid-area: active;
   }
-  nav:not(:has(> :not([hidden]))) {
+  nav:not(:has(> spa-a > :not([hidden]))) {
     display: none;
   }
 

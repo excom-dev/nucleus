@@ -1,47 +1,33 @@
-<p align="center"><img src="packages/docs-site/public/img/nucleus.svg" width="120" alt="Nucleus"></p>
+<h1 align="center"><img src="packages/docs-site/public/img/nucleus.svg" width="44" align="absmiddle" alt="" style="margin-right: 8px;">&nbsp;The Nucleus Stack</h1>
 
-# Nucleus Stack
+**Native Web Apps**  —  zero app JS  ·  zero build  ·  AI optimized  ·  human readable
 
-Rich HTML apps - implementing the novel [ASO architectural pattern](https://nucleus.excom.dev/docs/adapter_state_orchestrator).
-
-- **Docs:** https://nucleus.excom.dev
-- **For LLMs / agents:** [llms.txt](https://nucleus.excom.dev/llms.txt) (index) and [llms-full.txt](https://nucleus.excom.dev/llms-full.txt) (everything); per-page markdown at `https://nucleus.excom.dev/docs/<guide>.md` and `https://nucleus.excom.dev/<element>.md`
-- **Contributing:** [CONTRIBUTING.md](packages/docs-site/support/docs/CONTRIBUTING.md)
-
-Your HTML __*is*__ the app! Drop-in custom elements that each have a single responsibility, then author CSS-derived rules that observe the page and react accordingly. The source of truth - your HTML - is what the browser paints.
-
-**No components, no virtual DOM, no second copy of application state tucked away in JS memory, and no build process.**
+Build rich, app-like experiences in plain HTML: routing, drawers, tabs, forms, live data, passkeys, touch gestures, view transitions. Drop in ready-made elements, describe behavior in a few CSS-like rules, and ship. Far less code to write, and far less to maintain.
 
 [Live demo](https://nucleus.excom.dev/examples/todos): fully RESTful Todo app - under 50 lines of code, zero app JS, no build process.
 
 [![The Todo demo: the running app beside its HTML, Quark and CSS](packages/docs-site/public/img/todo-demo.png)](https://nucleus.excom.dev/examples/todos)
 
-## How it's different from existing UI solutions
+## What you get
 
-- **Back to the future** — Welcome back to building static HTML5 apps. A break from complex JavaScript apps that compile to HTML.
-- **Little to no JavaScript** — You no longer need to write JS for the vast majority of UI cases. You may still call-out to your own pure functions for complex cases.
-- **Native++** — It's real HTML. With a separate, synergistic guest: Quark.
-- **No magic** — No special frameworks, build processes, rendering wizardry, or "HTML-in-my-JS" / "JS-in-my-HTML" DSLs.
-- **Progressively enhanced** — Drop into existing static/server-side-rendered sites. Nucleus elements and Quark can also be used independently.
-- **Fully composable** — Templates, templating, behavior, and custom logic are all decoupled & robust.
-- **Reactive State Machine** — A simple, reliable, declarative syntax for your business logic - Quark.
-- **No reconciliation tax** — No large memory copies of state/DOM to be rebuilt, diffed against the DOM, recompiled with every state change.
-- **Lightweight** — All Nucleus elements + Quark + Neutron have a smaller footprint (just over ~50kb compressed) than some UI framework cores alone.
+- **Far less code** — Ready-made elements cover the hard parts, a few rules cover the rest. Less to write, review, and maintain.
+- **Little to no JavaScript** — The vast majority of UI needs none. For the complex cases, call out to your own plain functions.
+- **No build step** — Load it from a CDN and you're running. No compiler, no bundler, no toolchain to keep alive.
+- **Native-feeling UX** — Page transitions, touch gestures, drawers, lazy-loaded views. The polish people expect from an app, already built.
+- **Readable by people** — Your page is your app. Open the inspector and every value, binding, and state is right there, live.
+- **Ready for AI** — A declarative page is something an assistant can read, write, and check without guessing. The docs ship as Markdown and [llms.txt](https://nucleus.excom.dev/llms.txt).
+- **Fewer bugs** — The page is the single source of truth, so the UI can never disagree with the data behind it.
+- **Search friendly** — It's real HTML, and it prerenders to static pages that search engines and AI crawlers read as written.
+- **Lightweight** — The whole stack is just over ~50kb compressed, smaller than some UI framework cores alone.
+- **Fits what you have** — Add one element to an existing site, or build the whole app with it.
 
-To see it running in a production-grade app, see [Wrenfield](https://wrenfield.excom.dev) - a fictional, full-featured ecommerce site with SSG, SPA, web AR/3d models, WebAuthn, View Transitions, touch gestures, and more. Try it on mobile to get a native-like experience. Wrenfield was built with no app JS and no UI build process.
+## See it in a real app
 
-## What's in the stack
+[Wrenfield](https://wrenfield.excom.dev) is a fictional, full-featured ecommerce site: prerendered pages, single-page navigation, web AR / 3D models, passkeys, view transitions, touch gestures, and more. Try it on mobile to get a native-like experience. Wrenfield was built with no app JS and no UI build process.
 
-- **NucleusKit elements** — A growing catalog of drop-in custom elements, including: drawers, tabs, tables, lazy views, forms, routing, passkeys, data fetching, and more.
-- **Quark** — Like CSS, for document mutation. Select elements, bind data, stamp lists, wire events, and drive state transitions with simple rules instead of imperative code.
-- **Valence.css** — Semantic, classless CSS that caters to both native and custom elements, with themes, light/dark schemes, and design tokens. Designed for easy drop-in. Optional.
-- **Neutron** — The small JS factory used to author the elements above. Reach for it only when the NucleusKit catalog lacks what you need. Optional.
+## Try it
 
-Every piece stands alone. Use one element on an existing site, or compose the whole stack into a full single-page app. `nucleus-kit` bundles it all behind one import; if you find you only use a handful of elements, install those packages à la carte instead (`@excom/content-drawer`, `@excom/quark-sheet`, …) and skip the rest.
-
-## Packages
-
-Every package in `packages/` is published to npm under the `@excom` scope. A new project is one command, a prerendered app built with Vite ([open in StackBlitz](https://stackblitz.com/github/excom-dev/nucleus/tree/main/packages/create-nucleus/templates/vite)):
+A new project is one command, a prerendered app built with Vite ([open in StackBlitz](https://stackblitz.com/github/excom-dev/nucleus/tree/main/packages/create-nucleus/templates/vite)):
 
 ```bash
 npm create @excom/nucleus
@@ -55,15 +41,28 @@ npm install @excom/nucleus-kit
 
 Then `import "@excom/nucleus-kit"` and `@import "@excom/nucleus-kit/basic.css"`. No package manager? Load both from unpkg - see [Quick Start](https://nucleus.excom.dev/docs/quick_start).
 
-## Why teams pick it
+## What's in the stack
 
-- **Significantly less app code** — This is possible for two primary reasons. First, because NucleusKit elements are fully composable, configurable, and controllable, they will likely be compatible with the desired experience of most applications that use them; there is a low likelihood you will need to build your own. Secondly, Quark enables the majority of customization without needing to invite JavaScript.
-- **No components** — There is no "component" concept in this architecture. This allows application pieces to be maximally reusable and composable, as there is no home to entrap logic with a tightly coupled view.
-- **One source of truth** — Live markup _is_ the primary application state, so an entire family of bugs ("the UI disagrees with the model") cannot exist.
-- **Fully inspectable** — Open devtools and the entire application is in front of you: every value, every binding, and every transition. The state is the document/DOM, so all is plainly transparent to see, alter, and debug in your inspector.
+- **NucleusKit elements** — A growing catalog of drop-in custom elements, including: drawers, tabs, tables, lazy views, forms, routing, passkeys, data fetching, and more.
+- **Quark** — Like CSS, for document mutation. Select elements, bind data, stamp lists, wire events, and drive state transitions with simple rules instead of imperative code.
+- **Valence.css** — Semantic, classless CSS that caters to both native and custom elements, with themes, light/dark schemes, and design tokens. Designed for easy drop-in. Optional.
+- **Neutron** — The small JS factory used to author the elements above. Reach for it only when the NucleusKit catalog lacks what you need. Optional.
+
+Every piece stands alone. Use one element on an existing site, or compose the whole stack into a full single-page app. `nucleus-kit` bundles it all behind one import; if you find you only use a handful of elements, install those packages à la carte instead (`@excom/content-drawer`, `@excom/quark-sheet`, …) and skip the rest. Every package in `packages/` is published to npm under the `@excom` scope.
+
+## How it works
+
+Your HTML __*is*__ the app! Drop in custom elements that each have a single responsibility, then author CSS-derived rules that observe the page and react accordingly. The source of truth - your HTML - is what the browser paints.
+
+**No components, no virtual DOM, no second copy of application state tucked away in JS memory, and no build process.**
+
+- **Real HTML** — No special frameworks, rendering wizardry, or "HTML-in-my-JS" / "JS-in-my-HTML" DSLs. Just HTML, with a separate, synergistic guest: Quark.
+- **Composable pieces** — Templates, behavior, and custom logic are all decoupled, so every piece is reusable anywhere.
+- **Declarative business behavior** — The vast majority of your proprietary behaviors exist as simple rules, rather than buried inside imperative spaghetti code.
 - **Accessible by default** — Declarative & ARIA state is the state... not a mirror someone forgot to update.
-- **Human and machine friendly** — Inspect [the docs site](https://nucleus.excom.dev) to see its declarativeness. No more `<div>` soups bound to untraceable JavaScript. Custom elements make for a beautifully declarative document. A page that is legible, addressable, and serializable is an ideal target for code generation, AI-assisted editing, and confident human auditing. Tools reason about the screen's exact state instead of inferring a component tree. Likewise, writing and debugging UI code by hand has never felt simpler.
-- **Declarative business behavior** — The vast majority of your proprietary behaviors exist as simple configurations, rather than buried inside imperative spaghetti code.
+- **No reconciliation tax** — No large in-memory copies of state / DOM to rebuild and diff with every change.
+
+The architecture behind it is [ASO (Adapter, State, Orchestrator)](https://nucleus.excom.dev/docs/adapter_state_orchestrator). [Core Concepts](https://nucleus.excom.dev/docs/core_concepts) covers the mental model in one sitting.
 
 ## Where it shines
 
@@ -97,3 +96,9 @@ The Nucleus Stack is MIT licensed and will remain free and open source. This is 
 - [Building Views - Structure a real app: routes, views, lazy loading.](https://nucleus.excom.dev/docs/building_views)
 - Other Guides - [Business Logic](https://nucleus.excom.dev/docs/business_logic), [Creating Elements](https://nucleus.excom.dev/docs/creating_elements), [Best Practices](https://nucleus.excom.dev/docs/best_practices), [Troubleshooting](https://nucleus.excom.dev/docs/troubleshooting), [Debugging with Agents](https://nucleus.excom.dev/docs/debugging_with_agents)
 - [Diving Deeper - The architecture behind it all, for the curious and the skeptical.](https://nucleus.excom.dev/docs/diving_deeper)
+
+## Docs
+
+- **Docs:** https://nucleus.excom.dev
+- **For LLMs / agents:** [llms.txt](https://nucleus.excom.dev/llms.txt) (index) and [llms-full.txt](https://nucleus.excom.dev/llms-full.txt) (everything); per-page markdown at `https://nucleus.excom.dev/docs/<guide>.md` and `https://nucleus.excom.dev/<element>.md`
+- **Contributing:** [CONTRIBUTING.md](packages/docs-site/support/docs/CONTRIBUTING.md)

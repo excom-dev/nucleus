@@ -544,7 +544,7 @@ main {
     justify-self: end;
     margin: 0;
   }
-  > [route-action="back"] {
+  > spa-a[route-action="back"] > a {
     grid-column: 1;
     justify-self: start;
     display: flex;
